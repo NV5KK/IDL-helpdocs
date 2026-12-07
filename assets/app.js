@@ -1,7 +1,7 @@
 // IDL 日本語ヘルプ: 目次、バージョン切り替え、検索、404（翻訳作業中）の案内
 (() => {
   'use strict';
-  const BASE = '/IDL-helpdocs/';
+  const BASE = document.querySelector('meta[name="site-base"]').content; // scripts/lib/site.js の BASE
   const KEY = 'idl-ja-version';
   const root = document.querySelector('meta[name="site-root"]').content;
   const rootUrl = new URL(root, location.href);
@@ -43,7 +43,8 @@
           label = document.createElement('a');
           label.href = new URL(file, rootUrl).href;
           label.textContent = title;
-          if (!pub) { label.className = 'untranslated'; label.title = '未翻訳（翻訳作業中）'; }
+          if (pub === 0) { label.className = 'untranslated'; label.title = '未翻訳（翻訳作業中）'; }
+          if (pub === 2) { label.className = 'external'; label.title = '翻訳の対象外です。英語版の原文を開きます'; }
           if (label.href === here) { label.classList.add('current'); label.setAttribute('aria-current', 'page'); }
         } else {
           label = document.createElement('span');
@@ -110,9 +111,15 @@
         $('nf-message').textContent = 'お探しのページは存在しないか、移動した可能性があります。';
         return;
       }
-      document.title = `${e[0]}（翻訳作業中） | IDL 日本語ヘルプ`;
-      $('nf-title').textContent = `「${e[0]}」は翻訳作業中です`;
-      $('nf-message').textContent = 'このページはまだ日本語に翻訳されていません。翻訳が完了したページから順次公開しています。';
+      if (e[3]) {
+        document.title = `${e[0]}（翻訳対象外） | IDL 日本語ヘルプ`;
+        $('nf-title').textContent = `「${e[0]}」は翻訳の対象外です`;
+        $('nf-message').textContent = 'このページ（ライセンス文や過去のリリースノートなど）は翻訳の対象外です。英語版の原文をご覧ください。';
+      } else {
+        document.title = `${e[0]}（翻訳作業中） | IDL 日本語ヘルプ`;
+        $('nf-title').textContent = `「${e[0]}」は翻訳作業中です`;
+        $('nf-message').textContent = 'このページはまだ日本語に翻訳されていません。翻訳が完了したページから順次公開しています。';
+      }
       $('nf-english').innerHTML = `英語版の原文はこちらをご覧ください: <a href="${esc(e[1])}">${esc(e[1])}</a>`;
     } catch { /* 既定の文言のまま */ }
   }

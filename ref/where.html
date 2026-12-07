@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHERE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WHERE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WHERE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="W_811389549_679886"></a><a name="W_811389549_13948"></a><a name="W_811389549_51796"></a><a name="W_811389549_76802"></a>WHERE</h1>
+            <p>WHERE関数は、<i>Array_Expression</i>のうち値が0でない要素の1次元添字を格納したベクトルを返します。返されるベクトルの長さは、<i>Array_Expression</i>に含まれる0でない要素の数と同じです。WHEREの結果は、指定した条件で配列の要素を選び出すためのベクトル添字として使われることがよくあります。</p>
+            <h4>注: WHEREが–1を返す場合</h4>
+            <p>NULLキーワードが設定されておらず、<i>Array_Expression</i>のすべての要素が0の場合、WHEREは値が–1のスカラー整数を返します。この結果が–1かどうかを確認せずに別の配列のインデックスとして使用すると、その配列の最後の要素が返されてしまいます。この問題を避けるには、/NULLを使用するか、インデックスとして使う前に<i>Count</i>引数を確認してください。例を次に示します。</p>
+            <p class="Code">; Use /NULL, if no elements match then array will not be modified:</p>
+            <p class="Code">array[WHERE(array GT 5, /NULL)] = 5</p>
+            <p>または</p>
+            <p class="Code">; Use Count to get the number of nonzero elements:</p>
+            <p class="Code">index = WHERE(array GT 5, count)</p>
+            <p class="Code">; Only subscript the array if it is safe:</p>
+            <p class="Code">IF count NE 0 THEN array[index] = 5</p>
+            <h2 class="API">例</h2>
+            <p>WHEREの使い方の詳細については、<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h3><a name="W_811389549_955123_Keywords_WHERE__"></a>例1</h3>
+            <p class="Code">; Create an integer array 0,1,2,...9</p>
+            <p class="Code">array = INDGEN(10)</p>
+            <p class="Code">PRINT, 'array = ', array</p>
+            <p class="Code">; Find the subscripts of all elements that are greater than 5</p>
+            <p class="Code">B = WHERE(array GT 5, count, COMPLEMENT=B_C, NCOMPLEMENT=count_c)</p>
+            <p class="Code">; Print how many and which elements met the search criteria:</p>
+            <p class="Code">PRINT, 'Number of elements &gt; 5: ', count</p>
+            <p class="Code">PRINT, 'Subscripts of elements &gt; 5: ', B</p>
+            <p class="Code">PRINT, 'Number of elements &lt;= 5: ', count_c</p>
+            <p class="Code">PRINT, 'Subscripts of elements &lt;= 5: ', B_C</p>
+            <p>IDLの出力:</p>
+            <p class="Code">array =  0  1  2  3  4  5  6  7  8  9</p>
+            <p class="Code">Number of elements &gt; 5:  4</p>
+            <p class="Code">Subscripts of elements &gt; 5:  6  7  8  9</p>
+            <p class="Code">Number of elements &lt;= 5:  6</p>
+            <p class="Code">Subscripts of elements &lt;= 5:  0  1  2  3  4  5</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WHERE( <i>Array_Expression</i> [,&nbsp;<i>Count</i>]
+		[,&nbsp;<a href="#W_811389549_964874">COMPLEMENT</a>=<i>variable</i>]
+			[,&nbsp;/<a href="#W_811389549_964006">L64</a>]
+			[,&nbsp;<a href="#W_811389549_964887">NCOMPLEMENT</a>=<i>variable</i>]
+			[,&nbsp;/<a href="#WHERE_NULL">NULL</a>]
+		)</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定した条件に一致する、値が0でない配列要素の添字を格納した長整数型のベクトルを返します。/NULLが設定されていて一致する要素がない場合、WHEREは<a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array_Expression</h3>
+            <p>検索対象の配列です。複素数は、実部と虚部の両方が0の場合にだけ0とみなされます。</p>
+            <h3 class="Argument">Count</h3>
+            <p><i>Array_Expression</i>で見つかった0でない要素の数を受け取る名前付き変数です。この値は長整数型で返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>システム変数!ERRには、0でない要素の数が設定されます。この動作は以前のバージョンのIDLとの互換性のためのもので、新しいコードでは使用<i>しないで</i>ください。代わりにCOUNT引数を使用してこの値を取得してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="W_811389549_964874"></a><a name="W_811389549_964874_Keywords_WHERE__"></a>COMPLEMENT</h3>
+            <p>このキーワードには、<i>Array_Expression</i>のうち値が0の要素の添字を受け取る名前付き変数を設定します。これらは<i>Result</i>に返されない添字です。<i>Result</i>とCOMPLEMENTを合わせると、<i>Array_Expression</i>のすべての添字になります。<i>Array_Expression</i>に値が0の要素がない場合、COMPLEMENTは値が-1のスカラー整数を返します（NULLキーワードが設定されている場合は!NULLを返します）。</p>
+            <h3 class="Keyword"><a name="W_811389549_964006"></a><a name="W_811389549_964006_Keywords_WHERE__"></a>L64</h3>
+            <p>デフォルトでは、WHEREの結果は可能な限り32ビット整数になり、処理する要素数が多い場合にだけ64ビット整数になります。常に64ビット整数を返すようにするには、L64を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>64ビットの結果を必要とする変数を作成できるのは、64ビット版のIDLだけです。お使いのIDLが64ビット版かどうかは、!VERSION.MEMORY_BITSの値で確認できます。</p>
+            <h3 class="Keyword"><a name="W_811389549_964887"></a><a name="W_811389549_964887_Keywords_WHERE__"></a>NCOMPLEMENT</h3>
+            <p>このキーワードには、<i>Array_Expression</i>で見つかった値が0の要素の数を受け取る名前付き変数を設定します。この値は、COMPLEMENTキーワードを指定した場合にそこへ返される添字の数と同じです。</p>
+            <h3 class="Keyword"><a name="WHERE_NULL"></a>NULL</h3>
+            <p>このキーワードを設定すると、一致する要素がない場合に、WHEREは-1の代わりに!NULLを返します。!NULLが返されるようにしておくと、一致した要素の数を確認しなくても、結果をそのまま別の配列のインデックスとして使用できます。</p>
+            <h3><a name="W_811389549_972680_PageTOC_WHERE_"></a>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="W_811389549_957830_Keywords_WHERE__"></a>例2</h3>
+            <p class="Code">; Create an integer array 0,1,2,...9</p>
+            <p class="Code">array = INDGEN(10)</p>
+            <p class="Code">; Change all elements that are greater than 5 to 5</p>
+            <p class="Code">array[WHERE(array GT 5, /NULL)] = 5</p>
+            <p class="Code">PRINT, array</p>
+            <p class="Code">;</p>
+            <p class="Code">; Change all elements that are greater than 10 to 10.</p>
+            <p class="Code">; Since there are none, WHERE will return !NULL and array will be unchanged:</p>
+            <p class="Code">array[WHERE(array GT 10, /NULL)] = 10</p>
+            <p class="Code">PRINT, array</p>
+            <p>IDLの出力:</p>
+            <p class="Code">  0  1  2  3  4  5  5  5  5  5</p>
+            <p class="Code">  0  1  2  3  4  5  5  5  5  5</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>NULLキーワードを追加。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="array_indices.html">ARRAY_INDICES</a>, <a href="uniq.html#U_807064173_948328">UNIQ</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/conditionally_altering_a.html#arrays_3727706888_754337">配列要素の条件付き変更</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WHERE.html">https://www.nv5geospatialsoftware.com/docs/WHERE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WHERE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">原文 © NV5 Geospatial Solutions, Inc.</p>
+</footer>
+</body>
+</html>

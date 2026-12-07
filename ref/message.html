@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MESSAGE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MESSAGE.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/message@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/MESSAGE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">MESSAGE </h1>
+            <p>MESSAGEプロシージャは、IDLの組み込みルーチンと同じ仕組みを使って、エラーメッセージや情報メッセージを発行します。デフォルトでは、メッセージはエラーとして発行され、メッセージが出力されて、IDLが必要なエラー処理を実行します（エラー処理はCATCH、ON_ERROR、ON_IOERRORの各プロシージャで制御できます）。エラーを発行した副作用として、システム変数!ERROR_STATEが設定され、エラーメッセージのテキストが!ERROR_STATE.MSGに格納されます（エラーメッセージにオペレーティングシステム由来の部分がある場合は、!ERROR_STATE.SYS_MSGも更新されます）。</p>
+            <p>MESSAGEプロシージャは、次の用途に使用できます。</p>
+            <ol>
+                <li value="1">ユーザーが指定したテキストを含む、単純なエラーメッセージを発行する。</li>
+                <li value="2"><i>メッセージブロック</i>の特定のエラーを名前で指定し、必要に応じて引数を付けて発行する。この場合はNAMEキーワードが必要です。エラーがIDLのデフォルトのメッセージブロックに定義されていない場合は、BLOCKキーワードも必要です。この使い方の例については、<a href="define_msgblk.html">DEFINE_MSGBLK</a>と<a href="define_msgblk_from_file.html">DEFINE_MSGBLK_FROM_FILE</a>を参照してください。</li>
+                <li value="3">IDLで最後に発生したエラーを再発行する。CATCHプロシージャでエラーを捕捉している場合、CATCHブロックの中でMESSAGEのREISSUE_LASTキーワードを使用すると、エラーを呼び出し元に渡すことができます。例については、後述の<a href="#M_824365677_1016614">例2</a>を参照してください。</li>
+            </ol>
+            <p class="NoteIndent"><span class="autonumber"><span><i>注: </i></span></span>MESSAGEは、まずエラーを発行します。MESSAGEを呼び出したプロシージャでCATCHブロックも定義されている場合、CONTINUEキーワードまたはINFORMATIONALキーワードが設定されていなければ、エラーが発行された時点で、MESSAGEが出力するテキストが表示される<i>前に</i>、実行がCATCHブロックに移ります。</p>
+            <p>MESSAGEプロシージャの呼び出しによって実行が停止した場合は、トレースバック情報が自動的に表示されます。</p>
+            <h2 class="API">例</h2>
+            <p>MESSAGEの詳細については、「Additional Examples」（その他の例）を参照してください。</p>
+            <h3><a name="M_824365677_888701_Keywords_MESSAGE__"></a>例1</h3>
+            <p>例として、次の文が</p>
+            <p class="Code">message, 'Unexpected value encountered.'</p>
+            <p>CALCという名前のプロシージャの中で実行されたとします。エラーが発生すると、次のメッセージが出力され、</p>
+            <p class="Code">% CALC: Unexpected value encountered.</p>
+            <p>実行が停止します。</p>
+            <h2 class="API">構文</h2>
+            <p><i>単純なエラーメッセージを発行するには:</i></p>
+            <p class="Syntax">MESSAGE, [<i>Text</i>] [,&nbsp;/<a href="#M_824365677_965245">CONTINUE</a>] [,&nbsp;<a href="#M_824365677_965401">LEVEL</a>=<i>CallLevel</i>] [,&nbsp;/<a href="#M_824365677_888672">INFORMATIONAL</a>] [,&nbsp;/<a href="#M_824365677_888676">IOERROR</a>] [,&nbsp;/<a href="#M_824365677_965554">NONAME</a>] [,&nbsp;/<a href="#M_824365677_888682">NOPREFIX</a>] [,&nbsp;/<a href="#M_824365677_888686">NOPRINT</a>] [,&nbsp;/<a href="#M_824365677_1016373">RESET</a>]</p>
+            <p><i>メッセージブロックの名前付きメッセージを発行するには:</i></p>
+            <p class="Syntax">MESSAGE, [<i>Arg<sub>1</sub></i>, ... <i>Arg<sub>N</sub></i><i>,</i>]&nbsp;<a href="#M_824365677_965353">NAME</a>=<i>ErrorName</i> [,&nbsp;<a href="#M_824365677_888669">BLOCK</a>=<i>BlockName</i>] [,&nbsp;/<a href="#M_824365677_965245">CONTINUE</a>] [,&nbsp;<a href="#M_824365677_965401">LEVEL</a>=<i>CallLevel</i>] [,&nbsp;/<a href="#M_824365677_888672">INFORMATIONAL</a>] [,&nbsp;/<a href="#M_824365677_888676">IOERROR</a>] [,&nbsp;/<a href="#M_824365677_965554">NONAME</a>] [,&nbsp;/<a href="#M_824365677_888682">NOPREFIX</a>] [,&nbsp;/<a href="#M_824365677_888686">NOPRINT</a>] [,&nbsp;/<a href="#M_824365677_1016373">RESET</a>]</p>
+            <p><i>最後に発生したエラーを再発行するには:</i></p>
+            <p class="Syntax">MESSAGE, /<a href="#M_824365677_1016375">REISSUE_LAST</a></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Text</h3>
+            <p>単純なエラーメッセージに表示するテキストを指定する文字列です。<i>Text</i>が1次元の文字列配列の場合は、各文字列を別々の行にして、1つのエラーメッセージに連結します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Text</i>引数は、MESSAGEが単純なエラーメッセージを発行する場合、つまりNAMEキーワードもREISSUE_LASTキーワードも指定されていない場合にだけ使用されます。<i>Text</i>引数、NAMEキーワード、REISSUE_LASTキーワードの<i>いずれも</i>指定されていない場合、MESSAGEは何もせずに戻ります。</p>
+            <h3 class="Argument">Arg<sub><i>i</i></sub></h3>
+            <p>NAMEキーワード（および必要に応じてBLOCKキーワード）を使用して名前付きのエラーを発行する場合、<i>Arg<sub>i</sub></i>引数は、エラーの書式文字列に代入されます。詳細については、<a href="define_msgblk.html">DEFINE_MSGBLK</a>と<a href="define_msgblk_from_file.html">DEFINE_MSGBLK_FROM_FILE</a>の説明を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_888669"></a><a name="M_824365677_888669_Keywords_MESSAGE__"></a>BLOCK</h3>
+            <p>使用するIDLのメッセージブロックの名前を表す文字列を、このキーワードに設定します。このキーワードは、NAMEキーワードでメッセージ名も指定した場合にだけ有効です。</p>
+            <p>デフォルトでは、MESSAGEはIDL_MBLK_COREメッセージブロックのIDL_M_USER_ERRメッセージを発行します。デフォルト以外のエラーメッセージを発行したい場合は、独自のメッセージブロックとエラーメッセージを定義できます。詳細については、<a href="define_msgblk.html">DEFINE_MSGBLK</a>プロシージャと<a href="define_msgblk_from_file.html">DEFINE_MSGBLK_FROM_FILE</a>プロシージャを参照してください。現在定義されているメッセージブロックは、HELP, /MESSAGESコマンドで確認できます。</p>
+            <h3 class="Keyword"><a name="M_824365677_965245"></a><a name="M_824365677_965245_Keywords_MESSAGE__"></a>CONTINUE</h3>
+            <p>このキーワードを設定すると、エラーを発行した後、ON_ERRORで指定した動作を行わずに戻ります。エラーを報告した後も処理を続けたい場合に使用します。</p>
+            <h3 class="Keyword"><a name="M_824365677_888672"></a><a name="M_824365677_888672_Keywords_MESSAGE__"></a>INFORMATIONAL</h3>
+            <p>このキーワードを設定すると、エラーではなく情報メッセージのテキストを発行します。この場合、!ERROR_STATEは設定されません。情報メッセージを出力するかどうかは、<a href="../docs/creating-idl-programs/appendices/idl_environment_system_v.html#!QUIET">システム変数!QUIET</a>で制御します。</p>
+            <h3 class="Keyword"><a name="M_824365677_888676"></a><a name="M_824365677_888676_Keywords_MESSAGE__"></a>IOERROR</h3>
+            <p>このキーワードを設定すると、エラーが入出力の実行中に発生したことを示します。ON_ERRORの代わりに、ON_IOERRORプロシージャで指定した動作が実行されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_965401"></a><a name="M_824365677_965401_Keywords_MESSAGE__"></a>LEVEL</h3>
+            <p>多くのメッセージでは、MESSAGEを呼び出したルーチンの名前がメッセージテキストの先頭に付きます。LEVELキーワードに整数値を設定すると、現在の呼び出しチェーンでさらに上位にあるルーチンの名前を代わりに使用できます。LEVELの値は、次の表のように指定します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>LEVELの値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>現在実行中のルーチン。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&gt; 0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>対象とするルーチンの絶対的なインデックス。1はメインレベル（$MAIN$）、2は$MAIN$から呼び出されたルーチンを表し、以降も同様です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&lt; 0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>負の値は、現在のルーチンからさかのぼった、対象のルーチンの相対的なインデックスを表します。たとえば-1は、現在のルーチンの呼び出し元を表します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>LEVELキーワードを使用すると、エラー処理用の補助ルーチンをユーザーから見えないようにできます。次のプロシージャは、呼び出し元に代わってエラーを発行します。結果のメッセージには、エラー処理用のルーチンではなく、呼び出し元のルーチンの名前が表示されます。</p>
+            <p class="Code">pro THROW_ERROR, text</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;on_error, 2&nbsp;&nbsp;&nbsp;; Stop in caller</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;MESSAGE, LEVEL=-1, text</p>
+            <p class="Code">end</p>
+            <h3 class="Keyword"><a name="M_824365677_965353"></a><a name="M_824365677_965353_Keywords_MESSAGE__"></a>NAME</h3>
+            <p>発行するメッセージの名前を表す文字列を、このキーワードに設定します。デフォルトでは、MESSAGEはIDL_MBLK_COREメッセージブロックのIDL_M_USER_ERRメッセージを発行します。NAMEは、デフォルト以外のメッセージブロックにあるデフォルト以外のメッセージを発行するために、BLOCKキーワードと組み合わせて使用することがよくあります。</p>
+            <h3 class="Keyword"><a name="M_824365677_965554"></a><a name="M_824365677_965554_Keywords_MESSAGE__"></a>NONAME</h3>
+            <p>このキーワードを設定すると、エラーメッセージの先頭に、メッセージを発行したルーチンの名前を出力しません。</p>
+            <h3 class="Keyword"><a name="M_824365677_888682"></a><a name="M_824365677_888682_Keywords_MESSAGE__"></a>NOPREFIX</h3>
+            <p>通常、メッセージの先頭には、メッセージの接頭辞文字列（システム変数!ERROR_STATEのMSG_PREFIXフィールドで指定）が付きます。このキーワードを設定すると、接頭辞を省略します。</p>
+            <h3 class="Keyword"><a name="M_824365677_888686"></a><a name="M_824365677_888686_Keywords_MESSAGE__"></a>NOPRINT</h3>
+            <p>このキーワードを設定すると、メッセージを画面に出力せず、その他の動作だけを表示なしで行います。エラーに関するシステム変数は、通常どおり更新されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_1016375"></a><a name="M_824365677_1016375_Keywords_MESSAGE__"></a>REISSUE_LAST</h3>
+            <p>このキーワードを設定すると、IDLが最後に発行したエラーを再発行します。このキーワードをCATCHプロシージャと組み合わせて使用すると、呼び出したコードで発生したエラーを捕捉し、回復のための処理を行ってから、通常どおりにエラーを発行できます。この方法の例については、後述の例を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードを指定した場合、通常の引数やほかのキーワードは指定できません。</p>
+            <h3 class="Keyword"><a name="M_824365677_1016373"></a><a name="M_824365677_1016373_Keywords_MESSAGE__"></a>RESET</h3>
+            <p>このキーワードを設定すると、システム変数<a href="../docs/creating-idl-programs/appendices/error_handling_system_va.html#ERROR_STATE">!ERROR_STATE</a>を「成功」の状態に戻し、<a href="help.html#H_835179117_748700">HELP</a>プロシージャのLAST_MESSAGEキーワードで使用するために保存されている内部のトレースバック情報を消去します。</p>
+            <h2 class="API">その他の例</h2>
+            <h3><a name="M_824365677_1016614"></a><a name="M_824365677_1016614_Keywords_MESSAGE__"></a>例2</h3>
+            <p>この例では、CATCHプロシージャとMESSAGEプロシージャのREISSUE_LASTキーワードを使用して、エラーを制御する方法を示します。ここでは、同じ大きさの2つの画像変数をポインターのヒープ変数として作成して返す、GET_TWO_POINTERSという名前のプロシージャを作成します。このような処理では、システムに両方の画像を割り当てるだけのメモリーがないことが問題になる可能性があります。この処理は「すべて成功するか、何もしないか」のどちらかにしたいので、両方の変数を確保できなかった場合は、呼び出し元にエラーを伝える前に、確保できた方の変数を解放する必要があります。</p>
+            <p class="Code">PRO GET_TWO_POINTERS, D1, D2, P1, P2</p>
+            <p class="Code">&nbsp;&nbsp;; [D1, D2] - Input dimensions</p>
+            <p class="Code">&nbsp;&nbsp;; P1, P2 - Variables to receive pointers to images</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;ON_ERROR, 2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; When we reissue error, have</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; control returned to caller.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;nullPtr = PTR_NEW()&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Create a NULL pointer.</p>
+            <p class="Code">&nbsp;&nbsp;P1 = (P2 = nullPtr)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Set both pointers to NULL.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;CATCH, error&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Establish catch block.</p>
+            <p class="Code">&nbsp;&nbsp;IF (error NE 0) THEN BEGIN&nbsp;&nbsp;&nbsp;; An error occurs.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CATCH, /CANCEL&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Cancel catch block so an error</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; here will not cause looping.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PTR_FREE, P1, P2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; If P1 or P2 are non-NULL, free</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;P1 = (P2 = nullPtr)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; them so caller sees NULL pointers.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE, /REISSUE_LAST&nbsp;&nbsp;&nbsp;&nbsp;; Reissue the error. The caller</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; will get control.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; This line is never reached, because MESSAGE causes an</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; implicit return to the calling routine.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;P1 = PTR_NEW(BYTARR(D1, D2))&nbsp;&nbsp;; Get first image.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;P2 = PTR_NEW(BYTARR(D1, D2))&nbsp;&nbsp;; Get second image.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; We now have both images and can safely return.</p>
+            <p class="Code">END</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>TRACEBACKキーワードを非推奨にした</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>REISSUE_LASTキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>文字列配列を扱えるようにした。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="catch.html">CATCH</a>, <a href="define_msgblk.html">DEFINE_MSGBLK</a>, <a href="define_msgblk_from_file.html">DEFINE_MSGBLK_FROM_FILE</a>, <a href="on_error.html#O_828691053_889555">ON_ERROR</a>, <a href="on_ioerror.html#O_828691053_889589">ON_IOERROR</a>, <a href="strmessage.html#S_820040301_1069479">STRMESSAGE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MESSAGE.html">https://www.nv5geospatialsoftware.com/docs/MESSAGE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MESSAGE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

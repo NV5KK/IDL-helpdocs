@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REBIN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/REBIN.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/rebin@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/REBIN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">REBIN </h1>
+            <p>REBIN関数は、ベクトルや配列の大きさを、パラメーター<i>D<sub>i</sub></i>で指定した次元に変更します。指定する次元は、元の次元の整数倍か約数でなければなりません。各次元の拡大や縮小はほかの次元とは独立しているため、次元ごとに異なる倍率で拡大や縮小ができます。</p>
+            <p>求める結果の次元が元の次元の整数倍でない場合は、CONGRID関数を使用してください。</p>
+            <h2 class="API">例</h2>
+            <p>次のように入力して、簡単な画像を作成して表示します。</p>
+            <p class="Code">D = SIN(DIST(50)/4)</p>
+            <p class="Code">im = IMAGE(D)</p>
+            <p>次のように入力して、画像を元の5倍の大きさに変更し、結果を表示します。</p>
+            <p class="Code">D = REBIN(D, 250, 250)</p>
+            <p class="Code">im = IMAGE(D)</p>
+            <p class="Code">&nbsp;</p>
+            <p>画像の配列を元の大きさで表示した後、REBIN&nbsp;で拡大します。</p>
+            <p class="Code">; Select the file.</p>
+            <p class="Code">file = FILEPATH('convec.dat', SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use READ_BINARY to read in the data,</p>
+            <p class="Code">; specifying known data dimensions.</p>
+            <p class="Code">convec_image = READ_BINARY(file, DATA_DIMS = [248, 248])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the IMAGE function to display</p>
+            <p class="Code">; the original image with a color table.</p>
+            <p class="Code">im = IMAGE(convec_image, RGB_TABLE=28)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the REBIN function to increase the</p>
+            <p class="Code">; image array size to three times the original size</p>
+            <p class="Code">rebinIm = REBIN(convec_image, 744, 744)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the resized image in a new window with a color table.</p>
+            <p class="Code">im2 = IMAGE(rebinIm, RGB_TABLE=28)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = REBIN( <i>Array</i>, <i>D<sub>1</sub></i>,... [,&nbsp;/<a href="#R_822202989_678500">SAMPLE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定した次元に大きさを変更した配列またはベクトルを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>リサンプリングする配列です。<i>Array</i>には、複素数と文字列以外の任意の基本型を指定できます。</p>
+            <h3 class="Argument">D<sub><i>i</i></sub></h3>
+            <p>結果の次元を指定する配列、または一連のスカラー式です。引数を1つだけ指定する場合は、スカラー式または要素数64までの配列を指定できます。複数の引数を指定する場合は、すべてスカラー式でなければなりません。指定できる次元は64までです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リサンプリングした結果の配列の次元は、対応する元の次元の整数倍か約数でなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_678500"></a>SAMPLE</h3>
+            <p>通常、REBINは、拡大するときには双線形補間を、縮小するときには近傍の平均を使用します。SAMPLEキーワードを設定すると、拡大と縮小のどちらでも最近傍のサンプリングを使用します。双線形補間のほうが高品質な結果が得られますが、時間がかかります。</p>
+            <h2 class="API"><a name="R_822202989_815326_PageTOC_REBIN_"></a>REBINが使用する規則</h2>
+            <p>元のベクトル<i>X </i>の要素数を<i>n</i>、結果の要素数を<i>m</i>とします。</p>
+            <p><i>f</i> = <i>n/m</i>を、元のベクトル<i>X</i>の大きさと結果の大きさの比とします。<i>n</i> &lt; <i>m</i>（拡大）の場合は1/<i>f</i>が整数でなければならず、縮小（<i>n</i> &gt; <i>m</i>）の場合は<i>f</i>が整数でなければなりません。大きさの変更の各方法は、次のように表せます。</p>
+            <ul>
+                <li>拡大、<i>n</i> &lt; <i>m</i>、SAMPLE = 0: <i>Y<sub>i</sub></i> = <i>F</i>(<i>X</i>, <i>f </i>•<i>i</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 0, 1, ... , <i>m</i>-1</li>
+            </ul>
+            <p class="indent"><i>X</i>を位置<i>p</i>で補間する線形補間の関数<i>F</i>(<i>X</i>, <i>p</i>)は、次のように定義されます。</p>
+            <p>
+                <img src="../img/2928beae55403976.jpg" alt="">
+            </p>
+            <ul>
+                <li>拡大、<i>n</i> &lt; <i>m</i>、SAMPLE = 1:</li>
+            </ul>
+            <p>
+                <img src="../img/83751c341d351832.jpg" alt="">
+            </p>
+            <ul>
+                <li>縮小、<i>n</i> &gt; <i>m</i>、SAMPLE = 0:</li>
+            </ul>
+            <p>
+                <img src="../img/ce4077c90c87f101.jpg" alt="">
+            </p>
+            <ul>
+                <li>縮小、<i>n</i> &gt; <i>m</i>、SAMPLE = 1:</li>
+            </ul>
+            <p>
+                <img src="../img/67d05f04230099a8.jpg" alt="">
+            </p>
+            <ul>
+                <li>変更なし、<i>n</i> = <i>m</i>: <i>Y<sub>i</sub></i> = <i>X<sub>i</sub></i></li>
+            </ul>
+            <h2 class="API"><a name="R_822202989_678502_PageTOC_REBIN_"></a>拡大するときの端点の影響</h2>
+            <p>配列を拡大するとき、REBINは<i>内挿</i>を行い、<i>外挿</i>は行いません。<i>n</i>要素の入力の配列にある<i>n</i>-1個の区間は、それぞれ<i>m</i>要素の出力の配列に<i>m/n</i>個の補間値を生成します。結果の最後の<i>m/n</i>個の点は、その補間値が入力の配列の範囲外になるため、入力の配列の要素<i>n</i>-1を複製して得られます。</p>
+            <p>例:</p>
+            <p class="Code">; A four point vector:<br>A = [0, 10, 20, 30]<br><br>; Expand by a factor of 3:<br>B = REBIN(A, 12)<br><br>PRINT, B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0 3 6 10 13 16 20 23 26 30 30 30</p>
+            <p>最後の要素が3回繰り返されていることに注意してください。この影響が望ましくない場合は、INTERPOLATE関数を使用してください。たとえば、0から30までの区間から等間隔の補間値を12個作るには、次のようにします。</p>
+            <p class="Code">B = INTERPOLATE(A, 3./11. * FINDGEN(12))<br>PRINT, B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0 2 5 8 10 13 16 19 21 24 27 30</p>
+            <p>ここで、サンプリングの比は(<i>n</i> - 1)/(<i>m</i> - 1)です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">次元の最大数を64に変更</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="congrid.html">CONGRID</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/REBIN.html">https://www.nv5geospatialsoftware.com/docs/REBIN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/REBIN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GETENV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GETENV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GETENV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_677069"></a><a name="G_845992557_28024"></a>GETENV </h1>
+            <p>GETENV関数は、IDLのプロセスの環境から、指定した1つ以上の環境変数の値を返します。</p>
+            <h4><a name="G_845992557_856777_PageTOC_GETENV_"></a>プロセスの環境について</h4>
+            <p>どのプロセスにも、環境変数で構成される<i>環境</i>があり、各環境変数には文字列の値が関連付けられています。環境変数の中には、シェルにプログラムを探す場所を伝えるPATHのように、常に存在するものもあります。それ以外の環境変数は、シェルで対話的に、<code>.login</code>のようなUNIXの起動ファイルで、またはWindowsのコントロールパネルで、ユーザーが追加できます。</p>
+            <p>プロセスが作成されると、そのプロセスには親プロセスの環境のコピーが渡されます。IDLも例外ではありません。IDLは起動時に、親プロセス（対話的なシェル、ウィンドウシステムのデスクトップ環境、その他のプロセスなど）の環境のコピーを引き継ぎます。同様に、IDLが作成する子プロセス（SPAWNプロシージャで作成するものなど）は、IDLの現在の環境のコピーを引き継ぎます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>環境変数はIDLの機能ではなく、すべてのプロセスの一部であることを理解しておくことが重要です。環境変数は一種のグローバルなメモリーとして使用することもできますが、そのような使い方は避けてください。その役割には、IDLのヒープ変数（ポインターやオブジェクト参照）、IDLのシステム変数、共通ブロックを使用してください。環境変数は、子プロセスとのやり取りに使用してください。たとえば、SPAWNを呼び出す前に環境変数SHELLの値を設定して、SPAWNが実行するシェルを変更します。</p>
+            <h2 class="API">例</h2>
+            <p>現在のUNIXのシェルの名前を出力するには、次のコマンドを入力します。</p>
+            <p class="Code">PRINT, 'The current shell is: ', GETENV('SHELL')</p>
+            <p>IDLが一時ファイルを置くべきだと考えるディレクトリのパスを変数<code>mytemp</code>に格納するには、次の文を使用します。</p>
+            <p class="Code">mytemp = GETENV('IDL_TMPDIR')</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GETENV(&nbsp;<i>Name </i>[,&nbsp;/<a href="#G_845992557_887078">ENVIRONMENT</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>IDLのプロセスの環境から、環境変数<i>Name</i>の値を返します。<i>Name</i>が環境に存在しない場合は、空の文字列を返します。<i>Name</i>が配列の場合、結果は同じ構造になり、各要素には<i>Name</i>の対応する要素の値が入ります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>値を取得する環境変数の名前を含む、スカラーの文字列または文字列配列の変数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXでは、環境変数の名前は大文字と小文字を区別します。Windowsでは大文字と小文字を区別しませんが、例外が1つあります。環境変数IDL_TMPDIRは特別に扱われるため、常に大文字で指定してください。</p>
+            <h4><a name="G_845992557_870456_PageTOC_GETENV_"></a>環境変数IDL_TMPDIRの特別な扱い</h4>
+            <p>通常、GETENVは、特別な処理を行わずに指定した名前を環境から探し、見つからない場合は空の文字列を返します。しかし、<i>Name</i>の値に大文字の文字列「IDL_TMPDIR」を指定すると、GETENVは次の特別な処理を行います。</p>
+            <ul>
+                <li>IDL_TMPDIRの設定がNULL以外の値を持つ場合、GETENVはその設定の値を返します。この設定について詳しくは、<a href="../docs/creating-idl-programs/appendices/prefs_directory.html#preferences_2247882535_1025600">IDL_TMPDIR</a>を参照してください。</li>
+                <li>UNIXシステムでは、IDLは標準の環境変数TMPDIRの値を使用します。TMPDIRが定義されていない場合、IDLはオペレーティングシステムやベンダーの慣例に基づいて、適切な一時ディレクトリを選びます。</li>
+                <li>Windowsシステムでは、IDLはWindowsが提供する値を使用します。これは、環境変数TMPの値、環境変数TEMPの値、現在のWindowsのバージョンのデフォルト値のうち、最初に定義されているものです。</li>
+            </ul>
+            <p>この特別な処理には、次の利点があります。</p>
+            <ul>
+                <li>IDL_TMPDIRは常に一時ディレクトリのパスを返すため、IDLのコードは追加の作業なしにすぐに使用できます。</li>
+                <li>デフォルトの動作では、システムで定義された一時ファイルの場所を使用します。そのため、IDLのアプリケーションは、使用しているプラットフォームの標準の慣例に自動的に従います。</li>
+                <li>サイトの事情によって、標準以外の場所を使用する必要がある場合もあります。IDL_TMPDIRの設定を使用すると、そのような要件に簡単かつ柔軟に対応できます。</li>
+            </ul>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="G_845992557_887078"></a><a name="G_845992557_887078_Keywords_GETENV__"></a>ENVIRONMENT</h3>
+            <p>このキーワードを設定すると、現在のプロセスのすべてのエントリーを含む文字列配列を返します。1つの要素に1つの変数が、SETENVの形式（Variable=<i>Value</i>）で入ります。ENVIRONMENTを設定した場合は、<i>Name</i>引数を指定しないでください。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="setenv.html#S_820040301_678708">SETENV</a></p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>ENVIRONMENTキーワードをすべてのプラットフォームで使用できるように変更</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GETENV.html">https://www.nv5geospatialsoftware.com/docs/GETENV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GETENV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

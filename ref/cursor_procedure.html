@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CURSOR Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CURSOR_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CURSOR_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CURSOR Procedure</h1>
+            <p>CURSORプロシージャは、現在のグラフィックスデバイスから、対話型のグラフィックスカーソルの位置を読み取ります。すべてのグラフィックスデバイスが対話型のカーソルを持つわけではないことに注意してください。CURSORは、デバイスのグラフィックスカーソルを有効にし、オプションで、操作する人がカーソルを配置するまで待ちます。マウスのあるデバイスでは、通常、CURSORはマウスのボタンが押される（またはすでに押されている）まで待ちます。マウスのボタンがない場合、CURSORはキーボードのキーが押されるまで待ちます。<i>X </i>引数と<i>Y </i>引数は、カーソルの位置を受け取る名前付き変数です。通常、位置はデータ座標で報告されますが、DATA、DEVICE、NORMALの各キーワードで座標系を明示的に指定することもできます。</p>
+            <p>CURSORから戻ると、システム変数!MOUSEの<code>button</code>フィールドにボタンの状態が設定されます。マウスの各ボタンには、buttonフィールドの1ビットが割り当てられています。一般的な3ボタンのマウスでは、ビット0が最も左のボタン（値 = 1）、ビット1が中央のボタン（値 = 2）、ビット2が最も右のボタン（値 = 4）です。</p>
+            <h2 class="API">例</h2>
+            <p>グラフィックスカーソルを有効にし、グラフィックスウィンドウで点を選択して、カーソルの位置をデバイス座標で返します。次のように入力します。</p>
+            <p class="Code">CURSOR, X, Y, /DEVICE</p>
+            <p>グラフィックスウィンドウの上にカーソルを移動し、マウスのボタンを押します。カーソルの位置がデバイス座標で変数XとYに格納されます。その位置にラベルを付けるには、次のように入力します。</p>
+            <p class="Code">XYOUTS, X, Y, 'X marks the spot.', /DEVICE</p>
+            <p>次の2つのプログラムは、対話型のグラフィックスカーソルとCURSORプロシージャの簡単な応用例を示しています。</p>
+            <p>1つ目のルーチンは、簡単な描画プログラムです。右のボタンが押されるまで、マウスの左または中央のボタンでマークした位置を直線でつなぎます。</p>
+            <p class="Code">PRO EX_DRAW</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Start with a blank screen:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ERASE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Get the initial point in normalized coordinates:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CURSOR, X, Y, /NORMAL, /DOWN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Repeat until right button is pressed. Get the second point.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Draw the line. Make the current second point be the new first.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WHILE (!MOUSE.button NE 4) DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CURSOR, X1, Y1, /NORM, /DOWN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PLOTS,[X,X1], [Y,Y1], /NORMAL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X = X1 &amp; Y = Y1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDWHILE</p>
+            <p class="Code">END</p>
+            <p>2つ目の簡単なプロシージャは、カーソルを使用してテキストを配置し、プロットにラベルを付けるのに使用できます。</p>
+            <p class="Code">; Text is the string to be written on the screen:</p>
+            <p class="Code">PRO LABEL, TEXT</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Ask the user to mark the position:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, 'Use the mouse to mark the text position:'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Get the cursor position after pressing any button:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CURSOR, X, Y, /NORMAL, /DOWN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Write the text at the specified position.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; The NOCLIP keyword is used to ensure that</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; the text will appear even if it is outside</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; the plotting region.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, X, Y, TEXT, /NORMAL, /NOCLIP</p>
+            <p class="Code">END</p>
+            <p>コマンドラインで、ウィンドウに表示したいテキストの文字列を<code>TEXT</code>に設定します。たとえば、次のように入力します。</p>
+            <p class="Code">Text = 'My Sample Text'</p>
+            <p>コマンドラインで次のように入力して、プログラムをコンパイルして実行し、テキストの文字列をプロシージャに渡します。</p>
+            <p class="Code">LABEL, TEXT</p>
+            <p>次に、ポインティングデバイスをウィンドウ内の目的の位置に移動し、ロケーターのボタンをクリックします。注釈のテキストの大きさやフォントを指定できるように、LABELプロシージャをどのように拡張できるか考えてみてください。</p>
+            <h3><a name="dg_routines_3604229493_880402"></a>ドローウィジェットではCURSORを使用しない</h3>
+            <p>CURSORプロシージャは、IDLのダイレクトグラフィックスのウィンドウでだけ使用するものであることに注意してください。ドローウィジェットでは使用しないでください。ドローウィジェットからカーソルの位置とボタンの状態の情報を得るには、WIDGET_DRAWのBUTTON_EVENTSキーワードとMOTION_EVENTSキーワードを設定し、カーソルのイベントに応じてドローウィジェットが返す構造体の、X、Y、PRESS、RELEASEの各フィールドを調べます。詳しくは、<a href="widget_draw.html">WIDGET_DRAW</a>を参照してください。</p>
+            <h3><a name="dg_routines_3604229493_880407"></a>TEKデバイスでのCURSORの使用</h3>
+            <p>Tektronixの端末でCURSORプロシージャを正しく動作させるには、コマンド<code>DEVICE, GIN_CHARS=6</code>を実行する必要がある場合があることに注意してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CURSOR, <i>X</i>, <i>Y</i> [,&nbsp;<i>Wait | </i>[,&nbsp;/<a href="#dg_routines_3604229493_880491">CHANGE</a> | , /<a href="#dg_routines_3604229493_880497">DOWN</a> | ,&nbsp;/<a href="#dg_routines_3604229493_880506">NOWAIT</a> | , /<a href="#dg_routines_3604229493_880509">UP</a> | , /<a href="#dg_routines_3604229493_880512">WAIT</a>]] [,&nbsp;/<a href="#dg_routines_3604229493_880494">DATA</a> | ,&nbsp;/<a href="#dg_routines_3604229493_880500">DEVICE</a>, | , /<a href="#dg_routines_3604229493_880503">NORMAL</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>カーソルの現在の列の位置を受け取る名前付き変数です。</p>
+            <h3 class="Argument">Y</h3>
+            <p>カーソルの現在の行の位置を受け取る名前付き変数です。</p>
+            <h3 class="Argument">Wait</h3>
+            <p>CURSORから戻る条件を指定する整数です。このパラメーターは、待ち方の種類を指定する下記のキーワードパラメーターと置き換えて使用できます。デフォルト値は1です。各待ち方の種類を下の表で説明します。</p>
+            <p>すべての待ち方のモードが、すべてのディスプレイデバイスで機能するわけではないことに注意してください。</p>
+            <table style="caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Waitの値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>対応するキーワード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>NOWAIT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>すぐに戻ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>WAIT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ボタンが押されていれば戻ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>CHANGE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ボタンが押されたとき、離されたとき、またはポインターが移動したときに戻ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>DOWN</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ボタンが押される変化を検出したときに戻ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>UP</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>ボタンが離される変化を検出したときに戻ります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880491"></a>CHANGE</h3>
+            <p>このキーワードを設定すると、現在選択されているウィンドウ内でのポインターの移動か、ボタンの状態の変化を待ちます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880494"></a>DATA</h3>
+            <p>このキーワードを設定すると、<i>X</i>と<i>Y</i>をデータ座標で返します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880497"></a>DOWN</h3>
+            <p>このキーワードを設定すると、現在選択されているウィンドウ内で、ボタンが押される変化を待ちます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880500"></a>DEVICE</h3>
+            <p>このキーワードを設定すると、<i>X</i>と<i>Y</i>をデバイス座標で返します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880503"></a>NORMAL</h3>
+            <p>このキーワードを設定すると、<i>X</i>と<i>Y</i>を正規化座標で返します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880506"></a>NOWAIT</h3>
+            <p>このキーワードを設定すると、ポインターの位置とボタンの状態を読み取り、すぐに戻ります。ポインターが現在選択されているウィンドウ内にない場合は、デバイス座標-1, -1が返されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880509"></a>UP</h3>
+            <p>このキーワードを設定すると、現在のウィンドウ内で、ボタンが離される変化を待ちます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880512"></a>WAIT</h3>
+            <p>このキーワードを設定すると、現在選択されているウィンドウ内でボタンが押されるまで待ちます。ボタンがすでに押されている場合は、すぐに戻ります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="rdpix_procedure.html">RDPIX Procedure</a>, <a href="tvcrs_procedure.html">TVCRS Procedure</a>, <a href="../docs/direct-graphics/keywords_accepted_by_the.html#devices_517620971_144502">CURSOR_CROSSHAIR</a>（およびその他のCURSOR_キーワード）, <a href="widget_draw.html">WIDGET_DRAW</a>, <a href="../docs/creating-idl-programs/appendices/error_handling_system_va.html#!MOUSE">!MOUSE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CURSOR_Procedure.html">https://www.nv5geospatialsoftware.com/docs/CURSOR_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CURSOR_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CREATE_STRUCT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CREATE_STRUCT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CREATE_STRUCT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CREATE_STRUCT </h1>
+            <p>CREATE_STRUCT関数は、タグ名と値の組から構造体を作成します。CREATE_STRUCTを使用して、構造体を連結することもできます。</p>
+            <h2 class="API">例</h2>
+            <p>変数<i>P</i>に匿名構造体{ A: 1, B: 'xxx'}を作成するには、次のように入力します。</p>
+            <p class="Code">p = CREATE_STRUCT('A', 1, 'B', 'xxx')</p>
+            <p>この構造体にフィールド「FIRST」と「LAST」を追加するには、次のように入力します。</p>
+            <p class="Code">p = CREATE_STRUCT('FIRST', 0, p, 'LAST', 3)</p>
+            <p>結果の構造体は{ FIRST: 0, A: 1, B: 'xxx', LAST: 3}になります。</p>
+            <p>最後に、次の文を考えます。</p>
+            <p class="Code">s1 = {Struct1, Tag1:'AAA', Tag2:'BBB'}</p>
+            <p class="Code">s2 = {Struct2, TagA:100, TagB:200}</p>
+            <p class="Code">s3 = CREATE_STRUCT(NAME='Struct3', ['A','B','C'], 1, 2, s1, s2)</p>
+            <p>ここで、変数<code>s3</code>には、次の名前付き構造体が入ります。</p>
+            <p>{Struct3, A: 1, B: 2, C:{Struct1, Tag1: 'AAA', Tag2: 'BBB'}, TagA: 100, TagB: 200}</p>
+            <p><code>s3.C</code>の値自体が「Struct1」構造体になっていることに注意してください。これは、構造体変数<code>s1</code>は<i>Values</i>引数として解釈され、構造体変数<code>s2</code>は<i>Structures</i>引数として解釈されたためです。そのため、「Struct2」構造体のタグは、新しい構造体に直接含まれています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CREATE_STRUCT( <i>Tag<sub>1</sub></i>, <i>Values<sub>1</sub></i><i>, ..., Tag<sub>n</sub></i><i>, Values<sub>n</sub></i><i>,&nbsp;Structures<sub>n</sub></i>,&nbsp;NAME=<i>string</i>, /PRESERVE_CASE) </p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = CREATE_STRUCT( <i>Tags</i>, <i>Values<sub>1</sub></i><i>,</i> ..., <i>Values<sub>n</sub></i><i>,&nbsp;Structures<sub>n</sub></i>,&nbsp;NAME=<i>string</i>, /PRESERVE_CASE)</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したタグ名と値の組から作られる構造体を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Tags</h3>
+            <p>構造体のタグ名です。タグ名は、スカラーの文字列か、1つの文字列配列で指定します。スカラーの文字列で指定する場合は、タグ名と値を交互に指定します。文字列配列で指定する場合でも、値は個別に指定する必要があります。タグ名は引用符で囲みます。タグ名にIDLの<a href="../docs/creating-idl-programs/appendices/reswords.html#reswords_964592964_996918">予約語</a>は使用できません。また、同じタグ名を複数の構造体で使用することはできますが、1つの構造体の中では一意でなければなりません。タグ名はIDLの識別子の規則に従います。先頭は英字でなければならず、それ以降の文字には英字、数字、アンダースコア、ドル記号を使用でき、大文字と小文字は区別しません（ただし、下記のPRESERVE_CASEキーワードを参照してください）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>タグ名にスペースが含まれている場合、CREATE_STRUCTはスペースをアンダースコアに置き換えます。たとえば、タグ名に<code>'my tag'</code>を指定すると、<code>'my_tag'</code>という名前のタグが作成されます。</p>
+            <h3 class="Argument">Values</h3>
+            <p>構造体のフィールドの値です。<i>Values</i>引数の数は、<i>Tags</i>引数の数（タグをスカラーの文字列で指定した場合）か、<i>Tags</i>配列の要素数（タグを1つの配列で指定した場合）と一致しなければなりません。</p>
+            <h3 class="Argument">Structures</h3>
+            <p>タグと値を新しい構造体に挿入する、0個以上の既存の構造体変数です。この方法で構造体を連結する場合は、次の規則が適用されます。</p>
+            <ul>
+                <li><i>Tags</i>引数で指定したものも既存の構造体変数に含まれるものも、すべてのタグ名は一意でなければなりません。</li>
+                <li><i>Structures</i>引数で指定した名前付き構造体の名前は、新しく作成する構造体では使用されません。</li>
+                <li>CREATE_STRUCTの呼び出しでは、<i>Structures</i>引数を、<i>Tags</i>引数と<i>Values</i>引数のグループのあいだに挟むことができます。ただし、各グループの<i>Tags</i>と<i>Values</i>の数が等しくなるように注意してください。そうしないと、構造体のデータを個別のタグと値として含めるつもりが、構造体変数を1つのタグの値として挿入してしまうことがあります。</li>
+            </ul>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">NAME</h3>
+            <p>名前付き構造体を作成するには、このキーワードに構造体の名前を指定する文字列を設定します。このキーワードを指定しない場合は、匿名構造体を作成します。構造体の名前の先頭は英字でなければならず、それ以降の文字には英字、数字、アンダースコア、ドル記号を使用でき、大文字と小文字は区別しません。</p>
+            <p>NAMEを指定し、通常の引数（タグ、値、構造体）を指定しない場合、CREATE_STRUCTは既知の型の構造体を返します。その構造体は、IDLの内部にある既知の名前付き構造体の表から取得するか、現在のIDLの検索パス（!PATH）でその構造体に対応する__define.proファイルを見つけて実行することで得ます。そのため、次のIDLの文は同じ意味になります。</p>
+            <p class="Code">Result = { mystruct }</p>
+            <p class="Code">Result = CREATE_STRUCT(NAME='mystruct')</p>
+            <p>CREATE_STRUCTを使う方法は、構造体の名前を実行時に求める場合で、<a href="execute.html">EXECUTE</a>関数を使用できないとき（たとえば、EXECUTEが禁止されている無償のIDL Virtual Machineの環境で実行するコード）に便利です。</p>
+            <h3 class="Keyword">PRESERVE_CASE</h3>
+            <p>デフォルトでは、タグ名を構造体に挿入するときに、すべての小文字が自動的に大文字に変換されます。PRESERVE_CASEキーワードを設定すると、小文字をそのまま残します。例:</p>
+            <p class="Code">IDL&gt; a = create_struct('tag1', 1.0, 'TaG2', 2, /preserve_case)</p>
+            <p class="Code">IDL&gt; help, a</p>
+            <p class="Code_Indented">** Structure &lt;b5161400&gt;, 2 tags, length=8, data length=6, refs=1:</p>
+            <p class="Code_Indented">tag1            FLOAT           1.00000</p>
+            <p class="Code_Indented">TaG2            INT              2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">IDL&gt; print, tag_names(a)</p>
+            <p class="Code">tag1 TaG2</p>
+            <h4>注意事項:</h4>
+            <ol>
+                <li value="1">
+                    <p>IDLでは、構造体のタグ名を参照するときに、大文字と小文字をどのように組み合わせてもかまいません。タグ名の照合では、大文字と小文字は区別されません。これは、大文字と小文字が混在するタグ名を持つ構造体の配列を扱う場合も同じです。次に例を示します。<br><code>IDL&gt; a = create_struct('tag1', 1.0, 'TaG2', 2, /preserve_case)</code><br><code>IDL&gt; print, a.TAG1, a.tag1, a.TAG2, a.tag2</code><br><code>1.00000 &nbsp;&nbsp; 1.00000 &nbsp;&nbsp; 2 &nbsp;&nbsp; 2</code><br><code>IDL&gt; arr = replicate(a, 10)</code><br><code>IDL&gt; arr[5] = {TAG1: 2.0, TAG2: 3}</code><br><code>IDL&gt; print, tag_names(arr[5])</code><br><code>tag1 TaG2</code><br></p>
+                </li>
+                <li value="2">
+                    <p>波かっこ{ }を使用して作成した構造体では、IDLのコードで実際にどのように大文字と小文字を使用したかにかかわらず、タグは常に大文字になります。この動作は変わっていません。次に例を示します。<br><code>IDL&gt; b = {tag1: 3.14, Tag2: 5}<br><br>IDL&gt; help, b<br><br>** Structure &lt;83e80910&gt;, 2 tags, length=8, data length=6, refs=1:<br><br>TAG1&nbsp;&nbsp; FLOAT&nbsp;3.14000<br><br>TAG2&nbsp;&nbsp;INT&nbsp;&nbsp;&nbsp;5</code></p>
+                </li>
+                <li value="3">
+                    <p>タグの照合では大文字と小文字が区別されないため、大文字と小文字の違いだけで同じになる2つのタグ名を持つ構造体は作成できません。たとえば、タグ名が「tag1」と「TAG1」の構造体を作成しようとすると、エラーになります。</p>
+                </li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>NAMEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PRESERVE_CASEキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idl_validname.html">IDL_VALIDNAME</a>, <a href="n_tags.html">N_TAGS</a>, <a href="struct_assign.html">STRUCT_ASSIGN</a>, <a href="tag_names.html">TAG_NAMES</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/structures.html">IDLの構造体リファレンス</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CREATE_STRUCT.html">https://www.nv5geospatialsoftware.com/docs/CREATE_STRUCT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CREATE_STRUCT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

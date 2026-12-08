@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONVERT_COORD | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CONVERT_COORD.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CONVERT_COORD.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CONVERT_COORD </h1>
+            <p>CONVERT_COORD関数は、1組以上の座標を、IDLがサポートする座標系のあいだで変換します。</p>
+            <p>入力の座標<i>X</i>と、オプションの<i>Y</i>や<i>Z</i>は、DATA、DEVICE、NORMALの各キーワードを使用して、データ座標、デバイス座標、正規化座標のいずれかの形式で指定できます。デフォルトの入力の座標系はDATAです。出力の座標系は、TO_DATA、TO_DEVICE、TO_NORMALの各キーワードで指定します。</p>
+            <p>入力の点が3Dのデータ座標の場合は、必ずT3Dキーワードを設定してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CONVERT_COORDは、システム変数!X、!Y、!Z、!Pに現在格納されている値を使用して、座標の変換係数を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ウィンドウをサポートするデバイスでは、ウィンドウが開いていて、それが現在のウィンドウである場合にだけ、CONVERT_COORDは有効な結果を返します。また、CONVERT_COORDはダイレクトグラフィックスのデバイスにだけ適用されます。</p>
+            <h2 class="API">例</h2>
+            <p>現在設定されている表示の変換を使用して、区間[0, 1]で、媒介変数で表した直線<i>x = t</i>、<i>y</i> = 2<i>t</i>、<i>z</i> = <i>t</i><sup>2</sup>に沿った11個の点を、データ座標からデバイス座標に変換します。</p>
+            <p class="Code">; Establish a valid transformation matrix:</p>
+            <p class="Code">SURFACE, DIST(20), /SAVE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make a vector of X values:</p>
+            <p class="Code">X = FINDGEN(11)/10.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert the coordinates. D will be a (3,11) element array:</p>
+            <p class="Code">D = CONVERT_COORD(X, 2*X, X^2, /T3D, /TO_DEVICE)</p>
+            <p>データ座標の(0, 1)から(5, 7)までの線の端点をデバイス座標に変換するには、次の文を使用します。</p>
+            <p class="Code">D = CONVERT_COORD([0, 5], [1, 7], /DATA, /TO_DEVICE)</p>
+            <p>完了すると、変数<i>D</i>は(3, 2)のベクトルになり、2つの端点の<i>x</i>、<i>y</i>、<i>z</i>の座標が入ります。</p>
+            <p>その他の例については、このトピックの末尾近くにある<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CONVERT_COORD( <i>X</i> [,&nbsp;<i>Y</i> [,&nbsp;<i>Z</i>]] [,&nbsp;/<a href="#dg_routines_3604229493_891419">DATA</a> | , /<a href="#dg_routines_3604229493_891423">DEVICE</a> | , /<a href="#dg_routines_3604229493_891430">NORMAL</a>] [,&nbsp;/<a href="#dg_routines_3604229493_891427">DOUBLE</a>][,&nbsp;/<a href="#dg_routines_3604229493_891434">T3D</a>] [,&nbsp;/<a href="#dg_routines_3604229493_891437">TO_DATA</a> | , /<a href="#dg_routines_3604229493_891440">TO_DEVICE</a> | , /<a href="#dg_routines_3604229493_891443">TO_NORMAL</a>] )</p>
+            <h2 class="API"><a name="dg_routines_3604229493_891406"></a>戻り値</h2>
+            <p>関数の結果は、n個の出力の座標の(<i>x, y, z</i>)成分を含む、(3, <i>n</i>)のベクトルです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>入力の座標のX成分を指定する、ベクトルまたはスカラーの引数です。引数を1つだけ指定する場合、<i>X</i>は、2つか3つのベクトルからなる配列（つまり、<code>(2,*)</code>か<code>(3,*)</code>）でなければなりません。この特別な場合は、<code>X[0,*]</code>がXの値、<code>X[1,*]</code>がYの値、<code>X[2,*]</code>がある場合はそれがZの値とみなされます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>入力のYの座標を指定する、オプションの引数です。</p>
+            <h3 class="Argument">Z</h3>
+            <p>入力のZの座標を指定する、オプションの引数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891419"></a>DATA</h3>
+            <p>入力の座標がデータ空間にある場合に、このキーワードを設定します（デフォルト）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891423"></a>DEVICE</h3>
+            <p>入力の座標がデバイス空間にある場合に、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891427"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、返す座標を倍精度にします。このキーワードを設定しない場合、デフォルトでは単精度の座標を返します（ただし、倍精度の引数を入力した場合は、返す座標も倍精度になります）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891430"></a>NORMAL</h3>
+            <p>入力の引数を、ウィンドウ全体を基準とする[0, 1]の正規化座標で指定する場合に、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891434"></a>T3D</h3>
+            <p>3Dの変換!P.Tを適用する場合に、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891437"></a>TO_DATA</h3>
+            <p>出力の座標をデータ空間にする場合に、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891440"></a>TO_DEVICE</h3>
+            <p>出力の座標をデバイス空間にする場合に、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891443"></a>TO_NORMAL</h3>
+            <p>このキーワードを設定すると、結果を、ウィンドウ全体を基準とする[0, 1]の正規化座標に変換します。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="dg_routines_3604229493_891460"></a>ダイレクトグラフィックスの3次元の座標変換</h3>
+            <p>T3Dキーワードを指定した場合、CONVERT_COORD関数は、座標系の変換で3次元の座標変換の処理（<a href="../docs/direct-graphics/coordinate_conversions.html#Using_DG_66131095_1031959">3次元の座標変換</a>で説明）を行います。たとえば、3次元の座標系が設定されている場合、データの点(0,&nbsp;1,&nbsp;2)のデバイス座標は、次のように計算できます。</p>
+            <p class="Code">D = CONVERT_COORD(0, 1, 2, /TO_DEVICE, /T3D, /DATA)</p>
+            <p><a name="dg_routines_3604229493_91088"></a>完了すると、3要素のベクトル<i>D</i>に、求めるデバイス座標が入ります。3次元の座標から2次元の座標に変換する処理は、IDLの関数として書くこともできます。次の関数は、3次元のデータ座標を受け取り、現在の変換行列を使用して2次元の正規化座標に変換した座標を含む、2要素のベクトルを返します。</p>
+            <p class="Code">FUNCTION CVT_TO_2D, X, Y, Z</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Make a homogeneous vector of normalized 3D coordinates:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;P = [!X.S[0] + !X.S[1] * X, !Y.S[0] + !Y.S[1] * Y, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;!Z.S[0] + !Z.S[1] * Z, 1]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Transform by !P.T:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;P = P # !P.T</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Return the scaled result as a two-element,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; two-dimensional, xy vector:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [P[0] / P[3], P[1] / P[3]]</p>
+            <p class="Code">END</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cv_coord.html">CV_COORD</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CONVERT_COORD.html">https://www.nv5geospatialsoftware.com/docs/CONVERT_COORD.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CONVERT_COORD.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HISTOGRAM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HISTOGRAM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HISTOGRAM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">HISTOGRAM </h1>
+            <p>HISTOGRAM関数は、<i>Array</i>の密度関数を計算します。最も単純な場合、添字<i>i</i>での密度関数の値は、引数の<i>Array</i>の要素のうち、値が<i>i</i>のものの数です。</p>
+            <p><i>F<sub>i</sub></i>を要素<i>i</i>の値（0 ≤ <i>i</i> &lt; <i>n</i>）とし、<i>H<sub>v</sub></i>をヒストグラム関数の結果（整数のベクトル）とします。このとき、ヒストグラム関数の定義は次のようになります。</p>
+            <p>
+                <img src="../img/297f03ffbbdd0f21.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/244eb1b30cbf4bd2.jpg" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>多数のビンを持つ配列の密度関数を求めるのに十分な仮想メモリーが、常にあるとは限りません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BINSIZE、MAX、MINに指定する値のデータ型は、<i>Array</i>引数のデータ型と一致させてください。これらのキーワードの値は<i>Array</i>のデータ型に変換されるため、データ型が一致しないと、望ましくない結果になることがあります。たとえば、入力の配列がバイト型の画像で、小数のビンの大きさを使用したい場合は、HISTOGRAMを呼び出す前に、入力の配列を浮動小数点数に変換してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>2変量の確率分布には、HIST_2D関数を使用します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>HISTOGRAMは、オプションで、各ビンに寄与した元の配列の添字のリストを含む配列を返すことができます。このリストは一般に逆インデックスリストと呼ばれ、ヒストグラムの一連のビンにどの配列の要素が集計されたかを効率よく調べることができます。逆インデックスリストの典型的な用途は、ヒストグラムや散布図の逆引きです。カーソルでヒストグラムのビンや2Dの散布図の位置をマークし、そのビンに含まれる元のデータ項目を強調表示します。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/4e25ef4d308bef42.png" alt="">
+            </p>
+            <p>この例では、画像のヒストグラムを計算し、ピクセル値の度数をプロットします。実行するには、コードをコピーしてIDL Workbenchに貼り付けてください。</p>
+            <p class="Code">; Read a flat binary file with an image.</p>
+            <p class="Code">file = FILE_WHICH('ctscan.dat')</p>
+            <p class="Code">scan = READ_BINARY(file, DATA_DIMS=[256,256])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the image histogram, using the default bin size of 1.</p>
+            <p class="Code">pdf = HISTOGRAM(scan, LOCATIONS=xbin)</p>
+            <p class="Code">cdf = TOTAL(pdf, /CUMULATIVE) / N_ELEMENTS(scan)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the image and its histogram, setting MAX_VALUE to exclude the spike</p>
+            <p class="Code">; at 0 caused by the black pixels.</p>
+            <p class="Code">pimage = IMAGE(scan, /ORDER, LAYOUT=[3,1,1], DIMENSIONS=[4*256,256], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Image')</p>
+            <p class="Code">phisto = PLOT(xbin, pdf, LAYOUT=[3,1,2], /CURRENT, XRANGE=[0,255], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Histogram', XTITLE='Pixel value', YTITLE='Frequency', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;MAX_VALUE=5e3, AXIS_STYLE=1, COLOR='red')</p>
+            <p class="Code">pcumul = PLOT(xbin, cdf, LAYOUT=[3,1,3], /CURRENT, XRANGE=[0,255], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Cumulative histogram', XTITLE='Pixel value', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YTITLE='Cumulative frequency', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;AXIS_STYLE=1, COLOR='blue')</p>
+            <p>HISTOGRAMの使い方について詳しくは、「その他の例」の節を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = HISTOGRAM( <i>Array</i> [,&nbsp;<a href="#H_835179117_677175">BINSIZE</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_677177">INPUT</a>=<i>variable</i>] [,&nbsp;<a href="#H_835179117_886107">LOCATIONS</a>=<i>variable</i>] [,&nbsp;<a href="#H_835179117_886113">MAX</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_677182">MIN</a>=<i>value</i>] [,&nbsp;/<a href="#H_835179117_197674">NAN</a>] [,&nbsp;<a href="#H_835179117_677184">NBINS</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_873903">OMAX</a>=<i>variable</i>] [,&nbsp;<a href="#H_835179117_677186">OMIN</a>=<i>variable</i>] [,&nbsp;/<a href="#H_835179117_677180">L64</a>&nbsp;|&nbsp;&nbsp;<a href="#H_835179117_677188">REVERSE_INDICES</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>入力した<i>Array</i>の密度関数に等しい、32ビットまたは64ビットの整数のベクトルを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>密度関数を計算する対象のベクトルまたは配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="H_835179117_677175"></a>BINSIZE</h3>
+            <p>このキーワードには、使用するビンの大きさを設定します。このキーワードを指定せず、NBINSも設定しない場合は、ビンの大きさとして1を使用します。NBINSを設定した場合、デフォルトはBINSIZE&nbsp;=&nbsp;(MAX –&nbsp;MIN)&nbsp;/&nbsp;(NBINS&nbsp;–&nbsp;1)です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BINSIZEに指定する値のデータ型は、<i>Array</i>引数のデータ型と一致させてください。BINSIZEは<i>Array</i>のデータ型に変換されるため、データ型が一致しないと、望ましくない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_677177"></a>INPUT</h3>
+            <p>このキーワードには、HISTOGRAMの出力に加算する配列を含む名前付き変数を設定します。<i>Array</i>の密度関数がINPUTの既存の内容に加算され、結果として返されます。この配列は、必要に応じて長整数型に変換されます。また、ヒストグラムを作るのに必要な数以上の要素を持っていなければなりません。このキーワードで部分和を指定すると、複数のヒストグラムを効率よく累積できます。</p>
+            <h3 class="Keyword"><a name="H_835179117_677180"></a>L64</h3>
+            <p>デフォルトでは、HISTOGRAMの戻り値は、可能であれば32ビット整数になり、処理する要素の数によって必要な場合は64ビット整数になります。L64を設定すると、常に64ビット整数を返します。L64は、<i>Result</i>の型と、REVERSE_INDICESキーワードの出力の型を制御します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>64ビットの結果を必要とする変数を作成できるのは、64ビット版のIDLだけです。お使いのIDLが64ビット版かどうかは、!VERSION.MEMORY_BITSの値で確認できます。</p>
+            <h3 class="Keyword"><a name="H_835179117_886107"></a>LOCATIONS</h3>
+            <p>このキーワードには、各ビンの開始位置を返す名前付き変数を設定します。開始位置は、MIN + <i>v</i>*BINSIZE（<i>v&nbsp;</i>=&nbsp;0,1,...,NBINS-1）で与えられます。LOCATIONSの要素数はResultと同じで、型は入力のArrayと同じです。</p>
+            <h3 class="Keyword"><a name="H_835179117_886113"></a>MAX</h3>
+            <p>このキーワードには、対象とする最大値を設定します。このキーワードを指定しない場合は、<i>Array</i>の最大値を検索します。このキーワードを指定せず、<i>Array</i>がバイト型の場合は、255を使用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MAXに指定する値のデータ型は、入力の配列のデータ型と一致させてください。MAXは入力の配列のデータ型に変換されるため、データ型が一致しないと、望ましくない結果になることがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NBINSを指定した場合、MAXの値はNBINS*BINSIZE + MINに調整されます。これにより、最後のビンの幅がほかのビンと同じになります。そのため、（最初に指定したMAXを超える）データの値が、さらに結果に含まれる場合があることに注意してください。</p>
+            <h3 class="Keyword"><a name="H_835179117_677182"></a>MIN</h3>
+            <p>このキーワードには、対象とする最小値を設定します。このキーワードを指定せず、<i>Array</i>がバイト型の場合は、0を使用します。このキーワードを指定せず、<i>Array</i>がバイト型でない場合は、<i>Array</i>の最小値を検索します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MINに指定する値のデータ型は、入力の配列のデータ型と一致させてください。MINは入力の配列のデータ型に変換されるため、データ型が一致しないと、望ましくない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_197674"></a>NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEE浮動小数点数の値<i>NaN</i>または<i>Infinity</i>が含まれていないかを確認します。値が<i>NaN</i>または<i>Infinity</i>の要素は、欠損データとして扱われます。</p>
+            <h3 class="Keyword"><a name="H_835179117_677184"></a>NBINS</h3>
+            <p>このキーワードには、使用するビンの数を設定します。BINSIZEを指定した場合、<i>Result</i>のビンの数はNBINSで、MINから始まりMIN+(NBINS–1)*BINSIZEで終わります。MAXを指定した場合、ビンはMINとMAXのあいだに等間隔に配置されます。NBINSをBINSIZEとMAXの両方と一緒に指定すると、エラーになります。</p>
+            <p>MIN、MAX、BINSIZEを指定せずにNBINSを定義した場合、値は(NBINS-1)個のビンに分配され、最後のデータの値は最後のビンに入ります。</p>
+            <h3 class="Keyword"><a name="H_835179117_873903"></a>OMAX</h3>
+            <p>このキーワードには、ヒストグラムの最後のビンの開始位置を格納する名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="H_835179117_677186"></a>OMIN</h3>
+            <p>このキーワードには、ヒストグラムの最初のビンの開始位置を格納する名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="H_835179117_677188"></a>REVERSE_INDICES</h3>
+            <p>このキーワードには、逆インデックスのリストを返す名前付き変数を設定します。可能な場合、このリストは32ビット整数のベクトルとして返され、その要素数は、ヒストグラムの要素数<i>N</i>と、ヒストグラムに含まれる配列の要素数の和に1を加えた数です。要素数が大きすぎて32ビット整数に収まらない場合や、L64キーワードを設定した場合は、REVERSE_INDICESは64ビット整数として返されます。</p>
+            <p>i<sup class="italic">番目 </sup>のビン（0 ≤ i &lt; <i>N</i>）に入る元の配列の要素の添字は、式R(R[i] : R[i+1]-1)で求められます。ここで、Rは逆インデックスのリストです。R[i]がR[i+1]と等しい場合、i<sup class="italic">番目</sup>のビンには要素がありません。</p>
+            <p>たとえば、配列Aのヒストグラムを作ります。</p>
+            <p class="Code">H = HISTOGRAM(A, REVERSE_INDICES = R)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set all elements of A that are in the ith bin of H to 0.</p>
+            <p class="Code">IF R[i] NE R[i+1] THEN A[R[R[I] : R[i+1]-1]] = 0</p>
+            <p>通常、上のコードは次のコードより効率的です。</p>
+            <p class="Code">bini = WHERE(A EQ i, count)</p>
+            <p class="Code">IF count NE 0 THEN A[bini] = 0</p>
+            <h2 class="API">その他の例</h2>
+            <p>
+                <img src="../img/5a5f6454a716824a.png" alt="">
+            </p>
+            <p class="Code">; Read the ENSO (El Nino Southern Oscillation) time series</p>
+            <p class="Code">; &nbsp;and set up a time vector.</p>
+            <p class="Code">enso = READ_BINARY(FILE_WHICH('elnino.dat'), DATA_TYPE=4, ENDIAN='little')</p>
+            <p class="Code">delta = 0.25 ; years</p>
+            <p class="Code">time = FINDGEN(N_ELEMENTS(enso))*delta + 1871</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Calculate histogram of series using bins of given width.</p>
+            <p class="Code">binsize = 0.1 ; in dimensionless units of ENSO index.</p>
+            <p class="Code">h_enso = HISTOGRAM(enso, BINSIZE=binsize, LOCATIONS=binvals)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display times series and histogram.</p>
+            <p class="Code">winsize = 500</p>
+            <p class="Code">w = WINDOW(DIMENSIONS=[2*winsize, winsize])</p>
+            <p class="Code">series = PLOT(time, enso, $</p>
+            <p class="Code_Indented">/CURRENT, $</p>
+            <p class="Code_Indented">POSITION=[0.10, 0.10, 0.65, 0.90], $</p>
+            <p class="Code_Indented">XSTYLE=3, $</p>
+            <p class="Code_Indented">XTITLE='Time (years)', $</p>
+            <p class="Code_Indented">YTITLE='ENSO Index', $</p>
+            <p class="Code_Indented">TITLE='El Ni!Sn!R!U~!No - Southern Oscillation (ENSO) Index (1871-1996)')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">; Add a dotted line to indicate the zero value.</p>
+            <p class="Code">zero1 = PLOT(series.xrange, [0,0], LINESTYLE='dotted', /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">histoplot = PLOT(h_enso, binvals, $</p>
+            <p class="Code_Indented">/CURRENT, $</p>
+            <p class="Code_Indented">POSITION=[0.70, 0.10, 0.95, 0.90], $</p>
+            <p class="Code_Indented">/STAIRSTEP, $</p>
+            <p class="Code_Indented">XTITLE='Frequency', $</p>
+            <p class="Code_Indented">TITLE='Histogram of ENSO Index Values')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">; Add a dotted line to indicate the zero value.</p>
+            <p class="Code">zero2 = PLOT(histoplot.xrange, [0,0], LINESTYLE='dotted', /OVERPLOT)</p>
+            <h3>NBINSを使用した例:</h3>
+            <p class="Code">data = FINDGEN(100)</p>
+            <p class="Code">myHist = HISTOGRAM(data, NBINS=2)</p>
+            <p class="Code">myHist2 = HISTOGRAM(data, NBINS=10)</p>
+            <p class="Code">PRINT, myHist</p>
+            <p class="Code">PRINT, myHist2</p>
+            <p>IDL&nbsp;は次のような結果を表示します（最後のビンには要素が1つしかないことに注意してください）。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;99&nbsp;           1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;          11&nbsp;           1</p>
+            <h3>NBINSとBINSIZEを使用した例:</h3>
+            <p class="Code">data = FINDGEN(100)</p>
+            <p class="Code">myHist = HISTOGRAM(data, BINSIZE=50, NBINS=2)</p>
+            <p class="Code">myHist2 = HISTOGRAM(data, BINSIZE=10, NBINS=10)</p>
+            <p class="Code">PRINT, myHist</p>
+            <p class="Code">PRINT, myHist2</p>
+            <p>IDL&nbsp;は次のような結果を表示します。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;50&nbsp;&nbsp;          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;50</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;10&nbsp;          10&nbsp;          10&nbsp;          10&nbsp;          10&nbsp;          10&nbsp;          10&nbsp; 10&nbsp;          10&nbsp;          10</p>
+            <h3>その他の例</h3>
+            <p>&nbsp;</p>
+            <p class="Code">; Create a simple, 2D dataset:<br>D = DIST(200)<br>; Plot the histogram of D with a bin size of 1 and the default<br>; minimum and maximum:<br>PLOT, HISTOGRAM(D)<br>; Plot a histogram considering only those values from 10 to 50 <br>; using a bin size of 4:<br>PLOT, HISTOGRAM(D, MIN = 10, MAX = 50, BINSIZE = 4)</p>
+            <p>HISTOGRAM関数を使用して、あるベクトルの要素のうち、添字が別のベクトルに含まれているものを増やすこともできます。ベクトルBが示すベクトルAの要素を増やすには、次のコマンドを使用します。</p>
+            <p class="Code">A = HISTOGRAM(B, INPUT=A, MIN=0, MAX=N_ELEMENTS(A)-1)</p>
+            <p>この方法は、添字が重複していても機能します。一方、次の文では、ベクトルBの中で要素が重複していても、どの要素にも1より多くは加算されません。</p>
+            <p class="Code">A[B] = A[B]+1</p>
+            <p>たとえば、次のコマンドの場合:</p>
+            <p class="Code">A = LONARR(5)<br>B = [2,2,3]<br>PRINT, HISTOGRAM(B, INPUT=A, MIN=0, MAX=4)<br></p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;0&nbsp; 0&nbsp; 2&nbsp; 1&nbsp; 0</p>
+            <p>次のコマンドは、</p>
+            <p class="Code">A = LONARR(5)<br>A[B] = A[B]+1<br>PRINT, A<br></p>
+            <p>次の結果になります。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;0&nbsp; 0&nbsp; 1&nbsp; 1&nbsp; 0</p>
+            <p>次の例は、HISTOGRAMの使い方を示しています。</p>
+            <p class="Code">PRO t_histogram<br>data = [[-5,  4,   2,  -8,  1], $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 3,  0,   5,  -5,  1], $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 6, -7,   4,  -4, -8], $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[-1, -5, -14,   2,  1]]<br>hist = HISTOGRAM(data)<br>bins = FINDGEN(N_ELEMENTS(hist)) + MIN(data)<br>PRINT, MIN(hist)<br>PRINT, bins<br>PLOT, bins, hist, YRANGE = [MIN(hist)-1, MAX(hist)+1], PSYM = 10, $<br>&nbsp;&nbsp;&nbsp;XTITLE = 'Bin Number', YTITLE = 'Density per Bin'<br>END<br></p>
+            <p>IDLの出力:</p>
+            <p class="Code">0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">-14.0000&nbsp;&nbsp;&nbsp;-13.0000&nbsp;&nbsp;&nbsp;-12.0000&nbsp;&nbsp;&nbsp;-11.0000&nbsp;&nbsp;&nbsp;-10.0000&nbsp;&nbsp;&nbsp;-9.00000</p>
+            <p class="Code">-8.00000&nbsp;&nbsp;&nbsp;-7.00000&nbsp;&nbsp;&nbsp;-6.00000&nbsp;&nbsp;&nbsp;-5.00000&nbsp;&nbsp;&nbsp;-4.00000&nbsp;&nbsp;&nbsp;-3.00000</p>
+            <p class="Code">-2.00000&nbsp;&nbsp;&nbsp;-1.00000&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code"> 4.00000&nbsp;&nbsp;&nbsp;&nbsp;5.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>LOCATIONSキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="h_eq_ct.html#H_835179117_931377">H_EQ_CT</a>,&nbsp; <a href="h_eq_int.html#H_835179117_759200">H_EQ_INT</a>,&nbsp; <a href="hist_2d.html#H_835179117_758132">HIST_2D</a>,&nbsp; <a href="hist_equal.html#H_835179117_758147">HIST_EQUAL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HISTOGRAM.html">https://www.nv5geospatialsoftware.com/docs/HISTOGRAM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HISTOGRAM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

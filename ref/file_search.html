@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_SEARCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_SEARCH.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/file_search@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_SEARCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine"><a name="F_848155245_893545"></a><a name="F_848155245_92438"></a>FILE_SEARCH </h1>
+            <p>FILE_SEARCH関数は、入力したパスの指定に一致するすべてのファイルの名前を含む文字列配列を返します。入力するパスの指定にはワイルドカード文字を含めることができ、複数のファイルに一致させることができます。</p>
+            <p>ファイルが存在するかどうかを調べるには、<a href="file_test.html">FILE_TEST</a>を使用します。</p>
+            <p><i>相対パス</i>とは、ほかの既知の場所を基準にしないと一意に解釈できないパスの指定です。通常、その場所はプロセスの現在の作業ディレクトリです。<i>完全修飾パス</i>とは、直接解釈できる、完全で一意なパスです。たとえば、<code>bin/idl</code>は相対パスで、<code>/usr/local/***/idl/bin/idl</code>は完全修飾パスです。デフォルトでは、FILE_SEARCHは入力の形式に従って、相対パスと完全修飾パスのどちらを返すかを決めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無限ループに陥るのを防ぐため、FILE_SEARCHルーチンはシンボリックリンクをたどりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FILE_SEARCH(<i>Path_Specification</i>) </p>
+            <p>再帰的に検索する場合は、次のようにします。</p>
+            <p class="Syntax"><i>Result</i> = FILE_SEARCH(<i>Path_Specification</i>, <i>Recur_Pattern</i>) </p>
+            <p class="Syntax"><b>Keywords:</b> <a href="#F_848155245_883932">COUNT</a>=<i>variable</i>, /<a href="#F_848155245_883934">EXPAND_ENVIRONMENT</a>, /<a href="#F_848155245_883941">EXPAND_TILDE</a>, /<a href="#F_848155245_883947">FOLD_CASE</a>, /<a href="#F_848155245_883949">FULLY_QUALIFY_PATH</a>, /<a href="#F_848155245_883957">ISSUE_ACCESS_ERROR</a>, /<a href="#F_848155245_883959">MARK_DIRECTORY</a>, /<a href="#F_848155245_883965">MATCH_ALL_INITIAL_DOT</a>&nbsp;|&nbsp;/<a href="#F_848155245_883967">MATCH_INITIAL_DOT</a>, /<a href="#F_848155245_883969">NOSORT</a>, /<a href="#NULL">NULL</a>, /<a href="#F_848155245_883975">QUOTE</a>, /<a href="#F_848155245_883984">TEST_DIRECTORY</a>, /<a href="#F_848155245_883986">TEST_EXECUTABLE</a>, /<a href="#F_848155245_883991">TEST_READ</a>, /<a href="#F_848155245_883994">TEST_REGULAR</a>, /<a href="#F_848155245_883996">TEST_WRITE</a>, /<a href="#F_848155245_883999">TEST_ZERO_LENGTH</a>, /<a href="#F_848155245_932747">WINDOWS_SHORT_NAMES</a></p>
+            <p class="Syntax"><b>UNIX-Only Keywords:</b> /<a href="#F_848155245_900969">TEST_BLOCK_SPECIAL</a>, /<a href="#F_848155245_900971">TEST_CHARACTER_SPECIAL</a>, /<a href="#F_848155245_900973">TEST_DANGLING_SYMLINK</a>, /<a href="#F_848155245_900983">TEST_GROUP</a>, /<a href="#F_848155245_900993">TEST_NAMED_PIPE</a>, /<a href="#F_848155245_901003">TEST_SETGID</a>, /<a href="#F_848155245_901005">TEST_SETUID</a>, /<a href="#F_848155245_901015">TEST_SOCKET</a>, /<a href="#F_848155245_901017">TEST_STICKY_BIT</a>, /<a href="#F_848155245_901019">TEST_SYMLINK</a>, /<a href="#F_848155245_901021">TEST_USER</a></p>
+            <h2 class="API">戻り値</h2>
+            <p>一致したファイル名をすべて、配列の1要素に1つのファイル名を入れた文字列配列で返します。入力した引数に一致する名前のファイルが存在しない場合は、文字列配列の代わりに空のスカラーの文字列を返します。/NULLキーワードを設定した場合、一致するものがなければ!NULLを返します。</p>
+            <p>入力したパスが相対パスであれば、結果も相対パスになります。入力が完全修飾パスであれば、結果も完全修飾パスになります。FULLY_QUALIFY_PATHキーワードを指定した場合は、入力の形式にかかわらず、結果は完全修飾パスになります。</p>
+            <h2 class="API">引数</h2>
+            <p>これらの引数のどちらにも、ワイルドカード文字を含めることができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ファイル名の長さの上限は、Windowsプラットフォームでは260文字、Unixプラットフォームでは1024文字です。<i>Path_Specification</i>（標準の検索）や<i>Path_Specification</i>（再帰検索）の値がこの上限より長い場合は、空の文字列が返されます。</p>
+            <h3 class="Argument">Path_Specification</h3>
+            <p>文字列型のスカラーまたは配列の変数です。次の2つの使い方があります。</p>
+            <p><b>標準</b>: <i>Path_Specification</i>引数を1つだけ指定して呼び出すと、FILE_SEARCHはその指定に一致するすべてのファイルを返します。これは、ファイルの指定にワイルドカード文字を使用したときに、ほとんどのオペレーティングシステムのコマンドインタープリターが行う処理と同じで、<i>ファイルのグロビング</i>と呼ばれることもあります。<i>Path_Specification</i>を指定しないか空の文字列を指定した場合、FILE_SEARCHはデフォルトのパターン<code>'*'</code>を使用し、現在のディレクトリのすべてのファイルに一致させます。</p>
+            <li><b>再帰</b>: 2つの引数を指定して呼び出すと、FILE_SEARCHは再帰的に検索します。FILE_SEARCHは<i>Path_Specification</i>の中のすべてのサブディレクトリを再帰的に調べます。各サブディレクトリの中で、<i>Recur_Pattern</i>引数のパターンに一致するすべてのファイルの名前を返します。この処理は、UNIXの<code>find(1)</code>コマンドが行う処理に似ています。<i>Path_Specification</i>に空の文字列を指定した場合、FILE_SEARCHは現在のディレクトリを検索します。</li>
+            <h3 class="Argument">Recur_Pattern</h3>
+            <p><i>Path_Specification</i>引数で指定したいずれかのディレクトリの中で一致させるファイルのパターンを含む、スカラーの文字列です。<i>Recur_Pattern</i>に空の文字列を指定した場合、FILE_SEARCHはデフォルトのパターン<code>'*'</code>を使用し、指定したディレクトリのすべてのファイルに一致させます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_883932"></a>COUNT</h3>
+            <p>見つかったファイルの数を格納する名前付き変数です。ファイルが見つからない場合は、0が返されます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883934"></a>EXPAND_ENVIRONMENT</h3>
+            <p>デフォルトでは、FILE_SEARCHは、入力したファイルの指定のパターンに含まれる環境変数の参照を展開するかどうかを、使用しているオペレーティングシステムの慣例に従って決めます。デフォルトでは、UNIXでは展開し、Microsoft Windowsでは展開しません。この動作を変更するには、EXPAND_ENVIRONMENTキーワードを使用します。0以外の値を設定すると、FILE_SEARCHはすべてのプラットフォームで環境変数を展開します。0を設定すると、展開しません。</p>
+            <p>入力したファイルのパターンで環境変数を展開する構文は、標準のUNIXシェル（<code>/bin/sh</code>）がサポートする構文に基づいています。</p>
+            <h3 class="Keyword"><a name="F_848155245_883941"></a>EXPAND_TILDE</h3>
+            <p>UNIXのCシェル（<code>/bin/csh</code>）や、その影響を受けたほかのツールのユーザーは、パスの先頭のチルダ（<code>~</code>）文字がホームディレクトリを表すことをよくご存じでしょう。パスの先頭にチルダだけがある場合（例: <code>~/directory/file</code>）は、コマンドを実行しているユーザーのホームディレクトリと同じ意味になり、チルダの後にユーザー名が続く場合（例: <code>~user/directory/file</code>）は、そのユーザーのホームディレクトリに展開されます。</p>
+            <p>デフォルトでは、FILE_SEARCHは、先頭のチルダを展開するか通常の文字として扱うかを、使用しているオペレーティングシステムの慣例に従って決めます。そのため、デフォルトでは、UNIXでは先頭のチルダを展開し、Microsoft Windowsでは展開しません。この動作を変更するには、EXPAND_TILDEキーワードを使用します。</p>
+            <p>EXPAND_TILDEを0に設定すると、すべてのプラットフォームでチルダを展開しません。0以外の値を設定すると、チルダを展開します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Microsoft Windowsでは、単独のチルダの形式だけを認識します。~userの形式を使用しようとすると、IDLはエラーを発生させます。IDLは、環境変数HOMEとHOMEPATHを使用して、現在のWindowsユーザーのホームディレクトリを取得します。</p>
+            <h3 class="Keyword"><a name="F_848155245_883947"></a>FOLD_CASE</h3>
+            <p>デフォルトでは、FILE_SEARCHは、使用しているオペレーティングシステムの大文字と小文字の区別の方針に従います。デフォルトでは、Linuxプラットフォームでは大文字と小文字を区別して一致させ、MacとMicrosoft Windowsのプラットフォームでは区別しません。この動作を変更するには、FOLD_CASEキーワードを使用します。0以外の値を設定すると、FILE_SEARCHはすべてのファイルの照合で大文字と小文字を区別しません。FOLD_CASEに明示的に0を設定すると、すべてのファイルの照合で大文字と小文字を区別します。</p>
+            <p>次の理由から、FOLD_CASEはデフォルトの値のままにしてください。</p>
+            <ul>
+                <li>Linuxでは、大文字と小文字を区別せずにファイルを検索する（つまり、FOLD_CASE=1を設定する）と、紛らわしい動作になることがあります。大文字と小文字の組み合わせだけが異なる同じ名前のファイルは、実際には別のファイルで、同じディレクトリに同時に存在できるためです。ただし、Linuxでも、ワイルドカードと組み合わせて、大文字と小文字にかかわらず特定の種類のファイルをすべて見つけたい場合には、大文字と小文字を区別しないことが役に立ちます。</li>
+            </ul>
+            <p class="indent">たとえば、次の文は、拡張子の大文字と小文字にかかわらず、現在のディレクトリで拡張子が<code>.dat</code>のファイルをすべて見つけます。</p>
+            <p class="Code_Indented">datafiles = FILE_SEARCH('*.dat', /FOLD_CASE)</p>
+            <ul>
+                <li>WindowsとMacでは、大文字と小文字を区別してファイルを検索する（つまり、FOLD_CASE=0を設定する）ことは、ほとんど役に立ちません。大文字と小文字の組み合わせだけが異なる同じ名前のファイルは、同じディレクトリに同時に存在できず、大文字と小文字を区別しない検索でどの表記でも見つかるためです。</li>
+            </ul>
+            <h3 class="Keyword"><a name="F_848155245_883949"></a>FULLY_QUALIFY_PATH</h3>
+            <p>このキーワードを設定すると、FILE_SEARCHは、返すすべてのファイルのパスを完全なものに展開します。UNIXでは、すべてのファイルをファイルシステムのルートからのパスで表します。Windowsプラットフォームでは、すべてのファイルを、そのファイルがあるドライブからのパスで表します。デフォルトでは、FILE_SEARCHは、入力した指定が完全修飾パスであれば完全修飾パスを返し、そうでなければ相対パスを返します。例:</p>
+            <p class="Code">CD, '/usr/local/***/idl/bin'<br>PRINT, FILE_SEARCH('idl')<br></p>
+            <p>IDLは次のように出力します: <code>idl</code></p>
+            <p class="Code">PRINT, FILE_SEARCH('idl',/FULLY_QUALIFY_PATH)</p>
+            <p>IDLは次のように出力します: <code>/usr/local/***/idl/bin/idl</code></p>
+            <p>Microsoft Windowsでは、ドライブ文字のコロン（:）を使用すると、コロンの後のパスがスラッシュで始まっていなくても、完全修飾パスとみなされます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883957"></a>ISSUE_ACCESS_ERROR</h3>
+            <p>入力した指定に含まれるディレクトリにアクセスするために必要な権限がIDLのプロセスにない場合、通常、FILE_SEARCHはそのディレクトリを何も出力せずにスキップし、結果に含めません。ISSUE_ACCESS_ERRORを設定すると、代わりにエラーを発生させます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883959"></a>MARK_DIRECTORY</h3>
+            <p>このキーワードを設定すると、すべてのディレクトリのパスの末尾にパスの区切り文字を付けて返します。そのため、呼び出し側は、先に区切り文字を付けなくても、ファイル名を末尾に直接連結できます。区切り文字はオペレーティングシステムによって異なるため、クロスプラットフォームのプログラミングに便利です。</p>
+            <p class="Code">PRINT, FILE_SEARCH(!DIR)</p>
+            <p>IDLは次のように出力します: <code>/usr/local/***/idl</code></p>
+            <p class="Code">PRINT, FILE_SEARCH(!DIR, /MARK_DIRECTORY)</p>
+            <p>IDLは次のように出力します: <code>/usr/local/***/idl/</code></p>
+            <h3 class="Keyword"><a name="F_848155245_883965"></a>MATCH_ALL_INITIAL_DOT</h3>
+            <p>デフォルトでは、ワイルドカードは先頭のドット（.）に一致せず、検索文字列の中に先頭のドットが実際に含まれていない限り、FILE_SEARCHはドット（.）で始まる名前のファイルを返しません。MATCH_ALL_INITIAL_DOTを設定すると、この方針が変わり、特別なエントリー「.」（現在のディレクトリ）と「..」（親ディレクトリ）を含め、ドットで始まるすべてのファイルにワイルドカードが一致するようになります。ほとんどの場合は、MATCH_ALL_INITIAL_DOTの代わりにMATCH_INITIAL_DOTキーワードを使用してください。</p>
+            <h3 class="Keyword"><a name="F_848155245_883967"></a>MATCH_INITIAL_DOT</h3>
+            <p>MATCH_INITIAL_DOTは、MATCH_ALL_INITIAL_DOTと同じ働きをしますが、特別なディレクトリ「.」（現在のディレクトリ）と「..」（親ディレクトリ）は含めません。</p>
+            <h3 class="Keyword"><a name="F_848155245_883969"></a>NOSORT</h3>
+            <p>通常、FILE_SEARCHは、オペレーティングシステムが返したファイルの一覧を、大文字と小文字を区別して並べ替えます。NOSORTキーワードを設定すると、FILE_SEARCHは並べ替えを行わず、使用しているオペレーティングシステムの呼び出しが返したものをそのまま返します。オペレーティングシステムによっては、これによってFILE_SEARCHの実行が速くなることがあります。NOSORTを設定したときに返される結果の順序は、オペレーティングシステムの実装によって決まるため、当てにしないでください。</p>
+            <h3 class="Keyword"><a name="NULL"></a>NULL</h3>
+            <p>このキーワードを設定すると、一致するものが見つからない場合に、FILE_SEARCHは空の文字列の代わりに!NULLを返します。!NULLを返すようにすると、FILE_SEARCHを複数回呼び出した結果を連結したい場合や、一致するものがないときに結果の要素数を0にしたい場合に便利です。</p>
+            <h3 class="Keyword"><a name="F_848155245_883975"></a>QUOTE</h3>
+            <p>通常、FILE_SEARCHは、入力した指定に含まれるワイルドカードをすべて、<a href="#F_848155245_932524">サポートするワイルドカードと展開</a>で説明する特別な意味を持つものとして扱います。そのため、通常はこれらの文字をファイル名の中の通常の文字として使用することはできません。たとえば、アスタリスクは「0文字以上の任意の文字列に一致」するワイルドカードと解釈されるため、名前にアスタリスクの文字そのものを含むファイルに一致させることはできません。</p>
+            <p>QUOTEキーワードを設定すると、バックスラッシュを使用して任意の文字をエスケープし、特別な意味を持たない通常の文字として扱わせることができます。このモードでは、FILE_SEARCHは、バックスラッシュで始まる2文字の並びを、その2文字目の文字に置き換えます。その過程で、その文字が持っていたワイルドカードとしての特別な意味はなくなり、文字そのものとして扱われます。</p>
+            <h3 class="Keyword"><a name="F_848155245_900969"></a>TEST_BLOCK_SPECIAL</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、ブロック型の特殊デバイスだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_900971"></a>TEST_CHARACTER_SPECIAL</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、キャラクター型の特殊デバイスだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_900973"></a>TEST_DANGLING_SYMLINK</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、存在しないファイルを指すシンボリックリンクだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883984"></a>TEST_DIRECTORY</h3>
+            <p>一致したファイルのうち、ディレクトリだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883986"></a>TEST_EXECUTABLE</h3>
+            <p>一致したファイルのうち、実行可能なものだけを含めます。この情報の取得方法は、オペレーティングシステムによって異なります。</p>
+            <p class="indent"><b>UNIX:</b> IDLは、オペレーティングシステムが管理するファイルごとの情報（実行ビット）を調べます。</p>
+            <p class="indent"><b>Microsoft Windows:</b> ファイル名の拡張子（例: <code>.exe</code>）に基づいて判定します。</p>
+            <h3 class="Keyword"><a name="F_848155245_900983"></a>TEST_GROUP</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、IDLのプロセスと同じ実効グループID（GID）に属するものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_900993"></a>TEST_NAMED_PIPE</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、名前付きパイプ（FIFO）デバイスだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883991"></a>TEST_READ</h3>
+            <p>一致したファイルのうち、ユーザーが読み取り可能なものだけを含めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、ファイルのアクセス制御リスト（ACL）の設定には対応していません。</p>
+            <h3 class="Keyword"><a name="F_848155245_883994"></a>TEST_REGULAR</h3>
+            <p>一致したファイルのうち、通常のディスクファイルで、ディレクトリ、パイプ、ソケット、その他の特殊なファイルではないものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901003"></a>TEST_SETGID</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、Set-Group-IDビットが設定されているものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901005"></a>TEST_SETUID</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、Set-User-IDビットが設定されているものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901015"></a>TEST_SOCKET</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、UNIXドメインソケットだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901017"></a>TEST_STICKY_BIT</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、スティッキービットが設定されているものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901019"></a>TEST_SYMLINK</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、存在するファイルを指すシンボリックリンクだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_901021"></a>TEST_USER</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>一致したファイルのうち、IDLのプロセスと同じ実効ユーザーID（UID）に属するものだけを含めます。</p>
+            <h3 class="Keyword"><a name="F_848155245_883996"></a>TEST_WRITE</h3>
+            <p>一致したファイルのうち、ユーザーが書き込み可能なものだけを含めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、ファイルのアクセス制御リスト（ACL）の設定には対応していません。</p>
+            <h3 class="Keyword"><a name="F_848155245_883999"></a>TEST_ZERO_LENGTH</h3>
+            <p>一致したファイルのうち、長さが0のものだけを含めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ディレクトリの長さはシステムに大きく依存し、含まれているファイルの数と対応するとは限りません。特に、空のディレクトリが0以外の長さを報告することもあります。返される情報を意味のある形で使用できないため、ディレクトリに対してはTEST_ZERO_LENGTHキーワードを使用しないでください。</p>
+            <h3 class="Keyword"><a name="F_848155245_884152_Keywords_FILE_SEARCH__"></a>TEST_* Keywords</h3>
+            <p>名前がTEST_で始まるキーワードを使用すると、結果のファイルのパスの一覧を、さまざまな条件で絞り込むことができます。これらのキーワードからTEST_を取り除いた名前は、FILE_TEST関数の同名のキーワードに直接対応し、内部でも同じテストのコードで実装されています。そのため、FILE_SEARCHのTEST_キーワードの代わりにFILE_TESTを使用することもできます。たとえば、次の文は、現在のディレクトリのすべてのサブディレクトリを見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH(/TEST_DIRECTORY)</p>
+            <p>これは、FILE_TESTを使用した次の文と同じです。</p>
+            <p class="Code">result = FILE_SEARCH()</p>
+            <p class="Code">idx = where(FILE_TEST(result, /DIRECTORY), count)</p>
+            <p class="Code">result = (count eq 0) ? '' : result[idx]</p>
+            <p>TEST_*キーワードのほうが簡潔です。また、FILE_SEARCHが長い結果の一覧を生成し、その大部分をFILE_TESTで捨てることになるよくある場合には、より効率的です。</p>
+            <h3 class="Keyword"><a name="F_848155245_932747"></a>WINDOWS_SHORT_NAMES</h3>
+            <p>デフォルトでは、FILE_SEARCHはファイルを照合するときにMicrosoft Windowsの8.3形式の短い名前を無視し、実際のファイル名だけを考慮します。WINDOWS_SHORT_NAMESキーワードを設定すると、この方針を変更できます。このキーワードを設定すると、FILE_SEARCHは、一致するかどうかを調べるときに、各ファイルの実際の名前と8.3形式の短い名前の両方を調べます。この点について詳しくは、<a href="#F_848155245_932659">Microsoft Windowsの「8.3形式の短い名前」</a>を参照してください。Windows以外のプラットフォームでは、このキーワードは何も出力されずに無視されます。</p>
+            <p>短い名前のサポートを有効にすると、紛らわしい結果になることがあるので、有効にする前によく検討してください。たとえば、<code>file_search.html</code>という名前のファイルが1つだけあるディレクトリで、次のIDLの文を実行するとします。</p>
+            <p class="Code">PRINT, FILE_SEARCH('*.htm')</p>
+            <p>この文では短い名前のサポートを有効にしていないため、指定したパターンに一致するファイルは見つからず、IDLはファイル名を何も出力しません。これは、ほとんどの人が予想する結果です。しかし、短い名前のサポートを有効にすると、次のようになります。</p>
+            <p class="Code">PRINT, FILE_SEARCH('*.htm', /WINDOWS_SHORT_NAMES)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">file_search.html </p>
+            <p>この場合、IDLは実際の名前に加えて短い名前も調べます。<code>file_search.html</code>の8.3形式の短い名前は<code>FILE_S~1.HTM</code>のようになり、これが<i>Path_Specification</i>に一致します。そのため、FILE_SEARCHは一致したファイルの実際の名前を報告します。これは正しい結果ですが、おそらく予想した結果ではないでしょう。</p>
+            <h2 class="API"><a name="F_848155245_932524"></a>サポートするワイルドカードと展開</h2>
+            <p>FILE_SEARCHが解釈するワイルドカードは、標準のUNIXシェル<code>/bin/sh</code>で使用されるもの（<code>?</code>、<code>*</code>、<code>[</code>、<code>]</code>の各文字と環境変数）に基づいており、Cシェル<code>/bin/csh</code>でよく使われる拡張（<code>~</code>、<code>{</code>、<code>}</code>の各文字）も加えています。これらのワイルドカードは、IDLがサポートするすべてのプラットフォームで同じように処理されます。サポートするワイルドカードを次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ワイルドカード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>*</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>空の文字列を含め、任意の文字列に一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>?</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>任意の1文字に一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>[...]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>囲まれた文字のいずれか1つに一致します。「<code>-</code>」で区切った2つの文字は、その2つのあいだ（両端を含む）に辞書順で含まれる任意の文字に一致します。開き角かっこ（<code>[</code>）の直後の文字が<code>!</code>または<code>^</code>の場合は、囲まれていない任意の文字に一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>{<i>str</i>, <i>str</i>, ...}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>カンマ区切りのリストの各文字列（またはファイル名に一致するパターン）に展開します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>~</p>
+                            <p>~<i>user</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>入力したファイルの指定の先頭で使用すると、該当するホームディレクトリのパスに置き換えます。詳しくは、<a href="#F_848155245_883941">EXPAND_TILDE</a>キーワードの説明を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>$<i>var</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>指定した名前の環境変数の値に置き換えます。詳しくは、<a href="#F_848155245_883934">EXPAND_ENVIRONMENT</a>キーワードの説明を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>${<i>var</i>}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>${<i>var</i>}を、環境変数<i>var</i>の値に置き換えます。<i>var</i>が環境にない場合、${<i>var</i>}は空の文字列に置き換えられます。この形式は、環境変数の参照の直後に無関係なテキストが続く場合に便利です。{}のかっこを使用すると、IDLは環境変数がどこで終わり、残りのテキストがどこから始まるかを判断できます（例: ${mydir}other_text）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>${<i>var</i>:-<i>alttext</i>}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>環境変数<i>var</i>が環境にあり、NULL以外の値を持つ場合は、その値に置き換えます。<i>var</i>がないか、NULLの値を持つ場合は、代わりに指定した代替テキスト（<i>alttext</i>）に置き換えます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>${<i>var</i>-<i>alttext</i>}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>環境変数<i>var</i>が環境にある場合は（NULLの値であっても）、その値に置き換えます。<i>var</i>がない場合は、代わりに指定した代替テキスト（<i>alttext</i>）に置き換えます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>これらのワイルドカードは、入力したファイルの指定のどこにでも使用できます。ただし、次の例外があります。</p>
+            <h3>チルダ（~）</h3>
+            <p>チルダは、入力したファイルの指定の最初の文字で、かつ<a href="#F_848155245_883941">EXPAND_TILDE</a>キーワードが設定されている場合にだけ、ワイルドカードとみなされます。それ以外の場合は、通常の文字として扱われます。</p>
+            <h3>先頭のドット</h3>
+            <p>デフォルトでは、ディレクトリ名やファイル名の最初の文字がドット（.）の場合、ワイルドカードはそのドットに一致しません。これは、そのような名前を隠しファイルとして扱うUNIXのシェルの慣例に従ったものです。そのようなファイルに一致させるには、次のいずれかを行います。</p>
+            <ul>
+                <li>パターンの先頭にドットを明示的に含めます（例: 「.*」）。</li>
+                <li><a href="#F_848155245_883967">MATCH_INITIAL_DOT</a>キーワードを指定します。ドットの照合の方針が変わり、ワイルドカードが、ドットで始まる任意の名前（特別なディレクトリ「.」と「..」を除く）に一致するようになります。</li>
+                <li><a href="#F_848155245_883965">MATCH_ALL_INITIAL_DOT</a>キーワードを指定します。ドットの照合の方針が変わり、ワイルドカードが、ドットで始まる任意の名前（特別なディレクトリ「.」と「..」を含む）に一致するようになります。</li>
+            </ul>
+            <h3>Microsoft WindowsのUNCパス</h3>
+            <p>ローカルエリアネットワークでは、Microsoft Windowsは、ファイルにアクセスするためのドライブ文字の構文に代わる方法を提供しています。<i>Universal Naming Convention</i>（UNC）を使用すると、次の構文でほかのホストのパスを指定できます。</p>
+            <p class="Code">\\hostname\sharename\dir\dir\...\file</p>
+            <p>UNCパスは、パスの先頭にスラッシュが2つあることで、通常のパスと区別されます。FILE_SEARCHはこのようなパスを処理できますが、<code>hostname</code>や<code>sharename</code>の部分にワイルドカード文字は使用できません。ディレクトリとファイルの指定にはワイルドカードを使用できます。パフォーマンス上の理由から、非常に大きなディレクトリツリーのUNCパスで、再帰形式のFILE_SEARCHを使用するのは避けてください。</p>
+            <h2 class="API"><a name="F_848155245_932592"></a>プラットフォームに固有のファイル名の照合の問題</h2>
+            <p>FILE_SEARCHを使用するときは、次の節で説明するプラットフォームに固有の問題を考慮してください。</p>
+            <h3>ファイルのパスの構文</h3>
+            <p>ファイルのパスに使用できる構文は、オペレーティングシステムによって異なります。FILE_SEARCHは、常に、IDLのセッションを実行しているプラットフォームの構文の規則に従ってファイルのパスを処理します。Microsoft Windowsのユーザーの便宜のため、WindowsのIDLでは、パスの区切り文字として通常のバックスラッシュのほかに、UNIX形式のスラッシュも使用できます。</p>
+            <h3>プラットフォームによるデフォルトの違い</h3>
+            <p>IDLがサポートする各オペレーティングシステムには、ファイルのパスの処理について、本質的に互換性のない慣例があります。FILE_SEARCHがこれらの機能についてすべてのプラットフォームで同じデフォルトの方針を強制しようとすると、どのプラットフォームでも使いにくいルーチンになってしまいます。FILE_SEARCHは、利便性と制御のあいだのこの本質的な対立を、次のように解決しています。</p>
+            <ul>
+                <li>これらの機能は、下の表に挙げるキーワードで制御します。キーワードを明示的に指定しない場合、FILE_SEARCHは、使用しているオペレーティングシステムの慣例に基づいて、その機能の適切なデフォルトを決めます。そのため、FILE_SEARCHは、デフォルトでは、使用しているプラットフォームにふさわしい動作をします。</li>
+                <li>これらのキーワードのいずれかを明示的に指定すると、FILE_SEARCHはその値を使用して、その機能をサポートするかどうかを決めます。そのため、キーワードを使用すると、FILE_SEARCHはすべてのプラットフォームで同じ動作をします。プラットフォーム間で最大限に動作をそろえたい場合は、関係するすべてのキーワードを指定してください。</li>
+            </ul>
+            <p>プラットフォームによってデフォルトが異なるキーワードを、次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1" style="width: 82px;">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ワイルドカード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>デフォルト<br>Linux</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>デフォルト<br>Mac</p>
+                        </th>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>デフォルト<br>Win</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>$<i>var</i><br>${<i>var</i>}<br>${<i>var</i>:-<i>alttext</i>}<br>${<i>var</i>-<i>alttext</i>}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                            <p>EXPAND_ENVIRONMENT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                            <p>いいえ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>~</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>EXPAND_TILDE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>FOLD_CASE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="F_848155245_932659"></a>Microsoft Windowsの「8.3形式の短い名前」</h3>
+            <p>古いバージョンのMicrosoftのオペレーティングシステムでは、ファイルの名前がごく短いものに制限されていました。ファイル名は8文字までで、その後にドット（.）と3文字までの拡張子が続きます。この方式は、「8.3形式の短い名前」または単に「8.3」と呼ばれることがよくあります。新しいリリースのWindowsオペレーティングシステムでは、8.3の制限がなくなり、はるかに長い名前を使用できます。古いシステムの古いプログラムを、再ビルドせずに新しいシステムで実行できるようにするため、新しいバージョンのWindowsでは、実際には各ファイルについて2つの別々の名前を管理しています。すべてのファイルには、実際の（長いこともある）名前に加えて、自動的に生成された「8.3形式の短い名前」があります。実際の名前が8.3の制限に収まる場合、実際の名前と短い名前は同じです。収まらない場合は、オペレーティングシステムが一連の経験的な規則を適用して、8.3形式の短い名前を作ります（これらの名前の作り方について詳しくは、Microsoftのドキュメントを参照してください）。たとえば、ファイル<code>file_search.html</code>には、<code>FILE_S~1.HTM</code>のような短い名前が付けられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>8.3形式の短い名前は、あくまでWindowsの後方互換性のための機能で、新しいソフトウェアでは一般に役に立ちません。</p>
+            <p><i>Path_Specification</i>引数に8.3形式の短い名前が含まれている場合、FILE_SEARCHでは問題になります。FILE_SEARCHは、次の規則でこの状況を処理します。</p>
+            <ol>
+                <li value="1">FILE_SEARCHは、ファイル名の照合を始める前に、<i>Path_Specification</i>の最初の文字から最初のワイルドカード文字までの部分（ワイルドカードがない場合は文字列全体）に、ワイルドカードを含まない短い名前がないかを調べます。そのような名前は、すべて実際の名前に置き換えます。</li>
+                <li value="2">デフォルトでは、FILE_SEARCHは、<i>Path_Specification</i>とファイルを照合する過程で実際の名前だけを考慮し、8.3形式の短い名前は無視します。<a href="#F_848155245_932747">WINDOWS_SHORT_NAMES</a>キーワードを設定すると、この方針を変更できます。WINDOWS_SHORT_NAMESを設定すると、FILE_SEARCHは、一致するかどうかを調べるときに、各ファイルの実際の名前と8.3形式の短い名前の<i>両方</i>を調べます。</li>
+                <li value="3">WINDOWS_SHORT_NAMESを設定し、FILE_SEARCHがファイルの8.3形式の短い名前に一致した場合は、実際のファイル名が返されます。たとえば、上の例でFILE_SEARCHが<code>FILE_S~1.HTM</code>に一致した場合は、<code>file_search.html</code>が返されます。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsの8.3形式の短い名前は、非常に理解しにくいものです。どうしても必要な場合以外は使用しないでください。最近のアプリケーションのほとんどでは、8.3形式の短い名前に一致させる必要は生じません。</p>
+            <h2 class="API">例</h2>
+            <h3><a name="F_848155245_884161_Keywords_FILE_SEARCH__"></a>例1</h3>
+            <p>現在の作業ディレクトリのすべてのファイルを見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH()</p>
+            <h3><a name="F_848155245_884164_Keywords_FILE_SEARCH__"></a>例2</h3>
+            <p>現在の作業ディレクトリのすべてのIDLプログラム（<code>*.pro</code>）ファイルを見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH('*.pro')</p>
+            <p>現在のディレクトリにあるIDLのプロシージャファイルの数を調べるには、次の文を使用します。</p>
+            <p class="Code">PRINT, '# IDL pro files:',N_ELEMENTS(FILE_SEARCH('*.pro'))</p>
+            <h3><a name="F_848155245_884167_Keywords_FILE_SEARCH__"></a>例3</h3>
+            <p>Microsoft Windowsで、フロッピードライブ以外のすべてのドライブの最上位のディレクトリにあるすべてのファイルを見つけます。</p>
+            <p class="Code">Result=FILE_SEARCH('[!ab]:*')</p>
+            <p>この例は、次のことを前提にしています。</p>
+            <ul>
+                <li>FILE_SEARCHでは、入力したファイルの指定のドライブ文字の部分にワイルドカードを使用できます。</li>
+                <li>ドライブAとBは常にフロッピーで、Windowsがほかの種類のドライブに使用することはありません。</li>
+            </ul>
+            <h3><a name="F_848155245_884173_Keywords_FILE_SEARCH__"></a>例4</h3>
+            <p>ユーザーのホームディレクトリで、AからDの文字で始まるすべてのファイルを見つけます。大文字と小文字の両方に一致させます。</p>
+            <p class="Code">Result = FILE_SEARCH('~/[a-d]*', /EXPAND_TILDE, /FOLD_CASE)</p>
+            <h3><a name="F_848155245_884176_Keywords_FILE_SEARCH__"></a>例5</h3>
+            <p>ユーザーのホームディレクトリで、AからDの文字で始まるすべてのディレクトリを見つけます。大文字と小文字の両方に一致させます。</p>
+            <p class="Code">Result = FILE_SEARCH('~/[a-d]*', /EXPAND_TILDE, /FOLD_CASE, $<br>/TEST_DIRECTORY)</p>
+            <h3><a name="F_848155245_884180_Keywords_FILE_SEARCH__"></a>例6</h3>
+            <p>ユーザーのホームディレクトリの下にある、ドットで始まらないすべてのサブディレクトリを再帰的に見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH('$HOME', '*', /EXPAND_ENVIRONMENT, $<br>/TEST_DIRECTORY)</p>
+            <h3><a name="F_848155245_884184_Keywords_FILE_SEARCH__"></a>例7</h3>
+            <p>ユーザーのホームディレクトリの下にある、ドットで始まるものも含めたすべてのサブディレクトリを再帰的に見つけます。ただし、特別なディレクトリ「.」と「..」は除きます。</p>
+            <p class="Code">Result = FILE_SEARCH('$HOME', '*', /MATCH_INITIAL_DOT, $<br>/EXPAND_ENVIRONMENT, /TEST_DIRECTORY)</p>
+            <h3><a name="F_848155245_884188_Keywords_FILE_SEARCH__"></a>例8</h3>
+            <p>IDLのライブラリの検索パスにあるすべての<code>.pro</code>ファイルと<code>.sav</code>ファイルを、IDLが検索する順に、ディレクトリごとに並べて見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH(STRSPLIT(!PATH, PATH_SEP(/SEARCH_PATH), $<br>&nbsp;&nbsp;&nbsp;/EXTRACT) + '/*.{pro,sav}')</p>
+            <p>コロン（:）はUNIXのパスの区切り文字なので、STRSPLITの呼び出しでIDLの検索パスをディレクトリの配列に分割します。各ディレクトリ名に、そのディレクトリの.proファイルや.savファイルに一致させるために必要なワイルドカードを連結します。この配列をFILE_SEARCHに渡すと、これらの指定に一致するすべてのファイルを見つけます。FILE_SEARCHは、入力した文字列ごとに、見つかったすべてのファイルを並べ替えます。そして、各文字列のファイルを、検索した順に出力の配列に入れます。</p>
+            <h3><a name="F_848155245_884193_Keywords_FILE_SEARCH__"></a>例9</h3>
+            <p>IDLのディストリビューションにあるすべてのディレクトリを再帰的に見つけます。</p>
+            <p class="Code">Result = FILE_SEARCH(!DIR, '*', /TEST_DIRECTORY)</p>
+            <h3>例10</h3>
+            <p>Microsoft Windowsでは、FILE_SEARCHを使用して、8.3形式の短い名前を使ったパスを、実際の名前を使った同等のパスに変換できます。たとえば、Windowsには、アプリケーションが一時ファイルを作成するためのディレクトリがユーザーごとに用意されています。Scottという名前のWindowsユーザーの場合を考えます。Scottの一時ディレクトリの短い名前（通常は、Windowsの環境変数「Temp」で取得できます）は、一般に<code>C:\DOCUME~1\scott\LOCALS~1\Temp</code>のようになります。これは、次のような文で実際の名前に変換できます。</p>
+            <p class="Code">PRINT, FILE_SEARCH(GETENV('Temp'))</p>
+            <p>IDLの出力:</p>
+            <p class="Code">C:\Documents and Settings\scott\Local Settings\Temp </p>
+            <p>この例には、注目すべき点がいくつかあります。</p>
+            <ol>
+                <li value="1">最近のWindowsシステムでは、短い名前は比較的まれです。環境変数は、短い名前をまだ目にする数少ない場面の1つです。</li>
+                <li value="2">この例では、変換するパスにワイルドカード文字が含まれていないため、WINDOWS_SHORT_NAMESキーワードを指定する必要はありませんでした（指定しても問題はありません）。FILE_SEARCHは、検索を始める前に、パスの先頭にあるワイルドカードを含まない要素を、常に長い名前に変換しようとします。</li>
+                <li value="3"><a href="getenv.html">GETENV</a>関数は、一時ファイルを置くディレクトリを取得するための特別なトークン（IDL_TMPDIR）をサポートしています。これを使用すると、プラットフォームに依存しない方法で、適切な一時ディレクトリを見つけることができます。Windowsでは、GETENVはIDL_TMPDIRの設定を変換した結果を、この例と同じような方法で自動的に実際の名前に変換します。</li>
+                <li value="4">8.3形式の短い名前は紛らわしいので、表示用に実際の名前に変換したいこともあるでしょう。ただし、IDLのファイルを扱う関数やプロシージャのほとんどは、どちらの名前も問題なく受け付けます。プログラムで使用する前に変換する理由はほとんどありません。</li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>WINDOWS_SHORT_NAMESキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">NULLキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_test.html">FILE_TEST</a>, <a href="filepath.html">FILEPATH</a>, <a href="getenv.html">GETENV</a>, <a href="../docs/reference-material/functional-list/input_output.html#funclisting_2438760872_1213961">一般的なファイルアクセス</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_SEARCH.html">https://www.nv5geospatialsoftware.com/docs/FILE_SEARCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_SEARCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

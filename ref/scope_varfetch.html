@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCOPE_VARFETCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SCOPE_VARFETCH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SCOPE_VARFETCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_1214985"></a><a name="S_820040301_30701"></a>SCOPE_VARFETCH</h1>
+            <p>SCOPE_VARFETCH関数は、現在実行中のプロシージャや関数のローカルスコープの外にある変数を返します。この関数を使用すると、通常は見えない変数を調べたり変更したりできるほか、ほかのスコープに新しい変数を作成することもできます。</p>
+            <p>IDLの通常の動作では、ルーチンは自分のスコープの外にある変数を見ることはできません。この制限は、構造化されたモジュール方式のプログラミングの基本的で重要な性質です。ローカル以外のスコープにアクセスして、実行中のほかのルーチンの変数を変更するコードは、すぐに理解や保守が非常に難しくなります。そのため、IDLのスコープのルーチンは使用しないでください。</p>
+            <p>このような注意はありますが、これらのルーチンが提供する機能を必要とする重要な種類のアプリケーションがあります。呼び出し側のスコープとデータをやり取りするプログラム（通常はグラフィカルユーザーインターフェースを持つもの）は、ユーザーにデータの変数をパラメーターとして明示的にアプリケーションに渡してもらわなくても、それらの変数に直接アクセスできる必要があります。SCOPE_VARFETCH関数はそれらの変数にアクセスするために使用し、<a href="scope_varname.html#S_820040301_1196741">SCOPE_VARNAME</a>はそれらを参照するための正しい名前を取得するために使用します。<a href="scope_level.html">SCOPE_LEVEL</a>は、現在実行中のルーチンのスコープのレベルを返します。IDLのiToolsや画像処理ソフトウェアのENVIは、このような操作を行う必要があるプログラムの例です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このルーチンを正しく使用するには、<a href="#S_820040301_1215187">アクセスした変数の変更と不要なコピーの回避</a>の内容を理解しておく必要があります。</p>
+            <h3><a name="S_820040301_1215081"></a><a name="S_820040301_62292"></a>インタープリターのフレーム、レベル、変数のスコープ</h3>
+            <p>IDLを起動すると、暗黙のうちに$MAIN$という名前のメインプログラムの中で実行されます。$MAIN$からはプロシージャや関数を呼び出すことができ、それらのルーチンからさらにほかのルーチンを呼び出すこともできます。このようなルーチンの呼び出しは、それぞれIDLの内部で<i>インタープリターのフレーム</i>として表され、IDLはこれを使用して、そのルーチンのその呼び出しが知っているすべての変数へのアクセスを管理します。これらの変数には、ルーチンのローカル変数、呼び出し側からルーチンに渡されたパラメーター、グローバル変数（共通ブロックの変数やヒープ変数など）があります。あるインタープリターのフレームから見える変数の集まりが、対応するルーチンの<i>変数のスコープ</i>になります。ルーチンが呼び出されると、IDLはインタープリターのフレームを呼び出しスタックに積み、それらのルーチンから戻ると、そのフレームを呼び出しスタックから取り除きます。再帰的なルーチン（自分自身を呼び出すルーチン）の場合は、ルーチンの呼び出しごとに、共有されない別々のフレームが与えられます。</p>
+            <p>インタープリターのスタック上のフレームには、1から始まり、ルーチンごとに1ずつ増える番号が付けられます。この番号がフレームの<i>レベル</i>で、そのフレームがアクセスするスコープのレベルでもあります。呼び出しスタックには、常に$MAIN$のフレームが含まれています。$MAIN$は、IDLの実行が始まるルーチンで、IDLの中で戻ることができない唯一のルーチンです。そのため、$MAIN$は常にレベル1です。$MAIN$から呼び出したルーチンはレベル2、そこから呼び出したルーチンはレベル3というようになります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SCOPE_VARFETCH(<i>VarName </i>[,&nbsp;<a href="#S_820040301_1215122">COMMON</a>=<i>string</i>] [,&nbsp;/<a href="#S_820040301_1215135">ENTER</a>] [,&nbsp;<a href="#S_820040301_1215145">LEVEL</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1215173">REF_EXTRA</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p><a href="#S_820040301_1215145">LEVEL</a>キーワードで指定したスコープを基準に、<i>VarName</i>で指定した変数を返します。呼び出し側は、SCOPE_VARFETCHが返した値を使用して、その変数に直接アクセスしたり、変更したりできます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">VarName</h3>
+            <p><a href="#S_820040301_1215122">COMMON</a>キーワードを設定しない場合: <i>VarName</i>は、<a href="#S_820040301_1215145">LEVEL</a>キーワードで指定したスコープから返す変数の名前です。</p>
+            <p><a href="#S_820040301_1215122">COMMON</a>キーワードを設定した場合: <i>VarName</i>が文字列以外の型であれば、指定した共通ブロックの中で返す変数の位置のインデックスです。<i>VarName</i>が文字列であれば、共通ブロックの中で返す変数の名前です。この場合の名前は、その共通ブロックを最初に定義したルーチンで、その共通ブロックの変数に使用された名前に対応します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>詳しくは、<a href="scope_varname.html#S_820040301_1215427">COMMONの変数名</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="S_820040301_1215122"></a><a name="S_820040301_1215122_Keywords_SCOPE_VARFETCH_"></a>COMMON</h3>
+            <p>このキーワードに共通ブロックの名前を含む文字列を設定すると、SCOPE_VARFETCHは、指定したブロックに含まれる変数を返します。返す変数は、上で説明したように<i>VarName</i>の値で決まります。</p>
+            <p>COMMONキーワードは、<a href="#S_820040301_1215135">ENTER</a>、<a href="#S_820040301_1215145">LEVEL</a>、<a href="#S_820040301_1215173">REF_EXTRA</a>と一緒には使用できません。</p>
+            <h3 class="Keyword"><a name="S_820040301_1215135"></a><a name="S_820040301_1215135_Keywords_SCOPE_VARFETCH_"></a>ENTER</h3>
+            <p>デフォルトでは、SCOPE_VARFETCHは、指定したスコープにすでに存在する変数だけを返します。存在しない変数にアクセスしようとすると、IDLはエラーを発生させ、プログラムの実行を停止します。このキーワードを設定すると、この動作を変更できます。ENTERを設定し、目的の変数が指定したスコープに存在しない場合、SCOPE_VARFETCHはそのスコープに新しい変数を作成し、その新しい変数を返します。このキーワードを使用すると、データをほかのスコープに書き出すことができます。一般に、書き出し先として最も役に立つのは、呼び出し側のルーチンのスコープと$MAIN$のスコープです。</p>
+            <p>ENTERキーワードは、<a href="#S_820040301_1215122">COMMON</a>や<a href="#S_820040301_1215173">REF_EXTRA</a>と一緒には使用できません。</p>
+            <h3 class="Keyword"><a name="S_820040301_1215145"></a><a name="S_820040301_1215145_Keywords_SCOPE_VARFETCH_"></a>LEVEL</h3>
+            <p>このキーワードには、目的の変数を探すスコープを指定する整数を設定します。レベルは、次の表のように、絶対値でも現在のスコープからの相対値でも指定できます。</p>
+            <table cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>レベル0は、常に現在実行中のルーチンのフレームを指します。これがデフォルト値です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&lt; 0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>負のレベルは相対的な指定で、現在実行中のルーチンを基準に、実行中のルーチンのフレームを指します。レベル-1は現在のルーチンを直接呼び出したルーチン、-2は現在のルーチンの呼び出し元のさらに呼び出し元というようになります。現在の呼び出しスタックより深いレベルを指定した場合、SCOPE_VARFETCHは$MAIN$を超えないように値を切り詰めます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&gt; 0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>正のレベルは絶対的な指定で、指定したフレームを直接指します。レベル1は$MAIN$、レベル2は$MAIN$から呼び出したルーチンというようになります。現在実行中のルーチンを超えるレベルを指定した場合、SCOPE_VARFETCHは値を現在のルーチンのレベルに切り詰めます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>LEVELキーワードは、<a href="#S_820040301_1215122">COMMON</a>キーワードと一緒には使用できません。</p>
+            <h3 class="Keyword"><a name="S_820040301_1215173"></a><a name="S_820040301_1215173_Keywords_SCOPE_VARFETCH_"></a>REF_EXTRA</h3>
+            <p>このキーワードを設定すると、SCOPE_VARFETCHは、指定したレベルの_REF_EXTRAキーワードの中から、<i>VarName</i>で指定したキーワード名の変数を返します。通常、ルーチンは自分に渡された_REF_EXTRAキーワードにアクセスできず、自分が呼び出すほかのルーチンに渡すことしかできません。しかし、SCOPE_VARFETCHのREF_EXTRAキーワードを使用すると、ルーチンが自分の_REF_EXTRAキーワードを調べることができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>詳しくは、<a href="../docs/creating-idl-programs/application-programming/keyword_inheritance.html">キーワードの継承</a>を参照してください。</p>
+            <p>REF_EXTRAキーワードは、<a href="#S_820040301_1215122">COMMON</a>や<a href="#S_820040301_1215135">ENTER</a>と一緒には使用できません。</p>
+            <h2 class="API"><a name="S_820040301_1215187"></a><a name="S_820040301_1215187_PageTOC_SCOPE_VARFETCH_"></a><a name="S_820040301_95092"></a>アクセスした変数の変更と不要なコピーの回避</h2>
+            <p>SCOPE_VARFETCHが返す変数は、IDLの式の中で直接使用して、ほかのスコープの変数の値にアクセスできます。たとえば、次の文は、メインプログラム$MAIN$のスコープにある、<code>mydata</code>という名前の変数の値にアクセスします。</p>
+            <p class="Code">PRINT, SCOPE_VARFETCH('mydata', LEVEL=1)</p>
+            <p class="Code">local_data = SCOPE_VARFETCH('mydata', LEVEL=1) + 100</p>
+            <p><code>local_data</code>には<code>mydata</code>の参照ではなくコピーだけが入っているため、<code>mydata</code>に影響を与えずに<code>local_data</code>を変更できることに注意してください。</p>
+            <p>mydataのような変数の値を変更したい場合は、SCOPE_VARFETCHの呼び出しをかっこで囲む必要があります。たとえば、次の文は、<code>mydata</code>にFINDGENのベクトルを設定した後、それを1増やして定数を加えます。最後に、配列の5番目の要素の値を1000に変更します。</p>
+            <p class="Code">(SCOPE_VARFETCH('mydata', LEVEL=1)) = FINDGEN(100)</p>
+            <p class="Code">(SCOPE_VARFETCH('mydata', LEVEL=1))++</p>
+            <p class="Code">(SCOPE_VARFETCH('mydata', LEVEL=1)) += 57</p>
+            <p class="Code">(SCOPE_VARFETCH('mydata', LEVEL=1))[4] = 1000</p>
+            <p>SCOPE_VARFETCHが返す変数の不要なコピーをIDLが作らないようにするには、SCOPE_VARFETCH関数の結果をほかの変数に代入せず、直接操作してください。</p>
+            <p>たとえば、メインプログラム$MAIN$の変数<code>mydata</code>の値を出力する、次のコードを考えます。</p>
+            <p class="Code">temp = SCOPE_VARFETCH('mydata', LEVEL=1)</p>
+            <p class="Code">PRINT, temp</p>
+            <p>このコードは目的の結果を出しますが、必要以上のコストがかかります。SCOPE_VARFETCHが返した変数を変数<code>temp</code>に代入すると、IDLは<code>temp</code>のために新しいメモリーを割り当て、$MAIN$の<code>mydata</code>変数を<code>temp</code>にコピーします。この処理は遅く、必要な量の2倍のメモリーを使用します。元の<code>mydata</code>変数が非常に大きい場合は、これが大きな問題になることがあります。代わりに、次のようにコードを書いてください。</p>
+            <p class="Code">PRINT, SCOPE_VARFETCH('mydata', LEVEL=1)</p>
+            <p>ほかのスコープの変数の値が必要な場合、SCOPE_VARFETCHの結果をローカル変数に代入すると、メモリーと時間を多く使いますが、それ以外は関数の結果を直接使用するのと同じです。しかし、元の変数を変更したい場合は、ローカル変数を使用すると誤った結果になります。上の代入のコードを、ローカル変数を使用するように変更した場合を考えます。</p>
+            <p class="Code">temp = SCOPE_VARFETCH('mydata', LEVEL=1)</p>
+            <p class="Code">temp = FINDGEN(100)</p>
+            <p class="Code">temp++</p>
+            <p class="Code">temp += 57</p>
+            <p class="Code">temp[4] = 1000</p>
+            <p>このコードはローカル変数<code>temp</code>の値を変更しますが、元の変数<code>mydata</code>は変更されません。1行目で<code>mydata</code>のコピーを作り、2行目でそのコピーを破棄し、残りの行はローカル変数を操作しています。</p>
+            <p>SCOPE_VARFETCHは、変数が必要なすべての場所で呼び出す限り、ほかのスコープの変数に透過的にアクセスできます。SCOPE_VARFETCHの結果をほかの変数に代入すると、必ずコピーが作られます。そのコピーの値を変更しても、元の変数は変更されません。</p>
+            <h2 class="API">例</h2>
+            <h3><a name="S_820040301_1215211_Keywords_SCOPE_VARFETCH_"></a>例1: メインレベルに新しい変数を作成する</h3>
+            <p>次の例は、メインプログラムのスコープに<code>newdata</code>という名前の変数を作成します。DIST関数で値を設定し、SURFACEで表示します。</p>
+            <p class="Code">(SCOPE_VARFETCH('newdata', /ENTER, LEVEL=1)) = DIST(128)</p>
+            <p class="Code">SURFACE, SCOPE_VARFETCH('newdata', LEVEL=1)</p>
+            <h3><a name="S_820040301_1215215_Keywords_SCOPE_VARFETCH_"></a>例2: REF_EXTRAキーワードを使用する</h3>
+            <p>次のプロシージャは、参照渡しの_REF_EXTRAによるキーワードの継承の仕組みで渡されたすべてのキーワードの値を出力します。また、現在実行中のすべてのインタープリターのフレームで、その変数がどの名前で知られているかを表示します。</p>
+            <p class="Code">PRO scope_varfetch_ex, _REF_EXTRA=ref<br>&nbsp;&nbsp;&nbsp;FOR ridx = 0, N_ELEMENTS(ref)-1 DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;kw = ref[ridx]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Value of _REF_EXTRA keyword ', kw, ':'<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP, SCOPE_VARFETCH( kw, /REF_EXTRA )<br><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;calls = SCOPE_TRACEBACK()<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR i=N_ELEMENTS(calls)-1, 0, -1 DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name = SCOPE_VARNAME( SCOPE_VARFETCH(kw, /REF_EXTRA), $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LEVEL=-i )<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;cname = STREGEX( calls[i], '[^ ]*', /EXTRACT )<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, FORMAT='(%"  _REF_EXTRA %s name in level %s: %s")', $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;kw, cname, name ? name : ''<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDFOR<br>&nbsp;&nbsp;&nbsp;ENDFOR<br>END</p>
+            <p>このプロシージャを使用した、次のIDLの文の出力を考えます。</p>
+            <p class="Code">a = 1<br>b = 2<br>scope_varfetch_ex, k_a=a, k_b=b</p>
+            <p class="Code">Value of _REF_EXTRA keyword K_A:</p>
+            <p class="Code">&lt;No name&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">_REF_EXTRA K_A name in level EXAMPLE: </p>
+            <p class="Code">_REF_EXTRA K_A name in level $MAIN$: A</p>
+            <p class="Code">Value of _REF_EXTRA keyword K_B:</p>
+            <p class="Code">&lt;No name&gt;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">_REF_EXTRA K_B name in level EXAMPLE: </p>
+            <p class="Code">_REF_EXTRA K_B name in level $MAIN$: B</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="help.html#H_835179117_748700">HELP</a>, <a href="scope_level.html">SCOPE_LEVEL</a>, <a href="scope_traceback.html#S_820040301_1279496">SCOPE_TRACEBACK</a>, <a href="scope_varname.html#S_820040301_1196741">SCOPE_VARNAME</a>, <a href="routine_info.html">ROUTINE_INFO</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SCOPE_VARFETCH.html">https://www.nv5geospatialsoftware.com/docs/SCOPE_VARFETCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SCOPE_VARFETCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

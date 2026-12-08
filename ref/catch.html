@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CATCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CATCH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CATCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CATCH </h1>
+            <p>CATCHプロシージャは、IDLで例外やエラーを処理するための汎用的な仕組みを提供します。CATCHを呼び出すと、現在のプロシージャにエラーハンドラーが設定され、IDLが処理できるすべてのエラーを捕捉します。ただし、数学エラー（浮動小数点のアンダーフローなど）のような、致命的でない警告は除きます。</p>
+            <p>エラーが発生すると、エラーを起こしたプロシージャから始めて、呼び出しスタックをメインプログラムレベルまでさかのぼりながら、実行中の各プロシージャに（CATCHの呼び出しで設定された）エラーハンドラーがあるかどうかが調べられます。エラーハンドラーが見つかると、CATCHの呼び出しの次の文から実行が再開されます。エラーのインデックスはCATCHの引数に返されます。システム変数<a href="../docs/creating-idl-programs/appendices/error_handling_system_va.html#ERROR_STATE">!ERROR_STATE</a>も設定され、対応するエラーメッセージは!ERROR_STATE.MSGに格納されます。エラーハンドラーが見つからない場合は、プログラムの実行が停止し、エラーメッセージが出力されて、制御が対話モードに戻ります。入出力エラーを起こしたプロシージャの中でON_IOERRORを呼び出している場合は、そちらがCATCHより優先され、ON_IOERRORで定義したラベルに分岐します。</p>
+            <p>この仕組みは、Cの<code>setjmp/longjmp</code>やC++の<code>catch/throw</code>の機能と似ていますが、同じではありません。</p>
+            <p>エラー処理の詳細については、<a href="../docs/creating-idl-programs/application-programming/controlling_and_recoveri.html">エラーの制御と回復</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>次のプロシージャは、CATCHの使い方を示しています。</p>
+            <p class="Code">PRO CATCH_EXAMPLE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Define variable A:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;A = FLTARR(10)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Establish error handler. When errors occur, the index of the</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; error is returned in the variable Error_status:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CATCH, Error_status</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;This statement begins the error handler:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF Error_status NE 0 THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Error index: ', Error_status</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Error message: ', !ERROR_STATE.MSG</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Handle the error by extending A:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A=FLTARR(12)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CATCH, /CANCEL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Cause an error:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;A[11]=12</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Even though an error occurs in the line above, program</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; execution continues to this point because the event handler</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; extended the definition of A so that the statement can be </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; re-executed.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;HELP, A</p>
+            <p class="Code">END</p>
+            <p>CATCH_EXAMPLEプロシージャを実行すると、IDLは次のように出力し、制御は対話型のプロンプトに戻ります。</p>
+            <p class="Code">Error index:         -144</p>
+            <p class="Code">Error message:</p>
+            <p class="Code">Attempt to subscript A with &lt;INT (      11)&gt; is out of range.</p>
+            <p class="Code">A               FLOAT     = Array[12]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CATCH, [<i>Variable</i>] [,&nbsp;/<a href="#C_854643309_716974">CANCEL</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Variable</h3>
+            <p>エラーのインデックスが返される名前付き変数です。CATCHの呼び出しでエラーハンドラーを設定すると、<i>Variable</i>は0に設定されます。エラーが発生すると、<i>Variable</i>にエラーのインデックスが設定され、CATCHの呼び出しの次の文に制御が移ります。エラーのインデックスは、システム変数!ERROR_STATEのCODEフィールド（!ERROR_STATE.CODE）にも返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_716974"></a>CANCEL</h3>
+            <p>このキーワードを設定すると、現在のプロシージャのエラーハンドラーを取り消します。この取り消しは、ほかの実行中のプロシージャで設定されているエラーハンドラーには影響しません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CANCELキーワードを設定する場合は、<i>Variable</i>引数を指定してはいけません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/appendices/error_handling_system_va.html#ERROR_STATE">!ERROR_STATE</a>, <a href="on_error.html">ON_ERROR</a>, <a href="on_ioerror.html">ON_IOERROR</a>, <a href="../docs/creating-idl-programs/application-programming/controlling_and_recoveri.html">エラーの制御と回復</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CATCH.html">https://www.nv5geospatialsoftware.com/docs/CATCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CATCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ON_IOERROR | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/O/ON_IOERROR.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ON_IOERROR.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="O_828691053_889589"></a><a name="O_828691053_27107"></a>ON_IOERROR </h1>
+            <p>ON_IOERROR文は、現在のルーチンで入出力エラーが発生したときのジャンプ先のラベルを指定します。通常、入出力エラーが発生すると、エラーメッセージが出力されてプログラムの実行が停止します。ON_IOERRORを呼び出した後、同じルーチンで入出力に関するエラーが発生すると、指定した文に制御が移ります。その後、エラーのテキストとコードを!ERROR_STATE構造体から取得できます。</p>
+            <p>呼び出しでラベル「NULL」を使用すると、ON_IOERRORの効果を取り消すことができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同じルーチンでON_IOERRORとCATCHの両方を使用している場合、入出力エラーは常にON_IOERRORのラベルに分岐します。</p>
+            <h2 class="API">例</h2>
+            <p>次の関数は、入力を整数に変換しようとします。変換に失敗した場合は、メッセージを出力して処理を続けます。</p>
+            <p class="Code">function process_input, arg1in</p>
+            <p class="Code_Indented">on_ioerror, bad</p>
+            <p class="Code_Indented">arg1 = long(arg1in)</p>
+            <p class="Code_Indented">if (0) then begin</p>
+            <p class="Code">bad:</p>
+            <p class="Code_Indented2">print, !error_state.msg</p>
+            <p class="Code_Indented2">print, 'defaulting to arg1 = 0'</p>
+            <p class="Code_Indented2">message, /reset ; make sure to clear our error</p>
+            <p class="Code_Indented2">on_ioerror, null ; reset error handler</p>
+            <p class="Code_Indented2">arg1 = 0</p>
+            <p class="Code_Indented">endif</p>
+            <p class="Code_Indented">; continue with processing...</p>
+            <p class="Code">end</p>
+            <p>ルーチンをテストします。</p>
+            <p class="Code">IDL&gt; a = process_input('hello')</p>
+            <p class="Code">Type conversion error: Unable to convert given STRING to Long.</p>
+            <p class="Code">defaulting to arg1 = 0</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無限ループを避けるため、エラーハンドラーの中で、ルーチンの残りの部分に対してエラーハンドラーを無効にしています。</p>
+            <p>次の例では、ファイルを開き、ファイルが存在しない場合や読み込みエラーが発生した場合を処理します。</p>
+            <p class="Code">function read_data_file, filename</p>
+            <p class="Code_Indented">on_ioerror, bad</p>
+            <p class="Code_Indented">data = bytarr(100)</p>
+            <p class="Code_Indented">openr, lun, filename, /get_lun</p>
+            <p class="Code_Indented">readf, lun, data</p>
+            <p class="Code_Indented">close, lun</p>
+            <p class="Code_Indented">return, data</p>
+            <p class="Code">bad:</p>
+            <p class="Code_Indented">on_ioerror, null ; reset error handler</p>
+            <p class="Code_Indented">if (isa(lun)) then free_lun, lun  ; close the file</p>
+            <p class="Code_Indented">print, !error_state.msg</p>
+            <p class="Code_Indented">message, /reset ; make sure to clear our error</p>
+            <p class="Code_Indented">return, -1</p>
+            <p class="Code">end</p>
+            <p>ルーチンをテストします。</p>
+            <p class="Code">IDL&gt; a = read_data_file('badname')</p>
+            <p class="Code">OPENR: Error opening file. Unit: 100, File: C:\badname</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ルーチンの残りの部分に対してエラーハンドラーを無効にし、読み込みエラーが発生した場合はfree_lunを呼び出してファイルを閉じています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">ON_IOERROR, <i>Label</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Label</h3>
+            <p>入出力エラーが発生したときのジャンプ先の文です。ラベルNULL&nbsp;を使用すると、入出力エラーのハンドラーを無効にし、エラーで実行を停止する通常の動作に戻します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="catch.html">CATCH</a>, <a href="message.html">MESSAGE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ON_IOERROR.html">https://www.nv5geospatialsoftware.com/docs/ON_IOERROR.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ON_IOERROR.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

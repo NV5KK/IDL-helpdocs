@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIDGET_BUTTON | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WIDGET_BUTTON.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WIDGET_BUTTON.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">WIDGET_BUTTON </h1>
+            <p>WIDGET_BUTTON関数は、ボタンウィジェットを作成します。ボタンウィジェットは押しボタンで、マウスカーソルをボタンウィジェットの上に移動してマウスボタンを押すと動作します。</p>
+            <p>
+                <img src="../img/988d69998fc1dae0.gif" style="margin-left: 0px;margin-right: 0px;margin-top: 0px;margin-bottom: 0px;" alt="">
+            </p>
+            <h3>排他的ベースと非排他的ベース</h3>
+            <p>排他的ベースや非排他的ベース（<a href="widget_base.html#W_811389549_974349">WIDGET_BASE</a>関数のEXCLUSIVEキーワードやNONEXCLUSIVEキーワードで作成したもの）に置いたボタンは、2つの状態を持つ「トグル」ボタンとして作成され、それらのベースによって制御されます。</p>
+            <p>ボタンの作成について詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/about_button_widgets.html">ボタンウィジェットについて</a>を参照してください。</p>
+            <h3><a name="W_811389549_1001699"></a><a name="W_811389549_35064"></a>ビットマップのボタンとラベル</h3>
+            <p>ウィジェットのボタンには、テキストのラベル（VALUEキーワードに文字列の値で指定）か、ビットマップ形式の図形の記号を付けられます。</p>
+            <p>ビットマップのラベルは、次のいずれかの方法で指定します。</p>
+            <ol>
+                <li value="1">
+                    <p>VALUEキーワードにBMP形式の画像ファイルの名前を格納した文字列を設定し、BITMAPキーワードを設定する方法。</p>
+                    <p class="Code">button=WIDGET_BUTTON(base, VALUE='mybitmap.bmp', /BITMAP)</p>
+                    <p>BMPファイルは、カラーインデックス（4ビットと8ビット）でも、24ビットのRGB画像でもかまいません。</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>32ビット（RGBA）のBMPファイルは使えません。RGBAの画像を使うには、ファイルからビットマップのデータを読み込み、その値を<i>n</i> x <i>m</i> x 4のバイト型配列として渡します。</p>
+                    <p>16色と256色のビットマップファイルでは、IDLは左下の角のピクセルの色を透明色として使います。この色のピクセルはすべて透明になり、ボタンの色が透けて見えます。</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>8ビットカラーのX Windowsのディスプレイにビットマップのボタンを表示する場合、ビットマップで使う色を割り当てるために、Xのカラーマップの色を追加で使う必要があることがあります。必要なカラーマップの色を利用できない場合、ボタンのビットマップが正しく表示されないことがあります。</p>
+                    <p>作成後にビットマップを変更するには、WIDGET_CONTROLで/BITMAPキーワードを使います。</p>
+                    <p class="Code">WIDGET_CONTROL, button, SET_VALUE='mybitmap2.bmp', /BITMAP </p>
+                </li>
+                <li value="2">
+                    <p>VALUEキーワードに、各ビットが値0か1のピクセルを表す<i>n</i> x <i>m</i>のビットマップのバイト型配列を設定する方法（この種類の配列はCVTTOBM関数で作成できます）。この方法では、白黒のビットマップのラベルが作成されます。</p>
+                    <p class="Code">button=WIDGET_BUTTON(base, VALUE=bw_arr)</p>
+                    <p>作成後にビットマップを変更するには、WIDGET_CONTROLで新しい値を設定します。</p>
+                    <p class="Code">WIDGET_CONTROL, button, SET_VALUE=bw_array2</p>
+                </li>
+                <li value="3">
+                    <p>VALUEキーワードに、24ビットのカラー画像を表す<i>n</i> x <i>m</i> x 3のバイト型配列を設定する方法。配列は面でインターリーブし、面の順番は赤、緑、青にします。24ビットのボタンのラベルには透明なピクセルはありません。この方法では、カラーのビットマップのラベルが作成されます。</p>
+                    <p class="Code">button=WIDGET_BUTTON(base, VALUE=color_array)</p>
+                    <p>作成後にビットマップを変更するには、WIDGET_CONTROLで新しい値を設定します。</p>
+                    <p class="Code">WIDGET_CONTROL, button, SET_VALUE=color_array2</p>
+                </li>
+                <li value="4">
+                    <p>VALUEキーワードに、32ビットのカラー画像を表す<i>n</i> x <i>m</i> x 4のバイト型配列を設定する方法。配列は面でインターリーブし、面の順番は赤、緑、青、アルファにします。この方法では、各ピクセルの不透明度に応じて背景がさまざまな程度で透けて見える、カラーのビットマップのラベルが作成されます。</p>
+                    <p class="Code">button=WIDGET_BUTTON(base, VALUE=color_array)</p>
+                    <p>作成後にビットマップを変更するには、WIDGET_CONTROLで新しい値を設定します。</p>
+                    <p class="Code">WIDGET_CONTROL, button, SET_VALUE=color_array2</p>
+                </li>
+            </ol>
+            <p>ボタンのビットマップとして使う画像ファイルと配列の作成について詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/about_button_widgets.html">ボタンウィジェットについて</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WIDGET_BUTTON( <i>Parent </i>[,&nbsp;<a href="#W_811389549_1069174">ACCELERATOR</a>=<i>string</i>] [,&nbsp;/<a href="#W_811389549_680015">ALIGN_CENTER</a> | , /<a href="#W_811389549_57956">ALIGN_LEFT</a> | , /<a href="#W_811389549_57957">ALIGN_RIGHT</a>] [,&nbsp;/<a href="#W_811389549_192775">BITMAP</a>] [,&nbsp;/<a href="#W_811389549_978512">CHECKED_MENU</a>] [,&nbsp;/<a href="#W_811389549_978508">DYNAMIC_RESIZE</a>] [,&nbsp;<a href="#W_811389549_106419">EVENT_FUNC</a>=<i>string</i>] [,&nbsp;<a href="#W_811389549_680017">EVENT_PRO</a>=<i>string</i>] [,&nbsp;/<a href="#W_811389549_1242187">FLAT</a>] [,&nbsp;<a href="#W_811389549_680019">FONT</a>=<i>string</i>] [,&nbsp;<a href="#W_811389549_680021">FRAME</a>=<i>width</i>] [,&nbsp;<a href="#W_811389549_108837">FUNC_GET_VALUE</a>=<i>string</i>] [,&nbsp;<a href="#W_811389549_680025">GROUP_LEADER</a>=<i>widget_id</i>] [,&nbsp;/<a href="#W_811389549_57994">HELP</a>] [, <a href="#IMAGE">IMAGE</a>=<i>byte array</i>] [,&nbsp;<a href="#W_811389549_680028">KILL_NOTIFY</a>=<i>string</i>] [, /<a href="#MASK">MASK</a>] [,&nbsp;/<a href="#W_811389549_680031">MENU</a>] [,&nbsp;/<a href="#W_811389549_109087">NO_COPY</a>] [,&nbsp;/<a href="#W_811389549_680036">NO_RELEASE</a>] [,&nbsp;<a href="#W_811389549_67569">NOTIFY_REALIZE</a>=<i>string</i>] [,&nbsp;<a href="#W_811389549_680038">PRO_SET_VALUE</a>=<i>string</i>] [,&nbsp;/<a href="#W_811389549_1019958">PUSHBUTTON_EVENTS</a>] [,&nbsp;<a href="#W_811389549_67277">SCR_XSIZE</a>=<i>width</i>] [,&nbsp;<a href="#W_811389549_67280">SCR_YSIZE</a>=<i>height</i>] [,&nbsp;/<a href="#W_811389549_948118">SENSITIVE</a>] [,&nbsp;/<a href="#W_811389549_58000">SEPARATOR</a>] [,&nbsp;<a href="#W_811389549_1069036">TAB_MODE</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_982062">TOOLTIP</a>=<i>string</i>] [,&nbsp;/<a href="#W_811389549_982064">TRACKING_EVENTS</a>] [,&nbsp;<a href="#W_811389549_949273">UNAME</a>=<i>string</i>] [,&nbsp;<a href="#W_811389549_895525">UNITS</a>={0 | 1 | 2}] [,&nbsp;<a href="#W_811389549_680040">UVALUE</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_680044">VALUE</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_680046">X_BITMAP_EXTRA</a>=<i>bits</i>] [,&nbsp;<a href="#W_811389549_680048">XOFFSET</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_680051">XSIZE</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_680054">YOFFSET</a>=<i>value</i>] [,&nbsp;<a href="#W_811389549_680057">YSIZE</a>=<i>value</i>] )</p>
+            <p class="Syntax"><b>X Windows Keywords:</b> [,&nbsp;<a href="#W_811389549_724023">RESOURCE_NAME</a>=<i>string</i>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数の戻り値は、新しく作成したボタンのウィジェットIDです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Parent</h3>
+            <p>新しいボタンウィジェットの親のウィジェットIDです。ボタンウィジェットの親は、次のいずれかである必要があります。</p>
+            <ol>
+                <li value="1">ベースウィジェット。</li>
+                <li value="2">トップレベルベースで<a href="widget_base.html#W_811389549_934563">MBAR</a>キーワードを使って作成したウィジェット。</li>
+                <li value="3"><a href="#W_811389549_680031">MENU</a>キーワードを設定したボタンウィジェット。</li>
+            </ol>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="W_811389549_1069174"></a><a name="W_811389549_87135"></a>ACCELERATOR</h3>
+            <p>このキーワードを設定すると、マウスではなくキーボードでメニュー項目やボタンのイベントを発生させる、キーの組み合わせを割り当てます。キーワードの値は、0個以上の修飾キー（<b>Ctrl</b>、<b>Shift</b>、<b>Alt</b>）と1つのほかのキーを指定する、大文字と小文字を区別しない文字列です。文字列に複数の項目がある場合は、「+」で区切る必要があります。例:</p>
+            <p class="Code">bRun = WIDGET_BUTTON( base, VALUE = "Run", ACCELERATOR = "F5" )</p>
+            <p class="Code">bPause = WIDGET_BUTTON( base, VALUE = "Pause", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ACCELERATOR = "Ctrl+F5" )</p>
+            <p class="Code">bResume = WIDGET_BUTTON( base, VALUE = "Resume", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ACCELERATOR = "Ctrl+Shift+F5" )</p>
+            <p>メニュー項目にアクセラレーターを定義すると、アクセラレーターの文字列が、メニュー項目の値の横に自動的に表示されます。ボタンの値には、アクセラレーターの文字列は含まれません。そのため、メニュー項目ではないボタンでは、ユーザーがそのオプションに気づけるように、VALUEキーワードでもアクセラレーターのキーボードショートカットを示してください。</p>
+            <p>使い方と例については、<a href="../docs/creating-idl-programs/creating-applications-in-idl/accelerators.html">ウィジェットアプリケーションのアクセラレーター</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_680015"></a><a name="W_811389549_680015_Keywords_WIDGET_BUTTON__"></a>ALIGN_CENTER</h3>
+            <p>このキーワードを設定すると、次の両方を行います。</p>
+            <ul>
+                <li>ボタンのラベルを、ボタンの中で中央に揃えます。</li>
+                <li>ボタンを、親のベースに対して、水平方向（ベースをCOLUMNキーワードを設定して作成した場合）または垂直方向（ベースをROWキーワードを設定して作成した場合）の中央に揃えます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="W_811389549_57956"></a><a name="W_811389549_57956_Keywords_WIDGET_BUTTON__"></a>ALIGN_LEFT</h3>
+            <p>このキーワードを設定すると、次の両方を行います。</p>
+            <ul>
+                <li>ボタンのラベルを、ボタンの中で左揃えにします。</li>
+                <li>ボタンを、親のベースに対して、利用できるいちばん左の水平位置（ベースをCOLUMNキーワードを設定して作成した場合）、または利用できるいちばん上の垂直位置（ベースをROWキーワードを設定して作成した場合）に揃えます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="W_811389549_57957"></a><a name="W_811389549_57957_Keywords_WIDGET_BUTTON__"></a>ALIGN_RIGHT</h3>
+            <p>このキーワードを設定すると、次の両方を行います。</p>
+            <ul>
+                <li>ボタンのラベルを、ボタンの中で右揃えにします。</li>
+                <li>ボタンを、親のベースに対して、利用できるいちばん右の水平位置（ベースをCOLUMNキーワードを設定して作成した場合）、または利用できるいちばん下の垂直位置（ベースをROWキーワードを設定して作成した場合）に揃えます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="W_811389549_192775"></a><a name="W_811389549_192775_Keywords_WIDGET_BUTTON__"></a>BITMAP</h3>
+            <p>このキーワードを設定すると、VALUEキーワードで<code>.bmp</code>ファイルの名前を指定することを表します。</p>
+            <p>ウィジェットのボタンの値には、<a href="#W_811389549_1001699">ビットマップのボタンとラベル</a>で説明したように、ビットマップを使えます。VALUEキーワードでビットマップファイルの名前を指定する場合は、BITMAPキーワードも設定する必要があります。</p>
+            <h3 class="Keyword"><a name="W_811389549_978512"></a><a name="W_811389549_978512_Keywords_WIDGET_BUTTON__"></a>CHECKED_MENU</h3>
+            <p>このキーワードをメニュー項目のボタンに設定すると、メニュー項目の横にチェック（Windows）や選択ボックス（Motif）を付けられるようになります。ボタンの親ウィジェットは、MENUキーワードで作成したボタンウィジェットか、CONTEXT_MENUキーワードで作成したベースウィジェットである必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードを設定しても、最初はメニュー項目は「選択」されません。選択のマークは、WIDGET_CONTROLの<a href="widget_control.html#W_811389549_680167">SET_BUTTON</a>キーワードで表示したり消したりします。</p>
+            <h3 class="Keyword"><a name="W_811389549_978508"></a><a name="W_811389549_978508_Keywords_WIDGET_BUTTON__"></a>DYNAMIC_RESIZE</h3>
+            <p>このキーワードを設定すると、値が変わるたびに、新しい値に合わせて自動的にサイズを変えるウィジェットを作成します。このキーワードは、SCR_XSIZE、SCR_YSIZE、XSIZE、YSIZEキーワードと一緒に使うと効果がないことに注意してください。これらのキーワードのいずれかも設定している場合、ウィジェットのサイズはそのキーワードの指定どおりになり、動的にサイズが変わることはありません。</p>
+            <h3 class="Keyword"><a name="W_811389549_106419"></a><a name="W_811389549_106419_Keywords_WIDGET_BUTTON__"></a>EVENT_FUNC</h3>
+            <p>新しく作成したウィジェットをルートとするウィジェットの階層の中のウィジェットからイベントが届いたときに、WIDGET_EVENT関数が呼び出す関数の名前を格納した文字列です。</p>
+            <h3 class="Keyword"><a name="W_811389549_680017"></a><a name="W_811389549_680017_Keywords_WIDGET_BUTTON__"></a>EVENT_PRO</h3>
+            <p>新しく作成したウィジェットをルートとするウィジェットの階層の中のウィジェットからイベントが届いたときに、WIDGET_EVENT関数が呼び出すプロシージャの名前を格納した文字列です。</p>
+            <h3 class="Keyword"><a name="W_811389549_1242187"></a><a name="W_811389549_1242187_Keywords_WIDGET_BUTTON__"></a>FLAT</h3>
+            <p>このキーワードを設定すると、ビットマップのラベルを持つボタンウィジェットを、デフォルトの立体的な外観ではなく、「フラット」な外観で描きます。テキストのラベルを持つボタンでは、このキーワードは効果がありません。</p>
+            <h3 class="Keyword"><a name="W_811389549_680019"></a><a name="W_811389549_680019_Keywords_WIDGET_BUTTON__"></a><a name="W_811389549_FONT"></a>FONT</h3>
+            <p>ウィジェットで使うフォントの名前です。指定するフォントは「デバイスフォント」（MotifのシステムではX Windowsのフォント、WindowsのシステムではTrueTypeかPostScriptのフォント）です。デバイスフォントの名前の指定方法について詳しくは、<a href="../docs/creating-idl-programs/appendices/using_device_fonts.html">デバイスフォントの使用</a>を参照してください。このキーワードを省略すると、デフォルトのフォントを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Microsoft Windowsのプラットフォームでは、FONTを指定しない場合、IDLはシステムのデフォルトのフォントを使います。システムのデフォルトのフォントはWindowsのバージョンによって異なり、一般にはそのバージョンのWindowsに適したフォントです。</p>
+            <h3 class="Keyword"><a name="W_811389549_680021"></a><a name="W_811389549_680021_Keywords_WIDGET_BUTTON__"></a>FRAME</h3>
+            <p>このキーワードの値は、ウィジェットの境界の周りに描く枠の幅を、UNITSキーワードで指定した単位（デフォルトはピクセル）で指定します。このキーワードはツールキットへの「ヒント」にすぎず、無視される場合もあることに注意してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_108837"></a><a name="W_811389549_108837_Keywords_WIDGET_BUTTON__"></a>FUNC_GET_VALUE</h3>
+            <p>このウィジェットに対してWIDGET_CONTROLプロシージャのGET_VALUEキーワードが呼び出されたときに呼び出す関数の名前を格納した文字列です。この方法を使うと、ウィジェットが返す値を変えられます。複合ウィジェットは、この機能を使って、ユーザーが意識しなくてすむように値を定義しています。</p>
+            <h3 class="Keyword"><a name="W_811389549_680025"></a><a name="W_811389549_680025_Keywords_WIDGET_BUTTON__"></a>GROUP_LEADER</h3>
+            <p>新しく作成したウィジェットの「グループリーダー」になる、既存のウィジェットのウィジェットIDです。グループリーダーが理由を問わず破棄されると、グループ内のすべてのウィジェットも破棄されます。</p>
+            <p>1つのウィジェットは、複数のグループに属することができます。WIDGET_CONTROLプロシージャを使うと、ウィジェットにグループの関連付けを追加できます。既存のグループからウィジェットを外すことはできません。</p>
+            <h3 class="Keyword"><a name="W_811389549_57994"></a><a name="W_811389549_57994_Keywords_WIDGET_BUTTON__"></a>HELP</h3>
+            <p>このキーワードを設定すると、このボタンがメニューバーの「ヘルプ」ボタンで、それにふさわしい外観にすることをウィジェットのツールキットに伝えます。たとえばMotifでは、ヘルプのメニューバー項目はメニューバーのいちばん右に表示されます。このキーワードはそれ以外の状況では無視され、そのような特別な外観が定義されていないウィンドウマネージャーでも無視されることがあります。</p>
+            <h3 class="Keyword"><a name="IMAGE"></a>IMAGE</h3>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードはメニューボタン用で、Windows 7以降のプラットフォームでだけ機能します。VALUEで画像を指定している場合に、IMAGEをVALUEキーワードと一緒に使うと、IMAGEは無視されます。</p>
+            <p>このキーワードを使って、メニューボタンとして表示する画像を表す3次元配列を指定します。画像のサイズは任意で、メニューボタンのテキストの左に表示されます。</p>
+            <ul>
+                <li><b>RGB</b> - IMAGEキーワードに、24ビットのカラー画像を表す<i>n</i> x <i>m</i> x 3のバイト型配列を設定します。配列は面でインターリーブし、面の順番は赤、緑、青にします。左下のピクセルの値は、自動的に透明として描画されます。画像の中でこれと一致するピクセルの値はすべて透明になるので、そのことを考慮してデザインしてください。</li>
+                <li><b>RGBA (Alpha channel)</b> - IMAGEキーワードに、32ビットのカラー画像を表す<i>n</i> x <i>m</i> x 4のバイト型配列を設定します。配列は面でインターリーブし、面の順番は赤、緑、青、アルファにします。この方法では、各ピクセルの不透明度に応じて背景がさまざまな程度で透けて見える、カラーのビットマップのボタンが作成されます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="W_811389549_680028"></a><a name="W_811389549_680028_Keywords_WIDGET_BUTTON__"></a>KILL_NOTIFY</h3>
+            <p>このキーワードには、指定したウィジェットが破棄されたときに自動的に呼び出すプロシージャの名前を格納した文字列を設定します。このような「コールバック」プロシージャは、各ウィジェットに1つだけ設定できます。ルーチンに空文字列（<code>''</code>）を設定すると、解除できます。</p>
+            <p>コールバックルーチンは、ウィジェットIDを唯一の引数として呼び出されます。その時点では、ウィジェットIDは、WIDGET_CONTROLプロシージャでユーザー値を取得または設定するためにしか使えません。対象のウィジェットに対して、ウィジェットIDを必要とするそのほかの要求はすべて許可されません。コールバックは、WIDGET_EVENT関数が呼び出されるまで実行されません。</p>
+            <h3 class="Keyword"><a name="MASK"></a>MASK</h3>
+            <p>このキーワードをBITMAPと一緒に設定すると、透明部分を持つボタンのアイコンを作成します。1に設定すると、左下のピクセルと一致するビットマップのピクセルはすべて透明として扱われ、親ウィジェットの背景色が透けて見えます。デフォルト値は1です。画像を指定していない場合、MASKキーワードは無視されます。</p>
+            <p>MASKの機能は、Microsoft Windowsのプラットフォームでだけ使えます。Motifのプラットフォームでは、MASKキーワードは何も通知されずに無視されます。</p>
+            <h3 class="Keyword"><a name="W_811389549_680031"></a><a name="W_811389549_680031_Keywords_WIDGET_BUTTON__"></a>MENU</h3>
+            <p>このキーワードを指定すると、そのボタンをプルダウンメニューを開くために使うことを表します。このようなボタンは子としてボタンを持つことができ、その子のボタンはプルダウンメニューに配置されます。</p>
+            <p>Motifでは、MENUに1より大きい値を指定すると、ボタンのラベルが枠で囲まれ、このボタンがプルダウンメニューであることを示します。プルダウンメニューを作成する上位レベルのユーティリティについては、<a href="cw_pdmenu.html">CW_PDMENU</a>関数を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_109087"></a><a name="W_811389549_109087_Keywords_WIDGET_BUTTON__"></a>NO_COPY</h3>
+            <p>通常、ウィジェットのユーザー値を設定または取得するときは、ウィジェットの作成時でも、WIDGET_CONTROLのSET_UVALUEキーワードとGET_UVALUEキーワードを使う場合でも、IDLは受け渡すデータの2つ目のコピーを作ります。この方法は小さなデータでは問題ありませんが、コピーするデータが大きい場合は、メモリを大量に消費することがあります。</p>
+            <p>NO_COPYキーワードを設定すると、IDLはこれらの処理を別の方法で行います。ソースのデータをコピーする代わりに、データをソースから取り去り、直接コピー先に付けます。複合ウィジェットはこの機能を使って、本来なら発生するメモリのコピーを行わずに、UVALUEから状態の情報を取得できます。ただし、副作用として、ソースの変数が未定義になります。「設定」の処理（WIDGET_BUTTONのUVALUEキーワードか、WIDGET_CONTROLのSET_UVALUEキーワードを使う場合）では、値として渡した変数が未定義になります。「取得」の処理（WIDGET_CONTROLのGET_UVALUEキーワード）では、対象のウィジェットのユーザー値が未定義になります。</p>
+            <h3 class="Keyword"><a name="W_811389549_680036"></a><a name="W_811389549_680036_Keywords_WIDGET_BUTTON__"></a>NO_RELEASE</h3>
+            <p>このキーワードを設定すると、排他的ボタンと非排他的ボタンで、<i>選択</i>のイベントだけを発生させます。通常のボタンでは、このキーワードは効果がありません。</p>
+            <h3 class="Keyword"><a name="W_811389549_67569"></a><a name="W_811389549_67569_Keywords_WIDGET_BUTTON__"></a>NOTIFY_REALIZE</h3>
+            <p>このキーワードには、指定したウィジェットがリアライズされたときに自動的に呼び出すプロシージャの名前を格納した文字列を設定します。このコールバックは1回だけ実行されます（ウィジェットがリアライズされるのは1回だけのため）。このような「コールバック」プロシージャは、各ウィジェットに1つだけ設定できます。ルーチンに空文字列（<code>''</code>）を設定すると、解除できます。コールバックルーチンは、ウィジェットIDを唯一の引数として呼び出されます。</p>
+            <h3 class="Keyword"><a name="W_811389549_680038"></a><a name="W_811389549_680038_Keywords_WIDGET_BUTTON__"></a>PRO_SET_VALUE</h3>
+            <p>このウィジェットに対してWIDGET_CONTROLプロシージャのSET_VALUEキーワードが呼び出されたときに呼び出すプロシージャの名前を格納した文字列です。このキーワードの使い方については、<a href="widget_control.html">WIDGET_CONTROL</a>の<a href="widget_control.html#W_811389549_680154">PRO_SET_VALUE</a>キーワードの説明を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_1019958"></a><a name="W_811389549_1019958_Keywords_WIDGET_BUTTON__"></a><a name="W_811389549_11974"></a>PUSHBUTTON_EVENTS</h3>
+            <p>このキーワードを設定すると、マウスの左ボタンやスペースキーを押したときと離したときに、ウィジェットから別々のボタンイベントが発生します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>排他的ボタンと非排他的ボタンでは、このキーワードは効果がありません。</p>
+            <p>このキーワードを設定して<i>いない</i>場合、ボタンが選択されているときに、マウスの左ボタンかスペースキーを押して離すと、SELECTフィールドが1のボタンイベントが1つ発生します。このキーワードを設定して<i>いる</i>場合は、次のようになります。</p>
+            <ul>
+                <li>マウスの左ボタンを押すと、SELECTフィールドが1のボタンイベントが発生します。</li>
+                <li>マウスの左ボタンを離すと、SELECTフィールドが0のボタンイベントが発生します。</li>
+                <li>スペースキーを押すと、SELECTフィールドが1のボタンイベントが発生し、その直後にSELECTフィールドが0の2つ目のボタンイベントが発生します。</li>
+                <li>スペースキーを押し続けると、SELECTフィールドの値が1と0を交互に繰り返す、一連のボタンイベントが発生します。イベントが発生する頻度は、オペレーティングシステムのキーリピートの設定で決まります。</li>
+            </ul>
+            <p>ボタンイベントの構造体については、<a href="#W_811389549_680062">ボタンウィジェットが返すイベント</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_724023"></a><a name="W_811389549_724023_Keywords_WIDGET_BUTTON__"></a><a name="W_811389549_91428"></a>RESOURCE_NAME</h3>
+            <p>ウィジェットに適用するX Window Systemのリソース名を格納した文字列です。このキーワードについて詳しくは、<a href="widget_base.html#W_811389549_281150">RESOURCE_NAME</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_67277"></a><a name="W_811389549_52401"></a>SCR_XSIZE</h3>
+            <p>このキーワードには、ウィジェットの希望する「画面上の」幅を、UNITSキーワードで指定した単位（デフォルトはピクセル）で設定します。多くの場合、このキーワードを設定するのは、XSIZEキーワードを設定するのと同じです。</p>
+            <h3 class="Keyword"><a name="W_811389549_67280"></a><a name="W_811389549_67280_Keywords_WIDGET_BUTTON__"></a>SCR_YSIZE</h3>
+            <p>このキーワードには、ウィジェットの希望する「画面上の」高さを、UNITSキーワードで指定した単位（デフォルトはピクセル）で設定します。多くの場合、このキーワードを設定するのは、YSIZEキーワードを設定するのと同じです。</p>
+            <h3 class="Keyword"><a name="W_811389549_948118"></a><a name="W_811389549_948118_Keywords_WIDGET_BUTTON__"></a>SENSITIVE</h3>
+            <p>このキーワードを設定して、ウィジェットが操作可能かどうかの初期状態を制御します。</p>
+            <p>SENSITIVEが0の場合、ウィジェットは操作できなくなります。0以外の場合は操作可能になります。操作可能なウィジェットは、通常の外観で、ユーザーの入力を受け付けます。たとえば、操作可能なボタンウィジェットは、マウスカーソルを上に移動してマウスボタンを押すと動作します。操作できないウィジェットは、外観を変えて無効な状態であることを示し、入力をすべて無視します。</p>
+            <p>操作可能かどうかの状態を使って、ユーザーがウィジェットを操作できるタイミングを制御できます。ウィジェットによっては、操作できない状態にしても外観が変わらず、イベントの発生だけが止まるものもあることに注意してください。</p>
+            <p>ウィジェットの階層を作成した後は、<a href="widget_control.html">WIDGET_CONTROL</a>プロシージャのSENSITIVEキーワードで、操作可能かどうかの状態を変更できます。</p>
+            <h3 class="Keyword"><a name="W_811389549_58000"></a><a name="W_811389549_58000_Keywords_WIDGET_BUTTON__"></a>SEPARATOR</h3>
+            <p>このキーワードを設定すると、このボタンがプルダウンメニューの区画の一部で、この項目のすぐ上に区切り線を追加することを、ウィジェットのツールキットに伝えます。このキーワードは、それ以外の状況では無視されます。</p>
+            <h3 class="Keyword"><a name="W_811389549_1069036"></a><a name="W_811389549_88837"></a>TAB_MODE</h3>
+            <p>このキーワードには、下の表に示す値のいずれかを設定して、Tabキーでウィジェットの階層をどのように移動できるかを決めます。TAB_MODEの設定は、個々のウィジェットで明示的に設定しない限り、親の<a href="widget_base.html#W_811389549_974349">WIDGET_BASE</a>から下位のベースと子ウィジェットに継承されます。ウィジェットのTAB_MODEの値がベースと異なる場合は、ウィジェットにフォーカスがあるときに、ウィジェットの設定が優先されます。たとえば、ベースはタブ移動に対応していなくても、個々の子ウィジェットがタブ移動に対応していれば、その子ウィジェットにフォーカスがあるときにはこの機能が有効になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無効な（SENSITIVE=0）ウィジェットや、隠れている（MAP=0）ウィジェットには、タブで移動できません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ラジオボタンでは、TAB_MODEの値は親のベースから自動的に継承され、個別には指定できません。メニュー項目やメニューのベースにTAB_MODEを設定しようとすると、エラーになります。</p>
+            <p>設定できる値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を無効にします。親のベースでTAB_MODEを設定していない限り、これがデフォルトです。<a href="../docs/creating-idl-programs/creating-applications-in-idl/enhancing_widget_applica.html#widget_techniques_4218446668_142828">TAB_MODEの値の継承</a>で説明しているように、子ウィジェットは親のベースのタブモードを自動的に継承します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ウィジェットへの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>ウィジェットからの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのプラットフォームのウィジェットアプリケーションでは、タブ移動でどのウィジェットにフォーカスを移し、どのウィジェットからフォーカスを外すかは、Motifのライブラリが制御します。UNIXのプラットフォームでウィジェットアプリケーションを実行している場合、TAB_MODEキーワードの値は常に0で、変更しようとしても無視されます。タブ移動の動作はUNIXのプラットフォームによって大きく異なることがあるので、特定の動作がすべてのUNIXのシステムで同じになることを前提にしないでください。</p>
+            <p>WIDGET_BUTTONのウィジェットがタブ移動でフォーカスを受け取った後に使える移動の機能は、プラットフォームによって次のように異なります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ウィジェット</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>WIDGET_BUTTON（グループ化した排他的ボタンウィジェット）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Windows: グループの中に選択されているボタンがある限り、ラジオボタンはタブ移動でフォーカスを受け取ったり失ったりできます。グループの中の選択を変えるには、矢印キーを使います。</p>
+                            <p>UNIX: タブ移動の機能はMotifのライブラリが制御します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>WIDGET_BUTTON（グループ化した非排他的ボタンウィジェット）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>Windows: トグルボタン（チェックボックス）は、それぞれ個別にタブ移動でフォーカスを受け取ったり失ったりできます。チェックボックスを選択したり選択を解除したりするには、<b>Space</b>キーを使います。</p>
+                            <p>UNIX: タブ移動の機能はMotifのライブラリが制御します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>ウィジェットの階層を作成した後は、<a href="widget_control.html">WIDGET_CONTROL</a>プロシージャのTAB_MODEキーワードでタブ移動への対応を変更でき、<a href="widget_info.html">WIDGET_INFO</a>関数のTAB_MODEキーワードでウィジェットのタブ移動への対応を調べられます。</p>
+            <p>使い方と例については、<a href="../docs/creating-idl-programs/creating-applications-in-idl/enhancing_widget_applica.html#widget_techniques_4218446668_142739">ウィジェットアプリケーションでのタブ移動</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_982062"></a><a name="W_811389549_982062_Keywords_WIDGET_BUTTON__"></a>TOOLTIP</h3>
+            <p>このキーワードには、カーソルがウィジェットの上にあるときに表示する文字列を設定します。UNIXのプラットフォームでは、この文字列の長さを0以外にする必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メニューのサブ項目にはツールチップを作成できません。ただし、メニューのいちばん上のボタンにはツールチップを付けられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>アプリケーションがハードウェアレンダリングを使い、RETAINの設定が0か1の場合、ツールチップが描画領域を隠すと、ドローウィジェットでexposeイベントが発生します。これは、ツールチップがほかのウィジェットに関連付けられている場合も同じです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>言語カタログを使うと、この値を特定の言語の文字列で国際化できます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ツールチップに改行文字（\nまたはstring(10b)）を埋め込むと、複数行のツールチップを作成できます。最初の行は「タイトル」として太字で表示され、ほかの行はその下に表示されます。例: TOOLTIP=`My Tooltip\nThis does something\nAmazing`。ここでは、\n文字を簡単に埋め込むために、<a href="../docs/creating-idl-programs/components-of-the-idl-language/template_strings.html">バッククォートのテンプレートリテラル文字列</a>を使っています。</p>
+            <h3 class="Keyword"><a name="W_811389549_982064"></a><a name="W_811389549_982064_Keywords_WIDGET_BUTTON__"></a>TRACKING_EVENTS</h3>
+            <p>このキーワードを設定すると、マウスポインターがウィジェットの領域に入ったときと出たときに、ウィジェットからトラッキングイベントが発生します。トラッキングイベントの構造体については、WIDGET_BASEの説明の<a href="widget_base.html#W_811389549_58059">TRACKING_EVENTS</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_949273"></a><a name="W_811389549_949273_Keywords_WIDGET_BUTTON__"></a>UNAME </h3>
+            <p>このキーワードには、コードの中でウィジェットを識別するために使える文字列を設定します。特定の階層の各ウィジェットに名前を関連付けておくと、その名前を使ってウィジェットの階層を検索し、正しいウィジェットIDを取得できます。</p>
+            <p>ウィジェットの階層を検索するには、<a href="widget_info.html">WIDGET_INFO</a>関数をFIND_BY_UNAMEキーワードと一緒に使います。FIND_BY_UNAMEキーワードは指定した名前を持つ最初のウィジェットのIDを返すため、UNAMEはウィジェットの階層の中で一意にしてください。</p>
+            <h3 class="Keyword"><a name="W_811389549_895525"></a><a name="W_811389549_895525_Keywords_WIDGET_BUTTON__"></a>UNITS</h3>
+            <p>このキーワードを設定して、寸法や位置の値を<i>指定する</i>ときの単位を指定します。UNITSに0を設定するとすべての寸法がピクセル（デフォルト）、1を設定するとインチ、2を設定するとセンチメートルになります。このキーワードは、ウィジェットのイベント構造体や、WIDGET_INFOが返すジオメトリ構造体のほとんどのフィールドで使う単位は変えません。</p>
+            <h3 class="Keyword"><a name="W_811389549_680040"></a><a name="W_811389549_680040_Keywords_WIDGET_BUTTON__"></a>UVALUE</h3>
+            <p>ウィジェットに割り当てる「ユーザー値」です。</p>
+            <p>各ウィジェットには、ユーザーが指定した任意のデータ型と構成の値を格納できます。この値はウィジェットでは一切使われず、IDLのプログラマーの便宜のためだけにあります。このキーワードを使うと、ウィジェットを最初に作成するときにこの値を設定できます。</p>
+            <p>UVALUEを指定しない場合、ウィジェットのユーザー値の初期値は未定義になります。</p>
+            <h3 class="Keyword"><a name="W_811389549_680044"></a><a name="W_811389549_680044_Keywords_WIDGET_BUTTON__"></a>VALUE</h3>
+            <p>ウィジェットの初期値の設定です。ウィジェットのボタンの値は、そのボタンのラベルです。VALUEには、次のいずれかを設定できます。</p>
+            <ul>
+                <li>文字列の値（テキストとして表示されます）</li>
+                <li><i>n</i> x <i>m</i>のバイト型配列（白黒のビットマップ画像として表示されます）</li>
+                <li><i>n</i> x <i>m</i> x 3のバイト型配列（24ビットカラー（RGB）のビットマップ画像として表示されます）</li>
+                <li><i>n</i> x <i>m</i> x 4のバイト型配列（32ビットカラー（RGBA）のビットマップ画像として表示されます。この場合、MASKキーワードは無視されます）</li>
+                <li>BITMAPキーワードを指定した場合は、VALUEに、ビットマップの画像ファイル（4ビット、8ビット、24ビット）のファイルパスを表す文字列を設定できます。</li>
+            </ul>
+            <p class="NoteIndent"><span class="autonumber"><span><i>注: </i></span></span>32ビット（RGBA）のBMPファイルは使えません。RGBAの画像を使うには、ファイルからビットマップのデータを読み込み、その値を<i>n</i> x <i>m</i> x 4のバイト型配列として渡します。</p>
+            <p>ビットマップの画像をボタンのラベルとして使う方法について詳しくは、<a href="#W_811389549_1001699">ビットマップのボタンとラベル</a>を参照してください。ボタンウィジェットでビットマップの値を使う方法について詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/about_button_widgets.html">ボタンウィジェットについて</a>も参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Microsoft Windowsでは、ボタンウィジェットの値にアンパサンド文字（&amp;）を含めると、ウィンドウマネージャーは、アンパサンドの次の文字に下線を付けます（これはMicrosoft Windowsの機能で、一般に、ボタンのキーボードアクセラレーターとして使う文字を示すために使われます）。異なるプラットフォームで動作するアプリケーションを設計する場合は、ボタンの値の文字列でアンパサンドを使わないでください。</p>
+            <h3 class="Keyword"><a name="W_811389549_680046"></a><a name="W_811389549_680046_Keywords_WIDGET_BUTTON__"></a>X_BITMAP_EXTRA</h3>
+            <p>「バイト境界に揃っていない」サイズ（つまり、次元が8の倍数でない）のビットマップのボタンを作成するときに、このキーワードで、指定したビットマップの何ビットを（最後のバイトの中で）無視するかを指定します。たとえば、10 x 8のビットマップを作成するには、2 x 8のバイト型配列を指定し、下位の6ビットを無視する必要があります。そのため、<code>X_BITMAP_EXTRA = 6</code>を指定します。</p>
+            <h3 class="Keyword"><a name="W_811389549_680048"></a><a name="W_811389549_680048_Keywords_WIDGET_BUTTON__"></a>XOFFSET</h3>
+            <p>親に対するウィジェットの水平方向のオフセットを、UNITSキーワードで指定した単位（デフォルトはピクセル）で指定します。</p>
+            <p>行優先や列優先のベースウィジェットはそれぞれ独自のレイアウトの方針を適用するため、それらに対してオフセットを指定しても機能しません。このキーワードは、主に単純なベースウィジェットに対して使います。このスタイルのウィジェットプログラミングは避けたほうがよいことに注意してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_680051"></a><a name="W_811389549_680051_Keywords_WIDGET_BUTTON__"></a>XSIZE</h3>
+            <p>ウィジェットの幅を、UNITSキーワードで指定した単位（デフォルトはピクセル）で指定します。ほとんどのウィジェットは、状況に合わせて自動的にサイズを調整しようとします。ただし、望んだ結果にならない場合は、このキーワードで上書きできます。このキーワードはツールキットへの「ヒント」にすぎず、無視される場合もあります。</p>
+            <h3 class="Keyword"><a name="W_811389549_680054"></a><a name="W_811389549_680054_Keywords_WIDGET_BUTTON__"></a>YOFFSET</h3>
+            <p>親に対するウィジェットの垂直方向のオフセットを、UNITSキーワードで指定した単位（デフォルトはピクセル）で指定します。このオフセットは、親ウィジェットの<i>左上</i>の角を基準に指定します。</p>
+            <p>行優先や列優先のベースウィジェットはそれぞれ独自のレイアウトの方針を適用するため、それらに対してオフセットを指定しても機能しません。このキーワードは、主に単純なベースウィジェットに対して使います。このスタイルのウィジェットプログラミングは避けたほうがよいことに注意してください。</p>
+            <h3 class="Keyword"><a name="W_811389549_680057"></a><a name="W_811389549_680057_Keywords_WIDGET_BUTTON__"></a>YSIZE</h3>
+            <p>ウィジェットの高さを、UNITSキーワードで指定した単位（デフォルトはピクセル）で指定します。ほとんどのウィジェットは、状況に合わせて自動的にサイズを調整しようとします。ただし、望んだ結果にならない場合は、このキーワードで上書きできます。このキーワードはツールキットへの「ヒント」にすぎず、無視される場合もあります。</p>
+            <h2 class="API"><a name="W_811389549_34805"></a>WIDGET_CONTROLのキーワード</h2>
+            <p><a href="widget_control.html">WIDGET_CONTROL</a>プロシージャのキーワードには、ボタンウィジェットの動作に影響するものがいくつかあります。すべてのウィジェットに影響するキーワードのほかに、特に次のキーワードが便利です: <a href="widget_control.html#W_811389549_192830">DYNAMIC_RESIZE</a>, <a href="widget_control.html#W_811389549_192830">DYNAMIC_RESIZE</a>, <a href="widget_control.html#W_811389549_680122">GET_VALUE</a>, <a href="widget_control.html#W_811389549_680138">INPUT_FOCUS</a>, <a href="widget_control.html#W_811389549_1020091">PUSHBUTTON_EVENTS</a>, <a href="widget_control.html#W_811389549_680167">SET_BUTTON</a>, <a href="widget_control.html#W_811389549_680190">SET_VALUE</a>, <a href="widget_control.html#W_811389549_982093">TOOLTIP</a>, <a href="widget_control.html#W_811389549_680216">X_BITMAP_EXTRA</a>。</p>
+            <h2 class="API"><a name="W_811389549_22900"></a>WIDGET_INFOのキーワード</h2>
+            <p><a href="widget_info.html">WIDGET_INFO</a>関数のキーワードには、ボタンウィジェットに固有の情報を返すものがいくつかあります。すべてのウィジェットに適用されるキーワードのほかに、特に次のキーワードが便利です: <a href="widget_info.html#W_811389549_978692">BUTTON_SET</a>, <a href="widget_info.html#W_811389549_192872">DYNAMIC_RESIZE</a>, <a href="widget_info.html#W_811389549_1020048">PUSHBUTTON_EVENTS</a>, <a href="widget_info.html#W_811389549_1186243">STRING_SIZE</a>, <a href="widget_info.html#W_811389549_982130">TOOLTIP</a>。</p>
+            <h2 class="API"><a name="W_811389549_680062"></a><a name="W_811389549_61916"></a>ボタンウィジェットが返すイベント</h2>
+            <p>マウスカーソルがボタンウィジェットの上にあるときにマウスボタンを押すと、ウィジェットはイベントを発生させます。WIDGET_EVENT関数が返すイベント構造体は、次の文で定義されています。</p>
+            <p class="Code">{WIDGET_BUTTON, ID:0L, TOP:0L, HANDLER:0L, SELECT:0}</p>
+            <p>IDはイベントを発生させたボタンのウィジェットIDです。TOPは、IDを含むトップレベルのウィジェットのウィジェットIDです。HANDLERには、ハンドラールーチンに関連付けられたウィジェットのウィジェットIDが入ります。SELECTは、ボタンが押された場合は1、離された場合は0になります。<a href="#W_811389549_1019958">PUSHBUTTON_EVENTS</a>キーワードを設定しない限り、通常のボタンは離されたときにイベントを発生させないため、SELECTは常に1になります。トグルボタン（排他的ベースか非排他的ベースの子）は、押したときと離したときに、常に別々のイベントを返します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CHECKED_MENUキーワードとTOOLTIPキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>PUSHBUTTON_EVENTSキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ACCELERATORキーワードとTAB_MODEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>FLATキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">MASKキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cw_bgroup.html">CW_BGROUP</a>, <a href="cw_pdmenu.html">CW_PDMENU</a>, <a href="../docs/creating-idl-programs/creating-applications-in-idl/about_button_widgets.html">ボタンウィジェットについて</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WIDGET_BUTTON.html">https://www.nv5geospatialsoftware.com/docs/WIDGET_BUTTON.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WIDGET_BUTTON.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

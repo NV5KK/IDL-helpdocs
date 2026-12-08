@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TVRD | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/TVRD.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TVRD.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_888889"></a><a name="dg_routines_3604229493_15540"></a>TVRD </h1>
+            <p>TVRD関数は、現在のダイレクトグラフィックスのウィンドウまたはデバイスの、指定した矩形部分の内容を返します。(<i>X</i><sub>0</sub>, <i>Y</i><sub>0</sub>)は読み込む領域の左下の角の座標、<i>N<sub>x</sub></i><i>, N<sub>y</sub></i>は矩形の列数と行数で表したサイズです。結果は、<i>N<sub>x</sub></i> x <i>N<sub>y</sub></i>の次元のバイト型配列です。パラメーターはすべて省略できます。引数を指定しない場合は、表示デバイスの領域全体を読み込みます。</p>
+            <h3><a name="dg_routines_3604229493_888916"></a><a name="dg_routines_3604229493_69282"></a>TVRDとバッキングストアに関する重要な注意</h3>
+            <p>一部のシステムでは、ウィンドウシステムがバッキングストアを提供している場合（DEVICEやWINDOWのRETAINキーワードが1に設定されている場合）、TVRDでウィンドウからデータを読み込むと、予期しない結果になることがあります。たとえば、画面に表示されている画像が正しくても、ウィンドウから正しくデータを読み込めないことがあります。IDLがバッキングストアを提供するようにすると（RETAINキーワードを2に設定）、ウィンドウの内容を確実に正しく読み込めます。TVRDとX Window Systemに関する詳しい注意は、後述の<a href="#dg_routines_3604229493_888970">X WindowsでTVRDを使ったときの予期しない結果</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Read the entire contents of the current display device into the</p>
+            <p class="Code">; variable T:</p>
+            <p class="Code">T = TVRD()</p>
+            <p>表示内容をIDLの変数や式に読み込むには、TVRD関数を、CHANNELパラメーターかTRUEキーワードパラメーターと一緒に使います。TVRDの呼び出し形式は次のとおりです。</p>
+            <p class="indent"><i>Result</i> = TVRD([<i>X</i><sub>0</sub>, <i>Y</i><sub>0</sub>, <i>N</i><sub>x</sub>, <i>N</i><sub>y</sub>, <i>Channel</i>])</p>
+            <p>ここで、(<i>X</i><sub>0</sub>,&nbsp;<i>Y</i><sub>0</sub>)は読み込む矩形の左下の角のウィンドウ座標、(<i>N</i><sub>x</sub>,&nbsp;<i>N</i><sub>y</sub>)は読み込む列数と行数です。TVRDのパラメーターはすべて省略できることに注意してください。引数を指定しない場合は、表示デバイスの領域全体を返します。</p>
+            <p>TRUEパラメーターを指定しない場合、TVRDは、指定したチャンネルから読み込んだ(<i>N</i><sub>x</sub>,&nbsp;<i>N</i><sub>y</sub>)のバイト型の画像を返します。チャンネル番号を指定しないか0の場合は、各ピクセルのRGBの最大値を返します。これは輝度の近似値になります。</p>
+            <p>TRUEキーワードを0以外の値で指定すると、トゥルーカラーの画像を読み込むことを表し、色をインターリーブする次元のインデックスを指定します。結果は、TRUEが1なら(3, <i>N</i><sub>x</sub>,&nbsp;<i>N</i><sub>y</sub>)のピクセルインターリーブの配列、2なら(<i>N</i><sub>x</sub>,&nbsp;3,&nbsp;<i>N</i><sub>y</sub>)のラインインターリーブの配列、3なら(<i>N</i><sub>x</sub>,&nbsp;<i>N</i><sub>y</sub>,&nbsp;3)のイメージインターリーブの配列になります。</p>
+            <p>TVRDの例をいくつか示します。</p>
+            <p class="Code">; Read a 512 x 512 image, starting at (0,&nbsp;0),</p>
+            <p class="Code">; from the red channel into R:</p>
+            <p class="Code">R = TVRD(0, 0, 512, 512, 1)</p>
+            <p class="Code">; Read a TrueColor 512 x 512, line interleaved image,</p>
+            <p class="Code">; starting at (0,&nbsp;0) into T. The variable T is</p>
+            <p class="Code">; now dimensioned (512,&nbsp;3,&nbsp;512):</p>
+            <p class="Code">T = TVRD(0, 0, 512, 512, TRUE = 2)</p>
+            <p class="Code">; Read the maximum RGB value of each pixel into L:</p>
+            <p class="Code">L = TVRD(0, 0, 512, 512)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = TVRD( [<i>X<sub>0</sub></i> [,&nbsp;<i>Y<sub>0</sub></i> [,&nbsp;<i>N<sub>x</sub></i> [,&nbsp;<i>N<sub>y</sub></i> [,&nbsp;<i>Channel</i>]]]]] [,&nbsp;<a href="#dg_routines_3604229493_888954">CHANNEL</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_888958">ORDER</a>] [,&nbsp;<a href="#dg_routines_3604229493_888961">TRUE</a>={1 | 2 | 3}] [,&nbsp;/<a href="#dg_routines_3604229493_888966">WORDS</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定した次元のバイト型配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X<sub class="italic">0</sub></h3>
+            <p>読み込むデータの開始列です。デフォルトは0です。</p>
+            <h3 class="Argument">Y<sub class="italic">0</sub></h3>
+            <p>読み込むデータの開始行です。デフォルトは0です。</p>
+            <h3 class="Argument">N<sub class="italic">x</sub></h3>
+            <p>読み込む列数です。デフォルトは、表示デバイスまたはウィンドウの幅から<i>X<sub>0</sub></i>を引いた値です。</p>
+            <h3 class="Argument">N<sub class="italic">y</sub></h3>
+            <p>読み込む行数です。デフォルトは、表示デバイスまたはウィンドウの高さから<i>Y<sub>0</sub></i>を引いた値です。</p>
+            <h3 class="Argument">Channel</h3>
+            <p>読み込むメモリチャンネルです。指定しない場合は0とみなします。メモリチャンネルが1つしかない表示システムでは、このパラメーターは無視されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_888954"></a><a name="dg_routines_3604229493_679790_Keywords_TVRD__"></a>CHANNEL</h3>
+            <p>読み込むメモリチャンネルです。CHANNELキーワードは、省略可能な引数<i>Channel</i>と同じです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ディスプレイが24ビットで、CHANNELパラメーターとTRUEパラメーターの両方を指定しない場合は、各ピクセルのRGBの最大値を返します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_888958"></a><a name="dg_routines_3604229493_679793_Keywords_TVRD__"></a>ORDER</h3>
+            <p>このキーワードを設定すると、現在の画像に限って、システム変数!ORDERの現在の設定を上書きします。設定すると、画像を通常の下から上ではなく、上から下に読み込みます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_888961"></a><a name="dg_routines_3604229493_679795_Keywords_TVRD__"></a>TRUE</h3>
+            <p>このキーワードを指定すると、ディスプレイが対応していれば、トゥルーカラーの画像を読み込むことを表します。TRUEに設定した値は、色をインターリーブする次元のインデックスを指定します。結果は、TRUEが1なら(3, <i>n<sub>x</sub></i>, <i>n<sub>y</sub></i>)のピクセルインターリーブの配列、2なら(<i>n<sub>x</sub></i>, 3, <i>n<sub>y</sub></i>)のラインインターリーブの配列、3なら(<i>n<sub>x</sub></i>, <i>n<sub>y</sub></i>, 3)のイメージインターリーブの配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>トゥルーカラーのシステムでTRUEを設定せずにTVRDを実行すると、IDLは3つのチャンネルのMAXを返します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_888966"></a><a name="dg_routines_3604229493_679797_Keywords_TVRD__"></a>WORDS</h3>
+            <p>このキーワードを設定すると、デバイスからワード単位で転送することを表します。このキーワードは、16ビットのピクセルを転送できるデバイスを使う場合にだけ有効です。通常の転送では8ビットのピクセルを使います。このキーワードを設定すると、関数の結果は整数型の配列になります。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_888970"></a><a name="dg_routines_3604229493_679799_PageTOC_TVRD_"></a><a name="dg_routines_3604229493_92228"></a>X WindowsでTVRDを使ったときの予期しない結果</h2>
+            <p>X WindowsのグラフィックスデバイスでTVRDを使うと、ユーザーが戸惑う可能性のある、予期しない動作が2つあります。</p>
+            <ul>
+                <li>ほかのウィンドウに隠れているウィンドウ（対象のウィンドウの「上」や「手前」に別のウィンドウがある、または別のウィンドウが対象と重なっている）から読み込むと、TVRDは、手前のウィンドウの内容を、対象のウィンドウの画像の一部として返すことがあります。</li>
+                <li>アイコン化したウィンドウから読み込むと、Xサーバーが「BadMatch」のプロトコルイベントを大量に返すことがあります。</li>
+            </ul>
+            <p>IDLは、TVRDの実装にXlibの関数<code>XGetSubImage()</code>を使っています。次の引用は、Robert W. Scheifler、James Gettys著『<i>The X Window System</i>』第2版の174ページにある、XGetSubImage()の説明からのものです。上で述べた動作の理由が説明されています。</p>
+            <p>「描画対象がウィンドウの場合、そのウィンドウは表示可能でなければならず、また……重なっているウィンドウがなかったとしたら、ウィンドウの指定した矩形が画面上で完全に見える状態でなければならない。……そうでなければBadMatchエラーになる。ウィンドウがバッキングストアを持つ場合は、ウィンドウの隠れている領域についてはバッキングストアの内容が返される。……ウィンドウがバッキングストアを持たない場合、そのような隠れている領域について返される内容は未定義である。」</p>
+            <p>したがって、1つ目の動作は、Xサーバーがバッキングストアを提供していない、隠れたウィンドウでTVRDを使おうとしたことが原因です。この場合の結果は未定義で、サーバーによってまったく異なる結果になる可能性があります。多くのサーバーは、手前にあるウィンドウの画像を返します。</p>
+            <p>2つ目の動作は、表示できない（つまりマップされていない）ウィンドウから読み込もうとしたことが原因です。IDLでは、マップされていないウィンドウでのTVRDの使用を拒否することもできますが、有効で有用な結果を返すXサーバーもあります。そのため、TVRDでは、マップされていないウィンドウからの読み込みを試せるようにしています。</p>
+            <p>どちらの動作の問題も、次のいずれかの方法で解決できます。</p>
+            <ul>
+                <li>TVRDを使う前に、対象のウィンドウがマップされていて、隠れていないことを必ず確認します。次のIDLのコマンドを使えます。</li>
+            </ul>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WSET, Window_Index</p>
+            <ul>
+                <li>DEVICEかWINDOWのRETAINキーワードを2に設定して、（ウィンドウシステムではなく）IDLがバッキングストアを提供するようにします。</li>
+            </ul>
+            <p>X Windowsでは、バッキングストアは要求であり、Xサーバーが応じるとは限らないことに注意してください。多くのサーバーは、8ビットのビジュアルではバッキングストアに応じますが、24ビットのビジュアルでは3倍のメモリが必要になるため無視します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2><a name="dg_routines_3604229493_889015"></a><a name="dg_routines_3604229493_1086577_PageTOC_TVRD_"></a>関連項目</h2>
+            <p><a href="rdpix_procedure.html">RDPIX Procedure</a>, <a href="tv_procedure.html">TV Procedure</a>, <a href="write_bmp.html">WRITE_BMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TVRD.html">https://www.nv5geospatialsoftware.com/docs/TVRD.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TVRD.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_LINES | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_LINES.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_LINES.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_894303"></a><a name="F_848155245_55406"></a>FILE_LINES </h1>
+            <p>FILE_LINES関数は、指定したファイルに含まれるテキストの行数を返します。</p>
+            <p>データを含むテキストファイルは非常によく使われます。このようなファイルを読み込むには、通常、テキストが何行あるかを知る必要があります。UNIXとWindowsには特別なテキストファイルの型がなく、基本的なファイルの属性からファイルの行数を知ることはできません。行は、各行の末尾にある特別な文字（1文字または複数の文字）で表されます。</p>
+            <ul>
+                <li>UNIXのオペレーティングシステムでは、各行の末尾にASCIIのラインフィード（LF）文字を使います。</li>
+                <li>古いMacのシステム（UNIXベースのmacOSより前）では、キャリッジリターン（CR）を使います。</li>
+                <li>Microsoft Windowsでは、CR/LFの2文字の並びを使います。</li>
+            </ul>
+            <p>ファイルに含まれるテキストの行数を求めるには、ファイルを開き、ファイルの終わりに達するまで行を読み飛ばしながら数えるしかありません。ファイルは、適切な行末の変換を経ずに、ある種類のシステムから別の種類のシステムへコピーされることがよくあります。そのため、移植性のあるソフトウェアは、使用しているシステムにかかわらず、これらのどの行末も認識できる必要があります。FILE_LINESは、この処理を効率よく、移植性のある方法で行い、上記の3種類の行末の規則をすべて扱います。</p>
+            <p>このルーチンは、ファイルを開いて中のデータを読み込むことで動作します。そのため、通常のディスクファイルで、ファイルを複数回読み込んでも問題ないほどアクセスが速い場合にだけ適しています。ほかの種類のファイルでは、次のような別の方法が必要です。</p>
+            <ul>
+                <li>適応型の（拡張できる）データ構造を使ってファイルを1回だけ読み込み、入力しながら行数を数え、必要に応じてデータ構造を大きくする。</li>
+                <li>必要な情報を含むヘッダーをファイル形式に組み込むか、何らかの方法で行数をファイルのデータに埋め込む。</li>
+                <li>各ファイルに関連付けた別のファイルで、ファイルの情報を管理する。</li>
+                <li>これらの問題が起きない、自己記述型のデータ形式を使う。</li>
+            </ul>
+            <p>このルーチンは、指定したファイルにテキストの行だけが含まれていることを前提にしています。バイナリーデータを含むファイルや、標準の行末文字を使わないファイルでは、行数を正しく数えられません。このようなファイルの結果は未定義です。</p>
+            <p>FILE_LINESは、次のIDLのコードと同じであることに注意してください。</p>
+            <p class="Code">FUNCTION file_lines, filename</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;OPENR, unit, filename, /GET_LUN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;str = ''</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;count = 0ll</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WHILE ~ EOF(unit) DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;READF, unit, str</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count = count + 1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDWHILE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FREE_LUN, unit</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, count</p>
+            <p class="Code">END</p>
+            <p>ここに示したIDLのコードと比べたFILE_LINESの主な利点は、効率です。FILE_LINESでは、WHILEループのオーバーヘッドがなく、ファイルの各行についてIDLの文字列を作成する必要もありません。</p>
+            <h2 class="API">例</h2>
+            <p>テキストファイル<code>mydata.dat</code>の内容を文字列の配列に読み込みます。</p>
+            <p class="Code">nlines = FILE_LINES('mydata.dat')</p>
+            <p class="Code">sarr = STRARR(nlines)</p>
+            <p class="Code">OPENR, unit, 'mydata.dat',/GET_LUN</p>
+            <p class="Code">READF, unit, sarr</p>
+            <p class="Code">FREE_LUN, unit</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FILE_LINES(<i>Path</i> [,&nbsp;/<a href="#F_848155245_910561">COMPRESS</a>] [,&nbsp;/<a href="#F_848155245_910559">NOEXPAND_PATH</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したファイルに含まれるテキストの行数を返します。<i>Path</i>パラメーターでファイル名の配列を指定した場合、戻り値は<i>Path</i>と同じ要素数の配列になり、各要素には対応するファイルの行数が入ります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Path</h3>
+            <p>行数を求めるテキストファイルの名前を含む、スカラーの文字列または文字列の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_910561"></a><a name="F_848155245_910561_Keywords_FILE_LINES__"></a>COMPRESS</h3>
+            <p>このキーワードを設定すると、FILE_LINESは、<i>Path</i>で指定したファイルに標準のGZIP形式で圧縮されたデータが含まれているとみなし、データを展開して行数を数えます。詳しくは、<a href="open.html#O_828691053_932624">OPENR/OPENU/OPENW</a>プロシージャのCOMPRESSキーワードの説明を参照してください。</p>
+            <h3 class="Keyword"><a name="F_848155245_910559"></a><a name="F_848155245_910559_Keywords_FILE_LINES__"></a>NOEXPAND_PATH</h3>
+            <p>このキーワードを設定すると、FILE_LINESは<i>Path</i>を指定したとおりに使い、パスに含まれるワイルドカード文字や環境変数名を展開しません。パスの展開について詳しくは、<a href="file_search.html">FILE_SEARCH</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>COMPRESSキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="open.html#O_828691053_932624">OPENR/OPENU/OPENW</a>, <a href="read.html#R_822202989_863816">READ/READF</a>, <a href="../docs/reference-material/functional-list/input_output.html#funclisting_2438760872_1213961">一般的なファイルアクセス</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_LINES.html">https://www.nv5geospatialsoftware.com/docs/FILE_LINES.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_LINES.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

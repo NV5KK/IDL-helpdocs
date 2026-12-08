@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONVOL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CONVOL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CONVOL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CONVOL </h1>
+            <p>CONVOL関数は、配列とカーネルのたたみ込みを行い、その結果を返します。たたみ込みは汎用的な処理で、さまざまな種類の平滑化、信号処理、シフト、微分、エッジ検出などに使えます。CENTERキーワードは、配列に対するカーネルの位置合わせと、カーネルの要素の順序を制御します。CENTERを明示的に0に設定すると、厳密な数学的な意味でのたたみ込みを行います。それ以外の場合は、カーネルの中心を各データ点に合わせます。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/c838a63cc2bc445b.gif" alt="">
+            </p>
+            <p>この例では、カーネルを使って画像の中の斜めの線を検出します。</p>
+            <p class="Code">; Sample image</p>
+            <p class="Code">array = FIX(READ_PNG(FILEPATH('mineral.png', $</p>
+            <p class="Code">&nbsp;&nbsp;SUBDIRECTORY=['examples','data'])))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Edge detection kernel</p>
+            <p class="Code">kernel = [ [0,1,0],[-1,0,1],[0,-1,0] ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">result = CONVOL(array, kernel)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">im1 = IMAGE(array, LAYOUT=[2,1,1], RGB_TABLE=39)</p>
+            <p class="Code">im2 = IMAGE(result, LAYOUT=[2,1,2], /CURRENT)</p>
+            <h3>その他の例</h3>
+            <p>CONVOL関数を使ったその他のコード例は、<a href="#AddExamp">その他の例</a>を参照してください。</p>
+            <h3>CONVOLの使い方</h3>
+            <p>R = CONVOL(A, K, S)とし、<i>A </i>は<i>n</i>要素のベクトル、<i>K</i>は<i>k</i>要素のベクトル（<i style="letter-spacing: 0em;">k</i>≤<i style="letter-spacing: 0em;">n</i>）、<i style="letter-spacing: 0em;">S</i>はスケール係数とします。CENTERキーワードを省略した場合、または1に設定した場合は次のようになります。</p>
+            <p>
+                <img src="../img/5d5e12f628353c14.png" alt="">
+            </p>
+            <p>ここで、<i>k</i>/2の値は<i>整数除算</i>で求めます。つまり、除算の結果は、その小数以下の最大の<i>整数</i>値になります。</p>
+            <p>CENTERを明示的に0に設定した場合は次のようになります。</p>
+            <p>
+                <img src="../img/53d890a0e888fccc.png" alt="">
+            </p>
+            <p>2次元でCENTERが0の場合、<i>A</i>を<i>m</i> x <i>n</i>要素の配列、<i>K</i>を<i>k</i> x <i>k</i>要素のカーネルとすると、結果<i>R</i>は<i>m</i> x <i>n</i>要素の配列になります。</p>
+            <p>
+                <img src="../img/a8c421c6f233b743.png" alt="">
+            </p>
+            <p>中心に合わせる場合も同様ですが、添字<i>t-i</i>と<i>u-j</i>が<i>t+i-k</i>/2と<i>u+j-k</i>/2に置き換わります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CONVOL( <i>Array</i>, <i>Kernel</i> [,&nbsp;<i>Scale_Factor</i>],&nbsp;<a href="#C_854643309_1297165">BIAS</a>=<i>value</i>,&nbsp;/<a href="#C_854643309_676409">CENTER</a>,&nbsp;<a href="#EDGECONSTANT">EDGE_CONSTANT</a>=<i>value</i>, /<a href="#EDGE_MIR">EDGE_MIRROR</a>, /<a href="#EDGE_REFLECT">EDGE_REFLECT</a>,&nbsp;/<a href="#C_854643309_746326">EDGE_TRUNCATE</a>,&nbsp;/<a href="#C_854643309_1298048">EDGE_WRAP</a>,&nbsp;/<a href="#C_854643309_1297184">EDGE_ZERO</a>,&nbsp;<a href="#C_854643309_1297467">INVALID</a>=<i>value</i>,&nbsp;<a href="#C_854643309_1028668">MISSING</a>=<i>value</i>,&nbsp;/<a href="#C_854643309_1028683">NAN</a>,&nbsp;/<a href="#C_854643309_1297207">NORMALIZE</a> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>配列のたたみ込みの結果を返します。<i>Array</i>の型によっては、計算に別の型が使われる場合がありますが、結果は常に<i>Array</i>と同じ型になります。次の表に、使われる型と、結果の値のクリッピングを示します。計算の型は、<i>Kernel</i>、<i>Scale_Factor</i>、<a href="#C_854643309_1297165">BIAS</a>にも使われます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>配列の型</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>カーネルと計算の型</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>クリッピング</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>BYTE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>[0,255]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>INT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>[-32768,32767]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FLOAT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FLOAT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>COMPLEX</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>COMPLEX</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DCOMPLEX</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DCOMPLEX</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>UINT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>[0,65535]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ULONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>LONG64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>LONG64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>ULONG64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>LONG64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>文字列以外の任意の基本型の配列です。CONVOLの結果は、<i>Array</i>と同じ型と次元になります。</p>
+            <h3 class="Argument">Kernel</h3>
+            <p>文字列以外の任意の型の配列です。<i>Kernel</i>の型が<i>Array</i>と異なる場合は、<i>Kernel</i>のコピーを作り、適切な型に変換してから使います（バイト型のデータの場合、カーネルはLONG型に変換されます）。カーネルの各次元のサイズは、<i>Array</i>の次元のサイズ以下でなければなりません。CONVOLは、1次元のカーネルを含む、正方形でないカーネルも受け付けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>たたみ込みの数学的な定義では、計算の前にカーネルを反転する必要があります。IDLはカーネルを反転しないので、実際には<i>たたみ込み</i>ではなく<i>相関</i>を計算しています。対称なカーネルでは、この違いは問題になりません。非対称なカーネルでたたみ込みを求めるには、<a href="reverse.html#R_822202989_758865">REVERSE</a>を使ってカーネルの引数の順序を逆にします。</p>
+            <h3 class="Argument"><a name="Scale_Fa"></a>Scale_Factor</h3>
+            <p>結果の各値を割るスケール係数です。この引数は入力の計算と同じ型にする必要があり、必要に応じて自動的に変換されます。バイト型や整数型の入力配列では、この引数を使うと、小数のカーネル値を使うことができ、結果のオーバーフローを防げます。省略した場合や0に設定した場合は、スケール係数1を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#C_854643309_1297467">INVALID</a>キーワードや<a href="#C_854643309_1028683">NAN</a>キーワードで指定した欠損データがあるかどうかにかかわらず、結果の各値は常に同じ<i>Scale_Factor</i>で割られます。欠損データのためにカーネルの一部が適用されなかった場合、結果の値をスケール係数全体で割るのは通常適切ではありません。その場合は、代わりに<a href="#C_854643309_1297207">NORMALIZE</a>キーワードを使うとよいでしょう。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_1297165"></a>BIAS</h3>
+            <p>このキーワードには、<i>Scale_Factor</i>を適用した後に結果の各値に加えるバイアスのオフセットを設定します。BIASは計算の型と同じ型にする必要があり、必要に応じて自動的に変換されます。カーネルに負の値があり、入力配列がバイト型または符号なし整数型の場合は、このキーワードを使って、結果の値がデータ型の範囲内に収まるようにできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#C_854643309_1297467">INVALID</a>キーワードや<a href="#C_854643309_1028683">NAN</a>キーワードで指定した欠損データがあるかどうかにかかわらず、結果の各値には常に同じBIASが加えられます。欠損データのためにカーネルの一部が適用されなかった場合、BIAS全体を加えるのは通常適切ではありません。その場合は、代わりに<a href="#C_854643309_1297207">NORMALIZE</a>キーワードを使うとよいでしょう。</p>
+            <h3 class="Keyword"><a name="C_854643309_676409"></a>CENTER</h3>
+            <p>このキーワードを設定するか省略すると、カーネルの中心を配列の各点に合わせます。CENTERを明示的に0に設定すると、CONVOL関数は通常の数学的な意味で動作します。信号処理や画像処理の多くの用途では、対称なカーネルの中心をデータに合わせて、結果を元の配列とそろえると便利です。</p>
+            <p>カーネルの中心を合わせるには、カーネルが点K(FLOOR(<i>m</i>/2))に関して対称でなければならないことに注意してください。<i>m</i>はカーネルの要素数です。</p>
+            <h3 class="Keyword"><a name="EDGECONSTANT"></a>EDGE_CONSTANT</h3>
+            <p>このキーワードに特定の値を設定すると、CONVOLは、配列が定数値で埋められているものとして、<i>Array</i>の端にある要素の値を計算します。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"...CCCC|abcdefg|CCCC..."になります。<i>C</i>はEDGE_CONSTANTの値です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほかのEDGE_*キーワード（単純なオン・オフのキーワード）と異なり、EDGE_CONSTANTは計算の型と同じ型にする必要があり、必要に応じて自動的に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result </i>の値を0（またはBIASの値）に設定します。</p>
+            <h3 class="Keyword"><a name="EDGE_MIR"></a>EDGE_MIRROR</h3>
+            <p>このキーワードを設定すると、CONVOLは、端で<i>Array </i>の添字を「鏡映」させて、<i>Array </i>の端にある要素の値を計算します。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"gfedcba|abcdefg|gfedcba"になります。</p>
+            <p>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result </i>の値を0（またはBIASの値）に設定します。</p>
+            <h3 class="Keyword"><a name="EDGE_REFLECT"></a>EDGE_REFLECT</h3>
+            <p>このキーワードを設定すると、CONVOLは、端で<i>Array </i>の添字を「反射」させて、<i>Array </i>の端にある要素の値を計算します。EDGE_MIRRORと似ていますが、端の点そのものは繰り返されません。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"gfedcb|abcdefg|fedcba"になります。</p>
+            <p>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result </i>の値を0（またはBIASの値）に設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_746326"></a>EDGE_TRUNCATE</h3>
+            <p>このキーワードを設定すると、CONVOLは、端で<i>Array</i>の添字を繰り返して、<i>Array</i>の端にある要素の値を計算します。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"...aaaa|abcdefg|gggg..."になります。</p>
+            <p>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result</i>の値を0（または<a href="#C_854643309_1297165">BIAS</a>の値）に設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1298048"></a>EDGE_WRAP</h3>
+            <p>このキーワードを設定すると、CONVOLは、端で<i>Array</i>の添字を「折り返して」、<i>Array</i>の端にある要素の値を計算します。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"abcdefg|abcdefg|abcdefg"になります。</p>
+            <p>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result</i>の値を0（または<a href="#C_854643309_1297165">BIAS</a>の値）に設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1297184"></a>EDGE_ZERO</h3>
+            <p>このキーワードを設定すると、CONVOLは、配列が0で埋められているものとして、<i>Array</i>の端にある要素の値を計算します。たとえば、配列の値を"abcdefg"で表すと、実際に使われる配列は"...0000|abcdefg|0000..."になります。</p>
+            <p>EDGE_*キーワードをどれも設定しない場合、CONVOLは、カーネルが端からはみ出す位置の<i>Result</i>の値を0（または<a href="#C_854643309_1297165">BIAS</a>の値）に設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1297467"></a>INVALID</h3>
+            <p>このキーワードには、<i>Array</i>の中の無効なデータを示すために使う、<i>Array</i>と同じ型のスカラー値を設定します。ある点のたたみ込みを計算するとき、カーネルの範囲にある無効な値は和に含めません。カーネルの範囲にある点がすべて無効な場合、その点の結果は<a href="#C_854643309_1028668">MISSING</a>キーワードの値になります。INVALIDキーワードを使った例は後述します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>INVALIDキーワードを使うことは、たたみ込みの和を計算するときに、それらの値を0.0として扱うことと同じです。NORMALIZEキーワードを使うと、これらの点を完全に除外できます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>浮動小数点数のデータでは、<a href="#C_854643309_1297467">INVALID</a>キーワードと<a href="#C_854643309_1028683">NAN</a>キーワードを同時に使って、ユーザー定義の値と<i>NaN</i>や<i>Infinity</i>の値の両方を除外できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>INVALIDキーワードは単純な比較で値を無視するので、<i>NaN</i>に設定<i>しないでください</i>。入力に<i>NaN</i>がある場合は、NANキーワードを使ってください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1028668"></a>MISSING</h3>
+            <p>このキーワードには、カーネルの範囲にある点が<i>すべて</i>無効だった場合に、<i>Result</i>の要素に返す値を設定します。デフォルトは、バイト型や整数型の入力では0、浮動小数点数の入力では<i>NaN</i>です。このキーワードは、INVALIDキーワードかNANキーワードを設定した場合にだけ使われます。MISSINGキーワードを使った例は、このページの最後を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1028683"></a>NAN</h3>
+            <p>このキーワードを設定すると、入力データに<i>NaN</i>や<i>Infinity</i>の値がないかを調べ、これらの値を無効として扱います。ある点のたたみ込みを計算するとき、カーネルの範囲にある無効な値は和に含めません。カーネルの範囲にある点がすべて無効な場合、その点の結果は<a href="#C_854643309_1028668">MISSING</a>キーワードの値になります。NANキーワードを使った例は、このページの最後を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>NANキーワードを使うことは、たたみ込みの和を計算するときに、それらの値を0.0として扱うことと同じです。NORMALIZEキーワードを使うと、これらの点を完全に除外できます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>浮動小数点数のデータでは、<a href="#C_854643309_1297467">INVALID</a>キーワードと<a href="#C_854643309_1028683">NAN</a>キーワードを同時に使って、ユーザー定義の値と<i>NaN</i>や<i>Infinity</i>の値の両方を除外できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>入力配列に<i>NaN</i>や<i>Infinity</i>の値が含まれる可能性がある場合は、必ずNANキーワードを使ってください。ただし、これらの値を探すため、アルゴリズムは遅くなります。</p>
+            <h3 class="Keyword"><a name="C_854643309_1297207"></a>NORMALIZE</h3>
+            <p>このキーワードを設定すると、スケール係数とバイアスを自動的に計算し、結果の値に適用します。このキーワードを設定した場合、<i>Scale_Factor</i>引数と<a href="#C_854643309_1297165">BIAS</a>キーワードは無視されます。すべての入力の型で、スケール係数は<i>Kernel</i>の絶対値の和として定義されます。BYTEとUINTでは、バイアスは、<i>Kernel</i>の負の値の絶対値の和に、BYTEの場合は(255/<i>Scale</i>)、UINTの場合は(65535/<i>Scale</i>)を掛けたものとして定義されます。<i>Scale</i>は計算したスケール係数です。そのほかのすべての型では、バイアスは0です。NORMALIZEキーワードを使った例は、このページの最後を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>NORMALIZEを設定し、入力配列に欠損データがある（<a href="#C_854643309_1297467">INVALID</a>キーワードか<a href="#C_854643309_1028683">NAN</a>キーワードを設定している）場合、結果の各値について、その値に寄与したカーネルの値だけを使ってスケール係数とバイアスを計算します。これにより、欠損データがあるかどうかにかかわらず、すべての結果の値の大きさが比較できるものになります。ただし、カーネルの範囲内の点が少ないと結果に偏りが生じる場合があるので、これらの値を分析するときは注意してください。</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <h2 class="API"><a name="AddExamp"></a>その他の例</h2>
+            <h4>欠損データのある画像の平滑化</h4>
+            <p>
+                <img src="../img/ad6024c492b104f0.gif" alt="">
+            </p>
+            <p>この例では、欠損データのあるノイズの多い画像を平滑化し、<a href="#C_854643309_1297207">NORMALIZE</a>キーワードを使って、欠損データの多くを自動的に取り除きます。</p>
+            <p class="Code">; Array with noise</p>
+            <p class="Code">array = HANNING(300,300) + 0.1*RANDOMN(seed,300,300)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert to bytes from [0, 254]</p>
+            <p class="Code">array = BYTSCL(array, TOP=254)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add some missing scanlines, plus a large region</p>
+            <p class="Code">; Use 255 as the missimg data value</p>
+            <p class="Code">array[*, RANDOMU(seed,40)*300] = 255</p>
+            <p class="Code">array[*, 10:20] = 255</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Simple 5x5 Gaussian kernel</p>
+            <p class="Code">kernel = GAUSSIAN_FUNCTION([1,1], WIDTH=5, MAXIMUM=255)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Values of 255 are flagged as invalid (missing)</p>
+            <p class="Code">; and replaced by 0 if there are no valid values</p>
+            <p class="Code">; within the kernel</p>
+            <p class="Code">result = CONVOL(array, kernel, INVALID=255, MISSING=0, $</p>
+            <p class="Code">&nbsp;&nbsp;/EDGE_ZERO, /NORMALIZE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">i2 = IMAGE(array, LAYOUT = [2, 1, 1], RGB_TABLE=39)</p>
+            <p class="Code">i2 = IMAGE(result, LAYOUT = [2, 1, 2], RGB_TABLE=39, /CURRENT)</p>
+            <h4>欠損データのある時系列の平滑化</h4>
+            <p>
+                <img src="../img/426c3ad424fb401f.png" alt="">
+            </p>
+            <p>ここでは、ノイズと欠損データのある時系列を考えます。</p>
+            <p class="Code">; Data with invalid values (marked as -999).</p>
+            <p class="Code">data = EXP(-[1:1.75:0.025]^2)</p>
+            <p class="Code">n = N_ELEMENTS(data)</p>
+            <p class="Code">data += 0.1*RANDOMU(1, n)</p>
+            <p class="Code">data[10:16] = -999</p>
+            <p class="Code">; Simple smoothing kernel</p>
+            <p class="Code">kernel = [1,2,4,2,1]/10.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Values of -999 are flagged as invalid (missing)</p>
+            <p class="Code">; and are not included in the convolution sum.</p>
+            <p class="Code">; Note: If we had NaN values in our array,</p>
+            <p class="Code">; then we would use NAN instead of INVALID.</p>
+            <p class="Code">smooth1 = CONVOL(data, kernel, INVALID=-999, /EDGE_ZERO)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use NORMALIZE to preserve "energy" near the gap</p>
+            <p class="Code">smooth2 = CONVOL(data, kernel, INVALID=-999, $</p>
+            <p class="Code_Indented">/EDGE_ZERO, /NORMALIZE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot our results. Use MIN_VALUE so we don't include</p>
+            <p class="Code">; the -999 invalid values.</p>
+            <p class="Code">p = PLOT(data, 'o-2', MIN_VALUE=-1, AXIS_STYLE=1, FONT_SIZE=9, $</p>
+            <p class="Code_Indented">XMINOR=2, YMINOR=2, /SYM_FILLED, DIM=[400, 300])</p>
+            <p class="Code">p.name = ' Original data'</p>
+            <p class="Code">p1 = PLOT(smooth1, 'or-2', /OVERPLOT, /SYM_FILLED)</p>
+            <p class="Code">p1.name = ' Convol with missing data'</p>
+            <p class="Code">p2 = PLOT(smooth2, 'ob-2', /OVERPLOT, /SYM_FILLED, SYM_SIZE=0.75)</p>
+            <p class="Code">p2.name = ' Convol with normalized kernel'</p>
+            <p class="Code">l = LEGEND(SHADOW=0,LINESTYLE='none', POSITION=[0.85, 0.9])</p>
+            <p class="Code">x = [0,1.5,1.5,7.5,7.5,18.5,18.5,n-2.5,n-2.5,n-1,n-1,0]</p>
+            <p class="Code">y = [0.5, 0.5, 0,  0,  0.5,   0.5,   0,    0,    0.5, 0.5,  0,0]</p>
+            <p class="Code">s = POLYGON(x, y, /DATA, FILL_COLOR='light gray', LINESTYLE='none')</p>
+            <p class="Code">s.Order, /SEND_TO_BACK</p>
+            <p>灰色の領域は、端や欠損部分が戻り値に影響し始める箇所を示しています。</p>
+            <p><code>smooth1</code>と<code>smooth2</code>の両方で、<code>INVALID</code>の値の一部を埋められていることがわかります。ただし、カーネルが有効な点をまったく含まなくなると、その値は結果で欠損値として扱われます。また、<code>smooth1</code>では、カーネルに含まれる有効な点が少なくなるので、欠損部分の両側で平滑化した値が0に近づいていることもわかります。<code>smooth2</code>では、<code>NORMALIZE</code>キーワードを使ったので、欠損部分の近くでも平滑化した値の大きさが保たれています。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>BIAS、EDGE_ZERO、INVALID、NORMALIZEの各キーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>EDGE_MIRRORキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.6.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">EDGE_CONSTANTキーワードを追加</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.9</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">EDGE_REFLECTキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="blk_con.html">BLK_CON</a>, <a href="convol_fft.html">CONVOL_FFT</a>, <a href="gaussian_function.html">GAUSSIAN_FUNCTION</a>, <a href="gauss_smooth.html">GAUSS_SMOOTH</a>, <a href="laplacian.html">LAPLACIAN</a>, <a href="savgol.html">SAVGOL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CONVOL.html">https://www.nv5geospatialsoftware.com/docs/CONVOL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CONVOL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

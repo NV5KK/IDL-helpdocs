@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTERPOLATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/INTERPOLATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/INTERPOLATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="I_833016429_677258"></a><a name="I_833016429_72496"></a>INTERPOLATE </h1>
+            <p>INTERPOLATE関数は、入力配列<i>P</i>の次元に応じて、線形補間、双線形補間、3線形補間の値の配列を返します。</p>
+            <p>MISSINGキーワードを使うと、<i>P</i>の範囲の外にある補間値を、ユーザーが指定した値に設定できます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例は、GRIDキーワードを設定して双線形補間の値を計算します。</p>
+            <p class="Code">p = FINDGEN(4,4)<br><br>PRINT, INTERPOLATE(p, [.5, 1.5, 2.5], [.5, 1.5, 2.5], /GRID)</p>
+            <p>次の3 x 3の配列が出力されます。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;2.50000 &nbsp;&nbsp;3.50000&nbsp;&nbsp; 4.50000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;6.50000 &nbsp;&nbsp;7.50000 &nbsp;&nbsp;8.50000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;10.5000 &nbsp;&nbsp;11.5000 &nbsp;&nbsp;12.5000</p>
+            <p>これは、次の位置に対応します。</p>
+            <p>(.5,.5), (1.5, .5), (2.5, .5), <br><br>(.5,1.5), (1.5, 1.5), (2.5, 1.5),<br><br>(.5,2.5), (1.5, 2.5), (2.5, 2.5)</p>
+            <p>次の例は、GRIDを設定せず、<i>P</i>の範囲の外にあるパラメーターを含めて補間値を計算します。</p>
+            <p class="Code">PRINT, INTERPOLATE(p, [.5, 1.5, 2.5, 3.1], [.5, 1.5, 2.5, 2])</p>
+            <p>次の結果が出力されます。</p>
+            <p class="Code"> &nbsp;&nbsp;2.50000&nbsp;&nbsp; 7.50000&nbsp;&nbsp; 12.5000&nbsp;&nbsp; 11.0000</p>
+            <p>これは、位置(.5,.5)、(1.5, 1.5)、(2.5, 2.5)、(3.1, 2.0)に対応します。最後の位置は<i>P</i>の範囲の外にあるので、最後の列の値が設定されていることに注意してください。次のコマンドは、MISSINGキーワードを使って、このような値を-1に設定します。</p>
+            <p class="Code">PRINT, INTERPOLATE(p, [.5, 1.5, 2.5, 3.1], [.5, 1.5, 2.5, 2], $<br><br>&nbsp;&nbsp;&nbsp;MISSING = -1)</p>
+            <p>次の結果になります。</p>
+            <p class="Code">&nbsp;&nbsp; 2.50000&nbsp;&nbsp; 7.50000&nbsp;&nbsp; 12.5000&nbsp;&nbsp; -1.00000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = INTERPOLATE( <i>P</i>, <i>X</i> [,&nbsp;<i>Y</i> [,&nbsp;<i>Z</i>]] [,&nbsp;<a href="#I_833016429_680782">CUBIC</a>=<i>value</i>{-1 to 0}] [,&nbsp;/<a href="#DOUBLE">DOUBLE</a>] [,&nbsp;/<a href="#I_833016429_680781">GRID</a>] [,&nbsp;<a href="#I_833016429_677276">MISSING</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>1次元の場合は線形補間、2次元の場合は双線形補間、3次元の場合は3線形補間の値を返します。返される配列は<i>P</i>と同じ型で、その次元は、以下で説明するように、位置のパラメーター<i>X</i>、<i>Y</i>、<i>Z</i>の次元によって決まります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">P</h3>
+            <p>データ値の配列です。<i>P</i>には任意の次元の配列を指定できます。補間は<i>P</i>の右側の<i>M</i>個のインデックスで行われます。<i>M</i>は補間の配列の数です。たとえば、<i>P</i>の次元がN<sub>i</sub> x N<sub>j</sub>で、<i>X</i>（要素数N<sub>x</sub>）だけを指定した場合、結果の次元はN<sub>i</sub> x N<sub>x</sub>になります。これにより、すべての列を手動でループしなくても、配列の各列について線形補間を行えます。</p>
+            <h3 class="Argument">X, Y, Z</h3>
+            <p>補間値を求める位置を含む、数値型の配列です。線形補間（<i>P</i>がベクトル）の場合、結果は<i>X</i>と同じ次元になります。結果の<i>i</i>番目の要素は、位置<i>X<sub>i</sub></i>で補間した<i>P</i>の値です。<i>Y</i>パラメーターと<i>Z</i>パラメーターは省略します。</p>
+            <p>双線形補間の場合は、<i>Z</i>を指定しないでください。</p>
+            <p>MISSINGキーワードを設定しない場合、配列<i>P</i>の範囲の外にある位置の点は、次のように扱われます。<i>X</i>、<i>Y</i>、<i>Z</i>の引数の要素のうち、0より小さいものや、<i>P </i>の対応する次元の最大の添字より大きいものは、配列<i>P</i>の範囲内で最も近い値に補間されます。MISSINGを設定した場合、範囲の外にある点には欠損値が設定されます。</p>
+            <p>GRIDキーワードを設定しない場合、位置の配列はすべて同じ要素数でなければなりません。<i>P</i>とこれらの配列から補間値を計算する方法について詳しくは、後述のGRIDキーワードの説明を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="I_833016429_680782"></a><a name="I_833016429_680782_Keywords_INTERPOLATE__"></a>CUBIC</h3>
+            <p>このキーワードに-1～0の値を設定すると、指定した値を補間パラメーターとして、3次たたみ込み補間法を使います。このキーワードに0より大きい値を設定すると、補間パラメーターに-1を指定したことになります。ParkとSchowengerdt（後述の参考文献を参照）は、-0.5の値でこのアルゴリズムの再構成の特性が大幅に向上すると述べています。</p>
+            <p>3次たたみ込みは、理論上最適なsinc補間関数を3次多項式で精度よく近似する補間法です。サンプリング理論（詳細はこのドキュメントの範囲を超えます）によると、元の信号<i>f</i>がω<sub>0</sub>より大きい周波数成分を持たない帯域制限信号で、<i>f</i>を1/(2ω<sub>0</sub>)以下の間隔でサンプリングした場合、<i>f</i>はsinc関数とのたたみ込みで再構成できます: sinc(<i>x</i>) = sin(π<i>x</i>) / (π<i>x</i>)。</p>
+            <p>使用する近傍の点の数は、次元によって異なります。</p>
+            <ol>
+                <li value="1">1次元: 4点</li>
+                <li value="2">2次元: 16点</li>
+                <li value="3">3次元: サポートしていません</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>3次たたみ込み補間は、双線形補間よりかなり遅くなります。また、3次元のデータでは3次補間がサポートされていないことにも注意してください。</p>
+            <p>詳しくは、次の文献を参照してください。</p>
+            <p>Rifman, S.S. and McKinnon, D.M., “Evaluation of Digital Correction Techniques for ERTS Images; Final Report”, Report 20634-6003-TU-00, TRW Systems, Redondo Beach, CA, July 1974.</p>
+            <p>S. Park and R. Schowengerdt, 1983 “Image Reconstruction by Parametric Cubic Convolution”, Computer Vision, Graphics &amp; Image Processing 23, 256.</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE</h3>
+            <p>デフォルトでは、X、Y、Zの引数で指定したグリッドの位置は、元が倍精度であっても単精度浮動小数点数に変換されます。グリッドの位置に倍精度を使うには、DOUBLEキーワードを1に設定します。どちらの場合も、実際の補間は常に倍精度の演算で行われます。</p>
+            <h3 class="Keyword"><a name="I_833016429_680781"></a><a name="I_833016429_680781_Keywords_INTERPOLATE__"></a>GRID</h3>
+            <p>GRIDキーワードは、補間値を求める位置を位置の配列でどのように指定するかを制御します。線形補間の場合、このキーワードは効果がありません。</p>
+            <p><b>GRIDを設定しない場合:</b> 位置の配列<i>X</i>、<i>Y</i>、（指定する場合は）<i>Z</i>は、同じ要素数でなければなりません。返される配列は<i>P</i>と同じ型で、その次元は、<i>P</i>引数の説明で述べたように、位置のパラメーター<i>X</i>、<i>Y</i>、<i>Z</i>の次元によって決まります。</p>
+            <p>双線形補間の場合、結果は次のように求めます。<img src="../img/7fcb024ebb04533c.jpg" alt="">、<img src="../img/223f942605127a76.jpg" alt="">とします。</p>
+            <p>結果の要素<i>i</i>は、<i>P</i>(<i>l, k</i>)、<i>P</i>(<i>l</i>+1, <i>k</i>)、<i>P</i>(<i>l</i>, <i>k</i>+1)、<i>P</i>(<i>l</i>+1, <i>k</i>+1)の間で補間して、(<i>Xi</i>, <i>Yi</i>)での推定値を求めることで計算します。3線形補間は、これをそのまま拡張したものです。</p>
+            <p><b>GRIDを設定した場合:</b> <i>X</i>の要素数を<i>N<sub>x</sub></i>、<i>Y</i>の要素数を<i>N<sub>y</sub></i>、<i>Z</i>の要素数を<i>N<sub>z</sub></i>とします。結果の次元は、双線形補間では(<i>N<sub>x</sub></i>, <i>N<sub>y</sub></i>)、3線形補間では(<i>N<sub>x</sub></i>, <i>N<sub>y</sub></i>, <i>N<sub>z</sub></i>)になります。双線形補間では、結果の要素(<i>i</i>,<i>j</i>)には、位置(<i>Xi</i>, <i>Yi</i>)で補間した<i>P</i>の値が入ります。3線形補間では、結果の要素(<i>i</i>, <i>j</i>, <i>k</i>)は、(<i>Xi</i>, <i>Yi</i>, <i>Zi</i>)で補間した<i>P</i>の値です。</p>
+            <h3 class="Keyword"><a name="I_833016429_677276"></a><a name="I_833016429_677276_Keywords_INTERPOLATE__"></a>MISSING</h3>
+            <p><i>P</i>の範囲の外にある要素に返す値です。1次元の入力では、<i>P</i>の範囲は0から<i>n</i>までです。<i>n</i>は<i>P</i>の要素数です。より高い次元の入力では、<i>P</i>の範囲は0から<i>n</i>-1までです。<i>n</i>は<i>P</i>の対応する次元の最大の添字です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MISSINGの値に複素数を設定した場合、IDLは実部だけを使います。</p>
+            <h3><a name="I_833016429_878024_PageTOC_INTERPOLATE_"></a>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.2.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">DOUBLEキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="bilinear.html">BILINEAR</a>, <a href="interpol.html">INTERPOL</a>, <a href="krig2d.html#K_837341805_750558">KRIG2D</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/INTERPOLATE.html">https://www.nv5geospatialsoftware.com/docs/INTERPOLATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/INTERPOLATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

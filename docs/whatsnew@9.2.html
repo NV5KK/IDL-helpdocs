@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL 9.2の新機能 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"WhatsNew.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"docs/whatsnew.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/WhatsNew.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL 9.2の新機能</h1>
+            <ul>
+                <li><a href="#Updates"></a><a href="#New">新機能</a></li>
+                <li><a href="#Updates">更新</a></li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>サードパーティのライブラリの更新については、IDLのインストール先にあるIDLのリリースノートを参照してください。</p>
+            <h1><a name="New"></a>新機能</h1>
+            <h2>BZIP2のサポート</h2>
+            <p>IDLで、BZIP2圧縮形式のファイルを圧縮・解凍できるようになりました。詳細については、<a href="../ref/bzip2_compress@9.2.html">BZIP_COMPRESS</a>と<a href="../ref/bzip2_uncompress@9.2.html">BZIP_UNCOMPRESS</a>を参照してください。</p>
+            <h2>IDL&nbsp;とENVIの組み込みPython</h2>
+            <p>IDL&nbsp;に、フル機能のPythonディストリビューションが付属するようになりました。この組み込みのPythonには、numpy、pandas、regex、urllib3、h5py、envipyengineなどの便利なパッケージが含まれています。新しいパッケージは、ユーザーごとのインストールフォルダーに簡単にインストールできます。</p>
+            <p>新しい組み込みのPythonを使用すると、IDL-Pythonブリッジを構成する必要がなくなります。最初のPythonのコマンドを実行すると、IDLが組み込みのPythonを自動的に読み込みます。次に例を示します。</p>
+            <p class="Code">IDL&gt; pd = Python.Import('pandas')</p>
+            <p class="Code">% Python is embedded version 3.13.</p>
+            <p class="Code">% Loaded DLM: PYTHON313.</p>
+            <p class="Code">% PYTHON_INIT: C:\Program Files\NV5\IDL92\bin\bin.x86_64\idl-python313.</p>
+            <p class="Code">IDL&gt; dates = pd.date_range("20130101", periods=3)</p>
+            <p class="Code">IDL&gt; df = pd.dataframe(randomu(seed, 4, 3), index = dates, columns = ["A", "B", "C", "D"])</p>
+            <p class="Code">IDL&gt; print, df</p>
+            <p class="Code">A         B         C         D</p>
+            <p class="Code">2013-01-01  0.647128  0.954983  0.171173  0.664392</p>
+            <p class="Code">2013-01-02  0.251179  0.635682  0.986357  0.125033</p>
+            <p class="Code">2013-01-03  0.003626  0.229533  0.639266  0.297249</p>
+            <p>組み込みのPythonには、新しいPyUtilsクラスも付属しています。PyUtilsクラスを使用すると、使い慣れた<code>pip</code>コマンドでパッケージを簡単に追加・削除できます。たとえば、HTMLやXMLのファイルの解析に便利なBeautiful Soupパッケージをインストールできます。</p>
+            <p class="Code">IDL&gt; PyUtils.PipInstall, 'beautifulsoup4'</p>
+            <p class="Code">Looking in indexes: https://pypi.python.org/simple</p>
+            <p class="Code">Collecting beautifulsoup4</p>
+            <p class="Code">Installing collected packages: beautifulsoup4</p>
+            <p class="Code">Successfully installed beautifulsoup4-4.13.3</p>
+            <p class="Code">Package beautifulsoup4 successfully installed in C:\Users\myusername\.idl\idl\python_idlx_x.</p>
+            <p>インストールが終わったので、パッケージを試してみましょう。</p>
+            <p class="Code">IDL&gt; bs4 = Python.Import('bs4')</p>
+            <p class="Code">IDL&gt; myhtml = '&lt;html&gt;&lt;title&gt;IDL is great&lt;/title&gt;&lt;/html&gt;'</p>
+            <p class="Code">IDL&gt; soup = bs4.BeautifulSoup(myhtml, 'html.parser')</p>
+            <p class="Code">IDL&gt; print, soup.title.string</p>
+            <p class="Code">IDL is great</p>
+            <p>IDL 9.2では、独自にインストールしたPythonを使いたい場合に備えて、ほかのバージョンのPythonにも引き続き対応しています。PyUtilsクラスを使用すると、ほかの互換性のあるPythonのインストールにアクセスできます。たとえば、独自にインストールしたPython 3.13を使用したい場合は、新しい<a href="connectivity-bridges/python/pyutils@9.2.html#PyUtils:">PyUtils.Load</a>を呼び出して、適切なPythonブリッジのライブラリを選択できます。次に例を示します。</p>
+            <p class="Code">IDL&gt; PyUtils.Load, 'python313'&nbsp;&nbsp;; your Python is 3.13</p>
+            <p>詳細については、<a href="connectivity-bridges/python/python@9.2.html">Pythonブリッジ</a>と<a href="connectivity-bridges/python/pyutils@9.2.html">PyUtilsクラス</a>を参照してください。</p>
+            <h2>FILE_HASH</h2>
+            <p>IDLに、ファイルまたはファイルの配列について暗号学的ハッシュを計算する、新しいFILE_HASH関数が追加されました。暗号学的ハッシュは、ファイルに想定どおりのバイトがすべて含まれていて、改ざんや破損がないことを確認するのに役立ちます。この新しい関数では、MD5、SHA-1、SHA-2（256ビット）、SHA-2（512ビット）のハッシュを計算できます。次に例を示します。</p>
+            <p class="Code">IDL&gt; file = filepath('hdf5_test.h5', subdir=['examples', 'data'])</p>
+            <p class="Code">IDL&gt; print, file_hash(file)</p>
+            <p class="Code">69121a6aa9bc4eed8bdbd668f98d5503</p>
+            <p class="Code">IDL&gt; print, file_hash(file, /SHA256)</p>
+            <p class="Code">74e416059b19e63581f9d8d03266081ed6a9a9a18fa44c2e41709ff7a7c20dba</p>
+            <p>詳細については、<a href="../ref/file_hash.html">FILE_HASH</a>を参照してください。</p>
+            <h2>HttpRequestのPATCH</h2>
+            <p>HttpRequestクラス（IDL&nbsp;9.0で導入）に、サーバーにPATCHリクエストを送信する新しい::Patchメソッドが追加されました。POSTやPUTとは異なり、PATCHリクエストでは、サーバー上の既存のリソースを更新できます。</p>
+            <p>たとえば、「Hello World」というテキストを含むファイル<code>helloworld.txt</code>をアップロードするには、次のようにします。</p>
+            <p class="Code">IDL&gt; data = hash("name", "patched file", "file", "@helloworld.txt")</p>
+            <p class="Code">IDL&gt; response = HttpRequest.Patch('https://httpbin.org/patch', multipart = data)</p>
+            <p class="Code">IDL&gt; response.status</p>
+            <p class="Code">200</p>
+            <p class="Code">IDL&gt; response.json()</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"args": {</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"data": "",</p>
+            <p class="Code_Indented">"files": {</p>
+            <p class="Code_Indented2">"file": "Hello World\r\n"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"form": {</p>
+            <p class="Code_Indented2">"name": "patched file"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+            <p>詳細については、<a href="../ref/httprequest@9.2.html">HttpRequest</a>を参照してください。</p>
+            <h2>シリアルポートとの通信</h2>
+            <p>新しい組み込みのPythonブリッジを使用して、IDLで<code>pyserial</code>パッケージ経由でシリアルポートと通信できるようになりました。</p>
+            <p>たとえば、Pythonのパッケージを次のようにインストールします。</p>
+            <p class="Code">pyutils.pipinstall, 'pyserial'</p>
+            <p>次に、シリアルデバイスをコンピューターに接続します。その後、IDLで<code>pyserial</code>ライブラリをインポートし、使用できるポートの一覧を取得できます。</p>
+            <p class="Code">serial = Python.import('serial')</p>
+            <p class="Code">ports = Python.import('serial.tools.list_ports')</p>
+            <p class="Code">com_ports = ports.comports()</p>
+            <p class="Code">foreach p, com_ports do print, p.device</p>
+            <p>Windowsでは、<code>COM2</code>や<code> COM3</code>のようなポートが出力されます。LinuxとMacでは、ポート名は<code>/dev/ttyUSB0</code>のようになります。</p>
+            <p>正しいポートがわかったら、そのポートに接続して通信を始めることができます。</p>
+            <p>たとえば、ここではArduinoをWindowsマシンに接続し、文字列をやり取りします。</p>
+            <p class="Code">serial = Python.import('serial')</p>
+            <p class="Code">arduino = serial.Serial(port="COM3", baudrate=9600, timeout=0.1)</p>
+            <p class="Code">wait, 2 ; give time to connect</p>
+            <p class="Code">!null = arduino.write(byte("hello"))</p>
+            <p class="Code">wait, 0.05</p>
+            <p class="Code">data = arduino.readline()</p>
+            <p class="Code">print, data</p>
+            <p class="Code">!null = arduino.close()</p>
+            <p>完全な例については、<a href="connectivity-bridges/python/serialportcommunication.html">Pythonブリッジを使用したシリアルポートとの通信</a>を参照してください。</p>
+            <h2>Windowsのコマンドライン</h2>
+            <p>Windowsで、IDLのコマンドラインが全面的に書き直されました。新しいコマンドラインには、次の機能が追加されています。</p>
+            <ul>
+                <li>
+                    <p>大量のデータを出力するときの性能の向上。</p>
+                </li>
+                <li>
+                    <p>IDLやENVIのプロンプト、情報メッセージ、エラーメッセージの色付き表示。</p>
+                </li>
+            </ul>
+            <p>
+                <img src="../img/3cc395b007703e70.png" style="width: 496;height: 223;" alt="">
+            </p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>新しいWindowsのコマンドラインを使用するには、<code>idl.exe</code>アプリケーションを直接実行するか、IDL&nbsp;のbinディレクトリをシステムのパスに追加して、Windowsのシェルまたはbashのシェルから<code>idl</code>を実行します。</p>
+            <h3>Tabキーによる補完</h3>
+            <p>新しいWindowsのコマンドラインで<code>TAB</code>キーを押すと、補完が行われます。まずIDLのコマンド履歴が使用され（一致するコマンドがある場合）、一致するものがない場合は、ローカルシステム上のファイル名との一致が試みられます。</p>
+            <p>ファイルパスの補完の例として、システムに次の2つのフォルダー階層があるとします。</p>
+            <p class="Code">dir1/</p>
+            <p class="Code_Indented">subdir/</p>
+            <p class="Code_Indented2">myimage.jpeg</p>
+            <p class="Code">dir2/</p>
+            <p>IDLのコマンドラインで、次のように入力します。</p>
+            <p class="Code">IDL&gt; read_jpeg, "./dir</p>
+            <p>Tabキーを押すと、IDLは次のように出力します。</p>
+            <p class="Code">dir1/  dir2/</p>
+            <p>続けて<code>1/</code>と入力し、もう一度<code>TAB</code>キーを押すと、IDLはサブフォルダーのパスの残りを補完します。</p>
+            <p class="Code">IDL&gt; read_jpeg, "./dir1/subdir/</p>
+            <p>もう一度<code>TAB</code>を押すと、ファイルパスが補完されます。</p>
+            <p class="Code">IDL&gt; read_jpeg, ".\dir1\subdir\myimage.jpeg</p>
+            <p>その<code>subdir</code>に複数のファイルがある場合は、IDLがすべてのファイルを出力するので、続けて入力して<code>TAB</code>を押すことで、候補を絞り込むことができます。</p>
+            <h1><a name="Updates"></a>更新</h1>
+            <h2>ASDFファイル形式の機能強化</h2>
+            <p>IDLのASDF（Advanced Scientific Data Format）のサポートに、次の機能が追加されました。</p>
+            <ul>
+                <li>
+                    <p>エンディアンのバイト順が混在するファイルの処理</p>
+                </li>
+                <li>
+                    <p>ストライドを持つファイルの読み込み</p>
+                </li>
+                <li>
+                    <p>ストリーム形式のファイルの読み込み</p>
+                </li>
+                <li>
+                    <p>構造化配列の読み書き</p>
+                </li>
+                <li>
+                    <p>ASCIIデータ型の読み書き</p>
+                </li>
+                <li>
+                    <p>BZIP2圧縮のサポート</p>
+                </li>
+            </ul>
+            <p>詳細については、<a href="../ref/asdf_parse.html">ASDF_PARSE</a>と<a href="../ref/asdf_write.html">ASDF_WRITE</a>を参照してください。</p>
+            <h2>CREATE_STRUCTに新しいPRESERVE_CASEキーワード</h2>
+            <p>デフォルトでは、波かっこ{ }またはCREATE_STRUCT関数を使用してIDLの構造体を作成すると、タグ名は自動的に大文字に変換されます。<a href="../ref/create_struct.html">CREATE_STRUCT</a>では、新しいPRESERVE_CASEキーワードを使用すると、小文字をそのまま残すことができます。次に例を示します。</p>
+            <p class="Code">IDL&gt; a = create_struct('tag1', 1.0, 'TaG2', 2, /preserve_case)</p>
+            <p class="Code">IDL&gt; help, a</p>
+            <p class="Code_Indented">** Structure &lt;b5161400&gt;, 2 tags, length=8, data length=6, refs=1:</p>
+            <p class="Code_Indented">tag1            FLOAT           1.00000</p>
+            <p class="Code_Indented">TaG2            INT              2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">IDL&gt; print, tag_names(a)</p>
+            <p class="Code">tag1 TaG2</p>
+            <h4>注意事項:</h4>
+            <ol>
+                <li value="1">
+                    <p>IDLでは、構造体のタグ名を参照するときに、大文字と小文字をどのように組み合わせてもかまいません。タグ名の照合では、大文字と小文字は区別されません。これは、大文字と小文字が混在するタグ名を持つ構造体の配列を扱う場合も同じです。次に例を示します。<br><code>IDL&gt; a = create_struct('tag1', 1.0, 'TaG2', 2, /preserve_case)</code><br><code>IDL&gt; print, a.TAG1, a.tag1, a.TAG2, a.tag2</code><br><code>1.00000 &nbsp;&nbsp; 1.00000 &nbsp;&nbsp; 2 &nbsp;&nbsp; 2</code><br><code>IDL&gt; arr = replicate(a, 10)</code><br><code>IDL&gt; arr[5] = {TAG1: 2.0, TAG2: 3}</code><br><code>IDL&gt; print, tag_names(arr[5])</code><br><code>tag1 TaG2</code><br></p>
+                </li>
+                <li value="2">
+                    <p>波かっこ{ }を使用して作成した構造体では、IDLのコードで実際にどのように大文字と小文字を使用したかにかかわらず、タグは常に大文字になります。この動作は変わっていません。次に例を示します。<br><code>IDL&gt; b = {tag1: 3.14, Tag2: 5}<br><br>IDL&gt; help, b<br><br>** Structure &lt;83e80910&gt;, 2 tags, length=8, data length=6, refs=1:<br><br>TAG1&nbsp;&nbsp; FLOAT&nbsp;3.14000<br><br>TAG2&nbsp;&nbsp;INT&nbsp;&nbsp;&nbsp;5</code></p>
+                </li>
+                <li value="3">
+                    <p>タグの照合では大文字と小文字が区別されないため、大文字と小文字の違いだけで同じになる2つのタグ名を持つ構造体は作成できません。たとえば、タグ名が「tag1」と「TAG1」の構造体を作成しようとすると、エラーになります。</p>
+                </li>
+            </ol>
+            <h2>HttpRequestでファイルのダウンロードとアップロードのAPIが簡単に</h2>
+            <p>HttpRequestクラス（IDL&nbsp;9.0で導入）を使用すると、HTTPまたはHTTPSのサーバーに対してGET、POST、PUT、DELETEのリクエストを送信できます。IDL&nbsp;9.2では、ファイルのダウンロードとアップロードがはるかに簡単になりました。</p>
+            <p>まず、Get、Post、Putの各メソッドに、新しくFILENAMEキーワードが追加されました。このキーワードを設定すると、応答をバイト配列や文字列として返す代わりに、ファイルに<i>ダウンロード</i>します。これにより、巨大なファイルを、URLからローカルのファイルシステム上のファイルに直接ダウンロードできます。次に例を示します。</p>
+            <p class="Code">response = HttpRequest.Get('https://httpbin.org/', FILENAME='c:/temp/result.txt')</p>
+            <p class="Code">print, response.status_code</p>
+            <p class="Code">print, file_lines('c:/temp/result.txt')</p>
+            <p>次に、POSTとPUTで、マルチパートフォームの一部としてファイルを<i>アップロード</i>する場合に、IDLの構造体を作成する代わりに、「@filepath」という短縮形でファイルを指定できるようになりました。次に例を示します。</p>
+            <p class="Code">multipart = hash("name", "David Stern", "resume", "@c:/myplainresume.txt")</p>
+            <p class="Code">a = HttpRequest.Post(url, multipart=multipart)</p>
+            <p>これらの新機能の詳細については、<a href="../ref/httprequest@9.2.html">HttpRequest</a>を参照してください。</p>
+            <h2>IDL&nbsp;Package Manager（IPM）がIDL/ENVIのリポジトリポータル、新しいAPI、公開機能に対応</h2>
+            <p><a href="../ref/ipm@9.2.html">IDL Package Manager（IPM）</a>が、静的メソッドを使用するように書き直されました。これにより、APIがより簡潔になり、HttpRequestなどのほかのIDLのクラスとの一貫性が保たれるようになりました。</p>
+            <p>IPMには、IDLのパッケージをリモートのサーバーにアップロードできる、新しい公開（Publish）機能も追加されました。</p>
+            <p>さらに、IDL/ENVIのリポジトリの新しいリーダーが追加されました。これにより、IDLの中から、IDLやENVIのパッケージを作成、アップロード、インストールできます。たとえば、サーバーのURLが<code>myrepository.com</code>、ポートが<code>8000</code>、パッケージ名が<code>ExtractAttributes</code>の場合、次のコードでパッケージを作成してサーバーにアップロードし、その後ダウンロードしてインストールできます。</p>
+            <p class="Code">url = 'http://myrepository.com:8000/'</p>
+            <p class="Code">packagename = 'ExtractAttributes'</p>
+            <p class="Code">dir = getenv('HOME') + '/' + packagename</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IPM.Create, dir, $</p>
+            <p class="Code_Indented">name = packagename, $</p>
+            <p class="Code_Indented">display_name = "Extract Attributes", $</p>
+            <p class="Code_Indented">description = "Extracts the attributes table of a shapefile.", $</p>
+            <p class="Code_Indented">tags = ["Vector"], $</p>
+            <p class="Code_Indented">version = '1.0.0', $</p>
+            <p class="Code_Indented">author = "David Stern", $</p>
+            <p class="Code_Indented">dependencies = [{ $</p>
+            <p class="Code_Indented2">name: "DumpVectorTable", $</p>
+            <p class="Code_Indented2">version: "&gt;=1.0.0"}, $</p>
+            <p class="Code_Indented2">{ $</p>
+            <p class="Code_Indented2">name: "ReadShapefile", $</p>
+            <p class="Code_Indented2">version: "&lt;2.0"} $</p>
+            <p class="Code_Indented2">], $</p>
+            <p class="Code_Indented">url = url</p>
+            <p>必要なファイルをすべて追加してから、新しく作成したパッケージをサーバーにアップロードします。</p>
+            <p class="Code">IPM.Publish, dir, destination = 'http://myrepository.com:8000/'</p>
+            <p>パッケージをテストするには、次のようにインストールします。</p>
+            <p class="Code">IPM.Install, 'http://myrepository.com:8000/', name='ExtractAttributes', version='1.0.0'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Package: ExtractAttributes, Version: 1.0.0 installed</p>
+            <p class="Code">Package: DumpVectorTable, Version: 1.2.0 installed</p>
+            <p class="Code">Package: ReadShapefile, Version: 1.9.0 installed</p>
+            <p>詳細については、<a href="../ref/ipm@9.2.html">IPM</a>を参照してください。</p>
+            <h2>ISAに新しいSTRICT_ARRAYキーワード</h2>
+            <p>ISA関数には、既に/ARRAYキーワードがあります。このキーワードは、通常のIDL&nbsp;配列、リスト、ハッシュのように、変数にインデックスでアクセスできるかどうかを確認するのに便利です。</p>
+            <p>ISAに新しく追加されたSTRICT_ARRAYキーワードは、変数が本当にIDLの配列または構造体である場合にだけ真を返します。たとえば、ハッシュやリストの場合は偽を返しますが、ハッシュやリストのオブジェクト配列の場合は真を返します。</p>
+            <p>詳細については、<a href="../ref/isa@9.2.html">ISA</a>を参照してください。</p>
+            <h2>物理定数</h2>
+            <p><a href="creating-idl-programs/appendices/constant_system_variable.html#CONST">システム変数!CONST</a>には、よく使われる物理定数の値が格納されています。</p>
+            <p>2019年に、キログラム、アンペア、ケルビン、モルのSI基本単位が、人工物ではなく自然の物理定数によって再定義されました。これは、プランク定数（<i>h</i>）、電気素量（<i>e</i>）、ボルツマン定数（<i>k</i><sub>B</sub>）、アボガドロ定数（<i>N</i><sub>A</sub>）に厳密な数値を定めることで行われました。この再定義により、次の定数の値が新しくなりました。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1" style="width: 81px;">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>旧値</p>
+                        </th>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>新値</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>alpha</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>微細構造定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>7.2973525698 x 10<sup>-3</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>7.2973525643 x 10<sup>-3</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>e</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>電気素量</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1.602176565 x 10<sup>-19</sup> C</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.602176634 x 10<sup>-19</sup> C</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>eps0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>真空の誘電率</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8.854187817 x 10<sup>-12</sup> F/m</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>8.8541878188 x 10<sup>-12</sup> F/m</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ファラデー定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>96485.3365 C/mol</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>96485.33212 C/mol</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>G</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>万有引力定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6.67428 x 10<sup>-11</sup> m<sup>3</sup>/kg/s<sup>2</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>6.67430 x 10<sup>-11</sup> m<sup>3</sup>/kg/s<sup>2</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>h</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>プランク定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>6.62606957 x 10<sup>-34</sup> J s</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>6.62607015 x 10<sup>-34</sup> J s</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>hbar</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>h/(2π)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1.054571726 x 10<sup>-34</sup> J s</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1.054571817 x 10<sup>-34</sup> J s</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>k</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ボルツマン定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1.3806488 x 10<sup>-23</sup> J/K</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.380649 x 10<sup>-23</sup> J/K</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>me</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>電子の質量</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>9.10938291 x 10<sup>-31</sup> kg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>9.1093837139 x 10<sup>-31</sup> kg</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mn</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>中性子の質量</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1.674927351 x 10<sup>-27</sup> kg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.67492750056 x 10<sup>-27</sup> kg</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>mp</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>陽子の質量</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1.672621777 x 10<sup>-27</sup> kg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1.67262192595 x 10<sup>-27</sup> kg</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mu0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>真空の透磁率</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1.2566370614 x 10<sup>-6</sup> N/A<sup>2</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.25663706127 x 10<sup>-6</sup> N/A<sup>2</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>n0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ロシュミット定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2.6867805 x 10<sup>25</sup> m<sup>-3</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2.686780111 x 10<sup>25</sup> m<sup>-3</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Na</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>アボガドロ定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>6.02214129 x 10<sup>23</sup> mol<sup>-1</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>6.02214076 x 10<sup>23</sup> mol<sup>-1</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>parsec</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>パーセク</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3.0856775814671912 x 10<sup>16</sup> m</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>3.0856775814913673 x 10<sup>16</sup> m</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>R</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>モル気体定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>8.3144621 J/mol/K</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>8.3144626181532395 J/mol/K</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>re</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>古典電子半径</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2.8179403267 x 10<sup>-15</sup> m</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2.8179403205 x 10<sup>-15</sup> m</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>rydberg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>リュードベリ定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10973731.568539 m<sup>-1</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>10973731.568157 m<sup>-1</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>sigma</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>シュテファン＝ボルツマン定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>5.670373 x 10<sup>-8</sup> W/m<sup>2</sup>/K<sup>4</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>5.670374419 x 10<sup>-8</sup> W/m<sup>2</sup>/K<sup>4</sup></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>u</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>原子質量定数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1.660538921 x 10<sup>-27</sup> kg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.66053906892 x 10<sup>-27</sup> kg</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Vm</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>理想気体のモル体積（STP: 標準温度・圧力）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>22.413968 x 10<sup>-3</sup> m<sup>3</sup>/mol</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>22.41396954 x 10<sup>-3</sup> m<sup>3</sup>/mol</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>これらの値のほとんどは適切な実験装置で検証できますが、新しいパーセクの距離を測定する旅に出た勇敢なIDLのインターンたちの帰還を、私たちは今か今かと待っています。</p>
+            <p>詳細については、<a href="creating-idl-programs/appendices/constant_system_variable.html#CONST">システム変数!CONST</a>を参照してください。</p>
+            <h2>Python::GetAttrメソッド</h2>
+            <p>IDL-Pythonブリッジに、新しい静的メソッド<a href="connectivity-bridges/python/idltopython@9.2.html#GetAttrMethod">Python::GetAttr</a>が追加されました。Python::GetAttr静的メソッドは、Pythonのオブジェクトから属性を取得します。GetAttrメソッドは、属性を文字列で指定したい場合や、WRAPキーワードを使用して、属性をIDLの型に変換せずにPythonのオブジェクトとして返したい場合に便利です。</p>
+            <h2 class="API">例</h2>
+            <p>PandasのDataFrameを作成し、各次元の長さを表す「shape」属性を取得します。</p>
+            <p class="Code">np = python.import('numpy')</p>
+            <p class="Code">pd = python.import('pandas')</p>
+            <p class="Code">arr = (np.random).randn(6,4)</p>
+            <p class="Code">dates = pd.date_range("20130101", periods=6)</p>
+            <p class="Code">df = pd.dataframe(arr, index = dates, columns = ["A", "B", "C", "D"])</p>
+            <p class="Code">print, `shape = ${df.shape}` &nbsp;&nbsp;; use dot notation</p>
+            <p class="Code">shape = Python.getattr(df, 'shape', /wrap)</p>
+            <p class="Code">help, shape</p>
+            <p class="Code">print, shape</p>
+            <p>IDLの出力:</p>
+            <p class="Code">shape = [6,4]</p>
+            <p class="Code">SHAPE           PYTHON  &lt;ID=837&gt;  &lt;class 'tuple'&gt;</p>
+            <p class="Code">(6, 4)</p>
+            <p>GetAttrの呼び出しでは、WRAPキーワードを使用して、Pythonのタプルを変換せずに返していることに注意してください。詳細については、<a href="connectivity-bridges/python/idltopython@9.2.html#GetAttrMethod">Python::GetAttr</a>を参照してください。</p>
+            <h2>非常に大きな整数の属性を持つシェープファイル</h2>
+            <p>IDL 9.2より前は、整数の属性を持つESRIのシェープファイルを読み込むと、その属性の値は常に32ビット整数として読み込まれていました。これは、整数を32ビットに制限しているESRIのシェープファイルの仕様に従ったものです。しかし、シェープファイルによっては、この範囲（–2147483648から2147483647）を超える整数を含む場合があります。その場合、IDLはこれらの属性フィールドを自動的にIDLのDOUBLE型として返すようになりました。これらの属性値を新しいシェープファイルに書き出すと、型は自動的にDoubleになります。これはESRIの仕様に準拠しているため、これらのファイルはほかのツールでも問題なく使用できるはずです。</p>
+            <h2>SORT関数に新しいSTABLEキーワード</h2>
+            <p>デフォルトでは、同じ値の要素を含む配列に対してSORT関数を呼び出すと、返されるインデックスの順序は不定です。SORT関数に新しく追加されたSTABLEキーワードを使用すると、同じ値の要素の順序が保たれます。</p>
+            <p class="Code">a = [4.0, 3.5, 7.0, 1.0, 1.1, 7.0, 7.0] ; the 7.0 values are identical</p>
+            <p class="Code">indices = sort(a)</p>
+            <p class="Code">indices_stable = sort(a, /stable)</p>
+            <p class="Code">print, `${indices}`</p>
+            <p class="Code">print, `${indices_stable}`</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[3, 4, 1, 0, 5, 6, 2] ; note the arbitrary order of the indices 5,6,2</p>
+            <p class="Code">[3, 4, 1, 0, 2, 5, 6] ; the values equal to 7.0 are now in order 2,5,6</p>
+            <p>同様に、IDL&nbsp;の変数に対して::Sortメソッドを使用する場合も、STABLEキーワードを指定すると、INDICESキーワードに正しい順序で値が返されるようになりました。</p>
+            <p class="Code">a = [4.0, 3.5, 7.0, 1.0, 1.1, 7.0, 7.0]</p>
+            <p class="Code">astable = a.sort(indices = indices_stable, /stable)</p>
+            <p class="Code">print, `${indices_stable}` ; the results are the same as above</p>
+            <p>詳細については、<a href="../ref/sort.html">SORT</a>関数と<a href="../ref/idl_variable@9.2.html#Sort">IDL_Variable::Sort</a>メソッドを参照してください。</p>
+            <h2>VS Code用のIDL拡張機能</h2>
+            <p>IDL for VSCode拡張機能は、Visual Studio Codeで無料で使用できます。この拡張機能は、VS Codeの拡張機能のページから簡単にダウンロードしてインストールできます。この拡張機能には、次の新機能があります。</p>
+            <ul>
+                <li>
+                    <p>実行の停止を含む、完全なデバッグのサポート。</p>
+                </li>
+                <li>
+                    <p>IDLの言語を順に学べる、対話型のIDL Notebookで構成されたIDLのチュートリアル。</p>
+                </li>
+            </ul>
+            <p>詳細については、<a href="https://marketplace.visualstudio.com/items?itemName=IDL.idl-for-vscode">IDL for VSCodeのページ</a>を参照してください。</p>
+            <h2>MAKE_RT&nbsp;の機能強化</h2>
+            <p>MAKE_RTが最適化され、配布物のサイズが大幅に小さくなりました。次の3つのキーワードが追加されました。</p>
+            <ul>
+                <li>
+                    <p>BROWSER - デフォルトでは、MAKE_RTはIDLのブラウザーウィジェットに必要なファイルを含めません。このキーワードを設定すると、これらのファイルを含めます。</p>
+                </li>
+                <li>
+                    <p>PYTHON - デフォルトでは、MAKE_RTはIDL&nbsp;のbinフォルダーにある組み込みのPythonを含めません。このキーワードを設定すると、これらのファイルを含めます。</p>
+                </li>
+                <li>
+                    <p>VERBOSE - このキーワードを設定すると、コピーした各ファイルの完全なパスを出力します。</p>
+                </li>
+            </ul>
+            <p>MAKE_RT&nbsp;は、<a href="../ref/cli_progress.html">CLI_PROGRESS</a>を使用して進捗バーを表示するようになりました。<br></p>
+            <p class="Code">IDL&gt; make_rt,'helloWorld','C:\Users\&lt;User&gt;\IDLWorkspace\make_rt_copy_trgt'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">8.0% [###-------------------------------------] Filtering files</p>
+            <p class="Code">61.3% [########################----------------] Copying files</p>
+            <p class="Code">etc...</p>
+            <p>これらの機能強化の詳細については、<a href="../ref/make_rt@9.2.html">MAKE_RT</a>を参照してください。</p>
+            <h2>配列と構造体の作成時の末尾のカンマ</h2>
+            <p>配列を作成するときに、値の並びの末尾にあるカンマが無視されるようになりました。次に例を示します。</p>
+            <p class="Code">a = [ $</p>
+            <p class="Code_Indented">[10:19], $</p>
+            <p class="Code_Indented">[20:29], $</p>
+            <p class="Code_Indented">[30:39], $ ; this trailing comma is now ignored</p>
+            <p class="Code">]</p>
+            <p>4行目を簡単に追加できます。</p>
+            <p class="Code">a = [ $</p>
+            <p class="Code_Indented">[10:19], $</p>
+            <p class="Code_Indented">[20:29], $</p>
+            <p class="Code_Indented">[30:39], $</p>
+            <p class="Code_Indented">[40:49], $ ; new row, did not have to touch the third row</p>
+            <p class="Code">]</p>
+            <p>構造体の場合も同様です。</p>
+            <p class="Code">a = { $</p>
+            <p class="Code_Indented">field1: 1, $</p>
+            <p class="Code_Indented">field2: "2", $</p>
+            <p class="Code_Indented">field3: 3.0, $ ; this trailing comma is now ignored</p>
+            <p class="Code">}</p>
+            <p>4行目を簡単に追加できます。</p>
+            <p class="Code">a = { $</p>
+            <p class="Code_Indented">field1: 1, $</p>
+            <p class="Code_Indented">field2: "2", $</p>
+            <p class="Code_Indented">field3: 3.0, $</p>
+            <p class="Code_Indented">field4: "four", $ ; new row, did not have to touch the third row</p>
+            <p class="Code">}</p>
+            <p>この機能により、カンマの付け忘れを気にせずに行を追加するだけで、コードの中の既存の配列や構造体を簡単に変更できます。末尾のカンマは付けても付けなくてもよく、作成される配列や構造体、その中のデータには何の違いもありません。</p>
+            <h2>WIDGET_INFO&nbsp;関数に新しいSCREENSHOTキーワード</h2>
+            <p>SCREENSHOTキーワードを指定すると、WIDGET_INFO&nbsp;は、指定したウィジェットの[M, N, 3]のバイト型の画像を返します。トップレベルのベース、サブベース、ブラウザーウィジェットなど、ほぼすべてのウィジェットを取得できます。指定できないのは、メニューバー、メニュー、メニュー項目、ツリーウィジェットのノードだけです。取得した画像は、自動テストやレポートの作成などに使用できます。</p>
+            <p>詳細については、<a href="../ref/widget_info@9.2.html">WIDGET_INFO</a>関数を参照してください。</p>
+            <h2>WIDGET_TABLE&nbsp;のスクロールバーと選択イベントの処理を改善</h2>
+            <p>WIDGET_TABLE関数は、必要な場合にだけスクロールバーを追加し、それ以外の場合はスクロールバーを表示しないようになりました。X_SCROLL_SIZE = 0またはY_SCROLL_SIZE = 0を設定すると、水平方向または垂直方向のスクロールバーを非表示にできます。</p>
+            <p>WIDGET_TABLEに新しくWHEEL_EVENTSキーワードが追加されました。このキーワードを使用すると、マウスホイールでテーブルウィジェットをスクロールしたときに、ホイールイベントが生成されます。</p>
+            <p>WIDGET_TABLEに新しくEXTEND_SELECTIONキーワードが追加されました。このキーワードを使用すると、行または列の見出しをクリックしたときの選択イベントの値が変わります。これにより、ユーザーがテーブルの内部をクリックしたイベントと、行または列の見出しをクリックしたイベントを区別できます。</p>
+            <p>WIDGET_TABLEで、列と行の見出しの前景色と背景色の両方を設定できるようになりました。見出しのセルは、–1を使用してインデックスを指定します。</p>
+            <p>詳細については、<a href="../ref/widget_table.html">WIDGET_TABLE</a>を参照してください。</p>
+            <h2>WIDGET_TABLE&nbsp;で書式文字列を行または列に繰り返し適用可能に</h2>
+            <p>WIDGET_TABLE関数に、新しくREPEAT_FORMATキーワードが追加されました。このキーワードを設定し、FORMATキーワードにテーブルの大きさより小さいベクトルまたは配列を設定すると、その書式の配列が残りの行または列に繰り返し適用されます。</p>
+            <p>FORMATに文字列のベクトルを設定し、REPEAT_FORMATキーワードも設定すると、テーブルの各行が同じ書式になるように、テーブル全体の書式を簡単に設定できます。</p>
+            <p>詳細については、<a href="../ref/widget_table.html">WIDGET_TABLE</a>を参照してください。</p>
+            <h2>FILE_POLL_INPUT&nbsp;がWindowsのパイプに対応</h2>
+            <p>FILE_POLL_INPUT関数が、WindowsのソケットとUNIXのファイル記述子に加えて、Windowsのパイプにも対応しました。これが役立つ例の1つは、IDLがSPAWNで子プロセスを起動し、その子プロセスが次のようにstdinとstdoutで読み書きする場合です。</p>
+            <p class="Code">spawn, <i>command</i>, unit = <i>pipe</i>, /noshell</p>
+            <p>今回から、子プロセスに読み取り可能なデータがあるかどうかを、IDLで確認できます。</p>
+            <p class="Code"><i>result</i> = file_poll_input(<i>pipe</i>, timeout = <i>double</i>)</p>
+            <p>これにより、IDL&nbsp;のアプリケーションは読み取りでブロックされることを避け、応答し続けることができます。結果が1の場合、IDLのアプリケーションは、いつ届くかわからない（あるいは届かないかもしれない）データを待ってブロックされることなく、安全に（少なくとも1バイトを）読み取ることができます。</p>
+            <p>詳細については、<a href="../ref/file_poll_input.html">FILE_POLL_INPUT</a>を参照してください。</p>
+            <h2>arm64版MacでのFFTの実装を更新</h2>
+            <p>arm64版MacのIDLに、Arm Performance Librariesのバージョン25.04が付属するようになりました。&nbsp;これにより、1次元のデータでの性能が向上します。</p>
+            <h2>関連項目</h2>
+            <p>過去の新機能の情報については、<a href="whatsnewpreviouslist@9.2.html">IDLの新機能（過去のリリース）</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WhatsNew.html">https://www.nv5geospatialsoftware.com/docs/WhatsNew.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WhatsNew.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

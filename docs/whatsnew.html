@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL 9.3の新機能 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"WhatsNew.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"docs/whatsnew@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/WhatsNew.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1>IDL 9.3の新機能</h1>
+            <ul>
+                <li><a href="#Updates"></a><a href="#New">新機能</a></li>
+                <li><a href="#Updates">更新</a></li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>サードパーティのライブラリの更新については、IDLのインストール先にあるIDLのリリースノートを参照してください。</p>
+            <h1><a name="New"></a>新機能</h1>
+            <h2>最大64次元の配列</h2>
+            <p>これまでIDLでは、最大8次元の配列をサポートしていました。今回から、最大64次元の配列をサポートします。次元を指定する引数またはキーワードを持つルーチンは、すべて最大64次元の配列に対応しました。次に例を示します。</p>
+            <p>IDL&gt; a = lindgen(2,2,2,2,2,2,2,2,2,4)</p>
+            <p>IDL&gt; help, a</p>
+            <p>A LONG = Array[2, 2, 2, 2, 2, 2, 2, 2, 2, 4]</p>
+            <p>IDL&gt; print, a.ndim, ": ", a.dim</p>
+            <p>10:           2           2           2           2           2           2           2           2           2           4</p>
+            <p>IDL&gt; print, max(a)</p>
+            <p>2047</p>
+            <p>IDL&gt; help, max(a, dimension = 10)</p>
+            <p>&lt;Expression&gt; LONG = Array[2, 2, 2, 2, 2, 2, 2, 2, 2]</p>
+            <p>詳細については、<a href="../ref/lindgen.html">LINDGEN</a>、<a href="../ref/findgen.html">FINDGEN</a>、<a href="../ref/make_array.html">MAKE_ARRAY</a>、<a href="../ref/total.html">TOTAL</a>、<a href="../ref/min.html">MIN</a>、<a href="../ref/max.html">MAX</a>、<a href="../ref/size.html">SIZE</a>など、次元を受け付ける各ルーチンを参照してください。</p>
+            <h2>任意精度の演算を行うBigFloat</h2>
+            <p>既存の<a href="../ref/biginteger.html">BigInteger</a>クラスでは、任意の桁数の整数を作成して、さまざまな計算を行うことができます。新しい<a href="../ref/bigfloat.html">BigFloat</a>クラスは、同様の機能を浮動小数点数で提供します。</p>
+            <p>BigFloatクラスは、1つの浮動小数点数を<i>x</i> = <i>M</i> · 10<sup style="font-style: italic;">exponent</sup>の形で格納します。ここで、<i>M</i>は<a href="../ref/biginteger.html">BigInteger</a>として格納される仮数、<i>exponent</i>は長整数の指数です。仮数の精度はデフォルトで最大30桁（符号を除く）ですが、最大1000桁まで増やすことができます。指数の範囲は<code>-1000000</code>から<code>+1000000</code>までです。</p>
+            <p>BigFloatの数値を使った演算は、すべて仮数と指数を別々に処理して行われます。BigIntegerの基本的な演算はすべてC言語で書かれているため、高速に動作します。BigFloatクラスとその多くのメソッドは、IDL言語で書かれています。ソースコードは、IDLのインストール先の<code>lib/datatypes/bigfloat__define.pro</code>ファイルにあります。</p>
+            <p>BigFloatは、通常の数値または文字列から作成できます。たとえば、次の文はどれも同じ値のBigFloatを作成します。</p>
+            <p class="Code">b = BigFloat(3.14d)</p>
+            <p class="Code">b = -BigFloat('3.14')</p>
+            <p class="Code">b = BigFloat(314, -2)</p>
+            <p>キーワードを使用して、特殊な値を持つBigFloatを作成することもできます。次に例を示します。</p>
+            <p class="Code">b = BigFloat(/infinity)</p>
+            <p class="Code">c = BigFloat(/infinity, /negative)</p>
+            <p class="Code">d = BigFloat(/nan)</p>
+            <p>BigFloatは、ほかのBigFloat、BigInteger、通常の数値と組み合わせて、数式の中で使用できます。たとえば、リュードベリ定数を計算してみましょう。</p>
+            <p class="Code">IDL&gt; fine_struct = 1 / BigFloat('137.035999177')</p>
+            <p class="Code">IDL&gt; bohr_radius = BigFloat('5.29177210544e-11')</p>
+            <p class="Code">IDL&gt; rydberg = fine_struct / (4 * BigFloat.pi * bohr_radius)</p>
+            <p class="Code">IDL&gt; rydberg</p>
+            <p class="Code">10973731.5681425741417208047492</p>
+            <p>BigFloatクラスには、正弦、余弦、指数関数、対数（底が2、e、10）、平方根などを計算するメソッドがあります。詳細については、<a href="../ref/bigfloat.html">BigFloat</a>のドキュメントを参照してください。</p>
+            <h2>CONGRIDでのLanczos平滑化とRGB画像の処理</h2>
+            <p>CONGRIDルーチンを使用すると、画像を縮小または拡大できます。このルーチンに新しくLANCZOSキーワードが追加され、Lanczosのsinc平滑化関数を選択できるようになりました。Lanczosを使用すると、特に配列を縮小する場合に、はるかに良好なリサンプリング結果が得られます。また、CONGRIDには新しくRGBキーワードも追加されました。このキーワードを使用すると、3チャンネルまたは4チャンネルの画像を、チャンネルの次元についてループし、各チャンネルを個別に平滑化することで自動的に処理します。</p>
+            <p>詳細については、<a href="../ref/congrid.html">CONGRID</a>を参照してください。</p>
+            <h2>DIALOG_CALENDAR</h2>
+            <p>DIALOG_CALENDARルーチンを使用すると、ユーザーがカレンダーから日付を選択できる、単独のダイアログを作成できます。このルーチンでは、1つの日付、日付と時刻、複数の個別の日付、または日付の範囲を選択できます。ダイアログの動作と外観を制御するキーワードが多数用意されています。</p>
+            <p>詳細については、<a href="../ref/dialog_calendar.html">DIALOG_CALENDAR</a>を参照してください。</p>
+            <h2>GLTF/GLBとCesium 3D Tilesへのグラフィックスの出力</h2>
+            <p>IDLで、オブジェクトグラフィックスの階層をGLTF（Graphics Library Transmission Format）ファイル形式に出力できるようになりました。オプションで、Cesium 3D Tilesのファイルも出力できます。glTF（旧称WebGL Transmissions FormatまたはWebGL TF）は、3次元のシーンとモデルのための標準のファイル形式です。GLTFファイルの拡張子は、<code>.gltf</code>（JSON/ASCII）と<code>.glb</code>（バイナリー）の2種類です。</p>
+            <p>たとえば、関数グラフィックスの場合は次のようにします。</p>
+            <p class="Code">s = surface(/test)</p>
+            <p class="Code">s.Save, "mysurface.gltf"</p>
+            <p>オブジェクトグラフィックスの場合は、高さの異なる「建物」の集まりの3Dモデルを作成してから、GLTFファイルにエクスポートします。</p>
+            <img src="../img/18fd58c879ad92a4.png" style="float: right;width: 341;height: 268;" alt="">
+            
+            <p class="Code">verts = [[0,0,0],[1,0,0],[1,1,0],[0,1,0], $</p>
+            <p class="Code_Indented">[0,0,1],[1,0,1],[1,1,1],[0,1,1]]</p>
+            <p class="Code">poly = [4, 0,1,2,3, 4, 4,5,6,7, 4, 0,1,5,4, $ ; -Z +Z -Y faces</p>
+            <p class="Code_Indented">4, 2,3,7,6, 4, 0,3,7,4, 4, 1,2,6,5]   ; +Y -X +X faces</p>
+            <p class="Code">oModel = IDLgrModel()</p>
+            <p class="Code">for i = 0, 5 do for j = 0, 5 do begin &amp; $</p>
+            <p class="Code_Indented">color = bytscl(randomu(seed, 3)) &amp; $</p>
+            <p class="Code_Indented">vert1 = float(verts) &amp; $</p>
+            <p class="Code_Indented">vert1[0, *] += i &amp; vert1[1, *] += j &amp; $</p>
+            <p class="Code_Indented">vert1[2, *] *= 4 * randomu(seed) &amp; $</p>
+            <p class="Code_Indented">oPoly = IDLgrPolygon(vert1, POLYGON=poly, COLOR=color) &amp; $</p>
+            <p class="Code_Indented">oModel.Add, oPoly &amp; $</p>
+            <p class="Code">endfor</p>
+            <p class="Code">oView = IDLgrView()</p>
+            <p class="Code">oView.Add, oModel</p>
+            <p class="Code">obj = IDLgrGLTF(filename='buildings.glb')</p>
+            <p class="Code">obj.Draw, oView</p>
+            <p class="Code">obj = 0</p>
+            <p>詳細については、<a href="../class/idlgrgltf.html">IDLgrGLTF</a>を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>このファイル形式は、<a href="idl-graphics/save-method.html">関数グラフィックスのSaveメソッド</a>と<a href="../ref/xobjview.html">XOBJVIEW</a>のどちらからも使用できます。</p>
+            <h2>X3D形式へのグラフィックスの出力</h2>
+            <p>IDLで、オブジェクトグラフィックスの階層をX3Dファイル形式に出力できるようになりました。X3Dは、2Dと3Dのコンピューターグラフィックスを、XMLを使用して宣言的に表現するための、ロイヤリティフリーのISO/IEC標準です。この形式はVRMLに似ていますが、より新しいものです。</p>
+            <p>たとえば、関数グラフィックスの場合は次のようにします。</p>
+            <p class="Code">p = plot3d(/test)</p>
+            <p class="Code">p.save, "myplot.x3d"</p>
+            <img src="../img/4a38e0e86fa9fa32.png" style="float: right;width: 341;height: 226;" alt="">
+            <p>オブジェクトグラフィックスで、水素のdz<sup>2</sup>軌道の3Dモデルを作成してから、エクスポートします。</p>
+            <p class="Code">vertices = ex_spher_harm(polygons = poly)</p>
+            <p class="Code">oPoly = IDLgrPolygon(vertices, polygon=poly, color=[180,50,50])</p>
+            <p class="Code">oModel = IDLgrModel()</p>
+            <p class="Code">oModel.Add, oPoly</p>
+            <p class="Code">oView = IDLgrView()</p>
+            <p class="Code">oView.Add, oModel</p>
+            <p class="Code">obj = IDLgrX3D(filename='hydrogen.x3d')</p>
+            <p class="Code">obj.Draw, oView</p>
+            <p class="Code">obj = 0</p>
+            <p>詳細については、<a href="../class/idlgrx3d.html">IDLgrX3D</a>を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>このファイル形式は、<a href="idl-graphics/save-method.html">関数グラフィックスのSaveメソッド</a>と<a href="../ref/xobjview.html">XOBJVIEW</a>のどちらからも使用できます。</p>
+            <h2>HEAP_DEBUGプロシージャ</h2>
+            <p>HEAP_DEBUGは、ヒープ変数のIDを使用して、ヒープ変数（ポインターまたはオブジェクト）にブレークポイントを設定します。IDLが、一致するヒープID番号を持つヒープ変数（ポインターまたはオブジェクト）を作成しようとすると、変数を作成した後に実行を停止します。これは、ポインターやオブジェクトのリークがあるアプリケーションをデバッグするときに、HELP,/HEAPコマンドでヒープID番号がわかっている場合に便利です。</p>
+            <p>詳細については、<a href="../ref/heap_debug.html">HEAP_DEBUG</a>を参照してください。</p>
+            <h2>IDL_GETPID関数</h2>
+            <p>IDL_GETPID関数は、IDLのプロセスのPID&nbsp;（プロセスID）を返します。省略可能なPARENTキーワードを指定すると、IDLの親プロセスのPIDを返します。</p>
+            <p>詳細については、<a href="../ref/idl_getpid.html">IDL_GETPID</a>を参照してください。</p>
+            <h2>READ_TEXTFILE</h2>
+            <p>新しいREAD_TEXTFILE関数を使用すると、テキストファイルのすべての行を、高速かつ簡単に文字列配列に読み込むことができます。</p>
+            <p>詳細については、<a href="../ref/read_textfile.html">READ_TEXTFILE</a>を参照してください。</p>
+            <h2>SINC関数</h2>
+            <p>新しいSINC関数は、スカラー値または配列のsinc、つまりsin(x) / xを計算します。次に例を示します。</p>
+            <p class="Code">IDL&gt; SINC([0, 0.5, 2])</p>
+            <p class="Code">1.00000 &nbsp;0.958851&nbsp;&nbsp;0.454649</p>
+            <p>詳細については、<a href="../ref/sinc.html">SINC</a>を参照してください。</p>
+            <h2>TYPEMAX関数とTYPEMIN関数</h2>
+            <p>新しい<a href="../ref/typemax.html">TYPEMAX</a>関数と<a href="../ref/typemin.html">TYPEMIN</a>関数は、IDLのすべての数値データ型について、最大値と最小値を返します。次に例を示します。</p>
+            <p class="Code">IDL&gt; types = [1,2,3,4,5,6,9,12,13,14,15]</p>
+            <p class="Code">IDL&gt; foreach type, types do begin &amp; tmin=typemin(type) &amp; $</p>
+            <p class="Code">IDL&gt; &nbsp;&nbsp;tmax=typemax(type) &amp; print, typename(tmin), tmin, tmax &amp; endforeach</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">BYTE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;255</p>
+            <p class="Code">INT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-32768&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 32767</p>
+            <p class="Code">LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-2147483648 &nbsp;&nbsp; 2147483647</p>
+            <p class="Code">FLOAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.17549e-38 &nbsp;&nbsp; 3.40282e+38</p>
+            <p class="Code">DOUBLE&nbsp;&nbsp;&nbsp;&nbsp;2.2250739e-308  1.7976931e+308</p>
+            <p class="Code">COMPLEX&nbsp;&nbsp;&nbsp;(  1.17549e-38,  1.17549e-38)(  3.40282e+38,  3.40282e+38)</p>
+            <p class="Code">DCOMPLEX&nbsp;&nbsp;(  2.2250739e-308,  2.2250739e-308)(  1.7976931e+308,  1.7976931e+308)</p>
+            <p class="Code">UINT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;65535</p>
+            <p class="Code">ULONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4294967295</p>
+            <p class="Code">LONG64&nbsp;&nbsp;&nbsp;&nbsp;-9223372036854775808   9223372036854775807</p>
+            <p class="Code">ULONG64&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;18446744073709551615</p>
+            <p>詳細については、<a href="../ref/typemax.html">TYPEMAX</a>と<a href="../ref/typemin.html">TYPEMIN</a>を参照してください。</p>
+            <h2>WebSocketクライアント</h2>
+            <p>HttpRequestクラスがWebSocketサーバーに対応し、IDL&nbsp;をWebSocketクライアントとして動作させることができるようになりました。</p>
+            <p>たとえば、受信したデータをそのまま返すWebSocketサーバーが、<code>localhost</code>のポート<code>8765</code>で動作しているとします。IDLでは次のように操作できます。</p>
+            <p class="Code">ws = HttpRequest.WebSocket("ws://localhost:8765")</p>
+            <p class="Code">print, ws.Receive()</p>
+            <p class="Code">ws.Send, 'Hello from IDL'</p>
+            <p class="Code">print, ws.Receive()</p>
+            <p class="Code">ws.Send, bindgen(10) + 1b</p>
+            <p class="Code">print, ws.Receive()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Initial message from server</p>
+            <p class="Code">Echo: Hello from IDL</p>
+            <p class="Code">1   2   3   4   5   6   7   8   9  10</p>
+            <p>詳細と例については、<a href="../ref/httprequest.html">HttpRequest</a>を参照してください。</p>
+            <h1><a name="Updates"></a>更新</h1>
+            <h2>配列のFilter、Map、NestedMap、Reduceの各関数がリストに対応</h2>
+            <p>IDL_VariableのFilter、Map、NestedMap、Reduceの各メソッドを使用すると、配列のすべての要素について繰り返し処理を行い、ユーザー定義の関数を呼び出すことができます。このユーザー定義の関数には、現在の値に加えて、0個以上の追加の引数を指定できます。以前のバージョンでは、これらの追加の引数には、スカラーか通常のIDL&nbsp;配列しか指定できませんでした。今回から、スカラー、配列、リストを渡すことができます。</p>
+            <p>たとえば、文字列の配列と文字列のリストを作成し、それらを連結します。</p>
+            <p class="Code">IDL&gt; a = ['Arr1', 'Arr2', 'Arr3']</p>
+            <p class="Code">IDL&gt; b = List('L1', 'L2', 'L3')</p>
+            <p class="Code">IDL&gt; result = a.Map(Lambda(x, y: `${x} + ${y}`), b)</p>
+            <p class="Code">IDL&gt; result</p>
+            <p class="Code">Arr1 + L1</p>
+            <p class="Code">Arr2 + L2</p>
+            <p class="Code">Arr3 + L3</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ここでは、連結に<a href="creating-idl-programs/components-of-the-idl-language/template_strings.html">テンプレートリテラル文字列</a>も使用しています。</p>
+            <p>詳細については、IDL_Variableの<a href="../ref/idl_variable.html#Filter">Filter</a>、<a href="../ref/idl_variable.html#Map">Map</a>、<a href="../ref/idl_variable.html#NestedMap">NestedMap</a>、<a href="../ref/idl_variable.html#Reduce">Reduce</a>の各メソッドを参照してください。</p>
+            <h2>FILE_ZIP/UNZIPの進捗バー</h2>
+            <p><a href="../ref/file_zip.html">FILE_ZIP</a>&nbsp;と<a href="../ref/file_unzip.html">FILE_UNZIP</a>の両方に、新しくPROGRESS_BARキーワードが追加されました。このキーワードを設定すると、IDL&nbsp;のコマンドラインに進捗バーを表示します。</p>
+            <p class="Code">IDL&gt; file_zip,'myfolder','myfolder.zip',/progress</p>
+            <p class="Code">Zipping... 100.0% [########################################] xyz.pro</p>
+            <p class="Code">IDL&gt; file_unzip,'myfolder.zip','myoutputfolder',/progress</p>
+            <p class="Code">Unzipping... 100% [########################################] xyz.pro</p>
+            <h2>HASH::MAPでハッシュのキーにアクセス可能に</h2>
+            <p>Hash::Mapメソッドは、ハッシュの各値を、ユーザー定義の関数または<a href="../ref/lambda.html">Lambda</a>関数に渡します。通常、Map関数の中ではハッシュの値にしかアクセスできず、ハッシュのキーにはアクセスできません。</p>
+            <p>新しい/KEYSキーワードを設定すると、各値に対応するハッシュのキーが、マッピング関数の最後の引数として渡されます。次に例を示します。</p>
+            <p class="Code">IDL&gt; var = HASH("key1", "A", "key2", "B")</p>
+            <p class="Code">IDL&gt; result = var.Map(Lambda('value,sep,key: key + sep + value'), "=", /keys)</p>
+            <p class="Code">IDL&gt; result</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"key1": "key1=A",</p>
+            <p class="Code_Indented">"key2": "key2=B"</p>
+            <p class="Code">}</p>
+            <p>詳細については、<a href="../ref/hash.html#Map">Hash::Map</a>を参照してください。</p>
+            <h2>IDLのブラウザーウィジェット</h2>
+            <p>WindowsのIDL&nbsp;のブラウザーウィジェットが、CEF 146を使用するように更新されました。これにより、Chromiumの次の改善がIDLにも反映されます。</p>
+            <ul>
+                <li>
+                    <p>複数のCVEへの修正によるセキュリティと安定性の向上</p>
+                </li>
+                <li>
+                    <p>JS、DOM、CSSの最新機能への対応と、エンジンの最適化</p>
+                </li>
+                <li>
+                    <p>V8 JavaScriptエンジンの性能向上</p>
+                </li>
+            </ul>
+            <p>IDLのブラウザーウィジェットの使い方の詳細については、<a href="../ref/widget_browser.html">WIDGET_BROWSER</a>を参照してください。</p>
+            <h2>IDL Package Managerの進捗コールバック</h2>
+            <p>IPM（IDL Package Manager）を使用すると、ローカルまたはリモートのサーバーから、IDLとENVIのパッケージを作成、公開、インストールできます。</p>
+            <p>Publish、Install、Updateの各メソッドに、CALLBACK_FUNCTION、CALLBACK_DATA、PROGRESSの3つのキーワードが追加されました。PROGRESSキーワードを使用すると、通常はデフォルトで表示されるコマンドラインの進捗バーを無効にできます。CALLBACK_FUNCTIONキーワードとCALLBACK_DATAキーワードを使用すると、アップロードやダウンロードの間に呼び出される独自の関数を定義でき、独自の進捗バーを実装できます。</p>
+            <p>Publishメソッドには、新しくINCLUDE_DOTFILESキーワードが追加されました。デフォルトでは、ドット（「.」）で始まるファイルとフォルダーはパッケージに含まれません。このキーワードを設定すると、これらのファイルとフォルダーも含めます。</p>
+            <p>詳細については、<a href="../ref/ipm.html">IPM</a>を参照してください。</p>
+            <h2>IDL_Stringのメソッドでかっこが不要に</h2>
+            <p>以前は、変数ではない「そのままの」IDLの文字列に対して「ドット」メソッドを使用するには、文字列をかっこで囲む必要がありました。次に例を示します。</p>
+            <p class="Code">IDL&gt; a = "*"</p>
+            <p class="Code">IDL&gt; print, a.dup(10) ; no parentheses needed for a variable</p>
+            <p class="Code">IDL&gt; print, ("*").dup(10) ; previously we needed parentheses around a raw string</p>
+            <p>今回から、そのままの文字列に対してドットメソッドを使用するときに、文字列をかっこで囲む必要はありません。次に例を示します。</p>
+            <p class="Code">IDL&gt; print, "*".dup(10)</p>
+            <p class="Code">**********</p>
+            <p class="Code">IDL&gt; print, "IDL is fun!".strlen()</p>
+            <p class="Code"> &nbsp;&nbsp;&nbsp;11</p>
+            <p class="Code">IDL&gt; print, "a/b/c/d".split("/")</p>
+            <p class="Code">a b c d</p>
+            <h2>TEXTとIDLgrTextのLINE_SPACINGプロパティ</h2>
+            <p>TEXTとIDLgrTextに、複数行のテキスト文字列の行間を制御する、新しいLINE_SPACINGプロパティが追加されました。複数行の文字列は、書式コードを有効にし（/ENABLE_FORMATTING）、文字列の中で改行コマンド!Cを使用して作成します。</p>
+            <p>たとえば、関数グラフィックスの場合は次のようにします。</p>
+            <p class="Code">p = plot(/test)</p>
+            <p class="Code">t = text(0.5, 0.75, "$Here is a damped\nsine wave$", line_spacing = 2)</p>
+            <p>たとえば、オブジェクトグラフィックスの場合は次のようにします。</p>
+            <p class="Code">obj = idlgrmodel()</p>
+            <p class="Code">txt = 'IDL is!CFun!'</p>
+            <p class="Code">obj.add, idlgrtext(txt,/enable_format, line_spacing=0.75)</p>
+            <p class="Code">obj.add, idlgrtext(txt,/enable_format, line_spacing=1, loc=[0.25,0,0])</p>
+            <p class="Code">obj.add, idlgrtext(txt,/enable_format, line_spacing=1.5, loc=[0.5,0,0])</p>
+            <p class="Code">xobjview, obj, xsize=800, scale=2</p>
+            <p>
+                <img src="../img/f1396b5497e9b7b5.png" style="width: 319;height: 89;" alt="">
+            </p>
+            <p>詳細については、<a href="../ref/text.html">TEXT</a>と<a href="../class/idlgrtext_properties.html#LINE_SPACING">IDLgrText</a>を参照してください。</p>
+            <h2>NetCDFで64ビットのCDF5ファイルの読み書きが可能に</h2>
+            <p>NetCDFのルーチンで、CDF5形式のNetCDF-3ファイルを正しく読み書きできるようになりました。CDF5形式では、40億を超える次元を持つ配列を扱えます。<a href="../ref/ncdf_create.html">NCDF_CREATE</a>ルーチンには、この形式のファイルを作成するための新しいNETCDF3_CDF5キーワードが追加されました。詳細については、<a href="../ref/ncdf-overview.html">NCDFの概要</a>を参照してください。</p>
+            <h2>組み込みのPythonがバージョン3.14に</h2>
+            <p>IDL&nbsp;とENVIに付属する組み込みのPythonが、バージョン3.14になりました。詳細については、<a href="connectivity-bridges/python/idltopython.html">IDL-Pythonブリッジ</a>を参照してください。</p>
+            <h2>Pythonのエラーにトレースバックを表示</h2>
+            <p>以前は、IDL-Pythonブリッジを使用しているときにエラーが発生すると、最上位のエラーメッセージだけが報告され、スタックの情報は表示されませんでした。今回から、Pythonのコードでエラーが発生すると、Python自体でコードを実行した場合と同じように、完全なトレースバックの情報が表示されます。たとえば、古いバージョンのIDLでは次のようになります。</p>
+            <p class="Code">IDL&gt; np = python.import('numpy')</p>
+            <p class="Code">IDL&gt; result = np.linalg.solve([[1,2],[2,4]], [1,2])</p>
+            <p class="Code">% PYTHON::_OVERLOADMETHOD: PYTHON_CALLMETHOD: Exception: Singular matrix.</p>
+            <p class="Code">% Execution halted at: $MAIN$</p>
+            <p>IDL&nbsp;9.3では次のようになります。</p>
+            <p class="Code">IDL&gt; np = python.import('numpy')</p>
+            <p class="Code">IDL&gt; result = np.linalg.solve([[1,2],[2,4]], [1,2])</p>
+            <p class="Code">% PYTHON_CALLMETHOD: Traceback (most recent call last):</p>
+            <p class="Code">%   File "C:\Program Files\NV5\IDL93\bin\bin.x86_64\idl-python\numpy\linalg\_linalg.py", line 452, in solve</p>
+            <p class="Code">%     r = gufunc(a, b, signature=signature)</p>
+            <p class="Code">%   File "C:\Program Files\NV5\IDL93\bin\bin.x86_64\idl-python\numpy\linalg\_linalg.py", line 145, in _raise_linalgerror_singular</p>
+            <p class="Code">%     raise LinAlgError("Singular matrix")</p>
+            <p class="Code">% numpy.linalg.LinAlgError: Singular matrix</p>
+            <p class="Code">% Execution halted at: $MAIN$</p>
+            <p>詳細については、<a href="connectivity-bridges/python/idltopython.html">IDL-Pythonブリッジ</a>を参照してください。</p>
+            <h2>移動共分散の行列モード</h2>
+            <p>RUNNING_COVARIANCE関数が、M×Nのデータセットのすべての変数の組について、共分散と相関の統計量を計算する行列モードに対応しました。XとYのベクトルを別々に渡す代わりに、M×Nの配列を1つ渡します。</p>
+            <p class="Code">IDL&gt; data = randomu(seed, 5, 100)  ; 5 variables x 100 samples</p>
+            <p class="Code">IDL&gt; result = running_covariance(data) ; Returns a 5x5 array of structures with pairwise statistics</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>目的の統計量の5×5の配列にアクセスするには、&lt;Variable&gt;.&lt;TagName&gt;（例: result.covariance）を使用します。</p>
+            <p>また、PREVIOUSキーワードには、前回の結果から計算を続けるために、要素数7の配列（ベクトルモードの場合）またはM×Mの構造体の配列（行列モードの場合）を指定できるようになりました。</p>
+            <p>詳細については、<a href="../ref/running_covariance.html">RUNNING_COVARIANCE</a>関数のドキュメントを参照してください。</p>
+            <h2>Symbolグラフィックス関数に新しいONGLASSプロパティ</h2>
+            <p><a href="../ref/symbol.html">SYMBOL</a>関数に、新しくONGLASSプロパティが追加されました。このプロパティを1に設定すると、シンボルを、ほかのすべてのグラフィックスオブジェクトより手前の、見る人に向いた平面上に表示します。地図やほかのグラフィックスのレイヤーの上でシンボルを使用するときに、描画順序の問題を解決するのに役立ちます。</p>
+            <h2>WIDGET_DRAWに新しいスクロールバーのオプション</h2>
+            <p>WIDGET_DRAWのSCROLLキーワードで、スクロールバーを常に表示させることができるようになりました。指定できる値は次のとおりです。</p>
+            <ul>
+                <li>
+                    <p>SCROLL = 0: スクロールバーは無効で、表示されません。</p>
+                </li>
+                <li>
+                    <p>SCROLL = 1: スクロールバーは有効で、必要に応じて自動的に追加または削除されます。</p>
+                </li>
+                <li>
+                    <p>SCROLL = 2: スクロールバーは有効です。X（水平）方向のスクロールバーは常に表示されます。Y（垂直）方向のスクロールバーは、大きさに応じて自動的に追加または削除されます。</p>
+                </li>
+                <li>
+                    <p>SCROLL = 3: スクロールバーは有効です。Y（垂直）方向のスクロールバーは常に表示されます。X（水平）方向のスクロールバーは、大きさに応じて自動的に追加または削除されます。</p>
+                </li>
+                <li>
+                    <p>SCROLL = 4: スクロールバーは有効です。大きさにかかわらず、XとYの両方のスクロールバーが常に表示されます。</p>
+                </li>
+            </ul>
+            <p>詳細については、<a href="../ref/widget_draw.html">WIDGET_DRAW</a>を参照してください。</p>
+            <h2>WIDGET_TEXTに新しいYPADキーワード</h2>
+            <p><a href="../ref/widget_text.html">WIDGET_TEXT</a>関数に、新しくYPADキーワードが追加されました。このキーワードを設定すると、テキストとウィジェットの端との間の垂直方向の余白を指定できます。</p>
+            <h2>WIDGET_TREEに新しいFRAMEキーワード</h2>
+            <p><a href="../ref/widget_tree.html">WIDGET_TREE</a>関数に、新しくFRAMEキーワードが追加されました。このキーワードを0に設定すると、ツリーウィジェットのデフォルトの枠が表示されなくなります。独自の枠を持つことがあるウィジェットのタブやベースの中にツリーウィジェットを配置する場合に便利です。</p>
+            <h2>関連項目</h2>
+            <p>過去の新機能の情報については、<a href="whatsnewpreviouslist.html">IDLの新機能（過去のリリース）</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WhatsNew.html">https://www.nv5geospatialsoftware.com/docs/WhatsNew.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WhatsNew.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

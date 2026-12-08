@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ/READF | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"ref/read.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/READ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_863816"></a><a name="R_822202989_26845"></a>READ/READF </h1>
+            <p>READプロシージャは、書式付きの入力を変数に読み込みます。</p>
+            <p>READは標準入力ストリーム（IDLのファイルユニット0）から入力し、READFでは入力元のファイルユニットを明示的に指定する必要があります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>READ/READFは、あまり構造化されていないテキストファイルを読み込むのに便利です。CSVファイルの場合は、<a href="read_csv@9.2.html">READ_CSV</a>の使用を検討してください。高度に構造化されたASCIIファイルの場合は、<a href="read_ascii@9.2.html">READ_ASCII</a>の使用を検討してください。</p>
+            <h2 class="API">例</h2>
+            <p>キーボードから変数Bに文字列の値を読み込むには、次のように入力します。</p>
+            <p class="Code">; Define B as a string before reading:<br><br>B = ''<br><br><br><br>; Read input from the terminal:<br><br>READ, B, PROMPT='Enter Name: '</p>
+            <p>論理ユニット番号7に関連付けられた、開いているファイルから、書式付きのデータを変数Cに読み込むには、次のコマンドを使用します。</p>
+            <p class="Code">READF, 7, C</p>
+            <p>次のコードは、テキストファイルから複数の行を読み込み、文字列配列に格納します。</p>
+            <p class="Code">; Select a text file and open for reading</p>
+            <p class="Code">file = DIALOG_PICKFILE(FILTER='*.txt')</p>
+            <p class="Code">; Preallocate a string array based on the number of lines in the file</p>
+            <p class="Code">array = strarr(file_lines(file))</p>
+            <p class="Code">OPENR, lun, file, /GET_LUN</p>
+            <p class="Code">;Read in all of the lines in the file into the array</p>
+            <p class="Code">READF, lun, array</p>
+            <p class="Code">; Close the file and free the file unit</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">READ, [<i>Prompt</i>,] <i>Var<sub>1</sub></i>, ..., <i>Var<sub>n</sub></i></p>
+            <p class="Syntax">READF, [<i>Prompt</i>,] <i>Unit</i>, <i>Var<sub>1</sub></i>, ..., <i>Var<sub>n</sub></i></p>
+            <p class="Syntax"><b>Keywords:</b> [,&nbsp;<a href="#R_822202989_1015647">AM_PM</a>=<i>[string</i>, <i>string]</i>] [,&nbsp;<a href="#R_822202989_1015649">DAYS_OF_WEEK</a>=<i>string_array</i>{7 names}] [,&nbsp;<a href="#R_822202989_1015645">FORMAT</a>=<i>value</i>] [,&nbsp;<a href="#R_822202989_1015670">MONTHS</a>=<i>string_array</i>{12 names}] [,&nbsp;<a href="#R_822202989_863855">PROMPT</a>=<i>string</i>] </p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Prompt</h3>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDL Workbenchとの互換性のため、<i>Prompt</i>引数の代わりにPROMPTキーワードを使用してください。</p>
+            <p>プロンプトとして使用する、文字列または明示的な式（つまり、名前付き変数以外）です。FORMATキーワードを指定する場合は、この引数を含めないでください。また、この引数が「$(」で始まる場合は、後述の「Format Compatibility」（書式の互換性）で説明するように、書式指定として扱われます。</p>
+            <p><i>Prompt</i>引数は、IDL Workbenchではうまく機能しません。プロンプトの文字列が、コマンド入力ウィンドウではなくログウィンドウに書き出されます。IDL Workbenchと互換性のある独自のプロンプトを作成するには、後述のPROMPTキーワードを使用してください。</p>
+            <h3 class="Argument">Unit</h3>
+            <p>READFでは、<i>Unit</i>に入力元のファイルユニットを指定します。</p>
+            <h3 class="Argument">Var<sub><i>i</i></sub></h3>
+            <p>入力を受け取る名前付き変数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Var<sub>i</sub></i>には、配列変数の要素（<code>arrayvar[n]</code>）や、構造体変数のフィールド（<code>structvar.tag</code>）は<i>指定できません</i>。</p>
+            <p><i>Var<sub>i</sub></i>引数に指定した変数が未定義の場合、入力データは浮動小数点型とみなされ、変数は浮動小数点型として作成されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1015647"></a><a name="R_822202989_1015647_Keywords_READ_READF__"></a>AM_PM</h3>
+            <p>FORMATキーワードで日付を明示的に書式指定する場合（CAPA、CApA、CapAの書式コード）に、午前と午後を表す文字列として使用する2つの名前を、文字列配列で指定します。</p>
+            <h3 class="Keyword"><a name="R_822202989_1015649"></a><a name="R_822202989_1015649_Keywords_READ_READF__"></a>DAYS_OF_WEEK</h3>
+            <p>FORMATキーワードで日付を明示的に書式指定する場合（CDWA、CDwA、CdwAの書式コード）に、曜日の名前として使用する7つの名前を、文字列配列で指定します。</p>
+            <h3 class="Keyword"><a name="R_822202989_1015645"></a><a name="R_822202989_1015645_Keywords_READ_READF__"></a>FORMAT</h3>
+            <p>FORMATを指定しない場合、IDLはデフォルトの規則に従って入力の書式を解釈します。FORMATを使用すると、FORTRAN形式の指定によって、入力の書式を細かく指定できます。<a href="../docs/creating-idl-programs/components-of-the-idl-language/using_explicitly_formatt.html">書式付き入出力の使用</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>書式指定は、入力ストリームやファイルからデータを読み込む方法に影響します。データを読み込む先の変数のデータ型は変わりません。</p>
+            <h3 class="Keyword"><a name="R_822202989_1015670"></a><a name="R_822202989_1015670_Keywords_READ_READF__"></a>MONTHS</h3>
+            <p>FORMATキーワードで日付を明示的に書式指定する場合（CMOA、CMoA、CmoAの書式コード）に、月の名前として使用する12個の名前を、文字列配列で指定します。</p>
+            <h3 class="Keyword"><a name="R_822202989_863855"></a><a name="R_822202989_863855_Keywords_READ_READF__"></a>PROMPT</h3>
+            <p>このキーワードには、READコマンドの独自のプロンプトとして使用するスカラーの文字列を設定します。PROMPTキーワードも<i>Prompt</i>引数も指定しない場合、IDLは入力のプロンプトとして、コロンと空白（「:&nbsp;」）を使用します。</p>
+            <h2 class="API"><a name="R_822202989_863873_PageTOC_READ_READF__"></a>書式の互換性</h2>
+            <p>FORMATキーワードを指定せずに2つ以上の引数でREADを呼び出し、最初の引数が「$(」で始まるスカラー文字列である場合、その最初の引数は、FORMATキーワードで指定した場合と同じように書式指定として扱われます。この機能は、VMS版IDLのバージョン1との互換性のために維持されています。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.2より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>KEY_ID、KEY_MATCH、KEY_VALUEの各キーワードを非推奨にした</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_lines.html">FILE_LINES</a>, <a href="read_ascii@9.2.html">READ_ASCII</a>, <a href="read_csv@9.2.html">READ_CSV</a>, <a href="reads.html#R_822202989_279683">READS</a>, <a href="readu.html#R_822202989_678459">READU</a>, <a href="writeu.html#W_811389549_756607">WRITEU</a><a href="writeu.html#W_811389549_756607"> </a>, <a href="../docs/reference-material/functional-list/input_output@9.2.html#funclisting_2438760872_1213961">General File Access</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ.html">https://www.nv5geospatialsoftware.com/docs/READ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

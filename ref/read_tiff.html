@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_TIFF | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_TIFF.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/READ_TIFF.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_843871"></a><a name="R_822202989_55282"></a>READ_TIFF </h1>
+            <p>READ_TIFF関数は、TIFF形式のファイルから単一チャンネルまたは複数チャンネルの画像を読み込み、画像とカラーテーブルのベクトルをIDLの変数の形で返します。</p>
+            <p>画像の次元は、IDLの短整数型や、符号なし短整数型の範囲さえも超える場合があります（それぞれの上限は32,767と65,535です）。そのため、データの内容を把握しておくか、常に長整数型を使うことをお勧めします。</p>
+            <p>画像データは、マシンのメモリー、特にRAMの容量を超え、場合によっては仮想メモリーの容量さえも超えることがあります。大きなTIFFファイルを読み込む場合は、READ_TIFFのSUB_RECTキーワードを使って、画像の一部だけを読み込むことをお勧めします。大きな画像データの一部だけを読み込むと、アプリケーションとマシン全体のパフォーマンスも向上します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TIFFファイルと思われるファイルのデータを読み込む前にその情報を調べるには、<a href="query_tiff.html#Q_815714925_1045766">QUERY_TIFF </a>関数を使います。廃止されたルーチンのTIFF_DUMPを使って、TIFFファイルの構造とタグを調べることもできます。</p>
+            <h2 class="API">例</h2>
+            <p>次のように入力して、現在のディレクトリにあるファイル<code>my.tif</code>を変数<code>image</code>に読み込み、カラーテーブルを変数<code>R</code>、<code>G</code>、<code>B</code>に保存します。</p>
+            <p class="Code">image = READ_TIFF('my.tif', R, G, B)</p>
+            <p>画像を表示するには、次のように入力して、新しいカラーテーブルを読み込み、画像を表示します。</p>
+            <p class="Code">TVLCT, R, G, B</p>
+            <p class="Code">TV, image</p>
+            <p>ほかの例については、後述の例を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = READ_TIFF( <i>Filename</i> [,&nbsp;<i>R</i>, <i>G</i>, <i>B</i>] [,&nbsp;CHANNELS=<i>scalar</i><i>or</i><i>vector</i>] [,&nbsp;DOT_RANGE=<i>variable</i>] [,&nbsp;GEOTIFF=<i>variable</i>] [,&nbsp;ICC_PROFILE=<i>variable</i>] [,&nbsp;IMAGE_INDEX=<i>value</i>] [,&nbsp;INTERLEAVE={0&nbsp;|&nbsp;1&nbsp;|2}] [,&nbsp;ORIENTATION=<i>variable</i>] [,&nbsp;PHOTOSHOP=<i>variable</i>] [,&nbsp;PLANARCONFIG=<i>variable</i>] [,&nbsp;SUB_RECT=<i>[x</i>, <i>y</i>, <i>width</i>, <i>height]</i>] [,&nbsp;/VERBOSE]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p>READ_TIFFは、画像データを格納した、バイト型、短整数型（符号付きまたは符号なし）、長整数型（符号付きまたは符号なし）、64ビット長整数型（符号付きまたは符号なし）、浮動小数点型、倍精度浮動小数点型、複素数型、倍精度複素数型のいずれかの配列（TIFFファイルのデータ形式に応じて決まります）を返します。INTERLEAVEキーワードで別の種類のインターリーブを指定しない限り、<i>Result</i>の次元は、単一チャンネルの画像では[<i>Columns</i>, <i>Rows</i>]、複数チャンネルの画像では[<i>Channels</i>, <i>Columns</i>, <i>Rows</i>]です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TIFFファイルには画像の向きのデータが含まれる場合がありますが、READ_TIFFは常に、ファイルに格納されているのと同じ順序で画像のピクセルを返します。詳しくは、ORIENTATIONキーワードを参照してください。</p>
+            <p>1ビット（2値）の画像では、画像の値は0または1です。4ビットのグレースケールの画像では、画像の値は0から15の範囲です。</p>
+            <p>RGBの画像は複数チャンネルの画像の特殊な場合で、3つのチャンネルを持ちます。ほとんどのTIFFの読み込み・書き出しのプログラムは、1チャンネルまたは3チャンネルの画像しか扱えません。</p>
+            <p>特殊な場合として、プレーナーインターリーブ形式で保存された3チャンネルのTIFF画像ファイルで、4つの引数を指定した場合は、READ_TIFFは整数値0を返し、PLANARCONFIGキーワードで指定した変数を2に設定し、<i>R</i>、<i>G</i>、<i>B</i>引数で指定した変数に3つの別々の画像を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL 7.0.6より前のバージョンでは、符号なし32ビット整数を含むTIFFファイルに対して、誤って符号付き32ビット整数を返していました。バージョン7.0.6以降では、正しく符号なし32ビット整数を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>読み込むTIFFファイルのフルパス名を指定するスカラーの文字列です。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p>ファイルにカラーテーブルがある場合に、その赤、緑、青のカラーベクトルを格納する名前付き変数です。TIFFファイルがプレーンごとにインターリーブされた3チャンネルの画像として書き込まれていて、R、G、Bの引数を指定した場合は、画像の3つのチャンネルがR、G、Bの変数に返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CHANNELS</h3>
+            <p>このキーワードには、複数チャンネルの画像で返すチャンネルの番号（0から始まる）を、スカラーまたはベクトルで設定します。デフォルトでは、すべてのチャンネルを返します。単一チャンネルの画像の場合と、<i>R</i>、<i>G</i>、<i>B</i>引数を指定した3チャンネルのプレーナーインターリーブの画像の場合は、このキーワードは無視されます。</p>
+            <h3 class="Keyword">DOT_RANGE</h3>
+            <p>このキーワードに名前付き変数を設定すると、TIFFのDotRangeタグの値を格納した2要素の整数配列を返します。TIFFファイルにDotRangeが定義されていない場合は、代わりにスカラーの0を返します。DotRangeタグは、通常はCMYKのTIFFファイルにだけ含まれます。DOT_RANGE[0]は0%の網点に対応する画像の値を、DOT_RANGE[1]は100%の網点に対応する画像の値を表します。</p>
+            <h3 class="Keyword"><a name="GEOTIFF"></a>GEOTIFF</h3>
+            <p>ファイルにあるGeoTIFFのタグとキーごとに1つのフィールドを持つ匿名構造体を返します。GeoTIFFの構造体はTIFFの構造体とよく似ていて、投影法のパラメーターを一連のキーに格納します。キーについては、後述の「GEOTIFF Structures」の表で説明します。ファイルにGeoTIFFの情報がない場合、返される変数は未定義になります。GEOTIFFキーワードの使い方については、後述の例を参照してください。</p>
+            <p>http://remotesensing.orgによると、GeoTIFFの仕様の目的は、衛星画像システム、スキャンした航空写真、スキャンした地図、数値標高モデル、または地理的な解析から得られたTIFF画像の地図情報を記述するための、TIFFのタグのセットを定義することです。この仕様により、ラスター画像を既知のモデル空間や地図投影法に結び付けることができます。</p>
+            <p>GeoTIFFの仕様に記載されているタグは、TIFFの仕様にあるラスターデータの記述とは関係ありません。GeoTIFFのタグとキーはときどき変更されるため、最新の情報についてはGeoTIFFの仕様を参照してください。</p>
+            <p>GeoTIFFの構造体は、次の表に挙げるフィールドの任意の一部で構成されます。</p>
+            <table cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>匿名構造体のフィールド名</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>IDLのデータ型</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><b>タグ:</b></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"MODELPIXELSCALETAG"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE[3]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"MODELTRANSFORMATIONTAG"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE[4,4]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"MODELTIEPOINTTAG"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE[6,*]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><b>キー:</b></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GTMODELTYPEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GTRASTERTYPEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GTCITATIONGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>STRING</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGRAPHICTYPEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGCITATIONGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>STRING</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGGEODETICDATUMGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGPRIMEMERIDIANGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGLINEARUNITSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGLINEARUNITSIZEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGANGULARUNITSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGANGULARUNITSIZEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGELLIPSOIDGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGSEMIMAJORAXISGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGSEMIMINORAXISGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGINVFLATTENINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"GEOGAZIMUTHUNITSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"GEOGPRIMEMERIDIANLONGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJECTEDCSTYPEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PCSCITATIONGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>STRING</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJECTIONGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJCOORDTRANSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJLINEARUNITSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJLINEARUNITSIZEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJSTDPARALLEL1GEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJSTDPARALLEL2GEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJNATORIGINLONGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJNATORIGINLATGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJFALSEEASTINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJFALSENORTHINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJFALSEORIGINLONGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJFALSEORIGINLATGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJFALSEORIGINEASTINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJFALSEORIGINNORTHINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJCENTERLONGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJCENTERLATGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJCENTEREASTINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJCENTERNORTHINGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJSCALEATNATORIGINGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJSCALEATCENTERGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"PROJAZIMUTHANGLEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PROJSTRAIGHTVERTPOLELONGGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"VERTICALCSTYPEGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"VERTICALCITATIONGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>STRING</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"VERTICALDATUMGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>"VERTICALUNITSGEOKEY"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>INT</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ファイル内に同じGeoTIFFのキーが複数回現れる場合は、最初に現れたキーの値だけが返されます。</p>
+            <h3 class="Keyword">IMAGE_INDEX</h3>
+            <p>ファイル内の読み込む画像の番号を選択します（ファイル内の画像の数を調べるには、<a href="query_tiff.html#Q_815714925_1045766">QUERY_TIFF </a>を参照してください）。</p>
+            <h3 class="Keyword">ICC_PROFILE</h3>
+            <p>このキーワードに名前付き変数を設定すると、TIFFのICC_PROFILEタグの値を格納したバイト型の配列を返します。TIFFファイルにICC_PROFILEタグが含まれていない場合は、代わりにスカラーの0を返します。ICC_PROFILEの配列は、内容を解釈しないバイト値の配列として返されます。ユーザーは、これをWRITE_TIFFルーチンに渡すことができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ICC_PROFILEタグは、内容を解釈しないバイト値の配列として返されます。タグは既存のファイルから読み込み、変更せずに新しいファイルに書き出すことを想定しています。</p>
+            <h3 class="Keyword">INTERLEAVE</h3>
+            <p>複数チャンネルの画像では、このキーワードに次のいずれかの値を設定すると、読み込むファイルのインターリーブの種類にかかわらず、<i>Result</i>を指定したインターリーブにします。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ピクセルインターリーブ: <i>Result</i>の次元は[<i>Channels</i>,&nbsp;<i>Columns</i>,&nbsp;<i>Rows</i>]になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>スキャンライン（行）インターリーブ: <i>Result</i>の次元は[<i>Columns</i>,&nbsp;<i>Channels</i>,&nbsp;<i>Rows</i>]になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>プレーナーインターリーブ: <i>Result</i>の次元は[<i>Columns</i>,&nbsp;<i>Rows</i>,&nbsp;<i>Channels</i>]になります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このキーワードを指定しない場合、読み込むファイルのインターリーブの種類にかかわらず、<i>Result</i>は常にピクセルインターリーブになります。プレーナーインターリーブ形式で保存されたファイルでは、<i>R</i>、<i>G</i>、<i>B</i>引数を指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword">ORIENTATION</h3>
+            <p>このキーワードに名前付き変数を設定すると、TIFFファイルの向きの値が格納されます。返される値は次のとおりです。</p>
+            <table cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>列0が左端、行0が下端を表します（4と同じ）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>列0が左端、行0が上端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>列0が右端、行0が上端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>列0が右端、行0が下端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>列0が左端、行0が下端を表します（0と同じ）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>列0が上端、行0が左端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>列0が上端、行0が右端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>列0が下端、行0が右端を表します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>列0が下端、行0が左端を表します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>TIFFファイルに向きの値がない場合は、向きとして0が返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>返される画像の配列に含まれるピクセルの順序は、TIFFファイルに格納されている向きのデータやORIENTATIONキーワードの影響を受けません。つまり、ピクセルは常に、TIFFファイルに格納されているのと同じ順序でIDLの配列に格納されます。多くの画像形式では左上隅を原点とみなしますが、IDLでは左下隅を原点として扱うため、READ_TIFFで読み込んでIDLで表示した画像は、上下が逆に見える場合があります。格納されているORIENTATIONの値に従って画像を表示するように設定するのは、ユーザーの責任です。TIFFファイルに格納されている向きのデータを反映した画像の配列を簡単に作成するには、IOPENルーチンを使います。</p>
+            <p>IDLの<a href="rotate.html#R_822202989_678594">ROTATE</a>関数を使うと、ファイルのORIENTATIONプロパティで指定された向きに、画像データを効率よく配置できます。ORIENTATIONの値に応じて、ROTATE関数のDIRECTIONの値を次のいずれかに設定します。</p>
+            <table style="caption-side: top;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ORIENTATION</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>ROTATEのDIRECTION</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>7</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>2</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>5</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>6</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>3</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1" style="text-align: center;">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1" style="text-align: center;">
+                            <p>4</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLgrModel::Rotateメソッドを使って、表示内の画像データを配置することもできます。</p>
+            <h3 class="Keyword">PHOTOSHOP</h3>
+            <p>このキーワードに名前付き変数を設定すると、TIFFのPHOTOSHOPタグの値を格納したバイト型の配列を返します。TIFFファイルにPHOTOSHOPタグが含まれていない場合は、代わりにスカラーの0を返します。PHOTOSHOPの配列は、内容を解釈しないバイト値の配列として返されます。ユーザーは、これをWRITE_TIFFルーチンに渡すことができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PHOTOSHOPタグは、内容を解釈しないバイト値の配列として返されます。タグは既存のファイルから読み込み、変更せずに新しいファイルに書き出すことを想定しています。</p>
+            <h3 class="Keyword">PLANARCONFIG</h3>
+            <p>このキーワードに名前付き変数を設定すると、TIFFファイルのインターリーブのパラメーターが格納されます。このパラメーターは、グレースケール、パレット、またはピクセルごとにインターリーブされたTIFFファイルでは1になります。画像ごとにインターリーブされた複数チャンネルのTIFFファイルでは2になります。</p>
+            <h3 class="Keyword">SUB_RECT</h3>
+            <p>このキーワードには、ファイル内の取り出す矩形の領域を指定する4要素の配列[<i>x</i>, <i>y</i>, <i>width</i>, <i>height</i>]を設定します。このキーワードで選択した画像の矩形の部分だけが読み込まれ、返されます。矩形は、左下隅からのピクセル単位で測ります（右手座標系）。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>タイル化されたTIFF画像では、QUERY_TIFFが返すTILE_SIZEタグを使って、SUB_RECTキーワードの最適なサイズを決めてください。</p>
+            <h3 class="Keyword">VERBOSE</h3>
+            <p>読み込みの際に、追加の診断情報を出力します。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3>例: 複数画像のTIFFファイル</h3>
+            <p>複数の画像を含むTIFFファイルを書き出して読み込みます。1つ目の画像は、圧縮して保存した16ビットの単一チャンネルの画像です。2つ目の画像は、チャンネルあたり32ビットで圧縮せずに保存したRGBの画像です。</p>
+            <p class="Code">PRO ex_read_tiff</p>
+            <p class="Code">&nbsp;&nbsp;; Write the image data:</p>
+            <p class="Code">&nbsp;&nbsp;data = FIX(DIST(256))</p>
+            <p class="Code">&nbsp;&nbsp;rgbdata = LONARR(3,320,240)</p>
+            <p class="Code">&nbsp;&nbsp;WRITE_TIFF, 'multi.tif', data, COMPRESSION=1, /SHORT</p>
+            <p class="Code">&nbsp;&nbsp;WRITE_TIFF, 'multi.tif', rgbdata, /LONG, /APPEND&nbsp;&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Read the image data back:</p>
+            <p class="Code">&nbsp;&nbsp;ok = QUERY_TIFF('multi.tif',s)</p>
+            <p class="Code">&nbsp;&nbsp;IF (ok) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;FOR i=0,s.NUM_IMAGES-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;imp = QUERY_TIFF('multi.tif',t,IMAGE_INDEX=i)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_TIFF('multi.tif',IMAGE_INDEX=i)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,t,/STRUCTURE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,img</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">END</p>
+            <h3>例: 複数チャンネルの画像</h3>
+            <p>複数チャンネルの画像を書き出して読み込みます。</p>
+            <p class="Code">data = LINDGEN(10, 256, 256)   ; 10 channels</p>
+            <p class="Code">WRITE_TIFF, 'multichannel.tif', data, /LONG</p>
+            <p class="Code">; Read back only channels [0,2,4,6,8], using planar-interleaving</p>
+            <p class="Code">img = READ_TIFF('multichannel.tif', CHANNELS=[0,2,4,6,8], INTERLEAVE=2)</p>
+            <p class="Code">HELP, img</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IMG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Array[256, 256, 5]</p>
+            <h3>例: GEOTIFFキーワード</h3>
+            <p>GEOTIFFキーワードは、GeoTIFFファイルに関連付けられた構造体を返します。</p>
+            <p class="Code">dataFilePath = FILEPATH('boulder.tif',&nbsp;SUBDIR=['examples','data'])</p>
+            <p class="Code">data_variable = READ_TIFF(dataFilePath, GEOTIFF=GeoKeys)</p>
+            <p class="Code">print, GeoKeys, /implied</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"MODELPIXELSCALETAG": [10.000000000000000, 10.000000000000000, 0.0000000000000000],</p>
+            <p class="Code_Indented">"MODELTIEPOINTTAG": [0.0000000000000000, 0.0000000000000000, 0.0000000000000000, 468034.00000000000, 4441479.0000000000, 0.0000000000000000],</p>
+            <p class="Code_Indented">"GTMODELTYPEGEOKEY": 1,</p>
+            <p class="Code_Indented">"GTRASTERTYPEGEOKEY": 1,</p>
+            <p class="Code_Indented">"GEOGLINEARUNITSGEOKEY": 9001,</p>
+            <p class="Code_Indented">"GEOGANGULARUNITSGEOKEY": 9102,</p>
+            <p class="Code_Indented">"PROJECTEDCSTYPEGEOKEY": 26713</p>
+            <p class="Code">}</p>
+            <p>GeoTIFFの構造体について詳しくは、GeoTIFF Format SpecificationのWebサイト<a href="https://trac.osgeo.org/geotiff/" target="_blank">https://trac.osgeo.org/geotiff/</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ORDERキーワードを非推奨に変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>DOT_RANGE、ICC_PROFILE、PHOTOSHOPキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.2より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ORDERキーワードとUNSIGNEDキーワードを非推奨に変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.0.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>IDL 7.0.6より前のバージョンでは、符号なし32ビット整数を含むTIFFファイルに対して、誤って符号付き32ビット整数を返していました。バージョン7.0.6以降では、正しく符号なし32ビット整数を返します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>BigTIFFファイルのサポートを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.0</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">Zstandard（zstd）で圧縮されたファイルの読み込みのサポートを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="write_tiff.html#W_811389549_943138">WRITE_TIFF</a>, <a href="query_tiff.html#Q_815714925_1045766">QUERY_TIFF </a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_TIFF.html">https://www.nv5geospatialsoftware.com/docs/READ_TIFF.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_TIFF.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

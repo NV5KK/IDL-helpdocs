@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_PNG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_PNG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/READ_PNG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_READ_PNG"></a><a name="R_822202989_1045821"></a><a name="R_822202989_39133"></a>READ_PNG 
+        </h1>
+            <p>READ_PNGルーチンは、PNG（Portable Network Graphics）ファイルの画像の内容を読み込み、IDLの変数に画像を返します。画像にパレットが含まれる場合（<a href="query_png.html#Q_815714925_1045630">QUERY_PNG</a>を参照）は、パレットを3つのIDLの変数で返せます。READ_PNGは、チャンネルの深さが8ビットまたは16ビットの、1、2、3、4チャンネルの画像をサポートします。</p>
+            <p>画像を読み込むと、ファイルにsBitの値がある場合は、その値にスケーリングされます。sBitは実際のビット深度を表し、「ビット深度」のバイトとは異なる場合があります。詳しくは、<a href="https://www.w3.org/TR/PNG-Chunks.html" target="_blank">https://www.w3.org/TR/PNG-Chunks.html</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、PNGライブラリーのバージョン1.2.7をサポートしています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>パレットを持てるのは、1チャンネルの8ビットの画像だけです。8ビットの1チャンネルの画像に「透明」とマークされたインデックスの値がある場合は、それらも取得できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PNGファイルと思われるファイルのデータを読み込む前に、その情報を調べるには、<a href="query_png.html#Q_815714925_1045630">QUERY_PNG</a>関数を使います。</p>
+            <h2 class="API">例</h2>
+            <p>RGBA（16ビット/チャンネル）の画像と、パレットを持つインデックスカラー（8ビット/チャンネル）の画像を作成します。</p>
+            <p class="Code">PRO ex_read_png<br>rgbdata = UINDGEN(4,320,240)<br>cidata = BYTSCL(DIST(256))<br>red = indgen(256)<br>green = indgen(256)<br>blue = indgen(256)<br>WRITE_PNG,'rgb_image.png',rgbdata<br>WRITE_PNG,'ci_image.png',cidata,red,green,blue<br>;Query and read the data<br>names = ['rgb_image.png','ci_image.png','unknown.png']<br>FOR i=0,N_ELEMENTS(names)-1 DO BEGIN<br>&nbsp;&nbsp;&nbsp;ok = QUERY_PNG(names[i],s)<br>&nbsp;&nbsp;&nbsp;IF (ok) THEN BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,s,/STRUCTURE<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (s.HAS_PALETTE) THEN BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_PNG(names[i],rpal,gpal,bpal)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,img,rpal,gpal,bpal<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_PNG(names[i])<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,img<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE<br>&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT,names[i],' is not a PNG file'<br>&nbsp;&nbsp;&nbsp;ENDELSE<br>ENDFOR<br>END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = READ_PNG ( <i>Filename </i>[,&nbsp;<i>R</i>, <i>G</i>, <i>B</i>] [,/<a href="#R_822202989_1045842">ORDER</a>] [,&nbsp;/<a href="#R_822202989_1075225">VERBOSE</a>] [,&nbsp;<a href="#R_822202989_1045845">TRANSPARENT</a>=<i>variable</i>] )</p>
+            <p>または</p>
+            <p class="Syntax">READ_PNG, <i>Filename, Image</i> [,&nbsp;<i>R</i>, <i>G</i>, <i>B</i>] [,/<a href="#R_822202989_1045842">ORDER</a>] [,&nbsp;/<a href="#R_822202989_1075225">VERBOSE</a>] [,&nbsp;<a href="#R_822202989_1045845">TRANSPARENT</a>=<i>variable</i>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>8ビットの画像の場合、<i>Result</i>はバイト型の2次元または3次元の配列になります。16ビットの画像の場合、<i>Result</i>は符号なし整数型（UINT）になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>読み込むPNGファイルの完全なパス名を含むスカラー文字列です。</p>
+            <h3 class="Argument">Image</h3>
+            <p>READ_PNGをプロシージャとして呼び出した場合に、画像の配列を格納する名前付き変数です。8ビットの画像の場合、<i>Image</i>はバイト型の2次元または3次元の配列になります。16ビットの画像の場合、<i>Image</i>は符号なし整数型（UINT）になります。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p>カラーテーブルがある場合に、赤、緑、青の色のベクトルを格納する名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1045842"></a><a name="R_822202989_1045842_Keywords_READ_PNG__"></a>ORDER</h3>
+            <p>このキーワードを設定すると、画像の行を下から上へ読み込むことを示します。デフォルトでは、行は上から下へ読み込まれます。ORDERは、PNGファイルを下から上へ書き込んでいたIDL 5.4より前のバージョンで書き込んだPNGファイルとの互換性のためにあります。</p>
+            <h3 class="Keyword"><a name="R_822202989_1075225"></a><a name="R_822202989_1075225_Keywords_READ_PNG__"></a>VERBOSE</h3>
+            <p>このキーワードを設定すると、読み込み操作中に追加の診断出力を生成します。</p>
+            <h3 class="Keyword"><a name="R_822202989_1045845"></a><a name="R_822202989_1045845_Keywords_READ_PNG__"></a>TRANSPARENT</h3>
+            <p>このキーワードには、0～255の範囲の不透明度の値の配列（不透明度テーブル）を返す名前付き変数を設定します。値0は完全な透明（不透明度なし）を表します。カラーテーブルにある数より少ない不透明度の値を指定した場合、足りない値は255で置き換えられます。ファイルに不透明度テーブルが含まれない場合は、スカラーの0が返されます。</p>
+            <p>このキーワードは、<i>Image</i>が1チャンネルの（インデックスカラーの）画像で、R、G、Bのパレットを指定した場合にのみ有効です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="iopen.html">IOPEN</a>, <a href="write_png.html">WRITE_PNG</a>, <a href="query_png.html#Q_815714925_1045630">QUERY_PNG </a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_PNG.html">https://www.nv5geospatialsoftware.com/docs/READ_PNG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_PNG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

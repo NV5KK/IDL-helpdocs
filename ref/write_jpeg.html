@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRITE_JPEG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WRITE_JPEG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WRITE_JPEG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="W_811389549_959943"></a><a name="W_811389549_94631"></a>WRITE_JPEG </h1>
+            <p>WRITE_JPEGプロシージャは、圧縮した画像をファイルに書き出します。JPEG（Joint Photographic Experts Group）は、フルカラーとグレースケールの画像のための標準化された圧縮方式です。このプロシージャの一部は、Independent JPEG Groupの成果に基づいています。</p>
+            <p>Independent JPEG Groupが述べているように、JPEGは（デジタル化した写真など）現実の情景を対象としています。図やIDLのプロットなどの線画や、そのほかの現実的でない画像は得意ではありません。また、JPEGは非可逆の圧縮方式である点にも注意してください。つまり、出力される画像は入力した画像と同一には<i>なりません</i>。そのため、出力のビットが同一でなければならない場合は、JPEGは使えません。ただし、一般的な現実の情景の画像では、見た目の変化なしに非常に高い圧縮率が得られ、低品質の画像でもよければ、驚くほど高い圧縮率も可能です。圧縮のパラメーターを調整することで、出力画像の品質と圧縮後のファイルサイズのバランスを取れます。ファイルはJFIF（JPEG File Interchange Format）でエンコードされますが、このようなファイルは通常JPEGファイルと呼ばれます。</p>
+            <p>可逆圧縮を使う形式で画像を保存する必要がある場合は、WRITE_PNGプロシージャの使用を検討してください。このプロシージャは、チャンネルあたり8ビットまたは16ビットのデータで可逆圧縮したPNG（Portable Network Graphics）ファイルを書き出します。8ビットまたは24ビットの画像を圧縮せずに保存するには、WRITE_BMP（Microsoft Bitmap形式のファイル）またはWRITE_TIFF（Tagged Image Format File）の使用を検討してください。</p>
+            <p>JPEGの圧縮アルゴリズムの簡単な技術的な紹介については、Wallace, Gregory K. “The JPEG Still Picture Compression Standard”, <i>Communications of the ACM</i>, April 1991 (vol. 34, no. 4), pp. 30-44を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>JPEGファイルは、すべてバイト型のデータで構成されます。入力データは、JPEGファイルに書き出す前にバイト型に変換されます。</p>
+            <h2 class="API">例</h2>
+            <p>次のコマンドは、現在のIDLのグラフィックスウィンドウの内容を取得し、品質指数25のJPEG圧縮で<code>test.jpg</code>という名前のJPEGファイルに保存します。画像は下から上の順に保存されます。</p>
+            <p class="Code">WRITE_JPEG, 'test1.jpg', TVRD(), QUALITY=25</p>
+            <p>次の行では、IDLのグラフィックスウィンドウに画像を作成し、それをウィンドウから読み取って一時ディレクトリにトゥルーカラーの<code>.jpg</code>ファイルとして書き出します。その後、<code>.jpg</code>ファイルを読み込んで、同じグラフィックスウィンドウに表示します。</p>
+            <p class="Code">; Save device settings and tell IDL to use a color table<br>DEVICE, GET_DECOMPOSED=old_decomposed<br>DEVICE, DECOMPOSED=0<br>LOADCT, 14<br><br>; Create an image and display it<br>IMAGE1 = DIST(300)<br>WINDOW, 1, XSIZE=300, YSIZE=300<br>TV, IMAGE1<br><br>; Write a bitmap file to the temporary directory<br>; Note the use of the TRUE keywords to TVRD and WRITE_JPEG<br>filename = FILEPATH('test.jpg', /TMP)<br>WRITE_JPEG, filename, TVRD(/TRUE), /TRUE<br>PRINT, 'File written to ', filename<br><br>; Read in the file<br>; Note the use of the TRUE keyword to READ_JPEG<br>READ_JPEG, filename, IMAGE2, /TRUE<br><br>; Display the IMAGE1 and IMAGE2 side by side<br>; Note the use of the TRUE keyword to TV<br>WINDOW, 1, XSIZE=600, YSIZE=300, $<br>   TITLE='Original (left) and Image read from file (right)'<br>TV, IMAGE1, 0<br>TV, IMAGE2, 1, /TRUE<br><br>; Restore device settings.<br>DEVICE, DECOMPOSED=old_decomposed</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">WRITE_JPEG [,&nbsp;<i>Filename</i>], <i>Image</i> [,&nbsp;/<a href="#W_811389549_279735">ORDER</a>] [,&nbsp;/<a href="#W_811389549_912025">PROGRESSIVE</a>] [,&nbsp;<a href="#W_811389549_279736">QUALITY</a>=<i>value</i>{0 to 100}] [,&nbsp;<a href="#W_811389549_279737">TRUE</a>={1 | 2 | 3}] [,&nbsp;<a href="#W_811389549_896438">UNIT</a>=<i>lun</i>] </p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>JFIF（JPEG）形式で書き出すファイルの名前を格納した文字列です。この引数を指定しない場合は、UNITキーワードを指定する必要があります。</p>
+            <h3 class="Argument">Image</h3>
+            <p>書き出す画像を格納した、2次元または3次元のバイト型の配列です。グレースケールの画像は2次元でなければなりません。トゥルーカラーの画像は3次元でなければならず、色を格納する次元のインデックスをTRUEキーワードで指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="W_811389549_279735"></a><a name="W_811389549_279735_Keywords_WRITE_JPEG__"></a>ORDER</h3>
+            <p>JPEG/JFIFの画像は、通常は上から下の順に書き込まれます。画像の配列がIDLの標準の順序（つまり、下から上）の場合は、ORDERをデフォルト値の0に設定します。画像の配列が上から下の順の場合は、ORDERを1に設定する必要があります。</p>
+            <h3 class="Keyword"><a name="W_811389549_912025"></a><a name="W_811389549_912025_Keywords_WRITE_JPEG__"></a>PROGRESSIVE</h3>
+            <p>このキーワードを設定すると、画像を、品質が段階的に上がる一連のスキャンとして書き出します。低速な通信回線で使うと、デコーダーは低品質の画像をすばやく生成し、スキャンを受信するにつれて品質を向上させることができます。</p>
+            <p>すべてのJPEGアプリケーションがプログレッシブJPEGファイルを扱えるわけではなく、JPEG画像を段階的に表示するかどうかはJPEGの読み込み側に委ねられています。たとえば、IDLのREAD_JPEGルーチンは、プログレッシブな読み出しの要求を無視し、最初の読み込みで画像全体を読み込みます。</p>
+            <h3 class="Keyword"><a name="W_811389549_279736"></a><a name="W_811389549_279736_Keywords_WRITE_JPEG__"></a>QUALITY</h3>
+            <p>このキーワードには、JPEGファイルの品質指数を、0（最低）から100（最高）の範囲で指定します。デフォルト値は75で、非常に良い品質に相当します。QUALITYの値を小さくするほど、圧縮率が高くなり、ファイルは小さくなります。</p>
+            <h3 class="Keyword"><a name="W_811389549_279737"></a><a name="W_811389549_279737_Keywords_WRITE_JPEG__"></a>TRUE</h3>
+            <p>このキーワードには、色がインターリーブされている次元のインデックスを、1から始まる番号で指定します。たとえば、ピクセルインターリーブで次元が(3, <i>m</i>, <i>n</i>)の画像では、TRUEを1に設定します。行インターリーブの画像(<i>m</i>, 3, <i>n</i>)では2を、バンドインターリーブの画像(<i>m</i>, <i>n</i>, 3)では3を指定します。TRUEを設定しない場合、画像はインターリーブなし（トゥルーカラーの画像ではない）とみなされます。</p>
+            <h3 class="Keyword"><a name="W_811389549_896438"></a><a name="W_811389549_896438_Keywords_WRITE_JPEG__"></a>UNIT</h3>
+            <p>このキーワードには、出力を受け取る、すでに開いているファイルの論理ユニット番号を指定します。これにより、1つのファイルに複数のJFIFの画像を書き出したり、ほかのデータファイルにJFIFの画像を埋め込んだりできます。このキーワードを使う場合は、<i>Filename</i>を指定しないでください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNITキーワードで使うファイルを開くときに、ファイル名の末尾が<code>.jpg</code>または<code>.jpeg</code>でない場合は、ファイルをWRITE_JPEGで扱えるように、OPENにSTDIOキーワードを指定する必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="read_jpeg.html#R_822202989_678446">READ_JPEG</a>, <a href="write_gif.html">WRITE_GIF</a>, <a href="query___routines.html#Q_815714925_982368">QUERY_* Routines</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WRITE_JPEG.html">https://www.nv5geospatialsoftware.com/docs/WRITE_JPEG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WRITE_JPEG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">©  NV5 Geospatial Solutions, Inc. All Rights Reserved.</p>
+</footer>
+</body>
+</html>

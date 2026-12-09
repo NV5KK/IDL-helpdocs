@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列の添字について | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Understanding_Array_Subs.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Understanding_Array_Subs.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="arrays_3727706888_515270"></a>配列の添字について</h1>
+            <p>添字を使うと、1つ以上の配列の要素の値を取得したり、新しい値を受け取る配列の要素を指定したりできます。式<code>arr[12]</code>は<code>arr</code>の13番目の要素の値を表し（添字は0から始まるため）、文<code>arr[12] = 5</code>はほかの要素を変更せずに<code>arr</code>の13番目の要素に数値5を格納します。</p>
+            <p>多次元の配列の要素は、次元ごとに1つの添字を使って指定します。IDLの慣習では、一般的な配列と画像について、1番目の添字が列を、2番目の添字が行を表します。標準的な数学の表現（たとえば線形代数）では、この慣習は逆で、1番目の添字が行を、2番目の添字が列を表します。</p>
+            <p><code>A</code>が（[<i>列</i>, <i>行</i>]の表記を使って）2 x 3要素の配列の場合、要素は次のようにメモリーに格納されます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>メモリーへの格納</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>A</i><sub>0,0</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>A</i><sub>1,0</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最も低いメモリーアドレス</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><i>A</i><sub>0,1</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><i>A</i><sub>1,1</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>.<br>.<br>.</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><i>A</i><sub>0,2</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><i>A</i><sub>1,2</sub>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>最も高いメモリーアドレス</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>メモリー内の要素の順序は、A<sub>0,0</sub>、A<sub>1,0</sub>、A<sub>0,1</sub>、A<sub>1,1</sub>、A<sub>0,2</sub>、A<sub>1,2</sub>です。この順序はFortranと同様で、C/C++で使われる順序とは逆です。IDLが多次元のデータをメモリーにどのように配置するかについて詳しくは、<a href="columns__rows__and_array.html#arrays_3727706888_737332">列、行、配列の格納順序</a>を参照してください。このようなデータの順序がIDLの数学ルーチンとどのように関係するかについては、<a href="manipulating_arrays.html#arrays_3727706888_752335">配列の操作</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのメモリーの配置をほかの言語と比べるときは、それらの言語では通常、配列の次元に数学の[<i>行</i>, <i>列</i>]の表記が使われ、上記の例で使った配列の表記とは逆であることに注意してください。IDLの配列の配置をほかの言語と比べることについて詳しくは、<a href="columns__rows__and_array.html#arrays_3727706888_737332">列、行、配列の格納順序</a>を参照してください。</p>
+            <p>画像のデータを格納した配列は、通常、ディスプレイの座標系に合わせて、行0を画面の下にしてグラフィックスの表示に表示されます（ただし、システム変数!ORDERを0以外の値に設定すると、この順序を逆にできます）。配列のデータは、標準のテキスト出力（IDLの出力ログやコンソールウィンドウなど）には、最初の行を上にして出力されます。</p>
+            <p>多次元の配列には、次元ごとに添字の式を指定してアクセスします。<i>n</i>列と<i>m</i>行を持つ2次元の配列には、<i>[i, j]</i>の形式の添字でアクセスします。ここで、0 ≤<i> i </i>&lt;<i> n</i>、0 ≤<i> j </i>&lt;<i> m</i>です。1番目の添字<i>i</i>は列のインデックス、2番目の添字<i>j</i>は行のインデックスです。たとえば、次の文は、<code>array</code>の2行目の1列目の要素を選択して出力します。</p>
+            <p class="Code">array = [[1, 2, 3], [4, 5, 6]]</p>
+            <p class="Code">PRINT, array[0,1]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">4</p>
+            <p>多次元の配列の要素は、1つの添字だけを使って指定することもできます。その場合、配列は同じ数の点を持つベクトルとして扱われます。</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>0,0</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>0,1</sub></p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>0,1</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>1,1</sub></p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>0,2</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A<sub>1,2</sub></p>
+            <p>2 x 3要素の配列<code>A</code>では、要素<code>A[2]</code>は<code>A[0, 1]</code>と同じ要素で、<code>A[5]</code>は<code>A[1, 2]</code>と同じ要素です。</p>
+            <p>スカラーの添字（負の添字、または次元のサイズから1を引いた値より大きい添字）を使って、配列に存在しない要素を参照しようとすると、エラーが発生してプログラムの実行が停止します。</p>
+            <p>添字には、任意の型のベクトルまたはスカラーの式を使えます。添字の式が整数でない場合は、符号付き整数のコピーが作成され、添字の評価に使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>浮動小数点数を長整数に変換するときは、四捨五入ではなく切り捨てが行われます。したがって、<code>A[1.99]</code>を指定することは、<code>A[1]</code>を指定することと同じです。</p>
+            <h2 class="API">余分な次元</h2>
+            <p>配列を作成するとき、IDLはサイズが1の、つまり「縮退した」末尾の次元をすべて取り除きます。したがって、次の文は、</p>
+            <p class="Code">A = INTARR(10, 1)</p>
+            <p class="Code">HELP, A</p>
+            <p>次のように出力します。</p>
+            <p class="Code">A               INT       = Array[10]</p>
+            <p>この余分な次元の除去は通常は便利ですが、完全に汎用的なプロシージャや関数を書こうとすると問題になることがあります。そのため、IDLでは、余分な次元がすべて0であれば、配列に「余分な」次元を指定できます。</p>
+            <p>たとえば、次のように定義したベクトルを考えます。</p>
+            <p class="Code">arr = INDGEN(10)</p>
+            <p>次は、すべて<code>arr</code>の6番目の要素への有効な参照です。</p>
+            <p class="Code">X = arr[5]</p>
+            <p class="Code">X = arr[5, 0]</p>
+            <p class="Code">X = arr[5, 0, 0, *, 0]</p>
+            <p>したがって、縮退した末尾の次元が自動的に取り除かれても、結果の配列にアクセスしようとするルーチンで問題は起きません。</p>
+            <p>必要に応じて、REFORM関数を使って、縮退した末尾の次元を配列に追加します。たとえば、次の文は、10要素の整数のベクトルを作成し、次元を[10, 1]に変更します。</p>
+            <p class="Code">A = INTARR(10)</p>
+            <p class="Code">A = REFORM(A, 10, 1, /OVERWRITE)</p>
+            <h2 class="API"><a name="arrays_3727706888_737171"></a>配列の添字の構文: [ ]と( )</h2>
+            <p>バージョン5.0より前のIDLでは、配列の添字を表すのに丸かっこを使っていました。関数呼び出しでも、引数のリストを指定するのに、見た目がまったく同じ丸かっこを使います。その結果、IDLのコンパイラーは、文の構文を見ただけでは配列と関数を区別できませんでした。たとえば、次のIDLの文は、</p>
+            <p class="Code">value = fish(5)</p>
+            <p>変数valueに、fishという名前の配列の6番目の要素を設定することも、fishという関数に引数5を渡した結果を設定することもあり得ました。</p>
+            <p>IDLは、配列の添字と関数呼び出しのどちらをコンパイルしているかを判断するために、既知の関数の内部テーブルを調べます。コマンド内の不明な要素（上記の例ではfish）に一致する関数名が見つかった場合は、指定した引数でその関数を呼び出します。既知の関数のテーブルに正しい名前の関数が見つからない場合は、不明な要素が配列であるとみなし、その配列の指定した要素の値を返そうとします。この規則で通常は目的の結果が得られますが、状況によっては誤った選択をしてしまい、構文エラーや実行時エラーになることがあります。</p>
+            <p>このため、バージョン5.0以降のIDLでは、配列の添字に丸かっこではなく角かっこを使います。このように添字を付けた配列は、どのような状況でも明確に配列として解釈されます。IDL 5.0以降では、次の文は、</p>
+            <p class="Code">value = fish[5]</p>
+            <p>valueに、fishという名前の配列の6番目の要素を設定します。</p>
+            <p>古い構文で書かれた既存のIDLのコードが大量にあるため、IDLでは、上記のあいまいさはあるものの、引き続き古い構文を使えます。つまり、次の文は</p>
+            <p class="Code">value = fish[5]</p>
+            <p>あいまいではありませんが、</p>
+            <p class="Code">value = fish(5)</p>
+            <p>次の文には、バージョン5.0より前のIDLで適用されていたのと同じあいまいさと規則が引き続き当てはまります。</p>
+            <p>古い構文は広く使われていたため、今でも見かけることがありますが、新しいコードでは角かっこを使うことをお勧めします。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>角かっこだけを使うようにするには、ルーチンの先頭で<code>COMPILE_OPT strictarr</code>（または<code>COMPILE_OPT IDL2</code>）を使うことを強くお勧めします。これにより、IDLのコンパイラーで、配列のインデックスのための丸かっこと関数呼び出しのための丸かっこが混同されることがなくなります。詳しくは、<a href="../../../ref/compile_opt.html">COMPILE_OPT</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="../../../ref/compile_opt.html">COMPILE_OPT</a>文を<code>idl2</code>オプションと一緒に使うと、ルーチンの範囲内で角かっこの使用が強制される点に注意してください。これが推奨される方法です。また、<a href="../../../ref/forward_function.html">FORWARD_FUNCTION</a>文を使って、ルーチン内で使う前に関数を宣言することもできます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Understanding_Array_Subs.html">https://www.nv5geospatialsoftware.com/docs/Understanding_Array_Subs.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Understanding_Array_Subs.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

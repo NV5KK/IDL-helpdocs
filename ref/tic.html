@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIC | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/TIC.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TIC.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">TIC</h1>
+            <p>TICルーチンとTOCルーチンを組み合わせると、IDLのプログラムの実行時間を調べることができます。TICルーチンは、開始時のシステム時刻を記録します。TOCは終了時のシステム時刻を記録し、経過時間の合計（終了時刻 - 開始時刻）を計算して表示します。</p>
+            <p>TICルーチンは、プロシージャとしても関数としても呼び出せます。TICをプロシージャとして呼び出すと、TICルーチンとTOCルーチンは、呼び出しの間の経過時間を出力します。TICを関数として呼び出すと、TOCルーチンはその呼び出しについての経過時間を計測します。これにより、TICとTOCの呼び出しを入れ子にして、サブルーチンやループの中の時間を計測できます。</p>
+            <h2 class="API">例</h2>
+            <p>次の簡単な例では、TICとTOCを使って、IDLがプロットを作成するのにかかる時間を計測します。次のコードをコピーして、IDLのコマンドラインに貼り付けます。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Calculate the length of time needed to graph a sinewave</p>
+            <p class="Code">TIC</p>
+            <p class="Code">sw = SIN(2.0*FINDGEN(200)*!PI/25.0) * EXP(-0.02*FINDGEN(200))</p>
+            <p class="Code">p1 = PLOT(sw, '-r')</p>
+            <p class="Code">TOC</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Time elapsed: 0.94500017 seconds.</p>
+            <p>次に、TICを関数として呼び出し、入れ子のサブルーチンの時間を計測します。すべての行を必ず一度にコピーして貼り付けてください。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Grab the initial system time with TIC</p>
+            <p class="Code">TIC </p>
+            <p class="Code">for i=0, 3 do begin &amp; $</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; Start another clock named FFT</p>
+            <p class="Code_Indented">; combined with the iteration number</p>
+            <p class="Code_Indented">clock = TIC('FFT' + STRTRIM(i, 2)) &amp; $</p>
+            <p class="Code_Indented">r = FFT(RANDOMU(seed, 1729, 1729)) &amp; $</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; For each iteration grab the end system time, </p>
+            <p class="Code_Indented">; then calculate and and print out the elapsed time </p>
+            <p class="Code_Indented">TOC, clock &amp; $</p>
+            <p class="Code">endfor</p>
+            <p class="Code">; Grab the final system  for the entire loop</p>
+            <p class="Code">; and calculate and print the total elapsed time</p>
+            <p class="Code">TOC </p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Time elapsed FFT0: 1.0139999 seconds.</p>
+            <p class="Code">% Time elapsed FFT1: 0.98699999 seconds.</p>
+            <p class="Code">% Time elapsed FFT2: 1.0000000 seconds.</p>
+            <p class="Code">% Time elapsed FFT3: 0.99300003 seconds.</p>
+            <p class="Code">% Time elapsed: 4.9909999 seconds.</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">TIC [, /<a href="#PROFILER">PROFILER</a>] </p>
+            <p><i>または</i></p>
+            <p class="Syntax"><i>ClockName</i> = TIC(  [<i>Name</i>] [, /<a href="#PROFILER">PROFILER</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>TICを関数として呼び出した場合、戻り値（<i>ClockName</i>）は、そのTICの呼び出しに関連付けられた識別子です。この識別子をTOCルーチンに渡すと、その「クロック」の経過時間を出力できます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>この省略可能な引数には、このTICの呼び出しに関連付ける名前を表す文字列を設定します。<i>ClockName</i>を使ってTOCルーチンを呼び出すと、この名前が出力されます。Nameを指定しない場合、IDLは代わりに空文字列を使います。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="PROFILER"></a>PROFILER</h3>
+            <p>このキーワードを設定すると、すべてのユーザールーチンとシステムルーチンについて<a href="profiler.html">PROFILER</a>をオンにします。PROFILERをオンにする前に、IDLはそれまでのプロファイリングの結果をリセットします。引数なしでTOCルーチンを呼び出すと、PROFILERは自動的にオフになります。PROFILERの使用例については、<a href="toc.html">TOC</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PROFILERはIDLのすべての関数呼び出しにオーバーヘッドを加えるため、PROFILERがオンの間は、経過時間がわずかに長くなります。また、プロファイリングを無効にするために、必ず引数なしでTOCルーチンを呼び出してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDL Workbenchを使っている場合は、TOCを呼び出すと、IDLが<a href="../docs/developmentenvironment/quickreference/workbenchwindows.html#Profiler">Profilerビュー</a>を自動的に更新します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_VersionTable TableStyle-VersionTable" cellspacing="0">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.2.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">導入</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="profiler.html">PROFILER</a>, <a href="toc.html">TOC</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TIC.html">https://www.nv5geospatialsoftware.com/docs/TIC.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TIC.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

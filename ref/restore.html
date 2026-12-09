@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESTORE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RESTORE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RESTORE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">RESTORE </h1>
+            <p>RESTOREプロシージャは、SAVEプロシージャでファイルに保存したIDLの変数とルーチンを復元します。</p>
+            <p>RESTOREは、指定したSAVEファイルの内容全体を1回の不可分な操作で復元する、非常に簡単なインターフェイスです。データを復元せずにSAVEファイルの内容を問い合わせる場合や、選択した項目だけを復元する場合は、代わりに<a href="../class/idl_savefile.html">IDL_Savefile</a>オブジェクトクラスのインターフェイスを使ってください。</p>
+            <p>IDLのデータの変数を含むファイルは、そのデータ型をサポートするどのバージョンのIDLでも復元できますが、IDLのルーチンやシステム変数を含むファイルは、同じバージョンかそれ以降のバージョンのIDLでしか復元できません。そのため、以前のバージョンのIDLでコードをコンパイルし直す必要がある場合に備えて、IDL言語のソースファイル（<code>.PRO</code>ファイル）は常に保管しておいてください。詳しくは、<a href="../docs/creating-idl-programs/application-programming/creating_save_files_of_p.html">SAVEファイルのバージョンの互換性</a>を参照してください。</p>
+            <p style="font-weight: bold;">ヒント:</p>
+            <ul>
+                <li>IDL 8.8.1以降では、パフォーマンスのために、ListクラスとHashクラスがPROのコードからCのコードに移植されました。以前のバージョンのIDLのSAVEファイルを復元すると、それらの定義が置き換えられ、IDLが不安定になります。これを避けるには、SAVEFILE_CLEANUPルーチンを使って、移植されたルーチンをSAVEファイルから取り除いてください。RESTOREを/VERBOSEキーワードを付けて呼び出すと、復元されるすべてのシンボルが一覧表示されるので、どのSAVEファイルを整理する必要があるかを特定するのに役立ちます。</li>
+                <li>IDL 7.1以降では、拡張子が<code>.sav</code>でIDLの変数を含むSAVEファイルをダブルクリックすると、IDL Workbenchが自動的に起動し（まだ実行されていない場合）、含まれている変数が復元されます。ルーチンを含む（同じく拡張子が.savの）SAVEファイルをダブルクリックすると、含まれているルーチンがIDLで実行されます。IDLがまだ実行されていない場合は、IDLがVirtual Machineモードで起動します。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>以前のIDLセッションのすべての変数を、次のコマンドで保存したとします。</p>
+            <p class="Code">SAVE, /VARIABLES, FILENAME = 'session1.sav'</p>
+            <p>ファイル<code>session1.sav</code>が現在の作業ディレクトリにある場合は、次のように入力すると、ファイルに関連付けられた変数を復元できます。</p>
+            <p class="Code">RESTORE, 'session1.sav'</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>現在の作業ディレクトリにないファイルを復元するには、ファイルのパスを指定する必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">RESTORE [[,&nbsp;<i>Filename</i>] | [,&nbsp;<a href="#R_822202989_678568">FILENAME</a>=<i>name</i>]] [,&nbsp;<a href="#R_822202989_1135778">DESCRIPTION</a>=<i>variable</i>] [,&nbsp;/<a href="#R_822202989_1250336">NO_COMPILE</a>] [,&nbsp;/<a href="#R_822202989_900571">RELAXED_STRUCTURE_ASSIGNMENT</a>] [,&nbsp;<a href="#R_822202989_900564">RESTORED_OBJECTS</a>=<i>variable</i>] [, /<a href="#SKIPEXISTING">SKIP_EXISTING</a>] [,&nbsp;/<a href="#R_822202989_678570">VERBOSE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>復元するSAVEファイルの名前を格納したスカラーの文字列です。<i>Filename</i>が絶対パス名でない場合は、現在の作業ディレクトリからの相対パスとみなされます。<i>Filename</i>引数もFILENAMEキーワードも指定しない場合、IDLは現在の作業ディレクトリにある<code>idlsave.dat</code>という名前のファイルを復元しようとします。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1135778"></a>DESCRIPTION</h3>
+            <p>このキーワードに名前付き変数を設定すると、指定したSAVEファイルについてユーザーが指定した<i>説明の文字列</i>が格納されます。SAVEファイルの作成時に（<a href="save.html">SAVE</a>ルーチンのDESCRIPTIONキーワードで）説明を指定しなかった場合は、このキーワードで指定した変数には空の文字列が格納されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1250336"></a>NO_COMPILE</h3>
+            <p>デフォルトでは、RESTOREは構造体の変数やオブジェクト参照を見つけると、対応する<code>__define</code>ファイル（対応する構造体やクラスの定義を含む、IDLのパスにある<code>.PRO</code>ファイルまたは<code>.SAV</code>ファイル）を自動的に探します。IDLは、<code>__define</code>ファイルを見つけると、変数やオブジェクト参照を復元する前に、そのファイルを自動的にコンパイルします。この自動コンパイルの動作を<i>無効</i>にするには、NO_COMPILEキーワードを設定します。</p>
+            <p>オブジェクトのメソッドを同じ<code>.PRO</code>ファイルまたは<code>.SAV</code>ファイルで定義している場合、構造体の定義の自動コンパイルは、オブジェクトのクラスの定義に便利です。<code>__define</code>ファイルをコンパイルすると、クラスのメソッドもコンパイルされ、新しく復元した変数で使えるようになります。</p>
+            <p>自動コンパイルは、SAVEファイルを作成した後で構造体やクラスの定義が<i>変更された</i>場合にも便利です。<code>__define</code>ファイルをコンパイルすると、変数を復元する前に、IDLが新しい構造体の定義を必ず先にキャッシュします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SAVEファイルを作成した後で構造体やクラスの定義が変更された場合は、<a href="#R_822202989_900571">RELAXED_STRUCTURE_ASSIGNMENT</a>キーワードも設定してください。</p>
+            <p>コードを含むSAVEファイルでは、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_678568"></a>FILENAME</h3>
+            <p>このキーワードの目的は、<i>Filename</i>引数とまったく同じです。どちらか一方だけを指定すれば十分です。<i>Filename</i>引数とFILENAMEキーワードの両方を指定した場合は、<i>Filename</i>引数で指定したファイルが復元されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_900571"></a>RELAXED_STRUCTURE_ASSIGNMENT</h3>
+            <p>通常、RESTOREは、SAVEファイルを書き込んだ後で型の定義が変更された構造体の変数を復元できません。これがよく起きるのは、オブジェクトを保存した後、別のIDLセッションで復元する前に、オブジェクトのクラスの構造体が変更された場合です。このような場合、RESTOREはエラーを出し、その構造体を飛ばして、SAVEファイルの残りの部分の復元を続けます。</p>
+            <p>RELAXED_STRUCTURE_ASSIGNMENTキーワードを設定すると、RESTOREはこのような互換性のない値を「緩和された構造体の代入」を使って復元します。この方法では、フィールドごとのコピーによって、可能なすべてのデータが復元されます（詳しくは、<a href="struct_assign.html#S_820040301_900692">STRUCT_ASSIGN</a>プロシージャの説明を参照してください）。</p>
+            <h3 class="Keyword"><a name="R_822202989_900564"></a>RESTORED_OBJECTS</h3>
+            <p>このキーワードに名前付き変数を設定すると、復元されたオブジェクトのオブジェクト参照の配列が格納されます。得られたオブジェクトのリストは、プログラムからオブジェクトのrestoreメソッドを呼び出すのに便利です。オブジェクトが復元されなかった場合は、変数にはnullのオブジェクト参照が格納されます。</p>
+            <h3 class="Keyword"><a name="SKIPEXISTING"></a>SKIP_EXISTING</h3>
+            <p>デフォルトでは、SAVEファイルからルーチンを復元するときに、そのルーチンがすでにIDLでコンパイルされていると、SAVEファイルのルーチンが既存のコードを置き換えます。/SKIP_EXISTINGを設定すると、SAVEファイル内のルーチンのうち、すでにコンパイルされているものは何も表示せずに無視されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>このキーワードは、古いバージョンのIDLで作成したSAVEファイルがあり、ファイル内の古いルーチンで、現在コンパイルされている「新しい」ルーチンを置き換えたくない場合に便利です。</p>
+            <h3 class="Keyword"><a name="R_822202989_678570"></a>VERBOSE</h3>
+            <p>このキーワードを設定すると、IDLは復元するオブジェクトごとに情報メッセージを出力します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>DESCRIPTIONキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>構造体の変数またはオブジェクト参照に対応する<code>_define</code>ファイルがある場合の自動コンパイルを追加。この自動の動作を無効にするには、NO_COMPILEキーワードを使う必要があります。</p>
+                            <p>NO_COMPILEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">SKIP_EXISTINGキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="heap_nosave.html">HEAP_NOSAVE</a>, <a href="heap_save.html">HEAP_SAVE</a>, <a href="journal.html">JOURNAL</a>, <a href="resolve_routine.html">RESOLVE_ROUTINE</a>, <a href="save.html">SAVE</a>, <a href="struct_assign.html">STRUCT_ASSIGN</a>, <a href="../class/idl_savefile.html">IDL_Savefile</a>, <a href="../docs/creating-idl-programs/application-programming/creating_save_files_of_p.html">SAVEファイルのバージョンの互換性</a>, <a href="savefile_cleanup.html">SAVEFILE_CLEANUP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RESTORE.html">https://www.nv5geospatialsoftware.com/docs/RESTORE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RESTORE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

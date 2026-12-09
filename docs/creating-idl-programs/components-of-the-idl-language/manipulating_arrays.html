@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列の操作 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Manipulating_Arrays.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Manipulating_Arrays.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="arrays_3727706888_752335"></a>配列の操作</h1>
+            <p>IDLには、多次元のデータセットを扱うさまざまな方法があります。これらの方法を理解するには、線形代数と2次元のデータセットの概念についての知識が必要です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>2次元のデータセットを指す用語として、一般に<i>配列</i>と<i>行列</i>の2つが使われます。画像を扱う人は2次元のデータセットを配列と呼ぶ傾向があり、数学者は行列と呼ぶ傾向があります。これらの用語は置き換えられますが、それぞれの用語を使う人が前提とする慣習の違いが、混乱を招くことがあります。</p>
+            <p>次元が<i>m</i>と<i>n</i>の2次元のデータセットを考えます。コンピューターの中では、このデータセットのデータは1次元のメモリーアドレスの集まりに格納されます。データを「2次元」にしているのは、メモリー内のデータにアクセスするソフトウェアが個々の要素にインデックスを付ける方法です。このトピックについては、<a href="columns__rows__and_array.html#arrays_3727706888_737332">列、行、配列の格納順序</a>で詳しく説明しています。多次元のデータを1次元のコンピューターのメモリーに対応付ける処理の理解に自信がない場合は、その節をよく読んでください。</p>
+            <p>2次元のデータセットを紙の上に表す方法は、行ごとと列ごとの2つがあります。たとえば、<i>m&nbsp;x&nbsp;n</i>のデータセットの標準的な数学の表現は、次の図のように<i>m</i>行と<i>n</i>列で表されます。</p>
+            <p>
+                <img src="../../../img/870dfbdea1d444a2.jpg" alt="">
+            </p>
+            <p>ここでは、1番目の次元（<i>m</i>）が行のインデックス、2番目の次元（<i>n</i>）が列のインデックスを表します。したがって、この表記でデータセットを表すと、<code>Array[3,2]</code>は、上から4行目、左から3列目の要素を指します（インデックスは0から始まる点に注意してください）。</p>
+            <p>次の図は、同じデータセットの標準的な画像処理の表現を、<i>m</i>列と<i>n</i>行で示しています。</p>
+            <p>
+                <img src="../../../img/cc108a699a2d67d8.jpg" alt="">
+            </p>
+            <p>ここでは、1番目の次元（<i>m</i>）が列のインデックス、2番目の次元（<i>n</i>）が行のインデックスを表します。したがって、この表記でデータセットを表すと、<code>Array[3,2]</code>は、左から4列目、上から3行目の要素を指します。これが、IDLで使われる表現です。</p>
+            <p>これらは<i>同じ</i>データの2つの見方で、変わったのは適用する表記の慣習だけであることを理解しておくことが重要です。では、なぜこの表記の慣習が重要なのでしょうか。それは、2次元のデータセットのデータを読み書きするときに、コンピューターのメモリー内で連続している要素に順にアクセスすると、性能が向上するためです。1番目の次元のインデックスを1つ増やすと、コンピューターのメモリー内で1つの「スロット」だけ移動しますが、2番目の次元のインデックスを1つ増やすと、少なくとも1番目の次元のサイズと同じ数の「スロット」だけ移動します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>列優先</i>と<i>行優先</i>という用語は、2次元の配列のどの次元が列のインデックスを表し、どの次元が行のインデックスを表すかを定義するのに一般に使われます。これらの用語の定義と詳しい説明については、<a href="columns__rows__and_array.html#arrays_3727706888_737332">列、行、配列の格納順序</a>を参照してください。</p>
+            <h2 class="API">配列の転置</h2>
+            <p>多くの数値アルゴリズム（特に、CやC++などの行優先の言語で書かれたもの）は、データのインデックスが（行, 列）であることを前提としています。IDLはデータのインデックスを（列, 行）とみなすため、この違いに注意することが重要です。インデックスが（行, 列）のデータを扱うには、IDLの<a href="../../../ref/transpose.html#T_809226861_1152946">TRANSPOSE</a>関数を使って、インデックスの順序を入れ替えることができます。</p>
+            <p>配列とその転置が区別できない場合もある点に注意してください。この場合、列と行の数は同じで、配列の行と、その転置の列の間に対称性があります。この条件を満たす配列は、<i>対称</i>であるといいます。対称な配列を扱う場合は、<i>A</i><sup>T</sup> = <i>A</i>なので、TRANSPOSE関数を使う必要はありません。</p>
+            <h2 class="API"><a name="arrays_3727706888_752395"></a>配列の乗算</h2>
+            <p>IDLには、配列を乗算する2つの演算子があります。2つの演算子の違いを説明するために、次の2つの配列を考えます。</p>
+            <p class="Code">; A 3-column by 2-row array:</p>
+            <p class="Code">A = [ [0, 1, 2],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[3, 4, 5] ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; A 2-column by 3-row array:</p>
+            <p class="Code">B = [ [0, 1],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[2, 3],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[4, 5] ]</p>
+            <h3>#演算子</h3>
+            <p>#演算子は、1つ目の配列の列と2つ目の配列の行を掛けて、配列の要素を計算します。結果の配列は、1つ目の配列と同じ列数と、2つ目の配列と同じ行数を持ちます。2つ目の配列の列数は、1つ目の配列の行数と同じでなければなりません。</p>
+            <p>たとえば、上で定義した配列を考えます。</p>
+            <p>
+                <img src="../../../img/efb92658a5669e50.jpg" alt="">
+            </p>
+            <p>A # Bの要素は、次のように求められます。</p>
+            <p>
+                <img src="../../../img/177c44bb99746c23.jpg" alt="">
+            </p>
+            <p>または、配列の実際の値を使うと次のようになります。</p>
+            <p>
+                <img src="../../../img/89c69aa2d39cb139.jpg" alt="">
+            </p>
+            <p>したがって、次のコマンドを実行すると、</p>
+            <p class="Code">PRINT, A#B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5</p>
+            <p class="Code">&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;19</p>
+            <p class="Code">15&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;24&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;33</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>TRANSPOSE(A) # Bのように、一方または両方の配列を転置する場合は、乗算と同時に転置を行う<a href="../../../ref/matrix_multiply.html">MATRIX_MULTIPLY</a>関数を使うほうが効率的です。</p>
+            <h4>行列の乗算の定義についての注意</h4>
+            <p>IDLの#演算子の定義は、行列の乗算の標準的な数学の定義、つまり1つ目の行列の各行と2つ目の行列の各列を掛けるという定義と食い違っているように<i>見える</i>かもしれませんが、これは用語が少し不正確であることによるものです。この混乱は、<i>配列</i>や<i>行列</i>と呼ばれる2次元のものの要素を指す「行」と「列」という言葉を、コンピューターのメモリーに格納された1次元の値のベクトルに対応付けることから生じます。実際には、行列の乗算の演算子は、1つ目の配列（行列）の1番目の<i>次元</i>の要素と、2つ目の配列（行列）の2番目の<i>次元</i>の要素を掛けます。IDLの慣習では1番目の次元を列、2番目の次元を行とみなしますが、標準的な数学の慣習では1番目の次元を行、2番目の次元を列とみなします。このトピックについての詳しい説明は、<a href="columns__rows__and_array.html#arrays_3727706888_737332">列、行、配列の格納順序</a>を参照してください。</p>
+            <h3>##演算子</h3>
+            <p>##演算子は、1つ目の配列の行と2つ目の配列の列を掛けて、配列の要素を計算します。結果の配列は、1つ目の配列と同じ行数と、2つ目の配列と同じ列数を持ちます。2つ目の配列の行数は、1つ目の配列の列数と同じでなければなりません。</p>
+            <p>たとえば、上で定義した配列を考えます。</p>
+            <p>
+                <img src="../../../img/415c5f71fcadef2b.jpg" alt="">
+            </p>
+            <p>A ## Bの要素は、次のように求められます。</p>
+            <p>
+                <img src="../../../img/c9d113d8073529c4.jpg" alt="">
+            </p>
+            <p>または、配列の実際の値を使うと次のようになります。</p>
+            <p>
+                <img src="../../../img/8bfeb4ac4990e777.jpg" alt="">
+            </p>
+            <p>したがって、次のコマンドを実行すると、</p>
+            <p class="Code">PRINT, A##B</p>
+            <p>IDLの出力:</p>
+            <p class="Code" style="font-family: Courier;"><code>10&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;13</code>
+            </p>
+            <p class="Code" style="font-family: Courier;"><code>28&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;40</code>
+            </p>
+            <h3>ベクトルの乗算</h3>
+            <p>#演算子と##演算子を使ってベクトルを乗算する場合は、次の点に注意してください。</p>
+            <ul>
+                <li>AとBがベクトルの場合、A # Bでは、IDLはA&nbsp;#&nbsp;TRANSPOSE(B)を計算します。この場合、C = A # Bは、Cij = Ai Bjの行列です。数学的には、これは<i>外積</i>（テンソル積）と同等で、通常はA&nbsp;<span style="font-family: 'Symbol'">Å</span> Bで表されます。</li>
+                <li>AとBがベクトルの場合、A ## Bでは、IDLはTRANSPOSE(A)&nbsp;##&nbsp;Bを計算します。この場合、C = A ## Bは、Cij&nbsp;=&nbsp;Bi Ajの行列です。</li>
+                <li>通常A • Bで表される<i>内積</i>を計算するには、TRANSPOSE(A)&nbsp;#&nbsp;Bを使います。</li>
+            </ul>
+            <h3>#演算子と##演算子についての注意</h3>
+            <p>配列の乗算の演算子については、次の点に注意してください。</p>
+            <ul>
+                <li>#演算子と##演算子は、順序に依存します。</li>
+                <li>A # B = B ## A</li>
+                <li>A # B = (B<sup>T</sup> # A<sup>T</sup>)<sup>T</sup></li>
+            </ul>
+            <h3>配列を乗算するルーチン</h3>
+            <p>MATRIX_MULTIPLYルーチンとMATRIX_POWERルーチンも使えます。</p>
+            <ul>
+                <li>MATRIX_MULTIPLYは、2つの（転置される場合もある）配列に#演算子を適用した値を計算します。詳しくは、<a href="../../../ref/matrix_multiply.html">MATRIX_MULTIPLY</a>を参照してください。</li>
+                <li>MATRIX_POWERは、行列とそれ自身の積を計算します。詳しくは、<a href="../../../ref/matrix_power.html">MATRIX_POWER</a>を参照してください。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>そのほかの配列操作のルーチンの一覧については、<a href="../../reference-material/functional-list/array_manipulation.html">配列操作</a>も参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Manipulating_Arrays.html">https://www.nv5geospatialsoftware.com/docs/Manipulating_Arrays.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Manipulating_Arrays.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

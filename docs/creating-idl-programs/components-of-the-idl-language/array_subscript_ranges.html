@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列の添字の範囲 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Array_Subscript_Ranges.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Array_Subscript_Ranges.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="arrays_3727706888_762145"></a>配列の添字の範囲</h1>
+            <p>添字の範囲は、各次元で部分配列の開始と終了の添字を指定して、配列から部分配列を選択するのに使います。添字の範囲は、スカラーや配列の添字、ほかの添字の範囲と組み合わせることができます。添字の範囲を使うと、配列の任意の矩形の部分を選択できます。</p>
+            <h2 class="API">添字の範囲の種類</h2>
+            <p>添字の範囲には、次の6種類があります。</p>
+            <table style="border-left-style: solid;border-left-width: 0px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 0px;border-bottom-style: solid;border-bottom-width: 2px;margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>添字の形式</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>[*]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>次元のすべての要素。</p>
+                            <p>この形式は、多次元の配列で、その次元に沿ったすべての要素を選択するのに使います。たとえば、<code>arr</code>が10列 x 12行の配列の場合、<code>arr[*, 11]</code>は<code>arr</code>の最後の行で、要素<code>[arr[0,11], arr[1,11], ..., arr[9,11]]</code>からなる10要素の行ベクトルです。同様に、<code>arr[0, *]</code>は<code>arr</code>の最初の列<code>[arr[0,0], arr[0,1],..., arr[0,11]]</code>で、その次元は1列 x 12行です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>[s<sub>0</sub>:s<sub>1</sub>]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><code>s<sub>0</sub></code>から<code>s<sub>1</sub></code>までの添字の範囲。</p>
+                            <p>添字が式<code>s<sub>0</sub></code>から<code>s<sub>1</sub>(s<sub>0</sub></code>は<code>s<sub>1</sub></code>より大きくてはいけません)までの範囲にあるすべての要素を表します。たとえば、変数<code>vec</code>が10要素のベクトルの場合、<code>vec[4:8]</code>は<code>vec[4]</code>から<code>vec[8]</code>までからなる5要素のベクトルです。負のインデックスも使え、<code>-1</code>は最後の要素を表します。たとえば、<code>vec[-6:-2]</code>は<code>vec[4:8]</code>と同じ5つの要素を返します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>[s<sub>0</sub>:*]</code>
+                            </p>
+                            <p><i> または</i></p>
+                            <p><code>[s<sub>0</sub>:-1]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>指定した要素から次元の最後の要素までの範囲。</p>
+                            <p>指定した要素から次元の最後の要素までのすべての要素を表します。変数<code>vec</code>が50要素のベクトルの場合、<code>vec[10:*]</code>は<code>vec[10]</code>から<code>vec[49]</code>までからなる40要素のベクトルです。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>[s<sub>0</sub>:s<sub>1</sub>:n]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><code>s<sub>0</sub></code>から<code>s<sub>1</sub></code>までの添字の範囲の、<code>n</code>個おきの要素。</p>
+                            <p>式<code>n</code>は、添字の<i>刻み幅</i>と呼ばれます。刻み幅の値は正でも負でもかまいません（ただし、0であってはなりません）。刻み幅が正の場合、<code>s<sub>0</sub></code>は<code>s<sub>1</sub></code>以下でなければなりません。刻み幅が負の場合、<code>s<sub>0</sub></code>は<code>s<sub>1</sub></code>以上でなければなりません。刻み幅が1の場合、結果は上記の[<code>s<sub>0</sub>:s<sub>1</sub></code>]とまったく同じ意味になります。たとえば、変数<code>vec</code>が50要素のベクトルの場合、<code>vec[5:13:2]</code>は<code>vec[5]</code>、<code>vec[7]</code>、<code>vec[9]</code>、<code>vec[11]</code>、<code>vec[13]</code>からなる5要素のベクトルです。別の例では、<code>vec[-1:0:-3]</code>は<code>vec</code>の3つおきの要素を逆順に返します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>[s<sub>0</sub>:*:n]</code>
+                            </p>
+                            <p><i> または</i></p>
+                            <p><code>[s<sub>0</sub>:-1:n]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>要素<code>s<sub>0</sub></code>から次元の終わりまでの、<code>n</code>個おきの要素。</p>
+                            <p>式<code>n</code>は、添字の<i>刻み幅</i>と呼ばれます。変数<code>vec</code>が50要素のベクトルの場合、<code>vec[10:*:4]</code>は<code>vec[10]</code>から<code>vec[46]</code>までの4つおきの要素からなる10要素のベクトルです。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><code>[n]</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>正または負の単純な添字。</p>
+                            <p>正の添字は配列の先頭から、負の添字は末尾から（<code>-1</code>が最後の要素）インデックスが付けられます。多次元の配列で使った場合、単純な添字は、その次元で指定した添字に等しい添字を持つ要素だけを指定します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>多次元の部分配列は、上記の形式を任意に組み合わせて指定できます。たとえば、<code>arr</code>が10x10の配列の場合、<code>arr[*,0:4]</code>は<code>arr</code>の行0から4のすべての列からなる10 x 5の配列を返します。</p>
+            <h2 class="API">部分配列の次元</h2>
+            <p>取り出した部分配列の次元は、添字の範囲の式の各次元のサイズで決まります。一般に、次元数は添字と添字の範囲の数に等しくなります。<i>n</i>番目の次元のサイズは、その次元を単純な添字で指定した場合は1に、それ以外の場合は対応する範囲の式で選択された要素の数に等しくなります。</p>
+            <p>縮退した次元（サイズが1の末尾の次元）は取り除かれます。<code>arr</code>が10列 x 12行の配列の場合、式<code>arr[*,11]</code>の結果は1次元の行ベクトルになります（式の結果は10列 x 1行の配列ですが、最後の次元が縮退しているため取り除かれます）。一方、式<code>arr[0, *]</code>は次元が[1, 12]の列ベクトルになります。サイズが1の次元が末尾にないため、列の構造が保たれることがわかります。</p>
+            <p>これを確認するには、IDLで次の文を入力します。</p>
+            <p class="Code">arr = INDGEN(10,12)
+        </p>
+            <p class="Code">HELP, arr
+        </p>
+            <p class="Code">HELP, arr[*,11]
+        </p>
+            <p class="Code">HELP, arr[0,*]
+        </p>
+            <p>次の例では、<code>vec</code>は50要素の浮動小数点数のベクトル、<code>arr</code>は10列 x 12行の整数の配列です。典型的な添字の範囲の式は次のとおりです。</p>
+            <p class="Code">vec = BINDGEN(50)
+        </p>
+            <p class="Code">arr = BINDGEN(10,12)
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Elements 5 through 10 of vec, a six-element vector.
+        </p>
+            <p class="Code">print, vec[5:10]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; A three-element vector.
+        </p>
+            <p class="Code">I = 25</p>
+            <p class="Code">print, vec[I - 1:I + 1]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The same vector.
+        </p>
+            <p class="Code">print, [vec[I - 1], vec[I], vec[I + 1]]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Elements from vec[4] to the end, a 46-element (50-4) vector.
+        </p>
+            <p class="Code">print, vec[4:*]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Values of the elements with even subscripts in vec.
+        </p>
+            <p class="Code">print, vec[0:*:2]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The same as above, but in reverse order.
+        </p>
+            <p class="Code">print, vec[-2:0:-2]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Values of the elements with odd subscripts in vec:
+        </p>
+            <p class="Code">print, vec[1:*:2]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The same as above, but in reverse order.
+        </p>
+            <p class="Code">print, vec[-1:0:-2]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The fourth column of arr, a 1 column by 12 row vector.
+        </p>
+            <p class="Code">print, arr[3, *]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The first row of arr, a 10-element row vector. Note, the last 
+        </p>
+            <p class="Code">; dimension was removed because it was degenerate.
+        </p>
+            <p class="Code">print, arr[*, 0]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The nine-point neighborhood surrounding arr[X,Y], a 3 by 3 array.
+        </p>
+            <p class="Code">X = 3</p>
+            <p class="Code">Y = 4</p>
+            <p class="Code">print, arr[X - 1:X + 1, Y - 1:Y + 1]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Three columns of arr, a 3 by 12 subarray:
+        </p>
+            <p class="Code">print, arr[3:5,*]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The same three columns of arr, with the columns reversed:
+        </p>
+            <p class="Code">print, arr[5:3:-1,*]
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p><code>A</code>という配列の内容を、配列<code>B</code>の点<code>B</code>[13, 24]から挿入するには、次の文を使います。</p>
+            <p class="Code">B[13, 24] = A
+        </p>
+            <p><code>A</code>が5列 x 6行の配列の場合、要素<code>B</code>[13:17, 24:29]が配列<code>A</code>の内容で置き換えられます。</p>
+            <p>次の例では、部分配列をある位置から別の位置に移動します。</p>
+            <p class="Code">B[100, 200] = B[200:300, 300:400]
+        </p>
+            <p><code>B</code>の部分配列、具体的には列200から300、行300から400が、それぞれ列100から200、行200から300に移動されます。</p>
+            <p>変数<code>B</code>が512 x 512のバイト型の配列であるとすると、例は次のとおりです。</p>
+            <p class="Code">; Store 1 in every element of the i-th row.
+        </p>
+            <p class="Code">array[*, I] = 1
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Store 1 in every element of the <i>j</i>-th column.
+        </p>
+            <p class="Code">array[J, *] = 1
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Zero all the rows of columns 200 through 220 of array.
+        </p>
+            <p class="Code">array[200:220, *] = 0
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Zero the last 5 rows of columns 200 through 220 of array.
+        </p>
+            <p class="Code">array[200:220, -5:-1] = 0
+        </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Store the value 100 in all the elements of array.
+        </p>
+            <p class="Code">array[*] = 100
+        </p>
+            <h2 class="API"><a name="arrays_3727706888_762264"></a>代入には範囲の添字を使わない</h2>
+            <p>代入文で範囲の添字を使うこともできますが、可能な場合は範囲の添字を避けて、スカラーや配列の添字を使ってください。このような代入文は、次の形式になります。</p>
+            <p class="Code"><i>Variable[Subscript_Range]</i> = <i>Expression</i></p>
+            <p>添字の範囲では、コロンで区切った開始と終了の添字を指定します。次元のサイズから1を引いた値に等しい終了の添字は、*と書くことができます。たとえば、<code>arr[I:J]</code>は、ベクトル<code>arr</code>の中で、添字が<code>I</code>から<code>J</code>まで（両端を含む）の点を表します。<code>I</code>は<code>J</code>以下で、0以上でなければなりません。添字の範囲について詳しくは、上記を参照してください。</p>
+            <p>可能な場合は、範囲の添字を避けて、スカラーや配列の添字を使ってください。次の例では、<code>X</code>の配列の要素を配列<code>A</code>に挿入します。遅い方法では添字の範囲を使い、<code>X</code>の配列の要素を<code>A</code>の5番目から7番目の要素に挿入することを指定します。速い方法では、<code>X</code>の要素で置き換える最初の要素（5番目）を指定するスカラーの添字を使います。</p>
+            <p class="Code">A = INTARR(10)</p>
+            <p class="Code">X = [1,1,1]</p>
+            <p class="Code">PRINT, 'A = ', A</p>
+            <p class="Code">; Slow way:</p>
+            <p class="Code">t = SYSTIME(1) &amp; FOR i=0L,100000 DO A[4:6] = X &amp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT,'Slow way: ', SYSTIME(1)-t</p>
+            <p class="Code">PRINT, 'A = ', A</p>
+            <p class="Code">; Correct way is 4 times faster:</p>
+            <p class="Code">t = SYSTIME(1) &amp; FOR i=0L,100000 DO A[4] = X &amp; </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, 'Fast way: ', SYSTIME(1)-t</p>
+            <p class="Code">PRINT, 'A = ', A</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A =&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">Slow way:       0.47000003</p>
+            <p class="Code">A =&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">Fast way:       0.12100005</p>
+            <p class="Code">A =&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;0</p>
+            <p><code>X</code>が3要素の配列の場合、文<code>A[4] = X</code>により、IDLは配列<code>A</code>のインデックス4から始めて、<code>A</code>の後続の3つの要素を<code>X</code>の要素で置き換えます。IDLでの実装方法のため、<code>A[4] = X </code>は<code>A[4:6] = X</code>よりはるかに効率的です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Array_Subscript_Ranges.html">https://www.nv5geospatialsoftware.com/docs/Array_Subscript_Ranges.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Array_Subscript_Ranges.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

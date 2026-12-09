@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON_SERIALIZE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/J/JSON_SERIALIZE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/JSON_SERIALIZE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">JSON_SERIALIZE</h1>
+            <p>JSON_SERIALIZE関数は、IDLの変数を受け取り、JSON（JavaScript Object Notation）の文字列に変換します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>json_serialize.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <h4>IDLの値のLISTをJSONの文字列に変換する</h4>
+            <p class="Code">mylist = LIST(!TRUE, !NULL, 42, 3.14, "Hello")</p>
+            <p class="Code">json = JSON_SERIALIZE(mylist)</p>
+            <p class="Code">PRINT, json</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[true,null,42,3.14,"Hello"]</p>
+            <h4>キーと値のペアのHASHをJSONの文字列に変換する</h4>
+            <p class="Code">myhash = HASH("Planet", "Jupiter", "Index", 5, "Mass", 1.9d27, "Units", "kg")</p>
+            <p class="Code">json = JSON_SERIALIZE(myhash)</p>
+            <p class="Code">PRINT, json</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{"Planet":"Jupiter","Index":5,"Units":"kg","Mass":1.9e27}</p>
+            <h4>IDLの構造体をJSONの文字列に変換する</h4>
+            <p class="Code">struct = {PLANET: "Jupiter", INDEX: 5, MASS: 1.9d27, UNITS: "kg"}</p>
+            <p class="Code">json = JSON_SERIALIZE(struct)</p>
+            <p class="Code">PRINT, json</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{"PLANET":"Jupiter","INDEX":5,"MASS":1.9e27,"UNITS":"kg"}</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = JSON_SERIALIZE(<i>Value</i>, /LOWERCASE, /NANINF_LITERAL, PRECISION=<i>value</i>, /PRETTY)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、JSONの文字列を格納した文字列です。IDLの変数を変換するときは、次の規則が使われます。</p>
+            <ul>
+                <li>未定義の変数（または!NULL）は「null」になります。</li>
+                <li>ブール型の変数は、「true」または「false」として渡されます。</li>
+                <li>バイト型と整数型は、すべてそのまま渡されます。これらを<a href="json_parse.html">JSON_PARSE</a>で元に戻すと、LONG64型になります。</li>
+                <li>浮動小数点数は、すべてそのまま渡されますが、末尾のゼロは取り除かれます。これらを<a href="json_parse.html">JSON_PARSE</a>で元に戻すと、DOUBLE型になります。デフォルトでは、NaNとInfinityの値は、それぞれ文字列「NaN」と「Infinity」に変換されます。オプションについては、NANINF_LITERALキーワードとPRECISIONキーワードを参照してください。</li>
+                <li>文字列は、すべて二重引用符で囲まれます。次の特殊文字はエスケープされます: \\（バックスラッシュ）、\"（二重引用符）、\b（バックスペース、8b）、\f（改ページ、12b）、\n（改行、10b）、\r（復帰、13b）、\t（タブ、9b）。スラッシュはエスケープされない点に注意してください。そのため、得られるJSONの中でもURLは通常どおりの見た目になります。また、文字列「!NULL」は特殊な場合で、「null」の値に変換される点にも注意してください。</li>
+                <li>配列はJSONの<i>配列</i>になり、各要素は上記の規則で変換されます。</li>
+                <li>LISTの値はJSONの<i>配列</i>になり、リストの各要素は上記の規則で変換されます。</li>
+                <li>構造体のタグ名と値のペアはJSONの<i>オブジェクト</i>になり、各値は上記の規則で変換されます。LOWERCASEキーワードを使うと、タグ名を小文字にできます。</li>
+                <li>HASHのキーと値のペアはJSONの<i>オブジェクト</i>になり、各値は上記の規則で変換されます。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HASHはキーと値のペアを任意の順序で格納するため、得られるJSONの文字列でのキーと値のペアの順序は、ハッシュにキーを追加した順序と異なる場合があります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p><i>Value</i>は、IDLのスカラー、配列、<a href="hash.html">HASH</a>、<a href="list.html">LIST</a>、または構造体の変数でなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LOWERCASE</h3>
+            <p>デフォルトでは、IDLの構造体をシリアライズすると、得られるJSONの文字列では構造体のタグ名がすべて大文字になります。構造体のタグ名を小文字にするには、LOWERCASEキーワードを設定します。</p>
+            <h3 class="Keyword">NANINF_LITERAL</h3>
+            <p>デフォルトでは、NaNまたはInfinityの浮動小数点値をシリアライズすると、値は「NaN」や「Infinity」などの文字列としてシリアライズされます。これらの文字列の値はJSONの仕様に準拠していますが、JSONを解析したときにNaNやInfinityには戻りません。NANINF_LITERALキーワードを1に設定すると、これらの値は引用符なしのNaNまたはInfinityとしてシリアライズされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらの引用符で囲まれていない値はJSONの仕様に準拠していませんが、<a href="json_parse.html">JSON_PARSE</a>やPythonなど、一部のJSONパーサーでサポートされています。これらのJSONパーサーは、これらの値を認識し、NaNとInfinityの浮動小数点数を正しく返します。</p>
+            <h3 class="Keyword">PRECISION</h3>
+            <p>PRECISIONキーワードに1から17までの数を設定すると、浮動小数点数で出力する桁数を指定できます。デフォルトの精度は、単精度では8桁、倍精度では17桁です。精度を小さくするとJSONの文字列は小さくなりますが、数値を元に戻すときに精度が失われる場合があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>精度の設定にかかわらず、すべての数値から不要な末尾のゼロは自動的に取り除かれます。</p>
+            <h3 class="Keyword">PRETTY</h3>
+            <p>このキーワードを設定すると、改行と空白によるインデントを使った「整形された」形式でJSONを出力します。出力は、改行文字が埋め込まれたスカラーの文字列のままです。</p>
+            <h2 class="API">参考文献</h2>
+            <p>JSON（JavaScript Object Notation）は軽量のデータ交換形式で、人間にとって読み書きしやすく、機械にとって解析や生成がしやすい形式です。JSONはXMLの代わりとして設計され、JavaScriptプログラミング言語（Standard ECMA-262 3rd Edition - December 1999）のサブセットに基づいています。詳しくは、<a href="http://www.json.org/" target="_blank">http://www.json.org</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.4</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>すべてのバイト型の値を、（true/falseではなく）整数としてエンコードするように変更</p>
+                            <p>LOWERCASEキーワードを追加</p>
+                            <p>ブール型の変数をtrue/falseとしてエンコードするように変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">PRECISIONキーワードを追加</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.9</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">PRETTYキーワードを追加</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.1</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">NANINF_LITERALキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="json_parse.html">JSON_PARSE</a>, <a href="hash.html">HASH</a>, <a href="list.html">LIST</a>, <a href="httprequest.html">HttpRequest</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/JSON_SERIALIZE.html">https://www.nv5geospatialsoftware.com/docs/JSON_SERIALIZE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/JSON_SERIALIZE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

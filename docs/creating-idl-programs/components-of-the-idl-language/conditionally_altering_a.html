@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列要素の条件付き変更 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Conditionally_Altering_A.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Conditionally_Altering_A.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="arrays_3727706888_754337"></a>配列要素の条件付き変更</h1>
+            <p><a href="../../../ref/where.html#W_811389549_679886">WHERE</a>関数を使うと、特定の条件を満たす配列の要素を選択できます。たとえば、次の文は、</p>
+            <p class="Code">data[WHERE(data LT 0, /NULL)] = -1</p>
+            <p>dataの正の要素を変更せずに、負の要素をすべて-1に設定します。関数の結果<code>WHERE(data LT 0)</code>は、dataの負の要素の添字からなるベクトルです。このベクトルを添字として使うと、負の要素だけが変更されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>NULLキーワードを指定すると、一致するものがない場合に、WHERE関数は<a href="the_null_variable.html">!NULL</a>を返します。!NULLを添字として使っても何も表示されずに無視されるため、条件を満たす値があるかどうかにかかわらず、上記のコードの行は正しく実行されます。たとえば、0より小さい値はすべて-1に設定されます。0より小さい値がない場合は、データの値は変わらず、実行が続きます。</p>
+            <p>同様に、<code>A[WHERE(A GT 0)]</code>のような式でWHERE関数を使って配列の要素を選択できます。この式の結果は、<code>A</code>の要素のうち0より大きいものだけからなるベクトルです。</p>
+            <p>次の文は、対角線上が1で、それ以外がすべて0の5x5の単位行列を作成して表示します。</p>
+            <p class="Code">A = FLTARR(5, 5)</p>
+            <p class="Code">A[INDGEN(5) * 6] = 1</p>
+            <p class="Code">PRINT, A</p>
+            <p>次の文は、<code>A</code>の要素のうち値が0以下のものを-1に設定します。</p>
+            <p class="Code">A[WHERE(A LE 0, /NULL)] = -1</p>
+            <p class="Code">PRINT, A</p>
+            <p>この例では、ベクトル<code>data</code>にデータの要素が格納されていて、データの欠落が負の値で表されているとします。また、欠落が2つ以上隣り合うことはないとします。次の文は、すべての欠落を、隣り合う2つの正常な点の平均で置き換えます。</p>
+            <p class="Code">; Subscript vector of drop-outs.</p>
+            <p class="Code">bad = WHERE(data LT 0, /NULL)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Replace drop-outs with average of previous and next point.</p>
+            <p class="Code">if (bad NE !NULL) data[bad] = (data[bad - 1] + data[bad + 1]) / 2</p>
+            <p>この例では、次の処理が行われます。</p>
+            <ul>
+                <li>LT（より小さい）演算子を使って、dataと同じ次元を持ち、dataの要素のうち0より小さいものには1、0以上のものには0を格納した配列を作成します。この「欠落の配列」をWHERE関数の引数として使い、欠落の配列の要素のうち0でないものの1次元の<i>添字</i>を格納したベクトルを生成します。変数<code>bad</code>に格納される結果のベクトルには、dataの要素のうち0より小さいものの添字が格納されます。</li>
+                <li>式<code>data[bad - 1]</code>は、欠落の直前の点の値を格納したベクトルです。同様に、式<br><code>data[bad + 1]</code>は、欠落の直後の点の値を格納したベクトルです。</li>
+                <li>この2つのベクトルの平均が、元は欠落していた点<code>data[bad]</code>に格納されます。</li>
+                <li>NULLキーワードにより、一致するものがない場合は必ず!NULLが返されます。平均を計算する前に、この値かどうかを調べます。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Conditionally_Altering_A.html">https://www.nv5geospatialsoftware.com/docs/Conditionally_Altering_A.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Conditionally_Altering_A.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

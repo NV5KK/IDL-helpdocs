@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CURVEFIT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CURVEFIT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CURVEFIT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CURVEFIT </h1>
+            <p>CURVEFIT関数は、勾配展開アルゴリズムを使って、任意の数のパラメーターを持つユーザー指定の関数に対する非線形最小二乗フィッティングを計算します。ユーザー指定の関数には、偏導関数がわかっているか近似できる、任意の非線形関数を使えます。反復は、カイ二乗が指定した量だけ変化するまで、または最大反復回数に達するまで行われます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>curvefit.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CURVEFIT( <i>X</i>, <i>Y</i>, <i>Weights</i>, <i>A</i> [,&nbsp;<i>Sigma</i>] [,&nbsp;<a href="#C_854643309_1024958">CHISQ</a>=<i>variable</i>] [,&nbsp;/<a href="#C_854643309_1024093">DOUBLE</a>] [,&nbsp;<a href="#C_854643309_148399">FITA</a>=<i>vector</i>] [,&nbsp;<a href="#C_854643309_1118305">FUNCTION_NAME</a>=<i>string</i>] [,&nbsp;<a href="#C_854643309_150209">ITER</a>=<i>variable</i>] [,&nbsp;<a href="#C_854643309_150211">ITMAX</a>=<i>value</i>] [,&nbsp;/<a href="#C_854643309_150222">NODERIVATIVE</a>] [,&nbsp;<a href="#C_854643309_1107869">STATUS</a>={0 | 1 | 2}] [,&nbsp;<a href="#C_854643309_1108021">TOL</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_1053331">YERROR</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>関数のフィッティングによって得られた、従属変数の値のベクトルを返します。<i>A</i>が倍精度の場合、またはDOUBLEキーワードを設定した場合は、計算は倍精度の演算で行われます。それ以外の場合は、単精度の演算で行われます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>独立変数の値を格納した<i>n</i>要素のベクトルです。<i>X</i>には、整数型、浮動小数点型、倍精度浮動小数点型を使えます。</p>
+            <p>多変量のモデルでは、<i>X</i>に<i>n x m </i>または<i>m x n</i>の配列も指定できます。ここで、<i>n</i>は値の数、mは独立変数の数です。この場合は、<i>X</i>の次元を正しく解釈するようにフィッティングの関数を書く必要があります。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数のベクトルです。<i>Y</i>は、ユーザー定義の関数が返す<i>F</i>と同じ数の要素を持たなければなりません。</p>
+            <h3 class="Argument">Weights</h3>
+            <p>測定器による（ガウス）重みの場合は、<i>Weights</i><sub>i</sub>&nbsp;=&nbsp;1.0/standard_deviation(<i>Y</i><sub>i</sub>)<sup>2</sup>を設定します。統計的な（ポアソン）重みの場合は、<i>Weights</i><sub>i</sub>&nbsp;=&nbsp;1.0/<i>Y</i><sub>i</sub>とします。重みを付けない場合は、<i>Weights</i><sub>i</sub>&nbsp;=&nbsp;1.0を設定します。<i>Weights</i>に未定義の変数を設定した場合は、重みは使われません。点をフィッティングに含めない場合は、Weights<sub>i</sub>を0に設定します。</p>
+            <h3 class="Argument">A</h3>
+            <p>ユーザー指定の関数の項の数と同じ数の要素を持ち、各パラメーターの初期推定値を格納したベクトルです。戻るときに、ベクトル<i>A</i>にはフィッティングしたモデルのパラメーターが格納されます。</p>
+            <h3 class="Argument">Sigma</h3>
+            <p>出力ベクトル<i>A</i>の要素の標準偏差のベクトルを格納する名前付き変数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Weights</i>を省略した場合は、指定したモデルがデータの正しいモデルであると仮定していることになるため、独立した適合度の検定はできません。この場合、<i>Sigma</i>引数で返される値には、SQRT(CHISQ/(<i>N</i>-<i>M</i>))が掛けられます。ここで、<i>N</i>は<i>X</i>の点の数、<i>M</i>は係数の数です。詳しくは、<i>Numerical Recipes in C (Second Edition)</i>の15.2節を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_1024958"></a>CHISQ</h3>
+            <p>このキーワードに名前付き変数を設定すると、測定誤差で重み付けしたカイ二乗の適合度の統計量の値が格納されます。</p>
+            <p>
+                <img src="../img/7f98a64065717791.jpg" alt="">
+            </p>
+            <p>ここで、D<sub class="italic">f</sub> = <i>N - M</i>は自由度（<i>N</i>は<i>X</i>の点の数、<i>M</i>は係数の数）、Wは重みの値、Y<i>fit</i>は結果です。</p>
+            <h3 class="Keyword"><a name="C_854643309_1024093"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="C_854643309_148399"></a>FITA</h3>
+            <p>このキーワードには、<i>A</i>と同じ数の要素を持つベクトルを設定します。固定するパラメーターには0を、フィッティングする<i>A</i>の要素には0以外の値を格納します。指定しない場合は、すべてのパラメーターが固定されないものとみなされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NODERIVATIVEキーワードを設定した場合、CURVEFITは、パラメーターごとに、そのパラメーターの値を小さなイプシロンだけ増やして関数を1回ずつ呼び出し、偏導関数を計算します。この呼び出しは、固定したパラメーターを含むすべてのパラメーターについて行われます。実際のフィッティングの処理の間は、IDLは固定したパラメーターが一定のままになるようにします。</p>
+            <h3 class="Keyword"><a name="C_854643309_1118305"></a>FUNCTION_NAME</h3>
+            <p>このキーワードには、フィッティングする関数の名前を指定します。このキーワードを省略した場合、CURVEFITはIDLのプロシージャ<code>FUNCT</code>を使うものとみなします。<code>FUNCT</code>がまだコンパイルされていない場合、IDLは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>funct.pro</code>からこの関数をコンパイルします。<code>FUNCT</code>は、ガウス関数と2次多項式の和を評価します。</p>
+            <p>フィッティングする関数は、IDLのプロシージャとして書き、CURVEFITを呼び出す前にコンパイルしておく必要があります。このプロシージャは、<i>X</i>（独立変数）と<i>A</i>（フィッティングする関数のパラメーターの初期値）の値を受け取り、<i>F</i>（<i>X</i>での関数の値）と、必要に応じて<i>PDER</i>（偏導関数の2次元の配列）の値を返す必要があります。</p>
+            <p><i>F</i>の戻り値は、<i>Y</i>と同じ数の要素を持たなければなりません。<i>PDER </i>の戻り値（指定する場合）は、次元が<br>[N_ELEMENTS(<i>Y</i>), N_ELEMENTS(<i>A</i>)]の2次元の配列でなければなりません。</p>
+            <p>関数の例については、後述の<i>例</i>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_150209"></a>ITER</h3>
+            <p>このキーワードに名前付き変数を設定すると、実際に行われた反復の回数が格納されます。</p>
+            <h3 class="Keyword"><a name="C_854643309_150211"></a>ITMAX</h3>
+            <p>このキーワードには、最大反復回数を設定します。デフォルト値は20です。</p>
+            <h3 class="Keyword"><a name="C_854643309_150222"></a>NODERIVATIVE</h3>
+            <p>このキーワードを設定すると、FUNCTION_NAMEキーワードで指定したルーチンに偏導関数を求めません。偏導関数は、CURVEFITが前進差分を使って推定します。解析的な導関数が使える場合は、常にそれを使ってください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1107869"></a>STATUS</h3>
+            <p>このキーワードに名前付き変数を設定すると、計算の状態を表す整数が格納されます。返される値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>計算は成功しました。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>計算は失敗しました。カイ二乗が際限なく増加しました。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>計算はITMAX回の反復で収束しませんでした。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="C_854643309_1108021"></a>TOL</h3>
+            <p>このキーワードには、目的の収束の許容値を指定します。1回の反復でのカイ二乗の相対的な減少がTOLより小さくなると、ルーチンは戻ります。デフォルト値は1.0&nbsp;x &nbsp;10<sup>-3</sup>です。</p>
+            <h3 class="Keyword"><a name="C_854643309_1053331"></a>YERROR</h3>
+            <p>このキーワードに名前付き変数を設定すると、YFITとYの間の標準誤差が格納されます。</p>
+            <h2 class="API">例</h2>
+            <p>配列<i>X</i>と<i>Y</i>に格納された標本のペアに、<code>F(x)&nbsp;=&nbsp;a&nbsp;*&nbsp;exp(b*x)&nbsp;+&nbsp;c</code>の形の関数をフィッティングします。偏導関数は、記号的に簡単に計算できます。</p>
+            <p class="Code">df/da = EXP(b*x)</p>
+            <p class="Code">df/db = a * x * EXP(b*x)</p>
+            <p class="Code">df/dc = 1.0</p>
+            <p>まず、<i>X</i>を受け取って<code>F(x)</code>と偏導関数を返すプロシージャを定義します。Aは、値<code>a</code>、<code>b</code>、<code>c</code>を格納した配列である点に注意してください。</p>
+            <p class="Code">PRO gfunct, X, A, F, pder</p>
+            <p class="Code">&nbsp;&nbsp;bx = EXP(A[1] * X)</p>
+            <p class="Code">&nbsp;&nbsp;F = A[0] * bx + A[2]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;If the procedure is called with four parameters, calculate the</p>
+            <p class="Code">;partial derivatives.</p>
+            <p class="Code">&nbsp;&nbsp;IF N_PARAMS() GE 4 THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;pder = [[bx], [A[0] * X * bx], [replicate(1.0, N_ELEMENTS(X))]]</p>
+            <p class="Code">END</p>
+            <p>定義した関数に対するフィッティングを計算します。まず、独立変数と従属変数を定義します。</p>
+            <p class="Code">X = FLOAT(INDGEN(10))</p>
+            <p class="Code">Y = [12.0, 11.0, 10.2, 9.4, 8.7, 8.1, 7.5, 6.9, 6.5, 6.1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define a vector of weights.</p>
+            <p class="Code">weights = 1.0/Y</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Provide an initial guess of the function’s parameters.</p>
+            <p class="Code">A = [10.0,-0.1,2.0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Compute the parameters.</p>
+            <p class="Code">yfit = CURVEFIT(X, Y, weights, A, SIGMA, FUNCTION_NAME='gfunct')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print the parameters returned in A.</p>
+            <p class="Code">PRINT, 'Function parameters: ', A</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Function parameters:       9.91120    -0.100883      2.07773</p>
+            <p>したがって、データに最もよく適合する関数は次のとおりです。</p>
+            <p class="indent"><i>f </i>(<i>x</i>) = 9.91120(<i>e</i><sup>-0.100883x</sup>) + 2.07773</p>
+            <p>多変量の入力の使い方を示す、CURVEFITの別の例です。モデルの関数は次のとおりです。</p>
+            <p class="Code">   Z = A X^B  +  C X Y  +  D Y^E</p>
+            <p>次のプログラムをクリックします。</p>
+            <p class="Code">PRO mymulticurvefit, XY, A, F, PDER<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X = XY[*,0]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Y = XY[*,1]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;F = A[0]*X^A[1] + A[2]*X*Y + A[3]*Y^A[4]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDER = [[X^A[1]], [A[0]*X^A[1]*ALOG(X)], $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[X*Y], [Y^A[4]], [A[3]*Y^A[4]*ALOG(Y)]] <br>END</p>
+            <p>次に、クリックしてコマンドラインで次のコマンドを実行し、プロットと重ね描きの出力を表示します。</p>
+            <p class="Code">seed = 1<br>n = 1000<br>X = 2*RANDOMU(seed, n)<br>Y = 2*RANDOMU(seed, n)<br>XY = [[X], [Y]]<br>A = [-3, 2, 5, 3, 3]<br>noise = RANDOMN(seed, n)<br>Z = A[0]*X^A[1] + A[2]*X*Y + A[3]*Y^A[4] + noise<br><br>;Provide an initial guess of the function's parameters. <br>A = [1d, 1, 1, 1, 1]<br><br>;Compute the parameters. <br>yfit = CURVEFIT(XY, Z, weights, A, $<br>FUNCTION_NAME='mymulticurvefit') <br><br>PRINT, 'Function parameters: ', A <br><br>; Plot the original data as scattered points.<br>iPlot, X, Y, Z, /SCATTER<br><br>; Create a 2D surface of the final fit.<br>X1 = 2*FINDGEN(101)/100<br>X = REBIN(X1, 101, 101)<br>Y = TRANSPOSE(X)</p>
+            <p class="Code">Z = A[0]*X^A[1] + A[2]*X*Y + A[3]*Y^A[4] <br>iSurface, Z, X1, X1, /OVERPLOT</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>YERRORキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>FITAキーワードとSTATUSキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="comfit.html">COMFIT</a>, <a href="gauss2dfit.html">GAUSS2DFIT</a>, <a href="gaussfit.html">GAUSSFIT</a>, <a href="lmfit.html">LMFIT</a>, <a href="poly_fit.html">POLY_FIT</a>, <a href="regress.html">REGRESS</a>, <a href="sfit.html">SFIT</a>, <a href="svdfit.html">SVDFIT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CURVEFIT.html">https://www.nv5geospatialsoftware.com/docs/CURVEFIT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CURVEFIT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HASH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HASH.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/hash@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/HASH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine"><a name="L_826528365_1077832"></a><a name="L_826528365_61288"></a>HASH</h1>
+            <p>HASH関数は、新しいハッシュを作成します。<i>ハッシュ</i>は、異なるデータ型のキーと値のペアを格納できる複合データ型です。スカラー、配列、構造体、ポインター、オブジェクト参照、<a href="list.html">リスト</a>、ほかのハッシュを、任意に組み合わせて格納できます。</p>
+            <p>ハッシュには、次の性質があります。</p>
+            <ul>
+                <li>ハッシュの要素には順序がなく、スカラーのキーでインデックスが付けられます。順序を保持する必要がある場合は、<a href="orderedhash.html">ORDEREDHASH</a>を使えます。</li>
+                <li>キーには、スカラーの文字列または数値を使えます。文字列のキーは、FOLD_CASEキーワードを設定しない限り、大文字と小文字を区別します。大文字と小文字を区別せず、「ドット」表記でもアクセスできるキーが必要な場合は、<a href="dictionary.html">DICTIONARY</a>を使えます。</li>
+                <li>ハッシュのサイズは変更でき、要素を追加・削除すると大きくなったり小さくなったりします。</li>
+                <li>ハッシュの個々の要素は、パフォーマンスを損なわずに値やデータ型を変更できます。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLの配列の構文を使ってハッシュの要素にアクセスできますが、ハッシュはすべての場合に配列と同じように動作するわけではないことに注意してください。ハッシュの特徴の詳しい説明については、後述の説明を参照してください。</p>
+            <h3>メソッドとその他の情報</h3>
+            <ul>
+                <li><a href="#Syntax">HASH( )</a></li>
+                <li><a href="#CountMethod">Hash::Count</a></li>
+                <li><a href="#Filter">Hash::Filter</a></li>
+                <li><a href="#HasKeyMethod">Hash::HasKey</a></li>
+                <li><a href="#IsEmptyMethod">Hash::IsEmpty</a></li>
+                <li><a href="#IsFoldCase">Hash::IsFoldCase</a></li>
+                <li><a href="#KeysMethod">Hash::Keys</a></li>
+                <li><a href="#Map">Hash::Map</a></li>
+                <li><a href="#Reduce">Hash::Reduce</a></li>
+                <li><a href="#RemoveMethod">Hash::Remove</a></li>
+                <li><a href="#ToStructMethod">Hash::ToStruct</a></li>
+                <li><a href="#ValuesMethod">Hash::Values</a></li>
+                <li><a href="#WhereMethod">Hash::Where</a></li>
+                <li><a href="#Concatenating">ハッシュの連結</a></li>
+                <li>
+                    <p><a href="#Comparing">ハッシュの比較</a></p>
+                    <ul>
+                        <li>EQ演算子</li>
+                        <li>NE演算子</li>
+                    </ul>
+                </li>
+                <li>
+                    <p><a href="#HashAccess">ハッシュへのアクセス</a></p>
+                    <ul>
+                        <li>1つの要素の取得</li>
+                        <li>1つの要素の挿入</li>
+                        <li>1つの要素の値の変更</li>
+                        <li>複数の要素の取得と新しいハッシュの作成</li>
+                        <li>複数の要素の挿入または値の変更</li>
+                        <li>ハッシュのコピー</li>
+                        <li>ハッシュの反復処理</li>
+                        <li>ハッシュ内の配列の要素へのアクセスと変更</li>
+                        <li>入れ子のハッシュの要素の自動作成</li>
+                    </ul>
+                </li>
+                <li>
+                    <p><a href="#HashInformation">ハッシュについての情報</a></p>
+                    <ul>
+                        <li>論理的な真偽</li>
+                        <li>論理否定</li>
+                        <li>N_ELEMENTS</li>
+                        <li>ISA</li>
+                        <li>TYPENAME</li>
+                        <li>HELP</li>
+                        <li>PRINT</li>
+                        <li>暗黙的な出力（Implied Print）</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>HASH関数とクラスは、8.8.1でPROのコードからC/C++のコードに移植されました。SAVEFILE_CLEANUPプロシージャを実行すると、古いSAVEファイルを調べて、IDL 8.8.1以降で問題を起こす可能性のあるルーチンを取り除けます。詳しくは、<a href="savefile_cleanup.html">SAVEFILE_CLEANUP</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <h4>キーに文字列を使って、3つのキーと値のペアを格納したハッシュを作成する</h4>
+            <p class="Code">hash = HASH("one", 1.0, "blue", [255,0,0], "Pi", !DPI)</p>
+            <p class="Code">PRINT, N_ELEMENTS(hash)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">3</p>
+            <h4>数値と文字列のキーが混在したハッシュを作成する</h4>
+            <p class="Code">hash = HASH(80301, 'Boulder', 'Joe', 48236)</p>
+            <p class="Code">PRINT, hash[80301]</p>
+            <p class="Code">PRINT, hash['Joe']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Boulder</p>
+            <p class="Code">48236</p>
+            <h4>リストのすべての要素を格納したハッシュを作成する</h4>
+            <p class="Code">keys = ['A', 'B', 'C', 'D', 'E', 'F', 'G']</p>
+            <p class="Code">values = LIST('one', 2.0, 3, 4l, PTR_NEW(5), {n:6}, COMPLEX(7,0))</p>
+            <p class="Code">hash = HASH(keys, values)</p>
+            <p class="Code">PRINT, N_ELEMENTS(hash)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">7</p>
+            <h4>構造体からハッシュを作成し、下位の構造体もハッシュに変換する</h4>
+            <p class="Code">struct = {FIELD1: 4.0, FIELD2: {SUBFIELD1: "hello", SUBFIELD2: 3.14}}</p>
+            <p class="Code">hash = HASH(struct, /EXTRACT)</p>
+            <p class="Code">PRINT, hash</p>
+            <p class="Code">PRINT, hash['FIELD2']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">FIELD2: HASH  &lt;ID=25  NELEMENTS=2&gt;</p>
+            <p class="Code">FIELD1:       4.00000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">SUBFIELD1: hello</p>
+            <p class="Code">SUBFIELD2:       3.14000</p>
+            <h2 class="API"><a name="Syntax"></a>構文</h2>
+            <p class="Syntax"><i>Result</i> = HASH( <i>Key<sub>1</sub></i>, <i>Value<sub>1</sub></i>, <i>Key<sub>2</sub></i>,
+		<i>Value<sub>2</sub></i>, ... <i>Key<sub>n</sub></i>, <i>Value<sub>n</sub></i>,&nbsp;/<a href="#EXTRACT">EXTRACT</a>,&nbsp;/<a href="#FOLD_CASE">FOLD_CASE</a>, /<a href="#NO_COPY">NO_COPY</a> )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = HASH( <i>Keys</i>, <i>Values</i>,&nbsp;/<a href="#EXTRACT">EXTRACT</a>,&nbsp;/<a href="#FOLD_CASE">FOLD_CASE</a> )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = HASH( <i>Keys</i> ,&nbsp;/<a href="#FOLD_CASE">FOLD_CASE</a> )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = HASH( <i>Structure</i>,&nbsp;/<a href="#EXTRACT">EXTRACT</a>,&nbsp;/<a href="#FOLD_CASE">FOLD_CASE</a>, /<a href="#LOWERCASE">LOWERCASE</a>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したハッシュへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Key<sub>n</sub></h3>
+            <p>各<i>Key</i>引数には、スカラーの文字列または数値を指定できます。対応する<i>Value</i>には、!NULLを含む任意のIDLのデータ型のスカラーまたは配列を指定できます。</p>
+            <p>各<i>Key</i>引数には、配列またはリストも指定できます。その場合、対応する<i>Value</i>は、スカラー、配列、リストのいずれかでなければなりません。<i>Value</i>がスカラーの場合は、その値がすべてのキーにコピーされます。<i>Value</i>が配列またはリストの場合は、キーと同じ数の要素を持っていなければなりません。この場合、<i>Key</i>と<i>Value</i>の各要素が、別々のキーと値のペアとして挿入されます。入力の引数の中に同じキーが複数回現れる場合は、最後の値が保持されます。</p>
+            <p><i>Keys</i>だけを（スカラー、配列、リストのいずれかで）指定した場合は、対応する値にはデフォルト値の!NULLが設定されます。</p>
+            <p>キーも値も指定しない場合は、空のハッシュが返されます。</p>
+            <p>文字列のキーは、FOLD_CASEキーワードを設定しない限り、大文字と小文字を区別します。たとえば、"Abc"と"abc"は2つの別々のキーとみなされます。数値のキーでは、実際のデータ型は関係なく、数値だけが使われます。たとえば、1b（バイト型）、1（短整数型）、1.0（浮動小数点型）は、すべて同じキーとみなされます。ただし、浮動小数点演算の精度のため、単精度と倍精度のキーは異なる数とみなされる場合がある点に注意してください。たとえば、0.1（浮動小数点型）と0.1d（倍精度浮動小数点型）は同じキーとみなされません。</p>
+            <h3 class="Argument">Value<sub>n</sub></h3>
+            <p>各<i>Value</i>引数には、<a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>を含む任意のIDLのデータ型の変数または式を指定できます。</p>
+            <h3 class="Argument">Structure</h3>
+            <p>キーや値を渡す代わりに、IDLの構造体を1つ渡すこともできます。この場合は、構造体の各タグと値のペアがハッシュに挿入されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>構造体自体はキーと値のペアに分解されますが、EXTRACTキーワードを設定しない限り、構造体内の下位の構造体は、そのキーに対する1つの「値」として渡されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="EXTRACT"></a>EXTRACT</h3>
+            <p>デフォルトでは、すべての値はそのままハッシュに格納されます。EXTRACTキーワードを設定すると、構造体である値は、キーと値のペアに分解されます（下位の構造体も再帰的に分解されます）。</p>
+            <h3 class="Keyword"><a name="FOLD_CASE"></a>FOLD_CASE</h3>
+            <p>デフォルトでは、文字列のキーは大文字と小文字を区別します。たとえば、"Abc"と"abc"は2つの別々のキーとみなされます。FOLD_CASEキーワードを設定すると、キーへのアクセス、新しいキーの追加、キーの削除、値の変更の際に、文字列のキーの大文字と小文字が無視されます。次に例を示します。</p>
+            <p class="Code">h = HASH('My key', 1, /FOLD_CASE)</p>
+            <p class="Code">h['MY KEY'] = 2</p>
+            <p class="Code">print, h['my key']</p>
+            <p class="Code">print, h.Keys()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2</p>
+            <p class="Code">My key</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例のように、キーの照合では大文字と小文字を区別しなくても、HASHは常に、最初に設定したときのキーの大文字と小文字を保持します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FOLD_CASEを設定すると、このHASHから（たとえば配列のインデックスや「+」演算子で）返されるほかのハッシュにも、FOLD_CASEのフラグが設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>数値のキーでは、FOLD_CASEキーワードは効果がありません。</p>
+            <h3 class="Keyword"><a name="NO_COPY"></a>NO_COPY</h3>
+            <p>NO_COPYキーワードを設定すると、値のデータは<i>Value</i>変数から取り除かれ、ハッシュの変数に直接結び付けられます。デフォルトでは、入力した値のコピーを作成します。</p>
+            <h3 class="Keyword"><a name="LOWERCASE"></a>LOWERCASE</h3>
+            <p>デフォルトでは、構造体からキーと値のペアを取り出すと、キーはすべて大文字になります。このキーワードを設定すると、すべてのキーを小文字にします。入力が構造体でない場合、このキーワードは無視されます。</p>
+            <h1 class="ObjMethod"><a name="CountMethod"></a>Hash::Count</h1>
+            <p>Hash::Count関数メソッドは、ハッシュの要素の数を返します。必要に応じて、Hash::Countメソッドで、指定した値に一致する要素の数を返すこともできます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= hash.Count( [<i>Value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>デフォルトでは、ハッシュの要素の数を表す整数を返します。<i>Value </i>を指定した場合は、ハッシュ内での<i>Value </i>の出現回数を表す整数を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>値の比較に使われる規則については、Hash::Whereメソッドを参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>ハッシュ内で検索する値です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Filter"></a>Hash::Filter</h1>
+            <p>Hash::Filterメソッドは、ハッシュの各値をブール型のフィルター関数または<a href="lambda.html">Lambda</a>関数に通し、テストに合格した値だけを返します。</p>
+            <h2 class="API">例</h2>
+            <p>素数だけを残す、<code>myfilterfunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function myfilterfunction, value</p>
+            <p class="Code_Indented">return, value le 3 || MIN(value mod [2:FIX(SQRT(value))])</p>
+            <p class="Code">end</p>
+            <p>作成した関数を使って、ハッシュ内の素数だけを返します。</p>
+            <p class="Code">var = HASH('A', 4, 'B', 5, 'C', 499, 'D', 1000)</p>
+            <p class="Code">newvar = var.Filter('myfilterfunction')</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IDL&gt; newvar</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"B": 5,</p>
+            <p class="Code_Indented">"C": 499</p>
+            <p class="Code">}</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = HASH('A', 4, 'B', 5, 'C', 499, 'D', 1000)</p>
+            <p class="Code">newvar = var.Filter(Lambda(n:n le 3 || MIN(n mod [2:FIX(SQRT(n))])))</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = hash.Filter( <i>Function</i>, <i>Args</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、入力値に対してフィルター関数が0以外の数を返したキーと値のペアだけを格納したハッシュです。条件を満たす値がない場合は、空のハッシュを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、入力値がフィルターのテストに「合格」した場合は0以外の値、「不合格」の場合は0を格納したスカラー値にします。</p>
+            <h3 class="Argument">Args</h3>
+            <p>フィルター関数やLambda関数に渡す追加の引数を、いくつでも指定できます。各引数は、スカラーまたはハッシュでなければなりません。スカラーの引数では、::Filterはフィルター関数を呼び出すたびに同じスカラー値を渡します。ハッシュの引数では、::Filterは現在のキーに対応する値を取り出し、スカラーとしてフィルター関数に渡します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>引数がハッシュの場合は、入力のハッシュと同じキーを持っていなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="HasKeyMethod"></a>Hash::HasKey</h1>
+            <p>Hash::HasKey関数メソッドは、キーまたはキーの集まりがハッシュに存在するかどうかを調べます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">hash = HASH('black', 0, 'gray', 128, 'grey', 128, 'white', 255)</p>
+            <p class="Code">print, hash.HasKey('gray')</p>
+            <p class="Code">print, hash.HasKey(['grey','red','white'])</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1</p>
+            <p class="Code">1 0 1</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = hash.HasKey(<i>Keys </i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Keys</i>がスカラーの場合は、キーがハッシュに存在すればスカラーの1を、存在しなければ0を返します。<i>Keys</i>が配列またはリストの場合は、0または1の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Keys</h3>
+            <p>スカラーのキー、またはキーの配列かリストです。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="IsEmptyMethod"></a>Hash::IsEmpty</h1>
+            <p>Hash::IsEmpty関数メソッドは、ハッシュが空かどうかを調べます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= hash.IsEmpty( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ハッシュの要素が0個の場合は1を、それ以外の場合は0を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="IsFoldCase"></a>Hash::IsFoldCase</h1>
+            <p>Hash::IsFoldCase関数メソッドは、ハッシュが大文字と小文字を区別しないキーを使っているかどうか（つまり、ハッシュがFOLD_CASEを指定して作成されたかどうか）を調べます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= hash.IsFoldCase( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ハッシュが大文字と小文字を区別しないキーを使っている場合はブール型のTrue（1）を、それ以外の場合はFalse（0）を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="KeysMethod"></a>Hash::Keys</h1>
+            <p>Hash::Keys関数メソッドは、ハッシュのすべてのキーを格納した<a href="list.html">LIST</a>を返します。ハッシュに項目を追加・削除しない限り、hash.Keys()とhash.Values()でのキーと値のペアの順序は同じままであることが保証されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="orderedhash.html">ORDEREDHASH</a>の場合は、キーと値のペアの順序は常に同じです。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">hash = HASH('black', 0, 'gray', 128, 'grey', 128, 'white', 255)</p>
+            <p class="Code">list = hash.Keys()</p>
+            <p class="Code">print, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">white</p>
+            <p class="Code">black</p>
+            <p class="Code">gray</p>
+            <p class="Code">grey</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = hash.Keys( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>すべてのキーを格納したリストを返します。ハッシュが空の場合は、空のリストを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="Map"></a>Hash::Map</h1>
+            <p>Hash::Mapメソッドは、ハッシュの各値をユーザー定義の関数または<a href="lambda.html">Lambda</a>関数に通します。</p>
+            <h2 class="API">例</h2>
+            <p>ファイル名に拡張子を追加する、<code>mymapfunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function mymapfunction, x, suffix</p>
+            <p class="Code_Indented">return, x +&nbsp;"." + suffix</p>
+            <p class="Code">end</p>
+            <p>作成した関数を使って、ハッシュを新しい値に変換します。</p>
+            <p class="Code">var = HASH('File1', 'a', 'File2', 'b')</p>
+            <p class="Code">; Each var value is passed in separately</p>
+            <p class="Code">newvar = var.Map('mymapfunction', 'pro')</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IDL&gt; var</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"File1": "a",</p>
+            <p class="Code_Indented">"File2": "b"</p>
+            <p class="Code">}</p>
+            <p class="Code">IDL&gt; newvar</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"File1": "a.pro",</p>
+            <p class="Code_Indented">"File2": "b.pro"</p>
+            <p class="Code">}</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = HASH('File1', 'a', 'File2', 'b')</p>
+            <p class="Code">; Each var value is passed in separately</p>
+            <p class="Code">newvar = var.Map(Lambda(x,suffix:x +&nbsp;"." + suffix), 'pro')</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = hash.Map( <i>Function</i>, <i>Args</i>, /KEYS)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、新しいキーと値のペアを格納したハッシュです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、スカラー値にします。</p>
+            <h3 class="Argument">Args</h3>
+            <p>関数がそれらの引数を受け取るように書かれていれば、ユーザー定義の関数やLambda関数に渡す追加の引数を、いくつでも指定できます。</p>
+            <p>引数が別のハッシュの場合は、入力のハッシュと同じキーを持っていなければなりません。この場合、::Mapは現在のキーに対応する値を取り出し、スカラーとして関数に渡します。</p>
+            <p>引数がハッシュ以外の型の場合は、そのまま渡されます。これには配列やリストも含まれます。::Mapメソッドはこれらの引数にインデックスでアクセスせず、配列やリスト全体への参照をそのまま渡します。</p>
+            <p>通常は、マップ関数の中からハッシュのキーにはアクセスできません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">KEYS</h3>
+            <p>デフォルトでは、::Mapメソッドは、マップ関数の中からハッシュのキーにアクセスできるようにはせず、値をほかの引数と一緒に渡すだけです。/KEYSキーワードを設定すると、各値に対応するハッシュのキーが、マップ関数の最後の引数として渡されます。次に例を示します。</p>
+            <p class="Code">IDL&gt; var = HASH("key1", "A", "key2", "B")</p>
+            <p class="Code">IDL&gt; result = var.Map(Lambda('value,sep,key: key + sep + value'), "=", /keys)</p>
+            <p class="Code">IDL&gt; result</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"key1": "key1=A",</p>
+            <p class="Code_Indented">"key2": "key2=B"</p>
+            <p class="Code">}</p>
+            <h1 class="ObjMethod"><a name="Reduce"></a>Hash::Reduce</h1>
+            <p>Hash::Reduceメソッドは、各データ値を累積的に、ユーザー定義の関数または<a href="lambda.html">Lambda</a>関数に通し、1つのスカラーの結果を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Reduceメソッドは、値がハッシュに追加された順序ではなく、ハッシュ内に格納されている順序で値を渡します。順序を保持するには、代わりに<a href="orderedhash.html">ORDEREDHASH</a>を使ってください。</p>
+            <h2 class="API">例</h2>
+            <p>配列を足し合わせる（または文字列を連結する）、<code>myreducefunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function myreducefunction, accumvalue, value</p>
+            <p class="Code_Indented">return, accumvalue + value</p>
+            <p class="Code">end</p>
+            <p>作成した関数を、キーと値のペアのハッシュに使います。</p>
+            <p class="Code">var = HASH('key1', 1, 'key2', 2, 'key3', 3, 'key4', 4)</p>
+            <p class="Code">newvar = var.Reduce('myreducefunction')</p>
+            <p class="Code">PRINT, newvar</p>
+            <p>IDLの出力:</p>
+            <p class="Code">10</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = HASH('key1', 1, 'key2', 2, 'key3', 3, 'key4', 4)</p>
+            <p class="Code">newvar = var.Reduce(Lambda(x,y:x+y))</p>
+            <p>次に、同じReduceの関数を文字列のキーで試します。ハッシュ内に文字列が格納されている順序が、値を追加した順序と同じでないことに注目してください。</p>
+            <p class="Code">var = HASH('key1', 'a', 'key2', 'b', 'key3', 'c', 'key4', 'd')</p>
+            <p class="Code">newvar = var.Reduce(Lambda(x,y:x+y))</p>
+            <p>IDLの出力:</p>
+            <p class="Code">badc</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = hash.Reduce( <i>Function</i>, <i>Args</i>, VALUE=<i>value</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、累積した結果を格納したスカラー値です。結果のデータ型は、呼び出す関数の結果の型によって決まります。</p>
+            <p>入力の要素が1つだけの場合は、関数を呼び出さずにその値が結果として返されます。ただし、VALUEキーワードを設定した場合は、関数が1回呼び出されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, accumvalue, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、現在の累積値（1つ目の引数）と現在の入力値（2つ目の引数）を組み合わせたスカラー値にします。</p>
+            <h3 class="Argument">Args</h3>
+            <p>ユーザー定義の関数やLambda関数に渡す追加の引数を、いくつでも指定できます。各引数は、スカラーまたはハッシュでなければなりません。スカラーの引数では、::Reduceは関数を呼び出すたびに同じスカラー値を渡します。ハッシュの引数では、::Reduceは現在のキーに対応する値を取り出し、スカラーとして関数に渡します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>引数がハッシュの場合は、入力のハッシュと同じキーを持っていなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">VALUE</h3>
+            <p>このキーワードには、開始値を設定します。このキーワードを設定すると、この値が入力の最初の要素と一緒に関数に渡されます。このキーワードを設定しない場合は、最初の2つの要素が関数に渡されます。</p>
+            <h1 class="ObjMethod"><a name="RemoveMethod"></a>Hash::Remove</h1>
+            <p>Hash::Removeメソッドは、ハッシュから要素を削除し、必要に応じて削除した値を返します。</p>
+            <h2 class="API">例</h2>
+            <p>ハッシュを作成し、その内容を出力します。</p>
+            <p class="Code">hash = HASH("one", 1.0, "blue", [255,0,0], "Pi", !DPI)</p>
+            <p class="Code">PRINT, hash</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Pi, 3.141592798.6</p>
+            <p class="Code">blue, 255       0       0</p>
+            <p class="Code">one, 1.00000</p>
+            <p>次に、ハッシュの要素をいくつか削除し、もう一度内容を出力します。</p>
+            <p class="Code">hash.Remove, ["one", "Pi"]</p>
+            <p class="Code">PRINT, hash</p>
+            <p class="Code">PRINT, N_ELEMENTS(hash)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">blue, 255       0       0</p>
+            <p class="Code">1</p>
+            <p>次に、ハッシュから要素を1つ削除し、削除した値を出力します。</p>
+            <p class="Code">PRINT, hash.Remove()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">255       0       0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">hash.Remove [,&nbsp;<i>Keys</i>] [,&nbsp;/ALL]</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = hash.Remove( [, <i>Keys</i>] [,&nbsp;/ALL] )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Keys</i>がスカラーまたは1要素の配列の場合、結果は値そのものです。<i>Keys</i>がキーの配列またはリストの場合、結果は削除したキーと値のペアを格納したハッシュです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ハッシュが空の場合、Hash::Remove()関数メソッドを呼び出すとエラーが発生します。Hash::Removeプロシージャメソッドは、何も表示せずに戻ります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Keys</h3>
+            <p>削除するスカラーのキー、またはキーの配列かリストです。<i>Keys</i>を指定しない場合、または<i>Keys</i>が未定義の変数か!nullの場合は、任意に選ばれた要素が1つ削除されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ALL</h3>
+            <p>このキーワードを設定すると、<i>Hash</i>のすべてのエントリーを削除します。ハッシュは空になりますが、存在し続けます。</p>
+            <h1 class="ObjMethod"><a name="ToStructMethod"></a>Hash::ToStruct</h1>
+            <p>Hash::ToStruct関数メソッドは、ハッシュのすべての要素をタグと値のペアに変換して格納した、IDLの構造体を返します。文字列でないキーは、構造体に含まれません。文字列のキーは、IDLの識別子の規則にできるだけ合うように変換されます。たとえば、先頭や末尾の空白は取り除かれ、文字列内の特殊文字はアンダースコアに変換されて、有効なIDLのタグ名になります。値が未定義（!NULL）の場合も、（MISSINGキーワードを設定しない限り）飛ばされます。</p>
+            <p>IDLの識別子は、英字で始まらなければならない点に注意してください。続く文字には、英字、数字、アンダースコア、ドル記号を使えます。大文字と小文字は区別されません。</p>
+            <p>ハッシュはキーと値のペアを任意の順序で格納するため、同じ構造体を使ってハッシュを作成した場合でも、得られる構造体のタグの順序は任意になります。<a href="orderedhash.html">ORDEREDHASH</a>の場合は、タグの順序は入力の構造体と同じになります。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">hash = HASH('black', 0, 'gray', 128, 'grey', 128, 'white', 255, 'light red', 200)</p>
+            <p class="Code">HELP, hash.ToStruct()</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLの出力:</p>
+            <p class="Code">** Structure &lt;332a8ca8&gt;, 5 tags, length=10, data length=10, refs=1:</p>
+            <p class="Code">LIGHT_RED       INT            200</p>
+            <p class="Code">WHITE &nbsp;&nbsp;&nbsp;&nbsp;          INT            255</p>
+            <p class="Code">BLACK&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;         INT              0</p>
+            <p class="Code">GRAY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;           INT            128</p>
+            <p class="Code">GREY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;           INT            128</p>
+            <p class="Code">&nbsp;</p>
+            <p>RECURSIVEキーワードを使った例:</p>
+            <p class="Code">struct = {FIELD1: 4.0, FIELD2: {SUBFIELD1: "hello", SUBFIELD2: 3.14}}</p>
+            <p class="Code">hash = HASH(struct, /EXTRACT)</p>
+            <p class="Code">PRINT, hash.ToStruct(/RECURSIVE)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{{ hello      3.14000}      4.00000}</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = hash.ToStruct(&nbsp;[, MISSING=<i>value</i>] [, /NO_COPY] [, /RECURSIVE] [, SKIPPED=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、キーと値のペアを格納したIDLの構造体です。ハッシュが空の場合、または有効なキーがない場合は、!NULLが返されます。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">MISSING</h3>
+            <p>このキーワードには、欠損した（!NULLの）値の代わりに返す値を設定します。Hash::ToStructメソッドは、デフォルトでは、値が!NULLのキーを飛ばします。</p>
+            <h3 class="Keyword">NO_COPY</h3>
+            <p>このキーワードを設定すると、ハッシュの各要素を出力の構造体に移動します。処理が終わると、ハッシュは空になります。</p>
+            <h3 class="Keyword">RECURSIVE</h3>
+            <p>このキーワードを設定すると、構造体内のHASHの値も、ToStruct()メソッドを使って構造体に変換されます。MISSING、NO_COPY、RECURSIVEキーワードは、再帰的なToStruct()の呼び出しにも渡されます。</p>
+            <h3 class="Keyword">SKIPPED</h3>
+            <p>このキーワードに名前付き変数を設定すると、飛ばされたすべてのキーを格納したLIST型の変数が返されます。キーは、次の場合に飛ばされます（結果の構造体に含まれません）。</p>
+            <ul>
+                <li>キーが文字列でない場合</li>
+                <li>キーがすでに構造体に存在する場合（キーは大文字と小文字を区別しますが、構造体のタグは区別しないため、このようなことが起こります）</li>
+                <li>キーに関連付けられた値が!NULLの場合（MISSINGキーワードを設定した場合を除く）</li>
+            </ul>
+            <h1 class="ObjMethod"><a name="ValuesMethod"></a>Hash::Values</h1>
+            <p>Hash::Values関数メソッドは、ハッシュのすべての値を格納した<a href="list.html">LIST</a>を返します。ハッシュに項目を追加・削除しない限り、hash.Keys()とhash.Values()でのキーと値のペアの順序は同じままであることが保証されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="orderedhash.html">ORDEREDHASH</a>の場合は、キーと値のペアの順序は常に同じです。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">hash = HASH('black', 0, 'gray', 128, 'grey', 128, 'white', 255)</p>
+            <p class="Code">list = hash.Values()</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">255</p>
+            <p class="Code">0</p>
+            <p class="Code">128</p>
+            <p class="Code">128</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = hash.Values( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>すべての値を格納したリストを返します。ハッシュが空の場合は、空のリストを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="WhereMethod"></a>Hash::Where</h1>
+            <p>Hash::Where関数メソッドは、特定の値を持つすべてのキーの<a href="list.html">LIST</a>を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、<a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html#expressions_2976722315_1033026">EQ</a>演算子を使った場合と同等の結果を返しますが、演算子では使えない追加のキーワードも用意されています。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、ランダムな整数1つと、ランダムな整数10個の配列（どちらも0から9の範囲）を生成します。Hash::Whereを使って、ハッシュ内にその値に一致するものがあるかどうかを調べます（ハッシュのキーは配列のインデックスです）。</p>
+            <p class="Code">keys = 'key' + STRTRIM(SINDGEN(10),2)</p>
+            <p class="Code">rndmVal = FIX(10 * RANDOMU(seed, 1))</p>
+            <p class="Code">rndmArr = FIX(10 * RANDOMU(seed, 10))</p>
+            <p class="Code">h = HASH(keys, rndmArr)</p>
+            <p class="Code">matches = h.Where(rndmVal)</p>
+            <p class="Code">PRINT, 'Random value = ', rndmVal</p>
+            <p class="Code">PRINT, 'Random array = ', rndmArr</p>
+            <p class="Code">HELP, matches</p>
+            <p class="Code">PRINT, 'Matching keys: ', matches, FORMAT=('(A)')</p>
+            <p>出力の例:</p>
+            <p class="Code">Random value =        8</p>
+            <p class="Code">Random array =        2       7       8       8       0       4       8       3       7       1</p>
+            <p class="Code">Matching keys:</p>
+            <p class="Code">key3</p>
+            <p class="Code">key2</p>
+            <p class="Code">key6</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= hash.Where( <i>Value </i>[, COMPLEMENT=<i>variable</i>] [, COUNT=<i>variable</i>] [, NCOMPLEMENT=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>その値を持つすべてのキーを格納したリストを返します。一致するものがない場合は、空のリストを返します。値の比較には、次の規則が使われます。</p>
+            <ul>
+                <li><i>Value </i>がスカラーの数値または文字列の場合、対応するハッシュの要素は同じ値に等しくなければなりません（型は異なっていてもかまいません）。</li>
+                <li><i>Value </i>が配列の場合、対応するハッシュの要素は、同じ長さで同一の値を持つ配列でなければなりません（型は異なっていてもかまいません）。</li>
+                <li><i>Value </i>がポインターまたはオブジェクトの場合、対応するハッシュの要素は、同じポインターまたはオブジェクト参照でなければなりません。</li>
+                <li><i>Value </i>が構造体の場合は、上記と同じ規則を使って、対応するハッシュの要素とタグごとに（入れ子の構造体も含めて）比較されます。</li>
+                <li><i>Value </i>が別のハッシュの場合は、2つのハッシュが（上記の規則を使って）キーごとに比較され、結果は、両方のハッシュに存在して同じ値を持つハッシュのキーを格納したリストになります。</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>!NULLを含む、任意のIDLのデータ型の変数または式です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">COMPLEMENT</h3>
+            <p>このキーワードに名前付き変数を設定すると、その値を持たないキーのリストが返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Value </i>が別のハッシュの場合、COMPLEMENTは、両方のハッシュのキーのうち、もう一方のハッシュに存在しないか、値が異なるすべてのキーを格納したリストになります。この場合、COMPLEMENTのキーの数は、元のどちらのハッシュのキーの数よりも多くなる場合があります。</p>
+            <h3 class="Keyword">COUNT</h3>
+            <p>このキーワードに名前付き変数を設定すると、一致した数が返されます。</p>
+            <h3 class="Keyword">NCOMPLEMENT</h3>
+            <p>このキーワードに名前付き変数を設定すると、COMPLEMENTのリスト内のキーの数が返されます。</p>
+            <h1>ハッシュについてのその他の情報</h1>
+            <h2 class="API"><a name="Concatenating"></a>ハッシュの連結</h2>
+            <p>2つのハッシュを組み合わせて新しいハッシュを作成するには、+演算子を使います。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2, 'keydup', 'abc')</p>
+            <p class="Code">hash2 = HASH('key3', 'three', 'key4', 4.0, 'keydup', 'xyz')</p>
+            <p class="Code">hash3 = hash1 + hash2</p>
+            <p class="Code">PRINT, hash3</p>
+            <p>IDLの出力:</p>
+            <p class="Code">keydup, xyz</p>
+            <p class="Code">key2, 2</p>
+            <p class="Code">key1, 1</p>
+            <p class="Code">key4, 4.00000</p>
+            <p class="Code">key3, three</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>2つのハッシュに重複するキーがある場合は、2つ目のオペランドの値が使われます。</p>
+            <p>+演算子を使って、ハッシュとIDLの構造体を組み合わせて新しいハッシュを作成することもできます。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2, 'keydup', 'abc')</p>
+            <p class="Code">struct = {tag1: 'mytagvalue', tag2: 2.0}</p>
+            <p class="Code">hash3 = hash1 + struct</p>
+            <p class="Code">PRINT, hash3</p>
+            <p>IDLの出力:</p>
+            <p class="Code">keydup: abc</p>
+            <p class="Code">key2:        2</p>
+            <p class="Code">key1:        1</p>
+            <p class="Code">TAG2:       2.00000</p>
+            <p class="Code">TAG1: mytagvalue</p>
+            <h2 class="API"><a name="Comparing"></a>ハッシュの比較</h2>
+            <h3>EQ</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">EQ演算子</a>は、2つのハッシュ、またはハッシュと値を比較します。2つのハッシュの場合、EQは、両方のハッシュに存在して同じ値を持つキーのリストを返します。ハッシュと値の場合、EQは、その値を持つキーのリストを返します。どちらの場合も、一致するものがなければ、空のリストが返されます。</p>
+            <p>たとえば、2つのハッシュを比較するには、次のようにします。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2, 'key3', 3, 'anotherkey', 3.14)</p>
+            <p class="Code">hash2 = HASH('key1', 1, 'key2', 2, 'key3', 3.5)</p>
+            <p class="Code">result = hash1 EQ hash2</p>
+            <p class="Code">HELP, result</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114775  NELEMENTS=2&gt;</p>
+            <p class="Code">key2</p>
+            <p class="Code">key1</p>
+            <p>ハッシュと値を比較するには、次のようにします。</p>
+            <p class="Code">hash = HASH('key1', 1.414, 'key2', 3.14, 'key3', 1.414)</p>
+            <p class="Code">result = hash EQ 1.414&nbsp;&nbsp;&nbsp;&nbsp;; (or 1.414 EQ hash)</p>
+            <p class="Code">HELP, result</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114789  NELEMENTS=2&gt;</p>
+            <p class="Code">key1</p>
+            <p class="Code">key3</p>
+            <p>ハッシュと、ハッシュ内にない値を比較するには、次のようにします。</p>
+            <p class="Code">hash = HASH('key1', 1.414, 'key2', 3.14, 'key3', 1.414)</p>
+            <p class="Code">result = hash EQ 2.718&nbsp;&nbsp;&nbsp;&nbsp;; (or 2.718 EQ hash)</p>
+            <p class="Code">HELP, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114817  NELEMENTS=0&gt;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>値の比較に使われる規則については、<a href="#WhereMethod">Hash::Where</a>メソッドを参照してください。</p>
+            <h3>NE</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">NE演算子</a>は、EQと逆の動作をします。2つのハッシュでのNEの結果は、両方のハッシュのキーのうち、もう一方のハッシュに存在しないか、値が異なるすべてのキーを格納したリストです。ハッシュと値でのNEの結果は、その値を持たないすべてのキーを格納したリストです。どちらの場合も、すべての要素が一致すれば、空のリストが返されます。</p>
+            <p>たとえば、2つのハッシュを比較するには、次のようにします。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2, 'key3', 3, 'anotherkey', 3.14)</p>
+            <p class="Code">hash2 = HASH('key1', 1, 'key2', 2, 'key3', 3.5)</p>
+            <p class="Code">result = hash1 NE hash2</p>
+            <p class="Code">HELP, result</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114843  NELEMENTS=2&gt;</p>
+            <p class="Code">anotherkey</p>
+            <p class="Code">key3</p>
+            <p>ハッシュと値を比較するには、次のようにします。</p>
+            <p class="Code">hash = HASH('key1', 1.414, 'key2', 3.14, 'key3', 1.414)</p>
+            <p class="Code">result = hash NE 1.414&nbsp;&nbsp;&nbsp;&nbsp;; (or 1.414 NE hash)</p>
+            <p class="Code">HELP, result</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114857  NELEMENTS=1&gt;</p>
+            <p class="Code">key2</p>
+            <p>ハッシュと!NULLの値を比較するには、次のようにします。</p>
+            <p class="Code">hash = HASH('key1', 1.414, 'key2', 3.14, 'key3', !NULL, 'key4', !NULL)</p>
+            <p class="Code">result = hash NE !NULL&nbsp;&nbsp;&nbsp;&nbsp;; (or !NULL NE hash)</p>
+            <p class="Code">HELP, result</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          LIST  &lt;ID=114817  NELEMENTS=2&gt;</p>
+            <p class="Code">key2</p>
+            <p class="Code">key1</p>
+            <h2 class="API"><a name="HashAccess"></a>ハッシュへのアクセス</h2>
+            <p>多くの場合、ハッシュを1次元の配列のようにみなして、IDLの標準の配列の構文を使ってハッシュの変数の要素にアクセスできます。</p>
+            <h3>1つの要素の取得</h3>
+            <p>ハッシュを変更せずに、ハッシュの1つの要素の値を新しい変数にコピーするには、配列の構文を使います。</p>
+            <p class="Code">value = hash[<i>Key</i>]</p>
+            <p>ここで、<i>Key</i>は、ハッシュ内の目的の要素のスカラーのキーです。</p>
+            <p>ハッシュの任意の要素を取得して削除するには、hash.Remove()メソッドを使います。</p>
+            <p class="Code">value = hash.Remove()</p>
+            <p>ハッシュの特定の要素を取得して削除するには、次のようにします。</p>
+            <p class="Code">value = hash.Remove(<i>Key</i>)</p>
+            <p>ここで、<i>Key</i>は、ハッシュ内の目的の要素のスカラーのキーです。</p>
+            <h3>1つの要素の挿入</h3>
+            <p>ハッシュに1つの値を挿入して、新しいハッシュの要素を作成するには、配列の構文を使います。</p>
+            <p class="Code">hash[<i>Key</i>] = <i>Value</i></p>
+            <p>ここで、<i>Value</i>は、新しいハッシュの要素に格納する値です。</p>
+            <h3>1つの要素の値の変更</h3>
+            <p>ハッシュの1つの要素の値を変更するには、配列の構文を使います。</p>
+            <p class="Code">hash[<i>Key</i>] = <i>Value</i></p>
+            <p>ここで、<i>Key</i>はハッシュ内の目的の要素のスカラーのキー、<i>Value</i>は新しい値です。</p>
+            <h3>複数の要素の取得と新しいハッシュの作成</h3>
+            <p>既存のハッシュの一部からなる新しいハッシュを作成するには、配列の構文を使います。</p>
+            <p class="Code">newHash = origHash[ <i>Keys</i> ]</p>
+            <p>ここで、<code><i>Keys</i></code>はキーの配列またはリストです。<code>newHash</code>は、<code>origHash</code>のキーと値のペアのコピーを格納した、新しいハッシュの変数です。</p>
+            <h3>複数の要素の挿入または値の変更</h3>
+            <p>既存のハッシュで置き換えるキーや追加するキーを配列またはリストで指定し、置き換える値を配列またはリストで指定すると、ハッシュの複数の要素の値を1回の操作で挿入または変更できます。</p>
+            <p class="Code">hash[ <i>Keys</i> ] = <i>Values</i></p>
+            <p>ここで、<code><i>Keys</i></code>はキーの配列またはリスト、<code><i>Values</i></code>は値のスカラー、配列、リストのいずれかです。<code><i>Values</i></code>がスカラーの場合は、その値がすべてのキーにコピーされます。<code><i>Values</i></code>が配列またはリストの場合は、キーと同じ数の要素を持っていなければなりません。この場合、<code><i>Keys</i></code>と<code><i>Values</i></code>の各要素が、別々のキーと値のペアとして挿入されます。各キーと値のペアについて、キーがすでにハッシュに存在すれば値が置き換えられ、存在しなければ追加されます。新しいキーの中に同じキーが複数回現れる場合は、最後の値が保持されます。</p>
+            <h3>ハッシュのコピー</h3>
+            <p>ハッシュの参照をコピーするには、新しい変数に代入します。</p>
+            <p class="Code">newHash = origHash</p>
+            <p>この操作では、<code>newHash</code>と<code>origHash</code>は同じハッシュへの参照であることを理解しておくことが重要です。一方のハッシュの要素を変更すると、もう一方のハッシュの同じ要素も変更されます。たとえば、<code>hash2</code>を<code>hash1</code>のコピーとして作成し、<code>hash2</code>の要素の値を変更すると、<code>hash1</code>の同じ要素も変わります。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2)</p>
+            <p class="Code">hash2 = hash1</p>
+            <p class="Code">hash2['key1'] = 'hello'</p>
+            <p class="Code">HELP, hash1['key1'], hash2['key1']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'hello'</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'hello'</p>
+            <p>両方のハッシュで、そのキーが新しい値になっていることに注目してください。</p>
+            <p>元のハッシュの値のコピーを要素に持つ新しいハッシュの変数を作成するには、次のようにします。</p>
+            <p class="Code">newHash = HASH(origHash.Keys(), origHash.Values())</p>
+            <p>ハッシュをコピーする別の方法として、配列の構文を使ってすべての要素をコピーすることもできます。</p>
+            <p class="Code">newHash = origHash[*]</p>
+            <p>次に例を示します。</p>
+            <p class="Code">hash1 = HASH('key1', 1, 'key2', 2)</p>
+            <p class="Code">hash2 = hash1[*]</p>
+            <p class="Code">hash2['key1'] = 'hello'</p>
+            <p class="Code">HELP, hash1['key1'], hash2['key1']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 1</p>
+            <p class="Code">&lt;Expression&gt;       STRING    = 'hello'</p>
+            <p><code>hash1</code>の値が変わっていないことに注目してください。</p>
+            <h3>ハッシュの反復処理</h3>
+            <p>ハッシュの要素を反復処理するには、キーについてループし、標準の配列の構文を使います。</p>
+            <p class="Code">hash = HASH('Mercury', 1, 'Venus', 2, 'Earth', 3, 'Mars', 4)</p>
+            <p class="Code">keys = hash.Keys()</p>
+            <p class="Code">FOR i=0,N_ELEMENTS(hash)-1 DO PRINT, hash[keys[i]]</p>
+            <p>より効率的な反復処理の方法は、FOREACHを使うことです。</p>
+            <p class="Code">  hash = HASH('Mercury', 1, 'Venus', 2, 'Earth', 3, 'Mars', 4)</p>
+            <p class="Code">  FOREACH value, hash DO     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Value = ', value</p>
+            <p>FOREACHの省略可能な引数を使って、各値に関連付けられたキーを取得することもできます。</p>
+            <p class="Code">  hash = HASH('Mercury', 1, 'Venus', 2, 'Earth', 3, 'Mars', 4)</p>
+            <p class="Code">  FOREACH value, hash, key DO PRINT, key + ' is planet #', value</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ハッシュの反復処理中は、要素の追加や削除を避けてください。FOREACHの実行中にハッシュが変更された場合の動作は未定義です。</p>
+            <h3>ハッシュ内の配列の要素へのアクセスと変更</h3>
+            <p>ハッシュの項目が配列、別のハッシュ、またはリストを格納している場合は、標準の配列の構文を使って、その項目内の個々の要素にアクセスしたり変更したりできます。この場合、最初の次元はハッシュの要素を指定するハッシュのキー（スカラーの文字列または数値）でなければならず、それ以降の次元は配列自体のインデックスに使われます。それ以降の次元には、スカラー、添字の範囲、インデックスの配列を任意に組み合わせて指定できます。構文は次のようになります。</p>
+            <p class="Code">values = hash[key, sub0, sub1,...]</p>
+            <p class="Code">hash[key, sub0, sub1,...] = values</p>
+            <p>ここで、<i>key </i>はハッシュの要素を指定するスカラーの文字列または数値、<i>sub0</i>、<i>sub1</i>、…は格納されている配列の添字の範囲またはインデックスです。</p>
+            <p>たとえば、各要素が異なる長さのベクトルである「不ぞろいな」配列を作成するには、次のようにします。</p>
+            <p class="Code">hash = HASH( 'Array1', FINDGEN(100), 'Array2', FINDGEN(67), 'Array3', FINDGEN(93), $</p>
+            <p class="Code"> 'Array4', FINDGEN(120) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print the 6th element of the first vector</p>
+            <p class="Code">PRINT, hash['Array1', 5]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print every other element of the third vector</p>
+            <p class="Code">PRINT, hash['Array3', 0:*:2]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change several elements of the fourth vector</p>
+            <p class="Code">HASH['Array4', [5,10,15,20]] = -1</p>
+            <p>この例では、1次元の配列、文字列、2次元の配列を格納したハッシュを作成します。</p>
+            <p class="Code">hash = HASH( 'Data', FINDGEN(10), 'Date', 'April 1, 2001', 'Hanning', HANNING(100, 50) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Modify an element in the center of the 2D array</p>
+            <p class="Code">hash['Hanning', 50, 25] = 0.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change an entire column of the 2D array</p>
+            <p class="Code">hash['Hanning', 99, *] = -1.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a subset of the 2D array</p>
+            <p class="Code">HELP, hash['Hanning', 10:15, 7:11]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[6, 5]</p>
+            <p>この例では、1次元の配列、文字列、リスト（2次元の配列を格納している）、別のハッシュを格納したハッシュを作成します。</p>
+            <p class="Code">hash = HASH('Data', FINDGEN(10), 'Date', 'April 2', $</p>
+            <p class="Code">&nbsp;&nbsp;'List', LIST('MyData', DIST(20, 30)), $</p>
+            <p class="Code">&nbsp;&nbsp;'Properties', HASH('LINESTYLE', 3, 'THICK', 2) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract the entire 2D array from the sub-list</p>
+            <p class="Code">HELP, hash['List', 1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a subset of the 2D array within the sub-list</p>
+            <p class="Code">HELP, hash['List', 1, 10:15, [20,21,22] ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add a new key-value to the hash within the hash</p>
+            <p class="Code">hash['Properties', 'COLOR'] = 'blue'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a value from the hash within the hash</p>
+            <p class="Code">HELP, HASH['Properties', 'COLOR' ]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[20, 30]</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[6, 3]</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'blue'</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ハッシュに格納された配列にインデックスでアクセスする場合、最初の次元は常にハッシュのキーでなければなりません。IDLで扱える次元は最大8つなので、ハッシュ内の配列にインデックスでアクセスするときに使える次元は最大7つです。配列が（ハッシュに格納された）ハッシュまたはリストに格納されている場合は、次元の最大数は6つになり、以下同様です。</p>
+            <h3>入れ子のハッシュの要素の自動作成</h3>
+            <p>入れ子のハッシュを作成したとします。</p>
+            <p class="Code">h = HASH('a', HASH('b', HASH('c', 5)))</p>
+            <p>これで、複数の配列の添字を使って、入れ子の値にアクセスできます。</p>
+            <p class="Code">PRINT, h['a', 'b', 'c']</p>
+            <p>入れ子のハッシュは、複数の文を使って作成することもできます。</p>
+            <p class="Code">h = HASH()</p>
+            <p class="Code">h['a'] = HASH()</p>
+            <p class="Code">h['a', 'b'] = HASH()</p>
+            <p class="Code">h['a', 'b', 'c'] = 5</p>
+            <p>上記のどちらの方法も、手間がかかり、誤りが起きやすい方法です。代わりに、未知のハッシュのキーを挿入するとそのキーが追加されるのと同じように、「未知の」添字を入れ子にすれば、IDLが必要な入れ子のハッシュを作成します。次に例を示します。</p>
+            <p class="Code">h = HASH()</p>
+            <p class="Code">h['a', 'b', 'c'] = 5</p>
+            <p class="Code">PRINT, h, /IMPLIED</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"a": {</p>
+            <p class="Code_Indented2">"b": {</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;"c": 5</p>
+            <p class="Code_Indented2">}</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">}</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトが<a href="orderedhash.html">ORDEREDHASH</a>や<a href="dictionary.html">DICTIONARY</a>などのハッシュのサブクラスの場合、IDLは実際には、その同じサブクラスの入れ子のコンテナーを作成します。</p>
+            <h2 class="API"><a name="HashInformation"></a>ハッシュについての情報</h2>
+            <h3>論理的な真偽</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理的な真偽の演算子</a>は、ハッシュを評価します。ハッシュが空でない場合は値1（TRUE）を、ハッシュが空の場合は0（FALSE）を返します。</p>
+            <p class="Code">IF (hash) THEN . . .</p>
+            <h3>論理否定</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理否定の演算子</a>は、ハッシュの論理値を反転します。</p>
+            <p class="Code">IF (~hash) THEN . . .</p>
+            <p><i>hash</i>がTRUEの場合、この文はFALSEと評価されます。逆の場合も同様です。</p>
+            <h3>N_ELEMENTS</h3>
+            <p>N_ELEMENTS関数は、ハッシュの要素の数を返します。</p>
+            <p class="Code">Result = N_ELEMENTS(hash)</p>
+            <p><code>hash</code>の要素が0個の場合、または<code>hash</code>が未定義の変数の場合は、0が返されます。</p>
+            <p>詳しくは、<a href="n_elements.html#N_830853741_953695">N_ELEMENTS</a>を参照してください。</p>
+            <h3>ISA</h3>
+            <p>ISA関数を使うと、指定した変数がハッシュかどうかを判定できます。</p>
+            <p class="Code">x = HASH('key1', 1, 'key2', 2)<br>PRINT, ISA(x, 'HASH')</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1</p>
+            <p>詳しくは、<a href="isa.html">ISA</a>を参照してください。</p>
+            <h3>TYPENAME</h3>
+            <p>TYPENAME関数は、ハッシュの変数に対して型HASHを返します。</p>
+            <p class="Code">x = HASH('key1', 1, 'key2', 2)<br>PRINT, TYPENAME(x)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">HASH</p>
+            <p>詳しくは、<a href="typename.html#T_809226861_1160964">TYPENAME</a>を参照してください。</p>
+            <h3>HELP</h3>
+            <p><a href="help.html">HELPプロシージャ</a>は、ハッシュの変数についての一般的な情報を表示します。</p>
+            <p class="Code">newHash = HASH('key1', 1, 'key2', [1,2,3])<br>HELP, newHash</p>
+            <p>IDLの出力:</p>
+            <p class="Code">NEWHASH         HASH  &lt;ID=1 NELEMENTS=2&gt;</p>
+            <p>この場合、変数名はNEWHASH、型名はHASH、ヒープIDは1で、ハッシュには2つの要素があります。</p>
+            <h3>PRINT</h3>
+            <p><a href="print.html">PRINTプロシージャ</a>は、ハッシュの各要素の値を出力します。</p>
+            <p class="Code">newHash = HASH('Mercury', 1, 'Venus', 2, 'Earth', 3, 'Mars', 4)<br>PRINT, newHash</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Earth, 3</p>
+            <p class="Code">Mars, 4</p>
+            <p class="Code">Venus, 2</p>
+            <p class="Code">Mercury, 1</p>
+            <h3>暗黙的な出力（Implied Print）</h3>
+            <p>ハッシュで<a href="../docs/creating-idl-programs/components-of-the-idl-language/impliedprint.html">暗黙的な出力（Implied Print）</a>を使うと、ハッシュのキーと値が標準の<a href="json_parse.html">JSON</a>表記で出力されます。たとえば、IDLのコマンドプロンプトで次の行を入力します。</p>
+            <p class="Code">img = HASH()</p>
+            <p class="Code">img["src"] = "Images/Sun.png"</p>
+            <p class="Code">img["name"] = "sun1"</p>
+            <p class="Code">img["hOffset"] = LIST(250, 500, 1000)</p>
+            <p class="Code">img["alignment"] = "center"</p>
+            <p class="Code">newHash = HASH()</p>
+            <p class="Code">newHash["image"] = img</p>
+            <p class="Code">newHash<br></p>
+            <p>IDLの出力:</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"image":</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented2">"src": "Images/Sun.png",</p>
+            <p class="Code_Indented2">"name": "sun1",</p>
+            <p class="Code_Indented2">"hOffset":</p>
+            <p class="Code_Indented2">[</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;250,</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;500,</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;1000</p>
+            <p class="Code_Indented2">],</p>
+            <p class="Code_Indented2">"alignment": "center"</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">}</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="yaml_serialize.html">YAML_SERIALIZE</a>を使って、ハッシュをYAML表記で出力することもできます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ToStruct関数メソッドにNO_COPYキーワードを追加</p>
+                            <p>Count、FindValue、IsEmptyメソッドを追加</p>
+                            <p>ハッシュ内の配列にインデックスでアクセスする機能を追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Whereメソッドを追加し、FindValueメソッドを非推奨に変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>暗黙的な出力（Implied Print）でJSON形式を使うように変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>FOLD_CASEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>入れ子のハッシュの要素の自動作成を追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>IsFoldCaseメソッドを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>パフォーマンスのために、PROのコードからC++に移植</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">::MapメソッドにKEYSキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>, <a href="dictionary.html">DICTIONARY</a>, <a href="list.html">LIST</a>, <a href="orderedhash.html">ORDEREDHASH</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理演算子</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">関係演算子</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HASH.html">https://www.nv5geospatialsoftware.com/docs/HASH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HASH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

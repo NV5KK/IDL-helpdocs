@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Creating_Arrays.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"docs/creating-idl-programs/components-of-the-idl-language/creating_arrays@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_Arrays.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1>配列の作成</h1>
+            <p>IDLには、配列を作成するさまざまな方法があります。IDLの配列は、最大64次元まで持つことができます。各次元の長さは、1から整数の最大値（32ビット版のIDLでは32ビット整数、64ビット版のIDLでは64ビット整数）までです。</p>
+            <h2>配列の連結</h2>
+            <p>角かっこを使うと、スカラーや配列を組み合わせて1つの配列にできます。次に例を示します。</p>
+            <p class="Code">a = [1,2,3,4,5]</p>
+            <p class="Code">b = [6,7,8,9,10]</p>
+            <p class="Code">c = [a, b]</p>
+            <p class="Code">print, c</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1       2       3       4       5       6       7       8       9      10</p>
+            <p>配列が1次元のベクトルであれば、スカラーと配列を混在させることもできます。</p>
+            <p class="Code">d = [c, 11, a + 11, 17, 18, 19, 20, c + 20]</p>
+            <p class="Code">print, d</p>
+            <p>IDLの出力:</p>
+            <p class="Code"> 1       2       3       4       5       6       7       8       9      10 11      12      13      14      15      16      17      18      19      20 21      22      23      24      25      26      27      28      29      30</p>
+            <p>2番目以降の次元で連結するには、角かっこを入れ子にします。たとえば、<code>[[1,2,3],[4,5,6]]</code>は、1行目に1、2、3、2行目に4、5、6を格納した3 x 2要素の配列を作成します。オペランドの次元には互換性がなければなりません。連結する次元を除き、すべての次元が等しくなければなりません。次に例を示します。</p>
+            <p class="Code">; For concatenation to work, each row must have the same # of elements (5)</p>
+            <p class="Code">kernel1 = [[1,2,4,2,1], [2,4,8,4,2], [1,2,4,2,1]]</p>
+            <p class="Code">help, kernel1</p>
+            <p class="Code">print, kernel1</p>
+            <p>IDLの出力:</p>
+            <p class="Code">KERNEL1          INT       = Array[5, 3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">1       2       4       2       1</p>
+            <p class="Code">2       4       8       4       2</p>
+            <p class="Code">1       2       4       2       1</p>
+            <p>次に、このカーネルの配列を別の配列と、1番目または2番目の次元に沿って組み合わせます。どの次元で連結するかは、角かっこの入れ子の深さで決まります。次に例を示します。</p>
+            <p class="Code">kernel2 = [[-1,0,2,0,-1], [1,2,4,2,1], [-1,0,2,0,-1]]</p>
+            <p class="Code">kernelWide = [kernel1, kernel2] ; concatenate along first dimension</p>
+            <p class="Code">kernelTall = [[kernel1], [kernel2]] ; concatenate along second dimension</p>
+            <p class="Code">help, kernelWide</p>
+            <p class="Code">help, kernelTall</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">KERNELWIDE      INT       = Array[10, 3]</p>
+            <p class="Code">KERNELTALL      INT       = Array[5, 6]</p>
+            <p>角かっこは、IDLの配列の最大の次元数である8段階まで入れ子にできます。次に例を示します。</p>
+            <p class="Code">IDL&gt; a = fltarr(2,2,2,2,2,2,2,2)</p>
+            <p class="Code">IDL&gt; b = a</p>
+            <p class="Code">IDL&gt; help, [a, b]</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[4, 2, 2, 2, 2, 2, 2, 2]</p>
+            <p class="Code">IDL&gt; help, [[[[a]]], [[[b]]]]</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[2, 2, 2, 4, 2, 2, 2, 2]</p>
+            <p class="Code">IDL&gt; help, [[[[[[[[a]]]]]]], [[[[[[[b]]]]]]]]</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[2, 2, 2, 2, 2, 2, 2, 4]</p>
+            <h3>配列の連結でのデータ型</h3>
+            <p>配列の連結を使うと、IDLは個々の要素のデータ型に基づいて、最終的な配列のデータ型を自動的に選びます。正しいデータ型でない要素は変換されます。次に例を示します。</p>
+            <p class="Code">a = [0.5, 1, 2, 3, 4] ; float with integers</p>
+            <p class="Code">help, a</p>
+            <p class="Code">b = [a, 5d] ; append a double-precision value</p>
+            <p class="Code">help, b</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">A               FLOAT     = Array[5]</p>
+            <p class="Code">B               DOUBLE    = Array[6]</p>
+            <p>型の昇格に使われる規則については、<a href="data_type_and_shape.html">式のデータ型と形状</a>を参照してください。</p>
+            <h2>配列を作成する関数</h2>
+            <p>配列を作成するIDLの関数は、2つのグループに分かれます。</p>
+            <ul>
+                <li>値0で埋めた配列を作成するのに使う「*ARR」のグループ（<a href="../../../ref/fltarr.html">FLTARR</a>など）</li>
+                <li>増加（または減少）する値で埋めた配列を作成するのに使う「*INDGEN」のグループ（<a href="../../../ref/findgen.html">FINDGEN</a>など）</li>
+            </ul>
+            <p>各関数の接頭辞で、結果の型が決まります。たとえば、BYTARRはバイト型の配列を返し、UINTARRは符号なし短整数型の配列を返します。</p>
+            <p>これらの関数は、すべて同じ一般的な構文を持ちます。次に例を示します。</p>
+            <ul>
+                <li><i>Result</i> = FLTARR( <i>D<sub>1</sub></i><i>[</i>, ..., <i>]</i> [,&nbsp;/NOZERO] )</li>
+                <li><i>Result</i> = FINDGEN( <i>D<sub>1 </sub></i>[, ...] [, INCREMENT=<i>value</i>] [,&nbsp;START=<i>value</i>])</li>
+            </ul>
+            <p class="Syntax">Here, the <i>D<sub>1</sub></i><i>[</i>, ..., <i>]</i> represent the size of each dimension of the result. You can also specify the dimensions by providing an array for the first argument.</p>
+            <p class="Syntax">For the *ARR family, you can use the NOZERO keword to avoid setting each element to zero.</p>
+            <p class="Syntax">For the *INDGEN family, you can use the START and INCREMENT keywords to construct arrays that start at a non-zero value and have a spacing that is greater or smaller than 1.</p>
+            <p class="Syntax">For example:</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>コマンド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>結果</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>print, FLTARR(5)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p>0.000000     0.000000     0.000000     0.000000     0.000000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">
+                            <p>help, FLTARR(360, 180, 10)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="font-family: monospace;">
+                            <p>&lt;Expression&gt; FLOAT = Array[360, 180, 10]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>print, INDGEN(10)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p>0       1       2       3       4       5       6       7       8       9</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">
+                            <p>print, MAX(LINDGEN(1000, 100))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="font-family: monospace;">
+                            <p> 99999</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>print, INDGEN(5, START=10, INCREMENT=5)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p>10      15      20      25      30</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">
+                            <p>print, INDGEN(10, INCREMENT=0.5)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="font-family: monospace;">
+                            <p>0       0       1       1       2       2       3       3       4       4 </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1" style="font-family: monospace;">print, FINDGEN(10, INCREMENT=0.5)</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1" style="font-family: monospace;">     0.000000     0.500000      1.00000      1.50000      2.00000<br>    2.50000      3.00000      3.50000      4.00000      4.50000
+</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Syntax">You can also use the following routines to create more specialized arrays:</p>
+            <ul>
+                <li><a href="../../../ref/identity.html">IDENTITY</a>: 単位行列（主対角線上が1で、それ以外が0の配列）を返します。</li>
+                <li><a href="../../../ref/make_array.html">MAKE_ARRAY</a>: 指定した型、次元、初期化の配列を返します。</li>
+                <li><a href="../../../ref/replicate.html">REPLICATE</a>: 指定した値で埋めた、指定した次元の配列を作成します。</li>
+                <li><a href="../../../ref/timegen.html">TIMEGEN</a>: ユリウス日と時刻の配列を返します。</li>
+            </ul>
+            <p class="Syntax">See <a href="../../reference-material/functional-list/array_creation.html">Array Creation</a> for a complete list of routines.</p>
+            <h2>コロン演算子</h2>
+            <p>コロン演算子「:」を使うと、増加または減少する値の配列を作成できます。コロン演算子は、*<a href="../../../ref/indgen.html">INDGEN</a>系の関数を、より読みやすく短く書くための構文です。</p>
+            <p>この演算子の構文は次のとおりです。</p>
+            <p><i>Result</i> = [<i>start</i>: <i>finish</i>]</p>
+            <p>または</p>
+            <p><i>Result</i> = [<i>start</i>: <i>finish</i>: <i>increment</i>]</p>
+            <p>1つ目の形式（増分なし）では、<i>finish</i>が<i>start</i>以上の場合は増分が1、<i>finish</i>が<i>start</i>より小さい場合は増分が-1とみなされます。次に例を示します。</p>
+            <p class="Code">PRINT, [0:9]</p>
+            <p class="Code">PRINT, [9:0]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0       1       2       3       4       5       6       7       8       9</p>
+            <p class="Code">9       8       7       6       5       4       3       2       1       0</p>
+            <p>2つ目の形式（増分あり）では、<i>increment</i>の符号が正しいことを確かめるのはユーザーの責任です。たとえば、<i>finish</i>が<i>start</i>より小さい場合は、<i>increment</i>を負にする必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>increment</i>が0の場合、または符号が誤っている場合は、実行時エラーが発生します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>いずれかの引数が<a href="the_null_variable.html">!NULL</a>に等しい場合は、結果も!NULLになります。</p>
+            <h3>配列の連結でのデータ型</h3>
+            <p>コロン演算子を使うと、IDLは引数のデータ型に基づいて、最終的な配列のデータ型を自動的に選びます。次に例を示します。</p>
+            <p class="Code">a = [0: 1: 0.1] ; integers with a float stride</p>
+            <p class="Code">HELP, a</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">b = [0L: 10: 2] ; one of the integers is a long</p>
+            <p class="Code">HELP, b</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">A               FLOAT     = Array[11]</p>
+            <p class="Code">B               LONG   = Array[6]</p>
+            <p>型の昇格に使われる規則については、<a href="data_type_and_shape.html">式のデータ型と形状</a>を参照してください。</p>
+            <h3>例</h3>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">INDGENのコマンド</th>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>コロン演算子</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>結果</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">INDGEN(10)</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>[0:9]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p>0       1       2       3       4       5       6       7       8       9</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">9 - INDGEN(10)</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">
+                            <p>[9:0]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="font-family: monospace;">
+                            <p>9       8       7       6       5       4       3       2       1       0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">INDGEN(10)</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>[0:9:1]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p>0       1       2       3       4       5       6       7       8       9</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">9 - INDGEN(10)</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="font-family: monospace;">
+                            <p>[9:0:-1]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="font-family: monospace;">
+                            <p>9       8       7       6       5       4       3       2       1       0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">10 + 5*INDGEN(5)</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-family: monospace;">
+                            <p>[10:30:5]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="font-family: monospace;">
+                            <p> 10      15      20      25      30</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2" style="font-family: monospace;">0.5*FINDGEN(7)</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2" style="font-family: monospace;">
+                            <p>[0:3:0.5]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2" style="font-family: monospace;">
+                            <p>0.0 0.5 1.0 1.5 2.0 2.5 3.0</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>コロン演算子は、IDLの式を使える場所ならどこでも使えます。たとえば、配列の連結とコロン演算子を組み合わせることができます。</p>
+            <p class="Code">arr = [[1:5], [6:10], 11, [11:16], 17, 18, 19, 20, [21:30]]</p>
+            <p class="Code">HELP, arr</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR               INT       = Array[31]</p>
+            <p>コロン演算子と配列の連結を組み合わせると、2次元や3次元の配列を作成できます。次に例を示します。</p>
+            <p class="Code">a = [[10:19], [20:29], [30:39]]</p>
+            <p class="Code">HELP, a</p>
+            <p class="Code">PRINT, a</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A               INT       = Array[10, 3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">10 11 12 13 14 15 16 17 18 19</p>
+            <p class="Code">20 21 22 23 24 25 26 27 28 29</p>
+            <p class="Code">30 31 32 33 34 35 36 37 38 39</p>
+            <p>コロン演算子は、<a href="../../../ref/foreach.html">FOREACH</a>文の引数としても使えます。</p>
+            <p class="Code">FOREACH x,[0:1:0.2] DO PRINT, x</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.000000</p>
+            <p class="Code">0.200000</p>
+            <p class="Code">0.400000</p>
+            <p class="Code">0.600000</p>
+            <p class="Code">0.800000</p>
+            <p class="Code">1.00000</p>
+            <h2>配列の作成での末尾のカンマ</h2>
+            <p>配列を作成するときは、値の並びの末尾にあるカンマは無視されます。次に例を示します。</p>
+            <p class="Code">a = [1, 2, 3, 4, 5, ]</p>
+            <p class="Code">help, a</p>
+            <p class="Code">print, a</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A &nbsp;              INT       = Array[5]</p>
+            <p class="Code">1 &nbsp;      2 &nbsp;      3     &nbsp;  4 &nbsp;      5</p>
+            <p>この機能を使うと、カンマの抜けを気にせずに行を追加するだけで、コード内の既存の配列を簡単に変更できます。たとえば、次の配列を定義したとします。</p>
+            <p class="Code">a = [ $</p>
+            <p class="Code_Indented">[10:19], $</p>
+            <p class="Code_Indented">[20:29], $</p>
+            <p class="Code_Indented">[30:39], $</p>
+            <p class="Code">]</p>
+            <p>4行目を簡単に追加できます。</p>
+            <p class="Code">a = [ $</p>
+            <p class="Code_Indented">[10:19], $</p>
+            <p class="Code_Indented">[20:29], $</p>
+            <p class="Code_Indented">[30:39], $</p>
+            <p class="Code_Indented">[40:49], $ ; new row, did not have to touch the third row</p>
+            <p class="Code">]</p>
+            <p>末尾のカンマの有無は完全に任意で、作成される配列やその値には何の違いもありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>末尾のカンマのサポートを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">次元の最大数を64に変更</td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_Arrays.html">https://www.nv5geospatialsoftware.com/docs/Creating_Arrays.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_Arrays.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

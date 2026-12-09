@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIST | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/L/LIST.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/list@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/LIST.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">LIST</h1>
+            <p>LIST関数は、新しいリストを作成します。<i>リスト</i>は、異なるデータ型の要素を格納できる複合データ型です。スカラー、配列、構造体、ポインター、オブジェクト参照、ほかのリストや<a href="hash.html">ハッシュ</a>を、任意に組み合わせて格納できます。</p>
+            <p>リストには、次の性質があります。</p>
+            <ul>
+                <li>リストの要素には順序があり、1次元のインデックスが付けられます。</li>
+                <li>リストのサイズは変更でき、要素を追加・削除すると大きくなったり小さくなったりします。</li>
+                <li>リストの個々の要素は、パフォーマンスを損なわずに値やデータ型を変更できます。</li>
+                <li>Listは、値を格納するC++のstd::listを使って実装されています。</li>
+            </ul>
+            <h4>配列とリストの違い</h4>
+            <ul>
+                <li>IDLの配列には、同じデータ型の要素しか格納できません。要素は、メモリーの連続したブロックに格納されます。新しいメモリーを割り当てて、既存の配列のすべての要素をコピーする必要があるため、要素の追加や削除は常に負荷の高い操作です。配列内の個々の要素へのインデックスによるアクセスは、簡単な計算でメモリーの位置を求められるため、常に高速です。</li>
+                <li>IDLのリストには、任意のデータ型の要素を格納できます。要素は、std::list&lt;IDL_VPTR&gt;に格納されます。リストは先頭と末尾を指す特別なポインターを持っているため、リストの先頭や末尾での要素の追加や削除は高速です。リストの途中での要素の追加や削除は、連結リストをたどる必要があるため、より遅くなります。ただし、この場合でも、メモリーをコピーする必要がないため、配列を使うより速い場合があります。リストの途中の要素へのインデックスによるアクセスは、配列より遅くなります。</li>
+            </ul>
+            <h3>メソッドとその他の情報</h3>
+            <ul>
+                <li><a href="#AddMethod">List::Add</a>: リストに新しい項目を追加します。</li>
+                <li><a href="#CountMethod">List::Count</a>: リストの項目の数を返します。</li>
+                <li><a href="#Filter">List::Filter</a>: 項目をフィルター関数に通します。</li>
+                <li><a href="#IsEmptyMethod">List::IsEmpty</a>: リストが空かどうかを調べます。</li>
+                <li><a href="#Map">List::Map</a>: 項目をユーザー定義の関数に通します。</li>
+                <li><a href="#MoveMethod">List::Move</a>: リスト内の項目を移動します。</li>
+                <li><a href="#NestedMap">List::NestedMap</a>: 入れ子のループを使って、項目をユーザー定義の関数に通します。</li>
+                <li><a href="#Reduce">List::Reduce</a>: 各項目を関数に通し、結果を累積します。</li>
+                <li><a href="#RemoveMethod">List::Remove</a>: リストから項目を削除します。</li>
+                <li><a href="#ReverseMethod">List::Reverse</a>: リストのすべての要素の順序を逆にします。</li>
+                <li><a href="#SortMethod">List::Sort</a>: リストを並べ替えます。</li>
+                <li><a href="#SwapMethod">List::Swap</a>: リスト内の2つの項目の位置を入れ替えます。</li>
+                <li><a href="#ToArrayMethod">List::ToArray</a>: リストをIDLの配列に変換します。</li>
+                <li><a href="#WhereMethod">List::Where</a>: 項目が特定の値に等しい位置を探します。</li>
+                <li><a href="#Concaten">リストの連結</a></li>
+                <li>
+                    <p><a href="#Comparin">リストの比較</a></p>
+                    <ul>
+                        <li>EQ演算子</li>
+                        <li>NE演算子</li>
+                    </ul>
+                </li>
+                <li>
+                    <p><a href="#List">リストへのアクセス</a></p>
+                    <ul>
+                        <li>1つの要素の取得</li>
+                        <li>1つの要素の挿入</li>
+                        <li>1つの要素の値の変更</li>
+                        <li>サブリストの作成</li>
+                        <li>複数の要素の挿入</li>
+                        <li>複数の要素の値の変更</li>
+                        <li>リストのコピー</li>
+                        <li>リストの反復処理</li>
+                        <li>リスト内の配列の要素へのアクセスと変更</li>
+                    </ul>
+                </li>
+                <li>
+                    <p><a href="#Informat">リストについての情報</a></p>
+                    <ul>
+                        <li>論理的な真偽</li>
+                        <li>論理否定</li>
+                        <li>N_ELEMENTS</li>
+                        <li>ISA</li>
+                        <li>TYPENAME</li>
+                        <li>HELP</li>
+                        <li>PRINT</li>
+                        <li>暗黙的な出力（Implied Print）</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>LIST関数とクラスは、8.8.1でPROのコードからC/C++のコードに移植されました。SAVEFILE_CLEANUPプロシージャを実行すると、古いSAVEファイルを調べて、IDL 8.8.1以降で問題を起こす可能性のあるルーチンを取り除けます。詳しくは、<a href="savefile_cleanup.html">SAVEFILE_CLEANUP</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = LIST( [<i>Value<sub>1</sub></i>, <i>Value<sub>2</sub></i>, ... <i>Value<sub>n</sub></i>] [,&nbsp;/<a href="#EXTRACT">EXTRACT</a>] [,&nbsp;<a href="#LENGTH">LENGTH</a>=<i>value</i>] [,&nbsp;/<a href="#NO_COPY">NO_COPY</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したリストへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value<sub>n</sub></h3>
+            <p>各<i>Value</i>引数には、<a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>を含む任意のIDLのデータ型の変数または式を指定できます。<i>Value</i>引数を指定しない場合は、空のリストへの参照が返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="EXTRACT"></a>EXTRACT</h3>
+            <p>通常、<i>Value</i>引数が配列やリストを参照している場合、その配列やリストは1つの要素として新しいリストに挿入されます。EXTRACTキーワードを指定すると、配列やリストを含む<i>Value</i>引数は分解され、配列やリストの各要素が別々の要素として新しいリストに追加されます。どの<i>Value</i>引数も配列やリストでない場合、EXTRACTキーワードは効果がありません。</p>
+            <h3 class="Keyword"><a name="LENGTH"></a>LENGTH</h3>
+            <p>このキーワードに整数値を設定すると、指定した数の要素を持つリストを作成します。LENGTHが<i>Value</i>引数の数より大きい場合は、指定した<i>Value</i>引数が循環的に繰り返されてリストが埋められます。<i>Value</i>引数を指定しない場合は、リストのすべての要素に値!NULLが格納されます。</p>
+            <h3 class="Keyword"><a name="NO_COPY"></a>NO_COPY</h3>
+            <p>NO_COPYキーワードを設定すると、値のデータは<i>Value</i>変数から取り除かれ、リストの変数に直接結び付けられます。デフォルトでは、入力した値のコピーを作成します。</p>
+            <h2 class="API">例</h2>
+            <p>7つのスカラー値を格納したリストを作成します。</p>
+            <p class="Code">list=LIST('one', 2.0, 3, 4l, PTR_NEW(5), {n:6}, COMPLEX(7,0))</p>
+            <p>2つの配列を格納したリストを作成します。</p>
+            <p class="Code">array1 = [2,3,4,5]</p>
+            <p class="Code">array2 = [2.0,3.0,4.0,5.0]</p>
+            <p class="Code">list1 = LIST(array1, array2)</p>
+            <p class="Code">PRINT, N_ELEMENTS(list1)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2</p>
+            <p>配列のすべての要素を格納したリストを作成します。</p>
+            <p class="Code">array1 = [2,3,4,5]</p>
+            <p class="Code">list2 = LIST(array1, /EXTRACT)</p>
+            <p class="Code">PRINT, N_ELEMENTS(list2)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">4</p>
+            <h1 class="ObjMethod"><a name="AddMethod"></a>List::Add</h1>
+            <p>List::Addプロシージャメソッドは、既存のリストに要素を追加します。最も簡単な形式では、List::Addは、指定したリストの末尾に1つの値を追加します。省略可能な<i>Index</i>引数を使うと、リストの特定のインデックスに要素を挿入できます。List::Removeメソッドと組み合わせると、List::Addを使って、LIST変数によるスタックやキューを簡単に実装できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">list.Add,<i>Value </i>[,&nbsp;<i>Index</i>] [,&nbsp;/EXTRACT] [,&nbsp;/NO_COPY]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>!NULLを含む任意のIDLのデータ型の変数または式です。</p>
+            <h3 class="Argument">Index</h3>
+            <p><i>Value</i>引数を挿入する、0から始まるインデックスです。それまで<i>Index</i>で指定した位置にあった要素と、それ以降のすべての要素は、インデックスの値が1つずつ増えます。EXTRACTキーワードを設定し、<i>Value</i>が配列またはリストの場合は、すべての新しい要素がこの位置から挿入されます。<i>Index</i>が負の場合は、末尾から数えて新しい要素の位置を決めます。<i>Index</i>を指定しない場合は、<i>Value</i>引数はリストの末尾に追加されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">EXTRACT</h3>
+            <p>通常、<i>Value</i>引数が配列やリストを参照している場合、その配列やリストは1つの要素としてリストに挿入されます。EXTRACTキーワードを指定し、<i>Value</i>引数が配列やリストを含む場合は、それが分解され、配列やリストの各要素が別々の要素としてリストに追加されます。<i>Value</i>引数が配列でもリストでもない場合、EXTRACTキーワードは効果がありません。</p>
+            <h3 class="Keyword">NO_COPY</h3>
+            <p>NO_COPYキーワードを設定すると、値のデータは<i>Value</i>変数から取り除かれ、リストの変数に直接結び付けられます。デフォルトでは、入力した値のコピーを作成します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">list = LIST(1, 2, 3)</p>
+            <p class="Code">list.Add, 4</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">list.Add, 100, 0</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">100&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">list.Add, [2.1, 2.2, 2.3], 3, /EXTRACT</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">100&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2.1&nbsp;&nbsp;&nbsp;2.2&nbsp;&nbsp;&nbsp;2.3&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;4</p>
+            <h1 class="ObjMethod"><a name="CountMethod"></a>List::Count</h1>
+            <p>List::Count関数メソッドは、リストの要素の数を返します。必要に応じて、List::Countメソッドで、指定した値に一致する要素の数を返すこともできます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= list.Count( [<i>Value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>デフォルトでは、リストの要素の数を表す整数を返します。<i>Value </i>を指定した場合は、リスト内での<i>Value </i>の出現回数を表す整数を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>値の比較に使われる規則については、<a href="#WhereMethod">List::Where</a>メソッドを参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>リスト内で検索する値です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Filter"></a>List::Filter</h1>
+            <p>List::Filterメソッドは、リストの各値をブール型のフィルター関数または<a href="lambda.html">Lambda</a>関数に通し、テストに合格した値だけを格納したListを返します。</p>
+            <h2 class="API">例</h2>
+            <p>素数だけを残す、<code>myfilterfunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function myfilterfunction, value</p>
+            <p class="Code_Indented">return, value le 3 || MIN(value mod [2:FIX(SQRT(value))])</p>
+            <p class="Code">end</p>
+            <p>作成した関数を使って、配列内の素数だけを返します。</p>
+            <p class="Code">var = LIST([2:50], /EXTRACT)</p>
+            <p class="Code">newvar = var.Filter('myfilterfunction')</p>
+            <p class="Code">PRINT, newvar.ToArray()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2  3  5  7 11 13 17 19 23 29 31 37 41 43 47</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = LIST([2:50], /EXTRACT)</p>
+            <p class="Code">newvar = var.Filter(Lambda(n:n le 3 || MIN(n mod [2:FIX(SQRT(n))])))</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = list.Filter( <i>Function</i>, <i>Args</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、入力値に対してフィルター関数が0以外の数を返した値だけを格納したリストです。条件を満たす値がない場合は、空のリストを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、入力値がフィルターのテストに「合格」した場合は0以外の値、「不合格」の場合は0を格納したスカラー値にします。</p>
+            <h3 class="Argument">Args</h3>
+            <p>フィルター関数やLambda関数に渡す追加の引数を、いくつでも指定できます。各引数は、スカラー、入力と同じ長さの配列、入力と同じ長さのリストのいずれかでなければなりません。スカラーの引数では、::Filterはフィルター関数を呼び出すたびに同じスカラー値を渡します。配列やリストの引数では、::Filterは現在の入力値に対応する値を取り出し、スカラーとしてフィルター関数に渡します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="IsEmptyMethod"></a>List::IsEmpty</h1>
+            <p>List::IsEmpty関数メソッドは、リストが空かどうかを調べます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= list.IsEmpty( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>リストの要素が0個の場合は1を、それ以外の場合は0を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="Map"></a>List::Map</h1>
+            <p>List::Mapメソッドは、リストの各値をユーザー定義の関数または<a href="lambda.html">Lambda</a>関数に通し、変換後の値を格納したListを返します。</p>
+            <h2 class="API">例</h2>
+            <p>3次多項式を返す、<code>mymapfunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function mymapfunction, x, a, b, c</p>
+            <p class="Code_Indented">return, (x - a)^3.0 + (x - b)^2 + (x - c)</p>
+            <p class="Code">end</p>
+            <p>作成した関数を使って、リストを新しい値に変換します。</p>
+            <p class="Code">var = LIST([-2: 2: 0.01], /EXTRACT)</p>
+            <p class="Code">; Each var value is passed in separately</p>
+            <p class="Code">newvar = var.Map('mymapfunction', 1, 2, 0)</p>
+            <p class="Code">print, var.ToArray(), newvar.ToArray()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">-2.00000     -1.99000     -1.98000     -1.97000     -1.96000 ...</p>
+            <p class="Code">-13.0000     -12.8008     -12.6032     -12.4072     -12.2127 ...</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = LIST([-2: 2: 0.01], /EXTRACT)</p>
+            <p class="Code">; Each var value is passed in separately</p>
+            <p class="Code">newvar = var.Map(Lambda(x,a,b,c:(x-a)^3.0+(x-b)^2+(x-c)), 1, 2, 0)</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = list.Map( <i>Function</i>, <i>Args</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、新しい値を格納したリストです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、任意の型の値にできます。この結果が、返されるリストに挿入されます。</p>
+            <h3 class="Argument">Args</h3>
+            <p>ユーザー定義の関数やLambda関数に渡す追加の引数を、いくつでも指定できます。各引数は、スカラー、または入力と同じ長さの配列かリストでなければなりません。スカラーの引数では、::Mapは関数を呼び出すたびに同じスカラー値を渡します。ベクトルの引数では、::Mapは現在の入力値に対応する値を取り出し、スカラーとして関数に渡します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="MoveMethod"></a>List::Move</h1>
+            <p>List::Moveメソッドは、リスト内の要素を、あるインデックスから新しいインデックスに移動します。リスト内のほかの要素の順序は変わりませんが、移動した要素の位置によっては、インデックスがずれる場合があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">list.Move, <i>Source</i>, <i>Destination</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Source</h3>
+            <p>移動する要素の現在の位置を表す、0から始まるインデックスです。負の値は、末尾から数えます。</p>
+            <h3 class="Argument">Destination</h3>
+            <p>要素の移動先の新しい位置を表す、0から始まるインデックスです。負の値は、末尾から数えます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p class="Code">list = LIST(0, 1, 2, 3, 4)</p>
+            <p class="Code">list.Move, 1,4</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">0, 2, 3, 4, 1</p>
+            <h1 class="ObjMethod"><a name="NestedMap"></a>List::NestedMap</h1>
+            <p>List::NestedMapメソッドは、リストの各値をほかの引数と一緒に、ユーザー定義の関数または<a href="lambda.html">Lambda</a>関数に通します。リストの各値は、入れ子のループを使って、ほかの引数のすべての要素と組み合わされます。この操作は、「リスト内包表記」や「直積」とも呼ばれます。省略可能なフィルター関数を指定して、不要な結果を取り除くこともできます。</p>
+            <h4>MapとNestedMapの違い</h4>
+            <p>それぞれ3つの要素を持つ2つのリスト<code>a</code>と<code>b</code>があるとします。マップ関数<code>F(a,b)</code>に対して、</p>
+            <p><code>a.Map(F, b)</code>は、次の値を格納したリストを返します。</p>
+            <p class="Code">[F(a[0], b[0]), F(a[1], b[1]), F(a[2], b[2])]</p>
+            <p><code>a.NestedMap(F, b)</code>は、次の値を格納したリストを返します。</p>
+            <p class="Code">[ F(a[0], b[0]), F(a[1], b[0]), F(a[2], b[0]),</p>
+            <p class="Code">&nbsp; F(a[0], b[1]), F(a[1], b[1]), F(a[2], b[1]),</p>
+            <p class="Code">&nbsp; F(a[0], b[2]), F(a[1], b[2]), F(a[2], b[2]) ]</p>
+            <h2 class="API">例</h2>
+            <p>2つのリストの項目のすべての組み合わせを格納した新しいリストを返します。</p>
+            <p class="Code">l1 = LIST('a', 'b', 'c')</p>
+            <p class="Code">l2 = LIST('d', 'e', 'f')</p>
+            <p class="Code">l3 = l1.NestedMap(Lambda(x,y:x+y), l2)</p>
+            <p class="Code">help, l3</p>
+            <p class="Code">print, l3.ToArray()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">L3              LIST  &lt;ID=15  NELEMENTS=9&gt;</p>
+            <p class="Code">ad bd cd ae be ce af bf cf
+</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = list.NestedMap( <i>Function</i>, <i>Args</i> , FILTER=<i>string</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、新しい値を格納したリストです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, value, arg1, arg2, ...</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、任意の型の値にできます。この結果が、返されるリストに挿入されます。</p>
+            <h3 class="Argument">Args</h3>
+            <p>追加の引数を指定できます。各引数は、スカラー、任意の長さの配列、任意の長さのリストのいずれかでなければなりません。スカラーの引数では、::NestedMapは関数を呼び出すたびに同じスカラー値を渡します。ベクトルの引数では、::NestedMapは、その引数とほかのすべての引数のすべての要素について、入れ子のループを実行します。入れ子のループは、元の<i>list</i>変数から始めて、引数を左から右の順に処理します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">FILTER</h3>
+            <p>このキーワードには、ユーザー定義のフィルター関数の名前を表す文字列、またはLambda式を設定します。関数は、次の形式にします。</p>
+            <p class="Code">function myfilter, result</p>
+            <p class="Code_Indented">good = <i>some function of result...</i></p>
+            <p class="Code_Indented">return, good ? 1 : 0</p>
+            <p class="Code">end</p>
+            <p>この関数は、結果の値ごとに呼び出されます。関数は、結果を<i>Result</i>のリストに追加する場合は1（true）を、結果を捨てる場合は0（false）を返します。NestedMapを途中で終了し、その結果の直前までの結果（その結果は含まない）だけを返す場合は–1を返します。</p>
+            <h2 class="API">そのほかの例</h2>
+            <p>Lambda関数を使って、ピタゴラスの定理を満たす三角形を返します。まず、1から20までの数のすべての組み合わせの3つ組を格納した新しいリストを作成します。</p>
+            <p class="Code">x = LIST([1:20], /EXTRACT)</p>
+            <p class="Code">p = x.NestedMap(Lambda(x,y,z:[x,y,z]), x, x)</p>
+            <p class="Code">help, p</p>
+            <p>IDLの出力:</p>
+            <p class="Code">P               LIST  &lt;ID=75  NELEMENTS=8000&gt;</p>
+            <p>これは求める結果ではありません。x^2 + y^2 = z^2を満たす3つ組だけを残す必要があります。FILTERキーワードを使って、これらの値だけを残します。</p>
+            <p class="Code">p = x.NestedMap(Lambda(x,y,z:[x,y,z]), x, x, FILTER=Lambda(r:r[2]^2 eq r[0]^2+r[1]^2))</p>
+            <p class="Code">help, p</p>
+            <p class="Code">print, p[0:1] ; print the first two triplets</p>
+            <p>IDLの出力:</p>
+            <p class="Code">P               LIST  &lt;ID=29847  NELEMENTS=12&gt;</p>
+            <p class="Code">4&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;5</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;5</p>
+            <p>重複した3つ組が含まれるため、これもまだ求める結果ではありません。フィルター関数を変更して、重複を除外します。</p>
+            <p class="Code">p = x.NestedMap(Lambda(x,y,z:[x,y,z]), x, x, $</p>
+            <p class="Code_Indented">FILTER=Lambda(r:(r[0] le r[1]) &amp;&amp; (r[2]^2 eq r[0]^2+r[1]^2)))</p>
+            <p class="Code">help, p</p>
+            <p class="Code">print, p</p>
+            <p>IDLの出力:</p>
+            <p class="Code">P               LIST  &lt;ID=29877  NELEMENTS=6&gt;</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;5</p>
+            <p class="Code">6&nbsp;&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;10</p>
+            <p class="Code">5&nbsp;&nbsp;&nbsp;12&nbsp;&nbsp;&nbsp;13</p>
+            <p class="Code">9&nbsp;&nbsp;&nbsp;12&nbsp;&nbsp;&nbsp;15</p>
+            <p class="Code">8&nbsp;&nbsp;&nbsp;15&nbsp;&nbsp;&nbsp;17</p>
+            <p class="Code">12&nbsp;&nbsp;16&nbsp;&nbsp;&nbsp;20</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h1 class="ObjMethod"><a name="Reduce"></a>List::Reduce</h1>
+            <p>List::Reduceメソッドは、各データ値を左から右に累積的に、ユーザー定義の関数または<a href="lambda.html">Lambda</a>関数に通し、スカラーの結果を返します。</p>
+            <h2 class="API">例</h2>
+            <p>配列を足し合わせる（または文字列を連結する）、<code>myreducefunction.pro</code>という新しいファイルを作成します。</p>
+            <p class="Code">function myreducefunction, accumvalue, value</p>
+            <p class="Code_Indented">return, accumvalue + value</p>
+            <p class="Code">end</p>
+            <p>作成した関数を文字列の配列に使います。</p>
+            <p class="Code">var = LIST('IDL', ' ', 'is', ' ', 'fun', '!')</p>
+            <p class="Code">newvar = var.Reduce('myreducefunction')</p>
+            <p class="Code">PRINT, newvar</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IDL is fun!</p>
+            <p>次に、Lambda関数を使って、別のルーチンを作成せずに済ませます。</p>
+            <p class="Code">var = LIST('IDL', ' ', 'is', ' ', 'fun', '!')</p>
+            <p class="Code">newvar = var.Reduce(Lambda(x,y:x+y))</p>
+            <p>最後に、/CUMULATIVEを使って、すべての途中の結果を返します。</p>
+            <p class="Code">newvar = var.Reduce(Lambda(x,y:x+y), /CUMULATIVE)</p>
+            <p class="Code">PRINT, newvar, /IMPLIED</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[</p>
+            <p class="Code_Indented">"IDL",</p>
+            <p class="Code_Indented">"IDL ",</p>
+            <p class="Code_Indented">"IDL is",</p>
+            <p class="Code_Indented">"IDL is ",</p>
+            <p class="Code_Indented">"IDL is fun",</p>
+            <p class="Code_Indented">"IDL is fun!"</p>
+            <p class="Code">]</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="compile_code.html">COMPILE_CODE</a>プロシージャを使うと、その場で関数を生成できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = list.Reduce( <i>Function</i>, <i>Args</i>, /CUMULATIVE, VALUE=<i>value</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、累積した結果を格納したスカラー値です。結果のデータ型は、呼び出す関数の結果の型によって決まります。</p>
+            <p>入力の要素が1つだけの場合は、関数を呼び出さずにその値が結果として返されます。ただし、VALUEキーワードを設定した場合は、関数が1回呼び出されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>/CUMULATIVEキーワードを使うと、最終的な結果だけでなく、すべての途中の結果を返せます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Function</h3>
+            <p>各値に対して呼び出すユーザー定義の関数の名前を表す文字列、またはLambda式です。ユーザー定義の関数は、次の形式にします。</p>
+            <p class="Code">function myfunction, accumvalue, value</p>
+            <p class="Code_Indented">result = ...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>結果は、現在の累積値（1つ目の引数）と現在の入力値（2つ目の引数）を組み合わせたスカラー値にします。</p>
+            <h3 class="Argument">Args</h3>
+            <p>ユーザー定義の関数やLambda関数に渡す追加の引数を、いくつでも指定できます。各引数は、スカラー、または入力と同じ長さの配列かリストでなければなりません。スカラーの引数では、::Reduceは関数を呼び出すたびに同じスカラー値を渡します。ベクトルの引数では、::Reduceは現在の入力値に対応する値を取り出し、スカラーとして関数に渡します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CUMULATIVE</h3>
+            <p>このキーワードを設定すると、<i>Result</i>は、最終的な結果だけでなく、すべての途中の累積結果を格納したリストになります。</p>
+            <h3 class="Keyword">VALUE</h3>
+            <p>このキーワードには、開始値を設定します。このキーワードを設定すると、この値が入力の最初の要素と一緒に関数に渡されます。このキーワードを設定しない場合は、最初の2つの要素が関数に渡されます。</p>
+            <h1 class="ObjMethod"><a name="RemoveMethod"></a>List::Remove</h1>
+            <p>List::Removeメソッドは、リストから要素を削除し、必要に応じて削除した値を返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">list.Remove [, /ALL]</p>
+            <p>または</p>
+            <p class="Syntax">list.Remove,&nbsp;<i>Indices</i></p>
+            <p>または</p>
+            <p class="Syntax"><i>Value</i> = list.Remove(  [,&nbsp;/ALL] )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Value</i> = list.Remove( <i>Indices</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>List::Remove( )を引数なしで呼び出すと、最後の要素が削除されて返されます。</p>
+            <p>List::Remove( )を1つの<i>Index</i>で呼び出すと、指定した要素の値を返します。</p>
+            <p>List::Remove( )を複数の<i>Indices</i>で（またはALLキーワードを付けて）呼び出すと、指定した要素を格納した新しいリストを返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストが空の場合、List::Remove()関数メソッドを呼び出すとエラーが発生します（<i>Indices</i>が<a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>に等しい場合を除く）。List::Removeプロシージャメソッドは、何も表示せずに戻ります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Indices</h3>
+            <p>削除するリストの要素の、スカラーのインデックスまたはインデックスの配列です。<i>Indices</i>を指定しない場合は、最後の要素が削除されます。<i>Indices</i>が<a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>に等しい場合は、何も削除されず、関数の呼び出しからは!NULLが返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ALL</h3>
+            <p>このキーワードを設定すると、<i>List</i>のすべてのエントリーを削除します。リストは空になりますが、存在し続けます。</p>
+            <h2 class="API">例</h2>
+            <p>リストを作成し、その内容を出力します。</p>
+            <p class="Code">list = LIST(98.6, 'narwhal', [2, 4, 6, 8], COMPLEX(3,3))</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;98.6</p>
+            <p class="Code">narwhal</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;4&nbsp;6&nbsp;8</p>
+            <p class="Code">( 3.00000, 3.00000)</p>
+            <p>次に、リストの要素をいくつか削除し、もう一度内容を出力します。</p>
+            <p class="Code">list.Remove, [1, 3]</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;98.6</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;4&nbsp;6&nbsp;8</p>
+            <p>リストの要素の数を表示します。</p>
+            <p class="Code">PRINT, N_ELEMENTS(list)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;2</p>
+            <p>次に、リストの最後の要素を削除し、削除した値を出力します。</p>
+            <p class="Code">PRINT, list.Remove()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;4&nbsp;6&nbsp;8</p>
+            <h1 class="ObjMethod"><a name="ReverseMethod"></a>List::Reverse</h1>
+            <p>List::Reverseプロシージャメソッドは、リストの要素の順序を逆にします。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">list.Reverse</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">例</h2>
+            <p>リストを作成し、順序を逆にして内容を出力します。</p>
+            <p class="Code">list = LIST(98.6, 'narwhal', [2, 4, 6, 8], COMPLEX(3,3))</p>
+            <p class="Code">list.Reverse</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">( 3.00000, 3.00000)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;4&nbsp;6&nbsp;8</p>
+            <p class="Code">narwhal</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;98.6</p>
+            <h1 class="ObjMethod"><a name="SortMethod"></a>List::Sort</h1>
+            <p>List::Sortメソッドは、リストのすべての要素を並べ替え、新しいリストを返します。</p>
+            <p>独自の比較関数を使う場合（COMPARE_FUNCTIONキーワードを参照）を除き、リストの要素はすべて同じ次元で、互換性のあるデータ型でなければなりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">result = list.Sort( COMPARE_FUNCTION=<i>string</i>, COUNT=<i>integer</i>, INDICES=<i>variable</i>, /OVERWRITE, /REVERSE )</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">COMPARE_FUNCTION</h3>
+            <p>ユーザー定義の「比較」関数の名前を表す文字列、または<a href="lambda.html">Lambda関数</a>です。関数は、次の形式にします。</p>
+            <p class="Code">function myfunc, value1, value2</p>
+            <p>関数は、<code>value1</code>を<code>value2</code>より「小さい」とみなす場合は–1を、<code>value1</code>が<code>value2</code>より「大きい」場合は+1を、2つのリストの要素が「等しい」場合は0を返します。デフォルトでは、::Sortメソッドは、値の比較にIDLの標準の規則を使います。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>比較関数を作成するときは、<a href="idl_variable.html#Compare">IDL_Variable::Compare</a>メソッドが役に立ちます。後述の例を参照してください。</p>
+            <h3 class="Keyword">COUNT</h3>
+            <p>このキーワードには、並べ替える要素の数を表す整数を設定します。このキーワードを使うと、リストの先頭の部分だけを並べ替えられます。</p>
+            <h3 class="Keyword">INDICES</h3>
+            <p>このキーワードには、名前付き変数を設定します。戻るときに、この変数には、元の値の並べ替えに使われた添字の1次元の整数配列が格納されます。</p>
+            <h3 class="Keyword">OVERWRITE</h3>
+            <p>このキーワードを設定すると、リストの内容を並べ替えた結果で置き換えます。新しいリストを作成しないため、メモリーを大幅に節約できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>結果は、元のリストへの参照になります。この結果を新しい変数に代入すると、新しい変数と元の変数の両方が同じリストを指します。</p>
+            <h3 class="Keyword">REVERSE</h3>
+            <p>このキーワードを設定すると、リストを逆順に並べ替えます。</p>
+            <h2 class="API">例</h2>
+            <h6>単純な並べ替え</h6>
+            <p>整数のリストを単純に並べ替えます。</p>
+            <p class="Code">list = LIST(0, 4, 2, 1, 5)</p>
+            <p class="Code">result = list.Sort( )</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0 1 2 4 5</p>
+            <h6>比較関数を使った並べ替え</h6>
+            <p>次に、構造体のリストを定義し、比較関数を使って、構造体のキーの1つで並べ替えます。ここでは、<a href="idl_variable.html#Compare">IDL_Variable::Compare</a>メソッドを使って比較を行います。まず、名前付き構造体を作成し、その構造体のリストを作成します。</p>
+            <p class="Code">void = {Planet, NAME: "", MASS: 0.0}</p>
+            <p class="Code">p = LIST({Planet, "Earth", 1}, {Planet, "Mercury", 0.055}, $</p>
+            <p class="Code_Indented">{Planet, "Venus", 0.815}, {Planet, "Mars", 0.107})</p>
+            <p>次に、比較関数を作成します。</p>
+            <p class="Code">function struct_compare, v1, v2</p>
+            <p class="Code_Indented">; Return -1, 0, or 1 depending upon the name field</p>
+            <p class="Code_Indented">return, (v1.NAME).Compare(v2.NAME)</p>
+            <p class="Code">end</p>
+            <p>次に、並べ替えを行います。</p>
+            <p class="Code">result = p.Sort(COMPARE_FUNCTION='struct_compare')</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{ Earth      1.00000}</p>
+            <p class="Code">{ Mars     0.107000}</p>
+            <p class="Code">{ Mercury    0.0550000}</p>
+            <p class="Code">{ Venus     0.815000}</p>
+            <h6>Lambda関数を使った並べ替え</h6>
+            <p>次に、惑星の質量で並べ替えますが、Lambda関数を使います。</p>
+            <p class="Code">result = p.Sort(COMPARE_FUNCTION=Lambda(a,b:(a.MASS).Compare(b.MASS)))</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code"> { Mercury    0.0550000}</p>
+            <p class="Code">{ Mars     0.107000}</p>
+            <p class="Code">{ Venus     0.815000}</p>
+            <p class="Code">{ Earth      1.00000}</p>
+            <h1 class="ObjMethod"><a name="SwapMethod"></a>List::Swap</h1>
+            <p>List::Swapメソッドは、リスト内の2つの要素を入れ替えます。リスト内のほかのすべての要素の順序とインデックスは変わりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">list.Swap, <i>Index1</i>, <i>Index2</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Index1</h3>
+            <p>入れ替える1つ目の要素の、0から始まるインデックスです。負の値は、末尾から数えます。</p>
+            <h3 class="Argument">Index2</h3>
+            <p>入れ替える2つ目の要素の、0から始まるインデックスです。負の値は、末尾から数えます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p class="Code">list = LIST(0, 1, 2, 3, 4)</p>
+            <p class="Code">list.Swap, 1, 4</p>
+            <p class="Code">PRINT, list</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0, 4, 2, 3, 1</p>
+            <h1 class="ObjMethod"><a name="ToArrayMethod"></a>List::ToArray</h1>
+            <p>List::ToArray関数メソッドは、リストのすべての値を1つのデータ型に変換して格納した配列を返します。TYPEキーワードで結果の型を、MISSINGキーワードで欠損値や互換性のない値の扱いを制御できます。</p>
+            <p>リストの値がすべてスカラーの場合、結果はリストと同じ数の要素を持つベクトルになります。リストに同じサイズの配列が格納されている場合、結果は次元が1つ多い配列になります。最初の次元はリストと同じ数の要素を持ち、それ以降の次元は配列の次元と一致します。たとえば、リストに5つの要素があり、それぞれが[10, 20]の配列の場合、List::ToArrayメソッドは[5,&nbsp;10,&nbsp;20]の配列を返します。&nbsp;形状が異なる配列の要素も、要素の数が同じであれば扱えます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>DIMENSIONキーワードを使うと、次元が1つ多い配列を作成する代わりに、リストの要素を連結できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストの要素が1つだけで、それがスカラーの場合、結果は1要素の配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストの要素が1つだけで、それが1要素の配列の場合も、末尾の大きさ1の次元が取り除かれるため、結果は1要素の配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストの要素が1つだけで、それが複数の要素を持つ配列の場合、結果は最初の次元の大きさが1の配列になります。たとえば、リストに長さ100のベクトルが1つだけ格納されている場合、結果は次元が[1,&nbsp;100]の配列になります。/TRANSPOSEキーワードも使うと、末尾の大きさ1の次元が取り除かれ、結果はリストの要素と同じ次元の配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストに次元の異なる配列が格納されている場合は、MISSINGキーワードも指定しない限り、IDLはエラーを発生させます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Result = list.ToArray( DIMENSION=<i>value</i>, MISSING=<i>value</i>, /NO_COPY, /PROMOTE_TYPE, /TRANSPOSE, TYPE=<i>value</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、リストのすべての値を同じIDLのデータ型に変換して格納した配列です。リストが空の場合は、!NULLが返されます。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">DIMENSION</h3>
+            <p>このキーワードには、リストに格納された配列を連結する次元を、1から始まる番号で設定します。このキーワードが正しく機能するには、リストの各要素が、DIMENSIONで指定した次元を除くすべての次元で同じ数の要素を持っている必要があります。たとえば、リストに3つの配列が格納されていて、2番目の次元で連結したいとします。</p>
+            <p class="Code">l = LIST(FLTARR(3,10,5), FLTARR(3,12,5), FLTARR(3,7,5))</p>
+            <p class="Code">result = l.ToArray(DIMENSION=2)</p>
+            <p class="Code">help, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          FLOAT     = Array[3, 29, 5]</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DIMENSIONキーワードを指定した場合、MISSINGキーワードとTRANSPOSEキーワードは無視されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>リストにスカラーと1次元の配列（ベクトル）が混在している場合は、DIMENSION=1を設定すると、すべての要素を1つの1次元の配列に連結できます。</p>
+            <h3 class="Keyword">MISSING</h3>
+            <p>このキーワードには、返される結果と同じ型の値、またはその型に型変換できる値を設定します。List::ToArrayメソッドは、デフォルトでは、リストの要素を目的のデータ型や次元に変換できない場合にエラーを発生させます。MISSINGを設定した場合は、リストの要素を変換できないと、その要素にはMISSINGの値が返されます。リストにスカラーではなく配列が格納されている場合、MISSINGはスカラー（欠損した部分配列のすべての要素がその値になります）にするか、リスト内の配列と同じ数の要素を持つ配列にする必要があります。</p>
+            <h3 class="Keyword">NO_COPY</h3>
+            <p>このキーワードを設定すると、リストの各要素を出力の配列に移動します。処理が終わると、リストは空になります。</p>
+            <h3 class="Keyword">PROMOTE_TYPE</h3>
+            <p>デフォルトでは、結果のデータ型は単純にリストの最初の要素の型になります（TYPEを設定した場合を除く）。PROMOTE_TYPEキーワードをtrue（1）に設定すると、リストのすべての要素を調べて「最も上位の」型を見つけます。::ToArrayメソッドは、結果をこのデータ型にし、結果のすべての値をこの型に変換します。2つのデータ型のどちらが「上位」かを判断するときは、List::ToArrayは次の規則を上から順に適用します（一致した規則で止まります）。</p>
+            <ul>
+                <li>STRING + それより下位の任意の型 = STRING</li>
+                <li>DCOMPLEX + それより下位の任意の型 = DCOMPLEX</li>
+                <li>DOUBLE + COMPLEX = DCOMPLEX</li>
+                <li>DOUBLE + それより下位の任意の型 = DOUBLE</li>
+                <li>COMPLEX + それより下位の任意の型 = COMPLEX</li>
+                <li>FLOAT + それより下位の任意の型 = FLOAT</li>
+                <li>LONG64 + それより下位の任意の型 = LONG64</li>
+                <li>ULONG64 + それより下位の任意の型 = ULONG64</li>
+                <li>LONG + それより下位の任意の型 = LONG</li>
+                <li>ULONG + それより下位の任意の型 = ULONG</li>
+                <li>INT + それより下位の任意の型 = INT</li>
+                <li>UINT + それより下位の任意の型 = UINT</li>
+                <li>BYTE + それより下位の任意の型 = BYTE</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストにPointer、ObjRef、Structの要素が含まれる場合、変換が成功するには、すべての要素がその同じ型でなければなりません。</p>
+            <h3 class="Keyword">TRANSPOSE</h3>
+            <p>リストにスカラーではなく配列が格納されている場合、デフォルトでは、最初の次元にリストの要素が並びます。このキーワードを設定すると、結果の配列を転置して、最後の次元にリストの要素が並ぶようにします。たとえば、リストに5つの要素があり、それぞれが[10,&nbsp;20]の配列の場合、List::ToArrayメソッドはデフォルトでは[5,&nbsp;10,&nbsp;20]の配列を返します。TRANSPOSEを設定すると、結果は[10,&nbsp;20,&nbsp;5]の配列になります。</p>
+            <h3 class="Keyword">TYPE</h3>
+            <p>このキーワードには、結果の配列のIDLの型コードを表す整数または文字列を設定します。リスト内のすべての値が、この型に変換されます。デフォルトでは、リストの最初の要素の型を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TYPE='Boolean'を設定すると、文字列や数値の要素を標準のブール型の型変換で変換した、ブール型の配列を返します。リスト内のPointer、ObjRef、Structの要素では、エラーが発生します。</p>
+            <h2 class="API">例</h2>
+            <h4>データ型の混在</h4>
+            <p>型が混在したリストを作成し、1つの型の配列を返します。</p>
+            <p class="Code">list = LIST(1, 2uL, 3.14, COMPLEX(4))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Default behavior is to return the same type as the first element</p>
+            <p class="Code">arr = list.ToArray()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">HELP, arr</p>
+            <p class="Code">PRINT, arr</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;         INT       = Array[4]</p>
+            <p class="Code">1      2       3       4</p>
+            <p>次に、データ型を強制的に指定します。</p>
+            <p class="Code">list = LIST(1, 2uL, 3.14, COMPLEX(4))</p>
+            <p class="Code">arr = list.ToArray(TYPE='FLOAT')</p>
+            <p class="Code">HELP, arr</p>
+            <p class="Code">PRINT, arr</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FLOAT     = Array[4]</p>
+            <p class="Code">1.00000      2.0000      3.14000      4.00000</p>
+            <p>次に、PROMOTE_TYPEを使って「最も上位の」型を選びます。</p>
+            <p class="Code">list = LIST(1, 2uL, 3.14, COMPLEX(4))</p>
+            <p class="Code">arr = list.ToArray(/PROMOTE_TYPE)</p>
+            <p class="Code">HELP, arr</p>
+            <p class="Code">PRINT, arr</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR             COMPLEX   = Array[4]</p>
+            <p class="Code">(      1.00000,     0.000000)(      2.00000,     0.000000)(      3.14000,     0.000000)(      4.00000,     0.000000)</p>
+            <h4>欠損値</h4>
+            <p>次に、数値でない値をいくつか追加し、MISSINGキーワードを使います。</p>
+            <p class="Code">list = LIST(1, 'oops', 3.14, !NULL)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">arr = list.ToArray(TYPE='INT', MISSING=-99)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">HELP, arr</p>
+            <p class="Code">PRINT, arr</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR             INT       = Array[4]</p>
+            <p class="Code">1     -99       3     -99</p>
+            <p class="Code">&nbsp;</p>
+            <p>配列のリストを作成し、次元が1つ多い配列を返します。</p>
+            <p class="Code">list = LIST(FINDGEN(10), INDGEN(10), BYTARR(10))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Default behavior is to return the same type as the first element</p>
+            <p class="Code">HELP, list.ToArray()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now use the TRANSPOSE keyword to flip the dimensions</p>
+            <p class="Code">HELP, list.ToArray(/TRANSPOSE)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;         FLOAT      = Array[3, 10]</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;         FLOAT      = Array[10, 3]</p>
+            <h4>配列の連結</h4>
+            <p>DIMENSIONキーワードを使って、配列の連結を高速化します。</p>
+            <p class="Code">; First use standard array concatenation,</p>
+            <p class="Code">; building up a new array one chunk at a time.</p>
+            <p class="Code">tic</p>
+            <p class="Code">vertices = [ ]</p>
+            <p class="Code">for i=0,9999 do begin &amp; $</p>
+            <p class="Code_Indented">n = 10 + FIX(10*RANDOMU(seed)) &amp; $</p>
+            <p class="Code_Indented">vert1 = RANDOMU(seed, 3, n) &amp; $</p>
+            <p class="Code_Indented">vertices = [[vertices], [vert1]] &amp; $</p>
+            <p class="Code">endfor</p>
+            <p class="Code">HELP, vertices</p>
+            <p class="Code">toc</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now use ::ToArray to do the concatenation.</p>
+            <p class="Code">tic</p>
+            <p class="Code">vertexList = LIST()</p>
+            <p class="Code">for i=0,9999 do begin &amp; $</p>
+            <p class="Code_Indented">n = 10 + FIX(10*RANDOMU(seed)) &amp; $</p>
+            <p class="Code_Indented">vert1 = RANDOMU(seed, 3, n) &amp; $</p>
+            <p class="Code_Indented">vertexList.Add, vert1 &amp; $</p>
+            <p class="Code">endfor</p>
+            <p class="Code">vertices = vertexList.ToArray(DIMENSION=2)</p>
+            <p class="Code">HELP, vertices</p>
+            <p class="Code">toc</p>
+            <p>IDLの出力:</p>
+            <p class="Code">VERTICES        FLOAT     = Array[3, 144747]</p>
+            <p class="Code">% Time elapsed: 1.8260000 seconds.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VERTICES        FLOAT     = Array[3, 145240]</p>
+            <p class="Code">% Time elapsed: 0.20199990 seconds.</p>
+            <p>ループのたびに配列を割り当て直してコピーするより、LISTによる連結のほうが大幅に速いことに注目してください。</p>
+            <h1 class="ObjMethod"><a name="WhereMethod"></a>List::Where</h1>
+            <p>List::Where関数メソッドは、リストの要素のうち、特定の値に等しい要素のインデックスの配列を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メソッドの呼び出し<code>list.Where(Value)</code>は、<code>WHERE(list EQ Value)</code>の呼び出しと同等で、プログラミングの便宜のために用意されています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= list.Where( <i>Value </i>[, <a href="#COMPLEME">COMPLEMENT</a>=<i>variable</i>] [, <a href="#COUNT">COUNT</a>=<i>variable</i>] [, <a href="#NCOMPLEM">NCOMPLEMENT</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>リストの添字を格納した整数の配列を返します。一致するものがない場合は、!NULLを返します。値の比較には、次の規則が使われます。</p>
+            <ul>
+                <li><i>Value </i>がスカラーの数値、文字列、または!NULLの場合、対応するリストの要素は同じ値に等しくなければなりません（型は異なっていてもかまいません）。</li>
+                <li><i>Value </i>が配列の場合、対応するリストの要素は、同じ長さで同一の値を持つ配列でなければなりません（型は異なっていてもかまいません）。</li>
+                <li><i>Value </i>がポインターまたはオブジェクトの場合、対応するリストの要素は、同じポインターまたはオブジェクト参照でなければなりません。</li>
+                <li><i>Value </i>が構造体の場合は、上記と同じ規則を使って、対応するリストの要素とタグごとに（入れ子の構造体も含めて）比較されます。</li>
+                <li><i>Value </i>が別のリストの場合は、2つのリストが（上記の規則を使って）要素ごとに比較され、結果は値が等しいリストの添字を格納した整数の配列になります。リストの長さが異なる場合は、短いほうの長さが使われます。</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>!NULLを含む、任意のIDLのデータ型の変数または式です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="COMPLEME"></a>COMPLEMENT</h3>
+            <p>このキーワードに名前付き変数を設定すると、値を含まないリストの添字を格納した整数の配列が返されます。</p>
+            <h3 class="Keyword"><a name="COUNT"></a>COUNT</h3>
+            <p>このキーワードに名前付き変数を設定すると、一致した数が返されます。</p>
+            <h3 class="Keyword"><a name="NCOMPLEM"></a>NCOMPLEMENT</h3>
+            <p>このキーワードに名前付き変数を設定すると、COMPLEMENTの配列内のインデックスの数が返されます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、ランダムな整数1つと、ランダムな整数10個の配列（どちらも0から9の範囲）を生成します。Whereを使って、リスト内にその値に一致するものがあるかどうかを調べます。</p>
+            <p class="Code">rndmVal = FIX(10 * RANDOMU(seed, 1))</p>
+            <p class="Code">rndmArr = FIX(10 * RANDOMU(seed, 10))</p>
+            <p class="Code">l = LIST(rndmArr, /EXTRACT)</p>
+            <p class="Code">matches = l.Where(rndmVal)</p>
+            <p class="Code">PRINT, 'Random value = ', rndmVal</p>
+            <p class="Code">PRINT, 'Random array = ', rndmArr</p>
+            <p class="Code">PRINT, 'Matching indices = ', matches</p>
+            <p>出力の例:</p>
+            <p class="Code">Random value =        7</p>
+            <p class="Code">Random array =        6       9       4       7       2       5       9       5       7       8</p>
+            <p class="Code">Matching indices =            3           8</p>
+            <h1>リストについてのその他の情報</h1>
+            <h2 class="API"><a name="Concaten"></a>リストの連結</h2>
+            <p>2つのリストを組み合わせて新しいリストを作成するには、+演算子を使います。</p>
+            <p class="Code">list1 = LIST('zero', 1, 2.0)</p>
+            <p class="Code">list2 = LIST(!PI, COMPLEX(4,4), [5,5,5,5,5])</p>
+            <p class="Code">list3 = list1 + list2</p>
+            <p class="Code">PRINT, list3</p>
+            <p>IDLの出力:</p>
+            <p class="Code">zero</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3.14159</p>
+            <p class="Code">( &nbsp;&nbsp;&nbsp;4.00000,&nbsp;&nbsp;4.00000)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5</p>
+            <p>次の式</p>
+            <p class="Code">list3 = list1 + list2</p>
+            <p>は、次の式とまったく同じです。</p>
+            <p class="Code">list3 = LIST()</p>
+            <p class="Code">list3.Add, list1, /EXTRACT</p>
+            <p class="Code">list3.Add, list2, /EXTRACT</p>
+            <p>+=演算子を使って、その場で連結することもできます。</p>
+            <p class="Code">list1 = LIST('zero', 1, 2.0)</p>
+            <p class="Code">list2 = LIST(!PI, COMPLEX(4,4), [5,5,5,5,5])</p>
+            <p class="Code">list1 += list2</p>
+            <p>これで、list1は上記のlist3と同じになります。</p>
+            <h2 class="API"><a name="Comparin"></a>リストの比較</h2>
+            <h3>EQ</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">EQ演算子</a>は、要素ごとに比較を行います。演算子の構文は<i>list1</i> EQ <i>list2</i>で、EQは1（要素が等しい）または0（要素が等しくない）のバイト型の配列を返します。結果の長さは、短いほうのリストの長さです。両方のリストが空のリストの場合は、スカラー値1が返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>値の比較に使われる規則については、<a href="#WhereMethod">List::Where</a>メソッドを参照してください。</p>
+            <p>2つのリストを比較するには、次のようにします。</p>
+            <p class="Code">list1 = LIST('alpha', 5, 19.9)</p>
+            <p class="Code">list2 = LIST('alpha', 'abc', 19.9)</p>
+            <p class="Code">PRINT, list1 EQ list2</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1 0 1</p>
+            <p><i>list</i> EQ <i>value</i>の形式で、リストの各要素を値（任意の型のスカラーまたは配列）と比較する場合、EQ演算子は1または0のバイト型の配列を返します。結果の長さは、リストの長さです。リストが空のリストの場合は、スカラー値0が返されます。</p>
+            <p>リストをスカラー値と比較するには、次のようにします。</p>
+            <p class="Code">list3 = LIST('beta', 99, 300.73)</p>
+            <p class="Code">value = 99</p>
+            <p class="Code">PRINT, list3 EQ value</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0 1 0</p>
+            <p>リストを配列と比較するには、次のようにします。</p>
+            <p class="Code">list4 = LIST(3, 7, 9, 12, [4, 33, 9, 64, 43], 'alpha')</p>
+            <p class="Code">array = [4, 33, 9, 64, 43]</p>
+            <p class="Code">PRINT, list4 EQ array</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0 0 0 0 1 0</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、比較の際に配列を1つの項目として扱います。</p>
+            <h3>NE</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">NE演算子</a>は、EQと逆の動作をします。一致した場合にバイト値1を返す代わりに、NEは2つのリストの要素が一致しない場合にバイト値1を返します。</p>
+            <h2 class="API"><a name="List"></a>リストへのアクセス</h2>
+            <p>多くの場合、リストを1次元の配列のようにみなして、IDLの標準の配列の構文を使ってリストの変数の要素にアクセスできます。</p>
+            <h3><a name="lists_3331144781_998687"></a>1つの要素の取得</h3>
+            <p>リストを変更せずに、リストの1つの要素の値を新しい変数にコピーするには、配列の構文を使います。</p>
+            <p class="Code">value = list[<i>Index</i>]</p>
+            <p>ここで、<i>Index</i>は、リスト内の目的の要素の、0から始まるインデックスです。負のインデックスを使うと、末尾から数えられます。たとえば、<code>list[-1]</code>は最後の要素を取得します。</p>
+            <p>リストの最後の要素を取得して削除するには、list.Remove関数メソッドを使います。</p>
+            <p class="Code">value = list.Remove()</p>
+            <p>リストの特定の要素を取得して削除するには、次のようにします。</p>
+            <p class="Code">value = list.Remove(<i>Index</i>)</p>
+            <p>ここで、<i>Index</i>は、リスト内の目的の要素の、0から始まるインデックスです。</p>
+            <h3><a name="lists_3331144781_998773"></a>1つの要素の挿入</h3>
+            <p>リストの末尾に1つの値を挿入して、新しいリストの要素を作成するには、list.Addメソッドを使います。</p>
+            <p class="Code">list.Add, Value</p>
+            <p>ここで、<i>Value</i>は、新しいリストの要素に格納する値です。</p>
+            <p>リスト内の指定した位置に1つの値を挿入するには、次のようにします。</p>
+            <p class="Code">list.Add, <i>Value</i>, <i>Index</i></p>
+            <p>ここで、<i>Value</i>は新しいリストの要素に格納する値、<i>Index</i>は要素を挿入する位置の、0から始まるインデックスです。</p>
+            <h3><a name="lists_3331144781_998838"></a>1つの要素の値の変更</h3>
+            <p>リストの1つの要素の値を変更するには、配列の構文を使います。</p>
+            <p class="Code">list[<i>Index</i>] = <i>Value</i></p>
+            <p>ここで、<i>Index</i>はリスト内の目的の要素の、0から始まるインデックス、<i>Value</i>は新しい値です。</p>
+            <h3><a name="lists_3331144781_998763"></a>サブリストの作成</h3>
+            <p>既存のリストの一部からなる新しいリストを作成するには、配列の構文を使います。</p>
+            <p class="Code">newList = origList[ [Index<sub>0</sub>, Index<sub>1</sub>, ..., Index<sub>n-1</sub>] ]</p>
+            <p>ここで、<code>newList</code>は、<code>origList</code>の要素のうち、インデックス<code>Index<sub>0</sub>, Index<sub>1</sub>, ..., Index<sub>n-1</sub></code>で指定した要素のコピーを格納した、新しいリストの変数です。</p>
+            <p>配列の最小と最大のインデックスの構文を使って、サブリストを作成することもできます。</p>
+            <p class="Code">newList = origList[minIndex:maxIndex]</p>
+            <p>次に例を示します。</p>
+            <p class="Code">newList = origList[4:8]</p>
+            <p>これは、<code>origList</code>の5番目から9番目までの要素からなる、新しいリストの変数を作成します。</p>
+            <p>同様に、最小、最大、刻み幅の構文も使えます。</p>
+            <p class="Code">newList = origList[minIndex:maxIndex:stride]</p>
+            <p>次に例を示します。</p>
+            <p class="Code">newList = origList[3:15:3]</p>
+            <p>これは、<code>origList</code>の要素3、6、9、12、15からなる、新しいリストの変数を作成します。</p>
+            <h3><a name="lists_3331144781_998767"></a>複数の要素の挿入</h3>
+            <p>既存のリストに複数の要素を挿入するには、配列またはリストを引数にしてlist.Addを使い、EXTRACTキーワードを設定します。デフォルトでは、要素はリストの末尾に挿入されます。新しい要素をリストのどこに挿入するかを指定するには、<i>Index</i>引数を指定します。</p>
+            <p class="Code">list.Add, array, /EXTRACT</p>
+            <p class="Code">list.Add, otherList, /EXTRACT</p>
+            <p class="Code">list.Add, otherList, Index, /EXTRACT</p>
+            <p>次に例を示します。</p>
+            <p class="Code">list.Add, [2,3,6,8], /EXTRACT</p>
+            <p>これは、<code>list</code>の末尾に4つの整数を挿入します。</p>
+            <p>同様に、別のリストの値を対象のリストの先頭に挿入するには、次のようにします。</p>
+            <p class="Code">subList = LIST('zero', 1, 2.0)</p>
+            <p class="Code">list.Add, subList, 0, /EXTRACT</p>
+            <p>ここでは、文字列<code>'zero'</code>、整数<code>1</code>、浮動小数点数<code>2.0</code>が、最初の3つの要素として<code>list</code>に挿入されます。</p>
+            <h3><a name="lists_3331144781_998841"></a>複数の要素の値の変更</h3>
+            <p>既存のリストで置き換えるインデックスを指定し、置き換える値を配列または別のリストで指定すると、リストの複数の要素の値を1回の操作で変更できます。</p>
+            <p class="Code">list[[Index<sub>1</sub>, Index<sub>2</sub>, ..., Index<sub>n</sub>]] = otherList</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">list[minIndex:maxIndex] = otherList</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">list[minIndex:maxIndex:stride] = otherList</p>
+            <p>等号の左辺と右辺の式は、同じ数の要素を指定しなければならない点に注意してください。</p>
+            <p>右辺にスカラーを使って、複数の要素に同じ値を代入することもできます。</p>
+            <h3><a name="lists_3331144781_998769"></a>リストのコピー</h3>
+            <p>リストの参照をコピーするには、新しい変数に代入します。</p>
+            <p class="Code">newList = origList</p>
+            <p>この操作では、<code>newList</code>と<code>origList</code>は同じリストへの参照であることを理解しておくことが重要です。一方のリストの要素を変更すると、もう一方のリストの同じ要素も変更されます。たとえば、<code>list2</code>を<code>list1</code>のコピーとして作成し、<code>list2</code>の要素の値を変更すると、<code>list1</code>の同じ要素も変わります。</p>
+            <p class="Code">list1 = LIST('zero', 1, 2.0)</p>
+            <p class="Code">list2 = list1</p>
+            <p class="Code">list2[0] = 0L</p>
+            <p class="Code">HELP, list1[0], list2[0]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    LONG      = &nbsp;0</p>
+            <p class="Code">&lt;Expression&gt;    LONG      = &nbsp;0</p>
+            <p>両方のリストの最初の要素が新しい値になっていることに注目してください。</p>
+            <p>元のリストの値のコピーを要素に持つ新しいリストの変数を作成するには、配列の構文を使って、元のリストのすべての要素をコピーします。</p>
+            <p class="Code">newList = origList[*]</p>
+            <p>次に例を示します。</p>
+            <p class="Code">list1 = LIST('zero', 1, 2.0)</p>
+            <p class="Code">list2 = list1[*]</p>
+            <p class="Code">list2[0] = 0l</p>
+            <p class="Code">HELP, list1[0], list2[0]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'zero'</p>
+            <p class="Code">&lt;Expression&gt;    LONG      = &nbsp;0</p>
+            <p><code>list1</code>の値が変わっていないことに注目してください。</p>
+            <h3><a name="lists_3331144781_998822"></a>リストの反復処理</h3>
+            <p>リストの要素を反復処理するには、ループと標準の配列の構文を使って、リストの各要素にインデックスでアクセスします。</p>
+            <p class="Code">FOR i = 0, N_ELEMENTS(list)-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; do something with each element</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, list[i]</p>
+            <p class="Code">ENDFOR</p>
+            <p>次に例を示します。</p>
+            <p class="Code">list = LIST('zero', 1, 2.0)<br><br>FOR i=0, N_ELEMENTS(list)-1 DO PRINT, list[i]</p>
+            <p>&nbsp;</p>
+            <p>FOREACHを使って、リストの要素を反復処理することもできます。</p>
+            <p class="Code">list = LIST(77.97, 'Galactic', [2, 7, 1, 8, 2])</p>
+            <p class="Code">FOREACH element, list DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, 'Element = ', element</p>
+            <p class="Code">ENDFOREACH</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストの反復処理中は、要素の追加や削除を避けてください。FOREACHの実行中にリストが変更された場合の動作は未定義です。</p>
+            <p>現在のインデックスが必要な場合は、3つの引数を持つFOREACHループも使えます。</p>
+            <p class="Code">list = LIST(77.97, 'Galactic', [2, 7, 1, 8, 2])</p>
+            <p class="Code">FOREACH element, list, index DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;HELP, index, element</p>
+            <p class="Code">ENDFOREACH</p>
+            <h3><a name="Access"></a>リスト内の配列の要素へのアクセスと変更</h3>
+            <p>リストの項目が配列、別のリスト、またはハッシュを格納している場合は、標準の配列の構文を使って、その項目内の個々の要素にアクセスしたり変更したりできます。この場合、最初の次元はリストの要素を指定するスカラーでなければならず、それ以降の次元は配列自体のインデックスに使われます。それ以降の次元には、スカラー、添字の範囲、インデックスの配列を任意に組み合わせて指定できます。構文は次のようになります。</p>
+            <p class="Code">values = list[index, sub0, sub1,...]</p>
+            <p class="Code">list[index, sub0, sub1,...] = values</p>
+            <p>ここで、<i>index </i>はリストの要素を指定するスカラー、<i>sub0</i>、<i>sub1</i>、…は格納されている配列の添字の範囲またはインデックスです。</p>
+            <p>たとえば、各要素が異なる長さのベクトルである「不ぞろいな」配列を作成するには、次のようにします。</p>
+            <p class="Code">list = LIST( FINDGEN(100), FINDGEN(67), FINDGEN(93), FINDGEN(120) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print the 6th element of the first vector</p>
+            <p class="Code">print, list[0, 5]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print every other element of the 3rd vector</p>
+            <p class="Code">print, list[2, 0:*:2]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change several elements of the 4th vector</p>
+            <p class="Code">list[3, [5,10,15,20]] = -1</p>
+            <p>この例では、いくつかの文字列と2次元の配列を格納したリストを作成します。</p>
+            <p class="Code">list = LIST( 'Sensor Data', 'April 1, 2001', HANNING(100, 50) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Modify the element in the center of the array</p>
+            <p class="Code">list[2, 50, 25] = 0.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change an entire column of the array</p>
+            <p class="Code">list[2, 99, *] = -1.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a subset of the array</p>
+            <p class="Code">help, list[2, 10:15, 7:11]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[6, 5]</p>
+            <p>この例では、別のリスト（配列を格納している）とハッシュを格納したリストを作成します。</p>
+            <p class="Code">list = LIST( 'Sensor Data', 'April 2', $</p>
+            <p class="Code">&nbsp;&nbsp;LIST('MyData', DIST(20, 30)), $</p>
+            <p class="Code">&nbsp;&nbsp;HASH('LINESTYLE', 3, 'THICK', 2) )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract the entire array from the sub-list</p>
+            <p class="Code">help, list[2, 1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a subset of the array within the sub-list</p>
+            <p class="Code">help, list[2, 1, 10:15, [20,21,22] ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add a new key-value to the hash within the list</p>
+            <p class="Code">list[3, 'COLOR'] = 'blue'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract a value from the hash</p>
+            <p class="Code">help, list[3, 'COLOR' ]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[20, 30]</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[6, 3]</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'blue'</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>リストに格納された配列にインデックスでアクセスする場合、最初の次元は常にリストの要素のインデックスでなければなりません。IDLで扱える次元は最大8つなので、リスト内の配列にインデックスでアクセスするときに使える次元は最大7つです。配列が（リストに格納された）リストに格納されている場合は、次元の最大数は6つになり、以下同様です。</p>
+            <h2 class="API"><a name="Informat"></a>リストについての情報</h2>
+            <h3><a name="Logical"></a>論理的な真偽</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理的な真偽の演算子</a>は、リストを評価します。リストが空でない場合は値1（TRUE）を、リストが空の場合は0（FALSE）を返します。</p>
+            <p class="Code">IF (list) THEN . . .</p>
+            <h3><a name="lists_3331144781_1000539"></a>論理否定</h3>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理否定の演算子</a>は、リストの論理値を反転します。</p>
+            <p class="Code">IF (~list) THEN . . .</p>
+            <p><i>list</i>がTRUEの場合、この文はFALSEと評価されます。逆の場合も同様です。</p>
+            <h3><a name="N_ELEMEN"></a>N_ELEMENTS</h3>
+            <p>N_ELEMENTS関数は、リストの要素の数を返します。</p>
+            <p class="Code">Result = N_ELEMENTS(list)</p>
+            <p><code>list</code>の要素が0個の場合、または<code>list</code>が未定義の変数の場合は、0が返されます。</p>
+            <p>詳しくは、<a href="n_elements.html#N_830853741_953695">N_ELEMENTS</a>を参照してください。</p>
+            <h3><a name="ISA"></a>ISA</h3>
+            <p>ISA関数を使うと、指定した変数がリストかどうかを判定できます。</p>
+            <p class="Code">x = LIST('apple', 99, 57.3)<br><br>PRINT, ISA(x, 'LIST')</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1</p>
+            <p>詳しくは、<a href="isa.html">ISA</a>を参照してください。</p>
+            <h3><a name="TYPENAME"></a>TYPENAME</h3>
+            <p>TYPENAME関数は、リストの変数に対して型LISTを返します。</p>
+            <p class="Code">x = LIST(1, 'hello', 5.0)<br>PRINT, TYPENAME(x)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">LIST</p>
+            <p>詳しくは、<a href="typename.html#T_809226861_1160964">TYPENAME</a>を参照してください。</p>
+            <h3><a name="HELP"></a>HELP</h3>
+            <p><a href="help.html">HELPプロシージャ</a>は、リストの変数についての一般的な情報を表示します。</p>
+            <p class="Code">newList = LIST('apple', 99, 27.3, [10, 20, 30])<br><br>HELP, newList</p>
+            <p>IDLの出力:</p>
+            <p class="Code">NEWLIST         LIST  &lt;LIST  ID=1  NELEMENTS=4&gt;</p>
+            <p>この場合、変数名はNEWLIST、型名はLIST、ヒープIDは1で、リストには4つの要素があります。</p>
+            <h3><a name="PRINT"></a>PRINT</h3>
+            <p><a href="print.html">PRINTプロシージャ</a>は、リストの各要素の値を出力します。</p>
+            <p class="Code">newList = LIST('apple', 99, 27.3, [10, 20, 30])<br><br>PRINT, newList</p>
+            <p>IDLの出力:</p>
+            <p class="Code">apple</p>
+            <p class="Code">      99</p>
+            <p class="Code">      27.3000</p>
+            <p class="Code">      10      20      30</p>
+            <h3>暗黙的な出力（Implied Print）</h3>
+            <p>リストで<a href="../docs/creating-idl-programs/components-of-the-idl-language/impliedprint.html">暗黙的な出力（Implied Print）</a>を使うと、各要素が標準の<a href="json_parse.html">JSON</a>表記で出力されます。</p>
+            <p class="Code">IDL&gt; newList = LIST('apple', 99, 27.3, [10, 20, 30])<br>IDL&gt; newList</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[</p>
+            <p class="Code_Indented">"apple",</p>
+            <p class="Code_Indented">99,</p>
+            <p class="Code_Indented">27.299999,</p>
+            <p class="Code_Indented">[</p>
+            <p class="Code_Indented2">10,</p>
+            <p class="Code_Indented2">20,</p>
+            <p class="Code_Indented2">30</p>
+            <p class="Code_Indented">]</p>
+            <p class="Code">]</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="yaml_serialize.html">YAML_SERIALIZE</a>を使って、リストをYAML表記で出力することもできます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ToArrayメソッドにNO_COPYキーワードを追加</p>
+                            <p>リスト内の配列にインデックスでアクセスする機能を追加</p>
+                            <p>Count、FindValue、IsEmptyメソッドを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Whereメソッドを追加し、FindValueメソッドを非推奨に変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ToArrayメソッドにDIMENSIONキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>MoveメソッドとSwapメソッドを追加。暗黙的な出力（Implied Print）でJSON形式を使うように変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Filter、Map、NestedMap、Reduce、Sortメソッドを追加</p>
+                            <p>ToArrayメソッドにPROMOTE_TYPEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>パフォーマンスのために、PROのコードからC++に移植</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>, <a href="dictionary.html">DICTIONARY</a>, <a href="hash.html">HASH</a>, <a href="orderedhash.html">ORDEREDHASH</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/logical_operators.html">論理演算子</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">関係演算子</a>, <a href="lambda.html">LAMBDA</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LIST.html">https://www.nv5geospatialsoftware.com/docs/LIST.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LIST.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

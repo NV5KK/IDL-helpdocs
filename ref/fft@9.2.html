@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FFT.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"ref/fft.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/FFT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_676828"></a><a name="F_848155245_24646"></a>FFT </h1>
+            <p>FFT関数は、<i>Array</i>の複素離散フーリエ変換に等しい結果を返します。この関数の結果は、単精度または倍精度の複素数の配列です。</p>
+            <p><i>N</i>要素の1次元の関数<i>f</i>(<i>x</i>)の離散フーリエ変換<i>F</i>(<i>u</i>)は、次のように定義されます。</p>
+            <p>
+                <img src="../img/22c4e989aa677c70.jpg" alt="">
+            </p>
+            <p>また、逆変換（<i>Direction</i> &gt; 0）は、次のように定義されます。</p>
+            <p>
+                <img src="../img/09dbdd7d13f1fb85.jpg" alt="">
+            </p>
+            <p>OVERWRITEキーワードを設定すると、変換はその場で行われ、結果で配列の元の内容が上書きされます。</p>
+            <p>画像の背景ノイズを減らすためにFFTを使う方法について詳しくは、<a href="../docs/guideme/imageprocessing/backgroundfastfouriertransform.html">高速フーリエ変換の背景</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/6329a522297387eb.gif" alt="">
+            </p>
+            <p>次のコードは、100要素のインデックス配列のパワースペクトルの対数をプロットします。</p>
+            <p class="Code">p = PLOT(ABS(FFT(FINDGEN(100), -1)), /YLOG)</p>
+            <h3>その他の例</h3>
+            <p>FFT関数を使ったそのほかのコード例については、<a href="#Additional">その他の例</a>と<a href="../docs/guideme/imageprocessing/fftreducebackgroundnoise.html">高速フーリエ変換</a>を参照してください。</p>
+            <h2 class="API">アルゴリズムと実行時間</h2>
+            <p>FFTは多変量の複素フーリエ変換を使い、混合基数の高速フーリエ変換アルゴリズムでその場で計算します。</p>
+            <p>FFTのアルゴリズムの実装は、プラットフォームと次元数によって異なります。</p>
+            <ul>
+                <li>
+                    <p>Intel x86_64（Linux、Mac、Windows）: 8次元未満のすべての配列について、FFTはIntel Math Kernel Libraryの高速フーリエ変換を呼び出します。8次元の配列では、FFTはRC Singleton（Stanford Research Institute、1968年9月（<i>NIST Guide to Available Math Software</i>））が作成し、f2c（version 19950721; MJ Olesen, Queen's University at Kingston, 1995-97; 2000年1月にNETLIBから取得）で変換したFortranのコードを使います。</p>
+                </li>
+                <li>
+                    <p>Arm64（Apple Silicon、M-series Mac）: FFTは、Arm Performance Libraries（ArmPL）のFFTの関数を呼び出します。</p>
+                </li>
+            </ul>
+            <p>1次元のFFTでは、実行時間は、<i>Array</i>の点の総数とその素因数の和の積にほぼ比例します。<i>N</i>を<i>Array</i>の要素の総数とし、<i>N</i>を素因数に分解します。</p>
+            <p>
+                <img src="../img/1ebe4d8662e95696.jpg" alt="">
+            </p>
+            <p>実行時間は、次の値に比例します。</p>
+            <p>
+                <img src="../img/7fa7a6618807eeaa.jpg" alt="">
+            </p>
+            <p>ここで、<i>T<sub>3</sub></i> ~ <i>4T<sub>2</sub></i>です。たとえば、263点のFFTの実行時間は、点の数が少ないにもかかわらず、264点のFFTの約10倍になります。263の素因数の和は264（1 + 263）ですが、264の素因数の和は20（2 + 2 + 2 + 3 + 11）です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FFT( <i>Array</i> [,&nbsp;<i>Direction</i>] [,&nbsp;/<a href="#F_848155245_975127">CENTER</a>] [,&nbsp;<a href="#F_848155245_37862">DIMENSION</a>=<i>scalar</i>] [,&nbsp;/<a href="#F_848155245_882851">DOUBLE</a>] [,&nbsp;/<a href="#F_848155245_37868">INVERSE</a>] [,&nbsp;/<a href="#F_848155245_676843">OVERWRITE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>FFTは、入力の配列と同じ次元を持つ複素数の配列を返します。出力の配列の並び順は、ほぼすべての離散フーリエ変換と同じです。要素0には、周波数0の成分F<sub>0</sub>が格納されます。配列の要素F<sub>1</sub>には、0でない最小の正の周波数が格納されます。この周波数は1/(N<sub><i>i</i></sub> T<sub><i>i</i></sub>)に等しく、N<sub><i>i</i></sub>は<i>i<sup></sup></i>番目の次元の要素数、T<sub><i>i</i></sub>はサンプリング間隔です。F<sub>2</sub>は、周波数2/(N<sub><i>i</i></sub> T<sub><i>i</i></sub>)に対応します。負の周波数は、正の周波数と逆の順序で、最も大きい負の周波数から最も小さい負の周波数の順に格納されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FFT関数は、最大8次元の関数に対して実行できます。関数が<i>n</i>次元の場合、IDLは最初の次元から順に<i>n</i>番目の次元まで、各次元で別々に変換を行います。たとえば、関数が2次元の場合、IDLはまず行ごとにFFTを行い、次に列ごとに行います。</p>
+            <p>i<sup class="italic"></sup>番目の次元の点の数が偶数の場合、返される複素数の値に対応する周波数は次のとおりです。</p>
+            <p class="indent">0, 1/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), 2/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), ..., (N<sub><i>i</i></sub>/2–1)/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), 1/(2T<sub><i>i</i></sub>), –(N<sub><i>i</i></sub>/2–1)/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), ..., –1/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>)</p>
+            <p>ここで、1/(2T<sub><i>i</i></sub>)はナイキスト臨界周波数です。</p>
+            <p>i<sup class="italic"></sup>番目の次元の点の数が奇数の場合、返される複素数の値に対応する周波数は次のとおりです。</p>
+            <p class="indent">0, 1/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), 2/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), ..., (N<sub><i>i</i></sub>–1)/2)/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), –(N<sub><i>i</i></sub>–1)/2)/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>), ..., –1/(N<sub><i>i</i></sub>T<sub><i>i</i></sub>)</p>
+            <p>IDLのコードでは、これらの周波数は次のように計算できます。</p>
+            <p class="Code">; N is an integer giving the number of elements in a particular dimension</p>
+            <p class="Code">; T is a floating-point number giving the sampling interval</p>
+            <p class="Code">X = FINDGEN((N - 1)/2) + 1</p>
+            <p class="Code">is_N_even = (N MOD 2) EQ 0</p>
+            <p class="Code">if (is_N_even) then $</p>
+            <p class="Code_Indented">freq = [0.0, X, N/2, -N/2 + X]/(N*T) $</p>
+            <p class="Code">else $</p>
+            <p class="Code_Indented">freq = [0.0, X, -(N/2 + 1) + X]/(N*T)</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>高速フーリエ変換を適用する配列です。<i>Array</i>が複素数型でない場合は、複素数型に変換されます。結果の次元は、<i>Array</i>の次元と同じです。各次元のサイズは任意の整数値でよく、2の整数乗である必要はありませんが、2の累乗が最も効率的です。</p>
+            <h3 class="Argument">Direction</h3>
+            <p><i>Direction</i>は、変換の方向を表すスカラーです。慣例により、順変換では負、逆変換では正にします。<i>Direction</i>を指定しない場合は、順変換が行われます。</p>
+            <p>順変換では、<i>N</i>を点の数として、1/<i>N</i>の正規化係数が適用されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>実数のベクトルを複素数に変換して元に戻す場合は、実数から複素数へのFFTで<i>Direction</i>を1に設定すると、わずかに速くなります。</p>
+            <p>また、INVERSEキーワードを設定した場合は、<i>Direction</i>の値は無視される点にも注意してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_975127"></a><a name="F_848155245_975127_Keywords_FFT__"></a>CENTER</h3>
+            <p>このキーワードを設定すると、周波数0の成分をスペクトルの中央に移動します。順方向では、CENTERを設定すると、得られるフーリエ変換で周波数0の成分が配列の中央に移動します。逆方向では、CENTERを設定すると、入力は中央揃えのフーリエ変換とみなされ、逆変換を行う前に係数が元の位置に戻されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>点の数が奇数の場合は、周波数0の成分が中央になります。点の数が偶数の場合は、最初の要素がナイキスト周波数の成分に対応し、残りの周波数成分が続きます。周波数0の成分は、残りの成分の中央になります。</p>
+            <h3 class="Keyword"><a name="F_848155245_37862"></a>DIMENSION</h3>
+            <p>このキーワードには、FFTを計算する次元を表すスカラーを設定します。このキーワードを指定しない場合、または0の場合は、入力配列のすべての次元にわたってFFTを計算します。このキーワードを指定した場合は、1つの次元にわたってだけFFTを計算します。たとえば、Arrayの次元がN1、N2、N3で、DIMENSIONが2の場合は、2番目の次元にわたってだけFFTを計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CENTERキーワードも設定した場合は、DIMENSIONキーワードで指定した次元だけが中央に移動します。ほかの次元は移動しません。</p>
+            <h3 class="Keyword"><a name="F_848155245_882851"></a>DOUBLE</h3>
+            <p>このキーワードに0以外の値を設定すると、計算を倍精度の演算で行い、倍精度の複素数型の結果を返します。DOUBLEを0に設定すると、計算は単精度の演算で行われ、結果は単精度の複素数になります。DOUBLEを指定しない場合、結果のデータ型は<i>Array</i>のデータ型と同じになります。</p>
+            <h3 class="Keyword"><a name="F_848155245_37868"></a>INVERSE</h3>
+            <p>このキーワードを設定すると、逆変換を行います。このキーワードを設定することは、<i>Direction</i>引数に正の値を設定することと同じです。ただし、INVERSEを設定すると、<i>Direction</i>に負の値を指定した場合でも逆変換が行われる点に注意してください。</p>
+            <h3 class="Keyword"><a name="F_848155245_676843"></a>OVERWRITE</h3>
+            <p>このキーワードを設定し、<i>Array</i>引数が複素数型の変数の場合は、変換は「その場で」行われます。結果で変数の以前の内容が上書きされます。</p>
+            <p>たとえば、変数aに対して、順方向のFFTをその場で行うには、次のようにします。</p>
+            <p class="Code">a = FFT(a, -1, /OVERWRITE)</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>Intel x86_64のプラットフォームでは、このルーチンは、IDLの<i>スレッドプール</i>を利用するように作られており、複数のCPUを持つシステムでは実行速度が向上する可能性があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードのTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルトを上書きできます。詳しくは、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <p>arm64のM-series Macのプラットフォームでは、IDLの<i>スレッドプール</i>の設定とキーワードは無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>具体的には、2、3、4、5の因数を持つ次元のデータに使う場合、FFTはスレッドプールを使って計算の内側のループを並行して実行します。素数のDFTでは、スレッドプールを使っても、導入する複雑さに比べて得られる効果が比較的小さいため、スレッドプールを使いません。これまでの経験では、FFTでスレッドプールを使うことによる性能の向上は、多くの要因（データの長さと次元、単精度<i>または</i>倍精度、オペレーティングシステム、ハードウェア）に大きく依存し、プラットフォームによって異なる場合があります。</p>
+            <h2 class="API"><a name="Additional"></a>その他の例</h2>
+            <h3>例1</h3>
+            <p>
+                <img src="../img/e68840841a298253.gif" alt="">
+            </p>
+            <p>この例では、1点あたり0.1秒の間隔でサンプリングした100要素のベクトルのパワースペクトルを表示します。周波数0の成分はプロットの中央に表示され、周波数はx軸にプロットされます。</p>
+            <p class="Code">; Define the number of points and the interval:<br>N = 100<br>T = 0.1<br><br>; Midpoint+1 is the most negative frequency subscript:<br>N21 = N/2 + 1<br>; The array of subscripts:<br>F = INDGEN(N)<br>; Insert negative frequencies in elements F(N/2 +1), ..., F(N-1):<br>F[N21] = N21 -N + FINDGEN(N21-2)<br><br>; Compute T0 frequency:<br>F = F/(N*T)<br><br>; Shift so that the most negative frequency is plotted first:<br>p = PLOT(SHIFT(F, -N21), SHIFT(ABS(FFT(F, -1)), -N21), /YLOG)<br></p>
+            <h3>例2</h3>
+            <p>
+                <img src="../img/31310ed1110a9d8c.gif" alt="">
+            </p>
+            <p>この例では、2次元の画像のFFTを計算します。</p>
+            <p class="Code">; Create a cosine wave damped by an exponential<br></p>
+            <p class="Code">n = 256</p>
+            <p class="Code">x = FINDGEN(n)</p>
+            <p class="Code">y = COS(x*!PI/6)*EXP(-((x - n/2)/30)^2/2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Construct a two-dimensional image of the wave</p>
+            <p class="Code">z = REBIN(y, n, n)</p>
+            <p class="Code">; Add two different rotations to simulate a crystal structure</p>
+            <p class="Code">z = ROT(z, 10) + ROT(z, -45)</p>
+            <p class="Code">LOADCT, 39</p>
+            <p class="Code">p = IMAGE(BYTSCL(z), LAYOUT = [2, 2, 1])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the two-dimensional FFT</p>
+            <p class="Code">f = FFT(z)</p>
+            <p class="Code">logpower = ALOG10(ABS(f)^2) ; log of Fourier power spectrum</p>
+            <p class="Code">p = IMAGE(BYTSCL(logpower), LAYOUT = [2, 2, 2], /CURRENT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the FFT only along the first dimension</p>
+            <p class="Code">f = FFT(z, DIMENSION=1)</p>
+            <p class="Code">logpower = ALOG10(ABS(f)^2) ; log of Fourier power spectrum</p>
+            <p class="Code">p = IMAGE(BYTSCL(logpower), LAYOUT = [2, 2, 3], /CURRENT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the FFT only along the second dimension.</p>
+            <p class="Code">f = FFT(z, DIMENSION=2)</p>
+            <p class="Code">logpower = ALOG10(ABS(f)^2) ; log of Fourier power spectrum</p>
+            <p class="Code">p = IMAGE(BYTSCL(logpower), LAYOUT = [2, 2, 4], /CURRENT)</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CENTERキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.4.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">バグの修正: DIMENSIONとCENTERの両方を設定した場合は、DIMENSIONの次元だけが中央に移動し、ほかのすべての次元は移動しないように修正</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.8.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Intel Math Kernel Libraryの高速フーリエ変換を使うようにアルゴリズムを変更</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.0</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">arm64のMacでArm Performance Libraries（ArmPL）を使うようにアルゴリズムを実装</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="fft_powerspectrum.html">FFT_POWERSPECTRUM</a>, <a href="hilbert.html#H_835179117_36176">HILBERT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FFT.html">https://www.nv5geospatialsoftware.com/docs/FFT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FFT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://nv5geospatialsoftware.com/Company/Legal.aspx">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

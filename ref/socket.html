@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOCKET | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SOCKET.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SOCKET.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">SOCKET</h1>
+            <p>SOCKETプロシージャは、クライアント側またはサーバ側のTCP/IPのインターネットソケットを、IDLのファイルユニットとして開きます。このファイルは、IDLの入出力ルーチンで通常どおりに使えます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ソケットが空かどうかを調べる方法として、EOFプロシージャを使わないでください。代わりに、通信がいつ完了したかを知るのにEOFを使う必要がないように、ソケットを介した通信を構成してください。</p>
+            <h2 class="API">例</h2>
+            <p>ほとんどのUNIXシステムでは、daytimeポート（ポート13）でdaytimeサーバが動いています。このサーバは、接続すると、現在の時刻を含む1行の応答を送ります。</p>
+            <p class="Code">; To obtain the current time from the host bullwinkle:</p>
+            <p class="Code">SOCKET, 1, 'bullwinkle','daytime'</p>
+            <p class="Code">date=''</p>
+            <p class="Code">READF, 1, date</p>
+            <p class="Code">CLOSE, 1</p>
+            <p class="Code">PRINT, date</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Wed Sep 15 17:20:27 1999</p>
+            <p>&nbsp;</p>
+            <p>待ち受けのソケットを開き、クライアントからの接続要求を受け入れるには、次のようにします。</p>
+            <p class="Code">; open a listening socket, letting the OS&nbsp;choose the port</p>
+            <p class="Code">SOCKET, listenLun, /LISTEN, /GET_LUN, PORT=listenPort</p>
+            <p class="Code">print, listenPort</p>
+            <p class="Code">; wait for a connection request</p>
+            <p class="Code">WHILE 1 DO&nbsp;BEGIN</p>
+            <p class="Code_Indented">; check for activity on the listening socket</p>
+            <p class="Code_Indented">res = FILE_POLL_INPUT(listenLun, TIMEOUT=0.5)</p>
+            <p class="Code_Indented">IF (res) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">; establish a connection with the client</p>
+            <p class="Code_Indented2">SOCKET, readLun, ACCEPT=listenLun, /GET_LUN</p>
+            <p class="Code_Indented2">; close the listening socket</p>
+            <p class="Code_Indented2">FREE_LUN, listenLun</p>
+            <p class="Code_Indented2">; escape infinite loop</p>
+            <p class="Code_Indented2">BREAK</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">; pause to not dominate the CPU</p>
+            <p class="Code_Indented">WAIT, 0.5</p>
+            <p class="Code">ENDWHILE</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;">SOCKET, <i>Unit</i>, <a href="#ACCEPT">ACCEPT</a>=<i>value</i> [,&nbsp;<a href="#S_820040301_1098145">CONNECT_TIMEOUT</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1098148">ERROR</a>=<i>variable</i>] [,&nbsp;/<a href="#S_820040301_1142975">GET_LUN</a>] [,&nbsp;/<a href="#S_820040301_1098160">RAWIO</a>] [,&nbsp;<a href="#S_820040301_1098166">READ_TIMEOUT</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1098168">SWAP_ENDIAN</a>] [,&nbsp;/<a href="#S_820040301_1098171">SWAP_IF_BIG_ENDIAN</a>] [,&nbsp;/<a href="#S_820040301_1098175">SWAP_IF_LITTLE_ENDIAN</a>] [,&nbsp;<a href="#S_820040301_1098179">WIDTH</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1098187">WRITE_TIMEOUT</a>=<i>value</i>]</p>
+            <p class="Syntax" style="font-style: normal;">SOCKET, <i>Unit</i>, [<i>Port</i>,] /<a href="#LISTEN">LISTEN</a> [,&nbsp;<a href="#S_820040301_1098148">ERROR</a>=<i>variable</i>] [,&nbsp;/<a href="#S_820040301_1142975">GET_LUN</a>] [, <a href="#PORT">PORT</a>=<i>variable</i>]</p>
+            <p class="Syntax" style="font-style: normal;">SOCKET, <i>Unit</i>, <i>Host</i>, <i>Port</i> [,&nbsp;<a href="#S_820040301_1098145">CONNECT_TIMEOUT</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1098148">ERROR</a>=<i>variable</i>] [,&nbsp;/<a href="#S_820040301_1142975">GET_LUN</a>] [, <a href="#PORT">PORT</a>=<i>variable</i>] [,&nbsp;/<a href="#S_820040301_1098160">RAWIO</a>] [,&nbsp;<a href="#S_820040301_1098166">READ_TIMEOUT</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1098168">SWAP_ENDIAN</a>] [,&nbsp;/<a href="#S_820040301_1098171">SWAP_IF_BIG_ENDIAN</a>] [,&nbsp;/<a href="#S_820040301_1098175">SWAP_IF_LITTLE_ENDIAN</a>] [,&nbsp;<a href="#S_820040301_1098179">WIDTH</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1098187">WRITE_TIMEOUT</a>=<i>value</i>]</p>
+            <p class="Syntax"><b>UNIX-Only Keywords:</b> [,&nbsp;/<a href="#S_820040301_1133828">STDIO</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Unit</h3>
+            <p>開いたソケットに関連付けるユニット番号です。</p>
+            <h3 class="Argument">Host</h3>
+            <p>ソケットの接続先のホストの名前です。標準のインターネットのホスト名（<i>例:</i><code>info.cern.ch</code>）か、ドットで区切った数値のアドレス（<i>例:</i><code> 192.5.156.21</code>）を指定できます。</p>
+            <h3 class="Argument">Port</h3>
+            <p>リモートマシン上の、ソケットの接続先のポートです。よく知られたポート（UNIXホストの<code>/etc/services</code>ファイルに記載されているもの）の場合は、その名前（<i>例:</i> daytime）を指定できます。それ以外の場合は、番号を指定します。</p>
+            <p>/LISTENを指定した場合は省略できます。その場合、OSが待ち受けるポートを選び、その値をPORTキーワードに返します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ACCEPT"></a>ACCEPT</h3>
+            <p>このキーワードには、以前にこのプロシージャで/LISTENキーワードを指定して開いたLUNを設定します。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098145"></a><a name="S_820040301_1098145_Keywords_SOCKET__"></a>CONNECT_TIMEOUT</h3>
+            <p>このキーワードには、接続をあきらめてエラーを出すまでに待つ秒数を設定し、接続のタイムアウトをシステムのデフォルトより短くします。多くの専門家は、タイムアウトを明示的に指定せず、オペレーティングシステムのデフォルトを使うことを推奨しています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CONNECT_TIMEOUTを使ってタイムアウトを短くすることはできますが、システムのデフォルトより長くすることはできません。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098148"></a><a name="S_820040301_1098148_Keywords_SOCKET__"></a>ERROR</h3>
+            <p>エラーの状態を格納する名前付き変数です。ソケットを開こうとしてエラーが発生した場合、IDLは通常、ON_ERRORプロシージャやON_IOERRORプロシージャで定義したエラー処理を行います。ERRORを指定した場合、SOCKETは常に、エラーメッセージを出さずに呼び出し元に戻ります。エラーの状態が0以外であれば、エラーが発生したことを示します。エラーメッセージは、システム変数!ERROR_STATE.MSGで確認できます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1142975"></a><a name="S_820040301_1142975_Keywords_SOCKET__"></a>GET_LUN</h3>
+            <p>このキーワードを設定すると、ファイルを開く前にGET_LUNプロシージャを使用して<i>Unit</i>の値を設定します。次の2つのステートメントを使う代わりに、</p>
+            <p class="Code">GET_LUN, Unit</p>
+            <p class="Code">OPENR, Unit, 'data.dat'</p>
+            <p>次の1つのステートメントを使用できます。</p>
+            <p class="Code">OPENR, Unit, 'data.dat', /GET LUN</p>
+            <h3 class="Keyword"><a name="LISTEN"></a>LISTEN</h3>
+            <p>このキーワードを設定すると、このソケットは指定したポートで待ち受けます。</p>
+            <h3 class="Keyword"><a name="PORT"></a>PORT</h3>
+            <p>現在のソケットのポートを返す名前付き変数です。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098160"></a><a name="S_820040301_1098160_Keywords_SOCKET__"></a>RAWIO</h3>
+            <p>このキーワードを設定すると、ファイルについてオペレーティングシステムの標準の入出力を一切使わず、オペレーティングシステムを直接呼び出します。これにより、標準の入出力では効果的に使うのが難しい、または不可能なデバイス（テープドライブなど）に直接アクセスできます。このキーワードを使うと、次のような影響があります。</p>
+            <ul>
+                <li>そのファイルでは、書式付きの入出力や関連付け（ASSOC）による入出力は行えません。使用できるのはREADUとWRITEUだけです。</li>
+                <li>通常、ファイルにあるより多くのデータを読み込もうとすると、埋まらなかった領域は0に設定され、エラーが発生します。RAWIOで開いたファイルでは、このようなことは起こりません。RAWIOを使用する場合、プログラマは、READUとWRITEUのTRANSFER_COUNTキーワードか、FSTAT関数を使用して、転送数を確認する必要があります。</li>
+                <li>RAWIOで開いたファイルには、EOF関数とPOINT_LUN関数は使用できません。</li>
+                <li>READUやWRITEUの各呼び出しは、UNIXのシステムコールread(2)とwrite(2)に直接対応します。プログラマは、これらのシステムコールに関するUNIXのドキュメントと対象のデバイスのドキュメントを読んで、そのデバイスへの入出力に特別な規則があるかどうかを確認する必要があります。たとえば、多くのカートリッジテープドライブでは、転送できるデータの大きさが512バイトの倍数に限られていることがよくあります。</li>
+            </ul>
+            <h3 class="Keyword"><a name="S_820040301_1098166"></a><a name="S_820040301_1098166_Keywords_SOCKET__"></a>READ_TIMEOUT</h3>
+            <p>このキーワードには、データの到着を待ってからあきらめてエラーを出すまでの秒数を設定します。デフォルトでは、IDLはデータが到着するまで無期限にブロックします。通常、ローカルネットワークではこのオプションは不要ですが、低速なネットワークや信頼性の低いネットワークでは役立ちます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1133828"></a><a name="S_820040301_1133828_Keywords_SOCKET__"></a>STDIO</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>UNIXでは、通常使われるほかのOSのネイティブなAPIではなく、標準のCの入出力ライブラリ（stdio）を使ってファイルを開くようにします。これは主に、外部のコードからファイルにアクセスしたい場合に関係するもので、ほとんどの用途では必要ありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、STDIOの機能は使えません。指定すると、IDLはエラーを発生させます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098168"></a><a name="S_820040301_1098168_Keywords_SOCKET__"></a>SWAP_ENDIAN</h3>
+            <p>このキーワードを設定すると、指定したファイルでバイナリの入出力を行うときに、複数バイトのデータのバイトオーダを入れ替えます。現在のホストとはバイトオーダが異なる別のシステムでも使用するファイルにアクセスする場合に便利です。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098171"></a><a name="S_820040301_1098171_Keywords_SOCKET__"></a>SWAP_IF_BIG_ENDIAN</h3>
+            <p>このキーワードを設定することは、SWAP_ENDIANを設定することと同じですが、現在のシステムのバイトオーダがビッグエンディアンの場合にだけ有効です。このキーワードは、入力データのバイトオーダではなく、コンピュータのハードウェアのバイトオーダを指します。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098175"></a><a name="S_820040301_1098175_Keywords_SOCKET__"></a>SWAP_IF_LITTLE_ENDIAN</h3>
+            <p>このキーワードを設定することは、SWAP_ENDIANを設定することと同じですが、現在のシステムのバイトオーダがリトルエンディアンの場合にだけ有効です。このキーワードは、入力データのバイトオーダではなく、コンピュータのハードウェアのバイトオーダを指します。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098179"></a><a name="S_820040301_1098179_Keywords_SOCKET__"></a>WIDTH</h3>
+            <p>出力の幅です。書式付き出力でデフォルトを使う場合、IDLは次の規則で改行する位置を決めます。</p>
+            <ul>
+                <li>出力先のファイルが端末の場合は、端末の幅を使用します。</li>
+                <li>それ以外の場合は、デフォルトの80桁を使用します。</li>
+            </ul>
+            <p>WIDTHキーワードを使うと、このデフォルトを変更できます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1098187"></a><a name="S_820040301_1098187_Keywords_SOCKET__"></a>WRITE_TIMEOUT</h3>
+            <p>このキーワードには、データを送信できるまで待ってからあきらめてエラーを出すまでの秒数を設定します。デフォルトでは、IDLはデータを送信できるようになるまで無期限にブロックします。通常、ローカルネットワークではこのオプションは不要ですが、低速なネットワークや信頼性の低いネットワークでは役立ちます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>SWAP_IF_BIG_ENDIANキーワードとSWAP_IF_LITTLE_ENDIANキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.5</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">ACCEPT、LISTEN、PORTキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_poll_input.html">FILE_POLL_INPUT</a>, <a href="free_lun.html">FREE_LUN</a>, <a href="fstat.html">FSTAT</a>, <a href="readu.html">READU</a>, <a href="writeu.html">WRITEU</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SOCKET.html">https://www.nv5geospatialsoftware.com/docs/SOCKET.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SOCKET.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

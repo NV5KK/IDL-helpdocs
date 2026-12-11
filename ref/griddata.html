@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIDDATA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GRIDDATA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GRIDDATA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_884941"></a><a name="G_845992557_50011"></a>GRIDDATA </h1>
+            <p>GRIDDATA関数は、平面上または球面上に散在するデータの値を、規則的なグリッド、不規則なグリッド、指定した補間点の集合、または散在するデータ点に補間します。戻り値は2次元の浮動小数点の配列です。計算は倍精度浮動小数点で行います。次の補間法に対応しています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_NoLines">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>Inverse Distance法（デフォルト）</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>Natural Neighbor法</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>Kriging法</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>Nearest Neighbor法</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>Linear法</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>Polynomial Regression法</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>Minimum Curvature法</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>Quintic法</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>Modified Shepard’s法</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>Radial Basis Function法</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GRIDDATAは複素数の入力も受け付けますが、複素数の実部だけを使います。</p>
+            <h2 class="API">構文</h2>
+            <h4>インターリーブ</h4>
+            <p class="Syntax"><i>Result</i> = GRIDDATA(&nbsp;<i>X</i>, <i>F</i> ) </p>
+            <h4>平面</h4>
+            <p class="Syntax"><i>Result</i> = GRIDDATA(&nbsp;<i>X</i>, <i>Y</i>, <i>F</i>&nbsp;) </p>
+            <h4>直交座標で指定した球面</h4>
+            <p class="Syntax"><i>Result</i> = GRIDDATA(&nbsp;<i>X</i>, <i>Y</i>,&nbsp; <i>Z</i>,&nbsp; <i>F</i>, &nbsp;/<a href="#G_845992557_877769">SPHERE</a>&nbsp;) </p>
+            <h4>球面座標で指定した球面</h4>
+            <p class="Syntax"><i>Result</i> = GRIDDATA(&nbsp;<i>Lon</i>,&nbsp; <i>Lat</i>,&nbsp; <i>F</i>, &nbsp;/<a href="#G_845992557_877769">SPHERE</a>&nbsp;) </p>
+            <p class="Syntax"><b>Inverse Distance Keywords:</b> [,&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>InverseDistance</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877655">INVERSE_DISTANCE</a>&nbsp;] [,&nbsp;<a href="#G_845992557_877568">ANISOTROPY</a>=<i>vector</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877573">DEGREES</a>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp;[,&nbsp;<a href="#G_845992557_877581">EMPTY_SECTORS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877661">MAX_PER_SECTOR</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877715">MIN_POINTS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877757">SEARCH_ELLIPSE</a>=<i>vector</i>&nbsp;]&nbsp;]&nbsp; [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877749">POWER</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877761">SECTORS</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;|&nbsp;5&nbsp;|&nbsp;6&nbsp;|&nbsp;7&nbsp;|&nbsp;8&nbsp;}&nbsp;] [,&nbsp;<a href="#G_845992557_877766">SMOOTHING</a>=<i>value</i>&nbsp;] [, /<a href="#G_845992557_877769">SPHERE</a>] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;]</p>
+            <p class="Syntax"><b>Kriging Keywords:</b>
+                <br>[&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>Kriging</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877657">KRIGING</a>&nbsp; [,&nbsp;<a href="#G_845992557_877568">ANISOTROPY</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp;[,&nbsp;<a href="#G_845992557_877581">EMPTY_SECTORS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877661">MAX_PER_SECTOR</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877715">MIN_POINTS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877757">SEARCH_ELLIPSE</a>=<i>vector</i>&nbsp;]&nbsp;]&nbsp; [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877761">SECTORS</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;|&nbsp;5&nbsp;|&nbsp;6&nbsp;|&nbsp;7&nbsp;|&nbsp;8&nbsp;}&nbsp;] [,&nbsp;/<a href="#G_845992557_877769">SPHERE</a>] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877778">VARIOGRAM</a>=<i>vector</i>&nbsp;]</p>
+            <p class="Syntax"><b>Linear Interpolation Keywords:</b> [&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>Linear</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877659">LINEAR</a>&nbsp;,&nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp; [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;]&nbsp;</p>
+            <p class="Syntax"><b>Minimum Curvature Keywords:</b> [&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>MinimumCurvature</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877713">MIN_CURVATURE</a> [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;]&nbsp;</p>
+            <p class="Syntax"><b>Modified Shepard’s Keywords:</b>
+                <br>[&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>ModifiedShepards</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877763">SHEPARDS</a>, <a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp; [,&nbsp;<a href="#G_845992557_877568">ANISOTROPY</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877581">EMPTY_SECTORS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877661">MAX_PER_SECTOR</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877715">MIN_POINTS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877729">NEIGHBORHOOD</a>=<i>array</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877757">SEARCH_ELLIPSE</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877761">SECTORS</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;|&nbsp;5&nbsp;|&nbsp;6&nbsp;|&nbsp;7&nbsp;|&nbsp;8&nbsp;}&nbsp;] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] </p>
+            <p class="Syntax"><b>Natural Neighbor Keywords:</b> [&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>NaturalNeighbor</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877723">NATURAL_NEIGHBOR</a>, <a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp; [,&nbsp;/<a href="#G_845992557_877573">DEGREES</a>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>,&nbsp;<a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877769">SPHERE</a>]&nbsp;[,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] </p>
+            <p class="Syntax"><b>Nearest Neighbor Keywords:</b> [&nbsp;<a href="#G_845992557_877664">METHOD</a>='<i>NearestNeighbor</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877726">NEAREST_NEIGHBOR</a>, <a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp; [,&nbsp;/<a href="#G_845992557_877573">DEGREES</a>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877769">SPHERE</a>]&nbsp;[,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] </p>
+            <p class="Syntax"><b>Polynomial Regression Keywords:</b><a href="#G_845992557_877664">METHOD
+            </a>='<i>PolynomialRegression</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877733">POLYNOMIAL_REGRESSION</a>, [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp;[,&nbsp;<a href="#G_845992557_877581">EMPTY_SECTORS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877661">MAX_PER_SECTOR</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877715">MIN_POINTS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877757">SEARCH_ELLIPSE</a>=<i>vector</i>&nbsp;]&nbsp;]&nbsp; [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>, <a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877749">POWER</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877761">SECTORS</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;|&nbsp;5&nbsp;|&nbsp;6&nbsp;|&nbsp;7&nbsp;|&nbsp;8&nbsp;}&nbsp;] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] </p>
+            <p class="Syntax"><b>Quintic Keywords:</b><a href="#G_845992557_877664">METHOD
+            </a>='<i>Quintic</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877752">QUINTIC</a>, &nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp; [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;]&nbsp;</p>
+            <p class="Syntax"><b>Radial Basis Function Keywords:</b><a href="#G_845992557_877664">METHOD
+            </a>='<i>RadialBasisFunction</i>'&nbsp;|&nbsp;/<a href="#G_845992557_877755">RADIAL_BASIS_FUNCTION</a>, [,&nbsp;<a href="#G_845992557_877568">ANISOTROPY</a>=<i>vector</i>&nbsp;] [,&nbsp;/<a href="#G_845992557_877573">DEGREES</a>&nbsp;] [,&nbsp;<a href="#G_845992557_877575">DELTA</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877578">DIMENSION</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877774">TRIANGLES</a>=<i>array</i>&nbsp;[,&nbsp;<a href="#G_845992557_877581">EMPTY_SECTORS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877661">MAX_PER_SECTOR</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877715">MIN_POINTS</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877757">SEARCH_ELLIPSE</a>=<i>vector</i>&nbsp;]&nbsp;]&nbsp; [,&nbsp;<a href="#G_845992557_877584">FAULT_POLYGONS</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877588">FAULT_XY</a>=<i>array</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877591">FUNCTION_TYPE</a>={&nbsp;0&nbsp;|&nbsp;1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;}&nbsp;] [,&nbsp;/<a href="#G_845992557_877652">GRID</a>,&nbsp;<a href="#G_845992557_877781">XOUT</a>=<i>vector</i>, <a href="#G_845992557_877784">YOUT</a>=<i>vector</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877719">MISSING</a>=<i>value</i>&nbsp;] [,&nbsp;<a href="#G_845992557_877761">SECTORS</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;4&nbsp;|&nbsp;5&nbsp;|&nbsp;6&nbsp;|&nbsp;7&nbsp;|&nbsp;8&nbsp;}&nbsp;] [,&nbsp;<a href="#G_845992557_877766">SMOOTHING</a>=<i>value</i>&nbsp;] [, /<a href="#G_845992557_877769">SPHERE</a>]&nbsp; [,&nbsp;<a href="#G_845992557_877771">START</a>=<i>vector</i>&nbsp;] </p>
+            <h2 class="API">戻り値</h2>
+            <p>入力引数のいずれかが倍精度の場合、<i>Result</i>は倍精度になります。それ以外の場合、<i>Result</i>は単精度になります。計算はすべて倍精度で行います。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X, Y, Z </h3>
+            <p>点の位置です。入力の座標のパラメータを1つだけ指定した場合、点はインターリーブされているものとみなします。直交座標系では点は2×<i>n</i>の次元、直交座標で指定した球面では3×<i>n</i>の次元になります。</p>
+            <h3 class="Argument">F </h3>
+            <p>各位置での関数の値を、<i>n</i>要素のベクタの形で指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GRIDDATAは、X、Y、Z、Fの各配列引数の要素数のうち最小のものを、入力の点と関数の値の数として使います。</p>
+            <h3 class="Argument">Lon, Lat</h3>
+            <p>これらの引数には、データ点の（球面上の）位置を（<i>X</i>、<i>Y</i>と同様に）指定しますが、単位は、DEGREESキーワードの使い方に応じて度またはラジアン（デフォルト）になります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="G_845992557_877568"></a><a name="G_845992557_877568_Keywords_GRIDDATA__"></a>ANISOTROPY</h3>
+            <p>このキーワードは、楕円を表すベクタです（SEARCH_ELLIPSEキーワードの説明を参照してください）。楕円の周上のすべての点は、楕円の中心の点に同じ影響を与えます。</p>
+            <p>たとえば、大気のデータを補間する場合に、一方の次元が高度、もう一方の次元がある点からの距離を表しているとします。鉛直方向の混合が水平方向の混合の半分であれば、補間点から同じ高さで100単位離れた点は、同じ水平位置で補間点から50単位上または下にある点と同じ影響を持ちます。この効果を得るには、ANISOTROPYキーワードを<code>[2, 1, 0]</code>に設定します。これにより、<i>X</i>軸方向の長さが<i>Y</i>軸方向の長さの2倍の楕円ができます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877573"></a><a name="G_845992557_877573_Keywords_GRIDDATA__"></a>DEGREES</h3>
+            <p>デフォルトでは、角度の入力とキーワードはすべてラジアン単位とみなします。DEGREESキーワードを設定すると、角度の入力の単位を度（または直交座標）に変更します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="grid_input.html">GRID_INPUT</a>を使ってデータを前処理した場合は、必ずDEGREESキーワードを設定してください。</p>
+            <h3 class="Keyword"><a name="G_845992557_877575"></a><a name="G_845992557_877575_Keywords_GRIDDATA__"></a>DELTA</h3>
+            <p><i>X</i>と<i>Y</i>のグリッドの間隔を指定する2要素の配列です。</p>
+            <p>このキーワードを指定しない場合、または要素のいずれかを0に設定した場合、グリッドの間隔は、DIMENSIONキーワードとSTARTキーワードの値から次の規則で決まります。</p>
+            <ul>
+                <li>DELTA<sub>0</sub> = (max(<i>x</i>) - START<sub>0</sub>)/(DIMENSION<sub>0</sub> - 1)</li>
+                <li>DELTA<sub>1</sub> = (max(<i>y</i>) - START<sub>1</sub>)/(DIMENSION<sub>1</sub> - 1)</li>
+            </ul>
+            <p>DELTAにスカラ値を設定して、<i>X</i>と<i>Y</i>の両方のグリッドの間隔として使うこともできます。</p>
+            <p>GRID、XOUT、YOUTキーワードを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877578"></a><a name="G_845992557_877578_Keywords_GRIDDATA__"></a>DIMENSION</h3>
+            <p><i>X</i>と<i>Y</i>のグリッドの次元を指定する2要素の配列です。デフォルト値は各次元とも25です。このキーワードにスカラ値を設定して、<i>X</i>と<i>Y</i>の両方のグリッドの次元として使うこともできます。</p>
+            <p>GRID、XOUT、YOUTキーワードを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877581"></a><a name="G_845992557_877581_Keywords_GRIDDATA__"></a>EMPTY_SECTORS</h3>
+            <p>このキーワードは、各点で補間するときに、空でもよいセクタの最大数についての検索規則を定義します。検索楕円と断層のポリゴンを考慮して、この数以上のセクタにデータ点がない場合、補間結果は欠損データの値になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EMPTY_SECTORS、&nbsp;MAX_PER_SECTOR、&nbsp;MIN_POINTS、SEARCH_ELLIPSEのいずれかのキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877584"></a><a name="G_845992557_877584_Keywords_GRIDDATA__"></a>FAULT_POLYGONS</h3>
+            <p>このキーワードには、1つ以上のポリゴンの記述を含む配列を設定します。ポリゴンの記述は、[<i>n</i>, <i>i</i><sub>0</sub>, <i>i</i><sub>1</sub>, ..., <i>i<sub>n</sub></i><sub>–1</sub>]という形の整数またはロング整数型の配列です。ここで、<i>n</i>はポリゴンを定義する頂点の数、<i>i</i><sub>0</sub>...<i>i<sub>n</sub></i><sub>–1</sub>はFAULT_XYの頂点へのインデックスです。FAULT_POLYGON配列には、連結した複数のポリゴンの記述を含めることができます。FAULT_POLYGONS配列のエントリをこのキーワードで無視させるには、頂点の数<i>n</i>と、それに対応するすべてのインデックスを0に設定します。配列の領域が残っていても描画リストを終了するには、<i>n</i>を–1に設定します。このキーワードを指定しない場合は、FAULT_XYから、連結した1つのポリゴンを生成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>球面のグリッド化では、FAULT_POLYGONSは使えません。</p>
+            <h3 class="Keyword"><a name="G_845992557_877588"></a><a name="G_845992557_877588_Keywords_GRIDDATA__"></a>FAULT_XY</h3>
+            <p>断層の線またはポリゴン上の点の座標を指定する2×<i>n</i>の配列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>球面のグリッド化では、FAULT_XYは使えません。</p>
+            <h3 class="Keyword"><a name="G_845992557_877591"></a><a name="G_845992557_877591_Keywords_GRIDDATA__"></a>FUNCTION_TYPE</h3>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、Radial Basis Function法の補間にだけ使います。</p>
+            <p>このキーワードには、使う基底関数を示す、次の表の値のいずれかを設定します。デフォルトは0（Inverse Multiquadric関数）です。</p>
+            <p>&nbsp;</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>使う関数のタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>式</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Inverse Multiquadric</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/766c348b06c4b956.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Multilog</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/88e9d070fedf6445.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Multiquadric</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/c2682fce764566f0.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Natural Cubic Spline</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/ca795c8774bce108.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Thin Plate Spline</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/cc3474755bd53cec.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td colspan="3" class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>式の中で、hは補間点からノードまでの、異方性を考慮してスケーリングした距離、R<sup>2</sup>はSMOOTHINGキーワードの値です。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="G_845992557_877652"></a><a name="G_845992557_877652_Keywords_GRIDDATA__"></a>GRID</h3>
+            <p>GRIDキーワードは、補間したい場所をXOUTとYOUTのベクタでどのように指定するかを制御します。</p>
+            <p>GRIDを設定する場合は、XOUTとYOUTも指定する必要があります。補間は、<i>m</i>要素のベクタXOUTと<i>n</i>要素のベクタYOUTで指定した、規則的または不規則なグリッド上で行います。<i>Result</i>は<i>m</i>×<i>n</i>のグリッドで、点[<i>i</i>, <i>j</i>]は(XOUT[<i>i</i>],&nbsp;YOUT[<i>j</i>])での補間の結果です。XOUTとYOUTを使う場合、DELTA、DIMENSION、STARTキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877655"></a><a name="G_845992557_877655_Keywords_GRIDDATA__"></a>INVERSE_DISTANCE</h3>
+            <p>Inverse Distance法の補間を選択します。</p>
+            <h3 class="Keyword"><a name="G_845992557_877657"></a><a name="G_845992557_877657_Keywords_GRIDDATA__"></a>KRIGING</h3>
+            <p>Kriging法の補間を選択します。Kriging法のバリオグラムのタイプはデフォルトで設定されますが、VARIOGRAMキーワードを使ってバリオグラムのパラメータを設定できます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877659"></a><a name="G_845992557_877659_Keywords_GRIDDATA__"></a>LINEAR</h3>
+            <p>Linear法の補間を選択します。LINEARキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877661"></a><a name="G_845992557_877661_Keywords_GRIDDATA__"></a>MAX_PER_SECTOR</h3>
+            <p>このキーワードは、補間するときに各セクタに含めるデータ点の最大数についての検索規則を定義します。検索規則によって、各補間点の計算に使うデータ点の数を実質的に制限できます。たとえば、各補間点の計算に最も近い<i>n</i>個のノードを使うには、MAX_PER_SECTOR = <i>n</i>を指定し、TRIANGLESキーワードを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EMPTY_SECTORS、&nbsp;MAX_PER_SECTOR、&nbsp;MIN_POINTS、SEARCH_ELLIPSEのいずれかのキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877664"></a><a name="G_845992557_877664_Keywords_GRIDDATA__"></a>METHOD</h3>
+            <p>次の表に示す補間法の名前のいずれかを含む文字列です。METHODのデフォルトは「InverseDistance」です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>補間法は、METHODキーワードに特定の文字列を設定するか、対応する補間法の名前のキーワードを設定して選択できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>補間法の文字列では、単語の間にスペースを入れません。また、文字列の大文字と小文字は区別しません。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>補間法の文字列</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"InverseDistance"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>グリッド点に近いデータ点ほど、遠いデータ点よりも大きな影響を与えます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"Kriging"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>データ点とその空間的な分散を使って傾向を求め、それをグリッド点に適用します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"Linear"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>グリッド点を、ドロネー三角形分割でできた三角形から線形補間します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"MinimumCurvature"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>平面の曲がりの量をできるだけ小さくしながら、グリッド点の平面をデータ点に合わせます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"ModifiedShepards"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最小二乗法で重み付けしたInverse Distance法です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"NaturalNeighbor"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>各補間点は、それを囲むドロネー三角形の3つの頂点と、その隣接する頂点の線形結合です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"NearestNeighbor"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>グリッド点は、最も近いデータ点と同じ値になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>"PolynomialRegression"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>各補間点は、指定したデータ点に対する、XとYの指定した次数の多項式の最小二乗フィットです。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>"Quintic"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>グリッド点を、ドロネー三角形分割でできた三角形から5次多項式で補間します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>"RadialBasisFunction"</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>データ点の影響を、グリッド点からの動径方向の距離の関数で重み付けします。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="G_845992557_877713"></a><a name="G_845992557_877713_Keywords_GRIDDATA__"></a>MIN_CURVATURE</h3>
+            <p>Minimum Curvature法の補間を選択します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Minimum Curvature法の中で使うコレスキー分解が失敗した場合は、2次元の配列ではなくスカラの0を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Minimum Curvatureのアルゴリズムには、<i>M<sup>2</sup></i>の大きさの作業用の配列が必要です。ここで、<i>M</i>は入力のデータ点の総数です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877715"></a><a name="G_845992557_877715_Keywords_GRIDDATA__"></a>MIN_POINTS</h3>
+            <p>すべてのセクタで見つかったデータ点がこの数より少ない場合、その結果のグリッド点の値は、MISSINGキーワードの値になります。</p>
+            <p>SEARCH_ELLIPSEを指定しない場合、MIN_POINTSキーワードは、局所的な各フィットに使う最も近い点の数も表します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EMPTY_SECTORS、&nbsp;MAX_PER_SECTOR、&nbsp;MIN_POINTS、SEARCH_ELLIPSEのいずれかのキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877719"></a><a name="G_845992557_877719_Keywords_GRIDDATA__"></a>MISSING</h3>
+            <p>このキーワードには、<i>Result</i>配列の要素の値が計算されなかった場合に、その要素に使う値を設定します。デフォルトは0です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877723"></a><a name="G_845992557_877723_Keywords_GRIDDATA__"></a>NATURAL_NEIGHBOR</h3>
+            <p>Natural Neighbor法の補間を選択します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NATURAL_NEIGHBORキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877726"></a><a name="G_845992557_877726_Keywords_GRIDDATA__"></a>NEAREST_NEIGHBOR</h3>
+            <p>Nearest Neighbor法の補間を選択します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NEAREST_NEIGHBORキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877729"></a><a name="G_845992557_877729_Keywords_GRIDDATA__"></a>NEIGHBORHOOD</h3>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NEIGHBORHOODキーワードは、Modified Shepard’s法の補間にだけ使います。</p>
+            <p>Modified Shepard’s法の、2次フィットの近傍のサイズ<i>Nq</i>と、重み付けの近傍のサイズ<i>Nw</i>を定義する2要素の配列[<i>Nq</i>, <i>Nw</i>]です。<i>Nq</i>のデフォルトは、13と「点の数から1を引いた値」のうち小さいほうで、最小は5です。<i>Nw</i>のデフォルトは、19と点の数のうち小さいほうです。Modified Shepard’s法では、まず入力の各点について、最も近い<i>Nq</i>個の近傍の点を使って2次フィットの係数を計算します。</p>
+            <p>出力の点を補間するときは、最も近い<i>Nw</i>個の入力の点の2次フィットを、距離の関数で逆に重み付けしてから結合します。Shepard法の補間に使う近傍のサイズは、検索規則のキーワードで指定することもできます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877733"></a><a name="G_845992557_877733_Keywords_GRIDDATA__"></a>POLYNOMIAL_REGRESSION</h3>
+            <p>Polynomial Regression法の補間を選択します。多項式回帰の次数はデフォルトで2に設定されますが、POWERキーワードを使って次数を1または3に変更できます。</p>
+            <p>POWERキーワードをそれぞれ1、2（デフォルト）、3に設定したときに、各補間点にフィットする関数は次のとおりです。</p>
+            <p>
+                <img src="../img/8f39156151f1548c.jpg" alt="">&nbsp;</p>
+            <p>
+                <img src="../img/c73a7839d81011b1.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/672e35f43d1df9c0.jpg" alt="">
+            </p>
+            <p>式からわかるように、線形の多項式のフィットには最低3つ、2次の多項式（POWER = 2）には6つ、3次の多項式（POWER = 3）には10個のデータ点が必要です。ある補間点に十分なデータ点がない場合、欠損データの値はMISSINGキーワードの値になります。</p>
+            <h3 class="Keyword"><a name="G_845992557_877749"></a><a name="G_845992557_877749_Keywords_GRIDDATA__"></a>POWER</h3>
+            <p>距離の重み付けのべき、または多項式のフィット関数の最大次数です。多項式回帰の場合、この値は1、2（デフォルト）、3のいずれかです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>POWERキーワードは、Inverse Distance法とPolynomial Regression法の補間にだけ使います。</p>
+            <h3 class="Keyword"><a name="G_845992557_877752"></a><a name="G_845992557_877752_Keywords_GRIDDATA__"></a>QUINTIC</h3>
+            <p>三角形分割を使ったQuintic法の補間を選択します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>QUINTICキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877755"></a><a name="G_845992557_877755_Keywords_GRIDDATA__"></a>RADIAL_BASIS_FUNCTION</h3>
+            <p>Radial Basis Function法の補間を選択します。</p>
+            <h3 class="Keyword"><a name="G_845992557_877757"></a><a name="G_845992557_877757_Keywords_GRIDDATA__"></a>SEARCH_ELLIPSE</h3>
+            <p>このキーワードは、検索規則を、楕円または円を[<i>R1</i>]、[<i>R1</i>, <i>R2</i>]、[<i>R1</i>, <i>R2</i>, <i>Theta</i>]の形で指定する、1～3要素のスカラまたはベクタで定義します。<i>R1</i>は一方の半径、<i>R2</i>はもう一方の半径、<i>Theta</i>は<i>X</i>軸から<i>R1</i>の軸までの反時計回りの角度で、単位はDEGREESキーワードの指定に従って度またはラジアンです。補間点の位置を中心とするこの楕円の中にあるデータ点だけを考慮します。指定しない場合、または0の場合、この距離の判定は行いません。検索規則によって、各補間点の計算に使うデータ点の数を実質的に制限できます。</p>
+            <p>たとえば、各補間点から5単位の距離の中にあるデータ点だけを考慮するには、キーワードをSEARCH_ELLIPSE = 5と指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EMPTY_SECTORS、&nbsp;MAX_PER_SECTOR、&nbsp;MIN_POINTS、SEARCH_ELLIPSEのいずれかのキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877761"></a><a name="G_845992557_877761_Keywords_GRIDDATA__"></a>SECTORS</h3>
+            <p>このキーワードは、MAX_PER_SECTOR、EMPTY_SECTORS、MIN_POINTSの判定に使うセクタの数についての検索規則を、1（デフォルト）～8の整数で定義します。</p>
+            <p>SECTORSキーワードを使うと、出力の各グリッド点の周りの領域を（パイやピザのように）扇形に分割します。各グリッド点の補間は、そのグリッド点を囲むすべての入力のデータ点に基づいて行いますが、空のセクタの数（EMPTY_SECTORSキーワード）、各セクタの中の入力のデータ点の数（MAX_PER_SECTORキーワード）、すべてのセクタの中の入力のデータ点の総数（MIN_POINTSキーワード）を考慮するようになります。領域の形を変えるには、SEARCH_ELLIPSEキーワードを使います。</p>
+            <h3 class="Keyword"><a name="G_845992557_877763"></a><a name="G_845992557_877763_Keywords_GRIDDATA__"></a>SHEPARDS</h3>
+            <p>Modified Shepard’s法の補間を選択します。Modified Shepard’s法のパラメータはデフォルトで設定されますが、NEIGHBORHOODキーワードを使ってパラメータを変更できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SHEPARDSキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877766"></a><a name="G_845992557_877766_Keywords_GRIDDATA__"></a>SMOOTHING</h3>
+            <p>平滑化の半径を定義するスカラ値です。Radial Basis Function法では、SMOOTHINGを指定しない場合、デフォルト値は、点が一様に分布しているとみなしたときの平均の点の間隔になります。Inverse Distance法では、デフォルト値は0で、平滑化を行いません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SMOOTHINGキーワードは、Inverse Distance法とRadial Basis Function法の補間にだけ使います。</p>
+            <h3 class="Keyword"><a name="G_845992557_877769"></a><a name="G_845992557_877769_Keywords_GRIDDATA__"></a>SPHERE</h3>
+            <p>このキーワードを設定すると、データ点は球の表面上にあるものとみなします。</p>
+            <p>SPHEREキーワードを直交座標(x,y,z)の入力とともに使う場合、座標は単位球（中心が0,0,0で半径が1）上になければなりません。球上にない点が（ある許容誤差の範囲を超えて）ある場合は、その点を強制的に球上に移し、GRIDDATAは警告を出して実行を続けます。</p>
+            <p>さらに、点が原点にある場合、GRIDDATAは直交座標を0にできないというエラーを発生させ、実行を停止します。</p>
+            <h3 class="Keyword"><a name="G_845992557_877771"></a><a name="G_845992557_877771_Keywords_GRIDDATA__"></a>START</h3>
+            <p><i>X</i>と<i>Y</i>のグリッドの開始位置を指定する、スカラまたは2要素の配列です。デフォルト値は[min(<i>x</i>), min(<i>y</i>)]です。</p>
+            <p>GRID、XOUT、YOUTキーワードを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="G_845992557_877774"></a><a name="G_845992557_877774_Keywords_GRIDDATA__"></a>TRIANGLES</h3>
+            <p>TRIANGULATEが返す、入力の点の接続関係を表す3×<i>nt</i>のロング整数型の配列です。ここで、<i>nt</i>は三角形の数です。重複した点の位置を入力し、TRIANGLESキーワードを指定した場合は、それらの点のうち1つだけを考慮します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Natural Neighbor法、Nearest Neighbor法、Modified Shepard’s法、Linear法、Quintic法の補間には、TRIANGLESキーワードが必要です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>EMPTY_SECTORS、&nbsp;MAX_PER_SECTOR、&nbsp;MIN_POINTS、SEARCH_ELLIPSEのいずれかのキーワードを使う場合は、TRIANGLESキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877778"></a><a name="G_845992557_877778_Keywords_GRIDDATA__"></a>VARIOGRAM</h3>
+            <p>Kriging法のバリオグラムのタイプとパラメータを指定します。このパラメータは、[ <i>Type</i>, <i>Range</i>, <i>Nugget</i>, <i>Scale</i>]の形の1～4要素のベクタです。<i>Type</i>は次のように表します。</p>
+            <ul>
+                <li>1 - 線形（Linear）、</li>
+                <li>2 - 指数（Exponential）、</li>
+                <li>3 - ガウス（Gaussian）、</li>
+                <li>4 - 球形（Spherical）。</li>
+            </ul>
+            <p>デフォルト値は次のとおりです。<i>Type</i>は指数（Exponential）、<i>Range</i>は点が一様に分布しているとみなしたときの平均の点の間隔の8倍、<i>Nugget</i>は0、<i>Scale</i>は1です。</p>
+            <p>次のグラフは、4つのモデルの共分散の式を示しています。</p>
+            <p>
+                <img src="../img/44e34fe33cc7a49b.png" alt="">
+            </p>
+            <p>上の式で、<i>N</i>は<i>Nugget</i>の値、<i>S</i>は<i>Scale</i>、<i>R</i>は<i>Range</i>です。<i>d</i>は、入力の配列の点から結果の点までの距離です。4つのモデルはいずれも、<i>d</i>=0での共分散の重みが<i>N + S</i>です。線形（Linear）モデルと球形（Spherical）モデルは、<i>d</i> &gt; <i>R</i>ではどちらも0になります。</p>
+            <h3 class="Keyword"><a name="G_845992557_877781"></a><a name="G_845992557_877781_Keywords_GRIDDATA__"></a>XOUT</h3>
+            <p>GRIDキーワードを設定した場合は、XOUTを使って、間隔が不規則な長方形の出力グリッドを指定します。XOUTを指定する場合は、YOUTも指定する必要があります。XOUTとYOUTを使う場合、DELTA、DIMENSION、STARTキーワードは無視されます。</p>
+            <p>GRIDを設定しない場合（デフォルト）、位置のベクタXOUTとYOUTには補間点のXとYの値を直接指定し、両者の要素数は同じでなければなりません。<i>Result</i>は、XOUTやYOUTと同じ構造と要素数を持ち、点[<i>i</i>]は(XOUT[<i>i</i>],&nbsp;YOUT[<i>i</i>])での補間の結果です。</p>
+            <h3 class="Keyword"><a name="G_845992557_877784"></a><a name="G_845992557_877784_Keywords_GRIDDATA__"></a>YOUT</h3>
+            <p>GRIDキーワードを設定した場合は、YOUTを使って、間隔が不規則な長方形の出力グリッドを指定します。YOUTを指定する場合は、XOUTも指定する必要があります。XOUTとYOUTを使う場合、DELTA、DIMENSION、STARTキーワードは無視されます。</p>
+            <p>GRIDを設定しない場合（デフォルト）、位置のベクタXOUTとYOUTには補間点のXとYの値を直接指定し、両者の要素数は同じでなければなりません。<i>Result</i>は、XOUTやYOUTと同じ構造と要素数を持ち、点[<i>i</i>]は(XOUT[<i>i</i>],&nbsp;YOUT[<i>i</i>])での補間の結果です。</p>
+            <h2 class="API">例</h2>
+            <p>以下の例1～4は、すべて同じ変数の集合を使います。例を実行する前に、次のコードを実行してください。</p>
+            <h4><a name="G_845992557_925060"></a><a name="G_845992557_81593"></a>GRIDDATAの例で使う変数</h4>
+            <p class="Code">; Create a dataset of N points.<br>n = 100                         ;# of scattered points<br>seed = -121147L                 ;For consistency<br>x = RANDOMU(seed, n)<br>y = RANDOMU(seed, n)<br><br>; Create a dependent variable in the form a function of (x,y)<br>; with peaks &amp; valleys.<br>f = 3 * EXP(-((9*x-2)^2 + (7-9*y)^2)/4) + $<br>&nbsp;&nbsp;&nbsp;3 * EXP(-((9*x+1)^2)/49 - (1-0.9*y)) + $<br>&nbsp;&nbsp;&nbsp;2 * EXP(-((9*x-7)^2 + (6-9*y)^2)/4) - $<br>&nbsp;&nbsp;&nbsp;EXP(-(9*x-4)^2 - (2-9*y)^2)<br></p>
+            <h3><a name="G_845992557_885036_Keywords_GRIDDATA__"></a>例1</h3>
+            <p>この例では、不規則なグリッドで測定したデータセットを補間します。この例では、Inverse Distance法（デフォルトの補間法）のさまざまな種類を使います（<b>注</b>: 必ず先に<a href="#G_845992557_925060">GRIDDATAの例で使う変数</a>を作成してください）。</p>
+            <p class="Code">; Initialize display.<br>WINDOW, 0, XSIZE = 512, YSIZE = 768, TITLE = 'Inverse Distance'<br>!P.MULTI = [0, 1, 3, 0, 0]<br><br>; Inverse distance: Simplest default case which produces a 25 x<br>; 25 grid.<br>grid = GRIDDATA(x, y, f)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Simple Example'<br><br>; Default case, Inverse distance.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Larger Grid'<br><br>; Inverse distance + smoothing.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>&nbsp;&nbsp;&nbsp;SMOOTH = 0.05)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Smoothing'<br><br>; Set system variable back to default value.<br>!P.MULTI = 0<br></p>
+            <h3><a name="G_845992557_877822_Keywords_GRIDDATA__"></a><a name="G_845992557_877822_PageTOC_GRIDDATA_"></a>例2</h3>
+            <p>この例では、前の例と同じデータを使いますが、Radial Basis Function法とModified Shepard’s法の補間を使います。</p>
+            <p class="Code">; Initialize display.<br>WINDOW, 0, XSIZE = 512, YSIZE = 640, $<br>   TITLE = 'Different Methods of Gridding'<br>!P.MULTI = [0, 1, 2, 0, 0]<br><br>; Use radial basis function with multilog basis function.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>&nbsp;&nbsp;&nbsp;/RADIAL_BASIS_FUNCTION, FUNCTION_TYPE = 1)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Radial Basis Function'<br><br>; The following example requires triangulation.<br>TRIANGULATE, x, y, tr<br><br>; Use Modified Shepard's method.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>&nbsp;&nbsp;&nbsp;TRIANGLES = tr, /SHEPARDS)<br>SURFACE, grid, CHARSIZE = 3, TITLE = "Modified Shepard's Method"<br><br>; Set system variable back to default value.<br>!P.MULTI = 0<br></p>
+            <h3><a name="G_845992557_877857_Keywords_GRIDDATA__"></a><a name="G_845992557_877857_PageTOC_GRIDDATA_"></a>例3</h3>
+            <p>この例では、前の例と同じデータを使いますが、Polynomial Regression法の補間のさまざまな種類を使います。</p>
+            <p class="Code">; Initialize display.<br>WINDOW, 0, XSIZE = 512, YSIZE = 768, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Polynomial Regression'<br>!P.MULTI = [0, 1, 3, 0, 0]<br><br>; The following examples require the triangulation.<br>TRIANGULATE, x, y, tr<br><br>; Fit with a 2nd degree polynomial in x and y.  This fit considers<br>; all points when fitting the surface, obliterating the individual<br>; peaks.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>   TRIANGLES = tr, /POLYNOMIAL_REGRESSION)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Global Degree 2 Polynomial'<br><br>; Fit with a 2nd degree polynomial in x and y, but this time use<br>; only the 10 closest nodes to each interpolant.  This provides a<br>; relatively smooth surface, but still shows the individual peaks.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>   TRIANGLES = tr, /POLYNOMIAL_REGRESSION, MAX_PER_SECTOR = 10)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Local Polynomial, 10 Point'<br><br>; As above, but use only the nodes within a distance of 0.4 when<br>; fitting each interpolant.<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>   TRIANGLES = tr, /POLYNOMIAL_REGRESSION, SEARCH_ELLIPSE = 0.4)<br>SURFACE, grid, CHARSIZE = 3, $<br>   TITLE = 'Local Polynomial, Radius = 0.4'<br><br>!P.MULTI = 0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Set system variable back to default value.<br></p>
+            <h3><a name="G_845992557_877903_Keywords_GRIDDATA__"></a><a name="G_845992557_877903_PageTOC_GRIDDATA_"></a>例4</h3>
+            <p>この例では、前の例と同じデータを使いますが、補間を各補間点の周りの局所的な領域に限ることで、補間を速くする方法を示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Inverse Distance法、Kriging法、Polynomial Regression法、Radial Basis Function法は、デフォルトでは、入力の各ノードが出力の各ノードに影響する大域的な方法です。これらの方法では、検索規則を指定して補間の範囲を各補間点の周りの局所的な領域に限らないと、大きなデータセットの計算に非常に長い時間がかかることがあります。実際、Radial Basis Function法では、入力の点の数の3乗に比例する時間がかかります。<br><br>たとえば、入力の点が2,000個の場合、一般的なワークステーションでは、Radial Basis Function法で10,000点のグリッドを補間するのに500秒かかりました。MIN_POINTSキーワードを使って、フィットの範囲を各補間点に最も近い20個の点に限ると、かかる時間は1秒未満に減りました。</p>
+            <p class="Code">; Initialize display.<br>WINDOW, 0, XSIZE = 512, YSIZE = 640, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Radial Basis Function'<br>!P.MULTI = [0, 1, 2, 0, 0]<br><br>; Slow way:<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>&nbsp;&nbsp;&nbsp;/RADIAL_BASIS_FUNCTION)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'All Points'<br><br>; The following example requires triangulation.<br>TRIANGULATE, x, y, tr<br><br>; Faster way:<br>grid = GRIDDATA(x, y, f, START = 0, DELTA = 0.02, DIMENSION = 51, $<br>&nbsp;&nbsp;&nbsp;/RADIAL_BASIS_FUNCTION, MIN_POINTS = 15, TRIANGLES = tr)<br>SURFACE, grid, CHARSIZE = 3, TITLE = 'Nearest 15 Points'<br><br>; Set system variable back to default value.<br>!P.MULTI = 0<br></p>
+            <h3><a name="G_845992557_877953_Keywords_GRIDDATA__"></a><a name="G_845992557_877953_PageTOC_GRIDDATA_"></a>例5</h3>
+            <p>この例では、不規則なグリッドで測定した球面上のデータセットを補間します。この例では、Kriging法とNatural Neighbor法の補間を使います。</p>
+            <p>まず、球面上に散在する100個の点を作成し、その緯度と経度の関数を作ります。次に、それらを球面上の2度間隔のグリッドにグリッド化し、モルワイデ図法の地図を表示して、結果の等高線を地図に重ねて表示します。</p>
+            <p class="Code">; Create a dataset of N points.<br>n = 100<br>; A 2 degree grid with grid dimensions.<br>delta = 2 <br>dims = [360, 180]/delta<br>; Longitude and latitudes (for uniformly placed data)<br>lon = RANDOMU(seed, n) * 360 - 180 <br>lat = ACOS(2*RANDOMU(seed, n) - 1.) * !RADEG - 90<br>; The lon/lat grid locations<br>lon_grid = FINDGEN(dims[0]) * delta - 180 <br>lat_grid = FINDGEN(dims[1]) * delta - 90<br><br>; Create a dependent variable in the form of a smoothly varying<br>; function.<br>f = SIN(2*lon*!DTOR) + COS(lat*!DTOR) ;<br></p>
+            <p>次に、データを球面上の2度間隔のグリッドにグリッド化し、モルワイデ図法の地図を表示して、結果の等高線を地図に重ねて表示します。</p>
+            <p class="Code">; Initialize display.<br>WINDOW, 0, XSIZE = 512, YSIZE = 768, TITLE = 'Spherical Gridding'<br>!P.MULTI = [0, 1, 3, 0, 0]<br><br>; Kriging: Simplest default case.<br>z = GRIDDATA(lon, lat, f, /KRIGING, /DEGREES, START = 0, /SPHERE, $<br>&nbsp;&nbsp;&nbsp;DELTA = delta, DIMENSION = dims)<br>MAP_SET, /MOLLWEIDE, /ISOTROPIC, /HORIZON, /GRID, CHARSIZE = 3, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Sphere: Kriging'<br>CONTOUR, z, lon_grid, lat_grid, /OVERPLOT, NLEVELS = 10, /FOLLOW<br></p>
+            <p>次に、QHULLの呼び出しを追加して球面上の点を三角形分割し、最も近い10個の点を使って補間します。この例のグリッド化の部分は、上の例のおよそ4分の1の時間で済みます。</p>
+            <p class="Code">QHULL, lon, lat, tr, /DELAUNAY, SPHERE = s<br>z = GRIDDATA(lon, lat, f, /DEGREES, START = 0, DELTA = delta, $<br>&nbsp;&nbsp;&nbsp;DIMENSION = dims, TRIANGLES = tr, MIN_POINTS = 10, /KRIGING, $<br>&nbsp;&nbsp;&nbsp;/SPHERE)<br>MAP_SET, /MOLLWEIDE, /ISOTROPIC, /HORIZON, /GRID, /ADVANCE, $<br>&nbsp;&nbsp;&nbsp;CHARSIZE = 3, TITLE = 'Sphere: Kriging, 10 Closest Points'<br>CONTOUR, z, lon_grid, lat_grid, /OVERPLOT, NLEVELS = 10, /FOLLOW<br>WSHOW, 0<br></p>
+            <p>最後に、Natural Neighbor法を使います。上の例よりおよそ4倍速くなりますが、それほど滑らかな曲面にはなりません。</p>
+            <p class="Code">z = GRIDDATA(lon, lat, f, /DEGREES, START = 0, DELTA = delta, $<br>&nbsp;&nbsp;&nbsp;DIMENSION = dims, /SPHERE, /NATURAL_NEIGHBOR, TRIANGLES = tr)<br>MAP_SET, /MOLLWEIDE, /ISOTROPIC, /HORIZON, /GRID, /ADVANCE, $<br>&nbsp;&nbsp;&nbsp;CHARSIZE = 3, TITLE = 'Sphere: Natural Neighbor'<br>CONTOUR, z, lon_grid, lat_grid, /OVERPLOT, NLEVELS = 10, /FOLLOW<br>WSHOW, 0<br><br>; Set system variable back to default value.<br>!P.MULTI = 0<br></p>
+            <h3><a name="G_845992557_878011_Keywords_GRIDDATA__"></a><a name="G_845992557_878011_PageTOC_GRIDDATA_"></a>例6</h3>
+            <p>次の例では、ASCIIファイル<code>irreg_grid1.txt</code>のデータを使います。このファイルには、入り江のモデルの、散在する標高データが含まれています。この散在する標高データには、重複した位置が2つあります。</p>
+            <p>GRID_INPUTプロシージャを使って、GRIDDATA関数に渡す前に重複した位置を取り除きます。次に、GRIDDATA関数を使い、Radial Basis Function法でデータをグリッド化します。この補間法は、METHODキーワードに文字列<code>RadialBasisFunction</code>を設定して指定していますが、RADIAL_BASIS_FUNCTIONキーワードを使っても簡単に指定できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>次の例の各部分を、ここに示す順にすべて実行してください。</p>
+            <p>まず、データを読み込みます。</p>
+            <p class="Code">file = FILEPATH('irreg_grid1.txt', $<br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])<br><br>; Import the data from the file into a structure.<br>dataStructure = READ_ASCII(file)<br><br>; Get the imported array from the first field of the structure.<br>dataArray = TRANSPOSE(dataStructure.field1)<br><br>; Initialize the variables of this example from<br>; the imported array.<br>x = dataArray[*, 0]<br>y = dataArray[*, 1]<br>data = dataArray[*, 2]<br></p>
+            <p>次に、カラーテーブルを適用できるように、データを1～253の範囲にスケーリングして表示します。0、254、255の値は外れ値用に予約しておきます。Decomposedカラーを無効にして（インデックスカラ、最大256色）カラーテーブルを読み込むようIDLに指示し、データをプロットしてデータの値を色で表示します。</p>
+            <p class="Code">scaled = BYTSCL(data, TOP = !D.TABLE_SIZE - 4) + 1B<br>DEVICE, DECOMPOSED = 0<br>LOADCT, 38<br><br>; Open a display window and plot the data points.<br>WINDOW, 0<br>PLOT, x, y, /XSTYLE, /YSTYLE, LINESTYLE = 1, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Original Data, Scaled (1 to 253)', $<br>&nbsp;&nbsp;&nbsp;XTITLE = 'x', YTITLE = 'y'<br><br>; Now display the data values with respect to the color table.<br>FOR i = 0L, (N_ELEMENTS(x) - 1) DO PLOTS, x[i], y[i], PSYM = -1, $<br>&nbsp;&nbsp;&nbsp;SYMSIZE = 2., COLOR = scaled[i]<br></p>
+            <p>次に、Radial Basis Function法でデータをグリッド化します。</p>
+            <p class="Code">; Preprocess and sort the data. GRID_INPUT will<br>; remove any duplicate locations.<br>GRID_INPUT, x, y, data, xSorted, ySorted, dataSorted<br><br>; Initialize the grid parameters.<br>gridSize = [51, 51]<br><br>; Use the equation of a straight line and the grid parameters to<br>; determine the x of the resulting grid.<br>slope = (MAX(xSorted) - MIN(xSorted))/(gridSize[0] - 1)<br>intercept = MIN(xSorted)<br>xGrid = (slope*FINDGEN(gridSize[0])) + intercept<br><br>; Use the equation of a straight line and the grid parameters to<br>; determine the y of the resulting grid.<br>slope = (MAX(ySorted) - MIN(ySorted))/(gridSize[1] - 1)<br>intercept = MIN(ySorted)<br>yGrid = (slope*FINDGEN(gridSize[1])) + intercept<br><br>; Grid the data with the Radial Basis Function method.<br>grid = GRIDDATA(xSorted, ySorted, dataSorted, $<br>   DIMENSION = gridSize, METHOD = 'RadialBasisFunction')</p>
+            <p>最後に、2つ目の表示ウィンドウを開き、Radial Basis Function法の結果の等高線を描きます。</p>
+            <p class="Code">WINDOW, 1<br>scaled = BYTSCL(grid, TOP = !D.TABLE_SIZE - 4) + 1B<br>CONTOUR, scaled, xGrid, YGrid, /XSTYLE, /YSTYLE, /FILL, $<br>&nbsp;&nbsp;&nbsp;LEVELS = BYTSCL(INDGEN(18), TOP = !D.TABLE_SIZE - 4) + 1B, $<br>&nbsp;&nbsp;&nbsp;C_COLORS = BYTSCL(INDGEN(18), TOP = !D.TABLE_SIZE - 4) + 1B, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'The Resulting Grid with Radial Basis Function', $<br>&nbsp;&nbsp;&nbsp;XTITLE = 'x', YTITLE = 'y'<br></p>
+            <h3><a name="G_845992557_878089_Keywords_GRIDDATA__"></a><a name="G_845992557_878089_PageTOC_GRIDDATA_"></a>例7</h3>
+            <p>次の例では、ASCIIファイル<code>irreg_grid1.txt</code>のデータを使います。このファイルには、入り江のモデルの、散在する標高データが含まれています。この散在する標高データには、重複した位置が2つあります。前の例と同じデータを使います。</p>
+            <p>GRID_INPUTプロシージャを使って、GRIDDATA関数に渡す前に重複した位置を取り除きます。次に、GRIDDATA関数を使い、Radial Basis Function法でデータをグリッド化します。この補間法は、METHODキーワードに文字列<code>RadialBasisFunction</code>を設定して指定していますが、RADIAL_BASIS_FUNCTIONキーワードを使っても簡単に指定できます。</p>
+            <p>この例では、断層も適用します。まず、データセットの右側の周りに断層の領域を置きます。この断層の領域にはデータ点が含まれています。この領域の中のデータ点は、断層の領域の外の点とは別にグリッド化されます。</p>
+            <p>次に、データ点を含まない領域の中に断層の領域を定義します。この断層の領域には点がないので、この領域の中のグリッドは、MISSINGキーワードで定義した値になります。断層の領域の外の点は、断層の領域とは独立にグリッド化されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>次の例の各部分を、ここに示す順にすべて実行してください。</p>
+            <p>まず、データを読み込みます。</p>
+            <p class="Code">file = FILEPATH('irreg_grid1.txt', $<br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])<br><br>; Import the data from the file into a structure.<br>dataStructure = READ_ASCII(file)<br><br>; Get the imported array from the first field of the structure.<br>dataArray = TRANSPOSE(dataStructure.field1)<br><br>; Initialize the variables of this example from<br>; the imported array.<br>x = dataArray[*, 0]<br>y = dataArray[*, 1]<br>data = dataArray[*, 2]<br></p>
+            <p>データをグリッド化する前に、前処理を行います。GRID_INPUTは重複した位置を取り除きます。</p>
+            <p class="Code">GRID_INPUT, x, y, data, xSorted, ySorted, dataSorted<br><br>; Initialize the grid parameters.<br>gridSize = [51, 51]<br><br>; Use the equation of a straight line and the grid parameters to<br>; determine the x of the resulting grid.<br>slope = (MAX(xSorted) - MIN(xSorted))/(gridSize[0] - 1)<br>intercept = MIN(xSorted)<br>xGrid = (slope*FINDGEN(gridSize[0])) + intercept<br><br>; Use the equation of a straight line and the grid parameters to<br>; determine the y of the resulting grid.<br>slope = (MAX(ySorted) - MIN(ySorted))/(gridSize[1] - 1)<br>intercept = MIN(ySorted)<br>yGrid = (slope*FINDGEN(gridSize[1])) + intercept<br></p>
+            <p>データ点を含む断層の領域を指定して、データをグリッド化します。</p>
+            <p class="Code">faultVertices0 = [[2200, 4000], [2200, 3000], [2600, 2700], $<br>&nbsp;&nbsp;&nbsp;[2600, -50], [5050, -50], [5050, 4000], [2200, 4000]]<br>faultConnectivity0 = [7, 0, 1, 2, 3, 4, 5, 6, -1]<br><br>; Grid the data with faulting using the Radial Basis Function<br>; method.<br>grid0 = GRIDDATA(xSorted, ySorted, dataSorted, $<br>&nbsp;&nbsp;&nbsp;DIMENSION = gridSize, METHOD = 'RadialBasisFunction', $<br>&nbsp;&nbsp;&nbsp;FAULT_XY = faultVertices0, $<br>&nbsp;&nbsp;&nbsp;FAULT_POLYGONS = faultConnectivity0, $<br>&nbsp;&nbsp;&nbsp;MISSING = MIN(dataSorted))<br></p>
+            <p>データ点を含まない断層の領域を指定して、もう一度データをグリッド化します。</p>
+            <p class="Code">faultVertices1 = [[2600, -50], [2800, -50], [2800, 2700], $<br>&nbsp;&nbsp;&nbsp;[2400, 3000], [2400, 4000], [2200, 4000], [2200, 3000], $<br>&nbsp;&nbsp;&nbsp;[2600, 2700], [2600, -50]]<br>faultConnectivity1 = [9, 0, 1, 2, 3, 4, 5, 6, 7, 8, -1]<br><br>; Grid the data with faulting using the Radial Basis Function<br>; method.<br>grid1 = GRIDDATA(xSorted, ySorted, dataSorted, $<br>&nbsp;&nbsp;&nbsp;DIMENSION = gridSize, METHOD = 'RadialBasisFunction', $<br>&nbsp;&nbsp;&nbsp;FAULT_XY = faultVertices1, $<br>&nbsp;&nbsp;&nbsp;FAULT_POLYGONS = faultConnectivity1, $<br>&nbsp;&nbsp;&nbsp;MISSING = MIN(dataSorted))<br></p>
+            <p>最後に、Decomposedカラーを無効にして（インデックスカラ、最大256色）カラーテーブルを読み込むようIDLに指示し、グリッド化した結果を表示します。</p>
+            <p class="Code">DEVICE, DECOMPOSED = 0<br>LOADCT, 38<br>WINDOW, 0, XSIZE = 600, YSIZE = 600, $<br>&nbsp;&nbsp;&nbsp;TITLE = 'The Resulting Grid from the Radial Basis Function '+ $<br>&nbsp;&nbsp;&nbsp;'Method with Faulting'<br>!P.MULTI = [0, 1, 2, 0, 0]<br><br>; Display grid results.<br>CONTOUR, BYTSCL(grid0), xGrid, YGrid, /XSTYLE, /YSTYLE, /FILL, $<br>&nbsp;&nbsp;&nbsp;LEVELS = BYTSCL(INDGEN(18)), C_COLORS = BYTSCL(INDGEN(18)), $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Fault Area Contains Data ' + $<br>&nbsp;&nbsp;&nbsp;'(Fault Area in Dashed Lines)', XTITLE = 'x', YTITLE = 'y'<br><br>; Display outline of fault area.<br>PLOTS, faultVertices0, /DATA, LINESTYLE = 2, THICK = 2<br><br>; Display grid results.<br>CONTOUR, BYTSCL(grid1), xGrid, YGrid, /XSTYLE, /YSTYLE, /FILL, $<br>&nbsp;&nbsp;&nbsp;LEVELS = BYTSCL(INDGEN(18)), C_COLORS = BYTSCL(INDGEN(18)), $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Fault Area Does Not Contain Data '+ $<br>&nbsp;&nbsp;&nbsp;'(Fault Area in Dashed Lines)', XTITLE = 'x', YTITLE = 'y'<br><br>; Display outline of fault area.<br>PLOTS, faultVertices1, /DATA, LINESTYLE = 2, THICK = 2<br><br>; Set system variable back to default value.<br>!P.MULTI = 0<br></p>
+            <h2 class="API"><a name="G_845992557_878188_PageTOC_GRIDDATA_"></a>参考文献</h2>
+            <h3><a name="G_845992557_878189_Keywords_GRIDDATA__"></a>Kriging法</h3>
+            <p>Isaaks, E. H., and Srivastava, R. M., An Introduction to Applied Geostatistics, Oxford University Press, New York, 1989.</p>
+            <h3><a name="G_845992557_878191_Keywords_GRIDDATA__"></a>Minimum Curvature法</h3>
+            <p>Barrodale, I., et al, "Warping Digital Images Using Thin Plate Splines", Pattern Recognition, Vol 26, No 2, pp. 375-376., 1993.</p>
+            <p>Powell, M.J.D., “Tabulation of thin plate splines on a very fine two-dimensional grid”, Report No. DAMTP 1992/NA2, University of Cambridge, Cambridge, U.K. 1992.</p>
+            <h3><a name="G_845992557_878194_Keywords_GRIDDATA__"></a>Modified Shepard’s法</h3>
+            <p>Franke, R., and Nielson, G. , "Smooth Interpolation of Large Sets of Scattered Data", International Journal for Numerical Methods in Engineering, v. 15, 1980, pp. 1691-1704.</p>
+            <p>Renka, R. J., Algorithm 790 - CSHEP2D: Cubic Shepard Method for Bivariate Interpolation of Scattered Data, Robert J. Renka, ACM Trans. Math Softw. 25, 1 (March 1999), pp. 70-73.</p>
+            <p>Shepard, D., "A Two Dimensional Interpolation Function for Irregularly Spaced Data", Proc. 23rd Nat. Conf. ACM, 1968, pp. 517-523.</p>
+            <h3><a name="G_845992557_878198_Keywords_GRIDDATA__"></a>Natural Neighbor法</h3>
+            <p>Watson, D. F., Contouring: A Guide to the Analysis and Display of Spatial Data, Pergamon Press, ISBN 0 08 040286 0, 1992.</p>
+            <p>Watson, D. F., Nngridr - An Implementation of Natural Neighbor Interpolation, David Watson, P.O. Box 734, Clarement, WA 6010, Australia, 1994.</p>
+            <h3><a name="G_845992557_878201_Keywords_GRIDDATA__"></a>Quintic法</h3>
+            <p>Akima, H., Algorithm 761 - Scattered-data Surface Fitting that has the Accuracy of a Cubic Polynomial, Hiroshi Akima, ACM Trans. Math. Softw. 22, 3 (Sep. 1996), pp. 362 - 371.</p>
+            <p>Renka, R.J., "A Triangle-based C1 Interpolation Method", Rocky Mountain Journal of Mathematics, Vol 14, No. 1, 1984.</p>
+            <h3><a name="G_845992557_878204_Keywords_GRIDDATA__"></a>Radial Basis Function法</h3>
+            <p>Franke, R., A Critical Comparison of Some Methods for Interpolation of Scattered Data, Naval Postgraduate School, Technical Report, NPS 53-79-003, 1979.</p>
+            <p>Hardy, R.L., "Theory and Applications of the Multiquadric-biharmonic Method", Computers Math. With Applic, v 19, no. 8/9, 1990, pp.163-208.</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">KRIGINGで、線形（Linear）の共分散関数を修正</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="grid_input.html">GRID_INPUT</a>, <a href="krig2d.html">KRIG2D</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GRIDDATA.html">https://www.nv5geospatialsoftware.com/docs/GRIDDATA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GRIDDATA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

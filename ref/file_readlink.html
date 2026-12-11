@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_READLINK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_READLINK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_READLINK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_894244"></a><a name="F_848155245_27837"></a>FILE_READLINK </h1>
+            <p>FILE_READLINK関数は、UNIXのシンボリックリンクが指すパスを返します。</p>
+            <h2 class="API">例</h2>
+            <p>macOSでは、<code>/etc</code>ディレクトリは実はシンボリックリンクです。次のステートメントは、それを読み込んで、リンクが指す場所を返します。</p>
+            <p class="Code">path = FILE_READLINK('/etc')</p>
+            <p>シンボリックリンクが連鎖して、それぞれが別のリンクを指していることがあります。次の関数は、FILE_READLINKを使ってこのようなリンクを繰り返したどり、実際のファイルを見つけます。</p>
+            <p class="Code">FUNCTION RESOLVE_SYMLINK, path<br><br>&nbsp;&nbsp;savepath = path&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Remember last successful translation<br>&nbsp;&nbsp;WHILE (path NE '') DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;path = FILE_READLINK(path, /ALLOW_NONEXISTENT, $ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ALLOW_NONSYMLINK)<br>&nbsp;&nbsp;&nbsp;&nbsp;IF (path NE '') THEN BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; If returned path is not absolute, use it to replace the<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; last path segment of the previous path.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (STRMID(path, 0, 1) NE '/') THEN BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;last = STRPOS(savepath, '/', /REVERSE_SEARCH)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (last NE -1) THEN path = STRMID(savepath, 0, last) $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ '/' + path<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;savepath = path<br>&nbsp;&nbsp;&nbsp;&nbsp;ENDIF<br>&nbsp;&nbsp;ENDWHILE<br><br>&nbsp;&nbsp;; FILE_EXPAND_PATH removes redundant things like /./ from <br>&nbsp;&nbsp;; the result.<br>&nbsp;&nbsp;RETURN, FILE_EXPAND_PATH(savepath)<br><br>END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FILE_READLINK(<i>Path</i> [,&nbsp;/<a href="#F_848155245_906651">ALLOW_NONEXISTENT</a>] [,&nbsp;/<a href="#F_848155245_906653">ALLOW_NONSYMLINK</a>] [,&nbsp;/<a href="#F_848155245_906655">NOEXPAND_PATH</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>シンボリックリンクに関連付けられたパスを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Path</h3>
+            <p>たどるシンボリックリンクの名前を含む、スカラの文字列または文字列の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_906651"></a><a name="F_848155245_906651_Keywords_FILE_READLINK__"></a>ALLOW_NONEXISTENT</h3>
+            <p>このキーワードを設定すると、<i>Path</i>に存在しないファイルがある場合に、エラーを発生させる代わりに空の文字列を返します。</p>
+            <h3 class="Keyword"><a name="F_848155245_906653"></a><a name="F_848155245_906653_Keywords_FILE_READLINK__"></a>ALLOW_NONSYMLINK</h3>
+            <p>このキーワードを設定すると、<i>Path</i>にシンボリックリンクでないファイルへのパスがある場合に、エラーを発生させる代わりに空の文字列を返します。</p>
+            <h3 class="Keyword"><a name="F_848155245_906655"></a><a name="F_848155245_906655_Keywords_FILE_READLINK__"></a>NOEXPAND_PATH</h3>
+            <p>このキーワードを設定すると、FILE_READLINKは、パスに含まれるワイルドカード文字や環境変数の名前を展開せずに、<i>Path</i>を指定どおりに使います。パスの展開について詳しくは、<a href="file_search.html">FILE_SEARCH</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_link.html">FILE_LINK</a>, <a href="../docs/reference-material/functional-list/input_output.html#funclisting_2438760872_1213961">一般的なファイルアクセス</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_READLINK.html">https://www.nv5geospatialsoftware.com/docs/FILE_READLINK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_READLINK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

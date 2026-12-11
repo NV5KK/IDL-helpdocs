@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_POLL_INPUT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_POLL_INPUT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_POLL_INPUT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_957168"></a><a name="F_848155245_20115"></a>FILE_POLL_INPUT</h1>
+            <p>ファイルの論理ユニット（LUN）の一覧を指定すると、FILE_POLL_INPUT関数は、指定したファイルの少なくとも1つから1バイトのデータを読み込む操作が成功するとわかるまで、<i>ブロック</i>します（戻りません）。戻るときに、FILE_POLL_INPUTは、読み込みの操作が成功するファイルについては真（1）を、成功しないファイルについては偽（0）を報告します。</p>
+            <p>この操作は、SOCKETプロシージャで開いたインターネットソケットのファイルを使う場合に特に役立ちます。プログラムが複数のソケットを開いて、そのうちのどれか1つから読み込むと、接続の相手側のサーバからデータが届くまで、読み込みの操作はブロックします。入力の操作でブロックしている間、プログラムは、ほかのソケットに届くかもしれないデータに応答できません。インターネットの接続では遅延が大きく、応答時間も一定しないことがあるため、これは深刻な問題になることがあります。この問題の解決策は、開いているすべてのソケットファイルのLUNをFILE_POLL_INPUTに渡して、FILE_POLL_INPUTでブロックすることです。FILE_POLL_INPUTは、指定したファイルの1つ以上でデータが使えるようになるまで待ってから、各ファイルのブロックの状態を返します。</p>
+            <p>これは、IDLがやり取りしたいSPAWNで起動したプロセスでも役立ちます。FILE_POLL_INPUTを使うと、IDLのプログラムは、子プロセスのパイプから読み込もうとするときにブロックするのを避けられます。下の例を参照してください。</p>
+            <p>あるファイルについてFILE_POLL_INPUTが偽を返した場合、プログラムは、そのファイルに対する読み込みの操作が、データが届くまで任意の時間ブロックするものと考えてかまいません。真を返した場合、現在の状況は次のいずれかです。</p>
+            <ul>
+                <li>すぐに使えるデータが少なくとも1バイトある</li>
+                <li>そのファイルに対する入力の操作で、すぐにエラーが発生する。たとえば、EOF（ファイルの終わり）にあるファイルは、真と報告されます</li>
+            </ul>
+            <p>つまり、FILE_POLL_INPUTが真を返すことで保証されるのは、入力の操作がブロックしないことであって、必ず成功することではありません。</p>
+            <p>FILE_POLL_INPUTの真の値がデータがあることを意味する場合も、保証されるのは1バイトのデータだけです。プログラムが1バイトより多く読み込もうとしている場合は、最初の1バイトより後のデータを待つ間に、やはりブロックする可能性があります。これが重大な問題になる場合は、FILE_POLL_INPUTを繰り返し呼び出して、データを1バイトずつ読み込む必要があるかもしれません。大多数の場合、これは必要ありません。最初の1バイトのデータがあれば、残りのデータもあるか、ごく近いうちに届く可能性が高いからです。たとえば、4バイトの整数を読み込む場合、最初の1バイトがあれば、続く3バイトもあるとかなり安全に判断できます。</p>
+            <p>次の種類のファイルに使った場合、FILE_POLL_INPUTはすぐに戻ります。</p>
+            <ul>
+                <li>通常のディスクファイル（物理的にはネットワーク上のストレージにある場合も含む）</li>
+                <li>IDLをワークベンチのグラフィカルユーザインタフェースで実行している場合の、標準入力のLUN</li>
+            </ul>
+            <p>これらの種類のファイルは常に真を返すので、FILE_POLL_INPUTに渡す理由はありません。このため、FILE_POLL_INPUTは主にソケットとパイプで使います。UNIXのオペレーティングシステムでは、ttyやその他のデバイス特殊ファイルにも使えます。</p>
+            <p>注:&nbsp;Windowsのパイプでは、非同期の入出力用に作成したパイプだけをポーリングするのが最善です。同期の入出力用に作成したパイプでは、FILE_POLL_INPUTがブロックすることがあります。</p>
+            <h2 class="API">例</h2>
+            <p>SPAWNルーチンを使うと、IDLで子プロセスを起動し、パイプを介してやり取りできます。その例を次に示します。</p>
+            <p class="Code">spawn, <i>command</i>, unit = <i>pipe</i>, /noshell</p>
+            <p>子プロセスは、標準入力から読み込んで、親のIDLのプロセスが書き込んだデータを得ることができます。また、標準出力に書き込んで、IDLに応答を返すこともできます。親のIDLのプロセスは、いつでも次のようにして、読み込めるデータがパイプにあるかどうかを確認できます。</p>
+            <p class="Code"><i>result</i> = file_poll_input(<i>pipe</i>, timeout = <i>double</i>)</p>
+            <p>結果が1であれば、パイプに十分なデータがある限り、その後の読み込みの操作はブロックしません。結果が0であれば、IDLのプロセスは、ブロックする読み込みを避けることを選べます。この手法を使うと、データが届くかどうかわからないときでも、IDLのプロセスが応答できる状態を保てます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FILE_POLL_INPUT(<i>Units</i> [,&nbsp;<a href="#F_848155245_957345">COUNT</a>=<i>variable</i>] [,&nbsp;<a href="#F_848155245_957347">TIMEOUT</a>=<i>value</i>] ) </p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、<i>Units</i>と同じ構造のバイト値の配列です。返される配列の各要素は、<i>Units</i>の対応するLUNに対する入力の操作が成功するかどうかに応じて、真（1）または偽（0）に設定されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Units</h3>
+            <p>調べるIDLのファイルの論理ユニット（LUN）の、スカラまたは配列です。指定するファイルはすべて、入力用に開いている必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_957345"></a><a name="F_848155245_957345_Keywords_FILE_POLL_INPUT_"></a>COUNT</h3>
+            <p>このキーワードに名前付き変数を設定すると、真の結果の数が格納されます。指定したファイルのどれも真を返さない場合、変数には0が入ります。</p>
+            <h3 class="Keyword"><a name="F_848155245_957347"></a><a name="F_848155245_957347_Keywords_FILE_POLL_INPUT_"></a>TIMEOUT</h3>
+            <p>デフォルトでは、FILE_POLL_INPUTは、指定したファイルの少なくとも1つが真の値になるまで戻りません。この動作を変えるには、TIMEOUTキーワードに、関数が戻るまでに（最大で）待つ秒数を指定する倍精度浮動小数点の値を設定します。TIMEOUTを指定した場合、その値は次のように解釈されます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>&lt; 0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>少なくとも1つのファイルが真になるまで戻りません（デフォルトの動作）。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ファイルを調べてすぐに戻ります。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>&gt; 0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>少なくとも1つのファイルが真になるか、<i>または</i>指定したタイムアウトの時間が過ぎるまで待ちます。この形では、TIMEOUTキーワードは、FILE_POLL_INPUTが戻るまでにかかる時間の最悪の場合の上限になります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>Windowsのパイプを受け付けるように更新</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="socket.html">SOCKET</a></p>
+            <p><a href="spawn.html">SPAWN</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_POLL_INPUT.html">https://www.nv5geospatialsoftware.com/docs/FILE_POLL_INPUT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_POLL_INPUT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

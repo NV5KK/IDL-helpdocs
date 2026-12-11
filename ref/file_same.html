@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_SAME | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_SAME.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_SAME.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_894412"></a><a name="F_848155245_50738"></a>FILE_SAME</h1>
+            <p>FILE_SAME関数は、2つの異なるファイル名が、同じ実体のファイルを指しているかどうかを判断します。</p>
+            <p>2つの名前が同じファイルを指しているかどうかを判断する仕組みは、使っているオペレーティングシステムによって異なります。</p>
+            <p><b>UNIX</b>: UNIXでは、すべてのファイルは2つの整数値で一意に識別されます。ファイルを含むファイルシステムと、ファイルシステムの中でファイルを識別する<i>iノード番号</i>です。入力引数が字句的に同じであれば、指定したファイルが実際に存在するかどうかにかかわらず、FILE_SAMEは真を返します。それ以外の場合、FILE_SAMEは2つのファイルのデバイス番号とiノード番号を比較し、同じであれば真を、そうでなければ偽を返します。</p>
+            <p><b>Windows</b>: UNIXとは異なり、Microsoft Windowsはファイルを名前だけで識別します。このため、FILE_SAMEは、指定した2つのパスを完全修飾の形に展開し、「8.3形式の短い名前」を実際の名前に変換してから、大文字と小文字を区別しない単純な文字列の比較を行って、パスが同じかどうかを判断します（詳しくは、<a href="file_search.html">FILE_SEARCH</a>を参照してください）。これはローカルのディスクファイルでは信頼できますが、状況によっては正しくない結果になることがあります。</p>
+            <ul>
+                <li>UNCのネットワークパスは、異なるが同等のパスに展開されることがあります。たとえば、ネットワークサーバは、名前とIPアドレスのどちらでも参照できます。</li>
+                <li>ネットワーク接続ストレージには、同じファイルに複数の名前を付ける仕組みがあることがありますが、Windowsのクライアントのシステムからは、それらの名前は別のファイルを指しているように見えます。たとえば、Sambaソフトウェアを使ってWindowsのネットワーク上のマシンにファイルを提供しているUNIXのサーバは、シンボリックリンクを使って同じファイルに2つの名前を付けることができますが、Windowsのマシンからは2つの別のファイルに見えます。</li>
+            </ul>
+            <p>このような理由から、FILE_SAMEが主に役立つのはUNIXのシステムです。Windowsでは、ローカルのファイルにだけ使ってください。</p>
+            <h2 class="API">例</h2>
+            <p>UNIXのコマンドシェルでは、多くの場合、ユーザのホームディレクトリを指す環境変数<code>HOME</code>があります。また、多くのシェルは、<code>'~'</code>文字をホームディレクトリに展開します。次のIDLのステートメントは、これら2つの仕組みが同じディレクトリを指しているかどうかを判断します。</p>
+            <p class="Code">PRINT, FILE_SAME('~', '$HOME')</p>
+            <p>UNIXのシステムで、次のステートメントは、現在の作業ディレクトリがホームディレクトリと同じかどうかを判断します。</p>
+            <p class="Code">PRINT, FILE_SAME('.', '$HOME')</p>
+            <p>BSD系のUNIXのシステムの一部では、3つのコマンド<code> /bin/cp</code>、<code>/bin/ln</code>、<code>/bin/mv</code>は、実は同じバイナリファイルへの3つのハードリンクです。次のステートメントは、使っているシステムでこれが当てはまる場合に、数値1を出力します。</p>
+            <p class="Code">PRINT, TOTAL(FILE_SAME('/bin/cp', ['/bin/ln', '/bin/mv'])) EQ 2 </p>
+            <p>macOSでは、<code>/etc</code>ディレクトリは実は<code>/private/etc</code>へのシンボリックリンクです。このため、次のコードの行で、現在のプラットフォームがmacOSかどうかを簡単に判断できます。</p>
+            <p class="Code">IF FILE_SAME('/etc', '/private/etc') THEN $<br>&nbsp;&nbsp;&nbsp;PRINT, 'Running macOS' ELSE $<br>&nbsp;&nbsp;&nbsp;PRINT, 'Not Running macOS'<br></p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>上の行は例として示したものです。使っているオペレーティングシステムを判断するには、!VERSION.OS_FAMILYの値を確認するほうが確実です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Result = FILE_SAME(<i>Path1</i>, <i>Path2</i> [,&nbsp;/<a href="#F_848155245_906717">NOEXPAND_PATH</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>FILE_SAMEは、2つのファイル名が同じ実体のファイルを指している場合は真（1）を、そうでない場合は偽（0）を返します。入力引数の一方または両方がファイル名の配列の場合、結果は、IDLの標準の演算子と同じ規則に従った配列になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Path1, Path2</h3>
+            <p>比較する2つのファイルのパスを含む、スカラまたは配列の文字列の値です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="F_848155245_906717"></a><a name="F_848155245_906717_Keywords_FILE_SAME__"></a>NOEXPAND_PATH</h3>
+            <p>このキーワードを設定すると、FILE_SAMEは、パスに含まれるワイルドカード文字や環境変数の名前を展開せずに、<i>Path</i>引数を指定どおりに使います。パスの展開について詳しくは、<a href="file_search.html">FILE_SEARCH</a>を参照してください。これが役立つかどうかは、使っているオペレーティングシステムによって異なります。</p>
+            <p><b>UNIX</b>: UNIXでは、<i>Path</i>引数にシェルのメタ文字や環境変数を使わない限り、パスの展開は必要ありません。</p>
+            <p><b>Windows</b>: デフォルトでは、FILE_SAMEは、比較できるように、指定したパスを完全修飾の形に展開します。このパスの展開を行わないと、有用な比較ができなくなるため、お勧めしません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_expand_path.html">FILE_EXPAND_PATH</a>, <a href="file_info.html">FILE_INFO</a>, <a href="file_search.html">FILE_SEARCH</a>, <a href="file_test.html">FILE_TEST,</a><a href="../docs/reference-material/functional-list/input_output.html#funclisting_2438760872_1213961"> 一般的なファイルアクセス</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_SAME.html">https://www.nv5geospatialsoftware.com/docs/FILE_SAME.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_SAME.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

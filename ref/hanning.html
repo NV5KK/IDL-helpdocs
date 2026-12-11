@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANNING | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HANNING.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HANNING.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="H_835179117_883964"></a><a name="H_835179117_14061"></a><a name="H_835179117_60367"></a>HANNING </h1>
+            <p>HANNING関数は、フーリエ変換のフィルタリングに使う「窓」を作成します。Hanning窓とHamming窓のどちらも作成できます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>hanning.pro</code>にあります。</p>
+            <p>Hanning窓は次のように定義されます。</p>
+            <p>w(k) = alpha - (1-alpha)*cos(2 pi k/ N), k = 0,1,...,N-1</p>
+            <p>ここで、Hanning窓ではalpha=0.5、Hamming窓ではalpha=0.54です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>上の式の係数が（1/(N-1)ではなく）1/Nであるため、Hanningフィルタは厳密には対称にならず、最後の点で0になりません。係数1/Nは、離散データのスペクトル推定で最も良い振る舞いをするように選ばれています。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/4f08ef899f11a394.png" alt="">
+            </p>
+            <p class="Code">; Construct a 1024-element time series composed of three sine waves.</p>
+            <p class="Code">n = 1024</p>
+            <p class="Code">dt = 0.02</p>
+            <p class="Code">w = 2 * !CONST.pi * dt * DINDGEN(n)</p>
+            <p class="Code">x = -0.3d + SIN(2.8d*w) + SIN(6.25d*w) + SIN(11.0d*w)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Find the power spectrum with and without the Hanning window.</p>
+            <p class="Code">hwindow = HANNING(n, /DOUBLE)</p>
+            <p class="Code">pwrspec = ABS(fft(x))^2</p>
+            <p class="Code">pwrspec_windowed = ABS(FFT(hwindow*x))^2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Calculate frequency vector.</p>
+            <p class="Code">freq = FINDGEN(n)/(n*dt)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">p = PLOT(freq, pwrspec_windowed, /XLOG, /YLOG, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XRANGE=[1,1./(2*dt)], XSTYLE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Power spectrum with Hanning (black) and without (red)')</p>
+            <p class="Code">q = PLOT(freq, pwrspec, COLOR='red', /OVERPLOT)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= HANNING( <i>N</i><sub>1</sub> [,&nbsp;<i>N</i><sub>2</sub>] [,&nbsp;<a href="#H_835179117_758100">ALPHA</a>=<i>value</i>{0.5 to 1.0}] [,&nbsp;/<a href="#H_835179117_874103">DOUBLE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>N1</i>だけを指定した場合、この関数は次元が[<i>N1</i>]の配列を返します。<i>N1</i>と<i>N2</i>の両方を指定した場合は、次元が[<i>N1</i>, <i>N2</i>]の配列を返します。入力のいずれかが倍精度の場合、またはDOUBLEキーワードを設定した場合、結果は倍精度になります。それ以外の場合、結果は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N<sub>1</sub></h3>
+            <p>結果の配列の列数です。</p>
+            <h3 class="Argument">N<sub>2</sub></h3>
+            <p>結果の配列の行数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="H_835179117_758100"></a><a name="H_835179117_758100_Keywords_HANNING__"></a>ALPHA</h3>
+            <p>このキーワードには、一般化Hamming窓の幅のパラメータを設定します。ALPHAは0.5～1.0の範囲でなければなりません。ALPHA = 0.5（デフォルト）の場合、この関数は「Hanning」窓と呼ばれます。ALPHA = 0.54の場合、結果は「Hamming」窓と呼ばれます。</p>
+            <h3 class="Keyword"><a name="H_835179117_874103"></a><a name="H_835179117_874103_Keywords_HANNING__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="fft.html"></a><a href="abs.html">ABS</a>, <a href="dindgen.html">DINDGEN</a>,&nbsp;<a href="findgen.html">FINDGEN</a>, FFT, <a href="plot.html">PLOT</a>, <a href="sin.html">SIN</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HANNING.html">https://www.nv5geospatialsoftware.com/docs/HANNING.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HANNING.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

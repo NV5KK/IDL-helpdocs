@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF5の概要 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF5 Routines/HDF5 Overview.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF5_Overview.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>HDF5の概要</h1>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>現在のHDF5のバージョンについての情報を得るには、IDLのプロンプトで次のように入力します。</p>
+            <p class="Code">HELP, 'hdf5', /DLM</p>
+            <p>Hierarchical Data Format（HDF）バージョン5のファイル形式は、データセットと属性（メタデータ）の階層からなる科学データのために設計されました。HDFは、National Center for Supercomputing Applications（NCSA）の製品で、NCSAが基になるC言語のライブラリを提供しています。IDLは、動的ロード可能モジュール（DLM）に含まれる一連のプロシージャと関数を通じて、このライブラリへのアクセスを提供します。</p>
+            <p>IDLのHDF5ルーチンは、すべて「H5_」または「H5*_」という接頭辞で始まります。</p>
+            <h2 class="API">プログラミングモデル</h2>
+            <p>Hierarchical Data Formatのファイルは、階層構造で構成されています。主な構造は次の2つです。</p>
+            <ul>
+                <li>HDF5のグループ: 0個以上のグループまたはデータセットのインスタンスと、それを補うメタデータを含む、グループ化の構造です。</li>
+                <li>HDF5のデータセット: データ要素の多次元の配列と、それを補うメタデータです。</li>
+            </ul>
+            <p>HDFの属性は、主要なデータセット、グループ、名前付きデータタイプに付けられる、名前の付いた小さなデータセットです。</p>
+            <h2 class="API">コード例</h2>
+            <h3>画像を読み込む</h3>
+            <p>次の例では、<code>hdf5_test.h5</code>ファイルを開いて、サンプルの画像を読み込みます。ユーザは、<code>h5dump</code>またはH5G_GET_MEMBER_NAME関数を使って、データセットの名前をすでに知っているものとします。</p>
+            <p class="Code">PRO ex_read_hdf5</p>
+            <p class="Code">; Open the HDF5 file.</p>
+            <p class="Code">file = FILEPATH('hdf5_test.h5', $</p>
+            <p class="Code">SUBDIRECTORY=['examples', 'data'])</p>
+            <p class="Code">file_id = H5F_OPEN(file)</p>
+            <p class="Code">; Open the image dataset within the file.</p>
+            <p class="Code">; This is located within the /images group.</p>
+            <p class="Code">; We could also have used H5G_OPEN to open up the group first.</p>
+            <p class="Code">dataset_id1 = H5D_OPEN(file_id, '/images/Eskimo')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in the actual image data.</p>
+            <p class="Code">image = H5D_READ(dataset_id1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Open up the dataspace associated with the Eskimo image.</p>
+            <p class="Code">dataspace_id = H5D_GET_SPACE(dataset_id1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve the dimensions so we can set the window size.</p>
+            <p class="Code">dimensions = H5S_GET_SIMPLE_EXTENT_DIMS(dataspace_id)</p>
+            <p class="Code">; Now open and read the color palette associated with</p>
+            <p class="Code">; this image.</p>
+            <p class="Code">dataset_id2 = H5D_OPEN(file_id, '/images/Eskimo_palette')</p>
+            <p class="Code">palette = H5D_READ(dataset_id2)</p>
+            <p class="Code">; Close all our identifiers so we don't leak resources.</p>
+            <p class="Code">H5S_CLOSE, dataspace_id</p>
+            <p class="Code">H5D_CLOSE, dataset_id1</p>
+            <p class="Code">H5D_CLOSE, dataset_id2</p>
+            <p class="Code">H5F_CLOSE, file_id</p>
+            <p class="Code">; Display the data.</p>
+            <p class="Code">DEVICE, DECOMPOSED=0</p>
+            <p class="Code">WINDOW, XSIZE=dimensions[0], YSIZE=dimensions[1]</p>
+            <p class="Code">TVLCT, palette[0,*], palette[1,*], palette[2,*]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use /ORDER since the image is stored top-to-bottom.</p>
+            <p class="Code">TV, image, /ORDER</p>
+            <p class="Code">END</p>
+            <h3>一部を選択して読み込む</h3>
+            <p>次の例では、H5D_READのデータスペースのキーワードを使って、前の画像の一部だけを読み込みます。</p>
+            <p class="Code">PRO ex_read_hdf5_select</p>
+            <p class="Code">; Open the HDF5 file.</p>
+            <p class="Code">file = FILEPATH('hdf5_test.h5', $</p>
+            <p class="Code">SUBDIRECTORY=['examples', 'data'])</p>
+            <p class="Code">file_id = H5F_OPEN(file)</p>
+            <p class="Code">; Open the image dataset within the file.</p>
+            <p class="Code">dataset_id1 = H5D_OPEN(file_id, '/images/Eskimo')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Open up the dataspace associated with the Eskimo image.</p>
+            <p class="Code">dataspace_id = H5D_GET_SPACE(dataset_id1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now choose our hyperslab. We will pick out only the central</p>
+            <p class="Code">; portion of the image.</p>
+            <p class="Code">start = [100, 100]</p>
+            <p class="Code">count = [200, 200]</p>
+            <p class="Code">; Be sure to use /RESET to turn off all other</p>
+            <p class="Code">; selected elements.</p>
+            <p class="Code">H5S_SELECT_HYPERSLAB, dataspace_id, start, count, $</p>
+            <p class="Code">STRIDE=[2, 2], /RESET</p>
+            <p class="Code">; Create a simple dataspace to hold the result. If we</p>
+            <p class="Code">; didn't supply</p>
+            <p class="Code">; the memory dataspace, then the result would be the same size</p>
+            <p class="Code">; as the image dataspace, with zeroes everywhere except our</p>
+            <p class="Code">; hyperslab selection.</p>
+            <p class="Code">memory_space_id = H5S_CREATE_SIMPLE(count)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in the actual image data.</p>
+            <p class="Code">image = H5D_READ(dataset_id1, FILE_SPACE=dataspace_id, $</p>
+            <p class="Code">MEMORY_SPACE=memory_space_id)</p>
+            <p class="Code">; Now open and read the color palette associated with</p>
+            <p class="Code">; this image.</p>
+            <p class="Code">dataset_id2 = H5D_OPEN(file_id, '/images/Eskimo_palette')</p>
+            <p class="Code">palette = H5D_READ(dataset_id2)</p>
+            <p class="Code">; Close all our identifiers so we don't leak resources.</p>
+            <p class="Code">H5S_CLOSE, memory_space_id</p>
+            <p class="Code">H5S_CLOSE, dataspace_id</p>
+            <p class="Code">H5D_CLOSE, dataset_id1</p>
+            <p class="Code">H5D_CLOSE, dataset_id2</p>
+            <p class="Code">H5F_CLOSE, file_id</p>
+            <p class="Code">; Display the data.</p>
+            <p class="Code">DEVICE, DECOMPOSED=0</p>
+            <p class="Code">WINDOW, XSIZE=count[0], YSIZE=count[1]</p>
+            <p class="Code">TVLCT, palette[0,*], palette[1,*], palette[2,*]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; We need to use /ORDER since the image is stored</p>
+            <p class="Code">; top-to-bottom.</p>
+            <p class="Code">TV, image, /ORDER</p>
+            <p class="Code">END</p>
+            <h3>データファイルを作成する</h3>
+            <p>次の例では、サンプルのデータセットを1つだけ含む簡単なHDF5のデータファイルを作成します。ファイルは現在の作業ディレクトリに作成されます。</p>
+            <p class="Code">PRO ex_create_hdf5</p>
+            <p class="Code">file = filepath('hdf5_out.h5')</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">;; create data</p>
+            <p class="Code">data = hanning(100,150)</p>
+            <p class="Code">;; get data type and space, needed to create the dataset</p>
+            <p class="Code">datatype_id = H5T_IDL_CREATE(data)</p>
+            <p class="Code">dataspace_id = H5S_CREATE_SIMPLE(size(data,/DIMENSIONS))</p>
+            <p class="Code">;; create dataset in the output file</p>
+            <p class="Code">dataset_id = H5D_CREATE(fid,$</p>
+            <p class="Code">'Sample data',datatype_id,dataspace_id)</p>
+            <p class="Code">;; write data to dataset</p>
+            <p class="Code">H5D_WRITE,dataset_id,data</p>
+            <p class="Code">;; close all open identifiers</p>
+            <p class="Code">H5D_CLOSE,dataset_id</p>
+            <p class="Code">H5S_CLOSE,dataspace_id</p>
+            <p class="Code">H5T_CLOSE,datatype_id</p>
+            <p class="Code">H5F_CLOSE,fid</p>
+            <p class="Code">END</p>
+            <h3>データセットの一部を読み込む</h3>
+            <p>複合データセットまたは属性の一部を読み込むには、取り出したい要素だけに一致するデータタイプを作成し、そのデータタイプを<a href="h5d_read.html">H5D_READ </a>関数の2番目の引数に指定します。次の例では、現在のディレクトリに簡単なHDF5のデータファイルを作成してから、そのファイルを開いてデータの一部を読み込みます。</p>
+            <p class="Code">; Create sample data in an array of structures with two fields</p>
+            <p class="Code">struct = {time:0.0, data:intarr(40)}</p>
+            <p class="Code">r = REPLICATE(struct,20)</p>
+            <p class="Code">r.time = RANDOMU(seed,20)*1000</p>
+            <p class="Code">r.data = INDGEN(40,20)</p>
+            <p class="Code">; Create a file</p>
+            <p class="Code">file = 'h5_test.h5'</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">; Create a datatype based on a single element of the arrary</p>
+            <p class="Code">dt = H5T_IDL_CREATE(struct)</p>
+            <p class="Code">; Create a 20 element dataspace</p>
+            <p class="Code">ds = H5S_CREATE_SIMPLE(N_ELEMENTS(r))</p>
+            <p class="Code">; Create and write the dataset</p>
+            <p class="Code">d = H5D_CREATE(fid, 'dataset', dt, ds)</p>
+            <p class="Code">H5D_WRITE, d, r</p>
+            <p class="Code">; Close the file</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <p class="Code">; Open the file for reading</p>
+            <p class="Code">fid = H5F_OPEN(file)</p>
+            <p class="Code">; Open the dataset</p>
+            <p class="Code">d = H5D_OPEN(fid, 'dataset')</p>
+            <p class="Code">; Define the data we want to read from the dataset</p>
+            <p class="Code">struct = {data:intarr(40)}</p>
+            <p class="Code">; Create datatype denoting the portion to be read</p>
+            <p class="Code">dt = H5T_IDL_CREATE(struct)</p>
+            <p class="Code">; Read only the data that matches our datatype. The</p>
+            <p class="Code">; returned value will be a 20 element structure with only</p>
+            <p class="Code">; one tag, 'DATA'. Each element of which will be a [40]</p>
+            <p class="Code">; element integer array</p>
+            <p class="Code">result = H5D_READ(d, dt)</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <h2 class="API">IDLのHDF5ライブラリ</h2>
+            <p>IDLのHDF5ライブラリは、HDF5ライブラリの関数と、IDLの関数およびプロシージャとが、ほぼそのまま対応しています。IDLのルーチンとHDF5ライブラリの関係を、以下の各項で説明します。</p>
+            <h3>ルーチン名</h3>
+            <p>IDLのルーチン名は、通常、HDF5の関数名と同じですが、接頭辞と実際の関数名の間にアンダースコアが加わります。たとえば、Cの関数H5get_libversion()は、IDLの関数H5_GET_LIBVERSIONとして実装されています。</p>
+            <p>IDLのHDF5ライブラリには、次の関数のカテゴリがあります。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>カテゴリ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>目的</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>H5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ライブラリ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ライブラリの一般的な処理</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>H5A</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>属性</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>属性のデータセットを操作する</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>H5D</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>データセット</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>一般的なデータセットを操作する</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>H5F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ファイル</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ファイルを作成する、開く、閉じる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>H5G</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>グループ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ほかのグループやデータセットのグループを扱う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>H5I</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>識別子</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オブジェクトの識別子を問い合わせる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>H5R</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>参照</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>識別子を参照する</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>H5S</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>データスペース</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>データスペースの次元と選択を扱う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>H5T</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>データセットの要素の情報を扱う</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>関数とプロシージャ</h3>
+            <p>エラーコードだけを返すHDF5の関数は、通常、IDLのプロシージャとして実装されています。たとえば、H5F_CLOSEは、引数としてファイル識別子の番号を1つ受け取り、ファイルを閉じます。値を返すHDF5の関数は、IDLの関数として実装されています。たとえば、H5F_OPENは、引数としてファイル名を受け取り、ファイル識別子の番号を返します。</p>
+            <h3>エラー処理</h3>
+            <p>エラーコードまたは状態コードを返すHDF5の関数は、すべて失敗したかどうかが確認されます。エラーが発生すると、HDF5のエラー処理のコードが呼び出され、HDF5の内部のエラーメッセージを取り出します。このエラーメッセージは出力ウィンドウに出力され、プログラムの実行は停止します。</p>
+            <h3>次元の順序</h3>
+            <p>HDF5は、IDLの列優先ではなく、Cの行優先の順序を使います。行優先では、最初に記載した次元が最も遅く変化し、列優先では、最初に記載した次元が最も速く変化します。IDLのHDF5ライブラリは、次元の一覧を受け取るすべての関数で、次元の順序を自動的に逆にすることで、この違いに対応しています。</p>
+            <p>たとえば、Cのコードの宣言や<code>h5dump</code>ユーティリティの出力から、HDF5ファイルに次元が[5][10][50]のデータセットがあるとわかっているとします。このデータセットをIDLに読み込むと、IDLのHELP関数の出力では、配列の次元は[50, 10, 5]と表示されます。</p>
+            <h2 class="API">HDF5のデータタイプ</h2>
+            <p>HDF5では、<i>データタイプ</i>は、データセットの個々のデータ点の格納形式を記述するオブジェクトです。データタイプには、<i>アトミック</i>なデータタイプと<i>複合</i>データタイプの2つのカテゴリがあります。</p>
+            <ul>
+                <li><i>アトミックなデータタイプ</i>は、APIのレベルではそれより小さい単位に分解できません。</li>
+                <li><i>複合データタイプ</i>は、1つ以上のアトミックなタイプ、またはそのタイプの小さな配列の集まりです。複合データタイプは、Cの構造体やFortranの共通ブロックに似ています。詳しくは、<a href="#Compound">複合データタイプ</a>を参照してください。</li>
+                <li>また、HDF5では、データタイプのさまざまな概念に次の用語を使います。</li>
+                <li><i>名前付きデータタイプ</i>は、名前を付けてファイルに格納したデータタイプです。名前は永続的で、名前を付けた後はデータタイプを変更できません。名前付きデータタイプは、<a href="h5t_commit.html">H5T_COMMIT</a>ルーチンを使って、メモリ上のデータタイプから作成します。</li>
+                <li><i>不透明データタイプ</i>は、HDF5でほかの方法では記述できないデータを記述するための仕組みです。不透明タイプに関連付けられるプロパティは、バイト単位のサイズとASCIIのタグの文字列だけです。詳しくは、<a href="#Opaque">不透明データタイプ</a>を参照してください。</li>
+                <li><i>列挙データタイプ</i>は、記号の集合と、順序付けられた整数値の集合との1対1の対応です。記号は、IDLと基になるHDF5ライブラリとの間で文字列として受け渡されます。特定の列挙データタイプの値は、すべて同じ整数型です。詳しくは、<a href="#Enumerat">列挙データタイプ</a>を参照してください。</li>
+                <li><i>可変長配列</i>データタイプは、既存のデータタイプ（アトミック、可変長、複合）の並びで、長さがデータセットの位置ごとに固定されていないものです。詳しくは、<a href="#Variable">可変長配列のデータタイプ</a>を参照してください。</li>
+            </ul>
+            <h3><a name="Compound"></a>複合データタイプ</h3>
+            <p>HDF5の複合データタイプは、Cの構造体、Fortranの構造体、SQLのレコードにたとえることができます。複合データタイプは入れ子にでき、複合データタイプの複雑さに制限はありません。複合データタイプの各メンバには、わかりやすい名前を付ける必要があります。この名前は、複合データタイプの中でメンバを一意に識別するキーになります。</p>
+            <p>複合データタイプを作成するには、<a href="h5t_compound_create.html">H5T_COMPOUND_CREATE</a>ルーチンまたは<a href="h5t_idl_create.html">H5T_IDL_CREATE</a>ルーチンを使います。複合データタイプを扱うには、次のルーチンを使います。</p>
+            <ul>
+                <li><a href="h5t_get_member_class.html">H5T_GET_MEMBER_CLASS </a></li>
+                <li><a href="h5t_get_member_index.html">H5T_GET_MEMBER_INDEX</a></li>
+                <li><a href="h5t_get_member_name.html">H5T_GET_MEMBER_NAME </a></li>
+                <li><a href="h5t_get_member_offset.html">H5T_GET_MEMBER_OFFSET </a></li>
+                <li><a href="h5t_get_member_type.html">H5T_GET_MEMBER_TYPE </a></li>
+                <li><a href="h5t_get_member_value.html">H5T_GET_MEMBER_VALUE</a></li>
+                <li><a href="h5t_get_nmembers.html">H5T_GET_NMEMBERS </a></li>
+            </ul>
+            <h4>例</h4>
+            <p>複合データタイプを使った詳しい例は、<a href="h5f_create.html">H5F_CREATE</a>を参照してください。</p>
+            <h3><a name="Opaque"></a>不透明データタイプ</h3>
+            <p>不透明データタイプには、一連のバイトが含まれます。含まれるバイトの並びの長さにかかわらず、要素は常に1つです。</p>
+            <p>IDLの変数を、不透明データタイプとして定義したデータセットまたは属性に書き込むと、区切りのないバイトの並びとして書き込まれます。不透明データタイプのデータをIDLの変数に読み込むと、バイト配列として返されます。返されたバイト配列を適切なIDLのデータタイプに変換するには、FIXルーチンを使います。</p>
+            <p>不透明データタイプを作成するには、<a href="h5t_idl_create.html">H5T_IDL_CREATE</a>ルーチンをOPAQUEキーワードとともに使います。不透明な配列を作成するには、不透明データタイプを<a href="h5t_array_create.html">H5T_ARRAY_CREATE</a>ルーチンとともに使います。不透明データタイプには、その中身についての補助的な情報を示すために、1つの文字列のタグを割り当てることができます。タグを作成するには<a href="h5t_set_tag.html">H5T_SET_TAG</a>ルーチンを、タグを取り出すには<a href="h5t_get_tag.html">H5T_GET_TAG</a>ルーチンを使います。HDF5では、タグの長さは255文字までに制限されています。</p>
+            <h4>例</h4>
+            <p>次の例では、不透明データタイプを作成し、その中に20要素の整数の配列を格納します。</p>
+            <p class="Code">; Create a file to hold the data</p>
+            <p class="Code">file = 'h5_test.h5'</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">; Create some data</p>
+            <p class="Code">data = INDGEN(20)</p>
+            <p class="Code">; Create an opaque datatype</p>
+            <p class="Code">dt = H5T_IDL_CREATE(data, /OPAQUE)</p>
+            <p class="Code">; Create a single element dataspace</p>
+            <p class="Code">ds = H5S_CREATE_SIMPLE(1)</p>
+            <p class="Code">; Create and write the dataset</p>
+            <p class="Code">d = H5D_CREATE(fid, 'dataset', dt, ds)</p>
+            <p class="Code">H5D_WRITE, d, data</p>
+            <p class="Code">; Close the file</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <p class="Code">; Reopen file for reading</p>
+            <p class="Code">fid = H5F_OPEN(file)</p>
+            <p class="Code">; Read in the data</p>
+            <p class="Code">d = H5D_OPEN(fid, 'dataset')</p>
+            <p class="Code">result = H5D_READ(d)</p>
+            <p class="Code">; Close the file</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <p class="Code">HELP, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">RESULT          BYTE      = Array[40]</p>
+            <p>各整数には2バイトが必要なため、結果は40要素のバイト配列になることに注意してください。</p>
+            <h3><a name="Enumerat"></a>列挙データタイプ</h3>
+            <p>列挙データタイプは、(<i>Name</i>, <i>Value</i>)の組の集合からなります。ここで、</p>
+            <ul>
+                <li><i>Name</i>は、データタイプの中で一意のスカラの文字列です（ある名前の文字列には、1つの値しか関連付けられません）</li>
+                <li><i>Value</i>は、データタイプの中で一意のスカラの整数です</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>名前と値の組は、データタイプを使ってデータセットを作成する<i>前に</i>、データタイプに割り当てる必要があります。データセットには、作成した時点のデータタイプの状態が格納されます。その後にデータタイプを変更しても、データセットには反映されません。</p>
+            <p>列挙データタイプは、<a href="h5t_enum_create.html">H5T_ENUM_CREATE</a>関数を使って作成します。列挙データタイプを作成したら、次のようにします。</p>
+            <ul>
+                <li><a href="h5t_enum_insert.html">H5T_ENUM_INSERT</a>プロシージャを使って、1つの名前と値の組をデータタイプに関連付けます</li>
+                <li><a href="h5t_enum_valueof.html">H5T_ENUM_VALUEOF</a>関数を使って、1つの名前に関連付けられた値を取り出します</li>
+                <li><a href="h5t_enum_nameof.html">H5T_ENUM_NAMEOF</a>関数を使って、1つの値に関連付けられた名前を取り出します</li>
+            </ul>
+            <p>これらのルーチンは、1つの名前と値の組だけを扱う、基になるHDF5ライブラリの機能をそのまま再現しています。列挙のリスト全体を読み書きしやすくするために、IDLには、名前と値の組をIDL_H5_ENUM構造体の配列にまとめる2つの補助ルーチンがあります。IDL_H5_ENUM構造体は次のように定義されています。</p>
+            <p class="Code">{IDL_H5_ENUM, NAME:'', VALUE:0}</p>
+            <p>そのルーチンは次のとおりです。</p>
+            <ul>
+                <li><a href="h5t_enum_set_data.html">H5T_ENUM_SET_DATA</a>は、1回の操作で、複数の名前と値の組を列挙データタイプに関連付けます。データは、名前の文字列の配列と値の整数の配列として指定するか、IDL_H5_ENUM構造体の1つの配列として指定できます。</li>
+                <li><a href="h5t_enum_get_data.html">H5T_ENUM_GET_DATA</a>は、1回の操作で、列挙データタイプから複数の名前と値の組を取り出します。データは、IDL_H5_ENUM構造体の配列で返されます。</li>
+            </ul>
+            <p><a href="h5t_enum_values_to_names.html">H5T_ENUM_VALUES_TO_NAMES</a>関数は、値の配列に関連付けられた名前を1回の操作で取り出せる補助ルーチンです。</p>
+            <p>次のルーチンも、列挙データタイプを扱うときに役立ちます。</p>
+            <p><a href="h5t_get_member_index.html">H5T_GET_MEMBER_INDEX</a>, <a href="h5t_get_member_name.html">H5T_GET_MEMBER_NAME</a>, <a href="h5t_get_member_value.html">H5T_GET_MEMBER_VALUE</a></p>
+            <h4>例</h4>
+            <p>次の例では、列挙データタイプを作成してファイルに保存します。次に、ファイルを開き直してデータを読み込み、名前を出力します。</p>
+            <p class="Code">; Create a file to hold the data</p>
+            <p class="Code">file = 'h5_test.h5'</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">; Create arrays to serve as name/value pairs</p>
+            <p class="Code">names = ['dog', 'pony', 'turtle', 'emu', 'wildebeest']</p>
+            <p class="Code">values = INDGEN(5)+1</p>
+            <p class="Code">; Create the enumeration datatype</p>
+            <p class="Code">dt = H5T_ENUM_CREATE()</p>
+            <p class="Code">; Associate the name/value pairs with the datatype</p>
+            <p class="Code">H5T_ENUM_SET_DATA, dt, names, values</p>
+            <p class="Code">; Create a dataspace, then create and write the dataset</p>
+            <p class="Code">ds = H5S_CREATE_SIMPLE(N_ELEMENTS(values))</p>
+            <p class="Code">d = H5D_CREATE(fid, 'dataset', dt, ds)</p>
+            <p class="Code">H5D_WRITE, d, values</p>
+            <p class="Code">; Close the file</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <p class="Code">; Reopen file for reading</p>
+            <p class="Code">fid = H5F_OPEN(file)</p>
+            <p class="Code">; Read in the data</p>
+            <p class="Code">d = H5D_OPEN(fid, 'dataset')</p>
+            <p class="Code">dt = H5D_GET_TYPE(d)</p>
+            <p class="Code">result = H5D_READ(d)</p>
+            <p class="Code">; Close the file</p>
+            <p class="Code">H5F_CLOSE, fid</p>
+            <p class="Code">; Print the value associated with the name "pony"</p>
+            <p class="Code">PRINT, H5T_ENUM_VALUEOF(dt, 'pony')</p>
+            <p class="Code">; Print all the name strings</p>
+            <p class="Code">PRINT, H5T_ENUM_VALUES_TO_NAMES(dt, result)</p>
+            <h3><a name="Variable"></a>可変長配列のデータタイプ</h3>
+            <p>HDF5は可変長配列に対応していますが、IDL自体は対応していません。このため、HDF5の可変長配列にデータを格納するには、次の手順が必要です。</p>
+            <ol>
+                <li value="1">IDLで、長さがそれぞれ異なる可能性のある一連のデータのベクタを作成します。すべてのベクタは同じデータタイプでなければなりません。</li>
+                <li value="2">
+                    <p>各データのベクタへのポインタを、IDL_H5_VLEN構造体のPDATAフィールドに格納します。IDL_H5_VLEN構造体は次のように定義されています。</p>
+                    <p class="Code">{ IDL_H5_VLEN, pdata:PTR_NEW() }</p>
+                </li>
+                <li value="3">HDF5の可変長配列として格納するIDL_H5_VLEN構造体の配列を作成します。</li>
+                <li value="4">
+                    <p>IDL_H5_VLEN構造体は次のように定義されています。</p>
+                    <p class="Code">{ IDL_H5_VLEN, pdata:PTR_NEW() }</p>
+                </li>
+                <li value="5">データのベクタの1つから、HDF5の基本データタイプを作成します。</li>
+                <li value="6">基本データタイプから、HDF5の可変長データタイプを作成します。</li>
+                <li value="7">適切なサイズのHDF5のデータスペースを作成します。</li>
+                <li value="8">HDF5のデータセットを作成します。</li>
+                <li value="9">IDL_H5_VLEN構造体の配列をHDF5のデータセットに書き込みます。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLの文字列の配列は特別な場合です。詳しくは、<a href="#variable_length_string_arrays">可変長の文字列の配列</a>を参照してください。</p>
+            <p>可変長配列のデータタイプの作成は、2段階の処理です。まず、H5T_IDL_CREATE関数を使って基本データタイプを作成する必要があります。可変長配列のデータはすべてこのデータタイプでなければなりません。次に、基本データタイプを<a href="h5t_vlen_create.html">H5T_VLEN_CREATE</a>関数に入力として渡して、可変長配列のデータタイプを作成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>H5T_VLEN_CREATE関数にはサイズを明示的に指定しません。サイズは、書き込むデータに応じて必要に応じて決まります。</p>
+            <h4>例: 可変長配列を書き込む</h4>
+            <p class="Code">; Create a file to hold the data</p>
+            <p class="Code">file = 'h5_test.h5'</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">; Create three vectors containing integer data</p>
+            <p class="Code">a = INDGEN(2)</p>
+            <p class="Code">b = INDGEN(3)</p>
+            <p class="Code">c = 3</p>
+            <p class="Code">; Create an array of three IDL_H5_VLEN structures</p>
+            <p class="Code">sArray = REPLICATE({IDL_H5_VLEN},3)</p>
+            <p class="Code">; Populate the IDL_H5_VLEN structures with pointers to</p>
+            <p class="Code">; the three data vectors</p>
+            <p class="Code">sArray[0].pdata = PTR_NEW(a)</p>
+            <p class="Code">sArray[1].pdata = PTR_NEW(b)</p>
+            <p class="Code">sArray[2].pdata = PTR_NEW(c)</p>
+            <p class="Code">; Create a dataype based on one of the data vectors</p>
+            <p class="Code">dt1 = H5T_IDL_CREATE(a)</p>
+            <p class="Code">; Create a variable length datatype based on the previously-</p>
+            <p class="Code">; created datatype</p>
+            <p class="Code">dt = H5T_VLEN_CREATE(dt1)</p>
+            <p class="Code">; Create a dataspace</p>
+            <p class="Code">ds = H5S_CREATE_SIMPLE(N_ELEMENTS(sArray))</p>
+            <p class="Code">; Create the dataset</p>
+            <p class="Code">d = H5D_CREATE(fid,'dataset', dt, ds)</p>
+            <p class="Code">; Write the array of structures to the dataset</p>
+            <p class="Code">H5D_WRITE, d, sArray</p>
+            <h4>例: 可変長配列を読み込む</h4>
+            <p>H5D_READ関数を使って可変長配列として書き込まれたデータを読み込むと、IDL_H5_VLEN構造体の配列ができます。次の例は、さまざまなHDF5のデータタイプの個々のデータ要素を参照する方法を示しています。</p>
+            <h5>HDF5のアトミックなデータタイプ</h5>
+            <p>HDF5のアトミックなデータタイプの可変長配列に格納されたデータを読み込んでアクセスするには、該当するIDL_H5_VLEN構造体のPDATAフィールドに格納されたポインタを逆参照します。たとえば、上の例で書き込んだデータから変数<code>b</code>を取り出すには、次のようにします。</p>
+            <p class="Code">data = H5D_READ(d)</p>
+            <p class="Code">b = *data[1].pdata</p>
+            <h5>HDF5の複合データタイプ</h5>
+            <p>複合データタイプの可変長配列がある場合、可変長配列の<i>i<sup>番目</sup></i>の要素の、<i>j<sup>番目</sup></i>の構造体のタグ<code>tag</code>には、次のようにアクセスします。</p>
+            <p class="Code">data = H5D_READ(d)</p>
+            <p class="Code">a = (*data[i].pdata)[j].tag</p>
+            <h5>可変長配列の可変長配列</h5>
+            <p>整数の可変長配列の可変長配列がある場合、可変長配列のi番目の要素に格納された可変長配列の、<i>j<sup>番目</sup></i>の要素の<i>k<sup>番目</sup></i>の整数には、次のようにアクセスします。</p>
+            <p class="Code">data = H5D_READ(d)</p>
+            <p class="Code">a = (*(*data[i].pdata)[j].pdata)[k]</p>
+            <h5>可変長配列を含む複合データタイプ</h5>
+            <p>可変長配列を含む複合データタイプがある場合、<i>i<sup>番目 </sup></i>の複合データタイプの中の、<i>j<sup>番目</sup></i>の可変長配列の<i>k<sup>番目</sup></i>のデータ要素には、次のようにアクセスします。</p>
+            <p class="Code">data = H5D_READ(d)</p>
+            <p class="Code">a = (*data[i].vl_array[j].pdata)[k]</p>
+            <h4><a name="variable_length_string_arrays"></a>可変長の文字列の配列</h4>
+            <p>IDL_H5_VLEN構造体のPDATAフィールドに格納されたポインタが参照するデータのベクタは、すべて同じタイプと次元でなければならないため、文字列はアトミックな単位としてではなく、個々の文字のベクタとして扱われます。つまり、文字列の配列の各要素を、個別のIDL_H5_VLEN構造体に割り当てる必要があります。</p>
+            <p class="Code">str = ['dog', 'dragon', 'duck']</p>
+            <p class="Code">sArray = REPLICATE({IDL_H5_VLEN},3)</p>
+            <p class="Code">sArray[0].pdata = ptr_new(str[0])</p>
+            <p class="Code">sArray[1].pdata = ptr_new(str[1])</p>
+            <p class="Code">sArray[2].pdata = ptr_new(str[2])</p>
+            <p>IDLの文字列の配列とHDF5の可変長の文字列の配列との変換には、<a href="h5t_str_to_vlen.html">H5T_STR_TO_VLEN</a>関数を使うと便利です。次のようにすると、上の5行と同じ結果になります。</p>
+            <p class="Code">str = ['dog', 'dragon', 'duck']</p>
+            <p class="Code">sArray = H5T_STR_TO_VLEN(str)</p>
+            <p>同様に、文字列のデータを含むHDF5の可変長配列がある場合は、<a href="h5t_vlen_to_str.html">H5T_VLEN_TO_STR</a>関数を使って文字列のデータにアクセスします。</p>
+            <p class="Code">data = H5D_READ(d)</p>
+            <p class="Code">str = H5T_VLEN_TO_STR(data)</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF5_Overview.html">https://www.nv5geospatialsoftware.com/docs/HDF5_Overview.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF5_Overview.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

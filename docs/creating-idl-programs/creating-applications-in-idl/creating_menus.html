@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メニューの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Creating_Menus.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_Menus.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>メニューの作成</h1>
+            <p>メニューを使うと、ユーザは選択肢の一覧から1つ以上を選べます。IDLのウィジェットでは、ウィジェットアプリケーションのために、さまざまなタイプのメニューを作成できます。</p>
+            <p>この節では、次のタイプのメニューを説明します。</p>
+            <ul>
+                <li><a href="#widget_techniques_4218446668_95464">ボタングループ</a></li>
+                <li><a href="#widget_techniques_4218446668_95499">リスト</a></li>
+                <li><a href="#widget_techniques_4218446668_95521">プルダウンメニュー</a></li>
+                <li><a href="#widget_techniques_4218446668_95550">トップレベルベースのメニュー</a></li>
+                <li><a href="#widget_techniques_4218446668_95574">コンテキストメニュー</a></li>
+            </ul>
+            <h2 class="API"><a name="widget_techniques_4218446668_95464"></a>ボタングループ</h2>
+            <p>メニューを作成する方法の1つは、ボタンの配列を作ることです。ボタンのメニューでは、すべての選択肢が常にユーザに見えています。ボタンのメニューを作成するには、次のようにします。</p>
+            <ol>
+                <li value="1">WIDGET_BASE関数を呼び出して、ボタンを入れるベースを作成します。ボタンの配置は、COLUMNキーワードとROWキーワードで決めます。</li>
+                <li value="2">前の手順で作成したベースに追加するボタンごとに、WIDGET_BUTTON関数を1回ずつ呼び出します。</li>
+            </ol>
+            <p>ボタンのメニューはよく使われるので、IDLには、ボタンのメニューを作成するCW_BGROUPという名前の複合ウィジェットがあります。WIDGET_BUTTONを何度も呼び出す代わりにCW_BGROUPを使うと、ボタンのメニューを簡単に作成できます。また、ボタンのグループに対して1つのイベント構造体を提供するので、イベントの処理も簡単になります。たとえば、次のIDLステートメントは、5つの選択肢を持つボタンのメニューを作成します。</p>
+            <p class="Code">values = ['One', 'Two', 'Three', 'Four', 'Five']</p>
+            <p class="Code">base = WIDGET_BASE()</p>
+            <p class="Code">bgroup = CW_BGROUP(base, values, /COLUMN)</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>この例では、CW_BGROUPの1回の呼び出しで、WIDGET_BUTTONの5回の呼び出しを置き換えています。</p>
+            <h3>排他的なボタンと非排他的なボタン</h3>
+            <p>ボタングループのボタンは、通常、独立したものとして動作し、押されると選択イベント（イベント構造体のselectフィールドに1が入る）などの値を返します。ボタンのグループを、排他的なグループまたは非排他的なグループとして、連動させることもできます。通常のボタングループとは異なり、排他的なグループと非排他的なグループでは、どのボタンが選択されているかが表示されます。</p>
+            <p><i>排他的な</i>ボタングループでは、一度に1つのボタンしか選択できません。選択されていないボタンをクリックすると、それまで選択されていたボタンの選択が解除されます。<i>非排他的な</i>ボタングループでは、いくつのボタンでも同時に選択できます。同じボタンを繰り返しクリックすると、そのボタンの選択と選択解除が切り替わります。次のコードは、3つのボタングループを作成します。1つ目は、前の例で作成したような「通常の」ボタングループです。2つ目は排他的なグループ、3つ目は非排他的なグループです。</p>
+            <p class="Code">values = ['One', 'Two', 'Three', 'Four', 'Five']</p>
+            <p class="Code">base = WIDGET_BASE(/ROW)</p>
+            <p class="Code">bgroup1 = CW_BGROUP(base, values, /COLUMN, $</p>
+            <p class="Code"> &nbsp;LABEL_TOP='Normal', /FRAME)</p>
+            <p class="Code">bgroup2 = CW_BGROUP(base, values, /COLUMN, /EXCLUSIVE, $</p>
+            <p class="Code">&nbsp;&nbsp;LABEL_TOP='Exclusive', /FRAME)</p>
+            <p class="Code">bgroup3 = CW_BGROUP(base, values, /COLUMN, /NONEXCLUSIVE, $</p>
+            <p class="Code">&nbsp;&nbsp;LABEL_TOP='Nonexclusive', /FRAME)</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>このコードで作成したウィジェットを次の図に示します。</p>
+            <p>
+                <img src="../../../img/9fe74db97f07a021.gif" alt="">
+            </p>
+            <h2 class="API"><a name="widget_techniques_4218446668_95499"></a>リスト</h2>
+            <p>メニューを作成する2つ目の方法は、スクロールリストまたはドロップダウンリストの形で、選択肢の一覧をユーザに示すことです。スクロールリストは常に表示されていますが、リストのすべての項目が常に見えるとは限りません。ドロップダウンリストは、ユーザがリストをクリックするまでは選択されている項目だけを表示し、クリックするとリスト全体を表示します。どちらのリストも、一度に1つしか選択できません。</p>
+            <p>次のコード例では、<a href="../../../ref/widget_list.html#W_811389549_891101">WIDGET_LIST</a>関数と<a href="../../../ref/widget_droplist.html#W_811389549_58310">WIDGET_DROPLIST</a>関数を使って、それぞれ5つの項目を持つ2つのメニューを作成します。どちらのリストにも5つの項目がありますが、YSIZEキーワードで指定しているので、スクロールリストは一度に3つの項目だけを表示します。</p>
+            <p class="Code">values = ['One', 'Two', 'Three', 'Four', 'Five']</p>
+            <p class="Code">base = WIDGET_BASE(/ROW)</p>
+            <p class="Code">list = WIDGET_LIST(base, VALUE=values, YSIZE=3)</p>
+            <p class="Code">drop = WIDGET_DROPLIST(base, VALUE=values)</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>このコードで作成したウィジェットを次の図に示します。</p>
+            <p>
+                <img src="../../../img/f15886431781b42a.gif" alt="">
+            </p>
+            <h2 class="API"><a name="widget_techniques_4218446668_95521"></a>プルダウンメニュー</h2>
+            <p>メニューを作成する3つ目の方法では、ユーザがメニューを選択するまでは1つのボタンとして表示され、選択すると、選択肢の一覧を表示するメニューがポップアップするメニューを使います。このようなプルダウンメニューのボタンは、任意の深さまで、ほかのプルダウンメニューを開けます。プルダウンメニューを作成する方法は次のとおりです。</p>
+            <ol>
+                <li value="1">プルダウンメニューの最上位の要素は、WIDGET_BUTTON関数のMENUキーワードで作成するボタンです。</li>
+                <li value="2">最上位のボタンには、1つ以上の子ウィジェットのボタンが付いています（つまり、1つ以上のボタンが、最初のボタンのウィジェットIDを「親」に指定しています）。各ボタンは、そのまま使う（押すとイベントが発生する）ことも、MENUキーワードで作成して、さらに子ウィジェットのボタンを付けることもできます。子ウィジェットがある場合は、ボタンを押すと、子のボタンを含むプルダウンメニューがポップアップして表示されます。</li>
+                <li value="3">メニューボタンは、任意の深さまで、ほかのボタンの親になれます。</li>
+            </ol>
+            <p>プルダウンメニューはよく使われるので、IDLには、プルダウンメニューを作成するCW_PDMENUという名前の複合ウィジェットがあります。CW_BGROUPがボタンのメニューの作成を簡単にするのと同じように、WIDGET_BUTTONを何度も呼び出す代わりにCW_PDMENUを使うと、プルダウンメニューを簡単に作成できます。</p>
+            <p>次の例では、CW_PDMENUを使ってプルダウンメニューを作成します。まず、メニューの記述を入れる名前なし構造体の配列を作成します。</p>
+            <p class="Code">desc = REPLICATE({ flags:0, name:'' }, 6)</p>
+            <p>desc配列には、空の構造体のコピーが6つ入っています。各構造体には、flagsとnameの2つのフィールドがあります。次に、これらのフィールドに値を入れます。</p>
+            <p class="Code">desc.flags = [ 1, 0, 1, 0, 2, 2 ]</p>
+            <p class="Code">desc.name = [ 'Operations', 'Predefined', 'Interpolate', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Linear', 'Spline', 'Quit' ]</p>
+            <p>flagsフィールドの値は、各ボタンの役割を指定します。この例では、1つ目と3つ目のボタンは新しいサブメニューを始め（値は1）、2つ目と4つ目のボタンはほかの役割を持たない普通のボタンで（値は0）、最後の2つのボタンは現在のサブメニューを終えて前のレベルに戻ります（値は2）。nameフィールドの値は、各レベルのボタンの値（ラベル）です。</p>
+            <p class="Code">base = WIDGET_BASE()</p>
+            <p class="Code">menu = CW_PDMENU(base, desc)</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>上の例でCW_PDMENUが使うメニューの記述の形式には、少し説明が必要です。CW_PDMENUは、メニューを一連のボタンからなるものと見なします。各ボタンは、必要に応じてサブメニューを開けます。各ボタンの記述は、ボタンの名前と、ボタンの種類（新しいサブメニューを始める、現在のサブメニューを終える、現在のサブメニューの中の普通のボタン）を示すflagフィールドを持つ構造体です。メニュー全体の記述は、メニューを平らに並べたものに対応する、このような構造体の配列です。</p>
+            <p>上のコードで使った記述と、次の図に示す結果を比べてみてください。</p>
+            <p>
+                <img src="../../../img/de2403109ce1e6fd.gif" alt="">
+            </p>
+            <h2 class="API"><a name="widget_techniques_4218446668_95550"></a>トップレベルベースのメニュー</h2>
+            <p>ウィジェットアプリケーションにメニューを提供する4つ目の方法は、トップレベルのベースウィジェットにメニューを直接付けることです。トップレベルのベースウィジェットに付けるメニューは、ボタンウィジェットから作成するプルダウンメニューと同じように作成しますが、ボタンとしては表示されません。この方法で作成したメニューは、トップレベルベースの特別なサブベースの子になります。このサブベースは、トップレベルベースを作成するときにMBARキーワードを指定して作成します。</p>
+            <p>たとえば、次のコードは、トップレベルのベースウィジェットを作成し、MENU1というタイトルのメニューを付けます。MENU1には、ONE、TWO、THREEの選択肢があります。</p>
+            <p class="Code">base = WIDGET_BASE(MBAR=bar)</p>
+            <p class="Code">menu1 = WIDGET_BUTTON(bar, VALUE='MENU1', /MENU)</p>
+            <p class="Code">button1 = WIDGET_BUTTON(menu1, VALUE='ONE')</p>
+            <p class="Code">button2 = WIDGET_BUTTON(menu1, VALUE='TWO')</p>
+            <p class="Code">button3 = WIDGET_BUTTON(menu1, VALUE='THREE')</p>
+            <p class="Code">draw = WIDGET_DRAW(base, XSIZE=100, YSIZE=100)</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>できあがったウィジェットを次の図に示します。</p>
+            <p>
+                <img src="../../../img/eae6640802f698bc.gif" alt="">
+            </p>
+            <h2 class="API"><a name="widget_techniques_4218446668_95574"></a>コンテキストメニュー</h2>
+            <p>コンテキストメニュー（<i>コンテキストメニュー</i>や<i>ポップアップメニュー</i>とも呼びます）は、ユーザがメニューを表示する操作をするまで隠れています。呼び出されたときのコンテキストメニューの外観は、フローティングのモーダルベースに作成したメニューに似ています。コンテキストメニューの動作は、メニューバーのメニューと同じです。ユーザがメニューのボタンの1つをクリックすると、ボタンイベントが発生し、メニューが閉じます。ユーザがコンテキストメニューの外をクリックすると、イベントを発生させずにメニューが閉じます。</p>
+            <p>
+                <img src="../../../img/fb5a2a66cf90a1d5.gif" alt="">
+            </p>
+            <p>慣例により、IDLのウィジェットアプリケーションのコンテキストメニューは、ユーザがマウスの右ボタンをクリックしたときに表示されます。ベース、描画、リスト、テーブル、テキスト、ツリーのウィジェットのIDLウィジェットプリミティブは、このときにイベントを発生させるように設定できます。マウスの右ボタンのイベントを発生させる仕組みは、ドローウィジェットとほかのタイプで異なります。この違いについては後述します。</p>
+            <p>ユーザがマウスの右ボタンをクリックしたときにコンテキストメニューを表示するのが慣例ですが、メニューを表示するIDLの仕組みはきわめて汎用的で、さまざまな状況で使えます。この節の例では、一般的な使い方を説明します。</p>
+            <p>ウィジェットアプリケーションでコンテキストメニューを作成するには、次のようにします。</p>
+            <ol>
+                <li value="1">コンテキストメニューを作成する</li>
+                <li value="2">コンテキストイベントを発生させて処理する</li>
+                <li value="3">コンテキストメニューを表示する</li>
+                <li value="4">ボタンイベントを処理する</li>
+            </ol>
+            <h3>コンテキストメニューを作成する</h3>
+            <p>コンテキストメニューは、CONTEXT_MENUキーワードで作成する特別なベースウィジェットの中に入れます。コンテキストメニューのベースとして使うベースウィジェットの親ウィジェットは、次のいずれかのタイプのウィジェットでなければなりません。</p>
+            <ul>
+                <li>ベースウィジェット</li>
+                <li>ドローウィジェット</li>
+                <li>リストウィジェット</li>
+                <li>プロパティシートウィジェット</li>
+                <li>テーブルウィジェット</li>
+                <li>テキストウィジェット</li>
+                <li>ツリーウィジェット</li>
+            </ul>
+            <p>コンテキストメニューを作成する手順は、トップレベルベースのメニュー（メニューバー）を作成する手順に似ています。WIDGET_BUTTON関数を使って、ベースウィジェットにメニューの項目を作成します。コンテキストメニューの項目では、（WIDGET_BUTTONのMENUキーワードやCW_PDMENU複合ウィジェットを使って）サブメニューを表示したり、（WIDGET_BUTTONのSEPARATORキーワードを使って）区切り線を表示したりできます。</p>
+            <p>次のコードの断片は、ベースウィジェットに付けたごく単純なコンテキストメニューを示します。</p>
+            <p class="Code">topLevelBase = WIDGET_BASE(/CONTEXT_EVENTS)</p>
+            <p class="Code">contextBase = WIDGET_BASE(topLevelBase, /CONTEXT_MENU)</p>
+            <p class="Code">button1 = WIDGET_BUTTON(contextBase, VALUE='First button')</p>
+            <p class="Code">button2 = WIDGET_BUTTON(contextBase, VALUE='Second button')</p>
+            <h3>コンテキストイベントを発生させて処理する</h3>
+            <h4>マウスの右ボタンのイベントを発生させる</h4>
+            <p>適切なタイミングでコンテキストメニューを表示するには、コンテキストメニューのベースの親になるウィジェットが、ユーザがそのウィジェットの上でマウスの右ボタンをクリックしたときにイベントを発生させるように設定する必要があります。ベース、リスト、プロパティシート、テーブル、テキスト、ツリーのウィジェットでは、ウィジェットを作成するときにCONTEXT_EVENTSキーワードを設定するか、WIDGET_CONTROLのCONTEXT_EVENTSキーワードを設定してコンテキストイベントを有効にします。適切に設定したベース、リスト、テキスト、ツリーのウィジェットの上でユーザがマウスの右ボタンをクリックすると、次の構造のウィジェットイベントが発生します。</p>
+            <p class="Code">{WIDGET_CONTEXT, ID:0L, TOP:0L, HANDLER:0L, X:0L, Y:0L, </p>
+            <p class="Code">   ROW:0L, COL:0L}</p>
+            <p>最初の3つのフィールドは、すべてのウィジェットイベントにある標準のフィールドです。XフィールドとYフィールドは、イベントが発生したデバイス座標を、ベースウィジェットの左上の角から測った値で返します。ROWフィールドとCOLフィールドは、テーブルウィジェットでは意味のある情報を返し、ほかのウィジェットでは0を返します。</p>
+            <p>テーブルウィジェットでは、ROWとCOLは、コンテキストメニューが開始されたときにクリックされたセルの、0から始まるインデックスを示します。左上のデータセルの行と列のインデックスは0,0です。行と列のヘッダのインデックスは-1です。コンテキストメニューのイベントが、どのテーブルのセルとヘッダの外で発生した場合も、ROWとCOLの値はどちらも-1になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コンテキストメニューのイベントを扱うときは、イベント構造体にTYPEフィールドがないので、プロパティシートのイベントハンドラには特別なコードが必要なことに注意してください。TYPEフィールドで判断する代わりに、構造体の名前を使います。例は、<a href="../../../ref/widget_propertysheet.html">WIDGET_PROPERTYSHEET</a>を参照してください。</p>
+            <p>ドローウィジェットでは、ボタンイベントの扱いが異なります。WIDGET_DRAWのBUTTON_EVENTSキーワード（またはWIDGET_CONTROLのDRAW_BUTTON_EVENTSキーワード）を設定すると、次の構造のウィジェットイベントが発生します。</p>
+            <p class="Code">{ WIDGET_DRAW, ID:0L, TOP:0L, HANDLER:0L, TYPE: 0, X:0L, Y:0L, &nbsp;&nbsp;&nbsp;PRESS:0B, RELEASE:0B, CLICKS:0, MODIFIERS:0L, CH:0, KEY:0L }</p>
+            <p>最初の3つのフィールドは、すべてのウィジェットイベントにある標準のフィールドです。XフィールドとYフィールドは、イベントが発生したデバイス座標を、描画領域の左下隅から測った値で示します。PRESSとRELEASEは、マウスの左、中央、右のどのボタンが押されたかを表すビットマスクです。つまり、値1は左ボタン、2は中央のボタン、4は右ボタンを表します（WIDGET_DRAWのイベント構造体の詳しい説明は、<a href="../../../ref/widget_draw.html#W_811389549_680286">ドローウィジェットが返すウィジェットイベント</a>を参照してください）。</p>
+            <h4>マウスの右ボタンのイベントを検出する</h4>
+            <p>ユーザがマウスの右ボタンをクリックしたときにイベントを発生させるようにコンテキストメニューの親ウィジェットを設定したら、イベントハンドラルーチンでそのイベントを検出する必要があります。ベース、リスト、テキスト、ツリーのウィジェットでは、イベントハンドラでイベント構造体の名前を調べて、イベントのタイプを判断します。イベントのタイプがWIDGET_CONTEXTであれば、マウスの右ボタンが押されたことがわかります。</p>
+            <p>（コンテキストイベントを有効にした）ベース、リスト、テキスト、ツリーのウィジェットでマウスの右ボタンのクリックを検出するには、次のテストを使います。</p>
+            <p class="Code">IF (TAG_NAMES(event, /STRUCTURE_NAME) EQ 'WIDGET_CONTEXT') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;; process event here</p>
+            <p class="Code">ENDIF</p>
+            <p>ドローウィジェットでは、イベントハンドラでWIDGET_DRAWのイベント構造体を調べます。RELEASEフィールドの値が4であれば、マウスの右ボタンが押されて離されたことがわかります。</p>
+            <p>（ボタンイベントを有効にした）ドローウィジェットでマウスの右ボタンのクリックを検出するには、次のテストを使います。</p>
+            <p class="Code">IF (event.release EQ 4) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;; process event here</p>
+            <p class="Code">ENDIF</p>
+            <p>複雑なウィジェットアプリケーションでは、イベントハンドラはまず、イベントがドローウィジェットから来たかどうかを判断する必要があるかもしれません。その場合は、次のようなテストが必要になります。</p>
+            <p class="Code">IF (TAG_NAMES(event, /STRUCTURE_NAME) EQ 'WIDGET_DRAW') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;IF (event.release EQ 4) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; process event here</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">ENDIF</p>
+            <h3>コンテキストメニューを表示する</h3>
+            <p>イベントハンドラルーチンがマウスの右ボタンのクリックを検出したら、WIDGET_DISPLAYCONTEXTMENUプロシージャを使ってコンテキストメニューを表示します。このルーチンは、パラメータとして、コンテキストメニューを表示する対象のウィジェットのウィジェットID、メニューを表示するXとYの座標、コンテキストメニューを持つコンテキストメニューのベースウィジェットのウィジェットIDを受け取ります。詳細は、<a href="../../../ref/widget_displaycontextmen.html#W_811389549_970597">WIDGET_DISPLAYCONTEXTMENU</a>を参照してください。</p>
+            <p>どの場合も、マウスの右ボタンのクリックで発生したイベント構造体のIDフィールドには、コンテキストメニューを表示する対象のウィジェットのウィジェットIDが入っています。同様に、イベント構造体のXフィールドとYフィールドには、マウスをクリックした位置が入っています。ほとんどの場合、この位置にコンテキストメニューを表示します。</p>
+            <p>次のコードの断片は、ウィジェットIDが<code>contextBase</code>のベースウィジェットにあるコンテキストメニューを、ユーザがマウスの右ボタンをクリックした位置に表示します。</p>
+            <p class="Code">WIDGET_DISPLAYCONTEXTMENU, event.ID, event.X, $</p>
+            <p class="Code">&nbsp;&nbsp;event.Y, contextBase</p>
+            <p>コンテキストメニューが1つしかない単純なアプリケーションでは、表示するコンテキストメニューのベースウィジェットのウィジェットIDはわかっています。しかし、実際のアプリケーションでは、コンテキストメニューが複数あることが多いでしょう。複数のコンテキストメニューを扱うためのヒントは、後述の<a href="#widget_techniques_4218446668_95654">表示するコンテキストメニューの判断</a>を参照してください。</p>
+            <h3>ボタンイベントを処理する</h3>
+            <p>コンテキストメニューが表示された後、そこから送られてくるイベントの処理は、ほかのメニューからのイベントの処理と同じです。メニューを構成する個々のボタンにイベントハンドラルーチンを関連付けておけば、ユーザがメニューのボタンの1つをクリックしたときにそのルーチンが呼び出されます。メニューボタンのイベント処理の簡単な例は、後述の<a href="#widget_techniques_4218446668_95690">コンテキストメニューの例</a>を参照してください。</p>
+            <h3><a name="widget_techniques_4218446668_95654"></a>表示するコンテキストメニューの判断</h3>
+            <p>実際のアプリケーションでは、ユーザがユーザインタフェイスのさまざまな部分を右クリックしたときに表示する、複数のコンテキストメニューがあるかもしれません。この状況に対処する方法の1つは、イベントハンドラで、ウィジェットごとにどのコンテキストメニューを表示すべきかを把握しておくことです。テキストウィジェットとリストウィジェットを含み、そのどちらにもコンテキストメニューが関連付けられているウィジェットの階層を考えてみましょう。</p>
+            <p class="Code">topLevelBase = WIDGET_BASE(/COLUMN, XSIZE = 120, YSIZE = 80)</p>
+            <p class="Code">wText = WIDGET_TEXT(topLevelBase, VALUE="Context Menu Test", $</p>
+            <p class="Code">&nbsp;&nbsp;/CONTEXT_EVENTS)</p>
+            <p class="Code">wList = WIDGET_LIST(topLevelBase, VALUE=['one','two', 'three'], $</p>
+            <p class="Code">&nbsp;&nbsp;/CONTEXT_EVENTS)</p>
+            <p class="Code">contextBase1 = WIDGET_BASE(wText,  /CONTEXT_MENU, $</p>
+            <p class="Code">&nbsp;&nbsp;UNAME="tContextMenu")</p>
+            <p class="Code">contextBase2 = WIDGET_BASE(wList,  /CONTEXT_MENU, $</p>
+            <p class="Code">&nbsp;&nbsp;UNAME="lContextMenu")</p>
+            <p>この場合、アプリケーションのイベントハンドラは、次の</p>
+            <p class="Code">IF (TAG_NAMES(event, /STRUCTURE_NAME) EQ 'WIDGET_CONTEXT')</p>
+            <p>テストでマウスの右ボタンのクリックを検出した後、ユーザがテキストウィジェットとリストウィジェットのどちらをクリックしたかを何らかの方法で判断する必要があります。これを判断するには、WIDGET_INFO関数を使って、イベント構造体のTOPのウィジェットから始めてウィジェットの階層を検索し、正しいUNAMEの値を持つウィジェットを探します。</p>
+            <p class="Code">IF (WIDGET_INFO(event.id, FIND_BY_UNAME = 'tContextMenu') GT 0) $</p>
+            <p class="Code">&nbsp;&nbsp;THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_DISPLAYCONTEXTMENU, event.id, event.x, event.y, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_INFO(event.id, FIND_BY_UNAME = 'tContextMenu')</p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">IF (WIDGET_INFO(event.id, FIND_BY_UNAME = 'lContextMenu') GT 0) $</p>
+            <p class="Code">&nbsp;&nbsp;THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_DISPLAYCONTEXTMENU, event.id, event.x, event.y, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_INFO(event.id, FIND_BY_UNAME = 'lContextMenu')</p>
+            <p class="Code">ENDIF</p>
+            <p>この方法は常に機能しますが、コードがかなり多くなることがあり、コンテキストメニューのベースのウィジェットIDを見つけるために、ウィジェットの階層を何度も検索する必要があります。しかし、アプリケーションのベース、描画、リスト、テキストのウィジェットのそれぞれにコンテキストメニューが1つまでしかない場合は、すべてのコンテキストメニューに共通のUNAMEの値を使うと、コードを大幅に簡略化できます。たとえば、コンテキストメニューのベースの定義を次のように変更すると、</p>
+            <p class="Code">contextBase1 = WIDGET_BASE(wText,  /CONTEXT_MENU, $</p>
+            <p class="Code">&nbsp;&nbsp;UNAME="contextMenu")</p>
+            <p class="Code">contextBase2 = WIDGET_BASE(wList,  /CONTEXT_MENU, $</p>
+            <p class="Code">&nbsp;&nbsp;UNAME="contextMenu")</p>
+            <p>コンテキストメニューを検出して表示するコードは、次のようになります。</p>
+            <p class="Code">contextBase = WIDGET_INFO(event.ID, FIND_BY_UNAME = 'contextMenu')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">WIDGET_DISPLAYCONTEXTMENU, event.ID, event.X, $</p>
+            <p class="Code">&nbsp;&nbsp;event.Y, contextBase</p>
+            <p>コンテキストメニューのベースはテキストウィジェットやリストウィジェットの子なので、WIDGET_INFOの呼び出しは、<code>event.ID</code>で指定したウィジェットから始めてUNAMEの値「contextMenu」を探し、適切なベースを見つけます。</p>
+            <h3><a name="widget_techniques_4218446668_95690"></a>コンテキストメニューの例</h3>
+            <p>コンテキストメニューの例では、リストウィジェットとテキストウィジェットにそれぞれ1つずつ、2つのコンテキストメニューを持つ簡単なアプリケーションを定義します。いずれかのコンテキストメニューの項目を選択すると、IDLは情報メッセージを出力します。</p>
+            <p>サンプルコードは、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>context_menu_example.pro</code>を参照してください。IDLのコマンドプロンプトで<code>context_menu_example</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT context_menu_example.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。</p>
+            <p>さまざまな状況でコンテキストメニューを使う、ほかの例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあります。<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>context_tlbase_example.pro</code><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>context_draw_example.pro</code><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>context_list_example.pro</code><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<code>context_text_example.pro</code></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_Menus.html">https://www.nv5geospatialsoftware.com/docs/Creating_Menus.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_Menus.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

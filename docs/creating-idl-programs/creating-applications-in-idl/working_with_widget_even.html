@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットイベントの操作 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Working_with_Widget_Even.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Working_with_Widget_Even.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ウィジェットイベントの操作</h1>
+            <p>ウィジェットイベントと、アプリケーションのウィジェットのイベントループを確立する手順は、<a href="widget_event_processing.html#widget_apps_4063420628_1042201">ウィジェットイベントの処理</a>で説明しています。この節では、イベント駆動型のアプリケーションを作成するときに役立つ、次のようなその他のトピックを説明します。</p>
+            <ul>
+                <li><a href="#widget_techniques_4218446668_96508">イベントループの中断</a></li>
+                <li><a href="#widget_techniques_4218446668_96246">イベントからのウィジェットのタイプの識別</a></li>
+                <li><a href="#widget_techniques_4218446668_96253">キーボードフォーカスイベント</a></li>
+                <li><a href="#widget_techniques_4218446668_96233">タイマイベント</a></li>
+                <li><a href="#widget_techniques_4218446668_110080">トラッキングイベント</a></li>
+                <li><a href="#widget_techniques_4218446668_110090">コンテキストメニューイベント</a></li>
+            </ul>
+            <h2 class="API"><a name="widget_techniques_4218446668_96508"></a><a name="widget_techniques_4218446668_93003"></a>イベントループの中断</h2>
+            <p>IDLバージョン5以降、IDLはウィジェットイベントを処理しながら、同時にIDLのコマンドラインからのコマンドを処理できます。つまり、ウィジェットアプリケーションが実行されているときでも、IDLのコマンドラインはアクティブなままです。</p>
+            <p>割り込み文字（Control-C）を送ると、イベント関数に割り込めます。ただし、割り込み文字を送った後でも、IDLがすぐにはイベントループを中断しないことがあります。IDLは「最前面」にあるプロセスに割り込みます。つまり、複数のアプリケーションが同時に実行されている場合、割り込みは最初にそれを受け取ったアプリケーションが処理します。</p>
+            <p>ウィジェットアプリケーションが唯一のアクティブなアプリケーションで、割り込みを送っても中断しない場合は、ウィジェットの1つの上でマウスカーソルを動かす（またはクリックする）と中断できます。</p>
+            <p>これは、IDLがイベント関数の中にあるときは、ウィンドウシステムからのイベント通知の合間にしか割り込みを確認しないためです。ウィンドウシステムは通常、IDLが黙って処理する、ウィンドウシステムの動作に関するイベントを大量に発生させるので、そのようなイベントがIDLのウィジェットイベントと1対1で対応するとは限りません。ウィジェットの上でマウスカーソルを動かすと、通常、そのようなイベントがいくつか発生し、IDLが割り込みに気づいて対応するきっかけになります。</p>
+            <h2 class="API"><a name="widget_techniques_4218446668_96246"></a><a name="widget_techniques_4218446668_49482"></a>イベントからのウィジェットのタイプの識別</h2>
+            <p>ウィジェットイベント構造体があるときに、イベント構造体のウィジェットIDを現在のすべてのウィジェットと照合しなくても、どのタイプのウィジェットがイベントを発生させたかを知りたいことがよくあります。この情報は、TAG_NAMES関数のSTRUCTURE_NAMEキーワードを指定すると得られます。</p>
+            <p class="Code">PRINT, 'Event structure type: ', TAG_NAMES(EVENT, /STRUCTURE_NAME)</p>
+            <p>これは、ウィジェットのタイプごとに異なるイベント構造体を発生させるためです。各タイプのウィジェットが発生させるイベント構造体は、<a href="../../../ref/widget_base.html">WIDGET_BASE</a>関数の説明に記載されています。</p>
+            <p>この手法を使うときの注意: 基本的なウィジェットはすべてイベントに名前付き構造体を使いますが、多くの複合ウィジェットは名前なし構造体を返します。名前なし構造体には識別できる名前がないので、その場合、この手法はうまく機能しません。</p>
+            <p>別の手法として、<a href="../../../ref/widget_info.html">WIDGET_INFO</a>関数のTYPEキーワードを使う方法があります。この方法は、ウィジェットイベントの名前から、イベントの発生元のウィジェットがわからない場合に便利です。タイマイベントがその例です。イベントはウィジェットから発生しますが、イベント構造体の名前はWIDGET_TIMERです。次のステートメントは、イベントがタイマイベントかどうかを調べ、タイマイベントであれば、イベントを発生させたウィジェットのタイプコードを出力します。</p>
+            <p class="Code">IF ((TAG_NAMES(EVENT, /STRUCTURE) EQ 'WIDGET_TIMER') THEN $</p>
+            <p class="Code">&nbsp;&nbsp;PRINT, WIDGET_INFO(EVENT.ID, /TYPE)</p>
+            <p>このような確認は、あるウィジェットがタイマイベントと「通常の」イベントの<i>どちらも</i>発生させる可能性があり、その2つを区別したい場合に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>必ず、ウィジェットイベントの特定のタイプを確認してください。IDLには新しいイベント構造体を持つ新しいウィジェットが今後も追加されるので、任意のウィジェットイベント構造体の内容について思い込みをしないことが重要です。既存のウィジェットイベントの構造は（新しいフィールドが追加されることはあっても）変わらないので、特定のタイプのウィジェットイベントを確認する方法は常に機能します。</p>
+            <h2 class="API"><a name="widget_techniques_4218446668_96253"></a><a name="widget_techniques_4218446668_35690"></a>キーボードフォーカスイベント</h2>
+            <p>ベース、テーブル、テキストのウィジェットは、<i>キーボードフォーカスイベント</i>を発生させるように設定できます。キーボードフォーカスイベントを発生させて調べると、あるウィジェットがキーボードフォーカスを<i>得た</i>とき、または<i>失った</i>とき、つまり、前面に出されたときや、ほかのウィンドウに覆われたときがわかります。</p>
+            <p>キーボードフォーカスイベントを発生させるには、<a href="../../../ref/widget_base.html#W_811389549_974349">WIDGET_BASE</a>、<a href="../../../ref/widget_table.html#W_811389549_976479">WIDGET_TABLE</a>、<a href="../../../ref/widget_text.html#W_811389549_680547">WIDGET_TEXT</a>のKBRD_FOCUS_EVENTSキーワードを設定します（<a href="../../../ref/widget_control.html">WIDGET_CONTROL</a>のKBRD_FOCUS_EVENTSキーワードを使って、既存のベース、テーブル、テキストのウィジェットがキーボードフォーカスイベントを発生させるように変更することもできます）。そうすれば、イベント処理プロシージャを使って、（キーボードフォーカスイベントが有効な）最後にキーボードフォーカスを得たウィジェットのウィジェットIDを保存しておけます。これが便利なのは、たとえば、アプリケーションのメニュー（WIDGET_BASEのMBARキーワードで作成）があり、選択されたメニュー項目に応じてテキストウィジェットで処理を行いたい場合です。ユーザがメニューを選択して発生したイベントのトップレベルのウィジェットIDは<i>メニュー</i>のベースになりますが、テキストウィジェットのキーボードフォーカスイベントを発生させて追跡していれば、メニューの選択によって起動される処理がどのウィジェットに作用すべきかを「覚えて」おけます。この例では、メニューバーのベースについてはキーボードフォーカスイベントを発生させ<i>ない</i>ことに注意してください。</p>
+            <h2 class="API"><a name="widget_techniques_4218446668_96233"></a><a name="widget_techniques_4218446668_54236"></a>タイマイベント</h2>
+            <p>前に説明した通常のウィジェットイベントに加えて、IDLでは、TIMERキーワードを使って<i>タイマイベント</i>を要求できます。このようなイベントは、アニメーションなど、時間に依存する多くのアプリケーションで便利です。この要求を行う構文は次のとおりです。</p>
+            <p class="Code">WIDGET_CONTROL, <i>Widget_Id</i>, TIMER=<i>interval_in_seconds</i></p>
+            <p><i>Widget_Id</i>には、どのタイプのウィジェットのIDも指定できます。この要求を行うと、IDLは、要求した時間間隔が経過した後にタイマイベントを発生させます。タイマイベントは、標準の3つのフィールドだけを持つ構造体で、それ以外の情報はありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>1つのウィジェットIDに関連付けられるタイマイベントの要求は、1つまでです。1つのウィジェットに複数のタイマイベントの要求が関連付けられた場合は、最後の要求が優先されます。</p>
+            <p>あるウィジェットの通常のイベントとタイマイベントを区別するのは、プログラマの責任です。この問題を解決する方法の1つは、ベースやラベルのウィジェットなど、ほかにはイベントを発生させないウィジェットに対してタイマを要求することです。</p>
+            <p>タイマの要求1つにつき、1つのイベントが発生します。タイマイベントを途切れなく発生させるには、タイマイベントが届くたびに、イベントハンドラルーチンで新しいタイマを要求する必要があります。次の例は、タイマイベントかどうかを確認し、タイマイベントが発生するたびに新しいタイマイベントを発生させる方法を示します。</p>
+            <p class="Code">PRO timer_example_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.ID, GET_UVALUE=uval</p>
+            <p class="Code">&nbsp;&nbsp;IF (TAG_NAMES(ev, /STRUCTURE_NAME) EQ 'WIDGET_TIMER') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Timer Fired'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, TIMER=2</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;CASE uval OF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'timer' : BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, TIMER=2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'exit' : WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;ELSE: </p>
+            <p class="Code">&nbsp;&nbsp;ENDCASE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO timer_example</p>
+            <p class="Code">&nbsp;&nbsp;base = WIDGET_BASE(/COLUMN, UVALUE='base')</p>
+            <p class="Code">&nbsp;&nbsp;b1 = WIDGET_BUTTON(base, VALUE='Fire event', UVALUE='timer')</p>
+            <p class="Code">&nbsp;&nbsp;b2 = WIDGET_BUTTON(base, VALUE='Exit', UVALUE='exit')</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'timer_example', base, /NO_BLOCK</p>
+            <p class="Code">END</p>
+            <p>タイマイベントを使う、より大きな例は、<a href="draw_widget_example.html#widget_draw_834959296_96336">ドローウィジェットの例</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_techniques_4218446668_110080"></a><a name="widget_techniques_4218446668_84265"></a>トラッキングイベント</h2>
+            <p><i>トラッキングイベント</i>を使うと、マウスポインタが、あるウィジェットが占める画面上の領域に入ったときや、そこから出たときがわかります。トラッキングイベントを使うと、ユーザがマウスポインタをさまざまなインタフェイス要素の上に動かしたときに、インタフェイスを反応させられます。TRACKING_EVENTSキーワードを設定してウィジェット作成ルーチンを呼び出すと、そのウィジェットのトラッキングイベントが発生します。</p>
+            <p>トラッキングイベントのイベント構造体には、ENTERという名前のフィールドがあり、マウスポインタがウィジェットの領域に入った場合は1、ウィジェットの領域から出た場合は0が入ります。次の例は、トラッキングイベントを確認し、マウスカーソルがボタンウィジェットの上にあるときにボタンの値を変更する方法を示します。</p>
+            <p class="Code">PRO tracking_demo_event, event</p>
+            <p class="Code">&nbsp;&nbsp;IF (TAG_NAMES(event, /STRUCTURE_NAME) EQ 'WIDGET_TRACKING') $</p>
+            <p class="Code">&nbsp;&nbsp;THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;IF (event.ENTER EQ 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.ID, SET_VALUE='Press to Quit'  </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.ID, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET_VALUE='What does this button do?'  </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO tracking_demo</p>
+            <p class="Code">&nbsp;&nbsp;base = WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;button = WIDGET_BUTTON(base, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;VALUE='What does this button do?', /TRACKING_EVENTS)</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'tracking_demo', base</p>
+            <p class="Code">END</p>
+            <h2 class="API"><a name="widget_techniques_4218446668_110090"></a><a name="widget_techniques_4218446668_44060"></a>コンテキストメニューイベント</h2>
+            <p>ベース、リスト、テキスト、テーブル、ツリーのウィジェットは、<i>コンテキストメニューイベント</i>を発生させるように設定できます。コンテキストメニューイベントを発生させて調べると、ユーザがあるウィジェットの上でマウスの右ボタンをクリックしたときがわかり、「コンテキストメニュー」を表示できます（ドローウィジェットも、一般的なBUTTON_EVENTSの仕組みを使って、マウスの右ボタンがクリックされたときにイベントを発生させられます）。詳細は、<a href="creating_menus.html#widget_techniques_4218446668_95574">コンテキストメニュー</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Working_with_Widget_Even.html">https://www.nv5geospatialsoftware.com/docs/Working_with_Widget_Even.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Working_with_Widget_Even.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例: 複合ウィジェット | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Example__Compound_Widget.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Example__Compound_Widget.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1042518"></a>例: 複合ウィジェット</h1>
+            <p>次の例では、前の節までの考え方を取り入れて、複合ウィジェットを書く作業の進め方を示します。このウィジェットはCW_DICEという名前で、6面のサイコロ1つをシミュレートします。下の図は、CW_DICEのインスタンスを2つ使うアプリケーションXDICEの外観です。XDICEについては、<a href="#widget_apps_4063420628_1042758">ウィジェットプログラムでのCW_DICEの使用</a>で説明します。</p>
+            <p><code>cw_dice.pro</code>は、IDLのディストリビューションの<code>lib</code>サブディレクトリにあります。<code>xdice.pro</code>は、IDLのディストリビューションの<code> examples/doc/widgets </code>サブディレクトリにあります。IDLのコマンドプロンプトで<code>cw_dice</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT cw_dice.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。ここに含まれていない詳細やコメントについては、これらのファイルを調べてください。ここでは説明のためにコードの一部を示しています。これらのファイルを自分で作り直す必要はありません。</p>
+            <p>CW_DICE複合ウィジェットには、次の特徴があります。</p>
+            <ul>
+                <li>ボタンウィジェットを使います。サイコロの現在の値は、ボタン自体にビットマップのラベルとして表示されます。ユーザがボタンを押すと、サイコロは一連のビットマップを表示して「転がり」、最後の値に落ち着きます。この最後の値を返すイベントが発生します。</li>
+                <li>転がる効果を作るのに、タイマイベントを使います。これにより、性能の異なるマシンでも、サイコロの見え方が同じになります（タイマイベントは、<a href="working_with_widget_even.html">ウィジェットイベントの操作</a>で説明しています）。</li>
+                <li>WIDGET_CONTROLプロシージャのSET_VALUEキーワードを使って、サイコロを特定の値に設定できます。指定した値が1～6の範囲外の場合は、ユーザがボタンを押したときと同じようにサイコロが転がり、最後の値がランダムに選ばれます。このようにWIDGET_CONTROLを使ってウィジェットの値を設定しても、イベントは発生しません。IDLの慣例では、ユーザの操作はイベントを発生させますが、プログラムによる変更は発生させません。</li>
+                <li>サイコロの現在の値は、WIDGET_CONTROLプロシージャのGET_VALUEキーワードを使って取得できます。</li>
+            </ul>
+            <p>ほとんどの複合ウィジェットには、関連付けられた状態があります。CW_DICE複合ウィジェットのインスタンスは、次の情報を使います。</p>
+            <ol>
+                <li value="1">現在の値。</li>
+                <li value="2">最後の値に落ち着くまでに、サイコロが「転がる」回数。</li>
+                <li value="3">転がるときの間隔。</li>
+                <li value="4">転がっている間の、最後の値が表示されるまでに残っている転がりの回数。</li>
+                <li value="5">サイコロの6つの値に使うビットマップ。</li>
+                <li value="6">乱数ジェネレータに使うシード。</li>
+            </ol>
+            <p>最初の4つの項目は、子ウィジェットの1つのユーザ値に保持される、ウィジェットごとの構造体に格納します。ビットマップは変わることがないので、COMMONブロックに入れて、CW_DICEのすべてのルーチンから自由にアクセスできるようにするのが合理的です。また、乱数のシードは、インスタンスごとに1つではなく、CW_DICEクラス全体で1つにするのが合理的です。そうすれば、同時に作成された複数のサイコロが同じシードを持ち、毎回同じ値を表示するという事態を避けられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>複合ウィジェットでCOMMONブロックを使うのが合理的なことは、まれです。ただし、ここで格納しているのはウィジェットの状態の情報ではなく、読み取り専用のデータ（ビットマップ）と、いつ上書きしても悪影響のないデータ（乱数ジェネレータのシード）であることに注目してください。この場面でCOMMONブロックを使うと、読み取り専用のデータを一度作成すれば、CW_DICEウィジェットのいくつものインスタンスで使えます。ウィジェット固有の状態の情報を格納してアクセスするのに使える手法（ここで使っているウィジェットごとの構造体を含む）については、<a href="managing_application_sta.html#widget_apps_4063420628_1042385">アプリケーションの状態の管理</a>を参照してください。</p>
+            <p>以上の方針が決まれば、CW_DICEプロシージャを書けます。</p>
+            <p>以降の節では、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>cw_dice.pro</code>の、プロシージャのソースコードの要素を説明します。IDLのコマンドプロンプトで<code> cw_dice </code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT cw_dice.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。</p>
+            <p><code>function CW_DICE, parent, value, UVALUE=uvalue</code>で始まるCW_DICE関数では、コードがCW_DICE_SET_VALとCW_DICE_GET_VALという名前の2つのルーチンを参照していることに注目してください。</p>
+            <p>WIDGET_BASEのFUNC_GET_VALUEキーワードとPRO_SET_VALUEキーワードを使うことで、ユーザがWIDGET_CONTROL, SET_VALUEまたはGET_VALUEを要求するたびに、WIDGET_CONTROLがこれらのルーチンを呼び出せるようになります。詳細は、cw_dice.proの関数<code> cw_dice_set_val</code>と<code>cw_dice_get_val</code>を参照してください。</p>
+            <p>CW_DICE_SET_VALは、実際にサイコロを転がすCW_DICE_ROLLという名前のプロシージャを参照しています。転がす処理は、次のように実装されています。</p>
+            <ol>
+                <li value="1">CW_DICE_ROLLの最初の呼び出しであれば、最終的に表示される最後の値を選び、ウィジェットの状態に入れます。これにより、WIDGET_CONTROL, /GET_VALUEは、いつ呼び出されても、途中の「転がり」の値ではなく最後の値を返します。</li>
+                <li value="2">最後の転がりでなければ、途中の値をランダムに選んで表示します。そして、次の転がりのためのタイマイベントをもう一度要求します。</li>
+                <li value="3">最後の転がりであれば、保存しておいた最後の値を使います。</li>
+                <li value="4">CW_DICE_ROLLは、CW_DICEのイベントハンドラ関数と連携して動作します。タイマイベントのたびにイベントハンドラが呼び出され、イベントハンドラがCW_DICE_ROLLを呼び出して次の転がりを処理します。</li>
+            </ol>
+            <p>CW_DICE_ROLLプロシージャに続いて、イベントハンドラ関数CW_DICE_EVENTを見ていきます。このイベントハンドラは、ユーザの操作によって発生するボタンを押すイベントと、CW_DICE_ROLLからのTIMERイベントを受け取ります。イベントを発生させたいのはボタンが押されたときだけなので、イベント構造体のタグ名がWIDGET_TIMERでなければ、イベントを作成します。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042758"></a>ウィジェットプログラムでのCW_DICEの使用</h2>
+            <p>CW_DICEを使って、XDICEという名前のアプリケーションを実装できます。XDICEは、2つのサイコロと「Roll」ボタンを表示します。どちらかのサイコロを押すと、そのサイコロだけが転がります。「Roll」ボタンを押すと、両方のサイコロが一緒に転がります。下部のテキストウィジェットには、現在の値が表示されます。</p>
+            <p>
+                <img src="../../../img/0aa7defb02cfd897.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000477px;margin-bottom: 6.000469px;" alt="">
+            </p>
+            <p><code>xdice.pro</code>は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあります。IDLのコマンドプロンプトで<code>xdice</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT xdice.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Example__Compound_Widget.html">https://www.nv5geospatialsoftware.com/docs/Example__Compound_Widget.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Example__Compound_Widget.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プロパティの変更 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Changing_Properties.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Changing_Properties.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_propertysheet_3756481120_127534"></a>プロパティの変更</h1>
+            <p>変更イベントは、プロパティに新しい値が入力されるたびに発生します。また、ユーザ定義のプロパティの変更が必要であることを知らせるのにも使われます。変更が行われたときに提供されるイベント構造体（WIDGET_PROPSHEET_CHANGE）には、COMPONENTタグ、IDENTIFIERタグ、PROPTYPEタグ、SET_DEFINEDタグがあります。COMPONENTタグには、プロパティシートに関連付けられたオブジェクトへの参照が入ります。プロパティシートに複数のオブジェクトが関連付けられている場合、このメンバーは、どのオブジェクトを変更するかを示します。IDENTIFIERタグは、プロパティのidentifier属性の値を示します。この識別子は、コンポーネントのすべてのプロパティの中で一意です。PROPTYPEタグは、プロパティのタイプ（整数、文字列など）を示します。これらのタイプの整数値は、コンポーネントのドキュメントに記載されています。SET_DEFINEDタグは、未定義のプロパティに値が設定されているかどうかを示します。ほとんどの場合、プロパティには、新しい値とともに、‘UNDEFINED’属性を0に設定する必要があります。プロパティを未定義として設定することがない場合は、このフィールドは無視してかまいません。</p>
+            <p>コンポーネントのオブジェクト参照はイベント構造体に含まれていますが、次の呼び出しで取得することもできます。</p>
+            <p class="Code">WIDGET_CONTROL, event.id, GET_VALUE = obj</p>
+            <p>ここで、<code>event</code>はイベント構造体、<code>obj</code>はコンポーネントのオブジェクト参照です。</p>
+            <p>PROPTYPEフィールドは、便宜のために提供されています。プロパティのタイプは、<code>IDENTIFIER</code>から暗黙的にわかるはずですが、次のようにして（整数の形で）取得することもできます。</p>
+            <p class="Code">obj-&gt;GetPropertyAttribute, event.identifier, TYPE = type</p>
+            <p>ここで、<code>obj</code>はコンポーネントのオブジェクト参照、<code>event</code>はイベント構造体、<code>type</code>はプロパティのデータタイプを表します。ここで、TYPEキーワードで返される値は、ウィジェットイベント構造体のPROPTYPEフィールドの値と同じです。</p>
+            <p>プロパティでは、UNDEFINED属性を使って、不確定の状態を示せます（UNDEFINED属性を1に設定します）。これは、2つ以上のプロパティを集約した後に起こることがあります。たとえば、多角形の境界線と内部の色の両方を表すCOLORプロパティを用意して、プロパティシートには色のプロパティが1つだけ表示されるようにすることが考えられます。色が設定されると、選んだ色が両方に適用され、次のコードを使って、プロパティを定義済みとして設定できます。</p>
+            <p class="Code">IF (event.set_defined) THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;event.component-&gt;SetPropertyAttribute, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;event.identifier, UNDEFINED = 0</p>
+            <p class="Code">WIDGET_CONTROL, event.id, REFRESH_PROPERTY&nbsp;=&nbsp;event.identifier</p>
+            <p>ここで、<code>event</code>はイベント構造体です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>プロパティシートを更新するには、WIDGET_CONTROLのREFRESH_PROPERTYキーワードを使います。プロパティシートは自身のコンポーネントを知っていますが、コンポーネント自体を直接変更しないため、これが必要です。プロパティの値の変更と同様に、プロパティシートと基になるコンポーネントには明確な境界があり、IDLのステートメントを通じてしか互いに影響を与えられません。</p>
+            <p>プロパティを非表示にする（プロパティシートから完全に取り除く）ことや、操作できない状態にする（プロパティシートにプロパティを表示するが、ユーザが値を変更できないようにする）こともできます。</p>
+            <h2 class="API">コンポーネントの更新</h2>
+            <p>プロパティシートで値が変更されたら、WIDGET_INFO関数を使って、変更後の値にアクセスできます。</p>
+            <p class="Code">value = WIDGET_INFO(event.id, PROPERTY_VALUE = event.identifier)</p>
+            <p>ここで、<code>event</code>はイベント構造体です。この値を使って、コンポーネントオブジェクトのSetPropertyByIdentifierメソッドを呼び出し、変更されたプロパティを更新できます。</p>
+            <p class="Code">event.component-&gt;SetPropertyByIdentifier, event.identifier, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;value</p>
+            <p>ここで、<code>event</code>はイベント構造体、<code>value</code>は変更後のプロパティの値です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Changing_Properties.html">https://www.nv5geospatialsoftware.com/docs/Changing_Properties.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Changing_Properties.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

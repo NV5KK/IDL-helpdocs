@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドローウィジェットのスクロール | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Scrolling_Draw_Widgets.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Scrolling_Draw_Widgets.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_draw_834959296_96330"></a>ドローウィジェットのスクロール</h1>
+            <p>ドローウィジェットと、WINDOWプロシージャで作成したグラフィックスウィンドウやIDLgrWindowオブジェクトとのもう1つの違いは、ドローウィジェットにはスクロールバーを付けられることです。WIDGET_DRAW関数のAPP_SCROLLキーワードまたはSCROLLキーワードを設定すると、ドローウィジェットにスクロールバーが付き、ユーザは表示領域より大きい画像やグラフィックスを見られるようになります。</p>
+            <h2 class="API">SCROLLとAPP_SCROLLの違い</h2>
+            <p>ドローウィジェットが使うメモリの量は、ウィジェットの描画領域のサイズに直接関係します。ドローウィジェットにスクロールバーがない場合は、描画領域全体が表示されます。この場合、描画領域のサイズは、WIDGET_DRAWのXSIZEキーワードとYSIZEキーワードで制御します。</p>
+            <p>スクロールバーを付けると、ドローウィジェットの表示領域（<i>ビューポート</i>）より大きい画像を表示できます。IDLには、ビューポートより大きい画像を扱うための2つの選択肢があります。</p>
+            <ol>
+                <li value="1">SCROLLキーワードを使ってドローウィジェットを作成します。この方法では、描画領域がXSIZEキーワードとYSIZEキーワードで指定され、表示領域がX_SCROLL_SIZEキーワードとY_SCROLL_SIZEキーワードで指定されるドローウィジェットを作成します。画像全体がメモリに保持されるので、スクロールバーが動かされると、IDLは適切な部分を自動的に表示できます。</li>
+                <li value="2">APP_SCROLLキーワードを使ってドローウィジェットを作成します。この方法では、描画領域が（X_SCROLL_SIZEキーワードとY_SCROLL_SIZEキーワードで指定した）表示領域と同じサイズで、画像の全体のサイズに等しい（XSIZEキーワードとYSIZEキーワードで指定した）<i>仮想描画領域</i>とは異なってもよいドローウィジェットを作成します。この場合、メモリに保持されるのは、現在ビューポートに見えている画像の部分だけです。IDLのプログラマは、ビューポートイベントを使ってスクロールバーが動かされたことを知り、画像全体の適切な部分を表示する必要があります。</li>
+            </ol>
+            <p>仮想描画領域の概念を使うと、画像全体を表示するのに十分なメモリがなくても、非常に大きい画像の一部をドローウィジェットに表示できます。その代わりに、イベント処理ルーチンで、画像の正しい部分の表示を自分で処理する必要があります。</p>
+            <h2 class="API">SCROLLを使う例</h2>
+            <p>次のコードは、簡単なスクロール可能なドローウィジェットを作成し、画像を表示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>draw_scroll.pro</code>に含まれています。IDLエディタのウィンドウでファイルを開き、<b>Run</b>メニューの項目を使ってコードをコンパイルして実行するか、IDLのコマンドプロンプトで<br><code>&nbsp;&nbsp;&nbsp;draw_scroll</code><br>と入力してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。この例を実行する前に、IDLのコマンドプロンプトで<code>DEVICE, RETAIN=2</code>と入力する必要があるかもしれません。</p>
+            <p class="Code">; Event-handler routine. Does nothing in this example.</p>
+            <p class="Code">PRO draw_scroll_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine.</p>
+            <p class="Code">PRO draw_scroll</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Read an image for use in the example.</p>
+            <p class="Code">&nbsp;&nbsp;READ_JPEG, FILEPATH('muscle.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIR=['examples', 'data']), image</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the base widget.</p>
+            <p class="Code">&nbsp;&nbsp;base = WIDGET_BASE()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the draw widget. The size of the viewport is set to</p>
+            <p class="Code">&nbsp;&nbsp;; 200x200 pixels, but the size of the drawable area is</p>
+            <p class="Code">&nbsp;&nbsp;; set equal to the dimensions of the image array using the</p>
+            <p class="Code">&nbsp;&nbsp;; XSIZE and YSIZE keywords.</p>
+            <p class="Code">&nbsp;&nbsp;draw = WIDGET_DRAW(base, X_SCROLL_SIZE=200, Y_SCROLL_SIZE=200, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;XSIZE=(SIZE(image))[1], YSIZE=(SIZE(image))[2], /SCROLL)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the window ID from the draw widget.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, draw, GET_VALUE=drawID</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Set the draw widget as the current drawable area.</p>
+            <p class="Code">&nbsp;&nbsp;WSET, drawID</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Load the image.</p>
+            <p class="Code">&nbsp;&nbsp;TVSCL, image</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Call XMANAGER to manage the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'draw_scroll', base, /NO_BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>この例では、ドローウィジェットに作成する描画領域は、表示する画像の全体のサイズです。スクロールバーが動かされたときの画像の表示はIDLが処理するので、表示を更新するためのイベント処理は必要ありません。</p>
+            <h2 class="API">オブジェクトグラフィックスでAPP_SCROLLを使う例</h2>
+            <p>次の例は、オブジェクトグラフィックスで、WIDGET_DRAWのAPP_SCROLLキーワードを使う方法を示します。前の例とは異なり、APP_SCROLLを使うと、画像全体を一度に読み込むのではなく、画像の表示される部分だけをメモリに読み込めます。</p>
+            <p>このサンプルコードは、WIDGET_DRAWのAPP_SCROLLキーワードを使って、スクロール可能なWIDGET_DRAWウィジェットに大きすぎる画像を表示する方法を示します。ここでの「大きすぎる」とは、次元が2048ピクセルを超えることを指します。これは、ウィンドウやピクセルマップの最大サイズとしてOpenGLが課している制限です。この例のオブジェクトグラフィックスの例は、864 x 2592の画像です。</p>
+            <p class="Code">; Event handler for the example application</p>
+            <p class="Code">; Since our application creates an object tree, we must</p>
+            <p class="Code">; explicitly destroy the objects when we destroy the</p>
+            <p class="Code">; top-level base widget.</p>
+            <p class="Code">PRO object_app_scroll_doc_event, event</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF TAG_NAMES(event, /STRUCTURE_NAME) EQ $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'WIDGET_KILL_REQUEST' THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, GET_UVALUE=state</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;OBJ_DESTROY, state.OWINDOW</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Event handler for WIDGET_DRAW</p>
+            <p class="Code">PRO wdraw_event, event</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Case of the viewport event</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF event.TYPE EQ 3 THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.ID, GET_VALUE=oWindow</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; By using /GEOMETRY we can deal with viewport scrolling</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;geom = WIDGET_INFO(event.ID, /GEOMETRY)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;viewW = geom.XSIZE &lt; geom.DRAW_XSIZE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;viewH = geom.YSIZE &lt; geom.DRAW_YSIZE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; oWindow and oView pass the drawing info</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; and close all objects in the graphics hierarchy</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; when window is closed.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;oWindow-&gt;GetProperty, GRAPHICS_TREE=oView</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;oView-&gt;SetProperty, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT=[event.X, event.Y, viewW, viewH]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;oWindow-&gt;Draw</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget Creation routine</p>
+            <p class="Code">PRO object_app_scroll_doc</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;make a large Object Graphics image to display (8641 X 2592)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;xs=864L</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ys=3*864L</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;img1=dist(xs)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;img=FLTARR(xs,ys)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;img[0,0]=img1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;img[0,xs]=SHIFT(img1,200,200)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;img[0,xs*2]=SHIFT(img1,400,400)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Initial viewport size</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;viewW = 400</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;viewH = 400</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Define the top level base.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;tlb = WIDGET_BASE(/COLUMN, TLB_FRAME_ATTR=1, /TLB_KILL_REQUEST_EVENTS)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; APP_SCROLL allows XSIZE and YSIZE to handle  large dimensions</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; because only the part of the image in the viewport</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; is loaded at one time.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;wDraw = WIDGET_DRAW(tlb, XSIZE=xs, YSIZE=ys, GRAPHICS_LEVEL=2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;X_SCROLL_SIZE=viewW, Y_SCROLL_SIZE=viewH, /APP_SCROLL, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/VIEWPORT_EVENTS, EVENT_PRO='wdraw_event')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Realize the top level base and draw widgets.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, tlb, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, wDraw, GET_VALUE=oWindow</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oImg = OBJ_NEW('IDLgrImage', img, ORDER=1)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oModel = OBJ_NEW('IDLgrModel')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oView = OBJ_NEW('IDLgrView', PROJECTION=1, EYE=3., $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT=[0,0,viewW,viewH], COLOR=[0,0,0])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oModel-&gt;Add, oImg</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oView-&gt;Add, oModel</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Use GRAPHICS_TREE as an alternative to passing all</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; the object states to the event handler.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oWindow-&gt;SetProperty, GRAPHICS_TREE=oView</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oWindow-&gt;Draw, oView</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;state = { oWindow:oWindow }</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, tlb, SET_UVALUE=state</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XMANAGER, 'object_app_scroll_doc', tlb</p>
+            <p class="Code">END</p>
+            <p>このサンプルルーチンを実行すると、次のように表示されます。</p>
+            <p>
+                <img src="../../../img/df72c1ccf3f3b4ab.gif" alt="">
+            </p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Scrolling_Draw_Widgets.html">https://www.nv5geospatialsoftware.com/docs/Scrolling_Draw_Widgets.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Scrolling_Draw_Widgets.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

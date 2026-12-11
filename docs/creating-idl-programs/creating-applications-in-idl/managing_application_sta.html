@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アプリケーションの状態の管理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Managing_Application_Sta.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Managing_Application_Sta.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1042385"></a>アプリケーションの状態の管理</h1>
+            <p>ウィジェットアプリケーションは、通常、少なくとも2つの別々のルーチンに分かれています。1つはアプリケーションを作成してリアライズするルーチン、もう1つはイベントを処理するルーチンです。これらのルーチンは、アプリケーションのウィジェットのウィジェットIDや、アプリケーションが使っているデータなど、ある種の情報を共有する必要があります。この共有される情報を、<i>アプリケーションの</i><i>状態</i>と呼びます。</p>
+            <h2 class="API">アプリケーションの状態を保持する手法</h2>
+            <p>ルーチンの間でアプリケーションの状態のデータを保持し、共有するのに使える手法をいくつか紹介します。</p>
+            <h3>COMMONブロックを使う</h3>
+            <p>この問題に対するわかりやすい答えの1つは、COMMONブロックを使って状態を保持することです。しかし、この方法では、アプリケーションのコピーを同時に2つ以上実行できなくなるので、一般に望ましくありません。同じアプリケーションの複数のインスタンスが、何らかの排他制御なしに<i>同じ</i>COMMONブロックを使ったら、どのような混乱が起きるかは容易に想像できます。</p>
+            <h3>ユーザ値の状態構造体を使う</h3>
+            <p>この問題のよりよい解決策は、ウィジェットの1つのユーザ値を使って、アプリケーションの状態の情報を格納することです。この手法を使えば、同じウィジェットのコードの複数のインスタンスが同時に存在できます。このユーザ値はどのタイプにもできるので、構造体を使って、状態に関係する値をいくつでも格納できます。</p>
+            <p>たとえば、次のウィジェットのコード例を考えてみましょう。</p>
+            <p class="Code">PRO my_widget_event, event</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, GET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;<i>Event-handling code goes here</i></p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, SET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO my_widget</p>
+            <p class="Code">&nbsp;&nbsp;; Create some widgets</p>
+            <p class="Code">&nbsp;&nbsp;wBase = WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wDraw = WIDGET_DRAW(wBAse, XSIZE=300, YSIZE=300)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the base widget and retrieve the widget ID</p>
+            <p class="Code">&nbsp;&nbsp;; of the drawable area.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wBase, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wDraw, GET_VALUE=idxDraw</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create a state structure variable and set the user</p>
+            <p class="Code">&nbsp;&nbsp;; value of the top-level base equal to the state variable.</p>
+            <p class="Code">&nbsp;&nbsp;state = {wDraw:wDraw, idxDraw:idxDraw}</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wBase, SET_UVALUE=state</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Use XMANAGER to manage the widgets</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'my_widget', wBase</p>
+            <p class="Code">END</p>
+            <p>この例では、状態の情報（ドローウィジェットのウィジェットIDと、描画領域のインデックス）を構造体変数に格納し、トップレベルのベースウィジェットのユーザ値をその構造体変数に設定します。これにより、イベントハンドラルーチンに届くどのウィジェットイベント構造体でも、その<code>TOP</code>フィールドに入っているウィジェットIDを使って構造体を取得できます。</p>
+            <p>この例では、WIDGET_CONTROLのNO_COPYキーワードを使っていることに注目してください。このキーワードを使うと、GET_UVALUEとSET_UVALUEの操作の間に、IDLがユーザ値で使われるメモリを複製しないようになります。これは、状態のデータが大きい場合に、効率の面で重要です（この例では、状態のデータは、状態の変数で渡されるウィジェットIDを表す2つのロング整数だけなので、NO_COPYを使う必要は実際にはありません）。</p>
+            <p>効率を考えることは重要ですが、NO_COPYキーワードを使うと、GET_UVALUEキーワードを使ってウィジェットのユーザ値を取得したときに、そのユーザ値が未定義になるという副作用があります。イベントハンドラが終了する前にユーザ値を元に戻さないと、ユーザ値が未定義になっているため、次にイベントルーチンを実行したときに失敗します。</p>
+            <h3>状態構造体へのポインタを使う</h3>
+            <p>上の手法の変形として、IDLのポインタを使って状態の変数を保持する方法があります。この方法では、データの複製がなくなり、NO_COPYキーワードを使う必要もなくなります。</p>
+            <p>次のウィジェットのコード例を考えてみましょう。</p>
+            <p class="Code">PRO my_widget_event, event</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, event.TOP, GET_UVALUE=pState</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;<i>Event-handling code goes here, accessing the state</i></p>
+            <p class="Code">&nbsp;&nbsp;<i>structure via the retrieved pointer.</i></p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO my_widget_cleanup, wBase</p>
+            <p class="Code">&nbsp;&nbsp;; This routine is called when the application quits.</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the state variable and free the pointer.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wBase, GET_UVALUE=pState</p>
+            <p class="Code">&nbsp;&nbsp;PTR_FREE, pState</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO my_widget</p>
+            <p class="Code">&nbsp;&nbsp;; Create some widgets.</p>
+            <p class="Code">&nbsp;&nbsp;wBase = WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wDraw = WIDGET_DRAW(wBAse, XSIZE=300, YSIZE=300)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the base widget and retrieve the widget ID</p>
+            <p class="Code">&nbsp;&nbsp;; of the drawable area.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wBase, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wDraw, GET_VALUE=idxDraw</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create a state structure variable.</p>
+            <p class="Code">&nbsp;&nbsp;state = {wDraw:wDraw, idxDraw:idxDraw}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Place the state structure in a pointer and set the user</p>
+            <p class="Code">&nbsp;&nbsp;; value of the top-level base widget equal to the pointer.</p>
+            <p class="Code">&nbsp;&nbsp;pState = PTR_NEW(state, /NO_COPY)</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wBase, SET_UVALUE=pState, /NO_COPY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Call XMANAGER to manage the widgets, specifying the routine</p>
+            <p class="Code">&nbsp;&nbsp;; to be called when the application quits.</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'my_widget', wBase, CLEANUP='my_widget_cleanup'</p>
+            <p class="Code">END</p>
+            <p>この手法と前の例の手法には、次の違いがあります。</p>
+            <ul>
+                <li>この方法では、WIDGET_CONTROLのGET_UVALUEキーワードとともにNO_COPYキーワードを使わないので、トップレベルのベースウィジェットからユーザ値が取り除かれることがなくなります。イベントルーチンに渡されるのはポインタ（ロング整数）だけなので、値のコピーにかかわる効率の問題は無視できるほど小さくなります（ポインタを作成するときと、トップレベルのベースウィジェットのユーザ値を最初に設定するときには、NO_COPYキーワードを使っていることに注意してください。これらのステートメントは一度しか実行されないので、<code>state</code>や<code>pState</code>の変数が未定義になることは気にしません）。</li>
+                <li>
+                    <p>ポインタに入っている状態構造体は、ポインタの逆参照の構文を使って参照する必要があります。たとえば、イベント処理ルーチンの中で状態構造体の<code>idxDraw</code>フィールドを参照するには、次の構文を使います。</p>
+                    <p class="Code">(*pState).idxDraw</p>
+                </li>
+                <li>状態構造体を格納するために割り当てたポインタは、ウィジェットアプリケーションの終了時に解放する必要があります。ここでは、XMANAGERのCLEANUPキーワードでクリーンアップルーチンを指定して、これを行います。ポインタの解放は、クリーンアップルーチンの役割です。</li>
+            </ul>
+            <p>上のどの手法にも利点があります。アプリケーションの複雑さと、IDLのポインタやNO_COPYキーワードなどの機能にどの程度慣れているかに応じて、方法を選んでください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Managing_Application_Sta.html">https://www.nv5geospatialsoftware.com/docs/Managing_Application_Sta.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Managing_Application_Sta.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

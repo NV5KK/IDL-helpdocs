@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドラッグアンドドロップ機能の実装 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Implementing_Drag_and_Dr.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Implementing_Drag_and_Dr.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ドラッグアンドドロップ機能の実装</h1>
+            <p>IDLバージョン6.3以降では、ユーザがツリーウィジェットのツリーノードをドローウィジェットにドラッグできるアプリケーションを作成できます。ドラッグアンドドロップ機能は、デフォルトでは有効になっていません。ツリーウィジェットとドローウィジェットの両方を含むIDLアプリケーションを作成するときに、ドラッグアンドドロップの動作を有効にして、ツリーウィジェットからドローウィジェットに値をドラッグできるようにできます。この節では、アプリケーションにドラッグアンドドロップ機能を実装するのに必要な手順を説明します。</p>
+            <p>アプリケーションにドラッグアンドドロップ機能を実装するには、3つの手順が必要です。</p>
+            <ol>
+                <li value="1">ノードをドラッグできるようにする。ツリーウィジェットのノードまたはノードのグループをドラッグできることを、明示的に指定する必要があります。詳細は、<a href="dragging_and_dropping_tr.html#widget_tree_1678712652_222913">ツリーノードのドラッグアンドドロップ</a>を参照してください。</li>
+                <li value="2"><a href="#widget_draw_834959296_223967">ドラッグ通知への応答（コールバック）</a>。ユーザがツリーノードをドローウィジェットにドラッグすると、IDLは通知を発生させ、コールバック関数に渡します。ほとんどの場合はデフォルトのコールバック関数を使えますが、特別な状況や複雑な状況に対処するために、独自のコールバック関数を作成することもできます。ドラッグ通知を使うと、ドロップを許可するかどうかと、どこに許可するかを制御できます。</li>
+                <li value="3"><a href="#widget_draw_834959296_224129">ドロップイベントへの応答</a>。ユーザがマウスのボタンを離して選択したノードをドロップすると、IDLはドロップイベントを発生させます。ドロップイベント構造体に含まれる情報を使って、ドローウィジェットへの画像やほかの可視化の読み込みなどの操作を行えます。</li>
+            </ol>
+            <h2 class="API"><a name="widget_draw_834959296_223967"></a>ドラッグ通知への応答（コールバック）</h2>
+            <p>ユーザが選択したノードのグループをドローウィジェットの上にドラッグすると、IDLは、ドローウィジェットの<i>ドラッグ通知のコールバック</i>として定義されたルーチンを自動的に呼び出します。ドラッグ通知のコールバックの目的は、ドラッグされたノードをどこにドロップできるかについての情報をウィジェットシステムに提供し、現在の位置にノードをドロップできるかどうかをユーザに示すようにカーソルの表示を変えられるようにすることです。IDLのアプリケーションのプログラマは、ドラッグ通知のコールバックが返す値に直接応答することはできませんが、独自のコールバック関数を指定して、デフォルトの動作を変更することはできます。ドラッグ通知のコールバックは、WIDGET_DRAWのDRAG_NOTIFYキーワード、またはWIDGET_CONTROLのSET_DRAG_NOTIFYキーワードで指定します。</p>
+            <p>ドラッグ通知は、ドラッグの修飾キーの状態が（押されるか離されて）変わったときにも発生します。デフォルトのドラッグ通知のコールバックを変更する場合は、この情報を使って、ドラッグのカーソルにプラス記号（<code>+</code>）を付けられます。</p>
+            <p>ドローウィジェットにコールバックが定義されていない場合は、デフォルトのコールバックが使われます。</p>
+            <h3>ドラッグ通知のコールバックの戻り値</h3>
+            <p>ドラッグ通知のコールバック関数は、次の値のOR演算で計算した整数値を返します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ドロップできない</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>上にドロップできる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>そこにドロップできる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">4</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">下にドロップできる</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">8</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">プラスの記号を表示する</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>たとえば、コールバックが値3を返した場合、ユーザはドローウィジェットにドロップでき、プラスの記号が表示されます。</p>
+            <h3>デフォルトのドラッグ通知のコールバック</h3>
+            <p>ドローウィジェットに関数が指定されていない場合は、デフォルトのドラッグ通知のコールバック関数が使われます。デフォルトのコールバックは、ドロップイベントが有効でない場合（DROP_EVENTS=0）は0を、それ以外の場合は1を返します。</p>
+            <h3>独自のドラッグ通知のコールバックの作成</h3>
+            <p>ユーザがツリーノードをドローウィジェットにドロップできるアプリケーションでは、ほとんどの場合、デフォルトのドラッグ通知のコールバックで十分です。ただし、不十分な場合は、追加の処理を行う独自のコールバックを作成できます。</p>
+            <p>ドラッグ通知のコールバックルーチンのシグネチャは次のとおりです。</p>
+            <p class="Code">FUNCTION Callback_Function_Name, <i>Destination</i>, <i>Source</i>, $<br>&nbsp;&nbsp;&nbsp;<i>X</i>, <i>Y</i>, <i>Modifiers</i>, <i>Default</i></p>
+            <p>ここで、</p>
+            <ul>
+                <li><i>Callback_Function_Name</i>は、コールバック関数の名前です。この値は、DRAG_NOTIFYキーワードの値として指定します。</li>
+                <li><i>Destination</i>は、項目がドラッグされているドローウィジェットのウィジェットIDです。</li>
+                <li><i>Source</i>は、ソースのツリーのウィジェットIDです。WIDGET_INFOのTREE_SELECTキーワードまたはTREE_DRAG_SELECTキーワードを使うと、ここから、選択されたノードの一覧を表すウィジェットIDの一覧を取得できます。</li>
+                <li><i>X</i>は、描画領域の左下隅から右への位置で、デバイス座標（ピクセル）で表します。</li>
+                <li><i>Y</i>は、描画領域の左下隅から上への位置で、デバイス座標（ピクセル）で表します。</li>
+                <li>
+                    <p><i>Modifiers</i>は、修飾キーの状態を示します。ウィジェットシステムは、押されているキーについて、次の値のORをとって生成します。</p>
+                    <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                        <colgroup><col class="TableStyle-Description-Column-Column1">
+                        <col class="TableStyle-Description-Column-Column1">
+                        </colgroup><thead>
+                            <tr class="TableStyle-Description-Head-Header1">
+                                <td class="TableStyle-Description-HeadE-Column1-Header1">
+                                    <p>ビットマスク</p>
+                                </td>
+                                <td class="TableStyle-Description-HeadD-Column1-Header1">
+                                    <p>修飾キー</p>
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>1</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>Shift</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                    <p>2</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                    <p>Control</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>4</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>Caps Lock</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyB-Column1-Body2">
+                                    <p>8</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyA-Column1-Body2">
+                                    <p>Alt</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXでは、<b>Alt</b>キーは、現在割り当てられているMOD1キーです。</p>
+                </li>
+                <li><i>Default</i>は、デフォルトのコールバックが返したはずの値です。よくある使い方は、この値を<code>+</code>の記号を表示するように変更してから、コールバックの戻り値として返すことです。</li>
+            </ul>
+            <p>戻り値は、移動先のウィジェットに対してどこでドロップできるかと、ドラッグのカーソルに「+」の記号を表示するかどうかを示す必要があります。これは、前述の「ドラッグ通知のコールバックの戻り値」の表で説明したとおりです。ドラッグ通知のコールバックの書き方の詳細は、<a href="dragging_and_dropping_tr.html#widget_tree_1678712652_222913">ツリーノードのドラッグアンドドロップ</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_draw_834959296_224129"></a>ドロップイベントへの応答</h2>
+            <p>有効なドロップ先（つまり、WIDGET_DRAWのDROP_EVENTSキーワードが設定されているもの）の上でユーザがマウスのボタンを離すと、WIDGET_DROPイベントが発生します。アプリケーションのイベントハンドラで、このドロップイベントを認識して、何らかの処理を行います。</p>
+            <p>ドロップイベントの情報は、WIDGET_DROP構造体に入っています（WIDGET_DROP構造体の完全な定義は、<a href="../../../ref/widget_draw.html#W_811389549_680218">WIDGET_DRAW</a>のリファレンスの<a href="../../../ref/widget_draw.html#W_811389549_1222865">DROP_EVENTS</a>を参照してください）。ドロップイベントに応答するときに重要な構造体の要素は次のとおりです。</p>
+            <ul>
+                <li><b>ID</b>: 移動先のノードのウィジェットID。</li>
+                <li><b>DRAG_ID</b>: ソースのツリーウィジェットのウィジェットID。このツリーで選択されているノードが、ドラッグされているノードです。このウィジェットIDとともに<a href="../../../ref/widget_info.html">WIDGET_INFO</a>のTREE_SELECTキーワードを使うと、選択されているノードの一覧を取得できます。</li>
+                <li><b>X </b>と<b> Y</b>: 描画領域の左下隅を基準にしたドロップの位置。</li>
+                <li><b>MODIFIERS</b>: 修飾キーの状態を表す整数。前述のModifiersの表に示した値のORをとって計算します。プラットフォームによっては、<b>Ctrl</b>キーをコピーのキーとして使い、<b>Ctrl</b>が押されていないときは単純な移動の操作を行うのが一般的です。</li>
+            </ul>
+            <h2 class="API">ドローウィジェットのドラッグアンドドロップの例</h2>
+            <p>IDLのディストリビューションには、さまざまな画像ファイルを表すツリーウィジェットと、ツリーノードをドラッグして画像を表示できるドローウィジェットを含む例があります。</p>
+            <p>ドローウィジェットのドラッグアンドドロップの例は、IDLのディストリビューションの<code> examples/doc/widgets </code>サブディレクトリにあるファイル<code>drag_and_drop_draw.pro</code>に含まれています。IDLのコマンドプロンプトで<code>drag_and_drop_draw</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT drag_and_drop_draw.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Implementing_Drag_and_Dr.html">https://www.nv5geospatialsoftware.com/docs/Implementing_Drag_and_Dr.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Implementing_Drag_and_Dr.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

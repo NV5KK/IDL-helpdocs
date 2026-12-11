@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>複合ウィジェットの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Creating_a_Compound_Widg.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_a_Compound_Widg.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1042476"></a>複合ウィジェットの作成</h1>
+            <p>ウィジェットプリミティブを使うとさまざまなユーザインタフェイスを構築できますが、ウィジェットプリミティブで書いた複雑なプログラムには、次の欠点があります。</p>
+            <ul>
+                <li>大きなウィジェットアプリケーションは、保守が難しくなります。アプリケーションが大きくなるにつれて、正しく書いてテストするのが難しくなります。できあがったプログラムは、構成がよくないものになります。</li>
+                <li>よいアイデアを再利用するのが難しくなります。大きなアプリケーションの多くは、小さなサブユニットから構成されています。たとえば、カラーテーブルエディタには、コントロールパネル、色の選択、カラーインデックスの選択のサブユニットがあるかもしれません。これらのサブユニットは、ほかのプログラムでも使える複雑なツールであることがよくあります。このようなサブユニットを再利用するには、既存のアプリケーションを理解し、必要な部分を新しいプログラムに移す必要があります。</li>
+            </ul>
+            <p><i>複合ウィジェット</i>は、これらの問題を解決します。複合ウィジェットは、完結した再利用可能なウィジェットのサブツリーで、ほぼプリミティブウィジェットと同じようにふるまいます。複合ウィジェットを使って書いた複雑なウィジェットアプリケーションは、複合ウィジェットを使わずに書いた同じアプリケーションよりも、はるかに保守が簡単です。複合ウィジェットを使うことは、プログラミング言語でサブルーチンや関数を使うことに似ています。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042483"></a>複合ウィジェットの作成方法</h2>
+            <p>複合ウィジェットは、ほかのウィジェットアプリケーションと同じ方法で書きます。通常のウィジェットアプリケーションとは、次の点で異なります。</p>
+            <ul>
+                <li>
+                    <p>複合ウィジェットは、通常、階層のルートにベースウィジェットを持ちます。このベースには、複合ウィジェットを構成するサブウィジェットが入っています。ユーザから見ると、この1つのウィジェットが複合ウィジェット<i>そのもの</i>です。その子には、プログラムから個別にアクセスできません。</p>
+                    <p>複合ウィジェットのルートにあるベースウィジェットは、トップレベルベースでは<i>ない</i>ことに注意してください。複合ウィジェットを使うときは、必ず親ウィジェットが必要です。</p>
+                </li>
+                <li>複合ウィジェットが、ベースのユーザ値を使わないことが重要です。複合ウィジェットがウィジェットプリミティブと同じように動作するように見せるため、複合ウィジェットの最上位のベースのユーザ値は、複合ウィジェットの呼び出し元が使うために空けておくべきです。代わりに、複合ウィジェットは、子ウィジェットの1つのユーザ値を使うべきです。</li>
+                <li>複合ウィジェットの階層のルートにあるウィジェットには、ウィジェット作成関数またはWIDGET_CONTROLプロシージャのEVENT_FUNCキーワードを使って、<i>必ず</i>イベントハンドラ関数を関連付けます。このイベントハンドラは、サブウィジェットからのイベントを管理し、複合ウィジェットのイベントを発生させます。複合ウィジェットを構成するウィジェットからのイベントを飲み込み、複合ウィジェットを表すイベントを発生させることで、複合ウィジェットがウィジェットプリミティブのように動作しているように見せます。</li>
+                <li>複合ウィジェットに設定できる値がある場合は、ウィジェット作成関数またはWIDGET_CONTROLプロシージャのPRO_SET_VALUEキーワードを使って、値を設定するプロシージャを割り当てます。</li>
+                <li>複合ウィジェットに取得できる値がある場合は、ウィジェット作成関数またはWIDGET_CONTROLプロシージャのFUNC_GET_VALUEキーワードを使って、値を取得する関数を割り当てます。</li>
+            </ul>
+            <p>複合ウィジェットの書き方の例は、<a href="example__compound_widget.html#widget_apps_4063420628_1042518">例: 複合ウィジェット</a>を参照してください。</p>
+            <h2 class="API">ウィジェットイベント構造体のHANDLERフィールド</h2>
+            <p>WIDGET_EVENTは、返すイベントを見つけると、ウィジェットの階層を上にたどり、現在の位置からウィジェットアプリケーションのトップレベルベースまでの間のウィジェットに登録されたイベント処理ルーチンを探すことを思い出してください。そのようなルーチンが見つかると、イベントを引数にしてルーチンが呼び出され、そのイベントの<code>HANDLER</code>フィールドには、イベントルーチンが見つかったウィジェットのウィジェットIDが設定されます。複合ウィジェットではルートのウィジェットにイベントハンドラが関連付けられているので、<code>HANDLER</code>フィールドによって、イベントハンドラはルートのウィジェットのウィジェットIDを得られます。これにより、複合ウィジェットのインスタンスのイベントハンドラは、このルートを基準にして、状態の情報の場所を簡単に見つけられます。</p>
+            <h3>状態の情報の格納</h3>
+            <p>IDLのプログラマは、状態の情報をルートのウィジェットのユーザ値に直接格納したくなることがよくありますが、これはよい考えではありません。複合ウィジェットのユーザ値は、基本的なウィジェットと同じく、ウィジェットのユーザのために空けておくものです。したがって、状態の情報は、ルートの下にある子ウィジェットの1つのユーザ値に格納してください。慣例として、最初の子のユーザ値がよく使われます。その場合、イベントハンドラは次のような構造になります。</p>
+            <p class="Code">FUNCTION EVENT_FUNC, event</p>
+            <p class="Code">&nbsp;&nbsp;; Get state from the first child of the compound widget root:</p>
+            <p class="Code">&nbsp;&nbsp;child = WIDGET_INFO(event.HANDLER, /CHILD)</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, child, GET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Execute event-handling code here.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Restore the state information before exiting routine:</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, child, SET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Return result of function</p>
+            <p class="Code">&nbsp;&nbsp;RETURN, result</p>
+            <p class="Code">END</p>
+            <p>アプリケーションによっては、すべての子ウィジェットのユーザ値をほかの目的に使う必要があり、状態の情報を保持する都合のよい場所がないこともあります。この問題を回避する方法の1つは、ルートのベースとほかのウィジェットの間に、追加のベースを挟むことです。</p>
+            <p class="Code">ROOT = WIDGET_BASE(parent)</p>
+            <p class="Code">EXTRA = WIDGET_BASE(root)</p>
+            <p>この方法では、ほかのウィジェットはすべて、ROOTではなくEXTRAの子になります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_a_Compound_Widg.html">https://www.nv5geospatialsoftware.com/docs/Creating_a_Compound_Widg.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_a_Compound_Widg.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

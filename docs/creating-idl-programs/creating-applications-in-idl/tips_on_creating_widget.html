@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットアプリケーションの作成のヒント | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Tips_on_Creating_Widget.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Tips_on_Creating_Widget.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ウィジェットアプリケーションの作成のヒント</h1>
+            <p>IDLでウィジェットアプリケーションを書くときに覚えておくとよい考え方をいくつか紹介します。</p>
+            <ul>
+                <li>新しいアプリケーションを書くときは、問題を小さな問題に分け、それを実装する再利用可能な複合ウィジェットを書きます。こうすると、変更しにくい一枚岩のプログラムではなく、一般的な問題を解決する再利用可能なウィジェットの集まりを作れます。</li>
+                <li>WIDGET_BASEのGROUP_LEADERキーワードを使って、アプリケーションの各部分の関係を定義します。グループのリーダとメンバーの関係を使うと、アイコン化、重ね合わせ、破棄のためにウィジェットを適切にグループ化するのが簡単になります。</li>
+                <li>WIDGET_BASEのMBARキーワードを使って、アプリケーション固有のメニューバーを作成します。キーボードフォーカスイベントを使って、メニューの選択肢がどのウィジェットに作用すべきかを追跡します。</li>
+                <li>できるだけ既存の複合ウィジェットを使います。特に、メニューの作成にはCW_BGROUP複合ウィジェットとCW_PDMENU複合ウィジェットを使います。これらの関数は、メニューのコードを直接書くよりも使いやすく、コードを読むほかの人にも意図がすぐに伝わります。</li>
+                <li>XMANAGERプロシージャには多くの利点があるので、すべてのウィジェットプログラムで使うべきです。WIDGET_EVENT関数を直接呼び出す理由は、ほとんどありません。</li>
+                <li>CATCHを使って、予期しないエラーを処理します。CATCHの分岐では、呼び出し元のルーチンがアクセスできないポインタ、ピックスマップ、論理ユニットなどを解放し、局所的に変更したカラーテーブルやシステム変数などの、IDLのセッション全体の設定を元に戻せます。</li>
+                <li>すべてのプラットフォームで見栄えのよい、100%移植可能なウィジェットのコードを書くのは難しいことがあるので、できるだけレイアウトはIDLに任せてください。どうしてもうまくいかない場合は、WIDGET_INFO関数の値を使って、各プラットフォームのユーザインタフェイスツールキットに応じた特別なコードを実行することもできます。ただし、大規模な特別なプログラミングは、完成したプログラムの保守を難しくするので、避けることが望まれます。そのほかの提案は、後述の<a href="#widget_techniques_4218446668_96421">移植性の問題</a>を参照してください。</li>
+                <li>WIDGET_BASEのBITMAPキーワードを使って、ベースウィジェットに独自のアイコンを追加します（Windowsプラットフォームのみ）。</li>
+            </ul>
+            <h2 class="API"><a name="widget_techniques_4218446668_96421"></a>移植性の問題</h2>
+            <p>IDLのウィジェットは、サポートされているすべてのプラットフォームで基本的に同じですが、どこでもうまく動作するアプリケーションを書くのを難しくする違いもいくつかあります。次のヒントは、そのようなアプリケーションを書くのに役立ちます。</p>
+            <ul>
+                <li>ウィジェットの絶対的なサイズと位置は、できるだけ指定しないでください（つまり、XSIZE、YSIZE、XOFFSET、YOFFSETキーワードを使わないでください）。プラットフォームによって使われるユーザインタフェイスツールキットが異なり、ウィジェットのサイズやレイアウトが少しずつ異なるので、子ウィジェットを行または列に並べるベースを使い、明示的な位置指定は避けるのが最善です。これらのキーワードを使う必要がある場合は、影響を受けるウィジェットを、ウィジェットの階層全体の中のサブベースに分離して、全体への影響を最小限にしてください。</li>
+                <li>ボタンのラベルをビットマップで指定する場合、ツールキットによっては特定のサイズが好ましく、ほかのサイズでは最適な結果にならないことがあります。</li>
+                <li>テキスト、ラベル、リストのウィジェットは、絶対的なサイズが変わってもアプリケーション全体の見栄えが悪くならない場所に置くようにしてください。ツールキットによって使われるフォントの物理的なサイズが異なるので、これらのウィジェットの比率が変わることがあります。</li>
+            </ul>
+            <p>特別なプログラミングにあまり頼らずに、すべての環境で動作するアプリケーションを書くのは、それほど難しくありません。それぞれの環境を実行するマシンを用意しておき、適切なレイアウトが得られるまで、それぞれの環境で繰り返しデザインをテストできると、とても役に立ちます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Tips_on_Creating_Widget.html">https://www.nv5geospatialsoftware.com/docs/Tips_on_Creating_Widget.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Tips_on_Creating_Widget.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

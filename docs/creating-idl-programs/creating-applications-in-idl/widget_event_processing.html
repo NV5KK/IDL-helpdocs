@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットイベントの処理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Widget_Event_Processing.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Widget_Event_Processing.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1042201"></a><a name="widget_apps_4063420628_99142"></a>ウィジェットイベントの処理</h1>
+            <p>イベントとイベント処理の概念は、ウィジェットプログラミングのあらゆる面の基礎になっています。ウィジェットを効果的に使うには、IDLがウィジェットイベントをどう扱うかを理解することが重要です。</p>
+            <p>この節では、次のトピックを説明します。</p>
+            <ul>
+                <li><a href="#widget_apps_4063420628_1042226">ウィジェットイベントとは</a></li>
+                <li><a href="#widget_apps_4063420628_1042229">ウィジェットイベントの構造</a></li>
+                <li><a href="#widget_apps_4063420628_1042241">XMANAGERによるウィジェットイベントの管理</a></li>
+                <li><a href="#widget_apps_4063420628_1042328">イベント処理とコールバック</a></li>
+            </ul>
+            <p>特定のタイプのイベントを検出して応答するための手法については、<a href="working_with_widget_even.html">ウィジェットイベントの操作</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042226"></a><a name="widget_apps_4063420628_63655"></a>ウィジェットイベントとは</h2>
+            <p>ウィジェットイベントは、ユーザがウィジェットを操作したときにウィンドウシステムから返されるメッセージです。ウィジェットプログラムは、通常、イベントに応じて何らかの処理（<i>たとえば</i>、ファイルを開く、プロットを更新する）を行います。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042229"></a><a name="widget_apps_4063420628_45790"></a>ウィジェットイベントの構造</h2>
+            <p>ウィンドウシステムからイベントが届くと、IDLは対象のウィジェットのキューにイベントを保存します。WIDGET_EVENT関数は、これらのイベントをIDLの構造体としてIDLプログラムに渡します。すべてのウィジェットイベント構造体は、最初の3つのフィールドが共通です。これらは、<code>ID</code>、<code>TOP</code>、<code>HANDLER</code>という名前のロング整数です。</p>
+            <ul>
+                <li><code>ID</code>は、イベントを発生させたウィジェットのウィジェットIDです。</li>
+                <li><code>TOP</code>は、<code>ID</code>を含むトップレベルベースのウィジェットIDです。</li>
+                <li><code>HANDLER</code>は、イベント処理ルーチンに関連付けられたウィジェットのウィジェットIDです。<code>HANDLER</code>の重要性は、後述のイベントルーチンと複合ウィジェットの説明でわかります。</li>
+            </ul>
+            <p>ウィジェットによっては、イベント構造体にほかのフィールドが含まれることもあります。各ウィジェットのイベント構造体の正確な形式は、そのウィジェットの作成関数のドキュメントに記載されています。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042241"></a><a name="widget_apps_4063420628_67444"></a>XMANAGERによるウィジェットイベントの管理</h2>
+            <p>XMANAGERプロシージャは、IDLのイベント処理機能への、便利で簡単なインタフェイスを提供します。大まかには、ウィジェットアプリケーションの作成は次の手順からなります。</p>
+            <ol>
+                <li value="1">ウィジェットイベントに応答するルーチンを作成する。</li>
+                <li value="2">アプリケーションのインタフェイスを構成するウィジェットを作成する。</li>
+                <li value="3">ウィジェットをリアライズする。</li>
+                <li value="4">XMANAGERを呼び出して、ウィジェットインタフェイスから送られてくるイベントを管理させる。</li>
+            </ol>
+            <p>XMANAGERは、アプリケーションのイベントが届いたときに、アプリケーションが用意したイベント処理プロシージャが呼び出されるようにします。アプリケーションは、基盤となるWIDGET_EVENT関数の呼び出しや、同時に実行されているかもしれないほかのウィジェットアプリケーションとのやり取りの詳細を意識しなくて済みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ユーザが書いたプログラムからWIDGET_EVENT関数を直接呼び出すこともできますが、実際にはほとんどありません。低いレベルでのイベントの扱いの詳細は、<a href="#widget_apps_4063420628_1042310">WIDGET_EVENT関数</a>を参照してください。</p>
+            <p>IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>xmng_tmpl.pro</code>は、XMANAGERを使うウィジェットアプリケーションを書くためのテンプレートです。</p>
+            <h3><a name="widget_apps_4063420628_31124"></a>XMANAGERと<i>ブロック</i></h3>
+            <p><i>ブロック</i>とは、何らかのイベントや処理が発生するまで、IDLの処理が中断されることです。特に設定しない限り、IDLでは、一度に1つのユーザインタフェイス（IDLのコマンドラインか、1つのウィジェットアプリケーション）だけがアクティブになれます。XMANAGERを使うと、複数のユーザインタフェイスを同時に実行できるように簡単に設定できます。XMANAGERがイベントを管理するので、アプリケーションは正しいイベントの情報を確実に受け取るためにブロックする必要がありません。</p>
+            <p>IDLのブロックの動作は、<a href="../../../ref/xmanager.html#X_800576109_762775">XMANAGER</a>で詳しく説明しています。ほとんどの場合、XMANAGERを呼び出すときにNO_BLOCKキーワードを指定すれば、アプリケーションは「ほかのアプリケーションとうまく共存」できます。ただし、ウィジェットアプリケーションを書くときは、次のことに注意してください。</p>
+            <h4>アクティブなコマンドライン</h4>
+            <p>IDLでは、<i>アクティブなコマンドライン</i>を使えます。コマンドラインがアクティブな場合、1つ以上のウィジェットアプリケーションがすでに実行されていても、IDLはコマンドラインに入力されたコマンドを実行します。IDLをこのように動作させるには、すべてのウィジェットアプリケーションを、NO_BLOCKキーワードを設定したXMANAGERで実行する必要があります。詳細は、XMANAGERの<a href="../../../ref/xmanager.html#X_800576109_991244">アクティブなコマンドライン</a>を参照してください。</p>
+            <h4>ブロックするアプリケーションとブロックしないアプリケーション</h4>
+            <p>デフォルトでは、ウィジェットアプリケーションは、XMANAGERで管理されているものでもブロックします。ほかのウィジェットアプリケーションやIDLのコマンドラインをブロックせずにアプリケーションを実行できるようにするには、アプリケーションを登録するときに、XMANAGERのNO_BLOCKキーワードを明示的に設定する必要があります。言い換えると、このキーワードを設定せずに実行されているウィジェットアプリケーションは、ウィジェットアプリケーションとIDLのコマンドラインのすべてのイベント処理をブロックします。詳細は、<a href="../../../ref/xmanager.html#X_800576109_762775">XMANAGER</a>の<a href="../../../ref/xmanager.html#X_800576109_921528">ブロックするアプリケーションとブロックしないアプリケーション</a>を参照してください。</p>
+            <h4>イベントを処理せずにアプリケーションを登録する</h4>
+            <p>複数のウィジェットアプリケーションを同時に実行できるようにするには、各アプリケーションをXMANAGERに<i>登録</i>して、XMANAGERがアプリケーションの発生させたイベントを識別できるようにする必要があります。ほとんどの場合、登録は、アプリケーションのイベントの処理を始めるためにXMANAGERを呼び出したときに自動的に行われます。</p>
+            <p>しかし、アプリケーションのイベントの処理を始めさせる前に、アプリケーションをXMANAGERに登録しておくと便利な場合もあります。その場合は、XMANAGERのJUST_REGキーワードを使います。アプリケーションは、イベントの処理を始めずにXMANAGERの既知のアプリケーションの一覧に追加され、XMANAGERはすぐに戻ります。詳細は、XMANAGERの<a href="../../../ref/xmanager.html#X_800576109_900708">JUST_REGとNO_BLOCKの違い</a>を参照してください。</p>
+            <h3>XMANAGERを使うときのヒント</h3>
+            <p>XMANAGERはウィジェットイベントの直接の扱いを代行するので、WIDGET_BASEやWIDGET_CONTROLのEVENT_FUNCキーワードやEVENT_PROキーワードを使って、トップレベルベースのイベント処理関数やプロシージャを明示的に指定することは<i>できません</i>。これらのキーワードで指定したトップレベルベースのイベントハンドラは、XMANAGERによって上書きされます。</p>
+            <p>代わりに、EVENT_HANDLERキーワードを使って、イベントハンドラルーチンの名前をXMANAGERに渡します。EVENT_HANDLERキーワードでイベントハンドラの名前を指定しなかった場合、XMANAGERは<i>Name</i>引数に接尾辞「_event」を付けてデフォルトの名前を作ります。</p>
+            <p>この指針は、トップレベルベース（親ウィジェットなしで作成されたベースウィジェット）にだけ当てはまることに注意してください。子のベースウィジェットでは、必要に応じて、EVENT_FUNCキーワードやEVENT_PROキーワードを使ってイベント処理ルーチンを指定してください。</p>
+            <p>また、ウィジェットアプリケーションのトップレベルベースの破棄を通知するルーチンは、WIDGET_BASEやWIDGET_CONTROLのKILL_NOTIFYキーワードではなく、XMANAGERのCLEANUPキーワードで指定すると便利なことがよくあります。どちらの方法でも動作しますが、ベースウィジェットが破棄されたときに呼び出されるのは、<i>最後</i>に指定したルーチンです。XMANAGERの呼び出しは、ウィジェットアプリケーションを作成するときの最後の呼び出しになることが多いので、アプリケーションの終了時に呼び出すルーチンは、CLEANUPキーワードで指定することをお勧めします。</p>
+            <h3>XREGISTERED関数</h3>
+            <p>XMANAGERプロシージャでは、ウィジェットアプリケーションの複数のインスタンスを同時に実行できます。しかし、ある時点でアプリケーションのインスタンスが1つだけ実行されるようにしたい場合もあります。わかりやすい例は、COMMONブロックを使って現在の状態を保持するアプリケーションです（<a href="managing_application_sta.html#widget_apps_4063420628_1042385">アプリケーションの状態の管理</a>を参照）。</p>
+            <p>このようなアプリケーションでは、<a href="../../../ref/xregistered.html#X_800576109_762885">XREGISTERED</a>関数を使って、アプリケーションのコピーが一度に1つだけ実行されるようにできます。ウィジェット作成ルーチンの先頭に、次のステートメントを置きます。</p>
+            <p class="Code">IF (XREGISTERED('<i>routine_name</i>') NE 0) THEN RETURN</p>
+            <p>ここで、<i>routine_name</i>はウィジェットアプリケーションの名前です。</p>
+            <p>詳細は、<a href="../../../ref/xregistered.html#X_800576109_762885">XREGISTERED</a>を参照してください。</p>
+            <h3><a name="widget_apps_4063420628_1042310"></a><a name="widget_apps_4063420628_76451"></a>WIDGET_EVENT関数</h3>
+            <p>IDLのウィジェットイベントの処理は、すべて最終的に<a href="../../../ref/widget_event.html#W_811389549_680296">WIDGET_EVENT</a>関数で行われます。ここでは説明を完全にするためにWIDGET_EVENTを取り上げますが、ほとんどの場合、WIDGET_EVENTを直接呼び出すことは<i>ない</i>でしょう。<a href="../../../ref/xmanager.html#X_800576109_762775">XMANAGER</a>ルーチンは、WIDGET_EVENTへの便利で簡単なインタフェイスを提供し、複数のウィジェットアプリケーションの管理をIDLに任せられるようにします。</p>
+            <p>最も単純な形では、WIDGET_EVENT関数は、ウィジェットID（通常はベースウィジェットのID）を引数にして呼び出します。WIDGET_EVENTは、そのウィジェット<i>またはその子のいずれか</i>の、まだ渡されていないイベントのキューを調べます。イベントがあれば、すぐにキューから取り出して返します。イベントがない場合、WIDGET_EVENTはイベントが届くまでIDLのほかのすべての処理をブロックし、届いたイベントを返します。通常は、トップレベルベースを指定するので、WIDGET_EVENTは、そのベースウィジェットをルートとするウィジェットの階層の任意のウィジェットのイベントを返します。</p>
+            <p>この単純な使い方には、大きな弱点があります。WIDGET_EVENTの呼び出しはそれぞれ、指定したウィジェットの階層からのイベントを探すので、一度に複数のウィジェットの階層のイベントを受け取ることができません。複数のウィジェットアプリケーション（それぞれが別のトップレベルベースを持つ）を同時に実行できることは重要です。たとえば、画像処理アプリケーション、カラーテーブルの操作ツール、オンラインヘルプのリーダを、すべて同時に実行する場合です。</p>
+            <p>この問題の解決策の1つは、1つのIDの代わりに、ウィジェットIDの配列を指定してWIDGET_EVENTを呼び出すことです。この場合、WIDGET_EVENTは、リストにあるいずれかのウィジェットの階層のイベントを返します。この解決策は有効ですが、対象となるすべてのトップレベルベースのIDの完全なリストを保持する必要があります。つまり、連携するすべてのアプリケーションが、互いのことを知っている必要があります。</p>
+            <p>WIDGET_EVENTの最も強力な使い方は、引数をまったく指定せずに呼び出すことです。このように呼び出すと、現在リアライズされているウィジェットのうち、管理されることを希望しているもののイベントを返します（ウィジェットが管理されることを希望していることは、WIDGET_CONTROLプロシージャのMANAGEDキーワードを設定して指定します）。この形のWIDGET_EVENTは、<a href="#widget_apps_4063420628_1042328">イベント処理とコールバック</a>で説明するウィジェットイベントのコールバックルーチンと組み合わせて使うと、特に便利です。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042328"></a><a name="widget_apps_4063420628_96919"></a>イベント処理とコールバック</h2>
+            <p>前に、IDLがイベントを受け取ると、（ユーザのプログラムが明示的に、またはXMANAGERが）WIDGET_EVENTを呼び出すまでイベントがキューに入れられ、呼び出されたときにキューから取り出されて返されると説明しました。ここでは、IDLの<i>イベントループ</i>で実際に起こることを、より詳しく説明します。</p>
+            <p>あるウィジェットのイベントは、発生した順に処理されます。WIDGET_EVENTが行うイベント処理は、次の手順を繰り返すものです。</p>
+            <ol>
+                <li value="1">指定したウィジェットのいずれかからイベントが届くのを待つ。</li>
+                <li value="2">イベントを発生させたウィジェットから始めて、ウィジェットの階層を上にたどり、イベント処理プロシージャまたは関数が関連付けられたウィジェットを探す。</li>
+                <li value="3">ウィジェットに関連付けられたイベント処理ルーチンは、<i>コールバック</i>ルーチンと呼ばれます。IDLのシステムルーチン（この場合はWIDGET_EVENT）がユーザの指定した、ユーザが書いたルーチンを呼び出すケースは、ほかにもあります。ウィジェット作成関数とWIDGET_CONTROLのKILL_NOTIFYキーワードやNOTIFY_REALIZEキーワードで指定したルーチンや、XMANAGERの対応するキーワードで指定したルーチンです。</li>
+                <li value="4">イベント処理<i>プロシージャ</i>が見つかると、イベントを引数にしてそのプロシージャが呼び出されます。イベントの<code>HANDLER</code>フィールドには、処理プロシージャに関連付けられたウィジェットのウィジェットIDが設定されます。プロシージャが戻ると、WIDGET_EVENTは上の最初の手順に戻り、イベントを探し始めます。このため、イベント処理プロシージャはイベントを「飲み込む」と言われます。</li>
+                <li value="5">
+                    <p>イベント処理<i>関数</i>が見つかると、イベントを引数にしてその関数が呼び出されます。イベントの<code>HANDLER</code>フィールドには、処理関数に関連付けられたウィジェットのウィジェットIDが設定されます。</p>
+                    <p>関数が戻ると、その戻り値が調べられます。値が構造体でなければ、値は破棄され、WIDGET_EVENTは最初の手順に戻ります。この動作により、イベント処理関数は、選択的にイベント処理プロシージャのようにふるまい、イベントを「飲み込む」ことができます。</p>
+                    <p>戻り値が構造体の場合は、標準の最初の3つのフィールド、<code>ID</code>、<code>TOP</code>、<code>HANDLER</code>があるかどうかが確認されます。これらのフィールドのいずれかがない場合、IDLはエラーを出します。そうでなければ、戻り値が最初の手順で見つかったイベントに置き換わり、WIDGET_EVENTは、上の手順2のとおり、ウィジェットの階層を上にたどって別のイベントハンドラルーチンを探し続けます。</p>
+                    <p>イベント構造体が返される場合、イベント関数はイベントを「書き換える」と言われます。イベントを書き換えるこの機能は、<i>複合ウィジェット</i>の基礎になっています。複合ウィジェットは、複数のウィジェットを組み合わせて、1つのより複雑なウィジェットのように見せるものです。複合ウィジェットは、ウィジェットプログラミングの重要な概念です。詳細は、<a href="creating_a_compound_widg.html#widget_apps_4063420628_1042476">複合ウィジェットの作成</a>を参照してください。</p>
+                </li>
+                <li value="6">イベントハンドラに飲み込まれずにウィジェットの階層の最上位に達したイベントは、WIDGET_EVENTの値として返されます。</li>
+                <li value="7">WIDGET_EVENTが引数なしで呼び出され、（WIDGET_CONTROLプロシージャのMANAGEDキーワードで指定されて）管理されていてイベントを発生させうるウィジェットが画面に残っていない場合、WIDGET_EVENTは探すのをやめ、<i>空のイベント</i>（上の3つのフィールドが0に設定された標準のウィジェットイベント構造体）を返します。</li>
+            </ol>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Widget_Event_Processing.html">https://www.nv5geospatialsoftware.com/docs/Widget_Event_Processing.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Widget_Event_Processing.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

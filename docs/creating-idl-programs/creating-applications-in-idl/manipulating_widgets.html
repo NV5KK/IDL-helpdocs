@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットの操作 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Manipulating_Widgets.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Manipulating_Widgets.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1042022"></a>ウィジェットの操作</h1>
+            <p>IDLには、プログラムからウィジェットを操作・管理するためのルーチンがいくつかあります。</p>
+            <ul>
+                <li><a href="#widget_apps_4063420628_1042047">WIDGET_CONTROL</a>は、ウィジェットの階層をリアライズし、操作し、破棄します。</li>
+                <li><a href="#widget_apps_4063420628_1042103">WIDGET_EVENT</a>は、特定のウィジェットの階層が発生させたイベントを処理します。</li>
+                <li><a href="#widget_apps_4063420628_1042116">WIDGET_INFO</a>は、特定のウィジェットまたはウィジェットの階層の状態についての情報を取得します。</li>
+                <li><a href="#widget_apps_4063420628_1042130">XMANAGER</a>は、イベントループを提供し、既存のすべてのウィジェットの階層が発生させたイベントを管理します。</li>
+                <li><a href="#widget_apps_4063420628_1042139">XREGISTERED</a>は、特定のウィジェットが現在XMANAGERに登録されているかどうかを調べます。</li>
+            </ul>
+            <p>これらのウィジェット操作ルーチンについて、以降の節で詳しく説明します。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042047"></a>WIDGET_CONTROL</h2>
+            <p>WIDGET_CONTROLプロシージャは、ウィジェットの階層をリアライズし、管理し、破棄します。すでにリアライズされたウィジェットのデフォルトの動作や外観を変更するのによく使われます。</p>
+            <p>WIDGET_CONTROLのキーワードには、特定のタイプのウィジェットだけに作用するもの、どのタイプのウィジェットにも作用するもの、ウィジェットシステム全般に作用するものがあります。詳細は、<a href="../../../ref/widget_control.html">WIDGET_CONTROL</a>を参照してください。ここでは、このプロシージャのよく使われる用途のいくつかだけを説明します。</p>
+            <h3>ウィジェットの階層のリアライズ</h3>
+            <p>IDLのウィジェットは、実際には、プラットフォーム固有のユーザインタフェイスツールキットの要素を表す<i>ウィジェットレコード</i>です。プラットフォーム固有のツールキットの要素をインスタンス化するには、次のステートメントでウィジェットを<i>リアライズ</i>する必要があります。</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p>ここで、<code>base</code>は、ウィジェットの階層のトップレベルのベースウィジェットのウィジェットIDです。</p>
+            <h3>ウィジェットの階層の破棄</h3>
+            <p>ウィジェットの階層を破棄する標準的な方法は、次のステートメントです。</p>
+            <p class="Code">WIDGET_CONTROL, base, /DESTROY</p>
+            <p>ここで、<code>base</code>は、破棄する階層のトップレベルのベースウィジェットのウィジェットIDです。通常、ウィジェットを使うIDLプログラムでは、ユーザがアプリケーションの「Done」ボタンをクリックしたのに応じて、イベント処理ルーチンでこのステートメントを実行します。</p>
+            <p>また、ウィンドウマネージャによっては、トップレベルのベースウィジェットの枠にプルダウンメニューを置き、ユーザが階層全体を破棄できるようにしています。ウィンドウマネージャを使ってウィジェットの階層を破棄するのは、WIDGET_CONTROLプロシージャのDESTROYキーワードを使うのと同じです。</p>
+            <p>ウィンドウマネージャによっては、外枠から破棄するオプションをユーザに提供しないものもあるので、ウィジェットアプリケーションを設計するときは、必ずアプリケーション自体に「Done」ボタン（またはユーザが終了できるほかのウィジェット）を入れてください。</p>
+            <h3>ウィジェットの値の取得と変更</h3>
+            <p>WIDGET_CONTROLのGET_VALUEキーワードとSET_VALUEキーワードを使うと、ウィジェットの値を取得または変更できます。同様に、GET_UVALUEキーワードとSET_UVALUEキーワードを使うと、ウィジェットのユーザ値を取得または変更できます。</p>
+            <p>たとえば、次のコマンドを使うと、ウィジェットIDが変数<code>drawwid</code>に格納されているドローウィジェットの値を取得し、そのドローウィジェットを現在のグラフィックスウィンドウにできます。</p>
+            <p class="Code">WIDGET_CONTROL, drawwid, GET_VALUE=draw</p>
+            <p class="Code">WSET, draw</p>
+            <p>同様に、イベント処理プロシージャで次のコマンドを使うと、イベントを発生させたウィジェットのユーザ値を、<code>uval</code>という名前のIDL変数に保存できます。</p>
+            <p class="Code">WIDGET_CONTROL, event.id, GET_UVALUE=uval</p>
+            <p>ウィジェットのユーザ値の詳細は、<a href="widget_user_values.html#widget_apps_4063420628_1042184">ウィジェットのユーザ値</a>を参照してください。</p>
+            <h3><a name="widget_apps_4063420628_1042081"></a>ウィジェットの表示の制御</h3>
+            <p>リアライズされたウィジェットは、<i>マップ</i>または<i>アンマップ</i>することで、画面に表示したり画面から取り除いたりできます。アンマップされたウィジェットはウィジェットの階層の中に存在し続けますが、表示されず、イベントも発生させません。</p>
+            <p>ウィジェットを隠すにはWIDGET_CONTROLのMAPキーワードを0に、再び表示するには0以外の値に設定します。たとえば、<code>base1</code>ウィジェットとそのすべての子ウィジェットを隠すには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, base1, MAP=0</p>
+            <p>デフォルトでは、ウィジェットはリアライズされたときに自動的にマップされます。ウィジェットの階層をリアライズする<i>前</i>にMAP=0を設定すると、リアライズしたときにウィジェットが画面に表示されないようにできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>WIDGET_CONTROL, MAP=0は任意のウィジェットのウィジェットIDを指定して呼び出せますが、実際にアンマップできるのはベースウィジェットだけです。ベースウィジェット以外のウィジェットIDを指定すると、IDLはウィジェットの階層を上にたどって、最も近いベースウィジェットを探します。マップの操作は、そのベースに適用されます。</p>
+            <h3><a name="widget_apps_4063420628_1042091"></a>ウィジェットの操作可否の設定</h3>
+            <p>ユーザがウィジェットを操作できるタイミングを制御するには、SENSITIVEキーワードを使います。操作可能なウィジェットは、通常の外観で表示され、ユーザの入力を受け付けます。操作できないウィジェットは、そのウィジェットへの入力をすべて無視します。ほとんどのウィジェットは操作できない状態になると外観が変わりますが、イベントの発生を止めるだけのものもあります。</p>
+            <p>ウィジェットを操作できない状態にするにはSENSITIVEキーワードを0に、操作可能にするには0以外の値に設定します。たとえば、ユーザが何かを入力した後に、ウィジェットIDが変数<code>bgroup</code>に格納されているベースに含まれるボタンのグループを操作できない状態にしたい場合は、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, bgroup, SENSITIVE=0</p>
+            <h3><a name="widget_apps_4063420628_1042097"></a>時間のかかる処理の表示</h3>
+            <p>イベント駆動型の環境では、インタフェイスがユーザの操作にすばやく応答することが重要です。ウィジェットのイベントハンドラは、すばやく実行して戻るように書くべきです。しかし、イベントハンドラが時間のかかる処理を行わざるをえないこともあります。その場合は、システムが処理中であることをユーザに知らせるとよいでしょう。これは、負荷の大きい処理を始める直前にHOURGLASSキーワードを使うと、簡単にできます。</p>
+            <p class="Code">WIDGET_CONTROL, /HOURGLASS</p>
+            <p>このコマンドにより、IDLは、すべてのIDLウィジェットとグラフィックスウィンドウで砂時計の形のカーソルを表示します。砂時計は次のイベントが処理されるまで有効で、そのときに元のカーソルが自動的に復元されます。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042103"></a>WIDGET_EVENT</h2>
+            <p>WIDGET_EVENT関数は、<i>Widget_ID</i>をルートとするウィジェットの階層のイベントを返します。イベントは、ボタンが押されたときや、スライダの位置が変わったときなどに発生します。ほとんどの場合、WIDGET_EVENTを直接使うことはなく、<a href="#widget_apps_4063420628_1042130">XMANAGER</a>ルーチンを使ってウィジェットイベントを管理します。イベントの処理は、<a href="widget_event_processing.html#widget_apps_4063420628_1042201">ウィジェットイベントの処理</a>で詳しく説明します。詳細は、<a href="../../../ref/widget_event.html#W_811389549_680296">WIDGET_EVENT</a>も参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042116"></a>WIDGET_INFO</h2>
+            <p>WIDGET_INFO関数は、ウィジェットのサブシステムと個々のウィジェットについての情報を取得するのに使います。情報を取得したいウィジェットのウィジェットIDと、情報の種類を指定するキーワードを渡します。たとえば、ウィジェットIDが変数<code>list</code>に入っているリストウィジェットで、選択されている項目のインデックスを調べるには、次のようなコマンドを使います。</p>
+            <p class="Code">listindex = WIDGET_INFO(list, /LIST_SELECT)</p>
+            <h3>WIDGET_INFOを使ったウィジェットIDの検索</h3>
+            <p>WIDGET_INFOの注目すべき用途の1つは、指定した<i>ユーザ名</i>を持つウィジェットのウィジェットIDを見つけることです（<i>ユーザ名</i>は、ウィジェットのウィジェットレコードの一部で、プログラマが指定したテキストの識別子を持ちます）。この手法の詳細は、<a href="working_with_widget_ids.html#widget_apps_4063420628_1042151">ウィジェットIDの扱い</a>を参照してください。</p>
+            <p>詳細は、<a href="../../../ref/widget_info.html">WIDGET_INFO</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042130"></a>XMANAGER</h2>
+            <p>XMANAGERプロシージャは、メインのイベントループへの登録とウィジェットの管理を行います。XMANAGERを呼び出すと、ウィジェットプログラムがXMANAGERのイベントハンドラに「登録」されます。XMANAGERは、すべてのウィジェットが破棄されるまで、イベントの処理を制御します。</p>
+            <p>XMANAGERを使うと、複数のウィジェットアプリケーションを実行しながら、同時にIDLのコマンドラインで作業できます。アプリケーションのイベントの管理にWIDGET_EVENTを直接使うこともできますが、ほとんどの場合、XMANAGERを使うほうが簡単です。</p>
+            <p>詳細は、<a href="../../../ref/xmanager.html#X_800576109_762775">XMANAGER</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042139"></a>XREGISTERED</h2>
+            <p>XREGISTERED関数は、引数で指定したウィジェットが現在XMANAGERに登録されていれば、Trueを返します。</p>
+            <p>XREGISTERED関数の用途の1つは、同時に実行される特定のウィジェットアプリケーションのインスタンスの数を制限することです。たとえば、次のコマンドでXMANAGERに自身を登録するウィジェットプログラムがあるとします。</p>
+            <p class="Code">XMANAGER, 'mywidget', base</p>
+            <p>ウィジェット作成ルーチンの最初の行（プロシージャ定義ステートメントの後）に次の行を追加すると、このウィジェットのインスタンスを1つに制限できます。</p>
+            <p class="Code">IF (XREGISTERED('mywidget') NE 0) THEN RETURN</p>
+            <p>詳細は、<a href="../../../ref/xregistered.html#X_800576109_762885">XREGISTERED</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Manipulating_Widgets.html">https://www.nv5geospatialsoftware.com/docs/Manipulating_Widgets.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Manipulating_Widgets.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

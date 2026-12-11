@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットアプリケーションのライフサイクル | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Widget_Application_Lifec.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Widget_Application_Lifec.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_apps_4063420628_1041936"></a><a name="widget_apps_4063420628_56516"></a>ウィジェットアプリケーションのライフサイクル</h1>
+            <p>ウィジェットアプリケーションを作成して使うときは、次のことを行います。</p>
+            <ol>
+                <li value="1"><a href="#widget_apps_4063420628_1041964">ウィジェットの階層の構築</a></li>
+                <li value="2"><a href="#widget_apps_4063420628_1041972">イベント処理ルーチンの用意</a></li>
+                <li value="3"><a href="#widget_apps_4063420628_1041999">ウィジェットのリアライズ</a></li>
+                <li value="4"><a href="#widget_apps_4063420628_1042005">XMANAGERへのプログラムの登録</a></li>
+                <li value="5"><a href="#widget_apps_4063420628_1042016">アプリケーションの操作</a></li>
+                <li value="6"><a href="#widget_apps_4063420628_1042019">ウィジェットの破棄</a></li>
+            </ol>
+            <h2 class="API"><a name="widget_apps_4063420628_1041964"></a><a name="widget_apps_4063420628_91942"></a>ウィジェットの階層の構築</h2>
+            <p>まず、WIDGET_*関数を使ってウィジェットの階層を構築する必要があります。最初に、WIDGET_BASE関数で<i>トップレベルベース</i>を作成します。</p>
+            <p>ほかのウィジェット作成関数（WIDGET_BUTTON、CW_PDMENUなど）を組み合わせて、ウィジェットアプリケーションのユーザインタフェイスを作成し、構成します。この時点では、ウィジェットは<i>リアライズされていません</i>。ウィジェットはIDLのウィジェットレコードとしてだけ存在し、画面上には何も作成も表示もされていません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ウィジェットアプリケーションには、複数のトップレベルのベースウィジェットを頂点とする、複数のウィジェットの階層を含めることができます。ウィジェットの階層の階層の作成については、<a href="using_multiple_widget_hi.html#widget_techniques_4218446668_109965">複数のウィジェットの階層の使用</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1041972"></a><a name="widget_apps_4063420628_34391"></a>イベント処理ルーチンの用意</h2>
+            <p>ウィジェットアプリケーションに何かを<i>させる</i>には、イベントを調べ、とるべき処理を決め、その処理を実行するルーチンを用意する必要があります。処理には、計算、グラフィックスの表示、ウィジェットインタフェイス自体の更新などがあります。</p>
+            <p>最高のパフォーマンスを得るには、イベント処理ルーチンをできるだけ速く実行し、呼び出し元のルーチンに戻る必要があります。イベント処理ルーチンの実行中は、ウィジェットはユーザの入力に応答しません。ウィジェットベースのプログラムは、ユーザが発生させるイベントを待ち、できるだけ速く処理して、次のイベントを待つ状態に戻るべきです。イベントの処理は、<a href="widget_event_processing.html#widget_apps_4063420628_1042201">ウィジェットイベントの処理</a>で詳しく説明します。</p>
+            <p>イベント処理ルーチンは、<a href="../../../ref/widget_control.html">WIDGET_CONTROL</a>プロシージャを使ってウィジェットを操作できます。次のような操作ができます。</p>
+            <ul>
+                <li>APPEND、GET_VALUE、SET_VALUEキーワードを使って、ウィジェットの値（<a href="widget_programming_conce.html#widget_apps_4063420628_1041838">ウィジェットの値</a>を参照）を取得または変更する。</li>
+                <li>GET_UVALUEキーワードとSET_UVALUEキーワードを使って、ウィジェットのユーザ値を取得または変更する（ユーザ値は<a href="widget_user_values.html#widget_apps_4063420628_1042184">ウィジェットのユーザ値</a>で説明します）。</li>
+                <li>MAPキーワードを使って、ウィジェットをマップまたはアンマップする。アンマップされたウィジェットは画面から取り除かれて見えなくなりますが、メモリ上には存在し続けます。</li>
+                <li>SENSITIVEキーワードを使って、ウィジェットを操作可能にするかどうかを変更する。ウィジェットは、外観を変えて（多くの場合、灰色になるか、テキストを破線で表示して）操作できないことを示し、ユーザの入力をすべて無視します。ウィジェットからイベントを受け取ると都合が悪いとき（たとえば、プログラムがほかのソースからの入力を待っているとき）に、ウィジェットを操作できない状態にすると便利です。</li>
+                <li>SET_BUTTONキーワードを使って、トグルボタンの設定を変更する。</li>
+                <li>SHOWキーワードを使って、ウィジェットの階層を画面上のほかのウィンドウの後ろに移動したり、前面に出したりする。</li>
+                <li>HOURGLASSキーワードを設定して、アプリケーションが処理中でユーザの操作に応答できない間、「砂時計」カーソルを表示する（<a href="manipulating_widgets.html#widget_apps_4063420628_1042097">時間のかかる処理の表示</a>を参照）。</li>
+            </ul>
+            <h2 class="API"><a name="widget_apps_4063420628_1041999"></a><a name="widget_apps_4063420628_19603"></a>ウィジェットのリアライズ</h2>
+            <p>ウィジェットの階層を表すIDLのウィジェットレコードを、プラットフォーム固有のユーザインタフェイスツールキットの要素のセットに変換するには、WIDGET_CONTROLプロシージャのREALIZEキーワードを使います。リアライズの前にウィジェットを明示的に<i>アンマップ</i>していなければ、REALIZEキーワードによってウィジェットが画面に表示されます。詳細は、<a href="manipulating_widgets.html#widget_apps_4063420628_1042022">ウィジェットの操作</a>を参照してください。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042005"></a><a name="widget_apps_4063420628_89692"></a>XMANAGERへのプログラムの登録</h2>
+            <p>ウィジェットアプリケーションは、XMANAGERプロシージャに登録されると、イベントが通知されるのを待ち、イベント処理ルーチンで指定したとおりに応答します。</p>
+            <p>イベントは、XMANAGERがWIDGET_EVENT関数を使って取得し、IDLの構造体変数の形で呼び出し元のルーチン（イベントハンドラ）に渡します。ウィジェットのタイプごとに、返す構造体のタイプが異なります。これは、個々のウィジェット作成関数のドキュメントに記載されています。すべてのイベント構造体には、<code>ID</code>、<code>TOP</code>、<code>HANDLER</code>という名前の3つのロング整数の共通の要素があります。</p>
+            <ul>
+                <li><code>ID</code>は、イベントを発生させたウィジェットのウィジェットIDです。</li>
+                <li><code>TOP</code>は、イベントを発生させたウィジェットを含むトップレベルベースのウィジェットIDです。</li>
+                <li><code>HANDLER</code>は、イベントハンドラ関数で重要です。イベントハンドラ関数は、この章で後述します。</li>
+            </ul>
+            <p>イベントが発生すると、XMANAGERは、プログラムが指定したイベント処理プロシージャにイベント構造体を渡し、イベントハンドラがイベントに応じた適切な処理を行います。このため、複数のウィジェットアプリケーションを同時に実行できます。XMANAGERが、イベントを適切なルーチンに振り分けます。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042016"></a><a name="widget_apps_4063420628_93204"></a>アプリケーションの操作</h2>
+            <p>ウィジェットアプリケーションがリアライズされてXMANAGERに登録されると、ユーザはアプリケーションを操作して、アプリケーションが目的とする作業を行えます。</p>
+            <h2 class="API"><a name="widget_apps_4063420628_1042019"></a><a name="widget_apps_4063420628_57729"></a>ウィジェットの破棄</h2>
+            <p>アプリケーションが終了したら（通常は、ユーザが「Done」ボタンや「Quit」ボタンをクリックしたとき）、WIDGET_CONTROLプロシージャのDESTROYキーワードを使ってウィジェットの階層を破棄します。これにより、階層に関係するすべてのリソースが解放され、階層が画面から取り除かれます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Widget_Application_Lifec.html">https://www.nv5geospatialsoftware.com/docs/Widget_Application_Lifec.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Widget_Application_Lifec.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

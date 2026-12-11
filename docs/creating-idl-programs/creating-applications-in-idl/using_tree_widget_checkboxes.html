@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ツリーウィジェットのチェックボックスの使用 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Using_Tree_Widget_Checkboxes.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Using_Tree_Widget_Checkboxes.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ツリーウィジェットのチェックボックスの使用</h1>
+            <p><a href="../../../ref/widget_tree.html#W_811389549_995819">WIDGET_TREE</a>関数の<a href="../../../ref/widget_tree.html#CHECKBOX">CHECKBOX</a>キーワードを使うと、ツリーウィジェットにチェックボックスを作成できます。チェックボックスの状態を制御するには、<a href="../../../ref/widget_tree.html#CHECKED">CHECKED</a>キーワードを使います。次の画像は、ツリーウィジェットのノードのチェックされたノードを示しています。フォルダの横の塗りつぶされた四角は、フォルダの子ノードの一部がチェックされ、一部がチェックされていない、混在したチェック状態を示します。</p>
+            <p>
+                <img src="../../../img/ef75bbae930fd771.png" alt="Checkboxes in a widget tree">
+            </p>
+            <h2 class="API">チェックボックスの例</h2>
+            <p>この例は、一部のノードにチェックボックスがある簡単なツリーを示します。ツリーのルートのイベントハンドラには、ノードの子孫と祖先の状態を設定するビジネスロジックが追加されています。フォルダのノードをチェックすると、すべての子ノードが「checked」に設定されます。ノードのチェックを外すと、すべての祖先が、ほかのノードの状態に応じて「unchecked」または「mixed」に変わります。</p>
+            <p class="Code">; This routine sets all descendants of a node</p>
+            <p class="Code">; to the given check state.</p>
+            <p class="Code">PRO MY_TREE_UPDATE_DESCENDANTS, node, state</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Get an array of all child nodes.</p>
+            <p class="Code_Indented">children = WIDGET_INFO( node, /ALL_CHILDREN )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF ( children[0] EQ 0 ) THEN RETURN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Set the check-state of each child and then recursively</p>
+            <p class="Code_Indented">; update their children</p>
+            <p class="Code_Indented">FOREACH c, children DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;WIDGET_CONTROL, c, SET_TREE_CHECKED = state</p>
+            <p class="Code_Indented">&nbsp;&nbsp;MY_TREE_UPDATE_DESCENDANTS, c, state</p>
+            <p class="Code_Indented">ENDFOREACH</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; This routine sets the check state of all tree widget ancestors of a</p>
+            <p class="Code">; node. The main rule is that if all children are checked or</p>
+            <p class="Code">; all are unchecked then the parent gets the check-state of the</p>
+            <p class="Code">; children. If at least one, but not all, children are unchecked</p>
+            <p class="Code">; or mixed then the parent gets the state of mixed.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO MY_TREE_UPDATE_ANCESTORS, node</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Get the parent and proceed only if it is a tree widget</p>
+            <p class="Code_Indented">parent = WIDGET_INFO( node, /parent )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF ( parent NE 0 AND WIDGET_INFO( parent, /type ) EQ 11 ) THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Get statistics on the children:</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; - number of children that are checked (value of 1)</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; - number of children that are mixed (value of 2)</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; - total number of children of any state</p>
+            <p class="Code_Indented">&nbsp;&nbsp;children = WIDGET_INFO( parent, /all_children )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;nOnes = TOTAL( WIDGET_INFO( children, /TREE_CHECKED ) eq 1 )</p>
+            <p class="Code_Indented">&nbsp;&nbsp;nTwos = TOTAL( WIDGET_INFO( children, /TREE_CHECKED ) eq 2 )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;nChildren = N_ELEMENTS( children )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Figure out the state of the parent node</p>
+            <p class="Code_Indented">&nbsp;&nbsp;IF ( nOnes EQ nChildren ) THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newState = 1</p>
+            <p class="Code_Indented">&nbsp;&nbsp;ENDIF ELSE IF ( nOnes GE 1 || nTwos GE 1 ) THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newState = 2</p>
+            <p class="Code_Indented">&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newState = 0</p>
+            <p class="Code_Indented">&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Apply the new state and recursively repeat on the next ancestor</p>
+            <p class="Code_Indented">&nbsp;&nbsp;WIDGET_CONTROL, parent, SET_TREE_CHECKED = newState</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;MY_TREE_UPDATE_ANCESTORS, parent</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the event handlers</p>
+            <p class="Code">PRO TREE_CHECKBOX_EXAMPLE_EVENT, e</p>
+            <p class="Code">END</p>
+            <p class="Code">PRO HANDLE_TREE_EVENT, e</p>
+            <p class="Code">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">HELP, e, /STRUCTURE</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF ( e.type EQ 2 ) THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;MY_TREE_UPDATE_DESCENDANTS, e.id, e.state</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;MY_TREE_UPDATE_ANCESTORS, e.id</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; This is the widget creation routine</p>
+            <p class="Code">PRO TREE_CHECKBOX_EXAMPLE</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Create a top level base</p>
+            <p class="Code_Indented">topLevelBase = WIDGET_BASE( $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;XOFFSET = 200, YOFFSET = 100 )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Create the tree</p>
+            <p class="Code_Indented">root = WIDGET_TREE( topLevelBase, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;event_pro = 'HANDLE_TREE_EVENT' )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Create the first folder without a checkbox</p>
+            <p class="Code_Indented">f1 = WIDGET_TREE( ROOT, /FOLDER, /EXPANDED, VALUE = 'Folder 1' )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Create the nodes with checkboxes.</p>
+            <p class="Code_Indented">; Check some of the boxes (CHECKED = 1)</p>
+            <p class="Code_Indented">n11 = WIDGET_TREE( f1, VALUE = 'Node 11', /CHECKBOX, CHECKED = 0 )</p>
+            <p class="Code_Indented">n12 = WIDGET_TREE( f1, VALUE = 'Node 12', /CHECKBOX, CHECKED = 1 )</p>
+            <p class="Code_Indented">n13 = WIDGET_TREE( f1, VALUE = 'Node 13', /CHECKBOX, CHECKED = 0 )</p>
+            <p class="Code_Indented">n14 = WIDGET_TREE( f1, VALUE = 'Node 14', /CHECKBOX, CHECKED = 1 )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Create the second folder and child nodes with checkboxes.</p>
+            <p class="Code_Indented">; Checkboxes are not checked on creation.</p>
+            <p class="Code_Indented">f2 = WIDGET_TREE( ROOT, /FOLDER, /EXPANDED, /CHECKBOX, VALUE = 'Folder 2' )</p>
+            <p class="Code_Indented">n21 = WIDGET_TREE( f2, VALUE = 'Node 21' )</p>
+            <p class="Code_Indented">f22 = WIDGET_TREE( f2, /FOLDER, VALUE = 'Folder 22' )</p>
+            <p class="Code_Indented">n221 = WIDGET_TREE( f22, VALUE = 'Node 221' )</p>
+            <p class="Code_Indented">n222 = WIDGET_TREE( f22, VALUE = 'Node 222' )</p>
+            <p class="Code_Indented">n23 = WIDGET_TREE( f2, VALUE = 'Node 23' )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Realize the widgets</p>
+            <p class="Code_Indented">WIDGET_CONTROL, topLevelBase, /REALIZE</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">XMANAGER, 'TREE_CHECKBOX_EXAMPLE', topLevelBase, /NO_BLOCK</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Using_Tree_Widget_Checkboxes.html">https://www.nv5geospatialsoftware.com/docs/Using_Tree_Widget_Checkboxes.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Using_Tree_Widget_Checkboxes.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

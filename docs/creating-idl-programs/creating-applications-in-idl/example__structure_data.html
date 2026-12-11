@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例: テーブルウィジェットでの構造体のデータ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Example__Structure_Data.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Example__Structure_Data.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_table_1174167527_105296"></a>例: テーブルウィジェットでの構造体のデータ</h1>
+            <p>次のプロシージャは、同じ構造体のデータを、行優先の形式と列優先の形式の2つのテーブルウィジェットに表示する、簡単なアプリケーションを作成します。</p>
+            <p>この例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>table_widget_example2.pro</code>に含まれています。IDLのコマンドプロンプトで<code>table_widget_example2</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT table_widget_example2.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。</p>
+            <p class="Code">; Event-handler routine for 'Quit' button</p>
+            <p class="Code">PRO table_widget_example2_quit_event, ev</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine.</p>
+            <p class="Code">PRO table_widget_example2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create some structure data.</p>
+            <p class="Code">&nbsp;&nbsp;d0={planet:'Mercury', orbit:0.387, radius:2439, moons:0}</p>
+            <p class="Code">&nbsp;&nbsp;d1={planet:'Venus', orbit:0.723, radius:6052, moons:0}</p>
+            <p class="Code">&nbsp;&nbsp;d2={planet:'Earth', orbit:1.0, radius:6378, moons:1}</p>
+            <p class="Code">&nbsp;&nbsp;d3={planet:'Mars', orbit:1.524, radius:3397, moons:2}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Combine structure data into a vector of structures.</p>
+            <p class="Code">&nbsp;&nbsp;data = [d0, d1, d2, d3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create labels for the rows or columns of the table.</p>
+            <p class="Code">&nbsp;&nbsp;labels = ['Planet', 'Orbit Radius (AU)', 'Radius (km)', 'Moons']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; To make sure the table looks nice on all platforms,</p>
+            <p class="Code">&nbsp;&nbsp;; set all column widths to the width of the longest string</p>
+            <p class="Code">&nbsp;&nbsp;; that can be a header.</p>
+            <p class="Code">&nbsp;&nbsp;max_strlen = strlen('Orbit Radius (AU)')</p>
+            <p class="Code">&nbsp;&nbsp;maxwidth = max_strlen * !d.x_ch_size + 6   ; ... + 6 for padding</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create base widget, two tables (column- and row-major,</p>
+            <p class="Code">&nbsp;&nbsp;; respectively), and 'Quit' button.</p>
+            <p class="Code">&nbsp;&nbsp;base = WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;table1 = WIDGET_TABLE(base, VALUE=data, /COLUMN_MAJOR, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ROW_LABELS=labels, COLUMN_LABELS='', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;COLUMN_WIDTHS=maxwidth, /RESIZEABLE_COLUMNS)</p>
+            <p class="Code">&nbsp;&nbsp;table2 = WIDGET_TABLE(base, VALUE=data, /ROW_MAJOR, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ROW_LABELS='', COLUMN_LABELS=labels, /RESIZEABLE_COLUMNS)</p>
+            <p class="Code">&nbsp;&nbsp;b_quit = WIDGET_BUTTON(base, VALUE='Quit', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;EVENT_PRO='table_widget_example2_quit_event')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the widths of the columns of the first table.</p>
+            <p class="Code">&nbsp;&nbsp;; Note that we must realize the widgets before retrieving</p>
+            <p class="Code">&nbsp;&nbsp;; this value.</p>
+            <p class="Code">&nbsp;&nbsp;col_widths = WIDGET_INFO(table1, /COLUMN_WIDTHS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; We need the following trick to get the first column (which is</p>
+            <p class="Code">&nbsp;&nbsp;; a header column in our first table) to reset to the width of</p>
+            <p class="Code">&nbsp;&nbsp;; our data columns. The initial call to keyword COLUMN_WIDTHS</p>
+            <p class="Code">&nbsp;&nbsp;; above only set the data column widths.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, table1, COLUMN_WIDTHS=col_widths[0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;USE_TABLE_SELECT=[-1,-1,3,3]</p>
+            <p class="Code">&nbsp;&nbsp;; This call gives table 2 the same cell dimensions as table 1</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, table2, COLUMN_WIDTHS=col_widths[0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;USE_TABLE_SELECT=[-1,-1,3,3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Call XMANAGER to manage the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'table_widget_example2', base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>この例では、次の点に注目してください。</p>
+            <ul>
+                <li>デフォルトでは、列と行のタイトルには、列または行のインデックスが入ります。列または行のタイトルを完全に取り除くには、COLUMN_LABELSキーワードまたはROW_LABELSキーワードの値を空の文字列（<code>''</code>）に設定します。</li>
+                <li>行優先のテーブルの行タイトルの列の幅を設定するには、USE_TABLE_SELECTキーワードを使って列<code>-1</code>を選択する必要があります。</li>
+            </ul>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Example__Structure_Data.html">https://www.nv5geospatialsoftware.com/docs/Example__Structure_Data.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Example__Structure_Data.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ユーザインタフェイスの中でのヘルプの提供 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Providing_Help_Within_th.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Providing_Help_Within_th.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ユーザインタフェイスの中でのヘルプの提供</h1>
+            <p>外部のウィンドウにヘルプファイルを表示しなくても、ウィジェットアプリケーションのユーザにヘルプやフィードバックを提供する方法はたくさんあります。次の手法は、より完全なオンラインヘルプのファイルの代わりにはならないとしても、それを補うことができます。</p>
+            <h2 class="API">ツールチップ</h2>
+            <p>ツールチップは、マウスカーソルをボタンウィジェットやドローウィジェットの上に数秒間置いたときに表示される短いテキスト文字列です。多くの場合、ツールチップだけでボタンの機能をユーザに思い出させられるので、ユーザがより詳しいドキュメントを参照する必要がなくなります。</p>
+            <p>
+                <img src="../../../img/d757d52248e9e030.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999767px;margin-bottom: 5.999752px;" alt="">
+            </p>
+            <p>ツールチップは、WIDGET_BUTTON関数のTOOLTIPキーワードの値としてテキスト文字列を指定して作成します。</p>
+            <p class="Code">DoneButton = WIDGET_BUTTON(base, VALUE='Done', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TOOLTIP='Click here to close the application')</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ドローウィジェットでもツールチップを表示できます。</p>
+            <h2 class="API">ステータス行</h2>
+            <p>ウィジェットインタフェイスにステータス行を含めて更新すると、操作の状態やインタフェイス要素の機能について、ユーザにフィードバックを提供できます。ステータス行は一般にインタフェイスの下部に置き、ユーザがインタフェイス要素の上でマウスカーソルを動かしたときや、アプリケーションの状態が変わったときに更新します。</p>
+            <p>
+                <img src="../../../img/bc220d527763aece.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999752px;margin-bottom: 5.999752px;" alt="">
+            </p>
+            <p>次の例は、マウスカーソルが一連のボタンの上を動くのに合わせて、ステータス行を更新する方法を示します。同様のコードで、ほかのイベントが起きたときにラベルウィジェットの値を更新することもできます。結果を見るには、コードをIDLエディタのウィンドウに貼り付けて<code>label_update.pro</code>として保存し、コンパイルして実行してください。</p>
+            <p class="Code">; Event-handler routine</p>
+            <p class="Code">PRO label_update_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; If the event is a tracking event, update the label widget.</p>
+            <p class="Code">IF (TAG_NAMES(ev, /STRUCTURE) EQ 'WIDGET_TRACKING') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, GET_UVALUE=label  </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.ID, GET_VALUE=val, GET_UVALUE=uval</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, label, SET_VALUE=uval</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, label, SET_VALUE=uval</p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; If the event is a button event, and comes from Button 2,</p>
+            <p class="Code">; then destroy the application.</p>
+            <p class="Code">IF (TAG_NAMES(ev, /STRUCTURE) EQ 'WIDGET_BUTTON') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.ID, GET_VALUE=val</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (val EQ 'Button 2') THEN WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine</p>
+            <p class="Code">PRO label_update</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">base=WIDGET_BASE(/COLUMN, XSIZE=200)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set the button widgets to generate tracking events, so we</p>
+            <p class="Code">; know when the mouse cursor is over them.</p>
+            <p class="Code">b1 = WIDGET_BUTTON(base, VALUE='Button 1', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UVALUE='Button One does nothing', /TRACKING_EVENTS)</p>
+            <p class="Code">b2 = WIDGET_BUTTON(base, VALUE='Button 2', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UVALUE='Button Two closes the application', /TRACKING_EVENTS)</p>
+            <p class="Code">label = WIDGET_LABEL(base, XSIZE=190, /SUNKEN_FRAME)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set the user value of the base widget equal to the widget ID</p>
+            <p class="Code">; of the label widget.</p>
+            <p class="Code">WIDGET_CONTROL, base, SET_UVALUE=label</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Realise the widgets and call XMANAGER.</p>
+            <p class="Code">WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">XMANAGER, 'label_update', base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">テキストウィジェット</h2>
+            <p>ステータス行に収まりきらない量のテキストを表示するには、アプリケーションのインタフェイスにテキストウィジェットを含めます。ユーザの操作に応じてテキストウィジェットの値を更新する手順は、上のステータス行の例で説明した手順と同様です。</p>
+            <p>アプリケーションのインタフェイスの本体に収まりきらない、より大きなテキストのかたまりを表示するには、<a href="../../../ref/xdisplayfile.html">XDISPLAYFILE</a>プロシージャを使うことを検討してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Providing_Help_Within_th.html">https://www.nv5geospatialsoftware.com/docs/Providing_Help_Within_th.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Providing_Help_Within_th.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

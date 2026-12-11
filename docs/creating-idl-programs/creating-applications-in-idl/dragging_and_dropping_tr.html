@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ツリーノードのドラッグアンドドロップ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Dragging_and_Dropping_Tr.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Dragging_and_Dropping_Tr.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_tree_1678712652_222913"></a>ツリーノードのドラッグアンドドロップ</h1>
+            <p>IDLバージョン6.3以降では、ユーザが、1つのツリーウィジェットの中で、ツリーウィジェットの間で、またはツリーウィジェットからドローウィジェットへ、ツリーノードをドラッグできるアプリケーションを作成できます。状況に応じて、ドラッグされたツリーノードは、新しい位置にコピーされる（ソースのノードはそのまま残る）か、新しい位置に移動されます（ソースのノードは取り除かれる）。IDLには、ユーザがツリーノードをドラッグアンドドロップしたときのアプリケーションの正確な動作を定義するための、さまざまな制御の手段があります。</p>
+            <p>この節では、次のトピックを説明します。</p>
+            <ul>
+                <li><a href="#widget_tree_1678712652_218866">ドラッグアンドドロップのユーザインタフェイス</a></li>
+                <li><a href="#widget_tree_1678712652_218919">ドラッグアンドドロップ機能の実装</a></li>
+                <li><a href="tree_widget_drag_and_dro.html#widget_tree_1678712652_219112">ツリーウィジェットのドラッグアンドドロップの例</a></li>
+            </ul>
+            <h2 class="API"><a name="widget_tree_1678712652_218866"></a>ドラッグアンドドロップのユーザインタフェイス</h2>
+            <p>ドラッグアンドドロップ機能をサポートするIDLプログラムのユーザにとって、ドラッグアンドドロップの操作はプラットフォームのガイドラインに従います。ユーザは、マウスの左ボタンで1つ以上のノードを選択し、ボタンを押したままドラッグします。ノードをドラッグしているときは、カーソルによって、どこにドロップできるか（上、ノード上、下）、またはドロップできないかが示されます。必要に応じて、カーソルに+の記号を含めて、コピーと移動の操作の違いを示せます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsプラットフォームでは、カーソルはマウスポインタの下にあるノードの不透明なコピーを表示しますが、選択されてドラッグされていても、選択されたすべてのノードは表示しません。UNIXプラットフォームでは、ドラッグ中であることを示すカーソルだけが表示されます。</p>
+            <p>IDLのツリーウィジェットは、プラットフォーム固有のデフォルトのドラッグアンドドロップの動作に加えて、次の動作を実装しています。</p>
+            <ul>
+                <li>ツリーウィジェットに縦のスクロールバーがある場合、ウィジェットの上端や下端の領域にノードをドラッグすると、自動的にスクロールして新しいノードが見えるようになります。</li>
+                <li>ユーザが1つ以上のノードを新しい位置にドラッグした後、マウスのボタンを離す前にEscapeキーを押すと、ドラッグ操作はキャンセルされます。</li>
+            </ul>
+            <p>ユーザが選択したノードをドラッグすると、ドラッグアンドドロップのカーソルが変わり、現在の位置にドロップできるかどうかを示します。ドラッグアンドドロップのカーソルの表示は、プラットフォームによって異なります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ノードの<br>配置</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Windows</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>UNIX</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-weight: bold;">
+                            <p>上</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対象のノードの上の横線</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>上向きに曲がった矢印</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><b>ノード上</b></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>対象のノードが強調表示される</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>まっすぐな矢印</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="font-weight: bold;">
+                            <p>下</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対象のノードの下の横線</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>下向きに曲がった矢印</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><b>不可</b></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>斜線の入った円</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>斜線の入った円</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>次の図は、<i>Jaguar</i>という名前のノードの後、ノードのカテゴリ<i>Spotted</i>の中に、ノード（ここでは<i>Leopard</i>という名前）を挿入するときの、ドラッグアンドドロップのカーソルの外観を示しています。</p>
+            <p>
+                <img src="../../../img/3e7884b06c6e4a98.gif" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>どのノードをコピーまたは移動するか、どこに置くか、移動先のツリーの最終的な状態は、最終的にIDLのアプリケーションが制御します。たとえば、IDLのアプリケーションは、前の選択の復元を行わずに、新しくコピーしたノードを選択することもできます。</p>
+            <h2 class="API"><a name="widget_tree_1678712652_218919"></a>ドラッグアンドドロップ機能の実装</h2>
+            <p>ドラッグアンドドロップ機能は、デフォルトでは有効になっていません。ツリーウィジェットを含むIDLアプリケーションを作成するときに、ドラッグアンドドロップの動作を有効にして、ツリーウィジェットのノードをコピー、移動、または並べ替えられるようにできます。この節では、アプリケーションにドラッグアンドドロップ機能を実装するのに必要な手順を説明します。</p>
+            <p>ツリーウィジェットのアプリケーションにドラッグアンドドロップ機能を実装するには、3つの手順が必要です。</p>
+            <ol>
+                <li value="1"><a href="#widget_tree_1678712652_218927">ノードをドラッグできるようにする</a>。ノードまたはノードのグループをドラッグできることを、明示的に指定する必要があります。</li>
+                <li value="2"><a href="#widget_tree_1678712652_218938">ドラッグ通知への応答（コールバック）</a>。ユーザがノードをドラッグすると、IDLは<i>通知</i>を発生させ、<i>コールバック関数</i>に渡します。単純な状況ではデフォルトのコールバック関数を使い、特別な状況や複雑な状況に対処するには独自のコールバック関数を作成できます。ドラッグ通知を使うと、ドロップを許可するかどうかと、どこに許可するかを制御できます。</li>
+                <li value="3"><a href="#widget_tree_1678712652_219122">ドロップイベントへの応答</a>。ユーザがマウスのボタンを離して選択したノードをドロップすると、IDLは<i>ドロップイベント</i>を発生させます。ドロップイベント構造体に含まれる情報を使って、ツリーウィジェットをコピー、移動、またはそのほかの方法で変更できます。</li>
+            </ol>
+            <h3>ドラッグアンドドロップのプロパティは継承される</h3>
+            <p>ツリーウィジェットのノードのドラッグアンドドロップ関連のプロパティ（DRAG_NOTIFYキーワード、DRAGGABLEキーワード、DROP_EVENTSキーワードの値）は継承されます。つまり、あるツリーノードに対してこれらのキーワードの値を明示的に設定しない限り、そのノードは親の値を継承します。したがって、これらの値をツリーのルートノードに設定し、子ノードには設定しなければ、すべてのノードがルートノードに指定した値を持ちます。</p>
+            <p>継承は動的です。つまり、ツリーウィジェットを作成した後に、（ドラッグアンドドロップ操作による親の変更や、WIDGET_CONTROLの呼び出しによって）継承されるプロパティの値が変わると、継承しているすべてのノードの値も変わります。この種類の継承の利点の1つは、ノードがコピーや移動されるときに、自身のプロパティの設定を保持しないことです。たとえば、これを利用して、フォルダにプロパティを設定し、項目をドロップすることはできても、外にドラッグすることはできないフォルダを作成できます。</p>
+            <p>ドラッグアンドドロップ関連のプロパティは、すべて<a href="../../../ref/widget_info.html">WIDGET_INFO</a>関数で調べられます。</p>
+            <h3><a name="widget_tree_1678712652_218927"></a>ノードをドラッグできるようにする</h3>
+            <p>ツリーウィジェットのノードのDRAGGABLEプロパティの値（<a href="../../../ref/widget_tree.html#W_811389549_995819">WIDGET_TREE</a>のDRAGGABLEキーワード、または<a href="../../../ref/widget_control.html">WIDGET_CONTROL</a>のSET_DRAGGABLEキーワードで設定）は、そのノードからドラッグアンドドロップ操作を開始できるかどうかを決めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ツリーノードをドラッグできるかどうかは、ドロップできるかどうかとは独立しています。ノードをドラッグできるようにすると、ドロップもできるようになりますが、ドロップできる場所がないこともありえます。ユーザがノードをドロップできるようにする方法については、<a href="#widget_tree_1678712652_218938">ドラッグ通知への応答（コールバック）</a>を参照してください。</p>
+            <p>ツリーウィジェットで複数の選択ができる場合（ツリーのルートノードにMULTIPLEキーワードが設定されている場合）、ユーザがドラッグできるノードとドラッグできないノードを混ぜて選択することがありえます。ユーザがドラッグできるノードを動かして、この混在した選択をドラッグしようとした場合は、IDLのアプリケーションでドロップを許可するかどうかを決める必要があります。この状況に対処するには、いくつかの方法があります。</p>
+            <ul>
+                <li><b>問題を防ぐ</b>: 選択イベントに応答して選択をプログラムで変更し、正しい選択にすることで、ユーザが混在した選択を作れないようにします。</li>
+                <li><b>すべてのドロップを拒否する</b>: ドラッグ通知のコールバックを使って選択（ドラッグされた項目）を調べ、選択された項目にドラッグできないものが1つでもあれば、すべてのドロップを拒否します。</li>
+                <li><b>ドラッグは許可するが、ノードの一部だけをドロップする</b>: <a href="../../../ref/widget_tree_move.html#W_811389549_1222300">WIDGET_TREE_MOVE</a>ルーチンを呼び出す前に、選択されたノードの一覧を調べる（必要に応じて変更する）ルーチンを作成します。または、独自のコピー・移動のルーチンを作成します。</li>
+            </ul>
+            <h3><a name="widget_tree_1678712652_218938"></a>ドラッグ通知への応答（コールバック）</h3>
+            <p>ユーザが選択したノードのグループを別のノードの上にドラッグすると、IDLは、選択がドラッグされた先のノードの<i>ドラッグ通知のコールバック</i>として定義されたルーチンを自動的に呼び出します。ドラッグ通知のコールバックの目的は、ドラッグされたノードをどこにドロップできるかについての情報をウィジェットシステムに提供し、現在の位置にノードをドロップできるかどうかをユーザに示すようにカーソルの表示を変えられるようにすることです。IDLのアプリケーションのプログラマは、独自のコールバック関数を指定して、デフォルトの動作を変更できます。ドラッグ通知のコールバックは、WIDGET_TREEのDRAG_NOTIFYキーワード、またはWIDGET_CONTROLのSET_DRAG_NOTIFYキーワードで指定します。</p>
+            <p>ドラッグ通知は、ドラッグの修飾キーの状態が（押されるか離されて）変わったときにも発生します。デフォルトのドラッグ通知のコールバックを変更する場合は、この情報を使って、ドラッグのカーソルにプラス記号（<code>+</code>）を付けられます。</p>
+            <p>ノードごとに別々のドラッグ通知のコールバック関数を指定できます。特定のノードにコールバックを指定しなかった場合、そのノードは親ノードに定義されたコールバックを継承します。特定のノードのどの祖先にもコールバックが定義されていない場合は、デフォルトのコールバックが使われます。</p>
+            <h4>ドラッグ通知のコールバックの戻り値</h4>
+            <p>ドラッグ通知のコールバック関数は、次の値のOR&nbsp;演算で計算した整数値を返します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ドロップできない</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>上にドロップできる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>そこにドロップできる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>下にドロップできる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>プラスの記号を表示する</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>たとえば、ドラッグ通知のコールバックが7を返した場合、ドラッグされたノードを、現在選択されているノードの上、ノード上、下のいずれにもドロップできることを意味します。コールバックが10を返した場合、ドラッグされたノードは現在のノードの上に重ねて（上や下にはできませんが）ドロップでき、カーソルにはプラス記号の表示が含まれます。</p>
+            <h4>デフォルトのドラッグ通知のコールバック</h4>
+            <p>特定のノードとそのどの祖先にも関数が指定されていない場合は、デフォルトのドラッグ通知のコールバック関数が使われます。デフォルトのコールバックの戻り値は、対象のノードの位置と、（フォルダの場合は）展開されているかどうかによって決まります。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ツリーウィジェットの<br>ノードのタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>展開</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>戻り値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ルート</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ノード上</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td rowspan="2" class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>フォルダ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>上、ノード上、下</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>上、ノード上</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>リーフ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>上、下</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>デフォルトのコールバックは、ドラッグされたノードと移動先の比較も行います。移動先が、ドラッグされたノードのいずれかと一致するか、その子孫である場合、デフォルトのコールバックは0を返します。最後に、移動先がドロップイベントを発生させない（DROP_EVENTS = 0）場合も、デフォルトのコールバックは0を返します。</p>
+            <h4>独自のドラッグ通知のコールバックの作成</h4>
+            <p>ドラッグ通知のコールバック関数のシグネチャは次のとおりです。</p>
+            <p class="Code">FUNCTION <i>Callback_Function_Name</i>, <i>Destination</i>, <i>Source</i>, $<br><i>&nbsp;&nbsp;&nbsp;Modifiers, Default</i></p>
+            <p>ここで、</p>
+            <ul>
+                <li><i>Callback_Function_Name</i>は、コールバック関数の名前です。</li>
+                <li><i>Destination</i>は、ドラッグのカーソルが現在置かれているノードのウィジェットIDです。</li>
+                <li><i>Source</i>は、ソースのツリーのウィジェットIDです。WIDGET_INFOのTREE_SELECTキーワードまたはTREE_DRAG_SELECTキーワードを使うと、ここから、選択されたノードの一覧を表すウィジェットIDの一覧を取得できます。</li>
+                <li>
+                    <p><i>Modifiers</i>は、現在押されている修飾キーに応じて、次の値のORをとって計算した整数値です。</p>
+                    <p>
+                    </p>
+                    <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                        <colgroup><col class="TableStyle-Description-Column-Column1">
+                        <col class="TableStyle-Description-Column-Column1">
+                        </colgroup><thead>
+                            <tr class="TableStyle-Description-Head-Header1">
+                                <td class="TableStyle-Description-HeadE-Column1-Header1">
+                                    <p>値</p>
+                                </td>
+                                <td class="TableStyle-Description-HeadD-Column1-Header1">
+                                    <p>修飾キー</p>
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>1</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>Shift</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                    <p>2</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                    <p>Control</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>4</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>Caps Lock</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyB-Column1-Body2">
+                                    <p>8</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyA-Column1-Body2">
+                                    <p>Alt</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
+                <li><i>Default</i>は、デフォルトのドラッグ通知のコールバックが返す値です。ノードをドロップできる場所の条件がデフォルトの条件と似ている場合は、この値を使うと、コールバックのコードを大幅に簡単にできます。</li>
+            </ul>
+            <p>戻り値は、移動先のウィジェットに対してどこでドロップできるかと、ドラッグのカーソルに「+」の記号を表示するかどうかを、上の表のとおりに示す必要があります。</p>
+            <p>ドラッグ通知のコールバックを書くときは、あるノードの「上」が別のノードの「下」でもありうることに注意してください。また、「上」「ノード上」「下」の概念は、移動先のノードの階層のレベルに対する相対的なものです。たとえば、あるノードが最後の（一番下の）ノードの場合、そのノードで定義される「下」は、親ノードにとっての「下」とは異なる位置です。デフォルトのコールバックはこれらの違いを考慮しており、開いているフォルダの下にはドロップできないようにして、ドロップされたノードがフォルダの中に入るのか下に入るのかが紛らわしくならないようにしています。</p>
+            <p>ドラッグ通知のコールバックを書くときは、次のことに注意してください。</p>
+            <ol>
+                <li value="1">ドラッグのコールバックは、すばやく実行されるようにします。コールバックに時間がかかりすぎると、イベントが飛ばされることがあります。ドラッグのコールバックは、カーソルの位置が変わるたびに呼び出されることを忘れないでください。</li>
+                <li value="2">ドラッグ中に、ソースと移動先のツリーを変更してはいけません。コールバックで、ソースや移動先のツリーのノードを選択、選択解除、作成、移動、削除しないでください。また、ツリーに影響するレイアウトの変更も、行わないことを強くお勧めします。</li>
+                <li value="3">ドラッグのコールバックは、CATCHステートメントを使って十分にテストしてください。ドラッグのコールバック関数で起きたエラーからは、ウィジェットシステムができるだけ回復しようとしますが、コールバック関数の中のエラーによって、キーボードとマウスの入力ができなくなることがあります。</li>
+            </ol>
+            <p class="NoteIndent"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、コールバック関数のエラーからの回復は簡単です。IDL以外の場所をクリックしてから、もう一度IDLをクリックします。UNIXシステムでは、回復するには、別の端末のセッションからIDLのセッションを強制終了する必要があるかもしれません。</p>
+            <p class="indent">次のコードは、意図的にエラーを発生させるコールバック関数と、そのエラーでIDLが動かなくなるのを防ぐのに使えるCATCHステートメントを示しています。</p>
+            <p class="Code_Indented">FUNCTION bad_callback, dest, source, modifiers, default</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; The following CATCH statement protects against UI freezes.</p>
+            <p class="Code_Indented">CATCH, Error_status</p>
+            <p class="Code_Indented">IF Error_status NE 0 THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;CATCH, /CANCEL</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;PRINT, 'Error index: ', Error_status</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;PRINT, 'Error message: ', !ERROR_STATE.MSG</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;RETURN, 0</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; The undefined variable caused an IDL interpreter error.</p>
+            <p class="Code_Indented">IF (undefined EQ 0) THEN RETURN, 7 $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;ELSE RETURN, 0</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">END</p>
+            <p>この例では、変数<code>undefined</code>が未定義なので、エラーが起きます。CATCHのブロックがこのエラーを処理し、キーボードとマウスの操作ができなくなるのを防ぎます。</p>
+            <p>コールバック関数は、ウィジェットシステムが呼び出す前に明示的に呼び出してテストすることもできます。こうすると、エラーの影響が小さい安全な状態でコールバックをテストできます。</p>
+            <p><a href="tree_widget_drag_and_dro.html#widget_tree_1678712652_219112">ツリーウィジェットのドラッグアンドドロップの例</a>では、デフォルトのコールバックと独自のコールバックのいくつかの使い方を示しています。これらの例はすべて、確実に動作する静的なコールバックを持つので、CATCHステートメントを取り除いても安全です。</p>
+            <h3><a name="widget_tree_1678712652_219122"></a>ドロップイベントへの応答</h3>
+            <p>有効なドロップ先の上でユーザがマウスのボタンを離すと、WIDGET_DROPイベントが発生します。アプリケーションのイベントハンドラで、このドロップイベントを認識して、何らかの処理を行います。ほとんどの場合、イベントハンドラは、選択されたノードを移動またはコピーするコードを呼び出します（すぐに使える移動・コピーのルーチンとして、<a href="../../../ref/widget_tree_move.html#W_811389549_1222300">WIDGET_TREE_MOVE</a>ルーチンを参照してください）が、ドロップイベントが発生したときには、どのような処理でも実行できます。</p>
+            <p>ドロップイベントの情報は、WIDGET_DROP構造体に入っています（WIDGET_DROP構造体の完全な定義は、<a href="../../../ref/widget_tree.html#W_811389549_995819">WIDGET_TREE</a>のリファレンスの<a href="../../../ref/widget_tree.html#W_811389549_1219862">DROP_EVENTS</a>を参照してください）。ドロップイベントに応答するときに重要な構造体の要素は次のとおりです。</p>
+            <ul>
+                <li><b>ID:</b> 移動先のノードのウィジェットID。このウィジェットIDとともに<a href="../../../ref/widget_info.html">WIDGET_INFO</a>のINDEXキーワードを使うと、ツリーウィジェットの中での移動先のノードのインデックスを調べられます。</li>
+                <li><b>DRAG_ID:</b> ソースのツリーウィジェットのウィジェットID。このツリーで選択されているノードが、ドラッグされているノードです。このウィジェットIDとともに<a href="../../../ref/widget_info.html">WIDGET_INFO</a>のTREE_SELECTキーワードまたはTREE_DRAG_SELECTキーワードを使うと、選択されているノードの一覧、またはドラッグされている選択の一覧を取得できます。</li>
+                <li><b>POSITION:</b> ドロップ先（IDフィールドで返される）に対するドロップの位置（上、ノード上、下）。この値と移動先のノードのインデックスを使って、ドロップされたノードを挿入する位置のインデックスを決めます。</li>
+                <li><b>MODIFIERS:</b> 修飾キーの状態を表す整数。前述の「独自のドラッグ通知のコールバックの作成」の表に示した値のOR演算で計算します。プラットフォームによっては、<b>Ctrl</b>キーをコピーのキーとして使い、<b>Ctrl</b>が押されていないときは単純な移動の操作を行うのが一般的です。</li>
+            </ul>
+            <h4>ノードのドロップに関する問題</h4>
+            <p>アプリケーションの要件はさまざまなので、IDLのドラッグアンドドロップ機能はきわめて汎用的になっています。ツリーでは、1つのノードしか選択できないことも、複数の選択ができることもあります。アプリケーションによっては、<b>Ctrl</b>キーを使ってコピーと移動の操作を区別することもあります。そのほかに、個々のアプリケーションで解決する必要のあるドラッグアンドドロップの問題には、次のものがあります。</p>
+            <ul>
+                <li><b>DRAGGABLEとして設定されていないノードのコピー</b>: IDLのウィジェットシステムは、何をコピーできるか、何がコピーされるかを規定しません。DRAGGABLEキーワードが制御するのは、ドラッグの開始だけです。アプリケーションでは、DRAGGABLEでないノードをコピーしないようにすることもできます。</li>
+                <li><b>ノードをその子孫にドラッグする</b>: デフォルトのドラッグ通知のコールバックは、ドラッグのソースまたはその子孫へのドロップをすべて無効にします。独自のドラッグ通知のコールバックを書く場合は、無限再帰を避けるために、ソースのノード（またはその子孫）へのドロップを必ず拒否してください。</li>
+                <li>
+                    <p><b>選択された親の、選択されていない子のコピー</b>: 次の図に示します。</p>
+                    <p>
+                        <img src="../../../img/1fe3eec96cf24642.gif" alt="">
+                    </p>
+                </li>
+            </ul>
+            <p class="indent"><b>treeNode12</b>をドラッグアンドドロップした場合、<b>treeNode122</b>は明示的に選択されていて、<b>treeNode121</b>は選択されていないことがわかっているとき、<b>treeNode121</b>もコピーすべきでしょうか。解決策の1つは、選択されたノードだけを個別にコピーすることです。別の解決策は、階層を保とうとすることです。また、アプリケーションでドラッグのコールバックを使って、どこにもドロップできない選択として拒否することもできます。ここで使う例では、フォルダをドラッグアンドドロップするのは、選択状態にかかわらず、そのフォルダと一緒にすべての子孫をコピーしたいからだと仮定しています。</p>
+            <p>次のコードは、ドロップイベントを処理する方法の1つを示しています。</p>
+            <p class="Code">PRO handle_drop_event, event</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; figure out the new node's parent and the index</p>
+            <p class="Code">; </p>
+            <p class="Code">; The key to this is to know whether or not the drop took</p>
+            <p class="Code">; place directly on a folder.  If it was then the new node</p>
+            <p class="Code">; will be created within the folder as the last child.</p>
+            <p class="Code">; Otherwise the new node will be created as a sibling of</p>
+            <p class="Code">; the drop target and the index must be computed based on</p>
+            <p class="Code">; the index of the destination widget and the position</p>
+            <p class="Code">; information (below or above/on).</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IF (( event.position EQ 2 &amp;&amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_INFO( event.id, /TREE_FOLDER ))) THEN BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;wParent = event.id</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;index = -1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;wParent = WIDGET_INFO( event.id, /PARENT )</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;index = WIDGET_INFO( event.id, /TREE_INDEX )</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF ( event.position EQ 4 ) THEN index++</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; move the dragged node (single selection tree)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">wDraggedNode = WIDGET_INFO( event.drag_id, /TREE_SELECT )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">WIDGET_TREE_MOVE, wDraggedNode, wParent, INDEX = index</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>このコードは、次のことを行います。</p>
+            <ul>
+                <li><b>新しいノードの親と挿入位置（インデックス）を決める</b>: ドロップは上、ノード上、下のいずれにも行われ、移動先のノードはフォルダの場合もリーフの場合もあります。この例では、新しいノードを置く場所を決めます。フォルダへのドロップが最も単純ですが、ほかの状況では、移動先が兄弟ノードに対してどの位置にあるかを知る必要があります。ツリーウィジェットのINDEX系のキーワードを使うと、ツリーウィジェットのノードの位置を調べたり設定したりできます。これらのキーワードの詳細は、<a href="../../../ref/widget_tree.html#W_811389549_995819">WIDGET_TREE</a>を参照してください。</li>
+                <li><b>選択されたノードを新しい位置に移動する</b>: まず、ドラッグされたノードのウィジェットIDを調べ、<a href="../../../ref/widget_tree_move.html#W_811389549_1222300">WIDGET_TREE_MOVE</a>プロシージャを使って新しい位置に移動します。</li>
+            </ul>
+            <p>上の例は、デフォルトのドラッグ通知のコールバックを使う、単一選択のツリーでうまく機能します。複数の選択がある状況では、TREE_SELECTではなく、<a href="../../../ref/widget_info.html">WIDGET_INFO</a>のTREE_DRAG_SELECTキーワードを使ってください。</p>
+            <p>前の例のより完全な版と、複数の選択や独自のコールバックを使うより複雑な例は、次の節にあります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Dragging_and_Dropping_Tr.html">https://www.nv5geospatialsoftware.com/docs/Dragging_and_Dropping_Tr.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Dragging_and_Dropping_Tr.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

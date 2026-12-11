@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALDAT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CALDAT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CALDAT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CALDAT</h1>
+            <p>CALDATプロシージャは、指定したユリウス日に対応する月、日、年、時、分、秒を計算します。このプロシージャの逆の処理は<a href="julday.html">JULDAY</a>です。</p>
+            <p><b>注</b></p>
+            <ul>
+                <li>紀元前45年にユリウス・カエサルが制定したユリウス暦は、1582年に教皇グレゴリウス13世によって修正され、暦から10日が削除されました。1582年10月4日より後の日付については、4年ごとにうるう年になりますが、年の末尾が「00」の場合はうるう年ではなく、ただし400で割り切れる場合はうるう年になると定められています。</li>
+                <li>IDLが定義する暦には、0年はありません。紀元1年の直前は紀元前1年です。そのため、うるう年は1つずれます。たとえば、-1、-5、-9、-13などはすべてうるう年です。</li>
+                <li>ユリウス日は、一般に天文学者が使います。ほかの研究分野では、特に1582年より前の日付について、先発グレゴリオ暦を使う必要があるかもしれません。その場合は、代わりに<a href="greg2jul.html">GREG2JUL</a>ルーチンと<a href="jul2greg.html">JUL2GREG</a>ルーチンを使ってください。</li>
+                <li><a href="julday.html">JULDAY</a>関数は、<a href="#" class="selected">CALDAT</a>とだけ組み合わせて使ってください。同様に、<a href="greg2jul.html">GREG2JUL</a>関数は、<a href="jul2greg.html">JUL2GREG</a>プロシージャとだけ組み合わせて使ってください。紀元1年1月1日から1582年10月15日までの日付では、2つの暦法の違いは最大10日です。1582年10月15日以降の日付では、2つの暦法は同じです。</li>
+                <li>ユリウス日の値は-31776から1827933925の間でなければなりません。これらはそれぞれ、暦の日付の紀元前4800年1月1日と5000000年12月31日に対応します。</li>
+                <li>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>caldat.pro</code>にあります。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>1582年、教皇グレゴリウス13世は、1年あたり11分強の誤差を補正するためにユリウス暦を調整しました。その結果、1582年10月4日の翌日は1582年10月15日になりました。次のコマンドで示すように、CALDATはこの規則に従います。</p>
+            <p class="Code">CALDAT, 2299160, Month1, Day1, Year1<br><br>CALDAT, 2299161, Month2, Day2, Year2<br><br>PRINT, Month1, Day1, Year1<br><br>PRINT, Month2, Day2, Year2</p>
+            <p>IDLの出力:</p>
+            <p class="Code">10&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;1582</p>
+            <p class="Code">10&nbsp;&nbsp;&nbsp;15&nbsp;&nbsp;&nbsp;&nbsp;1582</p>
+            <p>1582年10月15日より前の日付を計算する場合は、元のユリウス暦と改訂後の暦の計算方法の違いに必ず注意してください。</p>
+            <p>変数名を付けるときは、<i>Month</i>と<i>Minute</i>を必ず区別してください。たとえば、次のコードでは、Monthの値がMinuteの値と同じになってしまいます。</p>
+            <p class="Code">;Find date corresponding to Julian day 2529161.36:<br><br>CALDAT, 2529161.36, M, D, Y, H, M, S<br><br>PRINT, M, D, Y, H, M, S</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2212&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;18&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000000</p>
+            <p>さらに、時、分、秒を求めるのに使う場合は、ユリウス日を倍精度浮動小数点のデータとして保持してください。</p>
+            <p>そのため、前のCALDATの呼び出しの代わりに、数値の後に「D」を付けて、倍精度になるようにします。</p>
+            <p class="Code">CALDAT, 2529161.36D, Month, Day, Year, Hour, Minute, Second<br><br>PRINT, Month, Day, Year, Hour, Minute, Second</p>
+            <p>IDLの出力:</p>
+            <p class="Code">7&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2212&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;20&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;38&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;23.999989</p>
+            <p><i>Julian</i>引数には配列も使えます。</p>
+            <p class="Code">CALDAT, DINDGEN(4) + 2449587.0D, m, d, y<br><br>PRINT, m, d, y</p>
+            <p>IDLの出力:</p>
+            <p class="Code">           8           8           8           8</p>
+            <p class="Code">          22          23          24          25</p>
+            <p class="Code">        1994        1994        1994        1994</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CALDAT, <i>Julian</i>,<i> Month </i>[,&nbsp;<i>Day</i> [,&nbsp;<i>Year</i> [,&nbsp;<i>Hour</i> [,&nbsp;<i>Minute</i> [,&nbsp;<i>Second</i>]]]]]  [, /<a href="#MODIFIED">MODIFIED</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Julian</h3>
+            <p>暦の日付に変換する、ユリウス日（正午に始まる）を指定する数値または配列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>時、分、秒を求めるのに使う場合は、ユリウス日を倍精度浮動小数点のデータとして保持してください。</p>
+            <h3 class="Argument">Month</h3>
+            <p>出力時に、目的の月の番号（1 = 1月、...、12 = 12月）を表すロング整数またはロング整数の配列を格納する名前付き変数です。</p>
+            <h3 class="Argument">Day</h3>
+            <p>出力時に、月の日の番号（1～31）を表すロング整数またはロング整数の配列を格納する名前付き変数です。</p>
+            <h3 class="Argument">Year</h3>
+            <p>出力時に、目的の年の番号（例: 1994）を表すロング整数またはロング整数の配列を格納する名前付き変数です。</p>
+            <h3 class="Argument">Hour</h3>
+            <p>出力時に、1日のうちの時の番号（0～23）を表すロング整数またはロング整数の配列を格納する名前付き変数です。</p>
+            <h3 class="Argument">Minute</h3>
+            <p>出力時に、1時間のうちの分の番号（0～59）を表すロング整数またはロング整数の配列を格納する名前付き変数です。</p>
+            <h3 class="Argument">Second</h3>
+            <p>出力時に、1分のうちの秒の数（0～59）を表す倍精度浮動小数点の値または倍精度浮動小数点の配列を格納する名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="MODIFIED"></a>MODIFIED</h3>
+            <p>このキーワードを設定すると、入力値を修正ユリウス日（通常のユリウス日から2400000.5を引いたもの）として扱います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>修正ユリウス日と日付・時刻の間で変換する場合は、<a href="julday.html">JULDAY</a>とCALDATのすべての呼び出しでMODIFIEDキーワードを必ず指定してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">MODIFIEDキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="bin_date.html">BIN_DATE</a>, <a href="greg2jul.html">GREG2JUL</a>, <a href="jul2greg.html">JUL2GREG</a>, <a href="julday.html">JULDAY</a>, <a href="systime.html">SYSTIME</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/date_time_data.html">日付/時刻のデータ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CALDAT.html">https://www.nv5geospatialsoftware.com/docs/CALDAT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CALDAT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デフォルトのビットマップの置き換え | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Replacing_the_Default_Bi.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Replacing_the_Default_Bi.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_tree_1678712652_98769"></a>デフォルトのビットマップの置き換え</h1>
+            <p>デフォルトでは、ツリーウィジェットは、ツリーウィジェットの階層のブランチノードとリーフノードを表すアイコンとして、フォルダと1枚の紙のビットマップ画像を使います。ノードに独自のビットマップを指定すると、ツリーウィジェットの見た目を変えられます。WIDGET_TREEのBITMAPキーワードに、24ビットカラーの画像を含む16 x 16 x 3の配列を設定します。</p>
+            <p>たとえば、16 x 16ピクセルのTrueColorのアイコンがTIFFファイルに保存されているとします。次のコマンドで、その画像をツリーウィジェットの階層のルートノードのアイコンにします。</p>
+            <p class="Code">myIcon = READ_TIFF('/<i>path_to</i>/myicon.tif', INTERLEAVE=2)</p>
+            <p class="Code">wtRoot = WIDGET_TREE(wTree, /FOLDER, BITMAP=myIcon)</p>
+            <p>INTERLEAVEキーワードを使って、得られる画像の配列の次元が16 x 16 x 3になるようにしていることに注意してください。画像ファイルの形式によっては、ほかの方法で画像の配列を変更する必要があるかもしれません。</p>
+            <h2 class="API">IDLのディストリビューションの画像の使用</h2>
+            <p>IDLのディストリビューションの<code>/resources/bitmaps</code>サブディレクトリには、16色（4ビット）、16 x 16ピクセルのアイコン画像がいくつか収められています。これらの画像をツリーウィジェットのビットマップとして使うには、16 x 16 x 3（24ビットカラー）の配列に変換する必要があります。</p>
+            <p>次のコードの断片は、<code>IDLDIR/resources/bitmaps/camera.bmp</code>に保存されているカメラのアイコンを、16 x 16 x 3の配列に読み込みます。</p>
+            <p class="Code">; Create a 24-bit image array.</p>
+            <p class="Code">imageRGB = BYTARR(16, 16, 3, /NOZERO)</p>
+            <p class="Code">; Read in the bitmap.</p>
+            <p class="Code">file = FILEPATH('camera.bmp', SUBDIR=['resource', 'bitmaps'])</p>
+            <p class="Code">image8 = READ_BMP(file, Red, Green, Blue)</p>
+            <p class="Code">; Pass the image through the color table</p>
+            <p class="Code">imageRGB[0,0,0] = Red[image8]</p>
+            <p class="Code">imageRGB[0,0,1] = Green[image8]</p>
+            <p class="Code">imageRGB[0,0,2] = Blue[image8]</p>
+            <p>カメラのアイコンをツリーウィジェットで使うには、WIDGET_TREEのBITMAPキーワードの値として変数<code>imageRGB</code>を指定します。</p>
+            <h2 class="API">アイコンへの透過の追加</h2>
+            <p>ユーザが指定するビットマップでも、デフォルトのアイコンと同様に、透明なピクセルを持てます。これにより、アイコンの背景が、カスタマイズできるツリーウィジェットの背景と一致します。また、デフォルトのツリーウィジェットの背景色がそれぞれ異なることが多いプラットフォームのすべてで、1つのビットマップを使えます。</p>
+            <p>ツリーウィジェットのビットマップには、MASK系のキーワードを使います。ビットマップを指定してツリーウィジェットを作成したとき、または新しいビットマップを指定したとき、MASKキーワードは、ビットマップのマスクのサブプロパティを設定します。ビットマップのうち、左下のピクセルと同じ色のピクセルが透明になります。内部では、マスクが作成され、透明でないピクセルだけを描画するのに使われます。</p>
+            <p>次のコードは、マスクなしのビットマップを持つツリーウィジェットのノードを作成し、その後、マスク付きの別のビットマップに変更します。</p>
+            <p class="Code">node = WIDGET_TREE(parentNode, BITMAP=icon1)</p>
+            <p class="Code">WIDGET_CONTROL, node, SET_TREE_BITMAP=icon2, /SET_MASK </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>WIDGET_CONTROLのMASKキーワードは、SET_TREE_BITMAPと一緒に使わない場合は効果がありません。WIDGET_INFOのMASKキーワードを使うと、ツリーのビットマップがマスクされているかどうかを調べられます。詳細は、<a href="../../../ref/widget_control.html">WIDGET_CONTROL</a>と<a href="../../../ref/widget_info.html">WIDGET_INFO</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Replacing_the_Default_Bi.html">https://www.nv5geospatialsoftware.com/docs/Replacing_the_Default_Bi.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Replacing_the_Default_Bi.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

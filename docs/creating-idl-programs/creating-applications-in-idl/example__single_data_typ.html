@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例: テーブルウィジェットでの単一のデータタイプのデータ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/Example__Single_Data_Typ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Example__Single_Data_Typ.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="widget_table_1174167527_105294"></a>例: テーブルウィジェットでの単一のデータタイプのデータ</h1>
+            <p>次のプロシージャは、ユーザがテーブルからデータを選択し、そのデータを描画ウィンドウにプロットし、必要に応じてデータの値をテキストウィジェットに表示できる、簡単なアプリケーションを作成します。ユーザは、テーブルを標準選択モードと非連続選択モードの間で切り替えられます。</p>
+            <p>この例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>table_widget_example1.pro</code>に含まれています。IDLのコマンドプロンプトで<code>table_widget_example1</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT table_widget_example1.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。</p>
+            <p class="Code">; Event-handler routine</p>
+            <p class="Code">PRO table_widget_example1_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the anonymous structure contained in the user value of</p>
+            <p class="Code">&nbsp;&nbsp;; the top-level base widget.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.top, GET_UVALUE=stash</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the table's selection mode and selection.</p>
+            <p class="Code">&nbsp;&nbsp;disjoint = WIDGET_INFO(stash.table, /TABLE_DISJOINT_SELECTION)</p>
+            <p class="Code">&nbsp;&nbsp;selection = WIDGET_INFO(stash.table, /TABLE_SELECT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Check to see whether a selection exists, setting the</p>
+            <p class="Code">&nbsp;&nbsp;; variable 'hasSelection' accordingly.</p>
+            <p class="Code">&nbsp;&nbsp;IF (selection[0] ne -1) THEN hasSelection = 1 $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ELSE hasSelection = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If there is a selection, get the value.</p>
+            <p class="Code">&nbsp;&nbsp;IF (hasSelection) THEN WIDGET_CONTROL, stash.table, $ &nbsp;&nbsp;&nbsp;&nbsp;GET_VALUE=value, /USE_TABLE_SELECT</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; The following sections define the application's reactions to</p>
+            <p class="Code">&nbsp;&nbsp;; various types of events.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the event came from the table, plot the selected data.</p>
+            <p class="Code">&nbsp;&nbsp;IF ((ev.ID eq stash.table) AND hasSelection) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WSET, stash.draw</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PLOT, value</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the event came from the 'Show Selected Data' button, display</p>
+            <p class="Code">&nbsp;&nbsp;; the data in the text widget.</p>
+            <p class="Code">&nbsp;&nbsp;IF ((ev.ID eq stash.b_value) AND hasSelection) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;IF (disjoint eq 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.text, SET_VALUE=STRING(value, /PRINT)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.text, SET_VALUE=STRING(value)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the event came from the 'Show Selected Cells' button,</p>
+            <p class="Code">&nbsp;&nbsp;; display the selection information in the text widget. Use</p>
+            <p class="Code">&nbsp;&nbsp;; different displays for standard and disjoint selections.</p>
+            <p class="Code">&nbsp;&nbsp;IF ((ev.ID eq stash.b_select) AND hasSelection) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;IF (disjoint eq 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Create a string array containing the column and row</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; values of the selected rectangle.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list0 = 'Standard Selection'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list1 = 'Left:   ' + STRING(selection[0])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list2 = 'Top:    ' + STRING(selection[1])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list3 = 'Right:  ' + STRING(selection[2])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list4 = 'Bottom: ' + STRING(selection[3])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list = [list0, list1, list2, list3, list4]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Create a string array containing the column and row</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; information for the selected cells.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n = N_ELEMENTS(selection)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list = STRARR(n/2+1)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list[0] = 'Disjoint Selection'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR j=0,n-1,2 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;list[j/2+1] = 'Column: ' + STRING(selection[j]) + $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;', Row: ' + STRING(selection[j+1])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.text, SET_VALUE=list</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the event came from the 'Change Selection Mode' button,</p>
+            <p class="Code">&nbsp;&nbsp;; change the table selection mode and the title of the button.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID eq stash.b_change) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;IF (disjoint eq 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.table, TABLE_DISJOINT_SELECTION=1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.b_change, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET_VALUE='Change to Standard Selection Mode'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.table, TABLE_DISJOINT_SELECTION=0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.b_change, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SET_VALUE='Change to Disjoint Selection Mode'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the event came from the 'Quit' button, close the</p>
+            <p class="Code">&nbsp;&nbsp;; application.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID eq stash.b_quit) THEN WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine.</p>
+            <p class="Code">PRO table_widget_example1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create data to be displayed in the table.</p>
+            <p class="Code">&nbsp;&nbsp;data = DIST(7)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create initial text to be displayed in the text widget.</p>
+            <p class="Code">&nbsp;&nbsp;help = ['Select data from the table below using the mouse.']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the widget hierarchy.</p>
+            <p class="Code">&nbsp;&nbsp;base = WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;subbase1 = WIDGET_BASE(base, /ROW)</p>
+            <p class="Code">&nbsp;&nbsp;draw = WIDGET_DRAW(subbase1, XSIZE=250, YSIZE=250)</p>
+            <p class="Code">&nbsp;&nbsp;subbase2 = WIDGET_BASE(subbase1, /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;text = WIDGET_text(subbase2, XS=50, YS=8, VALUE=help, /SCROLL)</p>
+            <p class="Code">&nbsp;&nbsp;b_value = WIDGET_BUTTON(subbase2, VALUE='Show Selected Data')</p>
+            <p class="Code">&nbsp;&nbsp;b_select = WIDGET_BUTTON(subbase2, VALUE='Show Selected Cells')</p>
+            <p class="Code">&nbsp;&nbsp;b_change = WIDGET_BUTTON(subbase2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;VALUE='Change to Disjoint Selection Mode')</p>
+            <p class="Code">&nbsp;&nbsp;b_quit = WIDGET_BUTTON(subbase2, VALUE='Quit')</p>
+            <p class="Code">&nbsp;&nbsp;table = WIDGET_TABLE(base, VALUE=data, /ALL_EVENTS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Get the widget ID of the draw widget.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, draw, GET_VALUE=drawID</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create an anonymous structure to hold widget IDs. This</p>
+            <p class="Code">&nbsp;&nbsp;; structure becomes the user value of the top-level base</p>
+            <p class="Code">&nbsp;&nbsp;; widget.</p>
+            <p class="Code">&nbsp;&nbsp;stash = {draw:drawID, table:table, text:text, b_value:b_value, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b_select:b_select, b_change:b_change, b_quit:b_quit}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Set the user value of the top-level base and call XMANAGER</p>
+            <p class="Code">&nbsp;&nbsp;; to manage everything.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base, SET_UVALUE=stash</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'table_widget_example1', base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>この例では、次の点に注目してください。</p>
+            <ul>
+                <li>WIDGET_CONTROLを使って選択範囲を取得する前に、選択範囲があるかどうかを確認することが重要です。</li>
+                <li>非連続選択のデータは、標準選択のデータとは異なる方法で扱います。</li>
+                <li>比較的単純なアプリケーションでは、トップレベルのベースウィジェットのユーザ値でウィジェットIDのグループを渡すと、ウィジェットごとに別々のイベントルーチンを用意する代わりに、1つのイベントルーチンを使えます。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Example__Single_Data_Typ.html">https://www.nv5geospatialsoftware.com/docs/Example__Single_Data_Typ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Example__Single_Data_Typ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

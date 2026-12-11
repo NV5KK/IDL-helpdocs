@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タブウィジェットについて | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Creating Applications in IDL/About_Tab_Widgets.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"docs/creating-idl-programs/creating-applications-in-idl/about_tab_widgets@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/About_Tab_Widgets.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1><a name="widget_tab_1691599768_227117"></a>タブウィジェットについて</h1>
+            <p>タブウィジェットは、1つの場所（<i>タブセット</i>）に表示する長方形の表示領域を、ユーザが一覧から1つ選べる「タブ付き」のインタフェイスを作成します。表示されるインタフェイス要素は、ベースウィジェットに入れます。つまり、タブを選択すると、指定したベースウィジェットの内容がタブ付きのインタフェイスの中に表示されます。タブウィジェットを作成する関数の詳しい説明は、<a href="../../../ref/widget_tab.html#W_811389549_995663">WIDGET_TAB</a>を参照してください。</p>
+            <p>
+                <img src="../../../img/2a0fe1804a29f86b.gif" alt="">
+            </p>
+            <p>この節では、次のトピックを説明します。</p>
+            <ul>
+                <li><a href="#Example:">例: 簡単なタブウィジェット</a></li>
+                <li><a href="#Tab">タブのサイズと複数行の動作</a></li>
+                <li><a href="#Example:2">例: 値の取得</a></li>
+            </ul>
+            <h1><a name="Example:"></a>例: 簡単なタブウィジェット</h1>
+            <p>次のプロシージャは、さまざまなウィジェットを含む3つのタブを持つ、簡単なタブ付きのインタフェイスを作成します。</p>
+            <p>この例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>tab_widget_example1.pro</code>に含まれています。IDLのコマンドプロンプトで<code>tab_widget_example1</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT tab_widget_example1.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。</p>
+            <p class="Code">; Simple event-handler routine</p>
+            <p class="Code">PRO tab_widget_example1_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the anonymous structure contained in the user value of</p>
+            <p class="Code">&nbsp;&nbsp;; the top-level base widget.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, GET_UVALUE=stash</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the user clicked the 'Done' button, destroy the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID EQ stash.bDone) THEN WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine.</p>
+            <p class="Code">PRO tab_widget_example1, LOCATION=location</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the top-level base and the tab.</p>
+            <p class="Code">&nbsp;&nbsp;wTLB = WIDGET_BASE(/COLUMN, /BASE_ALIGN_TOP)</p>
+            <p class="Code">&nbsp;&nbsp;wTab = WIDGET_TAB(wTLB, LOCATION=location)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the first tab base, containing a label and two</p>
+            <p class="Code">&nbsp;&nbsp;; button groups.</p>
+            <p class="Code">&nbsp;&nbsp;wT1 = WIDGET_BASE(wTab, TITLE='TAB 1', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT1, VALUE='Choose values')</p>
+            <p class="Code">&nbsp;&nbsp;wBgroup1 = CW_BGROUP(wT1, ['one', 'two', 'three'], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/ROW, /NONEXCLUSIVE, /RETURN_NAME)</p>
+            <p class="Code">&nbsp;&nbsp;wBgroup2 = CW_BGROUP(wT1, ['red', 'green', 'blue'], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/ROW, /EXCLUSIVE, /RETURN_NAME)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the second tab base, containing a label and</p>
+            <p class="Code">&nbsp;&nbsp;; a slider.</p>
+            <p class="Code">&nbsp;&nbsp;wT2 = WIDGET_BASE(wTab, TITLE='TAB 2', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT2, VALUE='Move the Slider')</p>
+            <p class="Code">&nbsp;&nbsp;wSlider = WIDGET_SLIDER(wT2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the third tab base, containing a label and</p>
+            <p class="Code">&nbsp;&nbsp;; a text-entry field.</p>
+            <p class="Code">&nbsp;&nbsp;wT3 = WIDGET_BASE(wTab, TITLE='TAB 3', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT3, VALUE='Enter some text')</p>
+            <p class="Code">&nbsp;&nbsp;wText= WIDGET_TEXT(wT3, /EDITABLE, /ALL_EVENTS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create a base widget to hold the 'Done' button, and</p>
+            <p class="Code">&nbsp;&nbsp;; the button itself.</p>
+            <p class="Code">&nbsp;&nbsp;wControl = WIDGET_BASE(wTLB, /ROW)</p>
+            <p class="Code">&nbsp;&nbsp;bDone = WIDGET_BUTTON(wControl, VALUE='Done')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create an anonymous structure to hold widget IDs. This</p>
+            <p class="Code">&nbsp;&nbsp;; structure becomes the user value of the top-level base</p>
+            <p class="Code">&nbsp;&nbsp;; widget.</p>
+            <p class="Code">&nbsp;&nbsp;stash = { bDone:bDone }</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widgets, set the user value of the top-level</p>
+            <p class="Code">&nbsp;&nbsp;; base, and call XMANAGER to manage everything.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wTLB, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wTLB, SET_UVALUE=stash</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'tab_widget_example1', wTLB, /NO_BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p><code>LOCATION</code>キーワードに0～4の整数値を設定して<code>tab_widget_example1</code>を呼び出すと、タブを別の辺に置いた同じインタフェイスが表示されます。</p>
+            <p>この節の多くの例と同様に、この例はタブウィジェットの機能を示すためだけのものです。タブウィジェットで行う便利なことのほとんどは、各タブに表示される個々のウィジェットのイベント処理ルーチンで行われます。個々のウィジェットの値を後で使うために保存する、より複雑な例は、<a href="#Example:2">例: 値の取得</a>を参照してください。</p>
+            <h1><a name="Tab"></a>タブのサイズと複数行の動作</h1>
+            <p>タブの表示の長方形の領域（個々のウィジェットが置かれる場所）のサイズは、タブセットに含まれる最も大きいベースウィジェットのサイズで決まります。「タブ」自体（長方形のベースから突き出た、タブのタイトルを含む曲線の領域）のサイズは、ほかのタブのサイズ、LOCATIONキーワードとMULTILINEキーワードの有無、ウィジェットアプリケーションを実行しているプラットフォームなど、いくつもの要因で決まります。</p>
+            <p>IDLは、タブのタイトル（タブウィジェットを親とするベースウィジェットのWIDGET_BASEのTITLEキーワードで設定）が収まる大きさのタブを作成しようとします。このことと、MULTILINEキーワードの値の意味がプラットフォームによって異なること（詳細は<a href="../../../ref/widget_tab.html#W_811389549_995663">WIDGET_TAB</a>を参照）から、次のような動作になります。</p>
+            <h2 class="API">Windowsでの動作</h2>
+            <p>タブは、WIDGET_BASEのTITLEキーワードのテキスト全体が表示されるように作成されます。</p>
+            <h3>LOCATIONが0または1の場合</h3>
+            <p>WIDGET_TABのLOCATIONキーワードを0に設定するとタブはタブセットの上に、1に設定するとタブセットの下に置かれます。どちらの場合も、MULTILINEキーワードが0に設定されていて、タブの幅が最も大きい子のベースウィジェットの幅を超えると、タブはスクロールボタン付きで表示されます。これにより、ユーザはベースウィジェットを動かさずにタブをスクロールできます。</p>
+            <p>MULTILINEキーワードを正の値に設定すると、各タブのテキスト全体を表示するのに必要なだけの行にタブが並べられます（最も大きいベースの幅による制限があります。下の注を参照してください）。</p>
+            <h3>LOCATIONが2または3の場合</h3>
+            <p>WIDGET_TABのLOCATIONキーワードを2に設定するとタブはタブセットの左端に、3に設定するとタブセットの右端に置かれます。どちらの場合も、タブの幅が最も大きい子のベースウィジェットの高さを超えると、MULTILINEキーワードが0に設定されていても、常に複数行の表示になります。タブは、各タブのテキスト全体を表示するのに必要なだけの行に並べられます（最も大きいベースの高さによる制限があります。下の注を参照してください）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>タブウィジェットの幅または高さは、タブウィジェットの子である最も大きいベースウィジェットの幅または高さに基づきます。1つのタブのテキストの幅がタブウィジェットの幅または高さを超えると、MULTILINEキーワードを設定していても、テキストは途中で切れます。</p>
+            <h2 class="API">Motifでの動作</h2>
+            <p>Motifプラットフォームでは、MULTILINEキーワードの値を、1行に表示するタブの最大数と解釈します。キーワードを指定しないか、明示的に0に設定した場合、すべてのタブが同じ行に置かれます。タブは、WIDGET_BASEのTITLEキーワードのテキスト全体が表示されるように作成されます。1つのタブのテキストが、タブウィジェットの子である最も大きいベースウィジェットの幅または高さを超えない限り、タブを使える領域に収めるためにテキストが切られることはありません。つまり、MULTILINEキーワードを1以外の値に設定すると、一部のタブが表示されないことがあります。</p>
+            <h2 class="API">タブのレイアウトのヒント</h2>
+            <p>適切なタブの表示になるように、MULTILINEキーワードの最適な設定を前もって決めるよい方法はありません。ただし、ほとんどの場合、次の提案に従えば、WindowsとUNIXの両方のプラットフォームで使いやすいタブの表示を作成できます。</p>
+            <ul>
+                <li>タブのタイトルは短くします。タブの内容を長く説明する必要がある場合は、長いタイトルにするのではなく、タブのベースウィジェットにラベルウィジェットを置きます。</li>
+                <li>MULTILINEキーワードを1より大きい値に設定します。Windowsでは0より大きい値ならどれでも複数行のタブの表示になるので、Windowsでの外観を変えずに、Motifプラットフォーム向けにタブセットの外観を調整できます。</li>
+                <li>可能であれば、最も大きいベースウィジェットのサイズで決まる、タブウィジェットの長いほうの辺に沿ってタブを置きます。</li>
+            </ul>
+            <h1><a name="Example:2"></a>例: 値の取得</h1>
+            <p>次の例は、<a href="#Example:">例: 簡単なタブウィジェット</a>に、次の機能を追加したものです。</p>
+            <ul>
+                <li>タブセットの表示を次（または前）のタブに切り替える「Next」ボタンと「Previous」ボタン。</li>
+                <li>タブのインタフェイスのウィジェットの値を保存する仕組み。このような仕組みを実装すると、ユーザは、タブウィジェットで操作できるすべての設定を、確定する前に表示・変更できます。</li>
+                <li>キャンセルの仕組み。タブのインタフェイスで行った変更を確定せずに、タブ付きのインタフェイスを終了します。</li>
+            </ul>
+            <p>この例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリにあるファイル<code>tab_widget_example2.pro</code>に含まれています。IDLのコマンドプロンプトで<code>tab_widget_example2</code>と入力してこのサンプルプロシージャを実行するか、<code>.EDIT tab_widget_example2.pro</code>と入力してIDLエディタのウィンドウでファイルを表示してください。IDLがプログラムを期待どおりに実行しない場合は、<a href="about_widget_application.html#widget_apps_4063420628_1041756">サンプルコードの実行</a>を参照してください。</p>
+            <p class="Code">; Main event-handler routine</p>
+            <p class="Code">PRO tab_widget_example2_event, ev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the anonymous structure contained in the user value of</p>
+            <p class="Code">&nbsp;&nbsp;; the top-level base widget.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, GET_UVALUE=stash</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the total number of tabs in the tab widget and</p>
+            <p class="Code">&nbsp;&nbsp;; the index of the current tab.</p>
+            <p class="Code">&nbsp;&nbsp;numTabs = WIDGET_INFO(stash.TopTab, /TAB_NUMBER)</p>
+            <p class="Code">&nbsp;&nbsp;thisTab = WIDGET_INFO(stash.TopTab, /TAB_CURRENT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the current tab is the first tab, desensitize the</p>
+            <p class="Code">&nbsp;&nbsp;; 'Previous' button.</p>
+            <p class="Code">&nbsp;&nbsp;IF (thisTab EQ 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.bPrev, SENSITIVE=0</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.bPrev, SENSITIVE=1</p>
+            <p class="Code">&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the current tab is the last tab, desensitize the</p>
+            <p class="Code">&nbsp;&nbsp;; 'Next' button.</p>
+            <p class="Code">&nbsp;&nbsp;IF (thisTab EQ numTabs - 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.bNext, SENSITIVE=0</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, stash.bNext, SENSITIVE=1</p>
+            <p class="Code">&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the user clicked either the 'Next' or 'Previous' button,</p>
+            <p class="Code">&nbsp;&nbsp;; cycle through the tabs by calling the 'TWE2_SwitchTab'</p>
+            <p class="Code">&nbsp;&nbsp;; procedure.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID EQ stash.bNext) THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TWE2_SwitchTab, thisTab, numTabs, stash, /NEXT</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID EQ stash.bPrev) THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TWE2_SwitchTab, thisTab, numTabs, stash, /PREV</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the user clicked the 'Done' button, print out the values of</p>
+            <p class="Code">&nbsp;&nbsp;; the various widgets, as contained in the 'retStruct'</p>
+            <p class="Code">&nbsp;&nbsp;; structure. In a real application, this step would probably</p>
+            <p class="Code">&nbsp;&nbsp;; adjust settings in the application to reflect the changes made</p>
+            <p class="Code">&nbsp;&nbsp;; by the user. Finally, destroy the widgets.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID EQ stash.bDone) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'BGroup1 selected indices: ', stash.retStruct.BGROUP1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'BGroup2 selected index: ', stash.retStruct.BGROUP2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Slider value: ', stash.retStruct.SLIDER</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Text value: ', stash.retStruct.TEXT</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the user clicked the 'Cancel' button, print out a message</p>
+            <p class="Code">&nbsp;&nbsp;; and destroy the widgets. In a real application, this step would</p>
+            <p class="Code">&nbsp;&nbsp;; allow the user to discard any changes made via the tabbed</p>
+            <p class="Code">&nbsp;&nbsp;; interface before sending them to the application.</p>
+            <p class="Code">&nbsp;&nbsp;IF (ev.ID EQ stash.bCancel) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Update Cancelled'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Event function to store the value of a widget in the correct</p>
+            <p class="Code">; field of the 'retStruct' structure. Note that rather than</p>
+            <p class="Code">; referring to the structure fields by name, we refer to them</p>
+            <p class="Code">; by index. This allows us to save the index value of the</p>
+            <p class="Code">; appropriate structure field in the user value of the widget</p>
+            <p class="Code">; that generates the event, which in turn allows us to use the</p>
+            <p class="Code">; same function to save the values of all of the widgets whose</p>
+            <p class="Code">; values we want to save.</p>
+            <p class="Code">;</p>
+            <p class="Code">FUNCTION TWE2_saveValue, ev</p>
+            <p class="Code">&nbsp;&nbsp;; Get the 'stash' structure.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, GET_UVALUE=stash</p>
+            <p class="Code">&nbsp;&nbsp;; Get the value and user value from the widget that</p>
+            <p class="Code">&nbsp;&nbsp;; generated the event.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.ID, GET_VALUE=val, GET_UVALUE=uval</p>
+            <p class="Code">&nbsp;&nbsp;; Set the value of the correct field in the 'retStruct'</p>
+            <p class="Code">&nbsp;&nbsp;; structure, using the field's index number (stored in</p>
+            <p class="Code">&nbsp;&nbsp;; the widget's user value).</p>
+            <p class="Code">&nbsp;&nbsp;stash.retStruct.(uval) = val</p>
+            <p class="Code">&nbsp;&nbsp;; Reset the top-level widget's user value to the updated</p>
+            <p class="Code">&nbsp;&nbsp;; 'stash' structure.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, ev.TOP, SET_UVALUE=stash</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Procedure to cycle through the tabs when the user clicks</p>
+            <p class="Code">; the 'Next' or 'Previous' buttons.</p>
+            <p class="Code">PRO TWE2_SwitchTab, thisTab, numTabs, stash, NEXT=NEXT, PREV=PREV</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If user clicked the 'Next' button, we can just add one to</p>
+            <p class="Code">&nbsp;&nbsp;; the current tab number and use the MOD operator to cycle</p>
+            <p class="Code">&nbsp;&nbsp;; back to the first tab.</p>
+            <p class="Code">&nbsp;&nbsp;IF KEYWORD_SET(NEXT) THEN nextTab = (thisTab + 1) MOD numTabs</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; If the user clicked the 'Previous' button, we must explicitly</p>
+            <p class="Code">&nbsp;&nbsp;; handle the case when the user is on the first tab.</p>
+            <p class="Code">&nbsp;&nbsp;IF KEYWORD_SET(PREV) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;IF (thisTab EQ 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nextTab = numTabs - 1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;nextTab = (thisTab - 1)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the selected tab.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, stash.TopTab, SET_TAB_CURRENT=nextTab</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Widget creation routine.</p>
+            <p class="Code">PRO tab_widget_example2, LOCATION=location</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the top-level base and the tab.</p>
+            <p class="Code">&nbsp;&nbsp;wTLB = WIDGET_BASE(/COLUMN, /BASE_ALIGN_TOP)</p>
+            <p class="Code">&nbsp;&nbsp;wTab = WIDGET_TAB(wTLB, LOCATION=location)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the first tab base, containing a label and two</p>
+            <p class="Code">&nbsp;&nbsp;; button groups. For the button groups, set the user value</p>
+            <p class="Code">&nbsp;&nbsp;; equal to the index of the field in the 'retStruct' structure</p>
+            <p class="Code">&nbsp;&nbsp;; that will hold the widget's value. Specify the</p>
+            <p class="Code">&nbsp;&nbsp;; 'TWE2_saveValue' function as the event-handler.</p>
+            <p class="Code">&nbsp;&nbsp;wT1 = WIDGET_BASE(wTab, TITLE='TAB 1', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT1, VALUE='Choose values')</p>
+            <p class="Code">&nbsp;&nbsp;wBgroup1 = CW_BGROUP(wT1, ['one', 'two', 'three'], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/ROW, /NONEXCLUSIVE, /RETURN_NAME, UVALUE=0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;EVENT_FUNC='TWE2_saveValue')</p>
+            <p class="Code">&nbsp;&nbsp;wBgroup2 = CW_BGROUP(wT1, ['red', 'green', 'blue'], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/ROW, /EXCLUSIVE, /RETURN_NAME, UVALUE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;EVENT_FUNC='TWE2_saveValue')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the second tab base, containing a label and</p>
+            <p class="Code">&nbsp;&nbsp;; a slider. For the slider, set the user value equal</p>
+            <p class="Code">&nbsp;&nbsp;; to the index of the field in the 'retStruct' structure</p>
+            <p class="Code">&nbsp;&nbsp;; that will hold the widget's value. Specify the</p>
+            <p class="Code">&nbsp;&nbsp;; 'TWE2_saveValue' function as the event-handler.</p>
+            <p class="Code">&nbsp;&nbsp;wT2 = WIDGET_BASE(wTab, TITLE='TAB 2', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT2, VALUE='Move the Slider')</p>
+            <p class="Code">&nbsp;&nbsp;wSlider = WIDGET_SLIDER(wT2, UVALUE=2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;EVENT_FUNC='TWE2_saveValue')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the third tab base, containing a label and</p>
+            <p class="Code">&nbsp;&nbsp;; a text-entry field. for the text widget, set the user</p>
+            <p class="Code">&nbsp;&nbsp;; value equal to the index of the field in the 'retStruct'</p>
+            <p class="Code">&nbsp;&nbsp;; structure that will hold the widget's value. Specify the</p>
+            <p class="Code">&nbsp;&nbsp;; 'TWE2_saveValue' function as the event-handler.</p>
+            <p class="Code">&nbsp;&nbsp;wT3 = WIDGET_BASE(wTab, TITLE='TAB 3', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;wLabel = WIDGET_LABEL(wT3, VALUE='Enter some text')</p>
+            <p class="Code">&nbsp;&nbsp;wText= WIDGET_TEXT(wT3, /EDITABLE, /ALL_EVENTS, UVALUE=3, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;EVENT_FUNC='TWE2_saveValue')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create a base widget to hold the navigation and 'Done' buttons,</p>
+            <p class="Code">&nbsp;&nbsp;; and the buttons themselves. Since the first tab is displayed</p>
+            <p class="Code">&nbsp;&nbsp;; initially, make the 'Previous' button insensitive to start.</p>
+            <p class="Code">&nbsp;&nbsp;wControl = WIDGET_BASE(wTLB, /ROW)</p>
+            <p class="Code">&nbsp;&nbsp;bPrev = WIDGET_BUTTON(wControl, VALUE='&lt;&lt; Prev', SENSITIVE=0)</p>
+            <p class="Code">&nbsp;&nbsp;bNext = WIDGET_BUTTON(wControl, VALUE='Next &gt;&gt;')</p>
+            <p class="Code">&nbsp;&nbsp;bDone = WIDGET_BUTTON(wControl, VALUE='Done')</p>
+            <p class="Code">&nbsp;&nbsp;bCancel = WIDGET_BUTTON(wControl, VALUE='Cancel')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create an anonymous structure to hold the widget value data</p>
+            <p class="Code">&nbsp;&nbsp;; we are interested in retrieving. Note that we will refer to</p>
+            <p class="Code">&nbsp;&nbsp;; the structure fields by their indices rather than their</p>
+            <p class="Code">&nbsp;&nbsp;; names, so order is important.</p>
+            <p class="Code">&nbsp;&nbsp;retStruct={ BGROUP1:[0,0,0], BGROUP2:0, SLIDER:0L, TEXT:'empty'}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create an anonymous structure to hold widget IDs and the</p>
+            <p class="Code">&nbsp;&nbsp;; data structure. This structure becomes the user value of the</p>
+            <p class="Code">&nbsp;&nbsp;; top-level base widget.</p>
+            <p class="Code">&nbsp;&nbsp;stash = { bDone:bDone, bCancel:bCancel, bNext:bNext, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;bPrev:bPrev, TopTab:wTab, retStruct:retStruct}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widgets, set the user value of the top-level</p>
+            <p class="Code">&nbsp;&nbsp;; base, and call XMANAGER to manage everything.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wTLB, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wTLB, SET_UVALUE=stash</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'tab_widget_example2', wTLB, /NO_BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>この例では、次の点に注目してください。</p>
+            <ul>
+                <li><code>retStruct</code>構造体は、タブウィジェットから、より大きなウィジェットアプリケーションに<i>渡す</i>情報の例です。ここで示すような方法を使うと、ユーザは、より大きなアプリケーションに値を送る前に、値のグループを設定できます。この方法は、ユーザがタブのインタフェイスのウィジェットを変更するたびに、より大きなアプリケーションを「その場で」更新するよりも効率的なことがあります。</li>
+                <li>同様に、ユーザが「Done」ボタンをクリックするまで、ユーザの変更をより大きなアプリケーションに送らない場合は、変更を何も送らずに操作全体をキャンセルする方法をユーザに提供することが重要です。</li>
+                <li>ほとんどの場合、構造体のフィールドは<i>名前</i>で参照します。イベント関数<code>TWE2_saveValue</code>は、代わりに<i>インデックス</i>で<code>retStruct</code>構造体のフィールドを参照します。これは、フィールド名を変数で渡すことはできませんが、整数のインデックスの値は渡せるからです。値を保存するウィジェットのユーザ値として、<code>retStruct</code>構造体の該当するフィールドのインデックスの値を渡すと、<code>retStruct</code>構造体のフィールドごとに関数を書く代わりに、<code>TWE2_saveValue</code>関数を1つ書くだけで済みます。</li>
+                <li>この例の「Next」ボタンと「Previous」ボタンは、タブセットを使って行う操作に順序があることを暗に示しています。この例には順序はありませんが、あるタブの値がほかのタブでの操作に影響する状況は容易に想像できます。後のタブを表示する前に、あるタブで何らかの操作を行うことを<i>必須</i>にすることもできます。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/About_Tab_Widgets.html">https://www.nv5geospatialsoftware.com/docs/About_Tab_Widgets.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/About_Tab_Widgets.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

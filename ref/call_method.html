@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALL_METHOD | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CALL_METHOD.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CALL_METHOD.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CALL_METHOD</h1>
+            <p>CALL_METHOD関数・プロシージャは、オブジェクトのメソッドを名前で呼び出し、追加のパラメータをその引数として渡します。CALL_METHODは、呼び出すメソッドをコンパイル時ではなく実行時に動的に決めたい場合に便利です。</p>
+            <p>CALL_METHODは、<a href="execute.html">EXECUTE</a>ほど柔軟ではありませんが、はるかに高速です。そのため、できる限りEXECUTEよりもCALL_METHODを使ってください。</p>
+            <h2 class="API">例</h2>
+            <h6>オブジェクトでの動的なメソッド呼び出し</h6>
+            <p>ここでは、オブジェクトがすでにコンテナに含まれているかどうかに応じて、コンテナからオブジェクトを削除するか追加するかを動的に決めます。2つの異なるメソッド呼び出しを書く代わりに、適切なメソッド名を指定してCALL_METHODを使います。</p>
+            <p class="Code">obj = IDL_Container( )</p>
+            <p class="Code">obj.Add, IDL_Object( )</p>
+            <p class="Code">newobj = IDL_Object( )</p>
+            <p class="Code">CALL_METHOD, obj.IsContained(newobj) ? "Remove" : "Add", obj, newobj</p>
+            <p class="Code">print, obj.Count()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2</p>
+            <h6>変数での静的メソッドの呼び出し</h6>
+            <p>次に、文字列の変数で静的メソッドを動的に呼び出します。</p>
+            <p class="Code">var = "mY iDL stRing"</p>
+            <p class="Code">method = RANDOMU(seed) gt 0.5 ? "ToUpper" : "ToLower"</p>
+            <p class="Code">print, CALL_METHOD(method, var)</p>
+            <p class="Code">method = RANDOMU(seed) gt 0.5 ? "ToUpper" : "ToLower"</p>
+            <p class="Code">print, CALL_METHOD(method, var)</p>
+            <p>IDLは次のように出力します（結果は異なる場合があります）。</p>
+            <p class="Code">MY IDL STRING</p>
+            <p class="Code">my idl string</p>
+            <h6>静的なクラスメソッドの呼び出し</h6>
+            <p>最後に、メソッドの名前だけを指定して、静的なクラスメソッドを呼び出します。</p>
+            <p class="Code">print, CALL_METHOD("IDLUnit.ListUnits")</p>
+            <p>IDLの出力:</p>
+            <p class="Code">meter gram second ampere kelvin mole candela bit micron inch point pica foot yard mile link...</p>
+            <p>この最後の例では、適切な名前を持つ未定義の変数を使ってメソッドを呼び出すこともできます。</p>
+            <p class="Code">print, CALL_METHOD("ListUnits", IDLUnit)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CALL_METHOD(<i>Method</i>, <i>Item</i>,&nbsp;<i>Args...</i>, <i>Keywords=...</i>)</p>
+            <p>または</p>
+            <p class="Syntax">CALL_METHOD, <i>Method</i>, <i>Item</i>,&nbsp;<i>Args...</i>, <i>Keywords=...</i></p>
+            <h2 class="API">戻り値</h2>
+            <p>関数のメソッドを呼び出した場合、Resultはそのメソッドの結果になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Method</h3>
+            <p>呼び出すメソッドの名前を含む文字列です。この引数には変数を指定できるので、呼び出すメソッドを実行時に決められます。</p>
+            <p>「<i>Class</i>.<i>Method</i>」の形式のメソッド名を指定して、静的なクラスメソッドを呼び出すこともできます。その場合は、<i>Item</i>引数を指定しないでください。</p>
+            <h3 class="Argument">Item</h3>
+            <p>この引数には、スカラーのオブジェクト参照か、STRUCTURE以外の任意のタイプのIDL変数を設定します。</p>
+            <p><i>Item</i>がオブジェクト参照の場合は、そのオブジェクトで<i>Method</i>が呼び出され、<i>Item</i>が<i>Self</i>引数として渡されます。</p>
+            <p><i>Item</i>がIDL変数の場合は、<i>Method</i>で指定した静的メソッドが、その変数に対して呼び出されます。たとえば、<i>Item</i>が文字列で、Methodが"ToUpper"の場合は、その文字列に対して<a href="idl_string.html#ToUpper">IDL_String.ToUpper</a>メソッドが呼び出されます。</p>
+            <p><i>Item</i>が未定義の変数の場合は、<i>Item</i>が静的クラスの名前として使われます。たとえば、<i>Item</i>にIDLUnitという名前の変数を設定し、<i>Method</i>が"AddUnit"の場合は、<a href="idlunit.html#ADDUNIT">IDLUnit.AddUnit</a>静的クラスメソッドが呼び出されます。</p>
+            <h3 class="Argument">P<sub><i>i</i></sub></h3>
+            <p>メソッドに渡す引数です。これらの引数は、呼び出すメソッドについて説明されている位置パラメータとキーワード引数で、直接呼び出した場合とまったく同じように、呼び出すメソッドに渡されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>キーワードはすべて、呼び出すメソッドに直接渡されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.4</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>静的メソッドの呼び出しに対応</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="call_function.html">CALL_FUNCTION</a>, <a href="call_procedure.html">CALL_PROCEDURE</a>, <a href="execute.html">EXECUTE</a>, <a href="../docs/objects/static_methods.html">静的メソッドとプロパティ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CALL_METHOD.html">https://www.nv5geospatialsoftware.com/docs/CALL_METHOD.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CALL_METHOD.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メソッドのオーバーライド | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Method_Overriding_1.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Method_Overriding_1.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>メソッドのオーバーライド</h1>
+            <p>データフィールドとは異なり、メソッドの名前は重複できます。これは、メソッドのオーバーライドを可能にする重要な機能で、オブジェクト指向プログラムの設計でポリモーフィズムを実現しやすくします。メソッドのオーバーライドを使うと、サブクラスは、スーパークラスのいずれかがすでに提供しているメソッドについて、独自の実装を提供できます。オブジェクトに対してメソッドが呼び出されると、IDLはそのクラスでその名前のメソッドを検索します。見つかった場合は、そのメソッドが呼び出されます。見つからない場合は、継承したオブジェクトクラスのメソッドが、構造体の定義でINHERITS指定子が現れる順に調べられ、正しい名前で最初に見つかったメソッドが呼び出されます。指定した名前のメソッドが見つからない場合は、エラーが起きます。</p>
+            <p>メソッドの検索は、<i>深さ優先、左から右</i>に進みます。つまり、オブジェクトのクラスが呼び出されたメソッドを直接提供していない場合、IDLは継承したクラスを検索します。まず最も左に含まれるクラスとそのすべてのスーパークラスを検索してから、右隣の継承したクラスに進みます。メソッドが複数の継承した構造体の定義で定義されている場合は、最初に見つかったものが使われ、警告は出されません。そのため、クラスの設計者は、データフィールドだけでなくメソッドにも、汎用的でない名前を付ける必要があります。たとえば、次のクラスを定義したとします。</p>
+            <p class="Code">struct = { class1, data1}</p>
+            <p class="Code">struct = { class2, data2a:0, data2b:0.0, inherits class1 }</p>
+            <p class="Code">struct = { class3, data3:'', inherits class2, inherits class1 }</p>
+            <p class="Code">struct = { class4, data4:0L, inherits class2, inherits class3 }</p>
+            <p>さらに、class1とclass3の両方に、Printという名前のメソッドが定義されているとします。</p>
+            <p>ここで、class4のオブジェクトを作成し、Printメソッドを呼び出すとします。</p>
+            <p class="Code">A = OBJ_NEW('class4')</p>
+            <p class="Code">A-&gt;Print</p>
+            <p>IDLは次の手順を実行します。</p>
+            <ol>
+                <li value="1">class4でPrintメソッドを検索します。見つかりません。</li>
+                <li value="2">クラスの定義の構造体で最も左にある継承したクラス（class2）で、Printメソッドを検索します。見つかりません。</li>
+                <li value="3">class2のスーパークラスでPrintメソッドを検索します。class1のPrintメソッドが見つかり、Aに対してそれを呼び出します。</li>
+            </ol>
+            <p>IDLは、正しい名前のメソッドが見つかると検索を止めることに注意してください。そのため、IDLはclass3に属するPrintメソッドを見つけません。</p>
+            <h2 class="API">メソッドはいつオブジェクトクラスに関連付けられるか</h2>
+            <p>IDLは、あるクラスのオブジェクトに対してメソッドが初めて呼び出されたときに、そのメソッドをそのクラスのオブジェクトに関連付けることに注意することが重要です。つまり、ある名前のメソッドが初めて呼び出された<i>後で</i>新しいメソッドの定義をコンパイルしても、新しい定義は新しいIDLのセッションが始まるまで使われません。</p>
+            <p>上の例を拡張して、Printメソッドを呼び出した<i>後で</i>、新しいclass4::Printメソッドをコンパイルしたとします。オブジェクトのインスタンスAの「独自の」Printメソッドが存在するようになっても、それ以降のPrintメソッドの呼び出しでは、引き続きclass1::Printメソッドが呼び出されます。オブジェクトクラスとメソッドのあいだに関連付けがいったんできると、その関連付けはIDLのセッションの間は変わりません。</p>
+            <p>正しいメソッドが選ばれるようにするには、メソッドが初めて呼び出される前にコンパイルされるようにするか、以下で説明するように、メソッドを呼び出すときにクラス名を明示的に指定します。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030632"></a><a name="objects_custom_2374809850_45353"></a>メソッドの呼び出しでのクラス名の指定</h2>
+            <p>次のように、オブジェクトメソッドを呼び出すときにクラス名を指定すると、</p>
+            <p class="Code">ObjRef-&gt;<i>classname</i>::<i>method</i></p>
+            <p>（<i>classname</i>はオブジェクトのスーパークラスのいずれかの名前）IDLは、<i>classname</i>と<i>classname</i>のスーパークラスでメソッドの名前を検索します。IDLは、オブジェクト自体のクラスや、オブジェクトが継承するほかのクラスは検索<i>しません</i>。</p>
+            <p>この種類のメソッドの呼び出しは、クラスにスーパークラスのメソッドをオーバーライドするメソッドがあり、そのメソッドがスーパークラスのメソッドを呼び出してから機能を追加して処理を行う場合に、特に便利です。<a href="creating_custom_object_m_1.html#objects_custom_2374809850_1030571">メソッドのルーチンの呼び出し</a>の簡単な例では、各クラスのPrintメソッドを次のように定義することもできました。</p>
+            <p class="Code">PRO class1::Print</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, self.data1</p>
+            <p class="Code">END</p>
+            <p class="Code">PRO class2::Print</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;self-&gt;class1::Print</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, self.data2a, self.data2b</p>
+            <p class="Code">END</p>
+            <p>この場合、Print1メソッドとPrint2メソッドの動作を再現するには、次のようにメソッドを呼び出します。</p>
+            <p class="Code">A-&gt;Print</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000</p>
+            <p>次にBです。</p>
+            <p class="Code">B-&gt;Print</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000</p>
+            <p class="Code">0           0</p>
+            <p>次に、2番目のメソッドを使います。</p>
+            <p class="Code">B-&gt;class1::Print</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000</p>
+            <p>次にAです。</p>
+            <p class="Code">A-&gt;class2::Print</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% CLASS2 is not a superclass of object class CLASS1.</p>
+            <p class="Code">% Execution halted at:  $MAIN$</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Method_Overriding_1.html">https://www.nv5geospatialsoftware.com/docs/Method_Overriding_1.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Method_Overriding_1.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

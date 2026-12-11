@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダイレクトグラフィックスのシステム変数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Direct Graphics/Graphics_System_Variable.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Graphics_System_Variable.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ダイレクトグラフィックスのシステム変数</h1>
+            <p>次のシステム変数は、IDLのダイレクトグラフィックスのさまざまな機能を制御します。これらのシステム変数は、多くのタグを含む構造体です。たとえば、次のコマンドは、</p>
+            <p class="Code">!P.TITLE = 'Cross Section'</p>
+            <p>プロットのデフォルトのタイトルを設定します。</p>
+            <p><a href="graphkeyw.html">ダイレクトグラフィックスのキーワード</a>で説明するグラフィックスのキーワードの機能の多くは、システム変数!P、!X、!Y、!Zでも制御されます。</p>
+            <p>プロットやフォントなどのデフォルトのスタイルを変えるには、該当するシステム変数の対応するフィールドを設定します。また、1回の呼び出しより長く続く効果の中には、システム変数でしか制御できないものもあります。フィールド!P.MULTIはその一例です。</p>
+            <h2 class="API">2次元の座標変換</h2>
+            <p>システム変数!D、!P、!X、!Y、!Zには、ある座標系から別の座標系に変換するのに必要な情報が含まれています。これらのシステム変数の関係するフィールドを以下で説明し、各座標系との相互の変換の式を示します。</p>
+            <p>以下の説明では、<i>D</i>はデータ座標、<i>N</i>は正規化座標、<i>R</i>は生のデバイス座標です。</p>
+            <p>フィールド!D.X_VSIZEと!D.Y_VSIZEには、現在選択されているディスプレイまたは描画面の表示領域のサイズが常に入っています。この2つのサイズを<i>V</i><sub>x</sub>と<i>V</i><sub>y</sub>で表します。</p>
+            <p>フィールド!X.Sは、データ座標を正規化座標に変換する1次方程式のパラメータを含む2要素の配列です。!X.S[0]は切片、!X.S[1]は傾きです。!X.TYPEは、線形の<i>x</i>軸では0、対数の<i>x</i>軸では1です。<i>y</i>軸と<i>z</i>軸も、システム変数!Yと!Zを使って同じように扱われます。</p>
+            <p>また、<i>D</i><sub>x</sub>をデータ座標、<i>N</i><sub>x</sub>を正規化座標、<i>R</i><sub>x</sub>をデバイス座標、<i>V</i><sub>x</sub>をデバイスのXのサイズ（デバイス座標）、<i>X</i><sub>i</sub> = !X.S<i><sub>i</sub></i>（スケーリングのパラメータ）とします。</p>
+            <p>上の変数を定義すると、<i>x</i>座標の線形の2次元の座標変換は次のように書けます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>座標変換</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Linear法</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>対数</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>データから正規化</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>N<sub>x</sub> = X<sub>0</sub> + X<sub>1</sub>D<sub>x</sub></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">N<sub>x</sub> = X<sub>0</sub> + X<sub>1</sub>logD<sub>x</sub></td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>データからデバイス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>R<sub>x</sub> = V<sub>x</sub>(X<sub>0</sub> +X<sub>1</sub>D<sub>x</sub>)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">R<sub>x</sub> = V<sub>x</sub>(X<sub>0</sub> +X<sub>1</sub>logD<sub>x</sub>)</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>正規化からデバイス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>R<sub>x</sub> = N<sub>x</sub>V<sub>x</sub></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">R<sub>x</sub> = N<sub>x</sub>V<sub>x</sub></td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>正規化からデータ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>D<sub>x</sub> = (N<sub>x</sub> - X<sub>0</sub>) / X<sub>1</sub></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">D<sub>x</sub> = 10<sup>(Nx - X0) / X1</sup></td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>デバイスからデータ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>D<sub>x</sub> = (R<sub>x</sub> / V<sub>x</sub> - X<sub>0</sub>) / X</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">D<sub>x</sub> = 10<sup>(Rx / Vx - X0) / X</sup></td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>デバイスから正規化</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">N<sub>x</sub> = R<sub>x</sub>/V<sub>x</sub></td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">N<sub>x</sub> = R<sub>x</sub>/V<sub>x</sub></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><i>y</i>軸と<i>z</i>軸の座標もまったく同じように変換されます。ただし、<i>z</i>のデバイス座標はなく、対数の<i>z</i>軸は使えません。</p>
+            <h3 class="Sysvar"><a name="!C"></a>!C</h3>
+            <p>カーソルのシステム変数です。現在、このシステム変数の唯一の機能は、MAX関数とMIN関数で見つかった最大または最小の要素の添字を格納することです。この情報は、これらのルーチンの省略可能な出力引数で取得するほうが適切です。!Cは、古いバージョンのIDLとの互換性のためだけに含まれています。</p>
+            <h3 class="Sysvar"><a name="!D"></a>!D</h3>
+            <p>このシステム変数は、現在のグラフィックスの出力デバイス（ウィンドウシステムではウィンドウ）についての情報を含む構造体です。フィールドは次のとおりです（アルファベット順）。</p>
+            <h4 class="SysvarField">FILL_DIST</h4>
+            <p>塗りつぶしを得るのに必要な線の間隔（デバイス座標）です。</p>
+            <h4 class="SysvarField">FLAGS</h4>
+            <p>現在のデバイスについての情報を提供するフラグのロング整数です。各ビットは、次の表のようにエンコードされたフラグです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ビット</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>機能</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスのピクセルサイズを拡大・縮小できる（PostScriptなど）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスがハードウェアを使って任意の角度でテキストを出力できる。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスがハードウェアで線の太さを制御できる。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスが画像を表示できる。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>16</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスがカラーをサポートしている。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>32</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスがハードウェアでのポリゴンの塗りつぶしをサポートしている。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスのハードウェアの文字が等幅である。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>128</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスがピクセルを読み取れる（つまり、TVRDをサポートしている）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>256</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスがウィンドウをサポートしている。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>9</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>512</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスが白い背景に黒で印刷する（プリンタやプロッタなど）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1024</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスにハードウェアの文字が<i>ない</i>。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>11</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2048</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスがハードウェアで線の塗りつぶしスタイルのポリゴンの塗りつぶしを行う。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>12</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4096</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスが、Hershey形式の埋め込みの書式コマンドをデバイスフォントに適用する。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>13</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>8192</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスがペンプロッタである。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>14</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>16384</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスが16ビットのピクセルを転送できる。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>15</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>32768</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスが漢字をサポートしている。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>16</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>65536</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバイスがウィジェットをサポートしている。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>17</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>131072</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デバイスにZバッファがある。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>18</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>262144</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>デバイスがTrueTypeフォントをサポートしている。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>特定のビットがシステムで設定されているかどうかを調べるには、次のようなIDLのコマンドを使います。</p>
+            <p class="Code">IF (!D.FLAGS AND <i>value</i>) NE 0 THEN PRINT, 'Bit is set.'</p>
+            <p>ここで、valueは調べたいビットに対応する値です。たとえば、デバイスがカラーをサポートしているかどうかを確認するには、次のようにします。</p>
+            <p class="Code">IF (!D.FLAGS AND 16) NE 0 THEN PRINT, 'Bit is set.'</p>
+            <h4 class="SysvarField"><a name="dg_sysvars_4232177191_997482"></a>N_COLORS</h4>
+            <p>使える色の値の数です。ウィンドウを持つデバイスでは、このフィールドはウィンドウシステムの初期化後に設定されます。モノクロのシステムでは、!D.N_COLORSは2です。トゥルーカラーのディスプレイでは、!D.N_COLORSは2^24（約1,670万色）です。</p>
+            <p>カラーインデックスの下位8ビット（ビット0～7）は赤のチャネルに、ビット8～15は緑に、ビット16～23は青に書き込まれます。たとえば、あるRGBのインデックスはR + 256(G + 256B)です。（線形のルックアップテーブルを前提として）指定した色でプロットを作成するには、次のステートメントを使います。</p>
+            <p class="Code">PLOT, X, Y, COLOR = R + 256L * (G + 256L * B)</p>
+            <h4 class="SysvarField">NAME</h4>
+            <p>デバイスの名前を含む文字列です。</p>
+            <h4 class="SysvarField">ORIGIN</h4>
+            <p>現在のパン/スクロールのオフセットを含む2要素の整数の配列です。オフセット(0, 0)が通常の状態です。正のオフセットは、表示メモリを右と上に移動します。このフィールドは、ハードウェアでパンとスクロールができるデバイスでだけ意味を持ちます。</p>
+            <h4 class="SysvarField">TABLE_SIZE</h4>
+            <p>カラーテーブルのインデックスの数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TrueColorのビジュアルでは、!D.TABLE_SIZEは常に256です。ビジュアルの深さが24ビットより小さい場合、IDLは256個のエントリをエミュレートします。</p>
+            <h4 class="SysvarField">UNIT</h4>
+            <p>現在のグラフィックスデバイスが出力用に開いているファイルの論理番号です。このフィールドは、ファイルに書き込むデバイスで、ユーザがIDLからそのファイルにアクセスできる場合にだけ意味を持ちます。ファイルが開かれていない場合は0です。</p>
+            <p>たとえば、PostScriptドライバは、このフィールドにPostScriptの出力用に開いたファイルの装置番号を入れます。Tektronixの出力をファイルに書き込む場合、!D.UNITには論理装置番号の+または–のいずれかが設定されます。Metafileデバイス（Windows Metafile Format）の出力では、ユーザがIDLからファイルにアクセスできないため、!D.UNITは常に0です。</p>
+            <h4 class="SysvarField">WINDOW</h4>
+            <p>現在開いているウィンドウのインデックスです。開いているウィンドウがない場合、このフィールドは-1に設定されます。このフィールドは、ウィンドウをサポートするデバイスでだけ使われます。</p>
+            <h4 class="SysvarField">X_CH_SIZE</h4>
+            <h4 class="SysvarField">Y_CH_SIZE</h4>
+            <p>現在のフォントの「平均的な」文字を囲む矩形の幅と高さ（デバイス単位、通常はピクセル）です。</p>
+            <p>これらの値は、現在のフォントの「平均的な」文字を含む矩形のサイズを表します（「平均的な」文字が何であるかは重要ではありません。フォントのすべての文字に適用するスケーリング係数の計算にだけ使われます）。最初の要素は矩形の幅をデバイス単位（通常はピクセル）で指定し、2番目の要素は高さを指定します。</p>
+            <p>ベクタフォントとTrueTypeフォントでは、「平均的な」文字の高さは、矩形の<i>幅</i>によって決まります。「平均的な」文字の縦横比は固定されたままで、幅がX_CH_SIZEの値になるように文字が拡大・縮小されます。その結果のスケーリング係数が、フォントのすべての文字に適用されます。行間の量は、Y_CH_SIZEの値によって明示的に決まります。</p>
+            <p>デバイスフォントでは、文字のサイズは固定です。デバイスフォントのシステムを使っている場合、X_CH_SIZEの値は何も表示されずに無視され、Y_CH_SIZEの値だけが使われます。</p>
+            <h4 class="SysvarField">X_PX_CM</h4>
+            <h4 class="SysvarField">Y_PX_CM</h4>
+            <p>XとYの方向の、1センチメートルあたりのおおよそのピクセル数です。</p>
+            <h4 class="SysvarField">X_SIZE</h4>
+            <h4 class="SysvarField">Y_SIZE</h4>
+            <p>ディスプレイまたはウィンドウの、XとYの方向の全体のサイズ（デバイス単位）です。</p>
+            <h4 class="SysvarField">X_VSIZE</h4>
+            <h4 class="SysvarField">Y_VSIZE</h4>
+            <p>ディスプレイまたはウィンドウの表示領域のサイズです。この領域は、全体のサイズのフィールドより小さいことがあります。</p>
+            <h4 class="SysvarField">ZOOM</h4>
+            <p>このフィールドには、ディスプレイまたはウィンドウの現在のXとYのズーム係数が入ります。このフィールドは、ハードウェアのズームを備えたデバイスでだけ意味を持ちます。ズーム係数[1, 1]が通常の状態です。</p>
+            <h3 class="Sysvar"><a name="!ORDER"></a>!ORDER</h3>
+            <p>TV、TVSCL、TVRDの各プロシージャを使うときの、画像の転送の方向を制御します。!ORDERが0の場合は、画像は下から上に転送されます。つまり、添字が0の行が一番下に書き込まれます。!ORDERを1に設定すると、画像は上から下に転送されます。</p>
+            <h3 class="Sysvar"><a name="!P"></a>!P</h3>
+            <p>プロットの主要なシステム変数の構造体です。!P.MULTIを除くすべてのフィールドには、プロットのプロシージャ（PLOT、OPLOT、CONTOUR、SURFACE）に直接対応するキーワードパラメータがあります。フィールドは次のとおりです（アルファベット順）。</p>
+            <h4 class="SysvarField"><a name="dg_sysvars_4232177191_997554"></a>BACKGROUND</h4>
+            <p>背景のカラーインデックスまたは24ビットのカラー値です。画面やページを消去すると、すべてのピクセルがこの色に設定されます。デフォルト値は0です。この機能をサポートしていないデバイスもあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!P.<a href="#dg_sysvars_4232177191_997616">NOERASE</a>（または<a href="graphkeyw.html#graphkeyw_3288778166_316024">NOERASE</a>キーワード）が設定されている場合は、!P.BACKGROUND（またはBACKGROUNDキーワード）の値は無視されます。</p>
+            <h4 class="SysvarField">CHANNEL</h4>
+            <p>デフォルトの入力元または出力先のチャネルです。このフィールドは、複数の表示チャネルを持つグラフィックスデバイスでだけ意味を持ち、デバイスに依存します。チャネルのマスクまたはインデックスのいずれかを入れられます。</p>
+            <h4 class="SysvarField">CHARSIZE</h4>
+            <p>Hersheyフォントを選択したときの、すべての注釈の全体の文字サイズです。ハードウェア（デバイス）フォントを選択した場合は、ピクセルサイズを拡大・縮小できるデバイス（PostScriptなど）を除いて、このフィールドは文字サイズに影響しません。ただし、使っているフォントシステムにかかわらず、!P.CHARSIZEは常にプロットのレイアウトとスケーリングに影響することに注意してください。デフォルトのサイズは1.0です。</p>
+            <h4 class="SysvarField">CHARTHICK</h4>
+            <p>ベクタで描画するフォントを使うときに、文字の描画に使う線の太さを指定する整数です。このフィールドは、ハードウェアフォントで描画した文字の見た目には影響しません。通常の太さは1です。</p>
+            <h4 class="SysvarField"><a name="dg_sysvars_4232177191_997566"></a>CLIP</h4>
+            <p>クリッピングウィンドウのデバイス座標です。[<i>x</i><sub>0</sub>,&nbsp;<i>y</i><sub>0</sub>,&nbsp;<i>x</i><sub>1</sub>,&nbsp;<i>y</i><sub>1</sub>,&nbsp;<i>z</i><sub>0</sub>,&nbsp;<i>z</i><sub>1</sub>]の形式の6要素のベクタで、表示する空間の対角の2つの角を指定します。2次元の表示では、Z座標は省略できます。通常、クリッピングウィンドウの座標は、PLOT、CONTOUR、SHADE_SURF、SURFACEによって、プロットのウィンドウに合わせて暗黙に設定されます。別の矩形のクリッピングウィンドウを指定する場合や、現在のIDLのセッションでクリッピングの座標がまだ設定されていない場合は、!P.CLIPを手動で設定することもできます。</p>
+            <h4 class="SysvarField">COLOR</h4>
+            <p>デフォルトのカラーインデックスまたは24ビットのカラー値です。カラーインデックスの値は、0～255の1つの整数で指定します。24ビットのカラー値は、青、緑、赤の値を指定する16進数の値を使い、次の形式の文字列で指定します。</p>
+            <p class="Code">'bbggrr'x</p>
+            <p>ここで、<code>bb</code>は青の値を指定する16進数、<code>gg</code>は緑の値を指定する16進数、<code>rr</code>は赤の値を指定する16進数です。</p>
+            <p>以降のすべてのプロットで使う色をカラーインデックス160に設定するには、次のステートメントを使います。</p>
+            <p class="Code">!P.COLOR = 160</p>
+            <p>24ビットカラーを使うシステムで、以降のすべてのプロットを純粋な青で描画するように指定するには、次のステートメントを使います。</p>
+            <p class="Code">!P.COLOR = 'FF0000'x</p>
+            <p>ほとんどのプロットのルーチンには、現在のルーチンについて!P.COLORの値より優先されるCOLORキーワードもあります。!P.COLORの値にかかわらず、プロットの色をカラーインデックス120に設定するには、次のステートメントを使います。</p>
+            <p class="Code">PLOT, INDGEN(30), COLOR = 120</p>
+            <p>デフォルトでは、!P.COLORは使える色の数から1を引いた値に設定されます。色の定義について詳しくは、<a href="#dg_sysvars_4232177191_997482">N_COLORS</a>を参照してください。</p>
+            <p>カラーインデックスの解釈は、IDLがサポートするデバイスによって異なります。インデックスカラーのビデオディスプレイでは、このインデックスで色（通常は、デバイスの表に格納された赤、緑、青（RGB）の3つ組）を選びます。各カラーインデックスで選ぶ色は、デバイスのカラーテーブルを読み込むTVLCTプロシージャで制御できます。</p>
+            <p>ほかのデバイスでは、各カラーインデックスに固定の色が関連付けられています。たとえば、プロッタでは、色とカラーインデックスの対応は、カルーセルのペンの順序で決まります。</p>
+            <h4 class="SysvarField">FONT</h4>
+            <p>使用するグラフィックスのテキストのフォントシステムを指定する整数です。ベクタで描画するHersheyの文字フォントを選ぶには、FONTを-1に設定します。出力デバイスのデバイスフォントを選ぶには、FONTを0に設定します。TrueTypeのフォントシステムを選ぶには、FONTを1に設定します。</p>
+            <h4 class="SysvarField">LINESTYLE</h4>
+            <p>点を結ぶ線のデフォルトのスタイルです。線のスタイルのインデックスが0の場合は実線になります。線のスタイルについては、<a href="graphkeyw.html#graphkeyw_3288778166_331728">LINESTYLE</a>を参照してください。</p>
+            <h4 class="SysvarField">MULTI</h4>
+            <p>!P.MULTIを使うと、1ページまたは1画面に複数のプロットを作成できます。次のように定義された5要素の整数の配列です。</p>
+            <p>!P.MULTI[0]には、ページに残っているプロットの数が入ります。!P.MULTI[0]が0以下の場合は、ページがクリアされ、次のプロットは左上の角に置かれ、!P.MULTI[0]は1ページあたりのプロットの数にリセットされます。</p>
+            <p>!P.MULTI[0]を0より大きい値に設定すると、プロットする領域を特定の行と列に手動で設定できます。たとえば、2行2列のウィンドウの左下の角にプロットするには、!P.MULTIを次のように設定します。</p>
+            <p class="Code">!P.MULTI=[2,2,2]</p>
+            <p class="Code">PLOT, X, Y</p>
+            <p>!P.MULTI[1]は、1ページあたりのプロットの列の数です。この値が0以下の場合は、1とみなされます。XまたはYの方向に3つ以上のプロットを並べた場合は、文字サイズが半分になります。</p>
+            <p>!P.MULTI[2]は、1ページあたりのプロットの行の数です。この値が0以下の場合は、1とみなされます。</p>
+            <p>!P.MULTI[3]には、Zの次元に積み重ねるプロットの数が入ります。</p>
+            <p>!P.MULTI[4]は、プロットを左から右（列優先）、上から下の順に作成する場合は0、上から下、左から右（行優先）の順に作成する場合は1です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!P.MULTI[0]が0の場合は、現在のプロットを表示する前に（/NOERASEキーワードが設定されていない限り）消去が行われます。これは、!P.POSITIONや!P.REGIONが設定されているかどうかにかかわらず当てはまります。</p>
+            <p>たとえば、ページの横に2つのプロットを並べるには、次のようにします。</p>
+            <p class="Code">!P.MULTI = [0, 2, 0, 0, 0]</p>
+            <p class="Code">PLOT, X0, Y0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;;Make left plot.</p>
+            <p class="Code">PLOT, X1, Y1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;;Right plot.</p>
+            <p>縦に2つのプロットを並べるには、次のようにします。</p>
+            <p class="Code">!P.MULTI = [0, 0, 2, 0, 0]</p>
+            <p class="Code">PLOT, X0, Y0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;;Make top plot.</p>
+            <p class="Code">PLOT, X1, Y1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;;Bottom plot.</p>
+            <p>1ページに4つのプロット（横に2つ、縦に2つ）を作成するには、次のようにします。</p>
+            <p class="Code">!P.MULTI = [0, 2, 2, 0, 0]</p>
+            <p>その後、プロットを4回呼び出します。</p>
+            <p>!P.MULTIを、1ページに1つのプロットという通常の状態に戻すには、次のようにします。</p>
+            <p class="Code">!P.MULTI = 0</p>
+            <p>その他の例については、<a href="../../ref/plot_procedure.html">PLOT Procedure</a>の「Multiple Plots on a Page」を参照してください。!P.MULTIとプロットの位置の関係については、<a href="../../ref/plot_procedure.html">PLOT Procedure</a>の「Specifying the Location of the Plot」を参照してください。</p>
+            <h4 class="SysvarField">NOCLIP</h4>
+            <p>設定すると、グラフィックスのベクタとベクタで描画するテキストのクリッピングを抑制するフィールドです。デフォルトでは、PLOTSとXYOUTSを除くほとんどのルーチンは、プロットのウィンドウでクリッピングします。!P.<a href="#dg_sysvars_4232177191_997566">CLIP</a>にクリッピングの矩形が入っています。</p>
+            <h4 class="SysvarField"><a name="dg_sysvars_4232177191_997616"></a>NOERASE</h4>
+            <p>このフィールドを0以外の値に設定すると、プロットの前に画面を消去しなくなります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!P.NOERASE（またはNOERASEキーワード）が設定されている場合は、!P.<a href="#dg_sysvars_4232177191_997554">BACKGROUND</a>（または<a href="graphkeyw.html#graphkeyw_3288778166_328424">BACKGROUND</a>キーワード）の値は無視されます。</p>
+            <h4 class="SysvarField">NSUM</h4>
+            <p>プロットする点を求めるために平均する、隣り合う点の数です。</p>
+            <h4 class="SysvarField">POSITION</h4>
+            <p>矩形のプロットのウィンドウの正規化座標を指定します。これは、プロットデータのウィンドウの正規化座標を含む4要素の浮動小数点のベクタ（<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>, <i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>）で、（<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>）は原点、（<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>）は右上の角です。</p>
+            <p>!P.POSITIONは、プロットのウィンドウを決めます。<i>x</i><sub>0</sub>が<i>x</i><sub>1 </sub>に等しい場合（つまり、デフォルトのように<code> !P.POSITION[0] EQ !P.POSITION[2]</code>の場合）や、<a href="graphkeyw.html#graphkeyw_3288778166_316026">POSITION</a>キーワードがある場合は、この変数は無視されます。設定すると、MARGINと!P.MULTIの変数やキーワードの効果より優先されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!P.POSITION（またはPOSITIONキーワード）または!P.REGIONが設定されている場合は、!P.MULTIの最初の要素以外はすべて無視されます。</p>
+            <p>詳しくは、<a href="../../ref/plot_procedure.html">PLOT Procedure</a>の「Specifying the Location of the Plot」を参照してください。</p>
+            <h4 class="SysvarField">PSYM</h4>
+            <p>デフォルトのプロットのシンボルのインデックスです。このフィールドが0でない場合は、PLOT、PLOTS、OPLOTで描画する各点にシンボルが付けられます。このフィールドを10より小さい正の値に設定すると、データの点を結ぶ線は描画されません。シンボルの一覧と、正と負の値の動作については、<a href="graphkeyw.html#graphkeyw_3288778166_367154">PSYM</a>を参照してください。</p>
+            <h4 class="SysvarField">REGION</h4>
+            <p>プロットの領域（プロットデータのウィンドウとその周りの注釈の領域を含む）を囲む矩形の正規化座標を指定する、4要素のベクタです。形式は!P.POSITIONと同じ（<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>, <i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>）で、（<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>）は原点、（<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>）は右上の角です。!P.REGION[0]が!P.REGION[2]に等しい場合は無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!P.POSITION（またはPOSITIONキーワード）は、!P.REGIONより優先されます。</p>
+            <p>詳しくは、<a href="../../ref/plot_procedure.html">PLOT Procedure</a>の「Specifying the Location of the Plot」を参照してください。</p>
+            <h4 class="SysvarField">SUBTITLE</h4>
+            <p>プロットのサブタイトルです。X軸のラベルの下に置かれます。</p>
+            <h4 class="SysvarField">T</h4>
+            <p>4×4の同次変換行列を含みます。このフィールドは、倍精度浮動小数点値の2次元の配列です。</p>
+            <h4 class="SysvarField">T3D</h4>
+            <p>4×4の同次行列!P.Tに含まれる、3次元から2次元への変換を有効にします。T3Dを設定した場合は、!P.Tに有効な変換行列が入っている必要があることに注意してください。</p>
+            <h4 class="SysvarField">THICK</h4>
+            <p>点を結ぶ線の太さです。1.0が通常の太さです。</p>
+            <h4 class="SysvarField">TITLE</h4>
+            <p>プロットのメインのタイトルです。</p>
+            <h4 class="SysvarField">TICKLEN</h4>
+            <p>目盛りの長さです。プロットのサイズに対する割合（0.0～1.0）で表します。デフォルトは0.02です。0.5にするとグリッドになります。負の値にすると、目盛りが外向きになります。</p>
+            <h3 class="Sysvar"><a name="!X !Y !Z"></a>!X, !Y, !Z </h3>
+            <p>システム変数!X、!Y、!Zは、3つの軸の見た目とスケーリングに影響する、AXISタイプの構造体です。!X、!Y、!Zのフィールドは同じで、意味と使い方も同じです。また、ほとんどすべてのフィールドには、同じ機能を持ち、効果が一時的なキーワードパラメータがあります。たとえば、システム変数!Xを使ってX軸の副目盛りを抑制するには、次のコマンドを使います。</p>
+            <p class="Code">!X.MINOR = -1</p>
+            <p>1回のプロットの呼び出しだけで目盛りを抑制するには、次のコマンドを使います。</p>
+            <p class="Code">PLOT, X, Y, XMINOR = -1</p>
+            <p>キーワードパラメータの名前は、システム変数のフィールドの名前の前に文字X、Y、Zを付けたものです。</p>
+            <p>これらのシステム変数のフィールドは次のとおりです（アルファベット順）。</p>
+            <h4 class="SysvarField">CHARSIZE</h4>
+            <p>Hersheyフォントを選択したときの、軸とそのタイトルの注釈に使う文字のサイズです。ハードウェア（つまりPostScript）フォントを選択した場合は、このフィールドは意味を持ちません。このフィールドは、全体のスケーリング係数に適用されるスケーリング係数です。たとえば、!P.CHARSIZEを2.0、!X.CHARSIZEを0.5に設定すると、X軸の文字サイズは1.0になります。</p>
+            <h4 class="SysvarField">CRANGE</h4>
+            <p>出力の軸の範囲です。この変数を設定しても効果はありません。範囲を変えるには、![XYZ].RANGEを設定します。![XYZ].CRANGE[0]には常に軸の最小値が、![XYZ].CRANGE[1]には、軸を延長する前の最後のプロットの軸の最大値が入ります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>軸が対数の場合、CRANGEフィールドには、軸の最小値と最大値の対数（底10）が入ります。</p>
+            <p>例1:</p>
+            <p class="Code">;Create a 10-element array.</p>
+            <p class="Code">a = INDGEN(10)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Plot the straight line.</p>
+            <p class="Code">PLOT, a</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print the minimum and maximum axis values.</p>
+            <p class="Code">PRINT, !X.CRANGE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000      10.0000</p>
+            <p>例2:</p>
+            <p class="Code">;Plot a with logarithmic scaling on the X axis.</p>
+            <p class="Code">PLOT, a, /XLOG</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print the minimum and maximum axis values.</p>
+            <p class="Code">PRINT, !X.CRANGE</p>
+            <p>軸は10<sup>-12</sup>から10<sup>2</sup>までスケーリングされます。IDLの出力は次のとおりです。</p>
+            <p class="Code">-12.0000      2.00000&nbsp;&nbsp;&nbsp;</p>
+            <h4 class="SysvarField">GRIDSTYLE</h4>
+            <p>目盛りとグリッドに使う線のスタイルのインデックスです。線のスタイルについては、<a href="graphkeyw.html#graphkeyw_3288778166_331728">LINESTYLE</a>を参照してください。</p>
+            <h4 class="SysvarField">MARGIN</h4>
+            <p>プロットのウィンドウの左（下）と右（上）の余白を文字サイズの単位で指定する、2要素の配列です。プロットのウィンドウは、プロットデータを含む矩形の領域、つまり軸で囲まれた領域です。</p>
+            <p>!X.MARGINのデフォルト値は[10, 3]で、左の余白は10文字分の幅、右の余白は3文字分の幅になります。!Y.MARGINの値は[4, 2]で、下の余白は4文字分の高さ、上の余白は2文字分の高さになります。!Z.MARGINを指定してもエラーにはなりませんが、Zの余白は現在無視されます。</p>
+            <p>プロットのウィンドウのサイズと位置を計算するとき、IDLはまず、プロットの領域（ウィンドウと軸の注釈とタイトルを囲む領域）を決めます。次に、各辺から該当する余白を引いて、ウィンドウを求めます。</p>
+            <p>!P.POSITIONを設定するか、POSITIONパラメータを指定すると、このフィールドの効果より優先されます。詳しくは、<a href="../../ref/plot_procedure.html">PLOT Procedure</a>の「Specifying the Location of the Plot」を参照してください。</p>
+            <h4 class="SysvarField">MINOR</h4>
+            <p>副目盛りの間隔の数です。!X.MINORが0（デフォルト）の場合は、副目盛りの間隔の数は目盛りの増分から自動的に決まります。このフィールドを目的の数に設定すると、副目盛りの間隔の数を指定できます。副目盛りを抑制するには、!X.MINORを-1に設定します。</p>
+            <h4 class="SysvarField">OMARGIN</h4>
+            <p>複数のプロットのウィンドウの左（下）と右（上）の「外側」の余白を文字サイズの単位で指定する、2要素の配列です。複数のプロットのウィンドウは、システム変数のフィールド!P.MULTIを設定して作成します。OMARGINは、!X.MARGINと!Y.MARGINで設定した個々のプロットの余白を含む、プロットの領域全体の周りの空白の量を制御します。!X.OMARGINと!Y.OMARGINのデフォルト値は[0, 0]です。</p>
+            <p>個々のプロットのサイズと位置を計算するとき、IDLはまず、プロットの領域（ウィンドウと軸の注釈とタイトルを囲む領域）を決めます。次に、各辺から該当する余白を引いて、ウィンドウを求めます。</p>
+            <p>!P.POSITIONを設定するか、POSITIONパラメータを指定すると、このフィールドの効果より優先されます。</p>
+            <h4 class="SysvarField">RANGE</h4>
+            <p>入力の軸の範囲で、2要素のベクタです。最初の要素は軸の最小値、2番目の要素は最大値です。プロットするデータの範囲を指定するには、このフィールドを設定するか、対応するキーワードパラメータを使います。軸の端点の丸めを選択した場合（下のSTYLEを参照）は、最終的な軸の範囲はこの入力の範囲と等しくならないことがあります。フィールド!X.CRANGEには、軸を延長する前のプロットに使った軸の範囲が入ります。軸の範囲を自動にするには、両方の要素を0に設定します。</p>
+            <p class="Code">!X.RANGE = 0</p>
+            <p>たとえば、X軸を5.5から8.3までにするには、次のようにします。</p>
+            <p class="Code">!X.RANGE = [5.5, 8.3]</p>
+            <p class="Code">PLOT, X, Y</p>
+            <p>または、キーワードを使って次のようにします。</p>
+            <p class="Code">PLOT, X, Y, XRANGE=[5.5, 8.3]</p>
+            <p>範囲を(5.5, 8.3)に設定しても、軸の丸めがデフォルトなので、結果のプロットの範囲は(5.5, 8.5)になることに注意してください。</p>
+            <h4 class="SysvarField">REGION</h4>
+            <p>領域の正規化座標を含みます。このフィールドはWINDOWと同様に、グラフィックスのプロシージャで設定され、2要素の浮動小数点の配列です。デフォルトのプロットの領域を変えるには、!P.REGIONを設定します。</p>
+            <h4 class="SysvarField">S</h4>
+            <p>データ座標と正規化座標のあいだで変換するためのスケーリング係数です（2要素の配列）。データ座標（<i>X<sub>d</sub></i>）から正規化座標（<i>X<sub>n</sub></i>）に変換する式は<i>X<sub>n</sub></i> = <i>S<sub>1</sub></i><i>X<sub>d</sub></i> + <i>S<sub>0</sub></i>です。</p>
+            <p>対数のスケーリングが有効な場合は、<i>X<sub>d</sub></i>の代わりにlog<i><sub>10</sub></i>(<i>X<sub>d</sub></i>)を使います。</p>
+            <p>座標系のあいだの変換には、CONVERT_COORD関数を使えます。サイズやスケーリングが異なるウィンドウやデバイスを切り替えるときは、これらのフィールドを保存して復元してください。</p>
+            <h4 class="SysvarField">STYLE</h4>
+            <p>ロング整数のビットとしてエンコードされた軸のスタイルです。このフィールドで、軸のスタイルをexact、extended、none、no boxに設定できます。軸のスタイルのビットの値を次の表に示します。</p>
+            <p>&nbsp;</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ビット</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>機能</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Exact。デフォルトでは、目盛りの増分が切りのよい値になるように、軸の端点が丸められます。このビットを設定すると丸めが行われず、軸がデータの範囲にぴったり合います。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Extend。このビットを設定すると、軸が各方向に5%延長され、データの周りに境界ができます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>None。このビットを設定すると、軸とその注釈が描画されません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>No box。通常、PLOTとCONTOURは、データのウィンドウを軸で囲むボックス形式の軸を描画します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>16</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>データがすべて0より大きい場合に、Y軸の最小値を0に設定しないようにします。キーワードYNOZEROは、このビットを一時的に設定します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このシステム変数のフィールドはビットごとに設定するので、値を足し合わせて複数の効果を設定できます。たとえば、exact（値1）で、かつボックス形式を抑制する（値8）X軸を作るには、システム変数!X.STYLEを<code>1+8</code>、つまり9に設定します。</p>
+            <p>たとえば、システム変数!Yを使ってY軸のスタイルをexactに設定するには、次のようにします。</p>
+            <p class="Code">!Y.STYLE = 1</p>
+            <p>または、キーワードパラメータを使って次のようにします。</p>
+            <p class="Code">PLOT, X, Y, YSTYLE = 1</p>
+            <h4 class="SysvarField">THICK</h4>
+            <p>軸の線の太さです。1.0が通常の太さです。</p>
+            <h4 class="SysvarField">TICKFORMAT</h4>
+            <p>このフィールドには、書式の文字列か、軸の目盛りのラベルの書式に使う文字列を返す関数の名前を含む文字列を設定します。</p>
+            <p>詳しくは、<a href="graphkeyw.html#graphkeyw_3288778166_370350">[XYZ]TICKFORMAT</a>を参照してください。</p>
+            <h4 class="SysvarField">TICKINTERVAL</h4>
+            <p>軸の最初のレベルの主目盛りの間隔を示すスカラです。この設定は、![XYZ].TICKSより優先されます。</p>
+            <p>たとえば、!X.TICKUNITS=[“Seconds”, “Hours”, “Days”]、!X.TICKINTERVAL=30の場合、軸の最初のレベルの主目盛りの間隔は30秒になります。</p>
+            <p>詳しくは、<a href="graphkeyw.html#graphkeyw_3288778166_332463">[XYZ]TICKINTERVAL</a>を参照してください。</p>
+            <h4 class="SysvarField">TICKLAYOUT</h4>
+            <p>軸の各レベルの描画に使う目盛りのレイアウトのスタイルを示すスカラを設定します。</p>
+            <p>詳しくは、<a href="graphkeyw.html#graphkeyw_3288778166_332488">[XYZ]TICKLAYOUT</a>を参照してください。</p>
+            <h4 class="SysvarField">TICKLEN</h4>
+            <p>個々の軸の目盛りの長さ（正規化座標で表す）です。</p>
+            <h4 class="SysvarField">TICKNAME</h4>
+            <p>各目盛りの注釈で、最大60要素の文字列の配列です。この配列の要素を設定すると、目盛りのラベルを直接指定できます。要素が空の文字列（デフォルト値）の場合は、IDLは目盛りにその数値で注釈を付けます。要素を1つの空白の文字列に設定すると、目盛りの注釈が抑制されます。</p>
+            <p>たとえば、横軸に曜日のラベルを付けたプロットを作るには、次のようにします。</p>
+            <p class="Code">;Set up X axis tick labels.</p>
+            <p class="Code">!X.TICKNAME = ['SUN', 'MON', 'TUE', 'WED', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'THU', 'FRI', 'SAT']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Use six tick intervals, requiring seven tick labels.</p>
+            <p class="Code">!X.TICKS = 6</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Plot the data, this assumes that Y contains 7 elements.</p>
+            <p class="Code">PLOT, Y</p>
+            <p>キーワードパラメータを使って、同じプロットを次のように作ることもできます。</p>
+            <p class="Code">;Set fields, as above, only temporarily.</p>
+            <p class="Code">PLOT, Y, XTICKN = ['SUN', 'MON', 'TUE', 'WED',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'THU', 'FRI', 'SAT'], XTICKS = 6</p>
+            <h4 class="SysvarField">TICKS</h4>
+            <p>軸に描画する主目盛りの間隔の数です。!X.TICKSが0（デフォルト）に設定されている場合は、IDLは3～6個の目盛りの間隔を選びます。このフィールドを<i>n</i>（<i>n</i> &gt; 1）に設定すると、ちょうど<i>n</i>個の目盛りの間隔と<i>n</i>+1個の目盛りができます。このフィールドを1に設定すると、目盛りが抑制されます。</p>
+            <h4 class="SysvarField">TICKUNITS</h4>
+            <p>軸の目盛りのラベルに使う単位を示す文字列（または文字列のベクタ）を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>時間の値の各文字列の単数形も使えます（たとえば、!X.TICKUNITS='Day'は!X.TICKUNITS='Days'と同じです）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>![XYZ].TICKUNITSフィールドを1つの文字列に設定するには、次の方法を推奨します。<br><br><code>&nbsp;&nbsp;&nbsp;!X.TICKUNITS = '' ; Clear all previous tick unit strings.&nbsp;&nbsp;&nbsp;!X.TICKUNITS = ['Days'] ;Single unit string in array.</code><br><br><br>次のようにすると、<br><br>&nbsp;&nbsp;&nbsp;<code>!X.TICKUNITS = 'Days'</code><br><br>'Days'の文字列がすべてのレベルにコピーされ、複数レベルの軸になります。</p>
+            <p>詳しくは、<a href="graphkeyw.html#graphkeyw_3288778166_332586">[XYZ]TICKUNITS</a>を参照してください。</p>
+            <h4 class="SysvarField">TICKV</h4>
+            <p>各目盛りのデータ値を含む、最大60要素の配列です。!X.TICKSを目盛りの数（間隔の数に1を加えた数）に設定し、目盛りのデータ値を!X.TICKVに格納すると、各目盛りの位置を直接指定できます。デフォルトのように!X.TICKV[0]が!X.TICKV[1]に等しい場合は、IDLが目盛りの値を自動的に決めます。</p>
+            <h4 class="SysvarField">TITLE</h4>
+            <p>軸のタイトルを含む文字列です。</p>
+            <h4 class="SysvarField">TYPE</h4>
+            <p>軸のタイプです。線形の場合は0、対数の場合は1です。</p>
+            <h4 class="SysvarField">WINDOW</h4>
+            <p>軸の端点、つまりプロットデータのウィンドウの正規化座標を含みます。このフィールドは、PLOT、CONTOUR、SHADE_SURF、SURFACEで設定されます。値を変更しても効果はありません。2要素の浮動小数点の配列です。デフォルトのプロットのウィンドウを変えるには、!P.POSITIONを設定します。キーワードパラメータPOSITIONは、呼び出しごとにプロットデータのウィンドウを設定します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Graphics_System_Variable.html">https://www.nv5geospatialsoftware.com/docs/Graphics_System_Variable.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Graphics_System_Variable.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

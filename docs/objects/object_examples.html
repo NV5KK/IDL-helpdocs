@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オブジェクトの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Object_Examples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Object_Examples.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="objects_3041994433_1023611"></a><a name="objects_3041994433_76725"></a>オブジェクトの例</h1>
+            <p>次の例は、インスタンスメソッドと静的メソッドの両方を持つIDL&nbsp;のオブジェクトクラスを作成します。</p>
+            <p>ObjCircleクラスは、<a href="../../class/idl_object.html">IDL_Object</a>スーパークラスを継承します。この例を実行するには、次のコードを"<code>objcircle__define.pro</code>"という名前のファイルに保存し、IDLのパス上のどこかに置きます。</p>
+            <p class="Code">FUNCTION ObjCircle::Init, _EXTRA=ex</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">; Call our superclass Initialization method.</p>
+            <p class="Code_Indented">void = self-&gt;IDL_Object::Init()</p>
+            <p class="Code_Indented">IF (ISA(ex)) THEN self-&gt;SetProperty, _EXTRA=ex</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO ObjCircle::Cleanup</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">; Call our superclass Cleanup method</p>
+            <p class="Code_Indented">self-&gt;IDL_Object::Cleanup</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION ObjCircle::Area</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">RETURN, !const.pi*self.radius^2</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION ObjCircle::GetCircles</p>
+            <p class="Code_Indented">; Static method.</p>
+            <p class="Code_Indented">; Note: Cannot use "self" within a static method</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2, static</p>
+            <p class="Code_Indented">obj = OBJ_VALID(COUNT=c)</p>
+            <p class="Code_Indented">RETURN, obj[WHERE(OBJ_ISA(obj, 'ObjCircle'), /NULL)]</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">pro ObjCircle::Plot, _EXTRA=ex</p>
+            <p class="Code_Indented">compile_opt idl2</p>
+            <p class="Code_Indented">w = WINDOW()</p>
+            <p class="Code_Indented">p = ELLIPSE(self.center[0], self.center[1], $</p>
+            <p class="Code_Indented">MAJOR=self.radius, _EXTRA=ex)</p>
+            <p class="Code">end</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO ObjCircle::GetProperty, $</p>
+            <p class="Code_Indented">CENTER=center, PI=pi, RADIUS=radius</p>
+            <p class="Code_Indented">; This method can be called either as a static or instance.</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2, static</p>
+            <p class="Code_Indented">; If "self" is defined, then this is an "instance".</p>
+            <p class="Code_Indented">IF (ISA(self)) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented">; User asked for an "instance" property.</p>
+            <p class="Code_Indented">IF (ARG_PRESENT(center)) THEN center = self.center</p>
+            <p class="Code_Indented">IF (ARG_PRESENT(radius)) THEN radius = self.radius</p>
+            <p class="Code_Indented">endif else begin</p>
+            <p class="Code_Indented">; User asked for a "static" property.</p>
+            <p class="Code_Indented">IF (ARG_PRESENT(pi)) THEN pi = !const.pi</p>
+            <p class="Code_Indented">ENDELSE</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO ObjCircle::SetProperty, CENTER=center, RADIUS=radius</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">; If user passed in a property, then set it.</p>
+            <p class="Code_Indented">IF (ISA(center)) THEN self.center = center</p>
+            <p class="Code_Indented">IF (ISA(radius)) THEN self.radius = radius</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO ObjCircle__define</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">void = {ObjCircle, $</p>
+            <p class="Code_Indented">inherits IDL_Object, $ ; superclass</p>
+            <p class="Code_Indented">center: [0d, 0d], $ ; two-element array</p>
+            <p class="Code_Indented">radius: 0d}  ; scalar value</p>
+            <p class="Code">END</p>
+            <p>上のコードを保存したら、次のコードを実行して、新しいObjCircleクラスを試せます。</p>
+            <p class="Code">COMPILE_OPT IDL2</p>
+            <p class="Code">; Create an object instance.</p>
+            <p class="Code">a = ObjCircle()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set properties</p>
+            <p class="Code">a.center = [50, 60]</p>
+            <p class="Code">a.radius = 20</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve some instance data</p>
+            <p class="Code">PRINT, a.center</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create another instance.</p>
+            <p class="Code">b = ObjCircle(CENTER=[100,200], RADIUS=40)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call an instance function method.</p>
+            <p class="Code">PRINT, b.Area()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call a static method.</p>
+            <p class="Code">obj = ObjCircle.GetCircles()</p>
+            <p class="Code">PRINT, obj</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve a static property</p>
+            <p class="Code">PRINT, ObjCircle.Pi</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Delete the objects</p>
+            <p class="Code">a = 0</p>
+            <p class="Code">b = 0</p>
+            <p class="Code">obj = 0</p>
+            <p>上のすべてのメソッドとプロシージャでは、配列のインデックスのためのかっこの使用と関数呼び出しのためのかっこの使用が混同されないように、<code>compile_opt idl2</code>を使っていることに注意してください。<code>compile_opt</code>の使い方について詳しくは、<a href="static_methods.html">静的メソッドとプロパティ</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Object_Examples.html">https://www.nv5geospatialsoftware.com/docs/Object_Examples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Object_Examples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

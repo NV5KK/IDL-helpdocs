@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>書式付き入出力の使用 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Using_Explicitly_Formatt.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Using_Explicitly_Formatt.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>書式付き入出力の使用</h1>
+            <p>書式付き入出力は、<a href="../../../ref/print.html">PRINT</a>、<a href="../../../ref/read.html">READ</a>、<a href="../../../ref/string.html">STRING</a>の各関数、<a href="../../../ref/idl_variable.html">IDL_Variable::toString</a>メソッド、または<a href="template_strings.html">テンプレートリテラル文字列</a>の中で使えます。IDLは、書式の文字列について2つの異なる構文をサポートしています。<a href="format_codes_fortran.html">FORTRAN形式</a>と<a href="format_codes_cprintf.html">C printf形式</a>です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、書式の設定に標準の入出力関数<code>snprintf</code>を使います。オペレーティングシステムによって、出力がわずかに異なることがあります。</p>
+            <h2 class="API">例</h2>
+            <p>FORTRAN形式を使って、角かっこで囲んだ3つの数を出力します。</p>
+            <p class="Code">PRINT, FINDGEN(3), FORMAT = '("The values are: [", 3(" ",f0), "]")'</p>
+            <p>次に、C printf形式を使います。</p>
+            <p class="Code">PRINT, FINDGEN(3), FORMAT = 'The values are: [ %f %f %f]'</p>
+            <p>どちらの場合も、IDLの出力は次のようになります。</p>
+            <p class="Code">The values are: [ 0.000000 1.000000 2.000000]</p>
+            <p>FORTRAN形式は読みにくいものの複数の値を出力するのに適しており、C printf形式は読みやすいものの複数の値では記述が長くなることがわかります。</p>
+            <p><a href="template_strings.html">テンプレートリテラル文字列</a>でも、FORTRAN形式またはC printf形式の書式を使って、書式付き出力を使えます。</p>
+            <p class="Code">x = [1:5]</p>
+            <p class="Code">print, `The values are: ${x,"%5d"}`</p>
+            <p class="Code">print, `The values are: ${x,"(i5)"}`</p>
+            <p>どちらの場合も、IDLの出力は次のようになります。</p>
+            <p class="Code">The values are: [&nbsp;&nbsp;&nbsp;&nbsp;1,&nbsp;&nbsp;&nbsp;&nbsp;2,&nbsp;&nbsp;&nbsp;&nbsp;3,&nbsp;&nbsp;&nbsp;&nbsp;4,&nbsp;&nbsp;&nbsp;&nbsp;5]</p>
+            <p><a href="#Examples">その他の例</a>については、このページの下部を参照してください。</p>
+            <h2>FORTRAN形式の書式の文字列</h2>
+            <h2 class="API">構文</h2>
+            <p>FORTRAN形式を使う書式の文字列は、次の形式です。</p>
+            <p class="Code">FORMAT = '(q<sub>1</sub>f<sub>1</sub>s<sub>1</sub>f<sub>2</sub>s<sub>2</sub> ... f<sub class="italic">n</sub>q<sub class="italic">n</sub>)'</p>
+            <p>ここで、<i>q</i>、<i>f</i>、<i>s</i>については以下で説明します。</p>
+            <p>FORTRAN形式の書式の文字列は、かっこで始まり、かっこで終わる<i>必要があります</i>。</p>
+            <h3>レコードの終端子</h3>
+            <p><i>q</i>は、0個以上のスラッシュ（/）のレコードの終端子です。出力では、各レコードの終端子で出力が新しい行に移ります。入力では、各レコードの終端子で入力の次の行が読み込まれます。</p>
+            <h3>書式コード</h3>
+            <p><i>f</i>は、データをどのように転送するかを指定する書式コードです。コード<i>f</i>には、かっこで囲んだ入れ子の書式指定も使えます。これを<i>グループ指定</i>と呼びます。</p>
+            <p class="Code">...n(q<sub>1</sub>f<sub>1</sub>s<sub>1</sub>f<sub>2</sub>s<sub>2</sub> ... f<sub class="italic">n</sub>q<sub class="italic">n</sub>)...</p>
+            <p>グループ指定は、省略可能な繰り返し回数<code>n</code>の後に、かっこで囲んだ書式指定を続けたものです。たとえば、次の書式指定は、</p>
+            <p class="Code">FORMAT = '("Result: ", "&lt;",I5,"&gt;", "&lt;",I5,"&gt;")'</p>
+            <p>グループ指定を使って、より簡潔に書けます。</p>
+            <p class="Code">FORMAT = '("Result: ", 2("&lt;",I5,"&gt;"))'</p>
+            <p>繰り返し回数が1の場合や指定されていない場合は、かっこは、書式の反復（次の節で説明します）で使う書式コードをまとめる働きだけをします。</p>
+            <p>使える書式コードの一覧については、<a href="format_codes_fortran.html">FORTRAN形式の書式コード</a>を参照してください。</p>
+            <h3>フィールドの区切り</h3>
+            <p><i>s</i>はフィールドの区切りです。フィールドの区切りは、1つ以上のカンマ（,）やスラッシュのレコードの終端子（/）からなります。唯一の制限は、2つのカンマを隣り合わせにできないことです。</p>
+            <p>書式付き入出力のルーチンの呼び出しで指定する引数を、<i>引数リスト</i>と呼びます。引数リストは、メモリとファイルのあいだで移動するデータを指定します。配列はスカラのデータ要素の集まりとみなされ、IDLの構造体は個々のタグの値ごとに処理されることに注意してください。複素数のスカラ値は、2つの浮動小数点値として扱われます。</p>
+            <h3>FORTRAN形式の書式の文字列の処理規則</h3>
+            <p>IDLは、FORTRAN形式の書式の文字列を次の規則で処理します。</p>
+            <ol>
+                <li value="1">書式の文字列を左から右にたどり、エラーが起きるか、引数リストにデータがなくなるまで、各レコードの終端子と書式コードを処理します。カンマのフィールドの区切りは、書式コードを区切る以外の働きはしません。</li>
+                <li value="2">スラッシュのレコードの終端子（/）に出会うと、現在のレコードを完了し、新しいレコードを始めます。出力では、新しい行を始めることを意味します。入力では、現在の入力レコードの残りを無視して、次の入力レコードを読み込むことを意味します。</li>
+                <li value="3">
+                    <p>データを転送<i>しない</i>書式コードに出会うと、その意味に従って処理します。</p>
+                </li>
+                <li value="4">
+                    <p>引数リストとのあいだでデータを転送する書式コードに出会うと、引数リストの次のデータと対応付けます。</p>
+                    <ol style="list-style-type: lower-alpha;">
+                        <li value="1">入力では、ファイルからデータを読み込み、書式コードに従って書式を設定します。入力データのデータタイプが入力変数のデータタイプと一致しない場合は、可能であれば変数に合わせて型変換を行います。それ以外の場合は、型変換エラーを出して停止します。</li>
+                        <li value="2">出力では、書式コードに従ってデータを書き込みます。データタイプが書式コードと一致しない場合は、可能であれば出力の前に型変換を行います。型変換ができない場合は、型変換エラーを出して停止します。</li>
+                    </ol>
+                </li>
+                <li value="5">書式の文字列の最後の閉じかっこに達し、引数リストにデータが残っていない場合は、終了します。ただし、引数リストに処理するデータがまだ残っている場合は、書式指定の一部または全体を再利用します。この処理を<i>書式の反復</i>と呼びます。</li>
+            </ol>
+            <h3>書式の反復</h3>
+            <p>書式の反復では、現在のレコードが終了し、新しいレコードが始まり、書式の制御は、書式の文字列の最後から2番目の閉じかっこに対応する開きかっこを持つグループの繰り返し指定に戻ります。書式にグループの繰り返し指定が含まれていない場合は、書式の制御は書式の文字列の最初の開きかっこに戻ります。たとえば、次のIDLのコマンドは、</p>
+            <p class="Code">PRINT, FORMAT = '("The values are: ", 2("&lt;", I1, "&gt;"))', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;INDGEN(6)</p>
+            <p>次の出力になります。</p>
+            <p class="Code">The values are: &lt;0&gt;&lt;1&gt;</p>
+            <p class="Code">&lt;2&gt;&lt;3&gt;</p>
+            <p class="Code">&lt;4&gt;&lt;5&gt;</p>
+            <p>この出力を生成する処理は次のとおりです。</p>
+            <ol>
+                <li value="1">文字列“The values are: ”を出力します。</li>
+                <li value="2">グループ指定を処理し、最初の2つの値を出力します。書式指定の終わりに出会ったので、出力レコードを終了します。データが残っているので、グループ指定<code>2("&lt;", I1, "&gt;")</code>に戻ります。</li>
+                <li value="3">データがなくなるまで手順2を繰り返します。</li>
+                <li value="4">出力レコードを終了します。</li>
+            </ol>
+            <h2>C printf形式の書式の文字列</h2>
+            <h2 class="API">構文</h2>
+            <p>C printf形式を使う書式の文字列は、次の形式です。</p>
+            <p class="Code">FORMAT = 'Some text %f more text %f etc'</p>
+            <p>ここで、<i>f</i>は書式コードで、以下で説明します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、書式の文字列がかっこで始まるかどうかによって、2つの異なる形式（FORTRANとC printf）を区別します。かっこがない場合は、IDLはC printf形式の書式とみなします。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>C printf形式の書式の文字列の先頭にかっこが必要な場合は、かっこをバックスラッシュ文字（\）でエスケープしてください。</p>
+            <h3>書式コード</h3>
+            <p>使える書式コードの一覧については、<a href="format_codes_cprintf.html">C printf形式の書式コード</a>を参照してください。</p>
+            <h3>C printf形式の書式の文字列の処理規則</h3>
+            <p>IDLは、C printf形式の書式の文字列を次の規則で処理します。</p>
+            <ol>
+                <li value="1">書式の文字列を左から右にたどり、エラーが起きるか、引数リストにデータがなくなるまで、各書式コードを処理します。</li>
+                <li value="2">
+                    <p>出会った通常の文字を処理します。出力では、その文字を出力します。</p>
+                </li>
+                <li value="3">
+                    <p>引数リストとのあいだでデータを転送する書式コードに出会うと、引数リストの次のデータと対応付けます。</p>
+                    <ol style="list-style-type: lower-alpha;">
+                        <li value="1">入力では、ファイルからデータを読み込み、書式コードに従って書式を設定します。入力データのデータタイプが入力変数のデータタイプと一致しない場合は、可能であれば変数に合わせて型変換を行います。それ以外の場合は、型変換エラーを出して停止します。</li>
+                        <li value="2">出力では、書式コードに従ってデータを書き込みます。データタイプが書式コードと一致しない場合は、可能であれば出力の前に型変換を行います。型変換ができない場合は、型変換エラーを出して停止します。</li>
+                    </ol>
+                </li>
+            </ol>
+            <h2><a name="Examples"></a>例</h2>
+            <h2 class="API">書式付きの表のデータの読み込み</h2>
+            <p>IDLの明示的な書式付き入出力は、ほとんどどのような種類の書式付きデータでも扱える能力と柔軟性を備えています。明示的な書式付き入出力のよくある使い方の1つに、データの表の読み書きがあります。従業員のデータのレコードを含むデータファイルを考えてみます。各従業員について、最初の行に名前（文字列、32桁）と勤続年数（整数、3桁）があります。次の2行には、各従業員の過去12か月の月給が入っています。この形式の<i>employee.dat</i>という名前のサンプルファイルは、次のようになります。</p>
+            <p class="Code">Bullwinkle                       10</p>
+            <p class="Code">1000.0    9000.97   1100.0                        2000.0</p>
+            <p class="Code">5000.0    3000.0    1000.12   3500.0    6000.0     900.0</p>
+            <p class="Code">Boris                           11</p>
+            <p class="Code">400.0     500.0    1300.10    350.0     745.0    3000.0</p>
+            <p class="Code">200.0     100.0     100.0      50.0      60.0       0.25</p>
+            <p class="Code">Natasha                          10</p>
+            <p class="Code">950.0    1050.0    1350.0     410.0     797.0     200.36</p>
+            <p class="Code">2600.0    2000.0    1500.0    2000.0    1000.0     400.0</p>
+            <p class="Code">Rocky                            11</p>
+            <p class="Code">1000.0    9000.0    1100.0       0.0       0.0    2000.37</p>
+            <p class="Code">5000.0    3000.0    1000.01   3500.0    6000.0     900.12</p>
+            <p>次のIDLのステートメントは、上の形式のデータを読み込み、ファイルの内容の要約を作成します。</p>
+            <p class="Code">;Open data file for input.</p>
+            <p class="Code">OPENR, 1, 'employee.dat'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Create variables to hold the name, number of years, and monthly </p>
+            <p class="Code">;salary. </p>
+            <p class="Code">name = '' &amp; years = 0 &amp; salary = FLTARR(12)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Output a heading for the summary. </p>
+            <p class="Code">PRINT, FORMAT='("Name", 28X, "Years", 4X, "Yearly Salary")'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Note: The actual dashed line is longer than is shown here.</p>
+            <p class="Code">PRINT, '========'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Loop over each employee. </p>
+            <p class="Code">WHILE (~ EOF(1)) DO BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Read the data on the next employee.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READF, 1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FORMAT = '(A32,I3,2(/,6F10.2))', name, years, salary</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Output the employee information. Use TOTAL to sum the monthly </p>
+            <p class="Code">;salaries to get the yearly salary.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, FORMAT='(A32,I5,5X,F10.2)', name, years, TOTAL(salary)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">ENDWHILE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CLOSE, 1</p>
+            <p>これらのステートメントを<i>employee.dat</i>に対して実行した出力は次のとおりです。</p>
+            <p class="Code">Name&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Years&nbsp;&nbsp;&nbsp;&nbsp;Yearly Salary</p>
+            <p class="Code">======================================================</p>
+            <p class="Code">Bullwinkle&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;32501.09</p>
+            <p class="Code">Boris &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;11&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6805.35</p>
+            <p class="Code">Natasha&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;14257.36</p>
+            <p class="Code">Rocky&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;11&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;32500.50</p>
+            <h2 class="API">複数の配列の要素を含むレコードの読み込み</h2>
+            <p>各レコードに複数の配列の要素を1つずつ含む形で、データがファイルに書き込まれていることがよくあります。たとえば、高度、気圧、温度、速度の観測値からなり、各行またはレコードに4つの変数のそれぞれの値が1つずつ入っているファイルがあります。IDLにはFORTRANの暗黙のDOリストに相当するものがないため、この種類のファイルを読み書きするには特別な手順が必要です。</p>
+            <p>最初の方法は最も簡単ですが、すべての変数のデータタイプが同じ場合にだけ使えます。変数の数と同じ数の列と、要素の数と同じ数の行を持つ配列を作成します。この配列にデータを読み込み、配列を転置して各変数を行として格納し、各行を取り出してベクタになる変数に格納します。たとえば、データを書き込むFORTRANのプログラムと、データを読み込むIDLのプログラムは次のとおりです。</p>
+            <h3>FORTRANでの書き込み:</h3>
+            <p class="Code">DIMENSION ALT(100),PRES(100),TEMP(100),VELO(100)</p>
+            <p class="Code">OPEN (UNIT = 1, STATUS='NEW', FILE='TEST')</p>
+            <p class="Code">WRITE(1,'(4(1x,g15.5))')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(ALT(I),PRES(I),TEMP(I),VELO(I),I=1,100)</p>
+            <h3>IDLでの読み込み:</h3>
+            <p class="Code">;Open file for input.</p>
+            <p class="Code">OPENR, 1, 'test'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define variable (NVARS by NOBS).</p>
+            <p class="Code">A = FLTARR(4,100)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read the data.</p>
+            <p class="Code">READF, 1, A </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Transpose so that columns become rows.</p>
+            <p class="Code">A = TRANSPOSE(A)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Extract the variables.</p>
+            <p class="Code">ALT = A[*, 0]</p>
+            <p class="Code">PRES = A[*, 1]</p>
+            <p class="Code">TEMP = A[*, 2]</p>
+            <p class="Code">VELO = A[*, 3]</p>
+            <p>この例は、暗黙のDOリストを使わずに、各変数のすべての要素を連続して書き込むように書くこともでき、そうするとかなり簡単になることに注意してください。</p>
+            <h3>FORTRANでの書き込み:</h3>
+            <p class="Code">DIMENSION ALT(100),PRES(100),TEMP(100),VELO(100)</p>
+            <p class="Code">OPEN (UNIT = 1, STATUS='NEW', FILE='TEST')</p>
+            <p class="Code">WRITE (1,'(4(1x,G15.5))') ALT,PRES,TEMP,VELO</p>
+            <h3>IDLでの読み込み:</h3>
+            <p class="Code">;Define variables.</p>
+            <p class="Code">ALT = FLTARR(100)</p>
+            <p class="Code">PRES = ALT &amp; TEMP = ALT &amp; VELO = ALT</p>
+            <p class="Code">OPENR, 1, 'test'</p>
+            <p class="Code">READF, 1, ALT, PRES, TEMP, VELO</p>
+            <p>列に異なるデータタイプが含まれる場合や、行またはレコードの数がわからない場合は、別の方法をとる必要があります。この方法では、配列を定義し、1つのレコードの各データを格納するスカラ変数を定義してから、各行をスカラに読み込むループを書き、スカラの値を各配列に格納します。たとえば、5番目の変数として、文字列型の観測者の名前を変数のリストに追加するとします。FORTRANの出力ルーチンとIDLの入力ルーチンは次のとおりです。</p>
+            <h3>FORTRANでの書き込み:</h3>
+            <p class="Code">DIMENSION ALT(100),PRES(100),TEMP(100),VELO(100)</p>
+            <p class="Code">CHARACTER * 10 OBS(100)</p>
+            <p class="Code">OPEN (UNIT = 1, STATUS = 'NEW', FILE = 'TEST')</p>
+            <p class="Code">WRITE (1,'(4(1X,G15.5),2X,A)')</p>
+            <p class="Code">&nbsp;&nbsp;(ALT(I),PRES(I),TEMP(I),VELO(I),OBS(I),I=1,100)</p>
+            <h3>IDLでの読み込み:</h3>
+            <p class="Code">;Access file. Read files containing from 1 to 200 records.</p>
+            <p class="Code">OPENR, 1, 'test'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define vector, make it large enough for the biggest case.</p>
+            <p class="Code">ALT = FLTARR(200)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define other vectors using the first. </p>
+            <p class="Code">PRES = ALT &amp; TEMP = ALT &amp; VELO = ALT</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define string array. </p>
+            <p class="Code">OBS = STRARR(200)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Define scalar string.</p>
+            <p class="Code">OBSS = ''</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Initialize counter.</p>
+            <p class="Code">I = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">WHILE ~ EOF(1) DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Read scalars.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READF, 1, $</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FORMAT = '(4(1X, G15.5), 2X, A10)', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ALTS, PRESS, TEMPS, VELOS, OBSS</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Store in each vector.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ALT[I] = ALTS &amp; PRES[I] = PRESS &amp; TEMP[I] = TEMPS</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;VELO[I] = VELOS &amp; OBS[I] = OBSS</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Increment counter and check for too many records. </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF I LT 199 THEN I = I + 1 ELSE STOP, 'Too many records'</p>
+            <p class="Code">ENDWHILE</p>
+            <p>必要であれば、ファイルを読み込んで観測の数がわかった後で、次のような一連のステートメントを使って、配列を正しい長さに切り詰めることができます。</p>
+            <p class="Code">ALT = ALT[0:I-1]</p>
+            <p>上のステートメントは最悪の場合の例です。同じタイプのデータを連続して書き込み、ファイルのサイズがわかっていれば、読み込みは大幅に簡単になります。よく使われる手法の1つは、データを読み込むときにサイズがわかるように、最初のレコードに観測の数を書き込んでおくことです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>次のようなステートメントを使って、データの値を配列の要素に直接読み込むループをIDLで書きたくなるかもしれません。</p>
+            <p class="Code">FOR I = 0, 99 DO READF, 1, ALT[I], PRES[I], TEMP[I], VELO[I]</p>
+            <p>このステートメントは<i>正しくありません</i>。添字付きの要素（範囲を含む）は、プロシージャや関数（この例ではREADF）に値として渡される一時的な式です。値で渡されたパラメータは、結果を呼び出し元に返しません。正しい方法は、データをスカラに読み込み、その値を次のように配列の個々の要素に代入することです。</p>
+            <p class="Code">A = 0. &amp; P = 0. &amp; T = 0. &amp; V = 0.<br><br>FOR I = 0, 99 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READF, 1, A, P, T, V</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;   ALT[I] = A &amp; PRES[I] = P &amp; TEMP[I] = T &amp;<br><br> &nbsp;&nbsp;&nbsp;VELO[I] = V
+</p>
+            <p class="Code">ENDFOR</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Using_Explicitly_Formatt.html">https://www.nv5geospatialsoftware.com/docs/Using_Explicitly_Formatt.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Using_Explicitly_Formatt.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

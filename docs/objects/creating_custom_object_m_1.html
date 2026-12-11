@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>独自のオブジェクトメソッドのルーチンの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Creating_Custom_Object_M_1.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Object_M_1.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>独自のオブジェクトメソッドのルーチンの作成</h1>
+            <p>IDLのオブジェクトには、<i>メソッド</i>と呼ばれるプロシージャや関数を関連付けられます。メソッドは、メソッド呼び出しの演算子を使って、オブジェクト参照を通してオブジェクトに対して呼び出します。</p>
+            <p>オブジェクトメソッドは、ほかのIDLのプロシージャや関数と同じように作成しますが、次の点でほかのルーチンと異なります。</p>
+            <ul>
+                <li>オブジェクトメソッドは、メソッドが属するクラスの名前を含む特別な命名規則を使って定義します（<a href="#objects_custom_2374809850_1030537">メソッドのルーチンの定義</a>を参照）。</li>
+                <li>すべてのメソッドのルーチンには、<i>Self</i>という名前の暗黙の引数が自動的に渡されます。この引数には、メソッドを呼び出したオブジェクトのオブジェクト参照が入っています。</li>
+                <li>オブジェクトメソッドは、単独では呼び出せません。メソッド呼び出しの演算子を使い、メソッドが属するクラスまたはそのサブクラスのいずれかの、有効なオブジェクト参照を指定する必要があります。</li>
+            </ul>
+            <h2 class="API"><a name="objects_custom_2374809850_1030537"></a><a name="objects_custom_2374809850_86165"></a>メソッドのルーチンの定義</h2>
+            <p>メソッドのルーチンは、ほかのIDLのプロシージャや関数と同じように定義しますが、メソッドの名前の前に、メソッドが属するクラスの名前と2つのコロンを付ける点が異なります。</p>
+            <p class="Code">PRO <i>ClassName</i>::<i>Method</i></p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;<i>IDL statements</i></p>
+            <p class="Code">END</p>
+            <p>または</p>
+            <p class="Code">FUNCTION <i>ClassName</i>::<i>Method</i>, Argument1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;<i>IDL statements</i></p>
+            <p class="Code">RETURN, <i>value</i></p>
+            <p class="Code">END</p>
+            <p>たとえば、それぞれ独自の“print”メソッドを持つ2つのオブジェクトを作成するとします。</p>
+            <p>まず、2つのクラスの構造体を定義します。</p>
+            <p class="Code">struct = { class1, data1:0.0 }</p>
+            <p class="Code">struct = { class2, data2a:0, data2b:0L, INHERITS class1 }</p>
+            <p>次に、この2つのクラスのいずれかのオブジェクトの内容を出力する、2つの“print”メソッドを定義します（IDLのコマンドラインで入力する場合は、次の各プロシージャの定義の前に.RUNコマンドを入力してください）。</p>
+            <p class="Code">PRO class1::Print1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, self.data1</p>
+            <p class="Code">END</p>
+            <p class="Code">PRO class2::Print2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, self.data1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PRINT, self.data2a, self.data2b</p>
+            <p class="Code">END</p>
+            <p>これらのプロシージャを定義すると、class1のすべてのオブジェクトはメソッドPrint1にアクセスでき、class2のすべてのオブジェクトはPrint1とPrint2の両方にアクセスできます（class2はclass1のサブクラスで、class1を<i>継承</i>しているからです）。Print2メソッドは、class1から継承したdata1フィールドを出力することに注意してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ここでPrint1とPrint2にしたように、異なるクラスのメソッドに異なるメソッド名を付ける必要はありません。実際、ほとんどの場合、両方のメソッドの名前はPrintにし、各オブジェクトクラスは自分のバージョンのメソッドだけを知っていることになります。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030566"></a><a name="objects_custom_2374809850_69802"></a>暗黙の<i>Self</i>引数</h2>
+            <p>すべてのメソッドのルーチンには、<i>Self</i>という名前の暗黙の引数パラメータがあります。<i>Self </i>パラメータには、常に、メソッドを呼び出したオブジェクトのオブジェクト参照が入っています。上で作成したメソッドのルーチンでは、構造体のドット演算子を使って、どのオブジェクトのデータフィールドを出力するかを指定するのに<i>Self </i>を使っています。</p>
+            <p class="Code">PRINT, self.data1</p>
+            <p><i>Self </i>引数を明示的に渡す必要はありません。実際、メソッドのルーチンを定義するときに<i>Self </i>という名前の引数を指定しようとすると、IDLはエラーを出します。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030571"></a><a name="objects_custom_2374809850_65765"></a>メソッドのルーチンの呼び出し</h2>
+            <p>IDLは、2つの形式のメソッド呼び出しの演算子を認識します。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>形式</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>構文</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>注</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>.</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p class="Code">Obj.Method_Name</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>IDL 8.0で導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>-&gt;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p class="Code">Obj-&gt;Method_Name</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>IDL 5.0で導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>IDL 8.0以降では、演算子の.と-&gt;の形式を区別せずに使えます。両者は同じです。バージョン8.0より前のIDLを搭載したシステムで実行するコードでは、-&gt;の形式を使ってください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのヘルプシステムの説明とサンプルコードでは、メソッド呼び出しの演算子の両方の形式を使っています。オブジェクト指向プログラミングの説明では一般に古い-&gt;の形式を使い、IDL 8.0で導入されたIDLのグラフィックスAPIの説明では一般に.の形式を使っています。</p>
+            <p>ここで、<i>Obj</i>はオブジェクト参照、<i>Method</i>はオブジェクトのクラスまたはそのスーパークラスのいずれかに属するメソッドです。<i>Method</i>は、部分的に（メソッドの名前だけを使って）指定することも、クラス名とメソッドの名前の両方を2つのコロンでつないで完全に指定することもできます。</p>
+            <p class="indent"><i>Obj.</i><i>Class::Method</i></p>
+            <p>詳しくは、<a href="method_overriding_1.html#objects_custom_2374809850_1030632">メソッドの呼び出しでのクラス名の指定</a>を参照してください。</p>
+            <p>厳密なメソッドの構文は、ほかのルーチンの呼び出しとは少し異なります。</p>
+            <p class="Code">; For a procedure method.</p>
+            <p class="Code">ObjRef.Method</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; For a function method.</p>
+            <p class="Code">Result = ObjRef.Method()</p>
+            <p>ここで、<i>ObjRef</i>は、<i>Method</i>と同じクラスまたはそのサブクラスのいずれかに属するオブジェクト参照です。上で定義したPrint1メソッドとPrint2メソッドを使って、この動作を示します。</p>
+            <p>まず、2つの新しいオブジェクトを定義します。</p>
+            <p class="Code">A = class1([args])</p>
+            <p class="Code">B = class2([args])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">or</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">A = OBJ_NEW('class1')</p>
+            <p class="Code">B = OBJ_NEW('class2')</p>
+            <p>オブジェクトAに対して、次のようにPrint1を呼び出せます。</p>
+            <p class="Code">A.Print1</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000</p>
+            <p>同様に、オブジェクトBに対してPrint2を呼び出せます。</p>
+            <p class="Code">B-&gt;Print2</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000 </p>
+            <p class="Code">0           0</p>
+            <p>オブジェクトBはclass1からプロパティを継承しているので、オブジェクトBに対してPrint1を呼び出すこともできます。</p>
+            <p class="Code">B.Print1</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000</p>
+            <p>ただし、class1はclass2のプロパティを継承していないので、オブジェクトAに対してPrint2を呼び出すことはできません。</p>
+            <p class="Code">A.Print2</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Attempt to call undefined method: 'CLASS1::PRINT2'.</p>
+            <h2 class="API"><a name="objects_custom_2374809850_28699"></a>メソッドのルーチンの検索</h2>
+            <p>オブジェクト参照に対してメソッドが呼び出されると、IDLは、構造体の定義ルーチンについて確立された命名規則（<a href="creating_an_object_class_1.html#objects_custom_2374809850_1030303">クラスの構造体の自動定義</a>を参照）に従って、ほかのプロシージャや関数と同様にメソッドを検索し、見つかった場合は呼び出します。つまり、IDLは、通常のプロシージャや関数と同じように、必要に応じてメソッドを見つけます。ただし、検索するファイルの名前は、</p>
+            <p class="Code"><i>classname__method</i>.pro</p>
+            <p>ではなく、</p>
+            <p class="Code"><i>method</i>.pro</p>
+            <p>です。ファイル名には<i>アンダースコア</i>が2つ、メソッドのルーチンの名前には<i>コロン</i>が2つあることを覚えておいてください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Object_M_1.html">https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Object_M_1.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Object_M_1.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

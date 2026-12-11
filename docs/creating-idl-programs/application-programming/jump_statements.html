@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ジャンプステートメント | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Jump_Statements.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Jump_Statements.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ジャンプステートメント</h1>
+            <p>ジャンプステートメントは、条件ステートメントや繰り返しステートメントの動作を変えるのに使えます。ジャンプステートメントを使うと、ループを抜けたり、ループの次の反復を始めたり、プログラムの制御をプログラムの指定した場所に明示的に移したりできます。</p>
+            <h2 class="API">ステートメントのラベル</h2>
+            <p>ラベルは、GOTOステートメントと、ON_ERRORプロシージャおよびON_IOERRORプロシージャの移動先です。ラベルのフィールドは、識別子の後にコロンを付けたものです。ラベルの識別子は、変数名と同様に1～15文字の英数字からなり、大文字と小文字を区別しません。ドル記号（$）とアンダースコア（_）は、2文字目以降に使えます。ラベルの例を次に示します。</p>
+            <p class="Code">LABEL1:</p>
+            <p class="Code">LOOP_BACK: A = 12</p>
+            <p class="Code">I$QUIT: RETURN &nbsp;&nbsp;;Comments are allowed.</p>
+            <h2 class="API">BREAK</h2>
+            <p>BREAKステートメントを使うと、GOTOステートメントに頼らずに、ループ（FOR、FOREACH、WHILE、REPEAT）、CASEステートメント、SWITCHステートメントからすぐに抜けられます。</p>
+            <h3>例</h3>
+            <p>この例は、BREAKステートメントを使うとループの効率がよくなる状況を示しています。この例では、0～9999の整数をランダムに並べた10,000要素の配列を作成します。次に、ループを使って、配列のどこに値5があるかを探します。値が見つかったら、配列の残りを調べる必要はないので、BREAKでループを抜けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例は、<a href="../../../ref/where.html#W_811389549_679886">WHERE</a>関数を使うと、より効率的に書けます。この例は、BREAKの使い方を示すためだけのものです。</p>
+            <p class="Code">; Create a randomly-ordered array of integers</p>
+            <p class="Code">; from 0 to 9999:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">array = SORT(RANDOMU(seed,10000))</p>
+            <p class="Code">n = N_ELEMENTS(array)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Find where in array the value 5 in located:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FOR i = 0,n-1 DO BEGIN</p>
+            <p class="Code">   IF (array[i] EQ 5) THEN BREAK</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, i</p>
+            <p>このループはBREAKステートメントを使わずに書くこともできますが、その場合は、探している値が見つかった後もループを続ける（またはGOTOステートメントに頼る）必要があります。</p>
+            <p class="Code">FOR i = 0, n-1 DO BEGIN</p>
+            <p class="Code">   IF (array[i] EQ 5) THEN found=i</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, found</p>
+            <h2 class="API">CONTINUE</h2>
+            <p>CONTINUEステートメントを使うと、それを囲むFOR、FOREACH、WHILE、REPEATのループの次の反復をすぐに始められます。BREAKステートメントはループから抜けますが、CONTINUEステートメントは現在のループの反復だけを抜けて、すぐに次の反復に進みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ここで説明するCONTINUEステートメントを、<a href="../../../ref/_continue.html">.CONTINUE</a>エグゼクティブコマンドと混同しないでください。この2つの構文は無関係で、まったく異なる目的で使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CONTINUEは、CASEステートメントとSWITCHステートメントの中では使えません。この点は、使うことのできるC言語とは異なります。</p>
+            <h3>例</h3>
+            <p>この例は、1から10までの偶数を出力する1つの方法（最善とは限りません）を示しています。</p>
+            <p class="Code">FOR I=1,10 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (I AND 1) THEN CONTINUE&nbsp;&nbsp;; If odd, start next iteration</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, I</p>
+            <p class="Code">ENDFOR</p>
+            <h2 class="API">GOTO</h2>
+            <p>GOTOステートメントは、プログラムの制御を、ラベルで指定したプログラムの位置に移すのに使います。GOTOステートメントは一般に、扱いにくいプログラムにつながる悪いプログラミングの習慣とみなされており、使用は避けるべきです。ただし、GOTOを使うのが適切な場合のために、IDLにはGOTOステートメントが用意されています。</p>
+            <p>GOTOを使ってループの途中にジャンプすると、エラーになることに注意してください。</p>
+            <p>GOTOステートメントの構文は次のとおりです。</p>
+            <p class="Code">GOTO, <i>Label</i></p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GOTOステートメントを使ってプログラミングするときは注意が必要です。特に、GOTOがまたがるステートメントの中に脱出（またはテスト）がない場合は、終了しないループに陥りがちです。</p>
+            <h3>例</h3>
+            <p>次の例では、GOTOステートメントの後にラベルJUMP1のステートメントが実行され、その間のステートメントはすべて飛ばされます。</p>
+            <p class="Code">GOTO, JUMP1</p>
+            <p class="Code">PRINT, 'Skip this' ; This statement is skipped</p>
+            <p class="Code">PRINT, 'Skip this' ; This statement is also skipped</p>
+            <p class="Code">JUMP1: PRINT, 'Do this'</p>
+            <p>ラベルは、そのラベルを参照するGOTOステートメントより前にあってもかまいませんが、無限ループにならないよう注意する必要があります。次のステートメントのように、GOTOステートメントはIFステートメントの対象としてよく使われます。</p>
+            <p class="Code">IF A NE G THEN GOTO, MISTAKE</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Jump_Statements.html">https://www.nv5geospatialsoftware.com/docs/Jump_Statements.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Jump_Statements.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

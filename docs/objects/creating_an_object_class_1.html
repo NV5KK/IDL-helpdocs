@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オブジェクトクラスの構造体の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Creating_an_Object_Class_1.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Class_1.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>オブジェクトクラスの構造体の作成</h1>
+            <p>オブジェクトのインスタンスデータは、名前付きのIDLの構造体に含まれます。ここでは、オブジェクトのインスタンスデータを含むIDLの構造体を、<i>クラスの</i><i>構造体</i>と呼びます。</p>
+            <p>クラスの構造体は名前付き構造体でなければならないという制限のほかには、クラスの構造体に含めるものに制限はありません。クラスの構造体には、ポインタやオブジェクト参照を含め、任意のタイプや構成のデータを含められます。オブジェクトが作成されると、クラスの構造体の名前がクラス自体の名前になり、それによってクラスに関連付けられたすべてのメソッドの名前が決まります。たとえば、次のクラスの構造体を作成すると、</p>
+            <p class="Code">struct = { Class1, data1:0L, data2:FLTARR(10) }</p>
+            <p>クラスの構造体Class1から作成したオブジェクトはすべて、同じ2つのフィールド（ロング整数の<code>data1</code>と、10要素の浮動小数点の配列の<code>data2</code>）を持ち、クラスに関連付けられたメソッドはすべてClass1::<i>method</i>という名前になります。ここで、<i>method</i>はメソッドのルーチンの実際の名前です。メソッドについては、<a href="creating_custom_object_m_1.html">独自のオブジェクトメソッドのルーチンの作成</a>で詳しく説明します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>既存の名前付き構造体から構造体の新しいインスタンスを作成すると、新しく作成した構造体のすべてのフィールドが<i>ゼロ化</i>されます。つまり、数値のフィールドには0が、文字列のフィールドには空の文字列が、ポインタやオブジェクトのフィールドにはヌルポインタやヌルオブジェクトが入ります。言い換えると、元の構造体にどのようなデータが入っていても、新しい構造体には、そのタイプのデータのテンプレートだけが入ります。これはオブジェクトでも同じです。新しく作成したオブジェクトには、インスタンスデータとして、クラスの構造体のゼロ化されたコピーが入ります。</p>
+            <p>クラスの構造体を作成しても、オブジェクトは作成されないことを理解しておくことが重要です。オブジェクトは、クラス名を関数として呼び出すか、OBJ_NEW関数を使ってのみ作成でき、返されたオブジェクト参照を通してのみアクセスできます。また、オブジェクトメソッドはオブジェクトに対してのみ呼び出せ、クラスの構造体自体に対しては呼び出せません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>クラス名は関数として使えるため、既存のオブジェクトクラスと同じ名前の関数は作成しないでください。</p>
+            <p><i>いったん定義したクラスの構造体のタイプは、変更できません。</i>構造体の定義を実行したときに、その構造体がすでに存在する場合は、各タグの名前と各タグのフィールドの構造が元の定義と一致する必要があります。構造体を定義し直すには、現在のIDLのセッションをリセットするか、終了する必要があります。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030303"></a><a name="objects_custom_2374809850_34899"></a>クラスの構造体の自動定義</h2>
+            <p>定義されていない構造体への参照が見つかると、IDLはそれを定義する構造体の定義プロシージャを検索します（これは、クラスの構造体だけでなく、すべての構造体の参照に当てはまります）。簡単に言うと、IDLは定義されていない構造体のタイプへの構造体の参照に出会うと、次の形式の名前のルーチンを検索します。</p>
+            <p class="Code">STRUCT__DEFINE</p>
+            <p>ここで、STRUCTは構造体のタイプの名前です。構造体の定義ルーチンの名前には、アンダースコアが<i>2つ</i>あることに注意してください。</p>
+            <p>次の例は、クラスCNAMEに使う構造体を定義する、構造体の定義プロシージャの例です。</p>
+            <p class="Code">PRO CNAME__DEFINE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;struct = { CNAME, data1:0L, data2:FLTARR(10) }</p>
+            <p class="Code">END</p>
+            <p>これは、2つのデータフィールド（ロング整数の<code>data1</code>と、10要素の浮動小数点の配列の<code>data2</code>）を持つCNAMEという名前の構造体を定義します。この構造体が定義される前に、CNAMEタイプのオブジェクトの作成をIDLに指示すると、IDLは、オブジェクトを作成しようとする前に、クラスの構造体を定義するプロシージャCNAME__DEFINEを検索します。CNAME__DEFINEプロシージャがまだコンパイルされていない場合は、IDLは通常のルーチンの検索アルゴリズムを使って、CNAME__DEFINE.PROという名前のファイルを探そうとします。定義済みの構造体も構造体の定義ルーチンも見つからない場合は、オブジェクトの作成操作は失敗します。</p>
+            <p>構造体の定義をその場で作成する場合は、名前空間の衝突が起きることがあります。作成しようとしている構造体と同じ名前の構造体がすでに存在している可能性があります。ほかの人のためにオブジェクト指向のアプリケーションを開発している場合、顧客のシステムのIDLの環境はほとんど制御できないため、これが問題になることがあります。ルーチンに一意の名前空間を作成すると、ほとんどの問題を避けられます。<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>は、オブジェクトの名前の前に文字“IDL”を付けてこれを行っています。名前空間の衝突を避けるために、（“IDL”ではない）独自の接頭辞を使うことを検討してください。ただし、プログラムが作成するオブジェクトが期待どおりのものであることを完全に確かめるには、作成した構造体をプログラムで調べ、エラーを適切に処理する必要があります。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030318"></a><a name="objects_custom_2374809850_30182"></a>継承</h2>
+            <p>クラスの構造体を定義するときは、INHERITS指定子を使って、この構造体が別のクラスの構造体からインスタンスデータとメソッドを継承することを示します。たとえば、“circle”というクラスの構造体を次のように定義すると、</p>
+            <p class="Code">struct = { circle, x:0, y:0, radius:0 }</p>
+            <p>“circle”クラスのサブクラスを次のように定義できます。</p>
+            <p class="Code">struct = { filled_circle, color:0, INHERITS circle }</p>
+            <p>INHERITS指定子は、任意の構造体の定義で使えます。ただし、定義する構造体が<i>クラスの構造体</i>の場合（つまり、その構造体からオブジェクトを作成する場合）は、継承は、構造体の定義と、継承するオブジェクトで使えるオブジェクトメソッドの両方に影響します。INHERITS指定子については、<a href="../creating-idl-programs/components-of-the-idl-language/structures.html#Inherits">構造体の継承</a>で説明しています。</p>
+            <p>クラスの構造体が別のクラスの構造体を継承する場合、継承するクラスは、継承元のクラスの<i>サブクラス</i>と呼ばれます。同様に、継承元のクラスは、新しいクラスの<i>スーパークラス</i>と呼ばれます。このように既存のクラスのサブクラスを定義すると、2つの結果が生じます。1つ目に、サブクラスのクラスの構造体は、継承したクラスの構造体の要素が構造体の定義の中にそのまま含まれているかのように構成されます。この例では、上の“filled_circle”クラスを定義するコマンドは、次の構造体の定義を作成します。</p>
+            <p class="Code">{ filled_circle, color:0, x:0, y:0, radius:0 }</p>
+            <p>継承した構造体の定義のデータフィールドが、INHERITS指定子がある位置にそのまま現れることに注意してください。</p>
+            <p>別のクラスの構造体を継承するサブクラスの構造体を定義した場合の2つ目の結果は、サブクラスの構造体からオブジェクトを作成すると、そのオブジェクトが、スーパークラスのデータフィールドだけでなく<i>メソッド</i>も継承することです。つまり、スーパークラスのタイプのオブジェクトにメソッドがある場合、そのメソッドはサブクラスから作成したオブジェクトでも使えます。上の例で、circleタイプのオブジェクトを作成し、そのPrintメソッドを定義したとします。filled_circleタイプのオブジェクトはすべて、circleに定義したPrintメソッドにもアクセスできます。</p>
+            <p>IDLでは多重継承ができます。つまり、<i>結果のすべてのデータフィールドの名前が一意である限り</i>、構造体の定義にINHERITS指定子を何回でも含められます。クラスの構造体の定義を組み立てるときに、タグの名前がINHERITS指定子の位置にそのまま含まれるため、データフィールドの名前は一意である必要があります。タグの名前が重複していると、構造体の定義は失敗します。構造体の定義でタグの名前が2回以上使われないようにするのは、プログラマの責任です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>名前が一意でなければならないという要件は、<i>データ</i>フィールドにだけ当てはまります。サブクラスに、スーパークラスに属するメソッドと同じ名前のメソッドを持たせることは、まったく問題ありません（必要になることもよくあります）。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_20334"></a>ヌルオブジェクト</h2>
+            <p><i>ヌルオブジェクト</i>は、有効なオブジェクトのヒープ変数を指さないことが保証された、特別なオブジェクト参照です。IDLは、ほかに初期化する値がない場合に、オブジェクト参照の変数を初期化するのにこれを使います。また、既存の有効なオブジェクト参照を用意する必要がないため、オブジェクト参照のフィールドの構造体の定義を作成するときに使う値としても便利です。</p>
+            <p>ヌルオブジェクトは、オブジェクトの作成ルーチンを呼び出し、新しいオブジェクトのテンプレートとして使うクラスの構造体を指定しなかった場合に作成されます。次のステートメントは、ヌルオブジェクトを作成します。</p>
+            <p class="Code">nullobj = OBJ_NEW()</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Class_1.html">https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Class_1.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Class_1.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

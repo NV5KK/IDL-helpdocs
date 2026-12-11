@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オブジェクトのライフサイクル | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/The_Object_Lifecycle_1.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/The_Object_Lifecycle_1.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>オブジェクトのライフサイクル</h1>
+            <p>オブジェクトは<i>永続的</i>です。つまり、破棄するまでメモリ上に存在します。オブジェクトの一生は、作成と初期化、使用、破棄の3つの段階に分けられます。オブジェクトの<i>ライフサイクルのルーチン</i>を使うと、オブジェクト参照を作成したり破棄したりできます。オブジェクトに関連付けられた<i>ライフサイクルのメソッド</i>を使うと、オブジェクトの作成時や破棄時に何が起きるかを制御できます。この節では、オブジェクトのライフサイクルの最初と最後の段階について説明します。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_27831"></a>作成と初期化</h2>
+            <p>オブジェクト参照は、2つのライフサイクルのルーチン、OBJ_NEWとOBJARRのいずれかを使って作成します。新しく作成したオブジェクトは、作成時に次の2つの方法で初期化されます。</p>
+            <ol>
+                <li value="1">指定したクラスの構造体に基づいて、オブジェクト参照が作成されます。</li>
+                <li value="2">オブジェクトのInitメソッド（ある場合）が呼び出され、オブジェクトのインスタンスデータ（クラスの構造体で定義されたフィールドに含まれる）が初期化されます。オブジェクトにInitメソッドがない場合は、オブジェクトのスーパークラス（ある場合）でInitメソッドが検索されます。</li>
+            </ol>
+            <h3>Initメソッド</h3>
+            <p>オブジェクトのライフサイクルのメソッドInitは、<i>Class</i>::Init（<i>Class</i>はクラスの実際の名前）という名前の関数です。Initメソッドの目的は、新しく作成したオブジェクトにインスタンスデータを入れることです。Initは、初期化が成功した場合はスカラのTRUEの値（1など）を、失敗した場合はFALSE（0など）を返す必要があります。</p>
+            <p>Initメソッドは、<i>オブジェクトの作成操作の外では呼び出せない</i>という点で特殊です。つまり、ほとんどのオブジェクトメソッドとは異なり、オブジェクトのInitメソッドを直接呼び出すことはできません。ただし、オブジェクトのサブクラスのInitメソッドの中から、そのオブジェクトのInitメソッドを呼び出すことはできます。これにより、作成するオブジェクトのInitメソッドで使うパラメータと一緒に、スーパークラスのInitメソッドで使うパラメータを指定できます。実際には、多くの場合、_EXTRAキーワードを使ってこれを行います。</p>
+            <h3>暗黙のオブジェクト作成とOBJ_NEW関数</h3>
+            <p>新しいオブジェクトのヒープ変数へのオブジェクト参照は、次の2つの方法のいずれかで作成できます。</p>
+            <ul>
+                <li>暗黙のオブジェクト作成の方法 - クラス名を関数として使う</li>
+                <li>OBJ_NEW関数</li>
+            </ul>
+            <p>暗黙の方法では、クラスの構造体の名前を、新しいオブジェクトを作成する関数として使います。</p>
+            <p>OBJ_NEWでは、引数としてクラスの構造体の名前を指定し、OBJ_NEWが新しいオブジェクトを作成します。</p>
+            <p>どちらの方法でも、新しいオブジェクトにはそのクラスの構造体のインスタンスが入ります。</p>
+            <p>新しく作成したオブジェクトのインスタンスデータの構造体のフィールドは、すべて空であることに注意してください。たとえば、次のコマンドはどちらも、クラスの構造体ClassNameのインスタンスを含む新しいオブジェクトのヒープ変数を作成し、このヒープ変数へのオブジェクト参照をobj1に入れます。</p>
+            <p class="Code">obj1 = Classname([argument])</p>
+            <p>または</p>
+            <p class="Code">obj1 = OBJ_NEW('ClassName')</p>
+            <p>どちらの方法でも、クラスの構造体ClassNameのインスタンスを含む新しいオブジェクトのヒープ変数が作成され、このヒープ変数へのオブジェクト参照がobj1に入ります。引数を指定しない場合は、新しく作成したオブジェクトはヌルオブジェクトになります。</p>
+            <p>クラスの構造体からオブジェクトを作成するとき、オブジェクトの作成は次の手順で行われます。</p>
+            <ol>
+                <li value="1">クラスの構造体が定義されていない場合は、IDLは、それを自動的に定義するプロシージャを探して呼び出そうとします。それでも構造体が定義されない場合は、オブジェクトの作成は失敗し、エラーが出されます。</li>
+                <li value="2">クラスの構造体が定義されている場合は、オブジェクトの作成によって、クラスの構造体のゼロ化されたインスタンスを含むオブジェクトのヒープ変数が作成されます。</li>
+                <li value="3">新しいオブジェクトのヒープ変数が作成されると、オブジェクトの作成は、<i>Class</i>::Init（<i>Class</i>はクラスの実際の名前）という名前の<i>メソッド</i>関数を探します。Initメソッドがある場合は、新しいオブジェクトを暗黙のSELF引数とし、呼び出しで指定した引数とキーワードを付けて呼び出されます。クラスにInitメソッドがない場合は、通常のメソッドの検索規則が適用され、スーパークラスからInitメソッドが探されます。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>OBJ_NEWは、オブジェクトのクラスの階層にあるすべてのInitメソッドを呼び出すわけではありません。最初に見つかったものを呼び出します。そのため、クラスのInitメソッドでは、必要に応じて直接のスーパークラスのInitメソッドを呼び出す必要があります。</p>
+            <ol>
+                <li value="1">Initメソッドが真を返した場合、またはInitメソッドがない場合は、OBJ_NEWはヒープ変数へのオブジェクト参照を返します。Initが偽を返した場合は、OBJ_NEWは新しいオブジェクトを破棄し、操作が失敗したことを示すNULLオブジェクト参照を返します。この場合、Cleanupメソッドは呼び出されないことに注意してください。</li>
+            </ol>
+            <p>詳しくは、<a href="../../ref/obj_new.html#O_828691053_889454">OBJ_NEW</a>を参照してください。</p>
+            <h3>OBJARR関数</h3>
+            <p>最大8次元のオブジェクトの配列を作成するには、OBJARR関数を使います。OBJARRで作成した配列のすべての要素は、ヌルオブジェクトに設定されます。たとえば、次のコマンドは、各要素にヌルオブジェクト参照が入った3×3要素のオブジェクト参照の配列を作成します。</p>
+            <p class="Code">obj2 = OBJARR(3, 3)</p>
+            <p>詳しくは、<a href="../../ref/objarr.html#O_828691053_889533">OBJARR</a>を参照してください。</p>
+            <h2 class="API"><a name="objects_custom_2374809850_1030400"></a><a name="objects_custom_2374809850_14662"></a>破棄</h2>
+            <p>オブジェクトを破棄するには、オブジェクトのCleanupメソッドを呼び出すか、OBJ_DESTROYプロシージャを使います。オブジェクトのクラスまたはそのスーパークラスのいずれかがCleanupという名前のプロシージャメソッドを提供している場合は、そのメソッドが呼び出され、ユーザが渡したすべての引数とキーワードがそのメソッドに渡されます。Cleanupメソッドは、オブジェクトに必要な後始末を行って戻る必要があります。Cleanupメソッドが実際にあるかどうかにかかわらず、IDLはオブジェクトを表すヒープ変数を破棄して戻ります。</p>
+            <p>Cleanupメソッドは、<i>オブジェクトの破棄操作の外では呼び出せません</i>。つまり、（ほとんどのオブジェクトメソッドとは異なり）オブジェクトのCleanupメソッドを直接呼び出すことはできません。ただし、オブジェクトのサブクラスのCleanupメソッドの中から、そのオブジェクトのCleanupメソッドを呼び出すことはできます。</p>
+            <p>詳しくは、<a href="../../ref/obj_destroy.html#O_828691053_889421">OBJ_DESTROY</a>を参照してください。</p>
+            <h3>スーパークラスのCleanupメソッドの暗黙の呼び出し</h3>
+            <p>オブジェクトクラスを作成し、そのCleanupメソッドを実装しなかった場合、そのクラスのオブジェクトを破棄すると、IDLはクラスのスーパークラスのCleanupメソッド（ある場合）を呼び出します。</p>
+            <p>クラスに複数のスーパークラスがある場合は、破棄のときに、IDLは最初のスーパークラスのCleanupメソッドを呼び出そうとします。そのスーパークラスにCleanupメソッドがある場合は、IDLはそれを実行してからオブジェクトを破棄します。最初のスーパークラスにCleanupメソッドがない場合は、IDLは、実行するCleanupメソッドが見つかるか、リストの最後に達するまで、クラスの構造体の定義ステートメントで指定した順にスーパークラスのリストを調べます。</p>
+            <p>複数のスーパークラスのCleanupメソッドを確実に呼び出すには、クラスにCleanupメソッドを作成し、スーパークラスのCleanupメソッドを明示的に呼び出します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/The_Object_Lifecycle_1.html">https://www.nv5geospatialsoftware.com/docs/The_Object_Lifecycle_1.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/The_Object_Lifecycle_1.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

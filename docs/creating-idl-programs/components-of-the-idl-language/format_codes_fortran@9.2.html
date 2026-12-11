@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORTRAN形式の書式コード | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Format_Codes_Fortran.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"docs/creating-idl-programs/components-of-the-idl-language/format_codes_fortran.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/Format_Codes_Fortran.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>FORTRAN形式の書式コード</h1>
+            <p>FORTRAN形式の書式コードは、FORTRAN言語の書式に似た形式を使って、データをどのように転送するかを指定します。</p>
+            <h2 class="API">例</h2>
+            <p>FORTRAN形式を使って、角かっこで囲んだ3つの数を出力します。</p>
+            <p class="Code">PRINT, FINDGEN(3), FORMAT = '("The values are: [", 3(" ",f0), "]")'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">The values are: [ 0.000000 1.000000 2.000000]</p>
+            <h2 class="API">構文</h2>
+            <p>FORTRAN形式の書式コードの構文は次のとおりです。</p>
+            <p class="Code">[n]<i>C</i>[+][-][<i>width</i>]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>n</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>書式コードを処理する回数を指定する、省略可能な繰り返し回数（1&nbsp;≤&nbsp;<i>n</i>）です。<i>n</i>を指定しない場合は、繰り返し回数として1が使われます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>C</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>書式コードです。下の<a href="#FormatCodes">使える書式コード</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>+</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>正の数を"+"の接頭辞を付けて出力することを指定する、省略可能なフラグです。"+"フラグは、数値の書式コードでだけ有効です。通常は、負の数だけが符号の接頭辞を付けて出力されます。10進数以外の数値のコード（B、O、Z）では"+"フラグを指定できますが、無視されます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>–</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>文字列や数値の値を、出力時に左揃えにすることを指定する、省略可能なフラグです。通常、出力は右揃えです。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>width</i></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>省略可能な幅の指定です。幅の指定とデフォルト値は書式コードによって異なり、下の各書式コードで説明します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="Padding"></a>埋め込みと自然な幅での書式設定</h3>
+            <p>書式を設定する値が、widthパラメータで指定した出力の幅より短いことがあります。その場合、IDLは次の仕組みを使って、出力する値の内容またはフィールドの幅を調整します。</p>
+            <h4>空白の埋め込み</h4>
+            <p>デフォルトでは、書式を設定する値の文字数が<i>width</i>パラメータで指定した数より少ない場合、IDLは値の左に空白文字を埋め込んで、指定した幅の文字列にします。たとえば、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, FORMAT='(I12)', 300</p>
+            <p>次の出力になります。</p>
+            <p class="Code"><i>bbbbbbbbb</i>300</p>
+            <p>ここで、<i>b</i>は空白文字を表します。</p>
+            <h4>0の埋め込み</h4>
+            <p>数値の書式コードでは、<i>width</i>パラメータの最初の桁が0の場合、IDLは値に空白ではなく0を埋め込みます。例:</p>
+            <p class="Code">PRINT, FORMAT='(I08)', 300</p>
+            <p>次の出力になります。</p>
+            <p class="Code">00000300</p>
+            <p>値に0を埋め込むときは、次の点に注意してください。</p>
+            <ol>
+                <li value="1">“-”フラグを指定して出力を左揃えにした場合、出力する値の左に未使用の空白がないため、<i>width</i>パラメータの先頭に0を指定しても効果はありません。</li>
+                <li value="2">整数の書式コードで（<i>m</i>の幅のパラメータを使って）最小の幅の値を明示的に指定した場合、出力する値はすでに左に0が埋め込まれて指定した最小の幅になっているため、<i>width</i>パラメータの先頭に0を指定しても効果はありません。</li>
+            </ol>
+            <h4>自然な幅での書式設定</h4>
+            <p><i>width</i>パラメータに数字の0を指定すると、IDLは値の「自然な」幅を使います。値は、標準Cライブラリの<code>printf()</code>関数のように、先頭や末尾の空白のないデフォルトの書式で読み込まれるか、出力されます。</p>
+            <p><i>width</i>パラメータに0を使うと、個々の要素の長さがさまざまなデータの表を読み込むときに便利です。たとえば、データが次の形式の表にあるとします。</p>
+            <p class="Code">26.01 92.555 344.2</p>
+            <p class="Code">101.0 6.123 99.845</p>
+            <p class="Code">23.723 200.02 141.93</p>
+            <p>書式を次のように設定すると、</p>
+            <p class="Code">FORMAT = '(3F0)'</p>
+            <p>各要素について正しい桁数が読み込まれるか、出力されます。</p>
+            <h2 class="API"><a name="FormatCodes"></a>使える書式コード</h2>
+            <p>IDLは次の書式コードをサポートしています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>書式コード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="#files_2839720996_2892679">A</a>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>文字と文字列の値を転送します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_2857397">:</a>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>引数リストに項目が残っていない場合に、書式の処理を終了します。リストにデータが残っている場合は効果はありません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="#files_2839720996_168650">$</a>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>出力では、改行を抑制します。入力では無視されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_168654">F, D, E, and G</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>浮動小数点値を転送します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="#files_2839720996_2857493">B, I, O, and Z</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2進数、整数、8進数、16進数の値を転送します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_168673">Q</a>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>入力では、転送されずに残っている文字の数を返します。出力では、対応する出力リストの要素をスキップします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="#files_2839720996_168678">"string"とH</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>出力では、文字列の内容を書き出します。入力では無視されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_168690">T<i>n</i></a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>現在のレコードの<i>n</i>番目の絶対位置にタブで移動します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="#files_2839720996_168699">TL<i>n</i></a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>n</i>文字分、左にタブで移動します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_168708">TR<i>n</i></a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>n</i>文字分、右にタブで移動します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="#files_2839720996_168708"><i>n</i>X</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1"><i>n</i>文字分の位置をスキップします。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="#files_2839720996_2823814">C()</a>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>カレンダのデータを転送します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><a href="#files_2839720996_2841070">C printf形式</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>FORTRAN形式の書式の中で、C printf形式の書式の文字列を使います。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="files_2839720996_2892679"></a>A書式コード</h2>
+            <p><code>A</code>書式コードは、文字のデータを転送します。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">[<i>n</i>]A[-][<i>w</i>]</p>
+            <p>ここで、パラメータ“<i>n</i>”と“-”は構文の説明のとおりで、幅の指定は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>転送する文字数を指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w</i>）です。<i>w</i>を指定しない場合は、文字列全体が転送されます。出力では、<i>w</i>が文字列の長さより大きい場合は、文字列が右揃えになります。入力では、IDLの文字列は長さが動的なので、<i>w</i>は入力の文字列の変数の結果の長さを指定します。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>たとえば、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, FORMAT = '(A6)', '123456789'</p>
+            <p>次の出力を生成します。</p>
+            <p class="Code">123456</p>
+            <h2 class="API"><a name="files_2839720996_2857397"></a>: 書式コード</h2>
+            <p>コロンの書式コードは、引数リストにデータが残っていない場合に、書式の処理を終了します。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">:</p>
+            <p>たとえば、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, FORMAT = '(6(I1, :, ", "))', INDGEN(6)</p>
+            <p>次のような、カンマで区切った整数の値のリストを出力します。</p>
+            <p class="Code">0, 1, 2, 3, 4, 5</p>
+            <p>コロンの書式コードを使うことで、引数リストの最後の項目の後にカンマが出力されなくなります。</p>
+            <h2 class="API"><a name="files_2839720996_168650"></a>$書式コード</h2>
+            <p>IDLは、出力の書式の処理を完了すると、通常は出力の操作を終えるために改行を出力します。ただし、書式指定の中に“$”書式コードがあると、このデフォルトの改行は出力されません。“$”書式コードは出力でだけ使われ、入力の書式設定では無視されます。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">$</p>
+            <p>“$”書式コードの用途の1つは、グラフィカルなIDLワークベンチではなくttyで実行するプログラムで、ユーザに入力を求めることです。たとえば、次の簡単なプログラムは、“$”書式コードを使った場合と使わない場合の文字列の書式の違いを示しています。最初のPRINTステートメントは、ユーザの応答がプロンプトとは別の行にならないようにして、ユーザに入力を求めます。2番目のPRINTステートメントでは、ユーザは別の行に応答を入力することになります。</p>
+            <p class="Code">IDL&gt; .run</p>
+            <p class="Code">- PRO format_test</p>
+            <p class="Code">- name=''</p>
+            <p class="Code">- age=0</p>
+            <p class="Code">- PRINT, FORMAT='($, "Enter name")'</p>
+            <p class="Code">- READ, name</p>
+            <p class="Code">- PRINT, FORMAT='("Enter age")'</p>
+            <p class="Code">- READ, age</p>
+            <p class="Code">- PRINT, FORMAT='("You are ", I0, " years old, ", A0)', age, name</p>
+            <p class="Code">- END</p>
+            <p class="Code">% Compiled module: FORMAT_TEST.</p>
+            <p>このプロシージャを実行すると、次のようになります。</p>
+            <p class="Code">IDL&gt; format_test</p>
+            <p class="Code">Enter name: <i>Pat</i></p>
+            <p class="Code">Enter age</p>
+            <p class="Code">: <i>29</i></p>
+            <p class="Code">You are 29 years old, Pat</p>
+            <p class="Code">IDL&gt; </p>
+            <p>ここで、斜体の値は、プロンプトに応じてユーザが入力したものです。</p>
+            <h2 class="API"><a name="files_2839720996_168654"></a>F、D、E、G書式コード</h2>
+            <p>F、D、E、G書式コードは、メモリと指定したファイルのあいだで浮動小数点値を転送するのに使います。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">[<i>n</i>]F[+][-][<i>w</i>][.<i>d</i>]</p>
+            <p class="Code">[<i>n</i>]D[+][-][<i>w</i>][.<i>d</i>]</p>
+            <p class="Code">[<i>n</i>]E[+][-][<i>w</i>][.<i>d</i>][E<i>e</i>]</p>
+            <p class="Code">[<i>n</i>]G[+][-][<i>w</i>][.<i>d</i>][E<i>e</i>]</p>
+            <p>ここで、パラメータ“<i>n</i>”、“+”、“-”は構文の説明のとおりで、幅の指定は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>省略可能な幅の指定（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。変数<i>w</i>は、転送する桁数を指定します。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>d</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>省略可能な幅の指定（1&nbsp;≤&nbsp;<i>d</i>&nbsp;&lt;&nbsp;<i>w</i>）です。F、D、E書式コードでは、<i>d</i>は小数点以下の桁数を指定します。G書式コードでは、<i>d</i>は表示する有効桁数を指定します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>e</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>フィールドの指数部の幅を指定する、省略可能な幅（1&nbsp;≤&nbsp;<i>e&nbsp;</i>≤&nbsp;255）です。IDLはこの値を無視します。FORTRANとの互換性のために指定できるようになっています。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>入力では、F、D、E、G書式コードはいずれも、外部のフィールドから<i>w </i>文字を転送し、入出力の引数リストの対応するデータに実数値として代入します。</p>
+            <p>F書式コードとD書式コードは、固定小数点表記で値を出力するのに使います。値は小数点以下<i>d</i>桁に丸められ、幅<i>w</i>文字の外部のフィールドに右揃えで入れられます。<i>w</i>の値は、必要な場合のマイナス記号、小数点の左の少なくとも1桁、小数点、小数点の右の<i>d</i>桁を含められるだけの大きさにする必要があります。コードDは（<i>w</i>と<i>d</i>のデフォルト値を除いて）Fと同じで、主にFORTRANとの互換性のためにIDLにあります。</p>
+            <p>E書式コードは、科学（指数）表記に使います。値は小数点以下<i>d</i>桁に丸められ、幅<i>w</i>文字の外部のフィールドに右揃えで入れられます。<i> w</i>の値は、必要な場合のマイナス記号、小数点の左の少なくとも1桁、小数点、小数点の右の<i>d</i>桁、指数のプラスまたはマイナスの記号、文字“e”または“E”、指数の少なくとも2文字を含められるだけの大きさにする必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、数とその指数の書式設定に標準Cライブラリの関数<code>snprintf()</code>を使います。そのため、プラットフォームによって、出力される指数の桁数が異なることがあります。</p>
+            <p>G書式コードは、妥当な場合はFの出力形式を使い、それ以外の値ではEを使いますが、小数点以下<i>d</i>桁ではなく、ちょうど<i>d</i>桁の有効数字を表示します。</p>
+            <h4>オーバーフロー</h4>
+            <p>出力では、用意されたフィールドの幅が足りない場合は、オーバーフローの状態を示すために、フィールドがアスタリスク（<code>*</code>）で埋められます。</p>
+            <h4>w、d、eパラメータのデフォルト値</h4>
+            <p><i>w</i>、<i>d</i>、<i>e</i>を省略した場合は、次の表の値が使われます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p style="font-family: Helvetica;font-style: italic;"><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p style="font-family: Helvetica;font-style: italic;"><i>d</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p style="font-family: Helvetica;font-style: italic;"><i>e</i>
+                            </p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Float, Complex</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>15</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2（Windowsでは3）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>倍精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>25</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>16</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>2（Windowsでは3）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>その他のすべてのタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>25</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>16</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>2（Windowsでは3）</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>書式コードの例</h4>
+            <p>次の表は、さまざまな書式コードを指定したデータの値に適用した結果を示しています。通常、IDLは書式コードの大文字と小文字を区別しないことに注意してください。ただし、E書式コードとG書式コードの大文字と小文字によって、科学表記で指数を出力するときの大文字と小文字が決まります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>書式</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>内部の値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>書式設定した出力</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>F</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bbbb</i><code>100.0000000</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>F</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>100.0D</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbbbb</i><code>100.0000000000000000</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>F10.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bbbbbb</i><code>100.</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>F10.1</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbbbb</i><code>100.0</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>F10.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bb</i><code>100.0000</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>F2.1</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><code>**</code>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>e11.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>b</i><code>1.0000e+02</code>
+                            </p>
+                            <p><code>1.0000e+002 (Windows)</code></p>
+                            <p>Windowsでは、“e”の後に余分な“0”が付いて文字列が10文字より長くなるため、“e10.4”は“**********”と表示されることに注意してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>E11.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>b</i><code>1.0000E+02</code>
+                            </p>
+                            <p><code>1.0000E+002 (Windows)</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>g10.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><code>100.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bbbbb</i><code>100.0</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>g10.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><code>10000000.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>b</i><code>1.000e+07</code>
+                            </p>
+                            <p><code>1.000e+007 (Windows)</code></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><code>G10.4</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><code>10000000.0</code>
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p><i>b</i><code>1.000E+07</code>
+                            </p>
+                            <p><code>1.000E+007 (Windows)</code></p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="files_2839720996_2857493"></a>B、I、O、Z書式コード</h2>
+            <p>B、I、O、Z書式コードは、指定したファイルとのあいだで整数の値を転送するのに使います。B書式コードは2進数の値、Iは10進数の値、Oは8進数の値、Zは16進数の値の出力に使います。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">[<i>n</i>]B[-][<i>w</i>][.<i>m</i>]</p>
+            <p class="Code">[<i>n</i>]I[+][-][<i>w</i>][.<i>m</i>]</p>
+            <p class="Code">[<i>n</i>]O[-][<i>w</i>][.<i>m</i>]</p>
+            <p class="Code">[<i>n</i>]Z[-][<i>w</i>][.<i>m</i>]</p>
+            <p>ここで、パラメータ“<i>n</i>”、“+”、“-”は構文の説明のとおりで、幅の指定は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w </i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>省略可能な幅の指定（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。変数<i>w</i>は、転送する桁数を指定します。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>オーバーフロー</h4>
+            <p>出力では、用意されたフィールドの幅が足りない場合は、オーバーフローの状態を示すために、フィールドがアスタリスク（<code>*</code>）で埋められます。</p>
+            <h4>wパラメータのデフォルト値</h4>
+            <p><i>w</i>を省略した場合に、I、O、Z書式コードで使われるデフォルト値を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p style="font-family: Helvetica;font-style: italic;"><i>w</i>
+                            </p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Byte, Int, UInt</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>7</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Long, ULong, Float</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>12</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long64, ULong64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>22</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>倍精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>23</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>その他のすべてのタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>12</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><i>w</i>を省略した場合に、B書式コードで使われるデフォルト値を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p style="font-family: Helvetica;font-style: italic;"><i>w</i>
+                            </p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>バイト型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Int, UInt</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>16</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long, ULong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>32</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Long64, ULong64</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>64</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>その他のすべてのタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>32</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>書式コードの例</h4>
+            <p>次の表は、さまざまな書式コードを指定したデータの値に適用した結果を示しています。通常、IDLは書式コードの大文字と小文字を区別しないことに注意してください。ただし、Z書式コードの大文字と小文字によって、16進数の桁A～Fを出力するときの大文字と小文字が決まります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>書式</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>内部の値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>書式設定した出力</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bbbb</i>101110111000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>B15</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbb</i>101110111000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>B14.14</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>00101110111000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>I</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbb</i>3000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>I6.5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>b</i>03000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>I5.6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>*****</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>I2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>**</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>O</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbb</i>5670</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>O6.5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>b</i>05670</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>O5.6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>*****</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>O2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>**</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>z</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>bbbb</i>bb8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Z</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>bbbb</i>BB8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Z6.5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>b</i>00BB8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Z5.6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>*****</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Z2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3000</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>**</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="files_2839720996_168673"></a>Q書式コード</h2>
+            <p>Q書式コードは、現在の読み込み操作で転送されずに入力レコードに残っている文字の数を返します。出力の書式設定では無視されます。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">q</p>
+            <p>Q書式は、行で何文字読み込んだかを調べるのに便利です。たとえば、次のIDLのステートメントは、ファイル<i>demo.dat</i>の文字数を数えます。</p>
+            <p class="Code">;Open file for reading.</p>
+            <p class="Code">OPENR, 1, "demo.dat"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Create a longword integer to keep the count.</p>
+            <p class="Code">N = 0L</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Count the characters.</p>
+            <p class="Code">WHILE(~ EOF(1)) DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;READF, 1, CUR, FORMAT = '(q)' &amp; N = N + CUR </p>
+            <p class="Code">ENDWHILE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Report the result.</p>
+            <p class="Code">PRINT, FORMAT = '("counted", N, "characters.")'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Close file.</p>
+            <p class="Code">CLOSE, 1</p>
+            <h2 class="API"><a name="files_2839720996_168678"></a>引用符付き文字列とH書式コード</h2>
+            <p>出力では、引用符付き文字列やホレリス定数がそのまま出力に送られます。入力では無視されます。</p>
+            <p>引用符付き文字列の構文は次のとおりです。</p>
+            <p class="Code">"<i>string</i>" or '<i>string</i>'</p>
+            <p>ここで、<i>string</i>は出力する文字列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>引用符付き文字列は、一重引用符または二重引用符で囲む必要があります。書式の文字列全体を囲むのに使って<i>いない</i>ほうの引用符を使ってください。</p>
+            <p>たとえば、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, FORMAT = '("Value: ", I0)', 23</p>
+            <p>次の出力になります。</p>
+            <p class="Code">Value: 23</p>
+            <p>書式の文字列全体を二重引用符で囲み、引用符付き文字列“Value: ”を一重引用符で囲んでも、同じように正しいことに注意してください。</p>
+            <p>引用符付き文字列を指定するもう1つの方法は、ホレリス定数を使うことです。</p>
+            <p>ホレリス定数の構文は次のとおりです。</p>
+            <p class="Code"><i>n</i>H<i>c<sub>1</sub>c<sub>2</sub>c<sub>3</sub>... c<sub>n</sub></i></p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>n</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>定数の文字数（1&nbsp;≤&nbsp;<i>n&nbsp;</i>≤&nbsp;255）です。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>c<sub>i</sub></i></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>定数を構成する文字です。文字数は<i>n</i>に指定した値と一致する必要があります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>たとえば、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, FORMAT = '(7HValue: , I0)', 23</p>
+            <p>次の出力になります。</p>
+            <p class="Code">Value: 23</p>
+            <p>C <code>printf</code>形式の書式の機能をサポートする別の形式については、<a href="format_codes_cprintf.html">C printf形式の書式コード</a>を参照してください。</p>
+            <h2 class="API"><a name="files_2839720996_168690"></a>T書式コード</h2>
+            <p>T書式コードは、現在のレコードの中の絶対位置を指定します。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">T<i>n</i></p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>n</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>現在の位置を設定する、レコードの中の絶対的な文字の位置（1&nbsp;≤&nbsp;<i>n</i>）です。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>T書式コードがTL、TR、X書式コードと主に異なる点は、現在の位置からのオフセットではなく、絶対位置を指定することです。例:</p>
+            <p class="Code">PRINT, FORMAT = '("First", 20X, "Last", T10, "Middle")'</p>
+            <p>次の出力になります。</p>
+            <p class="Code">First<i>bbbb</i>Middle<i>bbbbbbbbbb</i>Last</p>
+            <p>ここで、“<i>b</i>”は空白を表します。</p>
+            <h2 class="API"><a name="files_2839720996_168699"></a>TL書式コード</h2>
+            <p>TL書式コードは、外部のレコードの中の現在の位置を左に移動します。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">TL<i>n</i></p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>n</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>現在の位置から左に移動する文字数（1&nbsp;≤&nbsp;<i>n</i>）です。<i> n</i>の値が現在の位置より大きい場合は、現在の位置は1列目に移動します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>TL書式コードは、現在のレコードの中で後ろに戻るのに使います。入力では同じデータを2回読み込むのに、出力では出力を順序どおりでない位置に置くのに使えます。例:</p>
+            <p class="Code">PRINT, FORMAT = '("First", 20X, "Last", TL15, "Middle")'</p>
+            <p>次の出力になります。</p>
+            <p class="Code">First<i>bbbbbbbbb</i>Middle<i>bbbbb</i>Last</p>
+            <p>ここで、“<i>b</i>”は空白を表します。</p>
+            <h2 class="API"><a name="files_2839720996_168708"></a>TR書式コードとX書式コード</h2>
+            <p>TR書式コードとX書式コードは、レコードの中の現在の位置を右に移動します。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">TR<i>n</i></p>
+            <p class="Code"><i>n</i>X</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>n</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>スキップする文字数（1&nbsp;≤&nbsp;<i>n</i>）です。入力では、現在の入力レコードの<i>n</i>文字が読み飛ばされます。出力では、現在の出力位置が<i>n</i>文字右に移動します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>TR書式コードやX書式コードは、出力に空白を残したり、入力の不要なデータを読み飛ばしたりするのに使えます。たとえば、次のどちらでも、</p>
+            <p class="Code">PRINT, FORMAT = '("First", 15X, "Last")'</p>
+            <p>または</p>
+            <p class="Code">PRINT, FORMAT = '("First", TR15, "Last")'</p>
+            <p>次の出力になります。</p>
+            <p class="Code">First<i>bbbbbbbbbbbbbbb</i>Last</p>
+            <p>ここで、“<i>b</i>”は空白を表します。</p>
+            <p>この2つの書式コードには、1つ違いがあります。出力レコードの終わりでX書式コードを使っても、文字を出力する別の書式コードが後に続かない限り、文字は書き込まれません。この場合、TR書式コードは常に文字を書き込みます。したがって、</p>
+            <p class="Code">PRINT, FORMAT = '("First", 15X)'</p>
+            <p>次の出力になります。</p>
+            <p class="Code">First</p>
+            <p>これに対して</p>
+            <p class="Code">PRINT, FORMAT = '("First", TR15)'</p>
+            <p>次の出力になります。</p>
+            <p class="Code">First<i>bbbbbbbbbbbbbbb</i></p>
+            <p>ここで、“<i>b</i>”は空白を表します。Xコードでは、空白の後に出力が続かない限り、空白は出力されません。</p>
+            <h2 class="API"><a name="files_2839720996_2823814"></a>C()書式コード</h2>
+            <p>C()書式コードは、カレンダ（ユリウス日や時刻）のデータを転送するのに使います。</p>
+            <p>構文は次のとおりです。</p>
+            <p class="Code">[<i>n</i>]C([c<sub>0</sub>,c<sub>1</sub>,...,c<sub>x</sub>])</p>
+            <p>ここで、パラメータ“<i>n</i>”は繰り返しのパラメータで、<i>c<sub>i</sub></i>は以下で説明する省略可能なカレンダの書式のサブコードを表します。</p>
+            <p><i>c<sub>i</sub></i>を指定しない場合は、次の文字列のように、曜日、日付、時刻、年を含む、24文字の標準のシステムの書式でデータが転送されます。</p>
+            <p class="Code">Thu Aug 13 12:01:32 1979 </p>
+            <p>入力では、このデフォルトは次と同じです。</p>
+            <p class="Code">C(CDwA, X, CMoA, X, CDI, X, CHI, X, CMI, X, CSI, CYI5)</p>
+            <p>出力では、このデフォルトは次と同じです。</p>
+            <p class="Code">C(CDwA, X, CMoA, X, CDI2.2, X, CHI2.2, ":", CMI2.2, ":", CSI2.2, CYI5)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>C()書式コードは、不可分なデータの転送を表します。かっこの中での入れ子はできません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>カレンダの書式コードを使った入力では、時、分、秒から日の端数を計算するときの丸め誤差をなくすために、各ユリウス日に小さなオフセットが加えられます。このオフセットは、EPSとEPS*<i>Julian</i>の大きいほうです。ここで、<i>Julian</i>はユリウス日の整数部、EPSはMACHARのEPSフィールドです。典型的なユリウス日では、このオフセットは約6x10<sup>–10</sup>（5x10<sup>–5</sup>秒に相当）です。このオフセットによって、ユリウス日を時、分、秒に変換し直したときに、時、分、秒が最初に入力したものと同じ整数値になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>カレンダの日付は、紀元前4716年1月1日（B.C.E.）から5000000年12月31日までの範囲である必要があります。これはそれぞれ、ユリウス日の値-1095と1827933925に当たります。</p>
+            <h3>カレンダの書式のサブコード</h3>
+            <p>C()書式コードのかっこの中で使えるサブコードの一覧を次に示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>カレンダの書式のサブコードは、A、I、F書式コードに基づいており、同じオプションを持ちます。この節で明示的に説明していないパラメータについては、構文の説明を参照してください。カレンダの書式のサブコードでは、<i>w</i>パラメータと<i>d</i>パラメータのデフォルト値が、元のA、I、F書式コードと異なることに注意してください。</p>
+            <h3>CMOAサブコード</h3>
+            <p>CMOAサブコードは、日付の月の部分を文字列として転送します。すべて大文字の月の文字列の書式は次のとおりです。</p>
+            <p class="Code">CMOA[-][w] </p>
+            <p>先頭だけ大文字の月の文字列の書式は次のとおりです。</p>
+            <p class="Code">CMoA[-][w]</p>
+            <p>すべて小文字の月の文字列の書式は次のとおりです。</p>
+            <p class="Code">CmoA[-][w]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>転送する月の名前の文字数を指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w</i>）です。<i>w</i>を指定しない場合は、3文字が転送されます。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらのサブコードの‘M’と‘O’の大文字と小文字は、入力では無視されます。また、現在のルーチンのMONTHSキーワードを明示的に設定した場合も無視されます。</p>
+            <h3>CMOIサブコード</h3>
+            <p>CMOIサブコードは、日付の月の部分を整数として転送します。書式は次のとおりです。</p>
+            <p class="Code">CMOI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は2です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>CDIサブコード</h3>
+            <p>CDIサブコードは、日付の日の部分を整数として転送します。書式は次のとおりです。</p>
+            <p class="Code">CDI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は2です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>CYIサブコード</h3>
+            <p>CYIサブコードは、日付の年の部分を整数として転送します。書式は次のとおりです。</p>
+            <p class="Code">CYI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は4です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>CHIサブコード</h3>
+            <p>CHIサブコードは、日付の時の部分を整数として転送します。24時間制の整数の書式は次のとおりです。</p>
+            <p class="Code">CHI[+][-][w][.m]</p>
+            <p>12時間制の整数の書式は次のとおりです。</p>
+            <p class="Code">ChI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は2です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ChI（12時間制の書式）では、<a href="#files_2839720996_2824452">CAPAサブコード</a>を使って、午前と午後を指定できます。CHI（24時間制の書式）では、CAPAサブコードは無視されます。</p>
+            <h3>CMIサブコード</h3>
+            <p>CMIサブコードは、日付の分の部分を整数として転送します。書式は次のとおりです。</p>
+            <p class="Code">CMI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は2です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>CSIサブコード</h3>
+            <p>CSIサブコードは、日付の秒の部分を整数として転送します。書式は次のとおりです。</p>
+            <p class="Code">CSI[+][-][w][.m]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>フィールドの幅を文字数で指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。デフォルトの幅は2です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>m</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>出力に表示する空白でない桁の、省略可能な最小数（1&nbsp;≤&nbsp;<i>m&nbsp;</i>≤&nbsp;255）です。必要に応じて、フィールドの左が0で埋められます。<i>m</i>を省略するか0にした場合は、指定した幅になるように出力に空白が埋め込まれます。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>w</i>が0の場合、<i>m</i>パラメータは無視されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>CSFサブコード</h3>
+            <p>CSFサブコードは、日付の秒の部分を浮動小数点値として転送します。書式は次のとおりです。</p>
+            <p class="Code">CSF[+][-][w][.d]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>省略可能な幅の指定（0&nbsp;≤&nbsp;<i>w&nbsp;</i>≤&nbsp;255）です。変数<i>w </i>は外部のフィールドの文字数を指定します。デフォルトは5です。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>d</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>省略可能な幅の指定（1&nbsp;≤&nbsp;<i>d</i>&nbsp;&lt;&nbsp;<i>w</i>）です。変数<i>d </i>は小数点以下の桁数を指定します。デフォルトは2です。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>オーバーフロー</h4>
+            <p><i>w</i>の値は、小数点の左の少なくとも1桁、小数点、小数点の右の<i>d</i>桁を含められるだけの大きさにする必要があります。出力では、用意されたフィールドの幅が足りない場合は、オーバーフローの状態を示すために、フィールドがアスタリスク（*）で埋められます。</p>
+            <h3>CDWAサブコード</h3>
+            <p>CDWAサブコードは、日付の曜日の部分を文字列として転送します。すべて大文字の曜日の文字列の書式は次のとおりです。</p>
+            <p class="Code">CDWA[-][w] </p>
+            <p>先頭だけ大文字の曜日の文字列の書式は次のとおりです。</p>
+            <p class="Code">CDwA[-][w]</p>
+            <p>すべて小文字の曜日の文字列の書式は次のとおりです。</p>
+            <p class="Code">CdwA[-][w]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>転送する曜日の名前の文字数を指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w</i>）です。<i>w</i>を指定しない場合は、3文字が転送されます。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらのサブコードの‘D’と‘W’の大文字と小文字は、入力では無視されます。また、現在のルーチンのDAYS_OF_WEEKキーワードを明示的に設定した場合も無視されます。</p>
+            <h3><a name="files_2839720996_2824452"></a>CAPAサブコード</h3>
+            <p>CAPAサブコードは、日付のA.M.またはP.M.の部分を文字列として転送します。すべて大文字のA.M.またはP.M.の文字列の書式は次のとおりです。</p>
+            <p class="Code">CAPA[-][w] </p>
+            <p>先頭だけ大文字のA.M.またはP.M.の文字列の書式は次のとおりです。</p>
+            <p class="Code">CApA[-][w]</p>
+            <p>すべて小文字のA.M.またはP.M.の文字列の書式は次のとおりです。</p>
+            <p class="Code">CapA[-][w]</p>
+            <p>ここで、</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><i>w</i>
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>転送するA.M.またはP.M.の文字列の文字数を指定する、省略可能な幅（0&nbsp;≤&nbsp;<i>w</i>）です。<i>w</i>を指定しない場合は、2文字が転送されます。値の書式を設定したときの出力の幅について詳しくは、<a href="#Padding">埋め込みと自然な幅での書式設定</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらのサブコードの最初の‘A’と‘P’の大文字と小文字は、入力では無視されます。また、現在のルーチンのAM_PMキーワードを明示的に設定した場合も無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CAPAサブコードは、ChI（12時間制の書式）サブコードも使っている場合にだけ使われます。CHI（24時間制の書式）サブコードを使っている場合は、CAPAサブコードは無視されます。</p>
+            <h3>カレンダの指定の中で使える標準の書式コード</h3>
+            <p>これらのサブコードは、C()書式指定子の外では使えません。上に挙げたサブコードのほかに、C()書式指定子の中で使えるのは、引用符付き文字列と、“TL”、“TR”、“X”書式コードだけです。</p>
+            <h4>例:</h4>
+            <p>現在の日付をデフォルトの書式で出力するには、次のようにします。</p>
+            <p class="Code">PRINT, FORMAT='(C())', SYSTIME(/JULIAN)</p>
+            <p>出力結果は次のようになります。</p>
+            <p class="Code">Fri Aug 14 12:34:14 1998</p>
+            <h4>例:</h4>
+            <p>現在の日付を、2桁の月の値、スラッシュ、2桁の日の値の順に出力するには、次のようにします。</p>
+            <p class="Code">PRINT, FORMAT='(C(CMOI,"/",CDI))',SYSTIME(/JULIAN)</p>
+            <p>出力結果は次のようになります。</p>
+            <p class="Code">8/14</p>
+            <h4>例:</h4>
+            <p>現在の時刻を、時、分、浮動小数点の秒で、必要に応じてすべて0で埋め、コロンで区切って出力するには、次のようにします。</p>
+            <p class="Code">PRINT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FORMAT='(C(CHI2.2,":",CMI2.2,":",CSF05.2))',SYSTIME(/JULIAN)</p>
+            <p>出力結果は次のようになります。</p>
+            <p class="Code">09:59:07.00</p>
+            <p>浮動小数点の秒を0で埋めるには、CSF書式コードの幅の先頭に0を指定する必要があることに注意してください。</p>
+            <h2 class="API"><a name="files_2839720996_2841070"></a>C printf形式の書式コード</h2>
+            <p>通常、C printf形式の書式の文字列を使うには、その書式の文字列だけを指定します。ただし、書式の文字列を引用符で囲み、その前に%文字を付けると、FORTRAN形式の書式の文字列の中にC printf形式の書式の文字列を埋め込むこともできます。</p>
+            <p class="Code">%"C printf-style string"</p>
+            <p>次に例を示します。</p>
+            <p class="Code">PRINT, 3, ["See", "Hear", "Speak"], $</p>
+            <p class="Code_Indented">FORMAT='(%"I have %d monkeys named ", 3(A,:,", "))'</p>
+            <p>このステートメントを実行すると、次の出力になります。</p>
+            <p class="Code">I have 3 monkeys named See, Hear, Speak
+</p>
+            <p>ここでは、文の最初の部分に単純なC printf形式のコードを使い、</p>
+            <p class="Code">%"I have %d monkeys named "</p>
+            <p>3つの文字列をカンマ付きで出力するのに、より強力なFORTRAN形式のコードを使っています。</p>
+            <p class="Code">3(A,:,", ")</p>
+            <p>同じ例をFORTRAN形式だけで書くと、次のようになります。</p>
+            <p class="Code">PRINT, 3, ["See", "Hear", "Speak"], $</p>
+            <p class="Code_Indented">FORMAT='("I have ", I0, " monkeys named ", 3(A,:,", "))'</p>
+            <p>C形式だけで書くと、次のようになります。</p>
+            <p class="Code">PRINT, 3, ["See", "Hear", "Speak"], $</p>
+            <p class="Code_Indented">FORMAT="I have %d monkeys named %s, %s, %s'</p>
+            <p>使えるC形式の書式コードの一覧については、<a href="format_codes_cprintf.html">C printf形式の書式コード</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Format_Codes_Fortran.html">https://www.nv5geospatialsoftware.com/docs/Format_Codes_Fortran.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Format_Codes_Fortran.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

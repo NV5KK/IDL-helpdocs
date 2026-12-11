@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正規表現 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Learning_About_Regular_E.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Learning_About_Regular_E.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="strings_3486979161_298753"></a>正規表現</h1>
+            <p>正規表現は、任意のテキストと照合するための非常に強力な方法です。正規表現エンジンは、正規表現を入力文字列と照合しようとします。照合は文字列の先頭から始まり、左から右に進みます。照合は「最長一致（greedy）」とみなされます。どの時点でも、常に可能な限り最も長い部分文字列と一致するからです。たとえば、正規表現が部分文字列'aa'と'aaa'のどちらとも一致する場合は、常に長いほうが選ばれます。</p>
+            <h2 class="API">メタ文字</h2>
+            <p>正規表現のほとんどの文字は「通常の文字」です。つまり、特別な意味を持たず、その文字自身とだけ一致します。一部の文字は「メタ文字」と呼ばれ、特別な意味を持ちます。メタ文字を通常の文字として使うには、前にバックスラッシュ文字を付けて「エスケープ」する必要があります（例: "\*"）。</p>
+            <p>メタ文字を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>文字</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>.</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ピリオドは任意の文字と一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>[ ]</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>開き角かっこの文字は、後で説明する「角かっこ式」を示します。閉じ角かっこの文字は、その式を終えます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>\</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>バックスラッシュは、その後に続く文字の特別な意味を抑制し、通常の文字にします。正規表現のパターンにバックスラッシュを挿入するには、バックスラッシュを2つ重ねます（'\\'）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>( )</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>開きかっこは、後で説明する「部分式」を示します。閉じかっこの文字は、その部分式を終えます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>*</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左の文字または式の0回以上の繰り返しです。したがって、'a*'は'a'の0個以上のインスタンスを意味します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>+</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>左の文字または式の1回以上の繰り返しです。したがって、'a+'は'a'の1個以上のインスタンスを意味します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>?</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左の文字または式の0回または1回の出現です。したがって、'a?'は'a'または空の文字列' 'と一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>{}</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>間隔の修飾子を使うと、左の文字または式のインスタンスをいくつ照合するかを正確に指定できます。たとえば、'a{3}'は'aaa'と一致します。カンマで区切った2つの整数を指定して、繰り返しの範囲を指定することもできます。たとえば、'a{2,4}'は'aa'、'aaa'、'aaaa'と一致します。'{0,1}'は'?'と同じであることに注意してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>|</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>選択。この演算子は、いくつかの選択肢のいずれかが一致することを示します。たとえば、'(a|b|c)z'は'az'、'bz'、'cz'のいずれとも一致します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>^ $</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>アンカー。'^'は文字列の先頭と一致し、'$'は末尾と一致します。たとえば、'^abc'は、文字列'abc'で始まる文字列とだけ一致します。'^abc$'は、'abc'<i>だけ</i>を含む文字列とだけ一致します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">部分式</h2>
+            <p>部分式は、正規表現のうち、かっこで囲んだ部分です。部分式を使う理由は2つあります。</p>
+            <ul>
+                <li>繰り返しの演算子を複数の文字に適用するため。たとえば、'(fun){3}'は'funfunfun'と一致しますが、'fun{3}'は'funnn'と一致します。</li>
+                <li><a href="../../../ref/idl_string.html#Extract">Extract()</a>メソッドのSUBEXPRキーワードを使って、部分式を取り出すため。</li>
+            </ul>
+            <h2 class="API">角かっこ式</h2>
+            <p>角かっこ式（角かっこで囲んだ式）は、一致の条件を満たす文字の集合を指定するのに使います。上で説明したメタ文字の多く（.*[\）は、角かっこ式の中では特別な意味を失います。右角かっこは、式の最初の文字（最初に'^'がある場合はその後）にある場合は、特別な意味を失います。</p>
+            <p>角かっこ式には、次のようないくつかの形式があります。</p>
+            <ul>
+                <li><b>一致リスト</b>: 一致リストの式は、リストの中のいずれか1文字と一致するリストを指定します。たとえば、'[abc]'は文字'a'、'b'、'c'のいずれとも一致します。</li>
+                <li><b>非一致リスト</b>: 非一致リストの式は'^'で始まり、リストに<i>ない</i>任意の文字と一致するリストを指定します。たとえば、'[^abc]'は、'a'、'b'、'c'<i>以外</i>の任意の文字と一致します。'^'がこの特別な意味を持つのは、リストの最初、つまり開き'['の直後にある場合だけです。</li>
+                <li><b>範囲式</b>: 範囲式は、ハイフンで区切った2つの文字からなり、示された範囲に辞書順で含まれる任意の文字と一致します。たとえば、'[A-Za-z]'は、大文字と小文字の任意のアルファベットと一致します。同じ効果を得る別の方法は、'[a-z]'を指定し、<a href="../../../ref/idl_string.html#Extract">Extract()</a>、<a href="../../../ref/idl_string.html#Matches">Matches()</a>、<a href="../../../ref/idl_string.html#Split">Split()</a>の各メソッドのFOLD_CASEキーワードを使うことです。</li>
+            </ul>
+            <h2 class="API">特殊文字</h2>
+            <p>特殊な（印字されない）文字は、正規表現では、TAB文字を表す<code>\t</code>や改行文字を表す<code>\n</code>のように、バックスラッシュのエスケープコードで表すことがよくあります。IDLは、正規表現の中でこれらのバックスラッシュのコードをサポートしていません。代わりに、ASCIIの値を使ってこれらの文字を表せます。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ASCII文字</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>バイトの値</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ベル</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>7b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>バックスペース</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>8b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>水平タブ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>9b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ラインフィード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>10b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>垂直タブ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>11b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>フォームフィード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>12b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>キャリッジリターン</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>13b</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>エスケープ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>27b</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>たとえば、TAB文字を表すには、式<code>STRING(9B)</code>を使います。</p>
+            <p>この構文は、文字列を比較するときや、正規表現の照合を行うときに使えます。たとえば、文字列の中の最初のTAB文字の位置を見つけるには、次のようにします。</p>
+            <p class="Code"><i>result</i> = <i>string</i>.Split(STRING(9b))</p>
+            <p>ここで、<i>string</i>は検索する文字列を含む変数です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Learning_About_Regular_E.html">https://www.nv5geospatialsoftware.com/docs/Learning_About_Regular_E.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Learning_About_Regular_E.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

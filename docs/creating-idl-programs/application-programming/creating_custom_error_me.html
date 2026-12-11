@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>独自のエラーメッセージの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Creating_Custom_Error_Me.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Error_Me.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>独自のエラーメッセージの作成</h1>
+            <p>例外を発生させて、制御をエラーハンドラに戻すには、MESSAGEプロシージャを使います。MESSAGEを呼び出すと、システム変数!ERROR_STATEを設定する例外が発生します。!ERROR_STATE.MSGには、MESSAGEの引数として使った文字列が設定されます。</p>
+            <p><a href="../../../ref/message.html">MESSAGE </a>プロシージャは、ユーザのプロシージャや関数がエラーを出すのに使います。形式は次のとおりです。</p>
+            <p class="Code">MESSAGE, <i>Text</i></p>
+            <p>ここで、<i>Text</i>は、エラーメッセージのテキストを含むスカラの文字列です。</p>
+            <p>MESSAGEプロシージャは、IDLの組み込みルーチンと同じ仕組みを使って、エラーメッセージや情報メッセージを出します。デフォルトでは、メッセージはエラーとして出されて出力され、IDLは<a href="../../../ref/on_error.html#O_828691053_889555">ON_ERROR</a>プロシージャで指定された処理を行います。</p>
+            <p>エラーを出す副作用として、システム変数!ERROR_STATEの該当するフィールドが設定されます。エラーメッセージのテキストは次の場所に格納されます。</p>
+            <p>例として、次のステートメントが</p>
+            <p class="Code">MESSAGE, 'Unexpected value encountered.'</p>
+            <p>たとえば、このステートメントがCALCという名前のプロシージャで実行された場合、IDLは次のように出力します。</p>
+            <p class="Code">% CALC: Unexpected value encountered.</p>
+            <p>実行が停止します。</p>
+            <p>MESSAGEプロシージャには、その動作を変更するキーワードがいくつかあります。詳しくは、<a href="../../../ref/message.html">MESSAGE</a>を参照してください。</p>
+            <p>MESSAGEのもう1つの使い方は、捕捉したエラーを再び通知することです。たとえば、次のコードは、ON_IOERRORを使って、エラー（おそらくファイルの終わり）が起きるまでファイルから読み込みます。その後、ファイルを閉じて、エラーを再び出します。</p>
+            <p class="Code">; Open the data file.</p>
+            <p class="Code">OPENR, UNIT, 'DATA.DAT', /GET_LUN</p>
+            <p class="Code"> </p>
+            <p class="Code">; Arrange for jump to label EOD when an
+input/output error occurs.</p>
+            <p class="Code">ON_IOERROR, EOD</p>
+            <p class="Code"> </p>
+            <p class="Code">; Read every line of the file.</p>
+            <p class="Code">WHILE 1 DO READF, UNIT, LINE</p>
+            <p class="Code"> </p>
+            <p class="Code">; An error has occurred. Cancel the
+input/output error trap.</p>
+            <p class="Code">EOD: ON_IOERROR, NULL</p>
+            <p class="Code"> </p>
+            <p class="Code">; Close the file.</p>
+            <p class="Code">FREE_LUN, UNIT</p>
+            <p class="Code"> </p>
+            <p class="Code">; Reissue the error. !ERROR_STATE.MSG
+contains the appropriate</p>
+            <p class="Code">; text. The IOERROR keyword causes it to
+be issued as an</p>
+            <p class="Code">; input/output error. Use of NONAME
+prevents MESSAGE from tacking</p>
+            <p class="Code">; the name of the current routine to the
+beginning of the message</p>
+            <p class="Code">; string since !ERROR_STATE.MSG already
+contains it.</p>
+            <p class="Code">MESSAGE, !ERROR_STATE.MSG, /NONAME,
+/IOERROR</p>
+            <h2 class="API">メッセージブロック</h2>
+            <p>IDL</p>
+            <p class="Code">MESSAGE, 'Howdy, folks'</p>
+            <p>IDLのコマンドラインで</p>
+            <p class="Code">% $MAIN$: Howdy, folks</p>
+            <p class="Code">% Execution halted at: $MAIN$ </p>
+            <p>これは、メッセージがIDLの<code>$MAIN$ </code>プログラムの中から出されたことを示しています。</p>
+            <p><i>メッセージブロック</i>は、1つの単位としてIDLに読み込まれるメッセージの集まりです。起動時のIDLには、IDLのシステムに必要な標準のメッセージを含む、IDL_MBLK_COREという名前の内部のメッセージブロックが1つだけあります。デフォルトでは、MESSAGEはIDL_MBLK_COREメッセージブロックのIDL_M_USER_ERRメッセージを出し、上に示したような出力になります。</p>
+            <p>動的ロード可能モジュール（DLM）は、通常、読み込まれるときに、独自に必要な追加のメッセージブロックを定義します。また、独自のIDLのコードでは、デフォルトのエラーメッセージ以外のものを指定できます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Error_Me.html">https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Error_Me.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_Custom_Error_Me.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

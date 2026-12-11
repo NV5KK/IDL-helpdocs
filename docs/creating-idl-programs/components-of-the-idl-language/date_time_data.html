@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日付/時刻のデータ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Date_Time_Data.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Date_Time_Data.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>日付/時刻のデータ</h1>
+            <p>日付と時刻は、数値データが表すことのできるさまざまな種類の情報の1つです。IDLには、日付と時刻に基づくデータ（以下、日付/時刻のデータと呼びます）の生成、解析、表示を専門に扱うルーチンがいくつも用意されています。</p>
+            <h3>ユリウス日と時刻</h3>
+            <p>IDLでは、日付と時刻は通常ユリウス日として格納されます。ユリウス日は、紀元前4713年1月1日の正午からの経過日数として定義されます。天文学の慣例に従い、ユリウス日の1日は午後12時（正午）に始まると定義されます。紀元前45年にユリウス・カエサルが制定したユリウス暦は、1582年に教皇グレゴリウス13世によって修正され、暦から10日が削除されました。1582年10月4日より後の日付については、暦では4年ごとにうるう年としますが、年が"00"で終わる場合はうるう年とせず、400でも割り切れる場合はうるう年とします。</p>
+            <p>次の表は、暦の日付と、対応するユリウス日の例を示しています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>暦の日付</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>ユリウス日</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>紀元前4713年1月1日、午後12時</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>紀元前4713年1月2日、午後12時</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>2000年1月1日、午後12時</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>2451545</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>ユリウス日には1日の端数を含めることもでき、それによって時、分、秒を表せます。ユリウス日に1日の端数を含める場合は、倍精度浮動小数点値で表します。1日の端数は次のように計算します。</p>
+            <p>
+                <img src="../../../img/fbcbdb644a50a768.jpg" alt="">
+            </p>
+            <p>日付と時刻をユリウス日で表す利点の1つは、ある日付/時刻を（年、月、日、時、分、秒の情報を6つの異なる変数に格納する代わりに）1つの変数に格納できることです。各ユリウス日は数値なので、IDLの数値ルーチンを、ほかの種類の数値と同じようにユリウス日に適用できます。</p>
+            <p>ユリウス日との相互の変換には、<a href="../../../ref/julday.html">JULDAY</a>ルーチンと<a href="../../../ref/caldat.html">CALDAT</a>ルーチンを使います。</p>
+            <h3>先発グレゴリオ暦</h3>
+            <p>IDLは、先発グレゴリオ暦を使って日付を計算することもできます。先発グレゴリオ暦は、グレゴリオ暦を、1582年に導入される前の日付にさかのぼって拡張したものです。先発グレゴリオ暦では、1582年10月に欠けている日はなく、4年ごとにうるう年としますが、年が"00"で終わる場合はうるう年とせず、400でも割り切れる場合はうるう年とします。</p>
+            <p>ISO 8601:2004（3.2.1項）の定義により、国際的な相手との情報交換には、通常は先発グレゴリオ暦が必要です。先発グレゴリオ暦は天文学者には使われておらず、天文学者は代わりに、<a href="../../../ref/julday.html">JULDAY</a>関数が返すユリウス通日を使います。</p>
+            <p>IDLで定義している暦には、0年がないことに注意してください。紀元1年の直前は紀元前1年です。つまり、うるう年が1ずれます。たとえば、-1、-5、-9、-13などはすべてうるう年で、-101は（"00"の年の規則により）うるう年ではありませんが、-401はうるう年です。</p>
+            <p>先発グレゴリオ暦の日付との相互の変換には、<a href="../../../ref/greg2jul.html">GREG2JUL</a>ルーチンと<a href="../../../ref/jul2greg.html">JUL2GREG</a>ルーチンを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="../../../ref/jul2greg.html">JUL2GREG</a>プロシージャは、<a href="../../../ref/greg2jul.html">GREG2JUL</a>関数とだけ組み合わせて使ってください。同様に、<a href="../../../ref/julday.html">JULDAY</a>関数は<a href="../../../ref/caldat.html">CALDAT</a>とだけ組み合わせて使ってください。紀元1年1月1日から1582年10月15日までの日付では、2つの暦法は最大10日異なります。1582年10月15日以降の日付では、2つの暦法は同じです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>先発グレゴリオ暦の範囲</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ユリウス暦の範囲</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>グレゴリオ暦の進み</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>紀元前1年3月1日～紀元100年2月26日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>紀元前1年3月3日～紀元100年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>-2日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>100年3月1日～200年2月27日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>100年3月2日～200年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>-1日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>200年3月1日～300年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>200年3月1日～300年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>300年3月2日～500年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>300年3月1日～500年2月27日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>500年3月3日～600年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>500年3月1日～600年2月26日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2日<br></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>600年3月4日～700年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>600年3月1日～700年2月25日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>3日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>700年3月5日～900年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>700年3月1日～900年2月24日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>4日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>900年3月6日～1000年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>900年3月1日～1000年2月23日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>5日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1000年3月7日～1100年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1000年3月1日～1100年2月22日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>6日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1100年3月8日～1300年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1100年3月1日～1300年2月21日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>7日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1300年3月9日～1400年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1300年3月1日～1400年2月20日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>8日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1400年3月10日～1500年2月28日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1400年3月1日～1500年2月19日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>9日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1500年3月11日～1582年10月4日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1500年3月1日～1582年9月24日</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>10日</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>1582年10月15日～現在</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>1582年10月15日～現在</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>0日</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>日付/時刻のデータの精度</h3>
+            <p>数値の精度は、その値に加えたときに元の値と異なる新しい値になる、最小の数として定義されます。精度は通常、数値の格納に使う変数のデータタイプと、数値自体の大きさによって制限されます。IDLで日付/時刻のデータのデータ形式を選ぶときは、次の指針に従ってください。</p>
+            <ul>
+                <li>高い精度が必要で、範囲が数日以内の時刻の値は、ユリウス日の形式ではなく、開始時刻からの「経過時間」を単位とする倍精度の値として格納してください。たとえば、実験の開始からの「経過秒数」です。この場合、データはIDLで標準の数値データとして扱え、IDLの日付/時刻専用の機能を使う必要はありません。</li>
+                <li>時刻を含まない日付の値は、ロング整数型のユリウス日として格納できます。ユリウス日の形式には、コンパクトである（1つの日付に1つの値）ことと、日単位で等間隔であるという利点があります。たとえば、2000年、2001年、2002年の1月1日は、ユリウス日2451545、2451911、2452276として格納できます。この形式の精度は1日です。</li>
+                <li>時刻を含める必要がある日付の値は、時刻を1日の端数として含めた、倍精度のユリウス日として格納できます。ユリウス日は大きな値（2000年1月1日はユリウス日2451545など）になるため、ほとんどのユリウス日の精度は1ミリ秒（0.001秒）までに制限されます。</li>
+            </ul>
+            <p>ユリウス日/時刻の値の精度を調べるには、IDLの<a href="../../../ref/machar.html">MACHAR </a>関数を使います。</p>
+            <p class="Code">; Set date to January 1, 2000, at 12:15pm:</p>
+            <p class="Code">julian = JULDAY(1,1,2000,12,15,0) </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get machine characteristics:</p>
+            <p class="Code">machine = MACHAR(/DOUBLE) </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Multiply by floating-point precision:</p>
+            <p class="Code">precision = julian*machine.eps</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert to seconds:</p>
+            <p class="Code">PRINT, precision*86400d0 </p>
+            <h2 class="API">日付/時刻のデータの生成方法</h2>
+            <p><a href="../../../ref/timegen.html#T_809226861_1077128">TIMEGEN</a>関数は、日付/時刻をユリウス日で表す倍精度浮動小数点値の配列を返します。返される配列の最初の値は開始の日付/時刻に対応し、それ以降の各値は、開始の日付/時刻に、その配列要素の1次元の添字と、指定した日付/時刻の単位の刻み幅との積を加えたものに対応します。IDLのほかの配列生成ルーチンと異なり、<a href="../../../ref/timegen.html#T_809226861_1077128">TIMEGEN</a>にはSTARTキーワードがあります。このキーワードは、開始の日付/時刻がもともと暦の形式（月、日、年）で与えられている場合に必要です。</p>
+            <p>次の例では、開始日を2000年3月1日とし、1年間、1か月ずつ増やします。</p>
+            <p class="Code">date_time = TIMEGEN(12, UNIT = 'Months', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;START = JULDAY(3, 1, 2000))</p>
+            <p>ここで、UNITキーワードは月単位で増やすために'Months'に、STARTキーワードは2000年3月1日のユリウス日の形式に設定しています。上のTIMEGENの呼び出しの結果は、次のいずれかの方法で出力できます。</p>
+            <ol>
+                <li value="1">
+                    <p><a href="../../../ref/caldat.html">CALDAT</a>プロシージャを使って、ユリウス日を暦の日付に変換する方法</p>
+                    <p class="Code">CALDAT, date_time, month, day, year</p>
+                    <p class="Code">FOR i = 0, (N_ELEMENTS(date_time) - 1) DO PRINT, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;month[i], day[i], year[i], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;FORMAT = '(i2.2, "/", i2.2, "/", i4)'</p>
+                </li>
+                <li value="2">
+                    <p><a href="format_codes_fortran.html#files_2839720996_2823814">カレンダの書式コード</a>を使う方法</p>
+                    <p class="Code">PRINT, date_time, format = '(C(CMOI2.2, "/", CDI2.2, "/", CYI))'</p>
+                </li>
+            </ol>
+            <p>結果の暦の日付は、次のように出力されます。</p>
+            <p class="Code">03/01/2000</p>
+            <p class="Code">04/01/2000</p>
+            <p class="Code">05/01/2000</p>
+            <p class="Code">06/01/2000</p>
+            <p class="Code">07/01/2000</p>
+            <p class="Code">08/01/2000</p>
+            <p class="Code">09/01/2000</p>
+            <p class="Code">10/01/2000</p>
+            <p class="Code">11/01/2000</p>
+            <p class="Code">12/01/2000</p>
+            <p class="Code">01/01/2001</p>
+            <p class="Code">02/01/2001</p>
+            <p><a href="../../../ref/timegen.html">TIMEGEN</a>ルーチンには、特定の日付/時刻のデータを生成するためのキーワードがいくつかあります。</p>
+            <p><a href="../../../ref/timestamp.html">TIMESTAMP</a>関数は、年、月、日、時、分、秒と、協定世界時（UTC）からのオフセットを指定すると、<a href="https://www.iso.org/standard/40874.html" target="_blank">ISO-8601</a>形式の日付/時刻の文字列を1つ以上返します。</p>
+            <p><a href="../../../ref/timestamptovalues.html">TIMESTAMPTOVALUES</a>プロシージャは、TIMESTAMPの逆の処理を行います。<a href="https://www.iso.org/standard/40874.html" target="_blank">ISO-8601</a>形式の日付/時刻の文字列を指定すると、年、月、日、時、分、秒と、協定世界時（UTC）からのオフセットを返します。</p>
+            <h2 class="API">日付/時刻のデータの例</h2>
+            <p>目盛りの属性を設定すると、IDLgrAxisオブジェクト（TICKFORMATプロパティを使用）、プロット、等高線、サーフェスに日付/時刻のデータを表示できます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Date_Time_Data.html">https://www.nv5geospatialsoftware.com/docs/Date_Time_Data.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Date_Time_Data.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

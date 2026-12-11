@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関係演算子 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Relational_Operators.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Relational_Operators.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>関係演算子</h1>
+            <p>IDLの関係演算子は、2つのオペランドに関係を適用し、真（1）または偽（0）の値を返します。結果の値は、IF、WHILE、REPEATの各ステートメントの条件として使えます。また、演算子をほかの論理値と組み合わせて、より複雑な式を作ることもできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>値が真とみなされる場合と偽とみなされる場合については、<a href="../application-programming/definition_of_true_and_f.html#prog_control_2688138422_715725">真と偽の定義</a>を必ず参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オペランドの一方または両方がオブジェクトの場合は、演算子がオーバーロードされていることがあります。</p>
+            <p>異なるモードのオペランドを含む関係式を評価する規則は、算術式の場合と同じです。各オペランドは、優先順位または精度が最も高いオペランドのデータタイプに昇格されます（詳しくは、<a href="data_type_and_shape.html#constants_818058343_699867">式のデータタイプと形状</a>を参照してください）。たとえば、関係式“2 EQ 2.0”では、整数2が浮動小数点に変換されて、浮動小数点の2.0と比較されます。この式の結果は真（1）です。結果のタイプは常にバイト型です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同じ幅の符号付きと符号なしの整数は、優先順位が同じです。そのようなタイプを組み合わせた式では、結果は最も左のオペランドのタイプになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#expressions_2976722315_1033026">EQ</a>と<a href="#expressions_2976722315_1033034">NE</a>を複素数に使う場合は、実部と虚部の両方が関係演算子の条件を満たす必要があります。たとえば、次のものは0（偽）を返します。<br><code>&nbsp;&nbsp;&nbsp;PRINT, COMPLEX(1,2) EQ COMPLEX(1,-2)</code><br><br><a href="#expressions_2976722315_1033043">GE</a>、<a href="#expressions_2976722315_1033056">GT</a>、<a href="#expressions_2976722315_1033068">LE</a>、<a href="#expressions_2976722315_1033077">LT</a>を複素数に使う場合は、複素数の絶対値（モジュラス）を使って比較します。</p>
+            <p>関係演算子の使い方について詳しくは、<a href="#expressions_2976722315_1033093">配列での関係演算子の使用</a>と<a href="#expressions_2976722315_1033101">無限大とNaNの値での関係演算子</a>も参照してください。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>演算子</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>例</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a name="expressions_2976722315_1033026"></a>EQ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>等しい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>オペランドが等しい場合は真を返し、それ以外の場合は偽を返します。次のものは真を返します。</p>
+                            <p class="Code">IF (2 EQ 2.0) THEN PRINT, 'True'</p>
+                            <p>配列、リスト、ハッシュでは、EQ演算子は要素ごとに比較し、1と0のバイト配列を返します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a name="expressions_2976722315_1033034"></a>NE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>等しくない</p>
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オペランドが異なる場合に真を返します。次のものは1（真）を返します。</p>
+                            <p class="Code">PRINT, "sun" NE "fun"</p>
+                            <p>配列、リスト、ハッシュでは、NE演算子はEQと逆の動作をします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a name="expressions_2976722315_1033043"></a>GE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>以上</p>
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左のオペランドが右のオペランド以上の場合に真を返します。関係演算子は、配列のマスクを作るのに便利です。</p>
+                            <p class="Code">A = ARRAY * (ARRAY GE 100)<br></p>
+                            <p><a href="#expressions_2976722315_1033093">配列での関係演算子の使用</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a name="expressions_2976722315_1033056"></a>GT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>より大きい</p>
+                            <p>&nbsp;</p>
+                            <p>&nbsp;</p>
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>左のオペランドが右のオペランドより大きい場合に真を返します。AがBより大きいかどうかを調べます。</p>
+                            <p class="Code">IF (A GT B) THEN PRINT, 'True'<br></p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>文字列は、ASCIIの照合順序を使って比較されます。“ “は“0”より小さく、“0”は“9”より、“9”は“A”より、“A”は“Z”より、“Z”は“a”より、“a”は“z”より小さくなります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a name="expressions_2976722315_1033068"></a>LE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>以下</p>
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左のオペランドが右のオペランド以下の場合に真を返します。AがB以下かどうかを調べます。</p>
+                            <p class="Code">IF (A LE B) THEN PRINT, 'True'</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><a name="expressions_2976722315_1033077"></a>LT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>より小さい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>左のオペランドが右のオペランドより小さい場合に真を返します。AがBより小さいかどうかを調べます。</p>
+                            <p class="Code">IF (A LT B) THEN PRINT, 'True'</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NE演算子とEQ演算子を使うと、2つのオブジェクト参照が同じヒープ変数を指しているかどうかを調べられます。例については、<a href="../../objects/using_idl_operators_with.html#obj_operators_3013489070_998659">オブジェクトの等価と非等価</a>を参照してください。</p>
+            <h2 class="API"><a name="expressions_2976722315_1033093"></a>配列での関係演算子の使用</h2>
+            <p>関係演算子は配列にも適用でき、結果の1と0の配列をオペランドとして使えます。たとえば、次の式では、</p>
+            <p class="Code" style="font-family: Courier;"><code>A = ARR * (ARR LE 100)</code>
+            </p>
+            <p><code>A</code>は、100より大きいすべての点を0にしたことを除いて、<code>ARR</code>と等しい配列です。式<code>(ARR LE 100)</code>は、<code>ARR</code>の対応する要素が100以下の場合は1を、それ以外の場合は0を含む配列です。たとえば、配列<code>ARR</code>の正の要素の数を出力するには、次のようにします。</p>
+            <p class="Code">PRINT, TOTAL(ARR GT 0)</p>
+            <p>次のコマンドは、ARRAYの対応する要素が100以上の場合に、<code>B</code>をARRAYと等しくします。要素が100より小さい場合は、<code>B</code>の対応する要素は0に設定されます。</p>
+            <p class="Code"><code>B</code> = ARRAY * (ARRAY GE 100)</p>
+            <h2 class="API"><a name="expressions_2976722315_1033101"></a>無限大とNaNの値での関係演算子</h2>
+            <p>Windowsのプラットフォームでは、関係演算子を値NaN（Not a Number）とともに使うと、“illegal operand”の警告が出ることがあります。関係演算子を使う前に<a href="../../../ref/finite.html#F_848155245_676884">FINITE</a>関数を使ってNaNの値を確認するか、<a href="../../../ref/check_math.html">CHECK_MATH</a>を使ってプログラムの実行中に警告を何も表示せずにクリアできます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Relational_Operators.html">https://www.nv5geospatialsoftware.com/docs/Relational_Operators.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Relational_Operators.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLの構造体 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Structures.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Structures.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLの構造体</h1>
+            <h1>構造体の作成と定義</h1>
+            <p>名前付き構造体は、構造体の定義式を実行して作成します。構造体の定義式は、次の形の式です。</p>
+            <p>{<i>Structure_Name, Tag_Name<sub>1</sub> : Tag_Definition<sub>1</sub>, ..., Tag_Name<sub>n</sub> : Tag_Definition<sub>n</sub></i>}</p>
+            <p>名前なし構造体も同じ方法で作成しますが、構造体の名前は省略します。</p>
+            <p>{<i>Tag_Name<sub>1</sub> : Tag_Definition<sub>1</sub> , ..., Tag_Name<sub>n</sub> : Tag_Definition<sub>n</sub></i>}</p>
+            <p>名前なし構造体は、<a href="../../../ref/create_struct.html">CREATE_STRUCT </a>関数を使って作成したり結合したりすることもできます。</p>
+            <p>タグ名にはIDLの予約語を使えません。また、同じタグ名を複数の構造体で使うことはできますが、1つの構造体の中では一意である必要があります。構造体の名前とタグ名は、IDLの識別子の規則に従います。つまり、先頭は英字で、2文字目以降には英字、数字、アンダースコア、ドル記号を使え、大文字と小文字は区別されません。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>デフォルトでは、構造体のタグ名は、IDLのコードでの書き方に関係なく、すべて大文字になります。ただし、<a href="../../../ref/create_struct.html">CREATE_STRUCT</a>のPRESERVE_CASEキーワードを使うと、大文字と小文字が混在したタグ名を作成できます。大文字と小文字が混在したタグ名でも、大文字と小文字は区別されず、どちらを使っても参照できます。大文字と小文字の区別が使われるのは、HELPの出力を表示するときと、<a href="../../../ref/tag_names.html">TAG_NAMES</a>関数を呼び出したときだけです。</p>
+            <p>前述のとおり、各タグの定義は定数、変数、式のいずれかで、その構造によってフィールドの構造と初期値が決まります。構造体の定義式の結果は構造体のインスタンスで、各フィールドはタグの定義の値に設定されます。</p>
+            <p>すでに定義されている名前付き構造体は、次のように構造体の名前を中かっこで囲んで参照できます。</p>
+            <p>{<i>Structure_Name</i> }</p>
+            <p>この式の結果は、指定した名前の構造体です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>既存の名前付き構造体から構造体の新しいインスタンスを作成すると、新しく作成した構造体のフィールドはすべて<i>ゼロクリア</i>されます。つまり、数値を含むフィールドは0に、文字列の値を含むフィールドは空の文字列に、ポインタやオブジェクトを含むフィールドはヌルポインタやヌルオブジェクトになります。言い換えると、元の構造体にどのようなデータが含まれていても、新しい構造体には、その種類のデータのひな形だけが含まれます。</p>
+            <p>また、すでに定義されている名前付き構造体を作成するときは、タグ名を指定する必要はありません。</p>
+            <p>{<i>Structure_Name, expression<sub>1</sub>, ..., expression<sub>n</sub></i>}</p>
+            <p>すべての式は、構造が元のタグの定義と一致している必要があります。</p>
+            <p><i>名前付き構造体のタイプは、いったん定義すると変更できません。</i>タグ名を含む構造体の定義を実行したときに、その構造体がすでに存在する場合は、各タグ名と各タグのフィールドの構造が元の定義と一致している必要があります。名前なし構造体には、この制限はありません。各インスタンスが独自の定義を持つからです。</p>
+            <h2 class="API"><a name="Inherits"></a>構造体の継承</h2>
+            <p>構造体は、ほかの構造体からタグ名と定義を継承できます。ある構造体に別の構造体のタグを継承させるには、INHERITS指定子を使います。たとえば、構造体oneを次のように定義したとします。</p>
+            <p class="Code">A = {one, data1a:0, data1b:0L }</p>
+            <p>次の定義ステートメントで、構造体oneのタグを含む2つ目の構造体twoを定義できます。</p>
+            <p class="Code">B = { two, INHERITS one, data2:0.0 }</p>
+            <p>これは、次のステートメントで構造体twoを定義するのと同じです。</p>
+            <p class="Code">B = { two, data1a:0, data1b:0L, data2:0.0 }</p>
+            <p>構造体oneのフィールドは、構造体の定義の中でINHERITS指定子が現れる位置で構造体twoに含まれることに注意してください。</p>
+            <p>タグ名は一意である必要があることを忘れないでください。構造体の継承を使う場合は、継承する構造体のタグ名が、継承先の構造体のタグ名と衝突しないようにしてください。</p>
+            <p>継承される構造体は、継承先の構造体を定義する前に定義しておく必要があります。構造体が、まだ定義されていない別の構造体からタグを継承する場合、IDLは継承される構造体を定義するルーチンを探します。継承される構造体を定義できない場合、新しい構造体の定義は失敗します。</p>
+            <p>構造体の継承はどの構造体でも使えますが、最も役立つのは<i>オブジェクトクラスの構造体</i>を扱う場合です。クラスの構造体の定義でINHERITS指定子を使うと、継承先のオブジェクトを、継承されるクラスの<i>サブクラス</i>として定義する効果もあります。</p>
+            <h2 class="API">構造体の作成の例</h2>
+            <p>星表を処理するとします。星の各エントリには、星の名前、赤経、赤緯、過去12か月にわたって毎月測定した光度の情報が含まれます。この情報のための構造体は、次のIDLのステートメントで定義します。</p>
+            <p class="Code">A = {star, name:'', ra:0.0, dec:0.0, inten:FLTARR(12)}</p>
+            <p>この構造体の定義は、この節のすべての例の基になります。上のステートメントは、4つのフィールドを含む、starという名前の構造体のタイプを定義します。タグ名は、name、ra、dec、intenです。タグがnameの最初のフィールドには、タグの定義で指定したとおり、スカラの文字列が入ります。次の2つのフィールドには、それぞれ浮動小数点のスカラが入ります。4番目のフィールドintenには、12要素の浮動小数点の配列が入ります。定数0.0のタイプは浮動小数点であることに注意してください。定数を0と書いた場合は、フィールドraとdecには短整数が入ります。</p>
+            <p>同じ構造体を名前なし構造体として作成するには、次のステートメントを使います。</p>
+            <p class="Code">A = {name:'', ra:0.0, dec:0.0, inten:FLTARR(12)}</p>
+            <p>または、<a href="../../../ref/create_struct.html">CREATE_STRUCT </a>関数を使います。</p>
+            <p class="Code">A = CREATE_STRUCT('name', '', 'ra', 0.0, 'dec', 0.0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'inten', FLTARR(12))</p>
+            <h1><a name="Arrays"></a>構造体の配列</h1>
+            <p>構造体の配列は、各要素が同じタイプの構造体である配列です。これらの配列（構造体配列とも呼びます）の参照と添字の指定は、単純な配列と同じ規則に従います。</p>
+            <h2 class="API">構造体の配列の作成</h2>
+            <p>構造体の配列を作成する最も簡単な方法は、REPLICATE関数を使うことです。REPLICATEの最初のパラメータは、各要素の構造体への参照です。<a href="#structures_2305844932_127896">構造体の参照の例</a>の例を使い、構造体STARが定義されているとすると、この構造体の要素を100個含む配列は、次のステートメントで作成できます。</p>
+            <p class="Code">cat = REPLICATE({star}, 100)</p>
+            <p>または、変数Aには構造体STARのインスタンスが入っているので、次のようにもできます。</p>
+            <p class="Code">cat = REPLICATE(A, 100)</p>
+            <p>あるいは、構造体と構造体の配列を1つの手順で定義するには、次のステートメントを使います。</p>
+            <p class="Code">cat = REPLICATE({star, name:'', ra:0.0, dec:0.0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;inten:FLTARR(12)}, 100)</p>
+            <p>添字、添字の配列、添字の範囲、フィールド、入れ子の構造体などの概念と組み合わせは非常に一般的なもので、多くの可能性があり、ここではそのごく一部しか説明できません。一般に、上の例に似た構造体はすべて使えます。</p>
+            <h2 class="API">構造体の配列の例</h2>
+            <p>この例では、上の定義を使い、変数CATに構造体STARの星表が入っているものとします。</p>
+            <p class="Code">;Set the name field of all 100 elements to "EMPTY."</p>
+            <p class="Code">cat.name = 'EMPTY'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set the i-th element of cat to the contents of the star structure.</p>
+            <p class="Code">cat[I] = {star, 'BETELGEUSE', 12.4, 54.2, FLTARR(12)}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Store 0.0 into cat[0].ra, 1.0 into cat[1].ra, ..., 99.0 into </p>
+            <p class="Code">;cat[99].ra</p>
+            <p class="Code">cat.ra = INDGEN(100)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Prints name field of all 100 elements of cat, separated by commas </p>
+            <p class="Code">;(the last field has a trailing comma).</p>
+            <p class="Code">PRINT, cat.name + ','</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Find index of star with name of SIRIUS.</p>
+            <p class="Code">I = WHERE(cat.name EQ 'SIRIUS')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Extract intensity field from each entry. Q will be a 12 by 100 </p>
+            <p class="Code">;floating-point array.</p>
+            <p class="Code">Q = cat.inten</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Plot intensity of sixth star in array cat.</p>
+            <p class="Code">PLOT, cat[5].inten</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Make a contour plot of the (7,46) floating-point array ;taken from </p>
+            <p class="Code">;months (2:8) and stars (5:50).</p>
+            <p class="Code">CONTOUR, cat[5:50].inten[2:8]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Sort the array into ascending order by names. Store the result </p>
+            <p class="Code">;back into cat.</p>
+            <p class="Code">cat = cat(SORT(cat.name))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Determine the monthly total intensity of all stars in array. </p>
+            <p class="Code">;monthly is now a 12-element array.</p>
+            <p class="Code">monthly = cat.inten # REPLICATE(1,100)</p>
+            <h1><a name="StructRef"></a>構造体の参照</h1>
+            <p>構造体の中のフィールドを参照する基本的な構文は次のとおりです。</p>
+            <p class="indent"><i>Variable_Name.Tag_Name</i></p>
+            <p><i>Variable_Name</i>は、構造体を含む変数である必要があります。<i>Tag_Name</i>はフィールドの名前で、構造体に存在する必要があります。タグ名で参照されるフィールド自体が構造体の場合は、次の例のように、<i>Tag_Name</i>の後に1つ以上のタグ名を続けることもできます。</p>
+            <p class="Code">var.tag1.tag2</p>
+            <p>各タグ名は、最後のものを除き、構造体を含むフィールドを参照している必要があります。</p>
+            <h2 class="API">構造体のタグの数</h2>
+            <p>関数N_TAGS(<i>Structure</i>)は、構造体のフィールドの数を返します。構造体のサイズをバイト単位で得るには、/LENGTHキーワードを指定してN_TAGSを呼び出します。</p>
+            <h2 class="API">構造体のタグの名前</h2>
+            <p>関数TAG_NAMES(<i>Structure</i>)は、各タグの名前を含む文字列の配列を返します。構造体自体の名前を返すには、/STRUCTURE_NAMEキーワードを指定してTAG_NAMESを呼び出します。</p>
+            <h2 class="API">タグの番号によるフィールドへのアクセス</h2>
+            <p>タグは、タグ名の代わりにインデックスを使って参照できます。タグのインデックスは、次のようにかっこで囲みます。</p>
+            <p class="indent"><i>Variable_Name</i>.(<i>Tag_Index</i>)... ... ...</p>
+            <p><i>Tag_Index</i>の範囲は、0からフィールドの数より1小さい値までです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Tag_Index</i>は式で、その結果がタグの位置とみなされます。IDLのパーサにそのことを理解させるには、Tag_Indexをかっこで囲む必要があります。これは配列のインデックス指定の操作ではないため、この場合に角かっこ[&nbsp;]は使えません。</p>
+            <h2 class="API">添字付きの構造体の参照</h2>
+            <p>変数が構造体の配列である場合や、タグで参照されるフィールドに配列が含まれる場合は、変数名やタグ名の後に添字の指定を付けられます。構造体の中のスカラのフィールドにも、添字が0であれば添字を付けられます。</p>
+            <p class="indent"><i>Variable_Name.Tag_Name[Subscripts]</i></p>
+            <p class="indent"><i>Variable_Name[Subscripts].Tag_Name...</i></p>
+            <p class="indent"><i>Variable_Name[Subscripts].Tag_Name[Subscripts] </i></p>
+            <p>各添字は、その直前にある変数名またはタグ名に適用されます。添字の指定の構文と意味は単純な配列の添字と似ており、単純な添字、添字の配列、添字の範囲を指定できます。配列を含む変数やフィールドを、添字を指定せずに参照すると、その項目のすべての要素が対象になります。同様に、構造体の配列を含む変数を、添字を指定せずにタグ名を付けて参照すると、すべての配列要素の指定したフィールドが対象になります。構造体の参照の完全な構文を次に示します（省略できる項目は中かっこ{}で囲んであります）。</p>
+            <p class="indent"><i>Structure_reference</i>:= <i>Variable_Name</i>{<i>[Subscripts]</i>}.<i>Tags</i></p>
+            <p class="indent"><i>Tags</i>:= {<i>Tags</i>.}<i>Tag</i></p>
+            <p class="indent"><i>Tag</i>:= <i>Tag_Name</i>{<i>[Subscripts]</i>}</p>
+            <p>たとえば、次のものはすべて有効な構造体の参照です。</p>
+            <p class="Code">A.B</p>
+            <p class="Code">A.B[N, M]</p>
+            <p class="Code">A[12].B</p>
+            <p class="Code">A[3:5].B[*, N]</p>
+            <p class="Code">A[12].B.C[X, *]</p>
+            <h2 class="API">配列のフィールドへの格納</h2>
+            <p>構造体の配列のフィールドへの格納の意味は、単純な配列への格納とは少し異なります。主な違いは、構造体では、配列のフィールドの一部に配列を格納するときに、添字の範囲を使う必要があることです。通常の配列では、配列を別の配列の一部に格納するときは、範囲の指定ではなく、左下の角の添字を使います。そのほかの違いは、フィールドのサイズとタイプが元の構造体の定義で固定されていて、通常の動的な割り当ての意味が当てはまらないことから生じます。配列のフィールドに格納するときの規則は次のとおりです。</p>
+            <p>VAR.ARRAY_TAG = <i>Scalar_Expression</i></p>
+            <p>VAR.tagのすべての要素が<i>Scalar_Expression</i>に設定されます。次に例を示します。</p>
+            <p class="Code">;Set all 12 elements of A.inten to 100.</p>
+            <p class="Code">A.inten = 100</p>
+            <p>VAR.TAG = <i>Array_Expression</i></p>
+            <p><i>Array_Expression</i>の各要素が配列VAR.tagにコピーされます。<i>Array_Expression</i>の要素の数がコピー先の配列より多い場合は、エラーになります。VAR.TAGより少ない場合は、対応する要素のないものは変更されません。次に例を示します。</p>
+            <p class="Code">;Set A.inten to the 12 numbers 0, 1, 2,..., 11.</p>
+            <p class="Code">A.inten = FINDGEN(12)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set A.inten[0] to 1 and A.inten[1] to 2. The other elements </p>
+            <p class="Code">;remain unchanged.</p>
+            <p class="Code">A.inten = [1, 2]</p>
+            <p>VAR.TAG[<i>Subscript</i>] = <i>Scalar_Expression</i></p>
+            <p>スカラの式の値が、コピー先の指定した要素にコピーされます。<i>Subscript</i>が添字の配列の場合は、スカラの式が指定した要素にコピーされます。次に例を示します。</p>
+            <p class="Code">;Set the sixth element of A.inten to 100. </p>
+            <p class="Code">A.inten[5] = 100</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set elements 2, 4, and 6 to 100.</p>
+            <p class="Code">A.inten[[2, 4, 6]] = 100</p>
+            <p>VAR.TAG[<i>Subscript</i>] = <i>Array_Expression</i></p>
+            <p>VAR.tagが構造体の配列でない限り、添字は配列である必要があります。<i>Array_Expression</i>の各要素が、対応する添字の要素で指定される要素にコピーされます。次に例を示します。</p>
+            <p class="Code">;Set elements 2, 4, and 6 to the values 5, 7, and 9 respectively.</p>
+            <p class="Code">A.inten[[2, 4, 6]] = [5, 7, 9]</p>
+            <p>VAR.TAG[<i>Subscript_Range</i>] = <i>Scalar_Expression</i></p>
+            <p>スカラの式の値が、添字の範囲で指定される各要素に格納されます。次に例を示します。</p>
+            <p class="Code">;Sets elements 8, 9, 10, and 11 to the value 5.</p>
+            <p class="Code">A.inten[8:*] = 5</p>
+            <p>VAR.TAG[<i>Subscript_Range</i>] = <i>Array_Expression</i></p>
+            <p>配列の式の各要素が、添字の範囲で指定される要素に格納されます。配列の式の要素の数は、添字の範囲のサイズと一致している必要があります。次に例を示します。</p>
+            <p class="Code">;Sets elements 3, 4, 5, and 6 to the numbers 0, 1, 2, and 3, ;respectively.</p>
+            <p class="Code">A.inten[3:6] = FINDGEN(4)</p>
+            <h2 class="API"><a name="structures_2305844932_127896"></a>構造体の参照の例</h2>
+            <p>Aに含まれる星の名前は、A.NAMEとして参照します。光度の配列全体はA.INTENとして参照し、A.INTENのn番目の要素はA.INTEN[N]です。次は、構造体STARを使った有効なIDLのステートメントです。</p>
+            <p class="Code">;Store a structure of type STAR into variable A. Define the values </p>
+            <p class="Code">;of all fields.</p>
+            <p class="Code">A = {star, name:'SIRIUS', ra:30., dec:40., inten:INDGEN(12)}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set name field. Other fields remain unchanged.</p>
+            <p class="Code">A.name = 'BETELGEUSE'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print name, right ascension, and declination.</p>
+            <p class="Code">PRINT, A.name, A.ra, A.dec</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set Q to the value of the sixth element of A.inten. Q will be a </p>
+            <p class="Code">;floating-point scalar.</p>
+            <p class="Code">Q = A.inten[5]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set ra field to 23.21.</p>
+            <p class="Code">A.ra = 23.21</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Zero all 12 elements of intensity field. Because the type and size </p>
+            <p class="Code">;of A.inten are fixed by the structure definition, the semantics of </p>
+            <p class="Code">;assignment statements is different than with normal variables.</p>
+            <p class="Code">A.inten = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Store fourth thru seventh elements of inten field in variable B.</p>
+            <p class="Code">B = A.inten[3:6]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;The integer 12 is converted to string and stored in the name field </p>
+            <p class="Code">;because the field is defined as a string.</p>
+            <p class="Code">A.name = 12</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Copy A to B. The entire structure is copied and B contains a STAR </p>
+            <p class="Code">;structure.</p>
+            <p class="Code">B = A</p>
+            <h1>構造体でのHELPの使用</h1>
+            <p>構造体の各フィールドのタイプ、構造、タグ名を調べるには、HELP,/STRUCTUREコマンドを使います。上の例では、構造体を変数Aに格納しました。次のステートメントは、</p>
+            <p class="Code">HELP, /STRUCTURE, A</p>
+            <p>次の情報を出力します。</p>
+            <p class="Code">** Structure STAR, 4 tags, length=40:</p>
+            <p class="Code">NAME            STRING    'SIRIUS'</p>
+            <p class="Code">RA              FLOAT     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;30.0000</p>
+            <p class="Code">DEC             FLOAT           40.0000</p>
+            <p class="Code">INTEN           INT       Array(12)</p>
+            <p>名前なし構造体にHELPを使うと、構造体の名前は、山かっこで囲んだ一意の番号として出力されます。STRUCTUREキーワードを指定し、パラメータを指定せずにHELPを呼び出すと、定義されているすべての名前付き構造体のタイプと、そのタグ名の一覧が出力されます。</p>
+            <h1><a name="Relaxed"></a>緩い構造体の代入</h1>
+            <p>IDLの“=”演算子では、構造体の値を、定義の異なる構造体に代入できません。たとえば、次のような既存の構造体の定義SRCがあるとします。</p>
+            <p class="Code">source = { SRC, A:FINDGEN(4), B:12 }</p>
+            <p>そして、同じ構造体の2つ目のインスタンスを、データを少し変え、別のフィールドを付けて作成したいとします。</p>
+            <p class="Code">dest = { SRC, A:INDGEN(2), C:20 }</p>
+            <p>これらの2つのステートメントをIDLのコマンドプロンプトで実行しようとすると、次のようになります。</p>
+            <p class="Code">% Conflicting data structures: &lt;INT       Array[2]&gt;,SRC.</p>
+            <p class="Code">% Execution halted at:  $MAIN$</p>
+            <p>IDL 5.1以降のIDLには、この問題を解決する仕組みがあります。STRUCT_ASSIGNプロシージャは、「緩い構造体の代入」を行います。これは、構造体を別の構造体にフィールドごとにコピーするものです。フィールドは次の規則に従ってコピーされます。</p>
+            <ol>
+                <li value="1">コピー先の構造体にあってコピー元の構造体にないフィールドは、「ゼロクリア」されます（フィールドのタイプに応じて、0、空の文字列、ヌルポインタ、ヌルのオブジェクト参照に設定されます）。</li>
+                <li value="2">コピー元の構造体にあってコピー先の構造体にないフィールドは、何も通知されずに無視されます。</li>
+                <li value="3">コピー元とコピー先の両方の構造体にあるフィールドは、1つずつコピーされます。必要に応じて、タイプを一致させるための型変換が行われます。コピー元の構造体のフィールドのデータ要素が、コピー先の構造体の対応するフィールドより少ない場合は、コピー先の構造体のフィールドの「余分な」要素はゼロクリアされます。コピー元の構造体のフィールドの要素が、コピー先の構造体の対応するフィールドより多い場合は、余分な要素は何も通知されずに無視されます。</li>
+            </ol>
+            <p>STRUCT_ASSIGNを使うと、=演算子では失敗した代入を行えます。</p>
+            <p class="Code">source = { src, a:FINDGEN(4), b:12 }</p>
+            <p class="Code">dest = { dest, a:INDGEN(2), c:20 }</p>
+            <p class="Code">STRUCT_ASSIGN, source, dest, /VERBOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% STRUCT_ASSIGN: SRC tag A is longer than destination. </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The end will be clipped.</p>
+            <p class="Code">% STRUCT_ASSIGN: Destination lacks SRC tag B. Not copied.</p>
+            <p>変数destを確認すると、dest構造体の定義と、source構造体のデータを持っていることがわかります。</p>
+            <p class="Code">HELP, dest, /STRUCTURE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">** Structure DEST, 2 tags, length=6:</p>
+            <p class="Code">   A               INT       Array[2]</p>
+            <p class="Code">   C               INT              0</p>
+            <h2 class="API">緩い構造体の代入の使用</h2>
+            <p>緩い構造体の代入はどのような場合に使うのでしょうか。この種の構造体の定義が非常に役立つ例の1つは、復元するオブジェクトを保存した後に構造体の定義が変わった可能性がある環境に、オブジェクトの構造体を復元する場合です。</p>
+            <p>データを構造体に保存するアプリケーションを作成したとします。アプリケーションでは、IDLのSAVEルーチンを使って、データの構造体をディスクのファイルに保存するかもしれません。後でアプリケーションを変更して、データの構造体の定義が変わった場合、緩い構造体の代入がなければ、保存したデータをアプリケーションの枠組みに復元できません。RESTOREプロシージャのRELAXED_STRUCTURE_ASSIGNMENTキーワードを使うと、このような場合に緩い代入を行えます。</p>
+            <p>この仕組みを確かめるには、次の練習を試してください。</p>
+            <ol>
+                <li value="1">
+                    <p>IDLを起動し、名前付き構造体を作成して、SAVEプロシージャでファイルに保存します。</p>
+                    <p class="Code">mystruct = { STR, A:10, B:20L, C:'a string' }</p>
+                    <p class="Code">SAVE, mystruct, FILE='test.dat'</p>
+                </li>
+                <li value="2">IDLを終了して、再起動します。</li>
+                <li value="3">
+                    <p>前に使ったのと同じ名前で、新しい構造体の定義を作成します。</p>
+                    <p class="Code">newstruct = { STR, A:20L, B:10.0, C:'a string', D:ptr_new() }</p>
+                </li>
+                <li value="4">
+                    <p>変数mystructをファイルtest.datから復元してみます。</p>
+                    <p class="Code">RESTORE, 'test.dat'</p>
+                    <p class="Code">IDL prints:</p>
+                    <p class="Code">% Wrong number of tags defined for structure: STR.</p>
+                    <p class="Code">% RESTORE: Structure not restored due to conflict with</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;existing definition: STR.</p>
+                </li>
+                <li value="5">
+                    <p>次に、復元するときに緩い構造体の代入を使います。</p>
+                    <p class="Code">RESTORE, 'test.dat', /RELAXED_STRUCTURE_ASSIGNMENT</p>
+                </li>
+                <li value="6">
+                    <p>mystructの内容を確認します。</p>
+                    <p class="Code">HELP, mystruct, /STRUCTURE</p>
+                    <p class="Code">IDL prints:</p>
+                    <p class="Code">** Structure STR, 4 tags, length=20:</p>
+                    <p class="Code">   A               LONG                10</p>
+                    <p class="Code">   B               FLOAT           20.0000</p>
+                    <p class="Code">   C               STRING    'a string'</p>
+                    <p class="Code">   D               POINTER   &lt;NullPointer&gt;</p>
+                </li>
+            </ol>
+            <p>変数mystructの構造体は、新しいバージョンのSTR構造体の定義を使っていますが、古い（復元した）構造体のデータを含んでいます。フィールドのデータタイプが変わった場合は、古いデータ要素のデータタイプが新しいデータタイプに変換されています。新しい構造体の定義のうち、古い定義のフィールドに対応しないフィールドには、「ゼロ」の値（数値のフィールドでは0、文字列のフィールドでは空の文字列、ポインタや参照のフィールドではヌルポインタやヌル参照）が入ります。</p>
+            <h2>構造体の作成での末尾のカンマ</h2>
+            <p>構造体を作成するとき、タグ名と値の組の並びの最後にある末尾のカンマは無視されます。次に例を示します。</p>
+            <p class="Code">a = {field1: 1, field2: "2", field3: 3.0, }</p>
+            <p class="Code">help, a</p>
+            <p>IDLの出力:</p>
+            <p class="Code">** Structure &lt;e9757020&gt;, 3 tags, length=32, data length=22, refs=1:</p>
+            <p class="Code_Indented">FIELD1          INT              1</p>
+            <p class="Code_Indented">FIELD2          STRING    '2'</p>
+            <p class="Code_Indented">FIELD3          FLOAT           3.00000</p>
+            <p>この機能により、カンマの付け忘れを気にせずに行を追加するだけで、コードの既存の構造体を簡単に変更できます。たとえば、次の構造体を定義したとします。</p>
+            <p class="Code">a = { $</p>
+            <p class="Code_Indented">field1: 1, $</p>
+            <p class="Code_Indented">field2: "2", $</p>
+            <p class="Code_Indented">field3: 3.0, $</p>
+            <p class="Code">}</p>
+            <p>4行目を簡単に追加できます。</p>
+            <p class="Code">a = { $</p>
+            <p class="Code_Indented">field1: 1, $</p>
+            <p class="Code_Indented">field2: "2", $</p>
+            <p class="Code_Indented">field3: 3.0, $</p>
+            <p class="Code_Indented">field4: "four", $ ; new row, did not have to touch the third row</p>
+            <p class="Code">}</p>
+            <p>末尾のカンマを付けるかどうかは完全に任意で、作成される構造体やそのフィールドには何の違いもありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>末尾のカンマのサポートを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Structures.html">https://www.nv5geospatialsoftware.com/docs/Structures.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Structures.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

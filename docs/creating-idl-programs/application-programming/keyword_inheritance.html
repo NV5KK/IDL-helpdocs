@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キーワードの継承 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Keyword_Inheritance.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Keyword_Inheritance.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="procedures_3673536221_758435"></a>キーワードの継承</h1>
+            <p>キーワードの継承を使うと、IDLのルーチンは、関数やプロシージャの宣言で定義されていないキーワードパラメータを受け取り、それを呼び出すルーチンに渡せます。ルーチンは、各キーワードを明示的に処理しなくても、呼び出すルーチンに代わってキーワードを受け取れます。その結果、コードは単純になり、保守の手間が大幅に減ります。キーワードの継承は、特に次のものを書くときに役立ちます。</p>
+            <ul>
+                <li><i>ラッパ</i>ルーチン。システムまたはユーザが提供するルーチンの変形です。このようなラッパは、通常、ほかのルーチンの動作を少しだけ拡張するもので、引数やキーワードの大部分を解釈せずにそのまま渡します。キーワードの継承を使うと、このようなラッパを非常に単純にでき、元のルーチンのインタフェイスの詳細をすべて指定する必要がなくなります。元のルーチンが変わるたびにラッパを修正する必要がないため、ラッパの保守も大幅に簡単になります。</li>
+                <li>オブジェクトのメソッド。オブジェクトの階層では、各サブクラスは、スーパークラスが提供するメソッドをオーバーライドできます。サブクラスのメソッドがスーパークラスのメソッドを呼び出すこともよくあります。キーワードの継承を使うと、キーワードを明示的に知らなくても、またスーパークラスのメソッドが受け付けないキーワードを除外することを気にしなくても、キーワードを簡単に渡せます。保守性が高まるだけでなく、基底クラスの内部の実装を詳しく知らなくてもサブクラスを作れます。これは、オブジェクト指向プログラミングで重要な点です。</li>
+            </ul>
+            <p>IDLのルーチンでキーワードの継承を使うには、次の2つの手順が必要です。</p>
+            <ol>
+                <li value="1">ルーチンが、継承されたキーワードを受け取ることを宣言します。これは、ルーチンの仮パラメータのリストに_EXTRAキーワードまたは_REF_EXTRAキーワードを指定して行います（これらの名前の先頭のアンダースコアに注意してください）。IDLは、どちらのキーワードパラメータを使うかによって、2つあるキーワードの継承の仕組みのいずれかを使います。1つ目の継承の仕組み（_EXTRA）はキーワードを<i>値</i>で渡し、もう1つ（_REF_EXTRA）は<i>参照</i>で渡します。これらの方法の違いは、<a href="#procedures_3673536221_766933">キーワードの継承の仕組み</a>で説明します。用途に合った方法の選び方は、<a href="#procedures_3673536221_767128">キーワードの継承の仕組みの選択</a>を参照してください。1つのルーチンに指定できるのは、この2つのキーワードのいずれか一方だけです。</li>
+                <li value="2">ルーチンは、呼び出すルーチンの呼び出しに_EXTRAキーワードまたは_STRICT_EXTRAキーワードを含めて、継承されたキーワードをそのルーチンに渡します。_EXTRAと_STRICT_EXTRAの違いは、継承されたキーワードを呼び出されたルーチンが受け付けない場合のIDLの動作だけです。_EXTRAでは、そのようなキーワードは何も表示されずに無視されます。_STRICT_EXTRAでは、IDLはエラーを出して実行を停止します。通常は_EXTRAを選び、_STRICT_EXTRAは主にラッパルーチンで使います。</li>
+            </ol>
+            <p>キーワードの継承を使うときは、次の点に注意してください。</p>
+            <ul>
+                <li>ルーチンが継承されたキーワードに使う仕組みは、そのルーチンの仮パラメータのリストでどちらのキーワード（_EXTRAまたは_REF_EXTRA）を使うかだけで決まります。したがって、_REF_EXTRAはルーチンの仮パラメータのリストでだけ使い、そのルーチンの呼び出しでは決して使いません。また、キーワードの名前を変えるだけで、既存のルーチンが使う仕組みを切り替えられます。ルーチンの呼び出しを変える必要はなく、ルーチン自体の仮パラメータのリストを変えるだけです。</li>
+                <li>関数やプロシージャの仮パラメータのリストで、_EXTRAキーワードと_REF_EXTRAキーワードを一緒に使おうとすると、エラーが出されます。使えるのはいずれか一方だけです。</li>
+                <li>呼び出されたルーチンが理解しないキーワードを、無視する（_EXTRA）か、エラーにする（_STRICT_EXTRA）かを決められるのは、ルーチンの呼び出し元だけです。そのため、_STRICT_EXTRAはルーチンの呼び出しでだけ使い、ルーチンの仮パラメータのリストでは使いません。</li>
+                <li>関数やプロシージャの呼び出しで、_EXTRAキーワードと_STRICT_EXTRAキーワードを一緒に使おうとすると、エラーが出されます。使えるのはいずれか一方だけです。</li>
+            </ul>
+            <h2 class="API"><a name="procedures_3673536221_766933"></a>キーワードの継承の仕組み</h2>
+            <p>上で説明したように、IDLが継承されたキーワードを渡す仕組みは2つあります。ルーチンが使う仕組みは、そのルーチンの仮パラメータのリストによって決まります。</p>
+            <h3>_EXTRA: キーワードパラメータを値で渡す</h3>
+            <p>ルーチンの仮引数のリストにキーワードパラメータ_EXTRAを追加すると、継承されたキーワードパラメータがそのルーチンに<i>値</i>で渡されるようになります。パラメータを値で渡すということは、呼び出されるルーチンに、渡されるパラメータの元の値ではなく、値の<i>コピー</i>を渡すということです。そのため、このようなキーワードの値を変更しても、その変更は呼び出し元に返されません。</p>
+            <p>仮のキーワードパラメータ_EXTRAを使ってルーチンを定義し、そのルーチンが認識しないキーワードが呼び出しで渡されると、IDLはキーワードの継承の情報を格納する名前なし構造体を作成します。この構造体の各タグは継承されたキーワードの名前を持ち、タグの値はそのキーワードに渡された値のコピーです。呼び出しで認識されないキーワードが渡されなかった場合、_EXTRAキーワードの値は<i>未定義</i>になり、継承されたキーワードパラメータが渡されなかったことを示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="../components-of-the-idl-language/the_null_variable.html">!NULL</a>に設定されたキーワードの値は、_EXTRA構造体に含まれません。</p>
+            <h4>継承されたキーワードの値の変更</h4>
+            <p>追加のキーワードパラメータが値で渡された場合、その値は名前なし構造体に格納されます。継承するルーチンは、これらの値をほかのルーチンに渡す前に、変更したり、絞り込んだりできます。このような操作には、CREATE_STRUCT、N_TAGS、TAG_NAMESの各関数が役立ちます。たとえば、次の例は、値が12のCOLORという名前のキーワードを_EXTRA構造体に追加します。</p>
+            <p class="Code">PRO SOMEPROC, _EXTRA = ex</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;if (N_ELEMENTS(ex) NE 0) $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;THEN ex = CREATE_STRUCT(’COLOR’, 12, ex) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE ex = { COLOR : 12 }</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SOME_UNDERLYING_PROC, _EXTRA=ex</p>
+            <p class="Code">END</p>
+            <p>N_ELEMENTSを使う必要があるのは、呼び出し元が継承されるキーワードを何も渡さない場合、変数EXの値は未定義になり、その値をCREATE_STRUCTで使おうとするとエラーが出されるからです。したがって、CREATE_STRUCTは、継承されたキーワードがあることがわかっている場合にだけ使ってください。</p>
+            <h3>_REF_EXTRA: キーワードパラメータを参照で渡す</h3>
+            <p>ルーチンが継承されたキーワードを参照で受け取るように指定するには、ルーチンの仮引数のリストに_REF_EXTRAキーワードを追加します。_REF_EXTRAを使ってルーチンを定義すると、継承されたキーワードは、ほかの変数と同様に、IDLの標準のパラメータの受け渡しの仕組みで渡されます。ただし、通常の変数とは異なり、これらのキーワードの値はルーチン自体の中では使えません。代わりに、これらのキーワードの名前が、_REF_EXTRAキーワードの値として、文字列の配列でルーチンに渡されます。_REF_EXTRAの値に名前があることは、その名前のキーワードが渡されたことを示し、その値を関数やプロシージャの呼び出しで（_EXTRAまたは_STRICT_EXTRAを使って）渡せます。呼び出しで認識されないキーワードが渡されなかった場合、_REF_EXTRAキーワードの値は<i>未定義</i>になり、継承されたキーワードパラメータが渡されなかったことを示します。</p>
+            <p>参照で渡された継承されたキーワードを、呼び出されたルーチンが変更すると、その変更は呼び出し元に返されます。</p>
+            <p><i>参照渡し</i>のキーワードの継承の仕組みは、オブジェクトのメソッドを書くときに特に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="../components-of-the-idl-language/the_null_variable.html">!NULL</a>に設定されたキーワードの値は、_REF_EXTRAに含まれ<i>ます</i>。</p>
+            <h4>キーワードの選択的なリダイレクト</h4>
+            <p>追加のキーワードパラメータが参照で渡された場合は、_EXTRAキーワードでキーワード名を含む文字列または文字列の配列を指定して、継承された異なるキーワードを異なるルーチンに振り分けられます。たとえば、追加のキーワードを参照で渡すSOMEPROCという名前のプロシージャを書くとします。</p>
+            <p class="Code">PRO SOMEPROC, _REF_EXTRA = ex</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ONE, _EXTRA=['MOOSE', 'SQUIRREL']</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TWO, _EXTRA='SQUIRREL'</p>
+            <p class="Code">END</p>
+            <p>SOMEPROCルーチンを3つのキーワードで呼び出すと、</p>
+            <p class="Code">SOMEPROC, MOOSE=moose, SQUIRREL=3, SPY=PTR_NEW(moose)</p>
+            <ul>
+                <li>キーワードMOOSEとSQUIRRELとその値（それぞれIDLの変数mooseと整数3）をプロシージャONEに渡し、</li>
+                <li>キーワードSQUIRRELとその値をプロシージャTWOに渡し、</li>
+                <li>キーワードSPYや、渡されるかもしれないほかのキーワードには何もしません。</li>
+            </ul>
+            <h2 class="API"><a name="procedures_3673536221_767128"></a>キーワードの継承の仕組みの選択</h2>
+            <p>2つのキーワードの継承の仕組みには、それぞれ長所と短所があります。どちらを選ぶかは、ルーチンの要件によって決まります。</p>
+            <ul>
+                <li>ルーチンで継承されたキーワードの値を見る必要があり、変更した値を呼び出し元に返す必要がない場合は、_EXTRA（値渡し）を使います。</li>
+                <li>ルーチンで継承されたキーワードの値を見る必要がなく、変更したキーワードの値を返しても構わない場合は、_REF_EXTRA（参照渡し）を使います。</li>
+                <li>ルーチンがオブジェクトのメソッドの場合は、_REF_EXTRAを選ぶのが適切なことがほとんどです。</li>
+                <li>よくあるように、どちらの仕組みでも要件を満たせる場合は、_REF_EXTRAを推奨します。名前なし構造体を作成して元の値をコピーする必要がないため、_EXTRAよりわずかに効率がよいからです。</li>
+            </ul>
+            <h2 class="API">例: ラッパルーチンの作成</h2>
+            <p>キーワードの継承の仕組みの最も一般的な使い方の1つは、既存のルーチンの機能を拡張する<i>ラッパ</i>ルーチンを作ることです。この例では、2つの継承の仕組みのそれぞれを使って、そのようなラッパを書く方法を示します。</p>
+            <h3>値渡し</h3>
+            <p>ほとんどのラッパルーチンでは、変更したキーワードの値を呼び出し元のルーチンに返す必要はありません。目的は、既存のルーチンで使えるすべてのキーワードを、ラッパルーチンから使えるようにすることなので、キーワードの継承の値渡しの形式（_EXTRA）を使えます。</p>
+            <p>たとえば、プロシージャTESTがPLOTプロシージャのラッパだとします。このプロシージャのテキストを次に示します。</p>
+            <p class="Code">PRO TEST, a, b, _EXTRA = e, COLOR = color</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PLOT, a, b, COLOR = color, _EXTRA = e</p>
+            <p class="Code">END</p>
+            <p>このラッパは、直接受け付けないすべてのキーワードを、キーワードの継承を使ってPLOTに渡します。そのようなキーワードをPLOTプロシージャが受け付けない場合は、何も表示されずに無視されます。このようなエラーを捕捉するには、PLOTの呼び出しで_STRICT_EXTRAキーワードを使うようにTESTを書き直します。</p>
+            <p class="Code">PRO TEST, a, b, _EXTRA = e, COLOR = color</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PLOT, a, b, COLOR = color, _STRICT_EXTRA = e</p>
+            <p class="Code">END</p>
+            <p>このTESTプロシージャの定義では、認識されないキーワード（COLOR以外のすべてのキーワード）が、変数<i style="font-family: Courier;font-style: italic;">e</i>に代入される名前なし構造体に格納されます。認識されないキーワードがない場合、<i style="font-family: Courier;font-style: italic;">e</i>は未定義になります。</p>
+            <p>たとえば、プロシージャTESTを次のコマンドで呼び出すと、</p>
+            <p class="Code">TEST, x, y, COLOR=3, LINESTYLE = 4, THICK=5</p>
+            <p>TESTの中の変数<i>e</i>には、次の値を持つ名前なし構造体が入ります。</p>
+            <p class="Code">{ LINESTYLE: 4, THICK: 5 }</p>
+            <p>これらのキーワードと値の組は、_EXTRAキーワードを使ってTESTからPLOTルーチンに渡されます。</p>
+            <p class="Code">PLOT, a, b, COLOR = color, _EXTRA = e</p>
+            <p>_EXTRAでルーチンに渡されたキーワードは、そのキーワードの前の設定より優先されることに注意してください。たとえば、次の呼び出しは、</p>
+            <p class="Code">PLOT, a, b, COLOR = color, _EXTRA = {COLOR: 12}</p>
+            <p>PLOTにカラーインデックス12を指定します。</p>
+            <h3>参照渡し</h3>
+            <p>前の節の値渡し（_EXTRA）版のTESTプロシージャを、参照渡しのキーワードの継承を使うように変更するのは非常に簡単です。仮パラメータのリストの_EXTRAキーワードを_REF_EXTRAに変えるだけです。</p>
+            <p class="Code">PRO TEST, a, b, _REF_EXTRA = e, COLOR = color</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PLOT, a, b, COLOR = color, _STRICT_EXTRA = e</p>
+            <p class="Code">END</p>
+            <p>このTESTプロシージャの定義では、認識されないキーワード（COLOR以外のすべてのキーワード）は、IDLの通常のパラメータの受け渡しの仕組みでPLOTに渡されます。ただし、その値はTEST自体の中では見えません。代わりに、継承されたキーワードの名前を含む文字列の配列が、変数<i style="font-family: Courier;font-style: italic;">e</i>に代入されます。認識されないキーワードがない場合、eは未定義になります。</p>
+            <p>たとえば、プロシージャTESTを次のコマンドで呼び出すと、</p>
+            <p class="Code">TEST, x, y, COLOR=3, LINESTYLE = 4, THICK=5</p>
+            <p>TESTの中の変数<i>e</i>には、次の値を持つ名前なし構造体が入ります。</p>
+            <p class="Code">[ ‘LINESTYLE‘, ‘THICK‘ ]</p>
+            <p>これらの継承されたキーワードは、_EXTRAキーワードを使ってTESTからPLOTルーチンに渡されます。_EXTRAでルーチンに渡されたキーワードは、そのキーワードの前の設定より優先されることに注意してください。たとえば、次の呼び出しは、</p>
+            <p class="Code">PLOT, a, b, COLOR = color, _EXTRA = {COLOR: 12}</p>
+            <p>PLOTにカラーインデックス12を指定します。また、参照渡しのキーワードの継承の仕組み（_REF_EXTRA）を使うルーチンに、追加のキーワードの値として構造体（_EXTRAが使う値渡しの形式）を渡していることにも注意してください。これは問題ありません。各ルーチンは、それを呼び出すほかのルーチンとは無関係に、独自の継承の仕組みを設定するからです。ただし、値渡しの仕組みを使っているため、PLOTの中で変更されたキーワードの値は呼び出し元に返されません。</p>
+            <h2 class="API">例: 値渡しと参照渡しの比較</h2>
+            <p><i>参照渡し</i>のキーワードの継承の仕組みでは、ルーチンの中から、呼び出し元のルーチンのコンテキストにある変数の値を変更できますが、<i>値渡し</i>の仕組みではできません。_EXTRAと_REF_EXTRAのこの違いを示すために、次の簡単な例のプロシージャを考えてみます。</p>
+            <p class="Code">PRO HELP_BYVAL, _EXTRA = ex</p>
+            <p class="Code">&nbsp;&nbsp;HELP, _EXTRA = ex</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO HELP_BYREF, _REF_EXTRA = ex</p>
+            <p class="Code">&nbsp;&nbsp;HELP, _EXTRA = ex</p>
+            <p class="Code">END</p>
+            <p>HELP_BYVALとHELP_BYREFは、どちらもHELPプロシージャの単純なラッパです。HELPプロシージャには、呼び出し元に値を返すOUTPUTという名前のキーワードがあります。OUTPUTを継承されるキーワードパラメータとして指定して、それぞれのラッパを呼び出したときの結果を見てみます。</p>
+            <p class="Code">HELP_BYVAL, OUTPUT = out &amp; HELP, out</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% At HELP_BYVAL          2 /dev/tty</p>
+            <p class="Code">%    $MAIN$          </p>
+            <p class="Code">EX              UNDEFINED = &lt;Undefined&gt;</p>
+            <p class="Code">Compiled Procedures:</p>
+            <p class="Code">    $MAIN$  HELP_BYVAL</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Compiled Functions:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">OUT             UNDEFINED = &lt;Undefined&gt;</p>
+            <p>これは、値渡しのキーワードの継承を使っているため、HELP_BYVALの中のHELPの呼び出しに、値を返すのに使えない変数が渡されるからです。そのため、HELPはデフォルトのユーザの画面への書き込みに戻り、OUTPUTキーワードの値は呼び出し元に返されません。</p>
+            <p>次に、HELP_BYREFを実行します。</p>
+            <p class="Code">HELP_BYREF, OUTPUT = out &amp; HELP, out</p>
+            <p>IDLの出力:</p>
+            <p class="Code">OUT             STRING    = Array[8]</p>
+            <p>HELP_BYREFは、意図したとおりにHELPのOUTPUTキーワードの値を返します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Keyword_Inheritance.html">https://www.nv5geospatialsoftware.com/docs/Keyword_Inheritance.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Keyword_Inheritance.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

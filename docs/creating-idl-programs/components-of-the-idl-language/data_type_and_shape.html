@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>式のデータタイプと形状 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Data_Type_and_Shape.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Data_Type_and_Shape.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="constants_818058343_699867"></a>式のデータタイプと形状</h1>
+            <p>IDLのすべての実体には、<i>データタイプ</i>と<i>形状</i>があります。<i>式の形状</i>とは、式が1つの値を表すか、複数の値を表すかということです。IDLの式は、<i>スカラ</i>（値がちょうど1つ）か<i>配列</i>（値が1つ以上）のいずれかです。式のデータタイプと形状は、そのオペランドのデータタイプと形状によって決まります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>式のデータタイプは、式のタイプコードを返して調べられます。</p>
+            <h2 class="API"><a name="constants_818058343_699874"></a>IDLのデータタイプの階層</h2>
+            <p>強い型付けの言語とは異なり、IDLのほとんどの式のデータタイプと形状は、式を評価するまで決まりません。このため、プログラムを書くときには注意が必要です。たとえば、ある変数が、プログラムのある時点ではスカラのバイト型の変数で、後の時点では同じ変数が複素数の配列を保持していることがあります。12種類の不可分のデータタイプを、優先順位の高い順に並べると次のようになります。</p>
+            <ul>
+                <li>倍精度複素浮動小数点（DCOMPLEX）</li>
+                <li>複素浮動小数点（COMPLEX）</li>
+                <li>倍精度浮動小数点（DOUBLE）</li>
+                <li>浮動小数点（FLOAT）</li>
+                <li>符号付きと符号なしの64ビット整数（LONG64とULONG64）</li>
+                <li>符号付きと符号なしの32ビット整数（LONGとULONG）</li>
+                <li>符号付きと符号なしの16ビット整数（INTとUINT）</li>
+                <li>バイト型／ブール型</li>
+                <li>文字列型</li>
+            </ul>
+            <h2 class="API">式のタイプ</h2>
+            <p>IDLは、異なるデータタイプのオペランドを含む式を、できるだけ正確に評価しようとします。演算の結果は、優先順位または精度が最も高いオペランドと同じデータタイプになります。たとえば、バイト型の変数を浮動小数点の変数に加えると、バイト型の変数がまず浮動小数点に変換されてから浮動小数点の変数に加えられ、結果は浮動小数点になります。倍精度の変数を複素数の変数に加えると、結果は倍精度複素数になります。データタイプの階層では、倍精度複素数型のほうが上位にあるからです。優先順位については、<a href="#constants_818058343_699874">IDLのデータタイプの階層</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同じ幅の符号付きと符号なしの整数は、優先順位が同じです。そのようなタイプを組み合わせた式では、結果は<i>最も左の</i>オペランドのタイプになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ブール型の変数は、バイト型の変数とまったく同じように扱われます。ブール型の変数を使った数式の結果は、すべてバイト型の変数になります。</p>
+            <p>データタイプが混在する式を書くときは、目的の結果が得られるように注意が必要です。たとえば、変数Aが値5の整数の変数だとします。次の式は、示したとおりの結果になります。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>演算</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>結果</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>注</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A / 2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2 (int)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>整数の除算が行われます。余りは捨てられます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>A / 2.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2.5 (float)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Aの値がまず浮動小数点に変換されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A / 2 + 1.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3.0 (float)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>演算子の優先順位のため、整数の除算が先に行われます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>A / 2.0 + 1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3.5 (float)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>除算が浮動小数点で行われた後、1が浮動小数点に変換されて加えられます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A + 5u</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10 (int)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>符号付きと符号なしの整数のオペランドは優先順位が同じなので、最も左のオペランドで結果のタイプが決まります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5u + A</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10 (uint)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>優先順位が同じタイプの間では、最も左のオペランドで結果のタイプが決まります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A &lt; 65535u</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>–1 (int)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>この場合も、左のオペランドでタイプが決まります。65535をintに変換すると–1になり、これはAより小さくなります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>65535u &lt; A</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5 (uint)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>この場合も、左のオペランドでタイプが決まります。A=5はuintに変換され、これはAより小さくなります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほかのデータタイプを複素数型に変換すると、実部は元の値に、虚部は0に設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>文字列型が数値のデータタイプとともにオペランドとして現れると、文字列は数値の項のタイプに変換されます。たとえば、'123' + 123.0は246.0になりますが、'123.333' + 33の結果は156になります。123.333がまず整数型に変換されるからです。同様に、'ABC' + 123は変換エラーになります。</p>
+            <h2 class="API">式の形状</h2>
+            <p>IDLの式には、異なるタイプのオペランドを含められるのと同じように、スカラまたは配列のオペランドを含められます。変数のスカラと配列の形式の変換は、データタイプの変換とは独立しています。次の表に示すように、オペランドのいずれかが配列であれば、式の結果は配列になります。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>オペランド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>結果</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>スカラ : スカラ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>スカラ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>配列 : 配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>配列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>スカラ : 配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>配列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>配列 : スカラ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>配列</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Data_Type_and_Shape.html">https://www.nv5geospatialsoftware.com/docs/Data_Type_and_Shape.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Data_Type_and_Shape.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

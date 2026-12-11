@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLのポインタ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/IDL_Pointers.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_Pointers.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLのポインタ</h1>
+            <p>前述のとおり、ヒープ変数へのポインタを作成するには、IDLの特別なルーチンを使う必要があります。使えるルーチンは、PTR_NEWとPTRARRの2つです。ただし、これらの関数について説明する前に、ヌルポインタの概念を確認しておくと役立ちます。</p>
+            <h2 class="API">ヌルポインタ</h2>
+            <p><i>ヌルポインタ</i>は、有効なヒープ変数を指さないことが保証された、特別なポインタの値です。IDLは、ほかに初期化する値がない場合に、ポインタ変数の初期化にヌルポインタを使います。また、木や連結リストなどのデータ構造の終端のノードで使う値としても便利です。</p>
+            <p>ヌルポインタと、未定義または無効なヒープ変数へのポインタとの違いを理解することが重要です。後者は、現在は使える値を含んでいないヒープ変数への有効なポインタです。違いをはっきりさせるため、次のIDLのステートメントを考えてみます。</p>
+            <p class="Code">;The variable A contains a null pointer.</p>
+            <p class="Code">A = PTR_NEW()</p>
+            <p class="Code">;The variable B contains a pointer to a heap variable with an </p>
+            <p class="Code">;undefined value.</p>
+            <p class="Code">B = PTR_NEW(/ALLOCATE_HEAP)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">HELP, A, B, *B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A               POINTER  = &lt;NullPointer&gt;</p>
+            <p class="Code">B               POINTER  = &lt;PtrHeapVar1&gt;</p>
+            <p class="Code">&lt;PtrHeapVar1&gt;   UNDEFINED = &lt;Undefined&gt;</p>
+            <p>主な違いは、未定義の変数へのポインタには有用な値を書き込めますが、ヌルポインタには決して書き込めないことです。たとえば、ヌルポインタに値34を代入してみます。</p>
+            <p class="Code">*A = 34</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Unable to dereference NULL pointer: A.</p>
+            <p class="Code">% Execution halted at:  $MAIN$</p>
+            <p>以前は未定義だったヒープ変数に値34を代入します。</p>
+            <p class="Code">*B = 34</p>
+            <p class="Code">PRINT, *B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">      34</p>
+            <p>同様に、ヌルポインタは、PTR_NEW(0)の結果と同じものではありません。PTR_NEW(0)は、整数の値0で初期化されたヒープ変数へのポインタを返します。</p>
+            <h2 class="API">PTR_NEW関数</h2>
+            <p>新しいヒープ変数へのポインタを1つ作成するには、PTR_NEW関数を使います。引数を指定すると、新しく作成したヒープ変数には引数の値が設定されます。たとえば、次のコマンドは、</p>
+            <p class="Code">ptr1 = PTR_NEW(FINDGEN(10))</p>
+            <p>FINDGENで作成した10要素の浮動小数点の配列を含む新しいヒープ変数を作成し、このヒープ変数へのポインタをptr1に格納します。</p>
+            <p>PTR_NEWの引数には任意のIDLのデータタイプを使え、PTR_NEW自体の呼び出しを含む任意のIDLの式を指定できることに注意してください。たとえば、次のコマンドは、</p>
+            <p class="Code">ptr2 = PTR_NEW({name:'', next:PTR_NEW()})</p>
+            <p>2つのフィールドを持つ名前なし構造体を含むヒープ変数へのポインタを作成します。最初のフィールドは文字列で、2番目のフィールドはポインタです。この考え方については、この節の最後の例でさらに詳しく説明します。</p>
+            <p>引数を指定しない場合、新しく作成したポインタはヌルポインタになります。新しいヒープ変数を作成するが初期化はしたくない場合は、ALLOCATE_HEAPキーワードを使います。</p>
+            <p>詳しくは、<a href="../../../ref/ptr_new.html#P_817877613_1086484">PTR_NEW</a>を参照してください。</p>
+            <h2 class="API">PTRARR関数</h2>
+            <p>最大8次元のポインタの配列を作成するには、PTRARR関数を使います。デフォルトでは、PTRARRで作成した配列の各要素はヌルポインタに設定されます。次に例を示します。</p>
+            <p class="Code">;Create a 2 by 2 array of null pointers.</p>
+            <p class="Code">ptarray = PTRARR(2,2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Display the contents of the ptarray variable, and of the first </p>
+            <p class="Code">;array element.</p>
+            <p class="Code">HELP, ptarray, ptarray(0,0)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">PTARR           POINTER   = Array(2, 2)</p>
+            <p class="Code">&lt;Expression&gt;    POINTER   = &lt;NullPointer&gt;</p>
+            <p>配列の各要素が（ヌルポインタではなく）新しいヒープ変数を指すようにするには、ALLOCATE_HEAPキーワードを使います。どちらの場合も、別のIDLのステートメントで配列を初期化する必要があることに注意してください。</p>
+            <p>詳しくは、<a href="../../../ref/ptrarr.html#P_817877613_845087">PTRARR</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_Pointers.html">https://www.nv5geospatialsoftware.com/docs/IDL_Pointers.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_Pointers.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

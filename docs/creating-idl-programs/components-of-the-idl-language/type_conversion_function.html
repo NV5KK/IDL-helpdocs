@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型変換関数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Type_Conversion_Function.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Type_Conversion_Function.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="constants_818058343_674656"></a>型変換関数</h1>
+            <p>IDLでは、一連の変換関数を使って、データをあるデータタイプから別のデータタイプに変換できます。これらの関数は、式を特定のタイプで評価させる必要がある場合や、ほかのプログラムと互換性のある形でデータを出力する場合などに役立ちます。型変換関数の一覧については、<a href="../../reference-material/functional-list/type_conversion.html">型変換</a>を参照してください。変換関数は、任意の構造のデータ（スカラ、ベクタ、配列）に作用し、変数のタイプは任意です。</p>
+            <h3>タイプを変換するときの注意</h3>
+            <p>変換する変数が変換先のタイプの範囲外にある場合、IDLは何も知らせずに値のバイナリ表現を切り詰めます。次に例を示します。</p>
+            <p class="Code">; Define A. Note that the value of A is outside the range </p>
+            <p class="Code">; of integers, and is automatically created as a longword </p>
+            <p class="Code">; integer by IDL.</p>
+            <p class="Code">A = 33000</p>
+            <p class="Code">;B is silently truncated.</p>
+            <p class="Code">B = FIX(A)</p>
+            <p class="Code">PRINT, B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">-32536</p>
+            <p>FIXを適用すると、短（16ビット）整数が作成されます。FIXに渡した変数の値が16ビット整数の範囲外にある場合、IDLは何も通知せずにバイナリの値を切り詰め、下位16ビットだけを返します。エラーが起きたことは示されません。</p>
+            <p>ほとんどの浮動小数点演算では、<a href="../../../ref/finite.html#F_848155245_676884">FINITE</a>関数と<a href="../../../ref/check_math.html">CHECK_MATH</a>関数を使ってエラーの状態を監視できます。</p>
+            <h3>文字列の変換</h3>
+            <p>文字列の引数から変換するとき、文字列に有効な数値が含まれておらず、変換できない場合があります。その場合のデフォルトの動作では、警告メッセージを出力して0を返します。<a href="../../../ref/on_ioerror.html#O_828691053_889589">ON_IOERROR</a>プロシージャを使うと、そのようなエラーが起きたときにジャンプするステートメントを設定できます。</p>
+            <p>文字列とバイト配列の間の変換は、少し特殊です。文字列または文字列の配列にBYTE関数を適用した結果は、文字列の文字のASCIIコードを含むバイト配列になります。バイト配列をSTRING関数で変換すると、バイト配列より次元が1つ少ない文字列の配列またはスカラになります。</p>
+            <h3>動的な型変換</h3>
+            <p>FIX関数のTYPEキーワードを使うと、タイプごとにCASEステートメントやIFステートメントを使わずに、実行時に任意のタイプに変換できます。次の例は、TYPEキーワードの使い方を示しています。</p>
+            <p class="Code">PRO EXAMPLE_FIXTYPE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Define a variable as a double:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;A = 3D</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Store the type of A in a variable:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;typeA = SIZE(A, /TYPE)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, 'A is type code', typeA</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Prompt the user for a numeric value:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READ, UserVal, PROMPT='Enter any Numeric Value: ' </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Convert the user value to the type stored in typeA:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ConvUserVal = FIX(UserVal, TYPE=typeA)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, ConvUserVal</p>
+            <p class="Code">END</p>
+            <h3>型変換の例</h3>
+            <p>型変換の例とその結果を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>演算</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>結果</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FLOAT(1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1.0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FIX(1.3 + 1.7)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FIX(1.3) + FIX(1.7)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FIX(1.3, TYPE=5)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>1.3000000</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>BYTE(1.2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>BYTE(-1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>255b（バイトは256を法とする）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>BYTE(’01ABC’)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>[48b, 49b, 65b, 66b, 67b]</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>STRING([65B, 66B, 67B])</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>’ABC’</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FLOAT(COMPLEX(1, 2))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1.0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>COMPLEX([1, 2], [4, 5])</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>[COMPLEX(1,4),COMPLEX(2,5)]</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Type_Conversion_Function.html">https://www.nv5geospatialsoftware.com/docs/Type_Conversion_Function.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Type_Conversion_Function.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

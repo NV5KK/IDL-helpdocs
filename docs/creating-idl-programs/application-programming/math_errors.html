@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数学エラー | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Math_Errors.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Math_Errors.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>数学エラー</h1>
+            <p>0による除算、オーバーフロー、負の数の対数の計算などの数学エラーの検出は、ハードウェアとオペレーティングシステムに依存します。システムによって、捕捉するエラーの数は異なります。IEEEの浮動小数点の規格を実装したシステムでは、IDLは浮動小数点の数学エラーを検出すると、特別な浮動小数点値NaNとInfinityで置き換えます（<a href="#debug_2348412560_543508">特別な浮動小数点値</a>を参照）。整数のオーバーフローとアンダーフローは検出されません。整数の0による除算は、すべてのプラットフォームで検出されます。</p>
+            <h3>浮動小数点のアンダーフローエラーについての注意</h3>
+            <p>浮動小数点のアンダーフローエラーは、0でない結果が0に近すぎて、正規化された浮動小数点数で表せない場合に起きます。ほとんどの場合、浮動小数点のアンダーフローエラーは無害で、無視して構いません。</p>
+            <h2 class="API">累積された数学エラーの状態</h2>
+            <p>IDLは、累積された数学エラーの状態を保持して、数学エラーを処理します。この状態はロング整数として実装され、ハードウェアが検出する数学エラーの種類ごとに1ビットを持ちます。IDLがこの状態を自動的に確認してクリアするタイミングは、システム変数<a href="../appendices/error_handling_system_va.html#EXCEPT">!EXCEPT</a>の値によって決まります。<a href="../../../ref/check_math.html">CHECK_MATH</a>関数を使うと、必要なときに、累積された数学エラーの状態を確認してクリアすることもできます。</p>
+            <p>!EXCEPTに設定できる値は3つあります。</p>
+            <h4>!EXCEPT=0</h4>
+            <p>例外を報告しません。</p>
+            <h4>!EXCEPT=1</h4>
+            <p>デフォルトです。IDLのインタプリタが対話型のプロンプトに戻ったときに、例外を報告します。最後の対話型のプロンプト（またはCHECK_MATHの呼び出し）以降に起きた数学エラーが、IDLのコマンドログに出力されます。典型的なメッセージは次のとおりです。</p>
+            <p class="Code">% Program caused arithmetic error: Floating divide by 0</p>
+            <h4>!EXCEPT=2</h4>
+            <p>IDLの各ステートメントを実行した後に、例外を報告します。この設定では、エラーが起きたプログラムのコンテキストも、プロシージャの行番号とともに報告されます。典型的なメッセージは次のとおりです。</p>
+            <p class="Code">% Program caused arithmetic error: Floating divide by 0</p>
+            <p class="Code">% Detected at  JUNK                3 junk.pro</p>
+            <h2 class="API"><a name="debug_2348412560_543508"></a>特別な浮動小数点値</h2>
+            <p>2進浮動小数点演算のIEEEの規格を実装したマシンには、未定義の結果を表す2つの特別な値、NaN（Not A Number、非数）とInfinity（無限大）があります。Infinityは、結果が表現できる最大の値より大きい場合に得られます。NaNは、0を0で割る、負の数の平方根をとる、正でない数の対数をとるなど、未定義の計算の結果です。多くの場合、IDLはデータセットの中で値NaNに出会うと、それを「欠損データ」として扱います。特別な値NaNとInfinityには、読み取り専用のシステム変数<a href="../appendices/constant_system_variable.html#sysvars_272074529_996962">!VALUES</a>でもアクセスできます。これらの特別なオペランドは評価の過程全体に伝わり、これらのオペランドを含む項の結果は、この2つの特別な値のいずれかになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NaNのオペランドに対する最小値演算子（&lt;）と最大値演算子（&gt;）の結果は未定義で、必ずしも特別な値NaNになるとは限りません。</p>
+            <p>次に例を示します。</p>
+            <p class="Code">; Multiply NaN by 3</p>
+            <p class="Code">PRINT, 3 * !VALUES.F_NAN</p>
+            <p>IDLの出力:</p>
+            <p class="Code">NaN</p>
+            <p>値NaNは文字どおり数ではないため、数と比較できないことを覚えておくことが重要です。たとえば、値NaNを含む配列があるとします。</p>
+            <p class="Code">A = [1.0, 2.0, !VALUES.F_NAN, 3.0]</p>
+            <p class="Code">PRINT, A</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3.0000</p>
+            <p>この配列の要素を（たとえば<a href="../../../ref/where.html#W_811389549_679886">WHERE</a>関数を使って）数と比較して選ぼうとすると、（ハードウェアとオペレーティングシステムによっては）IDLがエラーを出すことがあります。</p>
+            <p class="Code">; Print the indices of A that are not equal to 1</p>
+            <p class="Code">PRINT, WHERE( A NE 1.0 )</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3</p>
+            <p class="Code">% Program caused arithmetic error: Floating illegal operand</p>
+            <p>（ハードウェアとオペレーティングシステムによっては、浮動小数点のエラーが表示されないことがあります。）</p>
+            <p>この問題を避けるには、<a href="../../../ref/finite.html#F_848155245_676884">FINITE</a>関数を使って、比較する引数が実際に有効な浮動小数点数であることを確認します。</p>
+            <p class="Code">PRINT, WHERE( FINITE(A) ) </p>
+            <p>IDLは、Aの有限な要素のインデックスを出力します。</p>
+            <p class="Code">0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3</p>
+            <p>続いて、Aの要素のうち、有限で、かつ1.0に等しくない要素のインデックスを出力するには、次のコマンドを使います。</p>
+            <p class="Code">good = WHERE( FINITE(A) )</p>
+            <p class="Code">PRINT, good[WHERE(A[good] NE 1.0)]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3</p>
+            <p>同様に、配列のどの要素が有効な浮動小数点数で<i>ない</i>かを調べるには、次のようなコマンドを使います。</p>
+            <p class="Code">; Print the indices of the elements of A that are not valid </p>
+            <p class="Code">; floating-point numbers.</p>
+            <p class="Code">PRINT, WHERE( ~FINITE(A) )</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2</p>
+            <p>特別な値Infinityは、浮動小数点数と比較<i>できる</i>ことに注意してください。したがって、次のようにすると、</p>
+            <p class="Code">B = [1.0, 2.0, !VALUES.F_INFINITY]</p>
+            <p class="Code">PRINT, B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1.00000      2.00000          Inf</p>
+            <p>また、</p>
+            <p class="Code">PRINT, WHERE(B GT 1.0)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1           2</p>
+            <p>数を特別な値Infinityと直接比較することもできます。</p>
+            <p class="Code">PRINT, WHERE(B EQ !VALUES.F_INFINITY)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、EQやNEなどの関係演算子を無限大やNaN（Not a Number）の値とともに使うと、“illegal operand”エラーが起きます。無限大やNaNの値を含む比較を行うには、FINITE関数のINFINITYキーワードとNANキーワードを使います。詳しくは、<a href="../../../ref/finite.html#F_848155245_676884">FINITE</a>を参照してください。</p>
+            <h2 class="API">FINITE関数</h2>
+            <p>IEEEの浮動小数点の規格を使うマシンで、浮動小数点または倍精度のオペランドが有効かどうかを明示的に確認するには、FINITE関数を使います。たとえば、EXP関数の結果が有効かどうかを確認するには、次のステートメントを使います。</p>
+            <p class="Code">;Perform exponentiation.</p>
+            <p class="Code">A = EXP(EXPRESSION)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print error message.</p>
+            <p class="Code">IF ~ FINITE(A) THEN PRINT, 'Overflow occurred'</p>
+            <p>Aが配列の場合は、次のステートメントを使います。</p>
+            <p class="Code">IF TOTAL(FINITE(A)) NE N_ELEMENTS(A) THEN</p>
+            <h2 class="API">整数への変換</h2>
+            <p>浮動小数点から任意の整数型（バイト型、符号付きまたは符号なしの整数型、符号付きまたは符号なしのロング整数型、符号付きまたは符号なしの64ビット整数型）に変換するとき、オーバーフローが問題になる場合は、オペランドが範囲内にあることを明示的に確認する必要があることを強調しておきます。浮動小数点、倍精度、複素数、文字列の各タイプから上のタイプへの変換では、オーバーフローは確認されません。オペランドは変換先の整数型に変換され、収まらない有効ビットの情報は捨てられます。</p>
+            <p>Sunのワークステーションで実行すると、次のプログラムは、</p>
+            <p class="Code">A = 2.0 ^ 31 + 2</p>
+            <p class="Code">PRINT, LONG(A), LONG(-A), FIX(A), FIX(-A), BYTE(A), BYTE(-A)</p>
+            <p>（最大の正のロング整数より2大きい浮動小数点数を作成します）次のように出力します。</p>
+            <p class="Code">2147483647 -2147483648 -1 0 255 0</p>
+            <p class="Code">% Program caused arithmetic error: Floating illegal operand</p>
+            <p>この結果は正しくありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>絶対値が2<sup>15</sup>から2<sup>31</sup> - 1の間にある浮動小数点数を整数型に変換しようとすると、結果は正しくありませんが、エラーメッセージは表示されません。同様に、256から2<sup>31 </sup>- 1の範囲の数を、浮動小数点、複素数、倍精度からバイト型に変換すると、正しくない結果になりますが、エラーメッセージは表示されません。さらに、整数のオーバーフローは通常は検出されません。プログラムで明示的に防ぐ必要があります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Math_Errors.html">https://www.nv5geospatialsoftware.com/docs/Math_Errors.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Math_Errors.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

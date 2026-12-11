@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パラメータの受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Parameter_Passing_Mechan.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Parameter_Passing_Mechan.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>パラメータの受け渡し</h1>
+            <p>IDLのシステムのプロシージャや関数、およびユーザが作成したプロシージャや関数には、パラメータが<i>値</i>または<i>参照</i>で渡されます。この2つの方法の違いを理解しておくことが重要です。</p>
+            <ul>
+                <li>式、定数、システム変数、添字付きの変数の参照は、値で渡されます。</li>
+                <li>変数は参照で渡されます。</li>
+            </ul>
+            <p>値で渡されたパラメータは、プログラム単位への入力にしかなりません。これらのパラメータで結果を呼び出し元に返すことはできません。参照で渡されたパラメータは、どちらの方向にも、また両方向にも情報を伝えられます。たとえば、次の簡単なプロシージャを考えてみます。</p>
+            <p class="Code">PRO ADD, A, B</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;A = A + B</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN</p>
+            <p class="Code">END</p>
+            <p>このプロシージャは、2番目のパラメータを最初のパラメータに加え、結果を最初のパラメータで返します。次の呼び出しは、</p>
+            <p class="Code">ADD, A, 4</p>
+            <p>Aに4を加え、結果を変数Aに格納します。最初のパラメータは参照で渡され、2番目のパラメータ（定数）は値で渡されます。</p>
+            <p>次の呼び出しは何もしません。値で渡された定数4には、値を格納できないからです。</p>
+            <p class="Code">ADD, 4, A</p>
+            <p>エラーメッセージは出されません。同様に、ARRが配列の場合、次の呼び出しは、</p>
+            <p class="Code">ADD, ARR[5], 4</p>
+            <p>意図した効果（要素ARR[5]に4を加える）を得られません。添字付きの変数は値で渡されるからです。やや面倒ですが、正しい方法は次のとおりです。</p>
+            <p class="Code">TEMP = ARR[5]</p>
+            <p class="Code">ADD, TEMP, 4</p>
+            <p class="Code">ARR[5] = TEMP</p>
+            <h2 class="API">構造体でのパラメータの受け渡し</h2>
+            <p>構造体を含む変数の名前をパラメータとして使うと、構造体全体が参照で渡されます。プロシージャの中でパラメータを変更すると、その変更は呼び出し元のプロシージャに返されます。構造体の中のフィールドは値で渡されます。たとえば、次のステートメントは、構造体のフィールドA.nameの値を出力します。</p>
+            <p class="Code">PRINT, A.name</p>
+            <p>添字やタグ名を付けた構造体の参照は式として評価されるので、A.nameは式であり、値で渡されます。これは、呼び出されたプロシージャがパラメータで情報を返す場合を除いて、期待どおりに動作します。たとえば、次の呼び出しは、</p>
+            <p class="Code">READ, A.name</p>
+            <p>A.nameに読み込まず、パラメータをプロンプトの文字列と解釈します。フィールドに読み込む正しいコードは次のとおりです。</p>
+            <p class="Code">;Copy type and attributes to variable.</p>
+            <p class="Code">B = A.name</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read into a simple variable.</p>
+            <p class="Code">READ, B</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Store result into field.</p>
+            <p class="Code">A.name = B</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Parameter_Passing_Mechan.html">https://www.nv5geospatialsoftware.com/docs/Parameter_Passing_Mechan.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Parameter_Passing_Mechan.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

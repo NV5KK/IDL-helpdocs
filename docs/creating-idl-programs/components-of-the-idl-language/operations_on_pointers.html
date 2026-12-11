@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポインタの操作 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Operations_on_Pointers.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Operations_on_Pointers.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="pointers_3224653378_998079"></a>ポインタの操作</h1>
+            <p>ポインタ変数は、IDLの演算子、関数、プロシージャの多くで、直接は使えません。たとえば、ポインタ変数に対して算術演算をしたり、プロットしたりすることはできません。これらのことは、ポインタが参照するヒープ変数に対して、そのヒープ変数がその作業に適したデータを含んでいれば行えます。ポインタは、作成されたプログラムのスコープとは無関係な寿命を持つ、動的なデータ構造を作れるようにするために存在します。</p>
+            <p>ポインタ変数に使えるIDLの演算子は、代入、間接参照、EQ、NEの4つです。そのほかの演算子（加算、減算など）は、ポインタのタイプには意味がないため、定義されていません。</p>
+            <p>IDLの計算以外の関数とプロシージャの多くは、ポインタ変数に使えます。たとえば、SIZE、N_ELEMENTS、HELP、PRINTです。ポインタ変数に直接行える入出力は、デフォルトの書式付き出力だけで、ポインタが指すヒープ変数を記号で表したものが出力されることに注意してください。これはIDLのプログラマのためのデバッグの補助にすぎません。ポインタの入出力は一般に意味がないため、許可されていません。ただし、これは、ヒープ変数に保持されたポインタ以外のデータの内容に対する入出力が許可されないという意味では<i>ありません</i>。ポインタ以外のデータを含むヒープ変数の内容をPRINTコマンドに渡すのは、この種の入出力の簡単な例です。</p>
+            <h2 class="API">代入</h2>
+            <p>代入は予想どおりに動作します。ポインタを変数に代入すると、同じポインタを持つ別の変数ができます。したがって、次のステートメントを実行すると、</p>
+            <p class="Code">A = PTR_NEW(FINDGEN(10))</p>
+            <p class="Code">B = A</p>
+            <p class="Code">HELP, A, B</p>
+            <p>AとBはどちらも同じヒープ変数を指し、次の出力が得られます。</p>
+            <p class="Code">A               POINTER  = &lt;PtrHeapVar1&gt;</p>
+            <p class="Code">B               POINTER  = &lt;PtrHeapVar1&gt;</p>
+            <h2 class="API">間接参照</h2>
+            <p>ポインタ変数が参照するヒープ変数の内容を取得するには、<i>間接参照演算子</i>*（アスタリスク）を使う必要があります。間接参照演算子は、間接参照する変数の前に置きます。たとえば、上の変数AとBへの代入を入力した場合は、次のようになります。</p>
+            <p class="Code">PRINT, *B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.00000&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;3.00000&nbsp;&nbsp;&nbsp;4.00000&nbsp;&nbsp;&nbsp;5.00000</p>
+            <p class="Code">6.00000&nbsp;&nbsp;&nbsp;7.00000&nbsp;&nbsp;&nbsp;8.00000&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p>つまり、IDLは、ポインタ変数Bが指すヒープ変数の内容を出力します。</p>
+            <h3>ポインタの配列の間接参照</h3>
+            <p>間接参照演算子には<i>スカラ</i>のポインタのオペランドが必要であることに注意してください。つまり、ポインタの配列を扱う場合は、どの要素を間接参照するかを指定する必要があります。たとえば、各要素に新しいヒープ変数を割り当てて、3要素のポインタの配列を作成します。</p>
+            <p class="Code">ptarr = PTRARR(3, /ALLOCATE_HEAP)</p>
+            <p>最初のポインタが指すヒープ変数に整数0、2番目に整数1、3番目に整数2が入るようにこの配列を初期化するには、次のステートメントを使います。</p>
+            <p class="Code">FOR I = 0,2 DO *ptarr[I] = I</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>間接参照演算子は、各回で配列の要素Iだけを間接参照しています。同様に、ptarrのポインタが指すヒープ変数の値を出力するために、次のように試してみます。<br><br><code>PRINT, *ptarr</code><br><br>IDLは次のように出力します。<br><br><code>% Expression must be a scalar in this context: PTARR.% Execution halted at: $MAIN$</code><br></p>
+            <p>ヒープ変数の内容を出力するには、次のステートメントを使います。</p>
+            <p class="Code">FOR I = 0, N_ELEMENTS(ptarr)-1 DO PRINT, *ptarr[I]</p>
+            <h3>ポインタへのポインタの間接参照</h3>
+            <p>間接参照演算子は、複数のポインタを介して間接的に指されるデータにアクセスするために、必要なだけ何回でも適用できます。たとえば、次のステートメントは、</p>
+            <p class="Code">A = PTR_NEW(PTR_NEW(47))</p>
+            <p>値47を含むヒープ変数へのポインタへのポインタをAに代入します。</p>
+            <p>この値を出力するには、次のステートメントを使います。</p>
+            <p class="Code">PRINT, **A</p>
+            <h3>構造体の中のポインタの間接参照</h3>
+            <p>構造体のフィールドにポインタが入っている場合は、構造体の名前の前に間接参照演算子を付けて、ポインタを間接参照します。たとえば、次の構造体を定義したとします。</p>
+            <p class="Code">struct = {data:'10.0', pointer:ptr_new(20.0)}</p>
+            <p>pointerフィールドのポインタが指すヒープ変数の値を出力するには、次のコマンドを使います。</p>
+            <p class="Code">PRINT, *struct.pointer</p>
+            <p>構造体へのポインタを定義することもよくあります。たとえば、次のポインタを定義したとします。</p>
+            <p class="Code">ptstruct = PTR_NEW(struct)</p>
+            <p>ptstructが指すstruct構造体のpointerフィールドが指すヒープ変数の値を出力するには、次のコマンドを使います。</p>
+            <p class="Code">PRINT, *(*pstruct).pointer</p>
+            <p>構造体へのポインタと、構造体の中のポインタの両方を間接参照する必要があることに注意してください。</p>
+            <h3>ヌルポインタの間接参照</h3>
+            <p>ヌルポインタ、無効なポインタ、ポインタ以外のものを間接参照するとエラーになります。これらの場合はいずれも、IDLの実行を停止するエラーが発生します。次に例を示します。</p>
+            <p class="Code">PRINT, *45</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Pointer type required in this context: &lt;INT(      45)&gt;.</p>
+            <p class="Code">% Execution halted at:  $MAIN$</p>
+            <p>次に例を示します。</p>
+            <p class="Code">A = PTR_NEW() &amp; PRINT, *A</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Unable to dereference NULL pointer: A.</p>
+            <p class="Code">% Execution halted at:  $MAIN$</p>
+            <p>次に例を示します。</p>
+            <p class="Code">A = PTR_NEW(23) &amp; PTR_FREE, A &amp; PRINT, *A</p>
+            <p>IDLの出力:</p>
+            <p>% Invalid pointer: A.</p>
+            <p>% Execution halted at: $MAIN$</p>
+            <h2 class="API">等価と非等価</h2>
+            <p>EQ演算子とNE演算子を使うと、ポインタを比較して、同じヒープ変数を指しているかどうかを調べられます。次に例を示します。</p>
+            <p class="Code">;Make A a pointer to a heap variable containing 23.</p>
+            <p class="Code">A = PTR_NEW(23)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;B points at the same heap variable as A.</p>
+            <p class="Code">B = A</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;C contains the null pointer.</p>
+            <p class="Code">C = PTR_NEW()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'A EQ B: ', A EQ B &amp; $</p>
+            <p class="Code">PRINT, 'A NE B: ', A NE B &amp; $</p>
+            <p class="Code">PRINT, 'A EQ C: ', A EQ C &amp; $</p>
+            <p class="Code">PRINT, 'C EQ NULL: ', C EQ PTR_NEW() &amp; $</p>
+            <p class="Code">PRINT, 'C NE NULL:', C NE PTR_NEW()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A EQ B:&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">A NE B:&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">A EQ C:&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">C EQ NULL:&nbsp;1</p>
+            <p class="Code">C NE NULL:&nbsp;0</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Operations_on_Pointers.html">https://www.nv5geospatialsoftware.com/docs/Operations_on_Pointers.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Operations_on_Pointers.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

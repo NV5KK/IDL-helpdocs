@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_JPEG2000 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_JPEG2000.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/READ_JPEG2000.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_1168172"></a><a name="R_822202989_61473"></a>READ_JPEG2000</h1>
+            <p>READ_JPEG2000関数は、JPEG2000ファイルから画像データを取り出して返します。この関数は、READ_*画像ルーチンのユーザになじみのある方法でJPEG2000画像を読み込めるようにした、IDLffJPEG2000オブジェクトインタフェースのラッパです。ただし、この関数はオブジェクトインタフェースほど効率的ではないため、できるだけオブジェクトインタフェースを使ってください。オブジェクトインタフェースについては、<a href="../class/idlffjpeg2000.html">IDLffJPEG2000</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = READ_JPEG2000(<i>Filename</i> [,&nbsp;<i>Red</i>,&nbsp;<i>Green</i>,&nbsp;<i>Blue</i>] [,&nbsp;<a href="#R_822202989_1171494">DISCARD_LEVELS</a>=<i>value</i>] [,&nbsp;<a href="#R_822202989_1171497">MAX_LAYERS</a>=<i>value</i>] [,&nbsp;/<a href="#R_822202989_1171500">ORDER</a>] [,&nbsp;<a href="#R_822202989_1171503">REGION</a>=[<i>StartX</i>, <i>StartY</i>, <i>Width</i>, <i>Height</i>] ] )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Result</i>は、画像データを含む2次元または3次元の配列です。結果の次元は[<i>nComponents</i>, <i>Width</i>, <i>Height</i>]で、<i>nComponents</i>はファイルにあるコンポーネントの数です。コンポーネントが1つだけの画像は、2次元の配列[<i>Width</i>, <i>Height</i>]として返されます。</p>
+            <p>結果のデータタイプは、返されるコンポーネントのビット深度と符号の有無のプロパティから自動的に決まります。ビット深度が8の場合、結果はバイト型になります。ビット深度が9以上16以下の場合、結果は整数型またはuintになります。ビット深度が16より大きい場合、結果はlongまたはulongになります。ビット深度の異なるコンポーネントは、最大のビット深度で返されます。符号付きと符号なしが混在するコンポーネントは、符号付きで返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>返される画像は自動的に下から上の順に並べられ、最初に返されるピクセルは画像の左下の角にあります。この動作を変えるには、ORDERキーワードを使います。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument"><a name="R_822202989_30986"></a>Filename</h3>
+            <p>読み込むJPEG2000ファイルのフルパスとファイル名を含むスカラの文字列です。</p>
+            <h3 class="Argument"><a name="R_822202989_59748"></a>Red, Green, Blue</h3>
+            <p>これらの引数に名前付き変数を設定すると、ファイルのカラーパレットの赤、緑、青のカラーベクタが格納されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1171494"></a><a name="R_822202989_58159"></a>DISCARD_LEVELS</h3>
+            <p>このキーワードには、結果に含めない、最も高い解像度のレベルの数を表す整数を設定します。</p>
+            <p>結果の画像の次元は、次の式で与えられます。</p>
+            <p class="Code">CEIL((Dimensions + Offset)/(2^DL)) - CEIL(Offset/(2^DL))</p>
+            <p>ここで、<i>Dimensions</i>と<i>Offset</i>は画像の次元とオフセット、<i>DL</i>はDISCARD_LEVELSの値です。</p>
+            <p>たとえば、ファイルの画像の次元が1024 x 1026で、DISCARD_LEVELSを3に設定した場合、結果の画像の次元は128 x 129になります。これは、[1024, 1026]を2<sup>3</sup>で割った値の切り上げです。ファイルの解像度のレベルの数は、QUERY_JPEG2000構造体のN_LEVELSフィールドの値で確認できます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1171497"></a><a name="R_822202989_47268"></a>MAX_LAYERS</h3>
+            <p>このキーワードには、結果に返す品質レイヤの最大数を表す整数を設定します。各レイヤには、それまでのすべてのレイヤの情報に加えて、画像をより高い品質で表すのに必要な情報が入ります。デフォルトの値0は、すべてのレイヤを返すことを意味します。たとえば、MAX_LAYERS=4を指定すると、最初の4つの品質レイヤだけを処理します。ファイルの品質レイヤの数は、QUERY_JPEG2000構造体のN_LAYERSフィールドの値で確認できます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1171500"></a><a name="R_822202989_47513"></a>ORDER</h3>
+            <p>JPEG2000の画像は上から下の順で格納されているとみなされますが、IDLは通常、画像が下から上の順であるとみなします。デフォルト（ORDER = 0）では、READ_JPEG2000は結果を自動的に反転して、IDLの下から上の順に合わせます。ORDERに0以外の値を設定すると、上下の反転を行わずにJPEG2000の画像を返します。</p>
+            <h3 class="Keyword"><a name="R_822202989_1171503"></a><a name="R_822202989_37623"></a>REGION</h3>
+            <p>このキーワードには、読み込む画像の長方形の領域を、キャンバス座標系で表す4要素のベクタを設定します。領域は[<i>StartX</i>, <i>StartY</i>, <i>Width</i>, <i>Height</i>]の形で指定します。<i>StartX</i>と<i>StartY</i>は0～2<sup>32</sup>-2の範囲、<i>Width</i>と<i>Height</i>は1～2<sup>32</sup>-1の範囲である必要があります。領域には画像の少なくとも一部が含まれている必要があり、そうでない場合はエラーになります。領域が画像より大きい場合や画像の外にはみ出す場合は、画像の内側にある部分だけが返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>領域のパラメータは、キャンバスのオフセットとキャンバスの次元を考慮して、キャンバス座標系で指定します。次元とオフセットは、QUERY_JPEG2000構造体から確認できます。詳しくは、<a href="../class/idlffjpeg2000.html#objects_ff_3755668711_1140447">JPEG2000のキャンバス座標系</a>を参照してください。</p>
+            <h2 class="API"><a name="R_822202989_1171509"></a><a name="R_822202989_1171509_PageTOC_READ_JPEG2000_"></a>例</h2>
+            <p class="Code">; Read in a 24-bit JPEG image.<br>input = FILEPATH('marsglobe.jpg', SUBDIR=['examples','data'])<br>READ_JPEG, input, image<br><br>; Create a JPEG2000 with 6 quality layers.<br>WRITE_JPEG2000, 'marsglobe.jp2', image, N_LAYERS=6<br><br>; Verify the file information.<br>success = QUERY_JPEG2000('marsglobe.jp2', info)<br>help, info, /STRUCT<br><br>WINDOW, 0, XSIZE=2*info.dimensions[0], YSIZE=info.dimensions[1]<br><br>; Use the DISCARD_LEVELS keyword.<br>for discard=0,5 do TV, /TRUE, $<br>    READ_JPEG2000('marsglobe.jp2', DISCARD_LEVELS=discard)<br><br>; Extract a region.<br>image = READ_JPEG2000('marsglobe.jp2', $<br>    REGION=[0,0,200,100])<br>TV, REBIN(image, 3, 400, 200), 400, 0, /TRUE<br><br>; Use the MAX_LAYERS keyword.<br>image = READ_JPEG2000('marsglobe.jp2', MAX_LAYERS=1, $<br>    REGION=[0,0,200,100])<br>TV, REBIN(image, 3, 400, 200), 400, 200, /TRUE</p>
+            <p>
+                <img src="../img/9c046fc5438f3b1e.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 6.000484px;" alt="">
+            </p>
+            <p>上の図の左側は、最大の解像度の画像と、それより低い5つの解像度の画像（DISCARD_LEVELS=1,2,3,4,5）を示しています。右側は、最高品質の画像（下）と、それより低い品質の画像（上、MAX_LAYERS=1）の一部を拡大して示しています。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="iopen.html">IOPEN</a>, <a href="query_jpeg2000.html#Q_815714925_1095115">QUERY_JPEG2000</a>, <a href="write_jpeg2000.html#W_811389549_1077187">WRITE_JPEG2000</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_JPEG2000.html">https://www.nv5geospatialsoftware.com/docs/READ_JPEG2000.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_JPEG2000.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

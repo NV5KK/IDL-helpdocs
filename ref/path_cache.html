@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PATH_CACHE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/P/PATH_CACHE.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/path_cache@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/PATH_CACHE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine"><a name="P_817877613_1092955"></a><a name="P_817877613_62376"></a>PATH_CACHE</h1>
+            <p>PATH_CACHEプロシージャは、IDLによる<i>パスキャッシュ</i>の使用を制御するのに使います。デフォルトでは、IDLは、コンパイルする<code>.pro</code>ファイルや<code>.sav</code>ファイルを探してシステム変数!PATHに含まれるディレクトリを検索するときに、各ディレクトリにある<i>すべての</i><code>.pro</code>ファイルと<code>.sav</code>ファイルのリストをメモリ上に作成します。後でIDLが<code>.pro</code>ファイルや<code>.sav</code>ファイルを探すときは、あるディレクトリでファイルを開こうとする前に、パスキャッシュを確認して、そのディレクトリがすでにキャッシュされているかどうかを調べます。ディレクトリがキャッシュに含まれている場合、IDLはキャッシュの情報を使ってそのディレクトリにファイルがあるかどうかを判断し、キャッシュがファイルの存在を示している場合にだけ、そこでファイルを開こうとします。パスキャッシュは、ファイルを開く不要な試みをなくすことで、パスの検索を高速にします。</p>
+            <p>パスキャッシュはデフォルトで有効になっており、ほとんどの場合、パスの検索が速くなること以外は、その動作をIDLのユーザが意識することはありません。キャッシュはIDLのパスへの変更に自動的に対応するため、通常のIDLの操作でPATH_CACHEを使う必要はありません。PATH_CACHEは、キャッシュの処理をいつどのように行うかの詳細を完全に制御できるように用意されています。</p>
+            <ul>
+                <li>パスキャッシュが使われ<i>ない</i>場合については、<a href="#P_817877613_1105541">IDLがパスキャッシュを使わない場合</a>を参照してください。</li>
+                <li>パスキャッシュの無効化については、<a href="#P_817877613_1105561">パスキャッシュの無効化</a>を参照してください。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL 6.0より前のIDLでは、パスキャッシュは使われていませんでした。性能の向上を除けば、ほとんどの場合、パスキャッシュを使うときのIDLの動作は、使わないときと同じです。動作が異なるまれな場合と、パスキャッシュの使用を無効にする方法については、<a href="#P_817877613_1105581">パスキャッシュの使用を避ける方法</a>で説明しています。</p>
+            <h3>パスキャッシュについて</h3>
+            <p>IDLのセッションで、IDL言語で書かれた関数やプロシージャを初めて呼び出そうとするとき、IDLはそのルーチンのコードを含むファイルを見つけてコンパイルする必要があります。ルーチンを含むファイルの名前は、ルーチンと同じ名前に、拡張子<code>.pro</code>または<code>.sav</code>を付けたものである必要があります。IDLは、ユーザの現在の作業ディレクトリでファイルを開こうとした後、システム変数!PATHに挙げられた各ディレクトリで、!PATHで指定された順にファイルを開こうとします。目的の名前のファイルが見つかるか、!PATHのディレクトリがなくなると、検索は終了します。</p>
+            <p>デフォルトでは、IDLは、システム変数!PATHに含まれるディレクトリにある<code>.pro</code>ファイルと<code>.sav</code>ファイルの場所のキャッシュを、メモリ上に保持します。パスキャッシュは、通常の操作の中で、IDLが!PATHで指定されたディレクトリを検索するときに自動的に作成されます。いったんディレクトリがキャッシュされると、IDLは、実際にファイルを開こうとしなくても、そのディレクトリに特定のファイルがあるかどうかがわかります。この情報により、IDLは目的のファイルがないディレクトリを飛ばせるため、パスの検索が大幅に速くなります。メソッドの解決には広範なパスの検索が必要なため、パスキャッシュは、大規模なオブジェクト指向のアプリケーションの起動速度を大幅に改善できます。</p>
+            <p>パスキャッシュはディレクトリ単位で動作します。IDLがあるディレクトリで<code>.pro</code>ファイルや<code>.sav</code>ファイルを検索すると、そのディレクトリにある<i>すべての</i><code>.pro</code>ファイルと<code>.sav</code>ファイルの場所がキャッシュに追加され、キャッシュがクリアされて作り直されるまで、そのディレクトリは再び検索されません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>パスキャッシュの現在の内容は、HELPプロシージャのPATH_CACHEキーワードを使って確認できます。</p>
+            <h2 class="API">例</h2>
+            <p>次のステートメントは、現在のセッションでパスのキャッシュを無効にします。</p>
+            <p class="Code">PATH_CACHE, ENABLE = 0</p>
+            <p>次のステートメントは、現在のセッションでパスのキャッシュを無効にし、キャッシュの現在の内容を破棄します。</p>
+            <p class="Code">PATH_CACHE, ENABLE = 0, /CLEAR</p>
+            <p>IDLのセッションをリセットせずに、!PATHに含まれるディレクトリをキャッシュから除きたいとします。次のステートメントは、指定したディレクトリに<code>IDL_NOCACHE</code>という名前のファイルを作成して、そのディレクトリが今後キャッシュに含まれないようにします。</p>
+            <p class="Code">OPENW, UNIT = u, '/home/idluser/idl_dev_dir/IDL_NOCACHE', /GET_LUN</p>
+            <p class="Code">FREE_LUN, u</p>
+            <p>OPENWステートメントとFREE_LUNステートメントで、目的のディレクトリに目的の名前の空のファイルを作成します。次のステートメントを実行すると、キャッシュがクリアされ、現在のIDLのセッションに変更が反映されます。</p>
+            <p class="Code">PATH_CACHE, /CLEAR</p>
+            <p>次にIDLがパスの検索でこのディレクトリに出会うと、<code>IDL_NOCACHE</code>があることを認識し、そのディレクトリがキャッシュできないことをパスキャッシュに記録します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><code>IDL_NOCACHE</code>ファイルは、IDLの外で、任意の便利なコマンド（テキストエディタ、UNIXの<code>touch</code>コマンド<i>など</i>）を使って作成することもできます。ファイルをIDLの外で作成した場合は、<code>PATH_CACHE, /CLEAR</code>ステートメントだけが必要です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">PATH_CACHE[,&nbsp;/<a href="#P_817877613_1105531">CLEAR</a>] [,&nbsp;/<a href="#P_817877613_1105534">ENABLE</a>] [,&nbsp;/<a href="#P_817877613_1105537">REBUILD</a>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="P_817877613_1105531"></a><a name="P_817877613_1105531_Keywords_PATH_CACHE_"></a>CLEAR</h3>
+            <p>このキーワードを設定すると、パスキャッシュの内容全体をクリアし、完全に空にします。パスのキャッシュが有効な場合、IDLは、次に<code>.pro</code>ファイルや<code>.sav</code>ファイルを見つける必要が生じたときに、キャッシュの再作成を始めます。キャッシュが再作成されないようにするには、ENABLEキーワードも0に設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>実行コマンド.RESET_SESSIONは、IDLのセッションのリセットの一環として、パスキャッシュ全体をクリアします。</p>
+            <h3 class="Keyword"><a name="P_817877613_1105534"></a><a name="P_817877613_1105534_Keywords_PATH_CACHE_"></a>ENABLE</h3>
+            <p>このキーワードに0以外の値を設定すると、IDLは、ファイルを検索するときにパスキャッシュを使い、新しいディレクトリを開いたときにそれをキャッシュに追加します。このキーワードを0に設定すると、ファイルを検索するときにキャッシュを使わず、新しいディレクトリの追加も行いません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>キャッシュを無効にしても、キャッシュの現在の内容は破棄されません。キャッシュの情報を破棄するには、CLEARキーワードを指定します。</p>
+            <h3 class="Keyword"><a name="P_817877613_1105537"></a><a name="P_817877613_1105537_Keywords_PATH_CACHE_"></a>REBUILD</h3>
+            <p>このキーワードを設定すると、パスキャッシュの現在の内容を（CLEARキーワードを指定した場合と同じように）破棄し、システム変数!PATHの現在の値で指定されたディレクトリで<code>.pro</code>ファイルと<code>.sav</code>ファイルを検索して、すぐにキャッシュを作り直します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>!PATHに多くのディレクトリが含まれている場合や、それらのディレクトリへのアクセスが遅い場合は、この方法によるキャッシュの再作成も遅くなることがあります。多くの場合は、CLEARキーワードで十分です。IDLは、プログラムの実行で<code>.pro</code>ファイルや<code>.sav</code>ファイルを検索する必要が生じたときに、空のキャッシュを作り直すからです。</p>
+            <h2 class="API"><a name="P_817877613_1105541"></a><a name="P_817877613_48272"></a>IDLがパスキャッシュを使わない場合</h2>
+            <p>デフォルトでは、IDLは<code>.pro</code>ファイルや<code>.sav</code>ファイルを見つけようとするときは常にパスキャッシュを使います。ただし、次の場合には、パスキャッシュを使いません。</p>
+            <h3><a name="P_817877613_1105543_Keywords_PATH_CACHE_"></a>現在の作業ディレクトリ</h3>
+            <p>検索しているファイルが現在の作業ディレクトリにある場合、パスキャッシュの確認も追加も行われません。IDLは、コンパイルするファイルを!PATHで検索する前に、キャッシュを確認せずに、常に現在の作業ディレクトリを調べます。</p>
+            <h3><a name="P_817877613_1105545_Keywords_PATH_CACHE_"></a>相対パス</h3>
+            <p>!PATHの指定では相対パスを使えますが、パスキャッシュは、カレントディレクトリからの相対で指定したディレクトリをキャッシュしません。</p>
+            <p>絶対（<i>完全修飾</i>）パスは、ファイルの場所を完全に指定するパスです。UNIXでは、絶対パスはファイルシステムのルートからの相対で指定するため、スラッシュ（<code>/</code>）で始まります。Microsoft Windowsでは、絶対パスはドライブ文字（たとえば<code>C:</code>）、または（ファイルをUniversal Naming Convention形式で指定した場合は）2つのバックスラッシュ（<code>\\</code>）で始まります。これに対して、相対パスは不完全で、IDLのプロセスの現在の作業ディレクトリからの相対で解釈する必要があります。IDLがキャッシュするのは絶対パスだけです。</p>
+            <h3><a name="P_817877613_1105548_Keywords_PATH_CACHE_"></a>実行コマンド</h3>
+            <p>実行コマンド<code>.COMPILE</code>または<code>.RUN</code>を実行した場合、パスキャッシュの確認も追加も行われません。この場合、IDLは、!PATHに含まれるディレクトリを1つずつ検索する標準の方法で検索します。</p>
+            <h3><a name="P_817877613_1105550_Keywords_PATH_CACHE_"></a>IDL_NOCACHEファイルがある場合</h3>
+            <p>IDLは、<code>IDL_NOCACHE</code>という名前のファイルを含むディレクトリの内容はキャッシュしません。この機能について詳しくは、<a href="#P_817877613_1105571">特定のディレクトリをキャッシュの対象外にする</a>を参照してください。</p>
+            <h3><a name="P_817877613_1105555_Keywords_PATH_CACHE_"></a>パスキャッシュが無効な場合</h3>
+            <p>パスキャッシュが無効になっている場合、IDLはパスキャッシュの確認もファイルの追加も行いません。詳しくは、下の<a href="#P_817877613_1105561">パスキャッシュの無効化</a>を参照してください。</p>
+            <h2 class="API"><a name="P_817877613_1105561"></a><a name="P_817877613_42795"></a>パスキャッシュの無効化</h2>
+            <p>デフォルトでは、IDLは、システム変数!PATHで指定されたすべてのディレクトリにある<code>.pro</code>ファイルと<code>.sav</code>ファイルの場所をキャッシュします。パスキャッシュの使用は、次の方法で完全に無効にできます。</p>
+            <ol>
+                <li value="1">ENABLEキーワードを0に設定してPATH_CACHEコマンドを実行します。これにより、手動で再び有効にするまで、または現在のIDLのセッションが終わるまで、パスキャッシュが無効になります。詳しくは、上のENABLEキーワードの説明を参照してください。</li>
+                <li value="2">IDLワークベンチのPreferencesダイアログのPathタブで、“Enable Path Caching”チェックボックスをオフにします。</li>
+                <li value="3"><a href="../docs/creating-idl-programs/appendices/prefs_directory.html#preferences_2247882535_1025604">IDL_PATH_CACHE_DISABLE</a>の設定をtrueに設定します。</li>
+            </ol>
+            <p>また、特定のディレクトリに<code>IDL_NOCACHE</code>という名前のファイルを作成すると、そのディレクトリについてだけパスキャッシュの使用を無効にできます。<a href="#P_817877613_1105571">特定のディレクトリをキャッシュの対象外にする</a>を参照してください。</p>
+            <h2 class="API"><a name="P_817877613_1105571"></a><a name="P_817877613_55165"></a>特定のディレクトリをキャッシュの対象外にする</h2>
+            <p>!PATHに含まれるディレクトリでも、特定のディレクトリをキャッシュの対象外にできます。それには、そのディレクトリに<code>IDL_NOCACHE</code>という名前のファイルを作成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは<code>IDL_NOCACHE</code>ファイルの内容を調べません。ファイルには何を入れても、何も入れなくても構いません。Linuxのオペレーティングシステムでは、<code>IDL_NOCACHE</code>ファイルの名前は、すべて大文字で、表示どおりに付ける必要があります。MacとMicrosoft Windowsでは、大文字と小文字のどちらでも構いませんが、統一のため大文字を使ってください。</p>
+            <p>通常のパスの検索で、<code>IDL_NOCACHE</code>ファイルを含むディレクトリに出会うと、IDLは、そのディレクトリをキャッシュしてはならないことを示す特別なエントリをパスキャッシュに作成します。その後は、そのディレクトリでファイルを探すときは、常にキャッシュの情報を使わずに探します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><code>IDL_NOCACHE</code>ファイルを追加したディレクトリが、現在のIDLのセッションですでにパスキャッシュに追加されている場合は、キャッシュしない設定を有効にする前に、（PATH_CACHEプロシージャのCLEARキーワードを使って）既存のキャッシュをクリアする必要があります。</p>
+            <p>キャッシュの対象外にしたディレクトリで再びパスのキャッシュを有効にするには、<code>IDL_NOCACHE</code>ファイルを削除し、次のいずれかの方法でIDLのパスキャッシュをリセットします。</p>
+            <ul>
+                <li>PATH_CACHEプロシージャのCLEARキーワードを指定します。</li>
+                <li>実行コマンド.RESET_SESSIONを実行します。</li>
+                <li>IDLのセッションを終了して、再起動します。</li>
+            </ul>
+            <h2 class="API"><a name="P_817877613_1105581"></a><a name="P_817877613_29780"></a>パスキャッシュの使用を避ける方法</h2>
+            <p>ほとんどの場合、!PATHに含まれるディレクトリのファイルは、IDLのセッション中に変わりません。その場合、IDLのユーザがパスキャッシュを意識することはなく、パスキャッシュはIDLのルーチンのコンパイルを速くするだけです。そのため、パスキャッシュを全体として無効にする理由はほとんどありません。</p>
+            <p>IDLのセッション中に、!PATHに含まれるディレクトリでファイルが作成または削除されると、パスキャッシュが混乱して、そのディレクトリの内容について誤った情報をIDLに与えることがあります。この状況に対処する方法はいくつかあります。次の選択肢は、おおよそ推奨する順に並べてあり、最も簡単で影響の少ない方法を先に挙げています。</p>
+            <ol>
+                <li value="1">パスキャッシュを有効のままにし、ファイルが作成または削除されるディレクトリに、現在の作業ディレクトリを変更します。IDLは、!PATHのディレクトリを調べる前に現在の作業ディレクトリを調べるため、パスキャッシュを使っていても、IDLはこれらのファイルを見つけられます。</li>
+                <li value="2">!PATHに含まれるディレクトリでファイルを追加または削除することがまれな場合は、パスキャッシュを有効のままにし、ディレクトリの内容が変わった後に、次のいずれかの方法でキャッシュをクリアします。</li>
+                <ul>
+                    <li>PATH_CACHEプロシージャのCLEARキーワードを指定します。</li>
+                    <li>実行コマンド.RESET_SESSIONを実行します。</li>
+                    <li>IDLのセッションを終了して、再起動します。</li>
+                </ul>
+                <li value="3">パスキャッシュを有効のままにし、実行コマンド.COMPILEまたは.RUNを使って、パスキャッシュの内容に関係なく、任意のファイルを強制的にコンパイルします。</li>
+                <li value="4">（現在の作業ディレクトリ以外に）IDLのセッションの実行中にファイルが頻繁に追加または削除されるディレクトリがある場合は、パスのキャッシュを有効のままにして、<code>IDL_NOCACHE</code>ファイルを作成し、その特定のディレクトリのキャッシュだけを明示的に無効にできます（<a href="#P_817877613_1105571">特定のディレクトリをキャッシュの対象外にする</a>を参照）。この方法は、そのディレクトリにアクセスするすべてのIDLのセッションで機能するため、長期間にわたる場合や複数のユーザが使う場合に便利です。</li>
+                <li value="5">いくつかの方法（<a href="#P_817877613_1105561">パスキャッシュの無効化</a>で説明）のいずれかを使って、パスキャッシュの動作を完全に無効にできます。ただし、これは推奨しません。ほとんどのディレクトリの内容は変わらないため、パスのキャッシュを完全に無効にすると、内容が<i>変わらない</i>ディレクトリをキャッシュすることによる性能上の利点が失われるからです。</li>
+            </ol>
+            <h2 class="API"><a name="P_817877613_85283"></a>起動時の動作についての注意</h2>
+            <p>システム変数!PATHの値によっては、IDLの起動時にすぐに一部のディレクトリがキャッシュされることに気付くかもしれません。これは、パスの定義の文字列に<code>&lt;IDL_DEFAULT&gt;</code>トークンが含まれている場合や、1つ以上のエントリに“+”記号が含まれている場合に起こります。これらの場合、IDLはシステム変数!PATHを作成するために、指定されたディレクトリのサブディレクトリに<code>.pro</code>ファイルと<code>.sav</code>ファイルがあるかどうかを調べる必要があり、その副作用として、これらのディレクトリがパスキャッシュに追加されます。IDLのパスの展開の動作については、「EXPAND_PATH」を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="_full_reset_session.html">.FULL_RESET_SESSION</a>, <a href="_reset_session.html#symbols_612366544_983175">.RESET_SESSION</a>, <a href="../docs/creating-idl-programs/appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PATH_CACHE.html">https://www.nv5geospatialsoftware.com/docs/PATH_CACHE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PATH_CACHE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

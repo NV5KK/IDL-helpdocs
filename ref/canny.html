@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CANNY | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CANNY.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CANNY.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CANNY</h1>
+            <p>CANNY関数は、Cannyのエッジ検出アルゴリズムを実装したものです。</p>
+            <p>Cannyのエッジ検出アルゴリズムは、次の手順で処理します。</p>
+            <ol>
+                <li value="1">画像をガウスフィルタで平滑化します。指定したシグマを持つ5x5のカーネルを使います。</li>
+                <li value="2">
+                    <p>勾配の方向と大きさを計算します。3x3の畳み込みマスクの組を使います。1つはx方向の勾配（<i>G<sub>x</sub></i>）を推定するためのもので、</p>
+                    <p>
+                        <img src="../img/3865a600fba65ce9.jpg" alt="">
+                    </p>
+                    <p>もう1つはy方向の勾配（<i>G<sub>y</sub></i>）を推定するためのものです。</p>
+                    <p>
+                        <img src="../img/eb26fe1e8122b9b7.jpg" alt="">
+                    </p>
+                    <p>勾配の大きさは、<img src="../img/ec8eb80eeece902f.jpg" alt="">で近似します。</p>
+                </li>
+                <li value="3">
+                    <p>エッジの方向は、ATAN(<i>G<sub>y</sub></i>, <i>G<sub>x</sub></i>)で計算します。</p>
+                    <p>次に、このエッジの方向を、画像の中でたどれる方向に対応付け、各値を次のように4つのセクタ（0、1、2、3）のいずれかに割り当てます。</p>
+                    <p>
+                        <img src="../img/359b381e2d2ef657.jpg" alt="">
+                    </p>
+                    </li><li>エッジの点は、勾配の大きさが勾配の方向で極大になる点として定義されます。この処理は、幅1ピクセルの尾根を生み出すもので、<i>非極大値抑制</i>と呼ばれます。非極大値抑制の後は、極大点以外のすべての場所が0の画像が得られます。極大点では、勾配の大きさの値が保持されます。</li>
+                    <li>ヒステリシスを適用して、途切れを取り除きます。非極大値抑制の画像の中で、値がT_HIGH（<a href="#C_854643309_1362362">HIGH</a>から計算した高いしきい値）より大きいピクセルはエッジのピクセルとみなされ、すぐにエッジとしてマークされます。次に、このエッジのピクセルにつながっていて、値がT_LOW（<a href="#C_854643309_1362368">LOW</a>から計算した低いしきい値）より大きいピクセルも、エッジのピクセルとして選ばれます。すべてのエッジは、値がT_LOWを下回るまでたどられます。</li>
+                
+            </ol>
+            <h2 class="API">例</h2>
+            <p>次の例では、HIGH、LOW、SIGMAの各キーワードのデフォルト値を使って、マンハッタン島の画像にCannyのエッジ検出を行います。</p>
+            <p class="Code">; Read a greyscale image<br>nyny = READ_TIFF(FILEPATH('image.tif', $<br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))<br>; Resize the image<br>nyny = REBIN(nyny, 384, 256)<br>; Perform edge detection using defaults<br>filtered = CANNY(nyny)<br>; Create a window<br>WINDOW, XSIZE=384, YSIZE=512<br>; Display the original and filtered images<br>TVSCL, nyny, 0<br>TVSCL, filtered, 1</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CANNY(<i>Image</i> [,&nbsp;<a href="#C_854643309_1362362">HIGH</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_1362368">LOW</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_1362372">SIGMA</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、画像のエッジを含むバイト配列です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>2次元の画像の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_1362362"></a>HIGH</h3>
+            <p>エッジ検出で高いしきい値を計算するのに使う高い値で、大きさの配列のヒストグラムに対する係数として指定します。入力の範囲は[0-1]です。デフォルト値は0.8です。入力値が許容範囲[<a href="#C_854643309_1362368">LOW</a>-1]の外にある場合は、何も通知されずに、その範囲に収まるようにクリップされます。</p>
+            <h3 class="Keyword"><a name="C_854643309_1362368"></a>LOW</h3>
+            <p>エッジ検出で低いしきい値を計算するのに使う低い値で、<a href="#C_854643309_1362362">HIGH</a>の値に対する係数として指定します。入力の範囲は[0-1]です。デフォルト値は0.4です。入力値が許容範囲[0-1]の外にある場合は、その範囲に収まるようにクリップされます。</p>
+            <h3 class="Keyword"><a name="C_854643309_1362372"></a>SIGMA</h3>
+            <p>ガウスカーネルの作成に使うシグマの値です。デフォルト値は0.6です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CANNY.html">https://www.nv5geospatialsoftware.com/docs/CANNY.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CANNY.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

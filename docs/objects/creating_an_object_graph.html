@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オブジェクトグラフィックスの表示の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Creating_an_Object_Graph.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Graph.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_graphics_348174843_996870"></a><a name="obj_graphics_348174843_12292"></a><a name="obj_graphics_348174843_39831"></a><a name="obj_graphics_348174843_20053"></a>オブジェクトグラフィックスの表示の作成</h1>
+            <p>オブジェクトグラフィックスのアプリケーションには、少なくとも2つの基本的な構成要素が必要です。</p>
+            <ul>
+                <li>出力先オブジェクト: 可視化をレンダリングするデバイス（ウィンドウ、メモリバッファ、ファイル、クリップボード、プリンタなど）です。</li>
+                <li>ビューオブジェクト: レンダリングを表示する（出力先の中の）ビューポートの長方形と、データをその長方形にどのように投影するかを表します。</li>
+            </ul>
+            <p>次に例を示します。</p>
+            <p class="Code">; Create a destination object, in this case a window:</p>
+            <p class="Code">oWindow = OBJ_NEW('IDLgrWindow')</p>
+            <p class="Code">; Create a viewport that fills the entire window:</p>
+            <p class="Code">oView = OBJ_NEW('IDLgrView')</p>
+            <p class="Code">; Draw the view within the window:</p>
+            <p class="Code">OWindow-&gt;Draw, oView</p>
+            <p>ウィンドウと1つのビューだけでは、それほど役に立つものではありませんが、この2種類のオブジェクトは、すべてのオブジェクトグラフィックスのアプリケーションで使われます。オブジェクトの属性を変更するのに、そのオブジェクトの新しいインスタンスを作成する必要はありません。代わりに、元のオブジェクトのSetPropertyメソッドを使って属性の値を変更します。</p>
+            <p>たとえば、ビューの色を灰色に変更するには、次のようにします。</p>
+            <p class="Code">; Set the color property of the view:</p>
+            <p class="Code">OView-&gt;SetProperty, COLOR=[60,60,60]</p>
+            <p class="Code">; Redraw:</p>
+            <p class="Code">OWindow-&gt;Draw, oView</p>
+            <p>出力先に複数のビューを描画する場合は、もう1つのオブジェクトが必要です。</p>
+            <ul>
+                <li>シーンオブジェクト: ビューのコンテナです。</li>
+            </ul>
+            <p>次に例を示します。</p>
+            <p class="Code">; Create a scene and add our original view to it:</p>
+            <p class="Code">OScene = OBJ_NEW(’IDLgrScene’)</p>
+            <p class="Code">oScene-&gt;Add, oView</p>
+            <p class="Code">; Modify our original view so that it covers</p>
+            <p class="Code">; the upper left quadrant of the window.</p>
+            <p class="Code">OView-&gt;SetProperty, LOCATION=[0.0,0.5], DIMENSIONS=[0.5,0.5], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UNITS=3</p>
+            <p class="Code">; Create and add a second red view that covers</p>
+            <p class="Code">; the right half of the window.</p>
+            <p class="Code">OView2 = OBJ_NEW(’IDLgrView’, LOCATION=[0.5,0.0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS=[0.5,1.0], UNITS=3,COLOR=[255,0,0])</p>
+            <p class="Code">OScene-&gt;Add, oView2</p>
+            <p class="Code">; Now draw the scene, rather than the view, to the window:</p>
+            <p class="Code">OWindow-&gt;Draw, oScene</p>
+            <p>ここまでの例では、ビューは空のキャンバスでした。データの可視化のアプリケーションでは、これらのビューにグラフィックスの内容が必要です。ビューの中に視覚的な表現を描画するには、さらに2種類のオブジェクトが必要です。</p>
+            <ul>
+                <li>モデルオブジェクト: 変換のノードです。</li>
+                <li>可視化のグラフィックスオブジェクト: データのグラフィックスでの表現（軸、プロットの線、サーフェスのメッシュなど）です。詳しくは、<a href="visualization_objects.html#obj_graphics_348174843_1018699">可視化オブジェクト</a>を参照してください。</li>
+            </ul>
+            <p>たとえば、ビューの中にテキストのラベルを入れるには、次のようにします。</p>
+            <p class="Code">; Create a model and add it to the original view:</p>
+            <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+            <p class="Code">oView-&gt;Add, oModel</p>
+            <p class="Code">; Create a text object and add it to the model:</p>
+            <p class="Code">oText = OBJ_NEW('IDLgrText','Hello World',ALIGNMENT=0.5)</p>
+            <p class="Code">oModel-&gt;Add, oText</p>
+            <p class="Code">; Redraw the scene:</p>
+            <p class="Code">OWindow-&gt;Draw, oScene</p>
+            <p>シーン、ビュー、モデル、テキストがすべて組み合わされて、独立した階層になっていることに注意してください。出力先オブジェクトに描画されるのは、この階層全体です。</p>
+            <p>モデルに関連付けられた変換を変更して、モデルに含まれるテキストに影響を与えられます。例:</p>
+            <p class="Code">; Rotate by 90 degrees about the Z-axis:</p>
+            <p class="Code">oModel-&gt;Rotate, [0,0,1], 90</p>
+            <p class="Code">; Redraw:</p>
+            <p class="Code">OWindow-&gt;Draw, oScene</p>
+            <p>オブジェクトが不要になったら、破棄する必要があります。出力先オブジェクトは個別に破棄する必要がありますが、グラフィックスの階層は、階層のルートを破棄することで全体を破棄できます。例:</p>
+            <p class="Code">OBJ_DESTROY, oWindow</p>
+            <p class="Code">OBJ_DESTROY, oScene</p>
+            <p>この例では、シーンを破棄すると、その子（ビュー、モデル、テキストを含む）がすべて破棄されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Graph.html">https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Graph.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_an_Object_Graph.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

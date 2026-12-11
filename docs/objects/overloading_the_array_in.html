@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列のインデックス演算子のオーバーロード | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Overloading_the_Array_In.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"docs/objects/overloading_the_array_in@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/Overloading_the_Array_In.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1><a name="obj_operators_3013489070_1007239"></a><a name="obj_operators_3013489070_21637"></a>配列のインデックス演算子のオーバーロード</h1>
+            <p>IDLの配列は最大64次元にできるため、IDLの<code>[]</code>（配列のインデックス）演算子では、最大64個のインデックスまたは添字の範囲を指定できます。オブジェクトクラスで<code>[]</code>演算子をオーバーロードする場合も、インデックスの値は同じく64個までです。詳しくは、<a href="#obj_operators_3013489070_1000299">複数の次元</a>を参照してください。</p>
+            <p>配列のインデックスの<code>[]</code>演算子に渡した値は、通常、配列のインデックスに使われる前に整数に変換されます。オーバーロードした<code>[]</code>演算子では、スカラの値は変換されません。つまり、たとえば、オーバーロードした<code>[]</code>演算子のメソッドに文字列の値を渡すことができ、</p>
+            <p class="Code">value = Object['some_string_value']</p>
+            <p>入力した値はそのままオーバーロードのメソッドに渡されます。ただし、<i>添字の範囲</i>として指定した値は、整数型に変換されます。詳しくは、<a href="#obj_operators_3013489070_1000311">添字の範囲</a>を参照してください。</p>
+            <p><code>[]</code>演算子は、オーバーロードした演算子を等号のどちら側で使うかによって、実装が異なります。</p>
+            <ul>
+                <li><b>右辺:</b> 等号の右辺で使う場合、演算子は値を返す必要があります。</li>
+            </ul>
+            <p class="indent2"><code>value = Object[</code><code><i>index</i></code><code>]</code></p>
+            <p class="indent">この演算子は、<a href="#obj_operators_3013489070_1000184">_overloadBracketsRightSide関数</a>メソッドを実装してオーバーロードします。</p>
+            <ul>
+                <li><b>左辺:</b> 等号の左辺で使う場合、演算子は値を返しませんが、右辺の値を受け取る必要があります。</li>
+            </ul>
+            <p class="indent2"><code>Object[</code><code><i>index</i></code><code>] = value</code></p>
+            <p class="indent">この演算子は、<a href="#obj_operators_3013489070_1000201">_overloadBracketsLeftSideプロシージャ</a>メソッドを実装してオーバーロードします。</p>
+            <h2 class="API"><a name="obj_operators_3013489070_1000184"></a><a name="obj_operators_3013489070_97004"></a>_overloadBracketsRightSide関数</h2>
+            <p>等号の右辺で使う場合の<code>[]</code>演算子の動作をオーバーロードするには、ユーザが用意するメソッドを、最小2個、最大9個の入力引数を受け付ける関数にする必要があります。<code>_overloadBracketsRightSide</code>オブジェクトメソッドのシグネチャは次のとおりです。</p>
+            <p class="Code">FUNCTION className::_overloadBracketsRightSide, isRange, sub1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;sub2, sub3, sub4, sub5, sub6, sub7, sub8</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, something</p>
+            <p class="Code">END</p>
+            <p>最初の引数には、ユーザが指定した引数ごとに1つの要素を持つベクタが入ります。各要素は、対応する入力引数がインデックスの変数またはインデックスの配列の場合は0、添字の範囲の場合は1です（詳しくは、<a href="#obj_operators_3013489070_1000311">添字の範囲</a>を参照してください）。2番目から9番目の引数は、ユーザが指定したインデックスの値または添字の範囲です。</p>
+            <p>たとえば、次の例は、<code>ARRAY</code>という名前のオブジェクトのメンバのデータフィールドの値を取得する、右辺の<code>[]</code>演算子の簡単なオーバーロードを示しています。</p>
+            <p class="Code">FUNCTION myObj::_overloadBracketsRightSide, isRange, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (MAX(isRange) GT 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN, 'Subscript Ranges are not allowed'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF N_ELEMENTS(sub1) THEN retVal = self-&gt;ARRAY[sub1]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF N_ELEMENTS(sub2) THEN retVal = [retVal, self-&gt;ARRAY[sub2]]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF N_ELEMENTS(sub3) THEN retVal = [retVal, self-&gt;ARRAY[sub3]]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, retVal</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>オブジェクトクラス<code>myObj</code>に、配列のデータを含む<code>ARRAY</code>という名前のメンバのデータフィールドがあるとすると、次の行は<code>myObj</code>オブジェクトを作成し、配列の3番目の要素を出力します。</p>
+            <p class="Code">obj = OBJ_NEW('myObj')</p>
+            <p class="Code">PRINT, obj[3]</p>
+            <p>この簡単な例では、添字の範囲は特に処理しておらず、ユーザが指定した最初の3つの添字だけを取得していることに注意してください。より実際的な例については、<a href="example__overloading_arr.html#obj_operators_3013489070_1001052">例: 配列のインデックスの構文のオーバーロード</a>を参照してください。</p>
+            <h2 class="API"><a name="obj_operators_3013489070_1000201"></a><a name="obj_operators_3013489070_58030"></a>_overloadBracketsLeftSideプロシージャ</h2>
+            <p>等号の左辺で使う場合の<code>[]</code>演算子の動作をオーバーロードするには、ユーザが用意するメソッドを、最小4個、最大11個の入力引数を受け付けるプロシージャにする必要があります。</p>
+            <p><code>_overloadBracketsLeftSide</code>オブジェクトメソッドのシグネチャは次のとおりです。</p>
+            <p class="Code">PRO className::_overloadBracketsLeftSide, objRef, rValue, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;isRange, sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;.</p>
+            <p class="Code">END</p>
+            <p>最初の引数は、インデックスを指定するオブジェクト参照の変数です（これは暗黙の<i>self</i>引数と同じオブジェクト参照で、特別な状況でだけ使います。このオブジェクト参照が役立つ場面については、<a href="#obj_operators_3013489070_1000327">オブジェクト参照の置き換え</a>を参照してください）。2番目の引数には、等号の右辺で指定した値が入ります。3番目の引数には、ユーザが指定したインデックスの値ごとに1つの要素を持つベクタが入ります。各要素は、対応する入力引数がスカラのインデックスの値またはインデックスの配列の場合は0、添字の範囲の場合は1です（詳しくは、<a href="#obj_operators_3013489070_1000311">添字の範囲</a>を参照してください）。4番目から11番目の引数は、ユーザが指定したインデックスの値です。</p>
+            <p>たとえば、次の例は、<code>ARRAY</code>という名前のオブジェクトのメンバのデータフィールドの値を置き換える、左辺の<code>[]</code>演算子の簡単なオーバーロードを示しています。</p>
+            <p class="Code">PRO myObj::_overloadBracketsLeftSide, objRef, rValue, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;isRange, sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (MAX(isRange) GT 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Subscript Ranges are not allowed'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (N_ELEMENTS(sub1) &amp;&amp; N_ELEMENTS(rValue) GT 0) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;THEN self-&gt;ARRAY[sub1] = rValue[0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (N_ELEMENTS(sub2) &amp;&amp; N_ELEMENTS(rValue) GT 1) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;THEN self-&gt;ARRAY[sub2] = rValue[1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>オブジェクトクラス<code>myObj</code>に、配列のデータを含む<code>ARRAY</code>という名前のメンバのデータフィールドがあるとすると、次の行は<code>myObj</code>オブジェクトを作成し、配列の3番目の要素を値<code>22</code>で置き換えます。</p>
+            <p class="Code">obj = OBJ_NEW('myObj')</p>
+            <p class="Code">obj[3] = 22</p>
+            <p>この簡単な例では、添字の範囲は特に処理しておらず、ユーザが指定した最初の2つの添字だけを使って配列に値を入れていることに注意してください。</p>
+            <h2 class="API">配列のインデックスのメソッドの実装</h2>
+            <p>以下の節では、配列のインデックス演算子をオーバーロードするときに考慮すべき主な点について説明します。</p>
+            <h3><a name="obj_operators_3013489070_1000299"></a><a name="obj_operators_3013489070_43276"></a>複数の次元</h3>
+            <p>IDLの配列のインデックスの表記では、最大64次元の配列を扱えます。オブジェクトメソッドには同様の制限はありませんが、配列のインデックス演算子のオーバーロードのメソッドも、同じく64次元の配列を扱えるように作成するのが賢明です。メソッドが64次元すべてを受け付ける場合でも、オーバーロードした演算子のエンドユーザが2つ以上の次元を指定する必要はないことに注意してください。</p>
+            <p>オーバーロードした配列のインデックス演算子の呼び出しで使われた次元の引数の数は、<i>isRange</i>位置パラメータの要素の数を数えると判断できます。</p>
+            <p>たとえば、<i>isRange</i>ベクタに3つの値が入っている場合、ユーザは（通常の配列のインデックスの構文では3次元の配列に当たる）3つのインデックスの値を指定しています。<i>sub1</i>パラメータには最初の次元のインデックスの値が、<i>sub2</i>パラメータと<i>sub3</i>パラメータには2番目と3番目の次元のインデックスの値が入ります。</p>
+            <p>ユーザが特定の引数を指定したかどうかを知る必要がある場合は、別の方法として、<a href="../../ref/n_elements.html#N_830853741_953695">N_ELEMENTS</a>関数を使えます。N_ELEMENTS関数は、現在の実行スコープで未定義の名前付き変数に対して呼び出すと0を返します。そのため、次のコードは、</p>
+            <p class="Code">IF N_ELEMENTS(sub3) THEN ...</p>
+            <p>ユーザが変数<code>sub3</code>の値を指定した場合にだけ実行されます（この手法の例については、<a href="#obj_operators_3013489070_1000184">_overloadBracketsRightSide関数</a>の関数の例を参照してください）。</p>
+            <h3><a name="obj_operators_3013489070_1000311"></a><a name="obj_operators_3013489070_45203"></a>添字の範囲</h3>
+            <p>インデックスの角かっこの中で部分配列を表す方法は6つあります。この部分配列の構文については、<a href="../creating-idl-programs/components-of-the-idl-language/combining_array_subscrip.html#arrays_3727706888_515307">配列の添字の組み合わせ</a>で説明しています。</p>
+            <p><i>isRange</i>の要素の値は、インデックスの参照の種類を表します。値1（TRUE）は、対応する<i>sub*</i>パラメータに範囲の式が入っていることを意味し、値0（FALSE）は、対応する<i>sub*</i>パラメータが変数または式であることを意味します。</p>
+            <p>ユーザがインデックスの値の1つとして範囲の式を指定した場合、対応する<i>sub*</i>パラメータには、範囲の式の個々の要素で構成される3要素の配列が入ります。たとえば、ユーザが次の範囲の式を指定したとすると、</p>
+            <p class="Code">object[2:6]</p>
+            <p>（通常は配列の要素3～7の選択を示します）、<code>_overloadBracketsRightSide</code>メソッドまたは<code>_overloadBracketsLeftSide</code>メソッドへの<code>sub1</code>引数の値は、次のベクタになります。</p>
+            <p class="Code">[ 2, 6, 1]</p>
+            <p>ここで、<code>sub1</code>配列の最初の2つの要素は範囲の開始と終了のインデックスを示し、3番目の要素は<i>刻み幅</i>を示します。</p>
+            <p>ユーザが範囲の2番目の値にアスタリスクを指定した場合は、</p>
+            <p class="Code">object[2:*]</p>
+            <p>（通常は配列の要素3から配列の最後までの選択を示します）、<code>_overloadBracketsRightSide</code>メソッドまたは<code>_overloadBracketsLeftSide</code>メソッドへの<code>sub1</code>引数の値は、次の配列になります。</p>
+            <p class="Code">[ 2, -1, 1]</p>
+            <p>最後に、ユーザが刻み幅の値を付けて範囲を指定した場合は、</p>
+            <p class="Code">object[2,*,3]</p>
+            <p>（通常は要素3から配列の最後まで3つおきの要素の選択を示します）、<code>_overloadBracketsRightSide</code>メソッドまたは<code>_overloadBracketsLeftSide</code>メソッドへの<code>sub1</code>引数の値は、次の配列になります。</p>
+            <p class="Code">[ 2, -1, 3]</p>
+            <p>次のようなコードを使うと、オーバーロードした配列のインデックスのメソッドで、インデックスの値が範囲の式かスカラかを判断し、値を適切に処理できます。</p>
+            <p class="Code">; Determine if an index value is a range expression,</p>
+            <p class="Code">; or a simple variable or constant expression.</p>
+            <p class="Code">; If a range expression, parse the string further</p>
+            <p class="Code">FOR I = 0, N_ELEMENTS(isRange) - 1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF isRange[i] THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; ...code to parse the range expression...</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; ...code to parse the variable or constant expression...</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <h3><a name="obj_operators_3013489070_1000327"></a><a name="obj_operators_3013489070_65814"></a>オブジェクト参照の置き換え</h3>
+            <p>オブジェクトクラスで配列のインデックス演算子をオーバーロードできるのは、非常に特殊な例外を1つ除いて、オーバーロードした<code>[]</code>演算子がオブジェクトの<i>配列</i>には適用されないからです。つまり、変数にオブジェクトの配列が入っている場合、その変数に配列のインデックスの構文を使うと、配列の中の1つ以上のオブジェクトで配列のインデックス演算子がオーバーロードされていても、通常の配列のインデックスの動作になります。</p>
+            <p class="Code">myVariable = OBJARR(10)</p>
+            <p class="Code">HELP, myVariable[3]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    OBJREF    = &lt;NullObject&gt;</p>
+            <p>これは、<code>myVariable</code>の3番目の要素にヌルオブジェクト参照が入っていることを示しています。</p>
+            <p>しかし、（<a href="#obj_operators_3013489070_1000184">_overloadBracketsRightSide関数</a>で説明したもののように）配列のインデックスをオーバーライドするクラスのスカラのオブジェクトに同じ構文を使うと、</p>
+            <p class="Code">myVariable = OBJ_NEW('myObj')</p>
+            <p class="Code">HELP, myVariable[3]</p>
+            <p>IDLは次のような出力をします。</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     =      0.000000</p>
+            <p>ここで理解しておくべき重要な点は、IDLがオブジェクトの配列とスカラのオブジェクトの違いを知っていて、オーバーロードした配列のインデックスのメソッドをスカラのオブジェクトにだけ使うことです。</p>
+            <p>上で述べた特殊な例外は、要素が1つだけの配列に関するものです。IDLにとって、1要素の配列はスカラと同じで、スカラは常に配列のインデックス0を使って参照できます。これを確かめるには、次のことを試してください。</p>
+            <p class="Code">a = 10<br>PRINT, a<br>PRINT, a[0]<br>HELP, a, a[0]</p>
+            <p>変数<code>a</code>はスカラとして定義されていますが、<code>a</code>に添字0を付けても同じ値が得られることに注意してください。</p>
+            <p>このIDLの機能は、オブジェクト参照を含むすべての変数に当てはまります。そのため、変数<code>myObject</code>にオブジェクト参照が入っている場合、「むき出しの」変数名と、同じ変数名に添字0を付けたものは同じものです。</p>
+            <p class="Code">myObject = OBJ_NEW('IDL_Container')<br>HELP, myObject<br>HELP, myObject[0]</p>
+            <p>これは、配列のインデックス演算子のオーバーロードで興味深い問題を生じます。配列のインデックス演算子をオーバーロードするオブジェクトクラスがあり、次の構文を使うとします。</p>
+            <p class="Code">someObject[0] = value</p>
+            <p>IDLの配列のインデックスの規則からは、<code>value</code>が<code>someObject</code>を完全に<i>置き換える</i>と期待するのが妥当でしょう。しかし、このオブジェクトクラスでは配列のインデックス演算子をオーバーロードしているため、置き換えは<code>_overloadBracketsLeftSide</code>プロシージャで行う必要があります。ここで、そのメソッドの最初の位置パラメータ（<i>objRef</i>）が役に立ちます。</p>
+            <p>オブジェクト参照を実際に別のものに置き換えるには、<code>_overloadBracketsLeftSide</code>プロシージャメソッドの中で実際の変数を使える必要があります。暗黙の<i>self</i>変数を新しい値で置き換えても機能しません。selfはメソッド自体のスコープの中でしか使えず、呼び出し元のルーチンに返せないからです。</p>
+            <p>次の例は、ユーザがインデックス0を指定した場合に、<i>objRef</i>引数を使って元のオブジェクトを完全に置き換えるものです。</p>
+            <p class="Code">PRO myObj::_overloadBracketsLeftSide, objRef, rValue, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;isRange, sub1, sub2, sub3, sub4, sub5, sub6, sub7, sub8</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF N_ELEMENTS(isRange) EQ 1 &amp;&amp; (sub1 EQ 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Replacing original object with specified value'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;objRef = rValue</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RETURN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, 'Leaving original object unchanged'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>オーバーロードした配列のインデックス演算子で、1要素の配列の構文をサポートする必要はないことを覚えておいてください。スカラのオブジェクトを配列の表記で参照しないのであれば、<code>_overloadBracketsLeftSide</code>プロシージャでこの動作を実装する必要はなく、<i>objRef</i>引数の値を使う必要もありません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Overloading_the_Array_In.html">https://www.nv5geospatialsoftware.com/docs/Overloading_the_Array_In.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Overloading_the_Array_In.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

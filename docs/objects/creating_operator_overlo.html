@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演算子のオーバーロードのメソッドの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Creating_Operator_Overlo.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Creating_Operator_Overlo.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_operators_3013489070_999111"></a><a name="obj_operators_3013489070_73382"></a>演算子のオーバーロードのメソッドの作成</h1>
+            <p>オブジェクトの演算子をオーバーロードするには、次のようにします。</p>
+            <ol>
+                <li value="1">IDL_Objectクラスを継承して、クラスで演算子のオーバーロードを有効にします。詳しくは、<a href="../../class/idl_object.html">IDL_Object</a>を参照してください。</li>
+                <li value="2">演算子の動作を定義し直す<code>_overload*</code>メソッドをオブジェクトに追加します。有効なオーバーロードの演算子のメソッドの名前は、<a href="overloadable_operators.html">オーバーロードできる演算子</a>に示しています。</li>
+            </ol>
+            <h2 class="API">二項演算子</h2>
+            <p>二項演算子では、ユーザが用意するメソッドを、2つの入力引数を受け付ける関数にする必要があります。演算子の左側の値が最初の引数として、右側の値が2番目の引数として渡されます。その演算子の<code>_overload</code>メソッドを定義している最も左のオブジェクトが、暗黙のself引数として渡されます。関数は任意の値を返せます。</p>
+            <p>たとえば、次の例は、ビット単位のAND演算子の簡単なオーバーロードを示しています。両方のオペランドがオブジェクトの場合は1を、一方のオペランドだけがオブジェクトの場合は0を返します。</p>
+            <p class="Code">FUNCTION className::_overloadAND, arg1, arg2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, (SIZE(arg1, /TYPE) EQ 11) &amp;&amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(SIZE(arg2, /TYPE) EQ 11) ? 1 : 0</p>
+            <p class="Code">END</p>
+            <h2 class="API">単項演算子</h2>
+            <p>ほとんどの単項演算子では、ユーザが用意するメソッドを、引数を受け付けない関数にする必要があります。演算の対象のオブジェクトが、暗黙のself引数として使われます。たとえば、次の例は、<code>-</code>（符号反転）演算子の簡単なオーバーロードを示しています。オブジェクトが実際のクラスのものであることを否定する文字列を返します。</p>
+            <p class="Code">FUNCTION className::_overloadMinusUnary</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp; RETURN, 'I am not a '+OBJ_CLASS(self)</p>
+            <p class="Code">END</p>
+            <h2 class="API">情報ルーチン</h2>
+            <p>オーバーロードできる情報ルーチン（HELP、PRINT、SIZE）では、ユーザが用意するメソッドを、それぞれの情報ルーチンに適した値を返す関数にする必要があります。</p>
+            <h4>HELP</h4>
+            <p><code>_overloadHelp</code>メソッドは、1つの文字列の引数（HELPプロシージャに渡された変数の名前）を受け付け、文字列または文字列の配列を返す必要があります。返した値は、HELPプロシージャの出力としてコンソールに出力されます。例:</p>
+            <p class="Code">FUNCTION className::_overloadHelp, Varname</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;class = OBJ_CLASS(self)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;text = 'The '+Varname+' variable is an object of class '+class</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, text</p>
+            <p class="Code">END</p>
+            <h4>PRINT</h4>
+            <p><code>_overloadPrint</code>メソッドは、任意のデータタイプの変数を返せます。返した値はPRINTプロシージャに渡され、デフォルトの書式で出力されます。たとえば、次のメソッドの定義は、</p>
+            <p class="Code">FUNCTION className::_overloadPrint</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;self-&gt;GetProperty, OBJ_DATA = data</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, data</p>
+            <p class="Code">END</p>
+            <p>オブジェクトのOBJ_DATAプロパティの値を出力します。</p>
+            <h4>SIZE</h4>
+            <p><code>_overloadSize</code>メソッドは、オブジェクトが1次元以上の配列であるかのように、オブジェクトの各「次元」の要素の数を指定するスカラまたはベクタを返す必要があります。たとえば、次のメソッドの定義は、オブジェクトのOBJ_DATAフィールドに入っている変数の次元を返します。</p>
+            <p class="Code">FUNCTION className::_overloadSize</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;self-&gt;GetProperty, OBJ_DATA = data</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, SIZE(data, /DIMENSIONS)</p>
+            <p class="Code">END</p>
+            <p><code>_overloadSize</code>メソッドが返す値は、SIZEプロシージャが、オブジェクトの要素の数、次元の数、各次元のサイズを組み立てるのに使います。SIZEが報告するその他の値（データタイプのコードやタイプの名前など）は、<code>_overloadSize</code>メソッドでは変わりません。</p>
+            <p>N_ELEMENTS関数は、<code>_overloadSize</code>メソッドが返す値の積を、オブジェクトの要素の総数として返すことに注意してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Creating_Operator_Overlo.html">https://www.nv5geospatialsoftware.com/docs/Creating_Operator_Overlo.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Creating_Operator_Overlo.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

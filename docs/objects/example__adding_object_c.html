@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例: オブジェクトの色の値の加算 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Example__Adding_Object_C.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Example__Adding_Object_C.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_operators_3013489070_999198"></a><a name="obj_operators_3013489070_42128"></a>例: オブジェクトの色の値の加算</h1>
+            <p>この節に示すcolorCircle_docオブジェクトの定義と演算子のオーバーロードのコードは、プロシージャファイル<code>colorcircle_doc__define.pro</code>に含まれており、IDLのディストリビューションの<code>examples/doc/objects</code>サブディレクトリにあります。IDLのエディタのウィンドウでファイルを表示するには、IDLのコマンドラインで.EDIT colorcircle_doc__define.proと入力します。</p>
+            <p>前の例は、プラス（+）演算子を素直に実装したものでした。ただし、オーバーロードした演算子のルーチンを実装して、あまり明白でない処理や、さらには暗黙の演算とまったく関係のない処理を行うこともできます。この例では、プラス（+）演算子を実装して、円のオブジェクトの色を変更します。</p>
+            <p><code>colorcircle_doc__define.pro</code>にある次のコードは、colorCircle_docオブジェクトと、オーバーロードしたプラス演算子のメソッドを定義します。</p>
+            <p class="Code">; Initialize a colorCircle_doc object. Use an IDLgrPolygon to </p>
+            <p class="Code">; create the actual circle, using the color value specified at</p>
+            <p class="Code">; creation. If present, the POSITION keyword is used to position</p>
+            <p class="Code">; multiple circles so that they do not overlap.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION colorCircle_doc::Init, COLOR=Color, POSITION=position</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;position = (N_ELEMENTS(position) EQ 0) ? 0 : position</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;x = SIN(2*!PI/100 * FINDGEN(100))+position*3</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;y = COS(2*!PI/100 * FINDGEN(100))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;v = self-&gt;IDLgrPolygon::Init(x, y, COLOR=Color)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, v</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Overload the "+" (plus) operator for the colorCircle_doc object</p>
+            <p class="Code">; Adding two colorCircle_doc objects sums the colors</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION colorCircle_doc::_overloadplus, input1, input2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Return to the calling routine if an error occurs</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ON_ERROR, 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;msg = 'Specify ColorCircle objects or three-element vectors'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Only perform the addition if the input arguments are of the</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; correct form -- either a colorCircle_doc object or a</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; three-element [r,g,b] vector.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (SIZE(input1, /TYPE) EQ 11) &amp;&amp; OBJ_ISA(input1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'colorCircle_doc') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input1-&gt;GETPROPERTY, COLOR=c1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (N_ELEMENTS(input1) EQ 3) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c1 = input1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE, msg, LEVEL=0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (SIZE(input2, /TYPE) EQ 11) &amp;&amp; OBJ_ISA(input2, $ </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'colorCircle_doc') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;input2-&gt;GETPROPERTY, COLOR=c2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (N_ELEMENTS(input2) EQ 3) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c2 = input2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MESSAGE, msg, LEVEL=0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Here we assume an additive light model, where each color</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; channel is the sum of the inputs' color channels.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; The sum can not be greater than 255.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;c3 = (FIX(c1) + c2) &lt; 255</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Create a new colorCircle_doc object with the new color,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; and return a reference to the object.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oNew=OBJ_NEW('colorCircle_doc', COLOR=c3, POSITION=2)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, oNew</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the colorCircle_doc object</p>
+            <p class="Code">; Note that this class inherits from both the IDLgrPolygon</p>
+            <p class="Code">; and IDL_Object classes.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO colorCircle_doc__define</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;STRUCT = { colorCircle_doc, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INHERITS IDLgrPolygon, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INHERITS IDL_Object }</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>&nbsp;</p>
+            <p>次のコードは、2つのcolorCircle_docオブジェクトを足し、結果をXOBJVIEWで表示します。</p>
+            <p class="Code">; Create some colorCircle_doc objects<br><br>CircleA = ColorCircle_doc(COLOR=[255,0,0], POSITION=0)<br>CircleB = ColorCircle_doc(COLOR=[0,0,255], POSITION=1)<br><br>; Add the objects<br>CircleC = CircleA + CircleB</p>
+            <p class="Code">PRINT, CircleC.color<br><br>; Create a model to hold the graphic objects<br>oCircleModel = OBJ_NEW('IDLgrModel', LIGHTING=0)<br><br>; Add the objects to the model<br>oCircleModel.Add, CircleA<br>oCircleModel.Add, CircleB<br>oCircleModel.Add, CircleC<br><br>; Draw the view with XOBJVIEW<br>XOBJVIEW, oCircleModel, /BLOCK, $<br>&nbsp;&nbsp;&nbsp;TITLE='Object Overloading--Color Addition'</p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Example__Adding_Object_C.html">https://www.nv5geospatialsoftware.com/docs/Example__Adding_Object_C.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Example__Adding_Object_C.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

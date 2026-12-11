@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シェーダオブジェクトの紹介 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/IntroShaders.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IntroShaders.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>シェーダオブジェクトの紹介</h1>
+            <p>シェーダプログラムは、OpenGLシェーディング言語（GLSL）で書かれたユーザ定義のプログラムで、グラフィックスカードのGPU（グラフィックスプロセッシングユニット）で実行されます。このトピックでは、IDLでシェーダプログラムを使う手順の概要を説明します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLでシェーダプログラムを利用するには、グラフィックスカードがOpenGL 2.0の機能をサポートし、最新のドライバがインストールされている必要があります。</p>
+            <p>シェーダプログラムを使うと、IDLのオブジェクトのプロパティを通して利用できる固定機能のレンダリングパイプラインでは得られない結果を得られます。たとえば、<a href="../../../class/idlgrpolygon.html">IDLgrPolygon</a>を作成し、COLORプロパティを緑に、SHADINGプロパティをフラットに設定すると、OpenGLがフラットシェーディングの緑のポリゴンのレンダリングを引き受けます。それ以上細かい制御はできません。しかし、シェーダプログラムを使うと、はるかに細かく制御でき、照明やテクスチャの効果をピクセル単位で設定できます。</p>
+            <p>グラフィックスシステムの中でのシェーダプログラムのやり取りを次の図に示します。グラフィックスカードのGPUは、固定機能のコードとシェーダプログラムのコードの実行を切り替えます。</p>
+            <p>
+                <img src="../../../img/2bb7ff32f06c0489.png" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>シェーダプログラムの属性は、すべての固定機能の属性（オブジェクトのプロパティを使って定義したもの）より優先されます。IDLのオブジェクトグラフィックスで青い球を定義しても、緑の球を描画するシェーダプログラムを定義した場合は、シェーダプログラムに適したハードウェアのサポートがあれば、表示される球は緑になります。</p>
+            <h2>頂点シェーダとフラグメントシェーダ</h2>
+            <p>シェーダプログラムは、<b>頂点シェーダ</b>と<b>フラグメントシェーダ</b>という2つの必須の部分で構成されるため、非常に柔軟に設定できます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>フラグメントはピクセルと同じものですが、深度などの追加の情報を持っています。</p>
+            <p>OpenGLに組み込まれたシェーダプログラムのコンパイラは、頂点シェーダとフラグメントシェーダを別々にコンパイルしてから、それらをリンクして完全なシェーダプログラムを作ります。</p>
+            <p>シェーダプログラムが有効なとき、OpenGLは、現在描画しているプリミティブの頂点ごとに1回、頂点シェーダプログラムを呼び出します。頂点について期待される位置の情報（<i>x, y, z, w</i>）のほかに、色、法線、テクスチャ座標、照明などの関連する情報も使えます。頂点、接続、変換の情報を使ってプリミティブが組み立てられます。プリミティブはラスタライズされ、頂点による表現がピクセルによる表現に変換されます。これによって、フラグメントが決まります。</p>
+            <p>OpenGLは、グラフィックスデバイス上で変更しようとするピクセルごとに、フラグメントシェーダを呼び出します。フラグメントシェーダは、頂点プログラムから得られる情報と独自の計算に従って、ピクセルの色を決めます。シェーダプログラムでは、フラグメント単位の照明の効果を適用するために法線を計算することもできます。その後、ピクセルの描画に使う色をOpenGLに伝えます。</p>
+            <p>
+                <img src="../../../img/81663ae1e1ada9d9.png" alt="">
+            </p>
+            <p>前の図に示したプリミティブでは、OpenGLは、三角形の各角について1回ずつ、合計3回頂点シェーダを呼び出し、三角形が覆うピクセルごとに1回フラグメントシェーダプログラムを呼び出します。頂点の属性は、頂点の接続と、フラグメントの頂点からの距離に基づいて、フラグメント全体にわたって補間されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IntroShaders.html">https://www.nv5geospatialsoftware.com/docs/IntroShaders.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IntroShaders.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

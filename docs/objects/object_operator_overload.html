@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オブジェクトの演算子のオーバーロードの概要 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Object_Operator_Overload.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Object_Operator_Overload.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_operators_3013489070_998687"></a><a name="obj_operators_3013489070_39858"></a>オブジェクトの演算子のオーバーロードの概要</h1>
+            <p>ルーチンとコードをオブジェクトにまとめることは強力なプログラミングの手法ですが、オブジェクトを基本的なタイプのように扱えると便利なこともあります。たとえば、2つのオブジェクトのプロパティを足すには、オブジェクト指向プログラミングでは、プロパティにアクセスするメソッドを呼び出し、返された値を足し、その値を（場合によっては、作成する必要のある3つ目のオブジェクトのプロパティに）格納する必要があります。演算子のオーバーロードを使うと、この複雑になりがちなコードをオブジェクトメソッドに移し、標準の演算子の構文で呼び出せます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトの演算子のオーバーロードを使うには、オペランドの少なくとも1つがオブジェクトである必要があります。単項演算子の場合は、オペランドが、オーバーロードした演算子のメソッドを定義するスカラのオブジェクトである必要があります。二項演算子の場合は、オペランドの少なくとも1つが、オーバーロードした演算子のメソッドを定義するスカラのオブジェクトである必要があり、もう1つのオペランドは任意のタイプにできます。</p>
+            <p>たとえば、<code>lengthObject</code>という名前のオブジェクトクラスがあり、その各インスタンスにLENGTHプロパティがあるとします。2つの<code>lengthObject</code>があるとき、LENGTHプロパティが最初の2つの合計に等しい3つ目のオブジェクトを作成するには、次のようにします。</p>
+            <p class="Code">oLengthC = OBJ_NEW('lengthObject')</p>
+            <p class="Code">oLengthA-&gt;GETPROPERTY, LENGTH = lengthA</p>
+            <p class="Code">oLengthB-&gt;GETPROPERTY, LENGTH = lengthB</p>
+            <p class="Code">oLengthC-&gt;SETPROPERTY, LENGTH = lengthA + lengthB</p>
+            <p>この操作を頻繁に行う場合は、プロパティの取得と設定の詳細を処理するオブジェクトメソッドを作成するとよいでしょう。たとえば、<code>lengthObject</code>クラスに、次のように<code>AddLengths</code>メソッドを作成できます。</p>
+            <p class="Code">PRO lengthObject::AddLengths, oLengthA, oLengthB</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthA-&gt;GETPROPERTY, LENGTH = lengthA</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthB-&gt;GETPROPERTY, LENGTH = lengthB</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;self-&gt;SETPROPERTY, LENGTH = lengthA + lengthB</p>
+            <p class="Code">END</p>
+            <p>このメソッドを用意すると、長さを足すコードは次のようになります。</p>
+            <p class="Code">oLengthC = OBJ_NEW('lengthObject')</p>
+            <p class="Code">oLengthC-&gt;AddLengths, oLengthA, oLengthB</p>
+            <p>オブジェクトの演算子のオーバーロードを使うと、さらに簡単にできます。<code>AddLengths</code>メソッドの代わりに、<code>lengthObject</code>のプラス（+）演算子の演算子オーバーロードのメソッドを書くと、長さのオブジェクトを単純な変数のように足せます。</p>
+            <p class="Code">oLengthC = oLengthA + oLengthB</p>
+            <p>独自に書いたオーバーロードしたプラスのメソッドが、指定したオブジェクトの読み書き、新しい<code>lengthObject</code>の作成、新しいオブジェクトのLENGTHプロパティへの合計の格納の詳細を処理します。この例では、演算子オーバーロードのメソッドは次のようになるでしょう。</p>
+            <p class="Code">FUNCTION lengthObject::_overloadPlus, oLengthA, oLengthB</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthC = OBJ_NEW('lengthObject')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthA-&gt;GETPROPERTY, LENGTH = lengthA</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthB-&gt;GETPROPERTY, LENGTH = lengthB</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oLengthC-&gt;SETPROPERTY, LENGTH = lengthA + lengthB</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, oLengthC</p>
+            <p class="Code">END</p>
+            <p>このオブジェクトクラスの+演算子をオーバーロードすると、LENGTHの値を足すコードの複雑さをオブジェクトクラス自体に移し、上位レベルのコードを大幅に簡単にできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLの標準の演算子のすべてをオーバーロードできるわけではありません。詳しくは、<a href="overloadable_operators.html">オーバーロードできる演算子</a>を参照してください。</p>
+            <h2 class="API">情報を返すルーチンのオーバーロード</h2>
+            <p>暗黙の出力、PRINT/PRINTF、HELP、SIZE、N_ELEMENTSの各ルーチンを、オーバーロードしたオブジェクトで呼び出すと、これらのルーチンは、返す情報をオブジェクトの適切な<code>_overload</code>メソッドに問い合わせます。独自の<code>_overload</code>メソッドを書いて、これらのルーチンが返す情報を変更できます。これらのルーチンのオーバーロードについては、<a href="overloading_the_size_and.html#obj_operators_3013489070_1005910">SIZE関数とN_ELEMENTS関数のオーバーロード</a>と<a href="overloading_the_help_and.html#obj_operators_3013489070_1008312">HELPプロシージャとPRINTプロシージャのオーバーロード</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Object_Operator_Overload.html">https://www.nv5geospatialsoftware.com/docs/Object_Operator_Overload.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Object_Operator_Overload.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

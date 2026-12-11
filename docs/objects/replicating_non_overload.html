@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オーバーロードした演算子のメソッドでのオーバーロードしない動作の再現 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Replicating_Non_Overload.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Replicating_Non_Overload.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_operators_3013489070_999891"></a><a name="obj_operators_3013489070_57633"></a>オーバーロードした演算子のメソッドでのオーバーロードしない動作の再現</h1>
+            <p>IDL_Objectクラスには、オーバーロードできる各演算子のデフォルトの動作を実装した標準のオブジェクトメソッドがあります。これらのデフォルトのメソッドは、オーバーロードのメソッドのコードを簡単にするために用意されており、演算子オーバーロードのメソッドの中で自由に呼び出せます。</p>
+            <p>たとえば、オブジェクトで関係演算子の等価（EQ）演算子をオーバーロードするとします。特定の条件では演算子が独自の動作をし、それ以外のときは等価をテストするとします。独自の動作のためにはローカルのオブジェクトの<code>_overloadEQ</code>メソッドを実装する必要がありますが、一般的な等価の処理には、継承した<code>IDL_Object::_overloadEQ</code>メソッドを呼び出せます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトがIDL_Objectのサブクラスで、ある演算子に独自の演算子オーバーロードのメソッドを追加していない場合は、その演算子のデフォルトのメソッドが呼び出されます。</p>
+            <p>たとえば、両方のオペランドがオーバーロードしたクラスのインスタンスの場合にだけ、EQ演算子に独自の動作をさせたいとします。クラスの<code>_overloadEQ</code>メソッドには、次のようなコードを入れます。</p>
+            <p class="Code">IF OBJ_ISA(Left,'myClass') &amp;&amp; OBJ_ISA(Right,'myClass') THEN BEGIN</p>
+            <p class="Code">... custom behavior here ...</p>
+            <p class="Code">ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, IDL_Object::_overloadEQ(Left, Right)</p>
+            <p class="Code">ENDELSE</p>
+            <p>ここで、<i>Left</i>と<i>Right</i>は、EQ演算子に渡される2つのオペランドです。両方がクラス<code>myClass</code>のインスタンスの場合は、独自の動作が呼び出されます。オペランドの一方がクラス<code>myClass</code>のインスタンスでない場合は、スーパークラス（IDL_Object）の<code>_overloadEQ</code>メソッドを明示的に呼び出して、デフォルトの動作を呼び出します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Replicating_Non_Overload.html">https://www.nv5geospatialsoftware.com/docs/Replicating_Non_Overload.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Replicating_Non_Overload.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

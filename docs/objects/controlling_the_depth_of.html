@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビューでのオブジェクトの深度の制御 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Controlling_the_Depth_of.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Controlling_the_Depth_of.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="obj_graphics_348174843_1018311"></a><a name="obj_graphics_348174843_43356"></a>ビューでのオブジェクトの深度の制御</h1>
+            <p>グラフィックスのレンダリングでは、深度バッファは、グラフィックスデバイスが管理する深度の値の配列（ピクセルごとに1つの値）で、各ピクセルにレンダリングされたプリミティブの深度を記録します。通常、視覚的に正しいシーンを作るために、すでに描画されたほかのオブジェクトの後ろにあるオブジェクトを描画しないようにするのに使います。IDLでは、深度の値が小さいほど、見る人に近くなります。</p>
+            <p>深度バッファのプロパティを使うと、オブジェクトグラフィックスのプリミティブが深度バッファからどのように影響を受けるかを、より細かく制御できます。深度バッファによってレンダリングから除外されるプリミティブ、除外の方法、深度バッファを更新できるプリミティブを制御できます。</p>
+            <p>深度バッファの制御は、テスト関数を使うか、バッファを完全に無効にして行います。深度テスト関数は、グラフィックスデバイスが、ピクセルを画面に描画するかどうかを判断するのに使う論理比較の関数です。この判断は、深度バッファに現在格納されている深度の値と、そのピクセルの位置でのプリミティブの深度に基づいて行われます。</p>
+            <p>テスト関数は、オブジェクトの各ピクセルに適用されます。オブジェクトのピクセルは、そのピクセルでのオブジェクトの深度が、そのオブジェクトに設定されたテスト関数に合格した場合に描画されます。ピクセルが深度テストに合格すると、そのピクセルの深度バッファの値も、ピクセルの深度の値に更新されます。</p>
+            <p>使えるテスト関数は次のとおりです。</p>
+            <ul>
+                <li>INHERIT: 親のモデルやビューに設定されたテスト関数を使います。</li>
+                <li>NEVER: 常に不合格です。</li>
+                <li>LESS: オブジェクトのピクセルの深度が、深度バッファの値より小さい場合に合格します。</li>
+                <li>EQUAL: オブジェクトのピクセルの深度が、深度バッファの値と等しい場合に合格します。</li>
+                <li>LESS OR EQUAL: オブジェクトのピクセルの深度が、深度バッファの値以下の場合に合格します。</li>
+                <li>GREATER: オブジェクトのピクセルの深度が、深度バッファの値より大きい場合に合格します。</li>
+                <li>NOT EQUAL: オブジェクトのピクセルの深度が、深度バッファの値と等しくない場合に合格します。</li>
+                <li>GREATER OR EQUAL: オブジェクトのピクセルの深度が、深度バッファの値以上の場合に合格します。</li>
+                <li>ALWAYS: 常に合格します</li>
+            </ul>
+            <p>IDLのデフォルトはLESSです。よく使う値はLESSとLESS OR EQUALで、見る人に近いプリミティブを描画できます。</p>
+            <p>深度テスト関数を無効にすると、深度バッファの値に対して深度をテストせずに、すべてのプリミティブを画面に描画できます。深度テストを無効にすると、グラフィックスデバイスは、実質的に画家のアルゴリズムを使って画面を更新します。つまり、ある位置に最後に描画した項目が表示されたまま残ります。深度テスト関数のALWAYSは、深度テストを無効にするのと同じ結果になります。</p>
+            <p>さらに、深度バッファの更新を無効にすることもできます。深度バッファへの書き込みを無効にすると、プリミティブがフレームバッファに描画されるときに、深度の情報が更新されなくなります。このようなプリミティブは、後でその位置に描画されたほかのプリミティブが、それがないかのように上に描画されるという意味で、保護されていません。</p>
+            <p>ほとんどの可視化オブジェクトには、深度バッファに関する次のプロパティがあります。</p>
+            <ul>
+                <li>DEPTH_TEST_DISABLE</li>
+                <li>DEPTH_TEST_FUNCTION</li>
+                <li>DEPTH_WRITE_DISABLE</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Controlling_the_Depth_of.html">https://www.nv5geospatialsoftware.com/docs/Controlling_the_Depth_of.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Controlling_the_Depth_of.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

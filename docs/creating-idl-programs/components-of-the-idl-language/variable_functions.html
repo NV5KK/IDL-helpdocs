@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変数の関数の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Variable_Functions.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Variable_Functions.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>変数の関数の作成</h1>
+            <p>このドキュメントでは、変数の関数の作成方法について説明します。次も参照してください。</p>
+            <ul>
+                <li><a href="variable_functions_using.html">変数の関数と属性の使用</a></li>
+                <li><a href="../../reference-material/functional-list/variable_functions_list.html">変数の関数と属性の一覧</a></li>
+            </ul>
+            <h3>クラスの継承</h3>
+            <p>IDLの任意のデータタイプ（構造体とオブジェクトを除く）について、独自の関数を作成できます。変数のクラスの継承構造は次のとおりです。</p>
+            <p>&nbsp;</p>
+            <p>
+                <img src="../../../img/4f3e97fad8cbc387.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>新しい関数は、IDLのデータタイプのクラス（IDL_Byteなど）や、そのスーパークラス（IDL_Integer、IDL_Number、IDL_Variable）のどれにでも作成できます。</p>
+            <p>新しい関数を作成してIDLのパスに追加すると、その関数は、IDLのセッションの中で、そのデータタイプのすべての変数ですぐに使えるようになります。また、関数がスーパークラスのいずれかにある場合は、その関数はすべてのサブクラスで使えるようになります。例:</p>
+            <ul>
+                <li><code>IDL_Float::Fraction</code>という名前の関数を作成すると、<code>::Fraction</code>関数はFLOAT型のすべての変数で使えます。</li>
+                <li><code>IDL_Number::IsWhole</code>という名前の関数を作成すると、<code>::IsWhole</code>関数はIDLのすべての数値のデータタイプで使えます。</li>
+                <li><code>IDL_Variable::Save</code>という名前の関数を作成すると、<code>::Save</code>関数はIDLのすべての変数（構造体とオブジェクトを除く）で使えます。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>変数のメソッドは、プロシージャではなく、すべて関数である必要があります。</p>
+            <h3>引数とキーワード</h3>
+            <p>変数の関数のシグネチャは次のようにします。</p>
+            <p class="Code">function Class::MyFunction, variable [, arg2, arg3, ...] [KEYWORD=keyword, ...]</p>
+            <p class="Code_Indented">compile_opt IDL2, STATIC</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>最初の引数には、常に、関数を呼び出すのに使った変数が設定されます。そのほかの引数とキーワードは、いくつでも持たせられます。</p>
+            <p>関数を静的メソッドとするには、必ず"compile_opt STATIC"を使ってください。</p>
+            <h3>例: IDL_Variableの関数</h3>
+            <p>IDLの任意の変数（構造体とオブジェクトを除く）をJSONの文字列に変換し、必要に応じてその文字列をファイルに保存する、<code>IDL_Variable::Serialize</code>という名前の関数を作成します。次のコードを作成し、"<code>idl_variable__serialize.pro</code>"という名前のファイルに保存します。</p>
+            <p class="Code">function IDL_Variable::Serialize, variable, FILE=file</p>
+            <p class="Code_Indented">; Use STATIC to mark this as a static method</p>
+            <p class="Code_Indented">compile_opt IDL2, STATIC</p>
+            <p class="Code_Indented">ON_ERROR, 2</p>
+            <p class="Code_Indented">; Convert the variable to a JSON string.</p>
+            <p class="Code_Indented">; If type is a pointer, then dereference.</p>
+            <p class="Code_Indented">result = JSON_SERIALIZE((variable.tname eq 'POINTER') ? $</p>
+            <p class="Code_Indented2">*variable : variable)</p>
+            <p class="Code_Indented">; Optionally save the JSON to a file.</p>
+            <p class="Code_Indented">if (ISA(file)) then begin</p>
+            <p class="Code_Indented2">OPENW, lun, file, /GET_LUN</p>
+            <p class="Code_Indented2">PRINTF, lun, result</p>
+            <p class="Code_Indented2">FREE_LUN, lun</p>
+            <p class="Code_Indented">endif</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>次に例を示します。</p>
+            <p class="Code">IDL&gt; data = FINDGEN(3,2)</p>
+            <p class="Code">IDL&gt; HELP, data.Serialize()</p>
+            <p class="Code">IDL&gt; PRINT, data.Serialize()</p>
+            <p class="Code">[[0.0,1.0,2.0],[3.0,4.0,5.0]]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = '[[0.0,1.0,2.0],[3.0,4.0,5.0]]'</p>
+            <p class="Code">[[0.0,1.0,2.0],[3.0,4.0,5.0]]</p>
+            <p>同じ関数を、文字列の配列を入力にして使います。</p>
+            <p>IDL&gt; arr = ['abc', 'def', 'ghi', 'idl']</p>
+            <p>IDL&gt; void = arr.Serialize(FILE='mydata.json')</p>
+            <h3>例: IDL_Stringの関数</h3>
+            <p>次に、JSONの文字列を受け取って、IDLの変数に戻す関数を作成します。次のコードを作成し、"<code>idl_string__parsejson.pro</code>"という名前のファイルに保存します。</p>
+            <p class="Code">function IDL_String::ParseJSON, json</p>
+            <p class="Code_Indented">; Use STATIC to mark this as a static method</p>
+            <p class="Code_Indented">compile_opt IDL2, STATIC</p>
+            <p class="Code_Indented">ON_ERROR, 2</p>
+            <p class="Code_Indented">result = JSON_PARSE(json, /TOARRAY, /TOSTRUCT)</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p>ここでは、有効なJSONの文字列を受け取り、関数を呼び出します。</p>
+            <p class="Code">IDL&gt; json = '{"key1":0.0, "key2":[1,2,3], "key3":true}'</p>
+            <p class="Code">IDL&gt; result = json.ParseJSON()</p>
+            <p class="Code">IDL&gt; help, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">** Structure &lt;107234a0&gt;, 3 tags, length=40, data length=33, refs=1:</p>
+            <p class="Code_Indented">KEY1            DOUBLE          0.00000000</p>
+            <p class="Code_Indented">KEY2            LONG64    Array[3]</p>
+            <p class="Code_Indented">KEY3            BOOLEAN   true (1)</p>
+            <h2 class="API">関連項目</h2>
+            <ul>
+                <li><a href="variable_functions_using.html"></a><a href="variable_functions_using.html">変数の関数と属性の使用</a></li>
+                <li><a href="../../reference-material/functional-list/variable_functions_list.html"></a><a href="../../reference-material/functional-list/variable_functions_list.html">変数の関数と属性の一覧</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Variable_Functions.html">https://www.nv5geospatialsoftware.com/docs/Variable_Functions.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Variable_Functions.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

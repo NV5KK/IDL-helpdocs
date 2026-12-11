@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATRIX_MULTIPLY | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MATRIX_MULTIPLY.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MATRIX_MULTIPLY.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MATRIX_MULTIPLY </h1>
+            <p>MATRIX_MULTIPLY関数は、2つの（転置されている可能性のある）配列に対して、IDLの#演算子の計算を行います。転置の操作（必要な場合）は乗算と同時に行われるので、メモリを節約でき、操作の速度も上がります。配列を転置しない場合、MATRIX_MULTIPLYは#演算子を使うのと同じです。</p>
+            <h3><a name="M_824365677_960665_PageTOC_MATRIX_MULTIPLY_"></a>#演算子とMATRIX_MULTIPLYの比較</h3>
+            <p>次の表は、さまざまな操作を、#演算子とMATRIX_MULTIPLY関数でそれぞれどのように行うかを示しています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>#演算子</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>機能</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A # B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>matrix_multiply(<i>A</i>, <i>B</i>)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>transpose(A) # B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>matrix_multiply(<i>A</i>, <i>B</i>, /ATRANSPOSE)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A # transpose(B)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>matrix_multiply(<i>A</i>, <i>B</i>, /BTRANSPOSE)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>transpose(A) # transpose(B)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>matrix_multiply(<i>A</i>, <i>B</i>, /ATRANSPOSE, /BTRANSPOSE)</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MATRIX_MULTIPLYは、##演算子の代わりにも使えます。たとえば、A&nbsp;##&nbsp;BはMATRIX_MULTIPLY(<i>B</i>, <i>A</i>)と同じで、A&nbsp;##&nbsp;TRANSPOSE(B)はMATRIX_MULTIPLY(<i>B</i>,&nbsp;<i>A</i>,&nbsp;/ATRANSPOSE)と同じです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MATRIX_MULTIPLYは、浮動小数点と複素数の入力に対しては<a href="blas_gemm.html">BLAS_GEMM</a>を呼び出します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MATRIX_MULTIPLY( <i>A</i>, <i>B</i> [,&nbsp;/ATRANSPOSE] [,&nbsp;/BTRANSPOSE] [, /NAN])</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果のタイプは、入力のタイプによって決まります。バイトまたは整数の配列の場合、結果は、結果を格納できる1つ大きい整数のタイプになります（たとえば、バイト、整数、ロング整数の入力では、ロング整数のタイプが返されます）。浮動小数点の場合、結果は入力と同じタイプになります。</p>
+            <p>転置しない場合、結果の配列の列数は1つ目の配列と同じで、行数は2つ目の配列と同じです。2つ目の配列の列数は、1つ目の配列の行数と同じでなければなりません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>引数AとBがベクタの場合、C = MATRIX_MULTIPLY(<i>A</i>, <i>B</i>)は、<i>C<sub>ij </sub></i>= <i>A<sub>i</sub></i><i>B<sub>j</sub></i>となる行列です。数学的には、これは外積と同じで、通常はAÄBと表記されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>行列の乗算の左のオペランドです。2より高い次元は無視されます。</p>
+            <h3 class="Argument">B</h3>
+            <p>行列の乗算の右のオペランドです。2より高い次元は無視されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ATRANSPOSE</h3>
+            <p>このキーワードを設定すると、<i>A</i>の転置を使って乗算します。</p>
+            <h3 class="Keyword">BTRANSPOSE</h3>
+            <p>このキーワードを設定すると、<i>B</i>の転置を使って乗算します。</p>
+            <h3 class="Keyword">NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEEの浮動小数点の値<i>NaN</i>または<i>Infinity</i>があるかどうかを調べます。値が<i>NaN</i>または<i>Infinity</i>の要素は、0と同じように扱われます。</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>整数の入力では、右のオペランド（B）を行（BTRANSPOSEを設定した場合は列）のブロックに分割して、スレッド処理を行います。Bのオペランドが1次元のベクタの配列の場合、スレッド処理は使われません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.0</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>NANキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="matrix_power.html">MATRIX_POWER</a>, <a href="blas_gemm.html">BLAS_GEMM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MATRIX_MULTIPLY.html">https://www.nv5geospatialsoftware.com/docs/MATRIX_MULTIPLY.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MATRIX_MULTIPLY.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

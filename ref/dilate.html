@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DILATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DILATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DILATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="D_843829869_747869"></a><a name="D_843829869_30529"></a>DILATE </h1>
+            <p>DILATE関数は、2値画像とグレースケール画像の両方に対して、モルフォロジーの膨張演算子を実装します。</p>
+            <p>この関数の詳細は、下の<a href="#D_843829869_1002920">DILATEの使用</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのインストール先の<code>help/pdf</code>ディレクトリにある「Eroding and Dilating Image Objects」（<i>Image Processing in IDL</i>の第9章）も参照してください。</p>
+            <h3><a name="D_843829869_676650_Keywords_DILATE__"></a>例1</h3>
+            <p>この例では、グレースケール画像を値100でしきい値処理し、2値画像を作成します。その結果を、DILATE演算子とERODE演算子を使って、3 x 3ピクセルの正方形の形状演算子で「オープニング」します。その効果として、形状演算子より小さい穴、島、半島が取り除かれます。</p>
+            <p class="Code">; Create a 400x400 byte array</p>
+            <p class="Code">A=BYTSCL(DIST(400))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Threshold and make binary image:</p>
+            <p class="Code">B = A GE 100</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the shape operator:</p>
+            <p class="Code">S = REPLICATE(1, 3, 3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; "Opening" operator:</p>
+            <p class="Code">C = DILATE(ERODE(B, S), S)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Show the result:</p>
+            <p class="Code">TVSCL, C</p>
+            <p>そのほかの例については、このトピックの末尾近くにある<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = DILATE( <i>Image</i>, <i>Structure</i> [,&nbsp;<i>X<sub>0</sub></i> [,&nbsp;<i>Y<sub>0</sub></i> [,&nbsp;<i>Z<sub>0</sub></i>]]] [,&nbsp;/<a href="#D_843829869_984770">CONSTRAINED</a> [,&nbsp;<a href="#D_843829869_984751">BACKGROUND</a>=<i>value</i>]] [,&nbsp;/<a href="#D_843829869_984614">GRAY</a> [,&nbsp;/<a href="#D_843829869_984778">PRESERVE_TYPE</a> | ,&nbsp;/<a href="#D_843829869_984780">UINT</a> | ,&nbsp;/<a href="#D_843829869_984782">ULONG</a>]] [,&nbsp;<a href="#D_843829869_984617">VALUES</a>=<i>array</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>DILATE関数は、構造化要素<i>Structure</i>による<i>Image</i>の膨張を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>膨張を行う1次元、2次元、または3次元の配列です。パラメータがバイト型でない場合は、一時的なバイト型のコピーが作られます。GRAYキーワードとVALUESキーワードのどちらも指定しない場合、画像は2値画像として扱われ、0以外のピクセルはすべて1と見なされます。</p>
+            <h3 class="Argument">Structure</h3>
+            <p>構造化要素を表す1次元、2次元、または3次元の配列です。要素は2値として解釈され、値は0か0以外のどちらかです。この引数の次元の数は、<i>Image</i>と同じでなければなりません。</p>
+            <h3 class="Argument">X<sub class="italic">0</sub>, Y<sub class="italic">0</sub>, Z<sub class="italic">0</sub></h3>
+            <p>構造化要素の原点の1次元、2次元、または3次元の座標を指定するオプションのパラメータです。省略すると、原点は中心（[<i>N<sub>x</sub></i>/2], [<i>N<sub>y</sub></i>/2], [<i>N<sub>z</sub></i>/2]）に設定されます。ここで、<i>N<sub>x</sub></i>、<i>N<sub>y</sub></i>、<i>N<sub>z</sub></i>は構造化要素の配列の次元です。原点は構造化要素の中になくてもかまいません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="D_843829869_984751"></a><a name="D_843829869_984751_Keywords_DILATE__"></a>BACKGROUND</h3>
+            <p>このキーワードには、制約付きモードで膨張を行うときに背景と見なすピクセル値を設定します。デフォルト値は0です。</p>
+            <h3 class="Keyword"><a name="D_843829869_984770"></a><a name="D_843829869_984770_Keywords_DILATE__"></a>CONSTRAINED</h3>
+            <p>このキーワードを設定し、グレースケールの膨張を選んでいる場合、膨張のアルゴリズムは制約付きモードで動作します。このモードでは、出力画像の移動先のピクセルの現在の値がBACKGROUNDのピクセル値と一致する場合にだけ、そのピクセルが通常のグレースケールの膨張の規則で決まる値に設定されます。出力画像のピクセルがBACKGROUNDの値以外の値に一度設定されると、そのピクセルは変わりません。</p>
+            <h3 class="Keyword"><a name="D_843829869_984614"></a><a name="D_843829869_984614_Keywords_DILATE__"></a>GRAY</h3>
+            <p>このキーワードを設定すると、2値ではなくグレースケールの膨張を行います。<i>Structure</i>パラメータの0以外の要素が、構造化要素（近傍）の形を決めます。VALUESを指定しない場合、構造化要素の要素はすべて0になり、近傍の最大値の演算子になります。</p>
+            <h3 class="Keyword"><a name="D_843829869_984778"></a><a name="D_843829869_984778_Keywords_DILATE__"></a>PRESERVE_TYPE</h3>
+            <p>このキーワードを設定すると、入力配列と同じタイプを返します。このキーワードは、GRAYキーワードを設定している場合にだけ適用されます。</p>
+            <h3 class="Keyword"><a name="D_843829869_984780"></a><a name="D_843829869_984780_Keywords_DILATE__"></a>UINT</h3>
+            <p>このキーワードを設定すると、符号なし整数の配列を返します。このキーワードは、GRAYキーワードを設定している場合にだけ適用されます。</p>
+            <h3 class="Keyword"><a name="D_843829869_984782"></a><a name="D_843829869_984782_Keywords_DILATE__"></a>ULONG</h3>
+            <p>このキーワードを設定すると、符号なしロング整数の配列を返します。このキーワードは、GRAYキーワードを設定している場合にだけ適用されます。</p>
+            <h3 class="Keyword"><a name="D_843829869_984617"></a><a name="D_843829869_984617_Keywords_DILATE__"></a>VALUES</h3>
+            <p>構造化要素の値を指定する、<i>Structure</i>と同じ次元の配列です。このパラメータを指定すると、グレースケールの膨張になります。結果の各ピクセルは、VALUEの対応する要素と<i>Image</i>のピクセル値の和の最大値です。得られる和が255より大きい場合、戻り値は255になります。</p>
+            <h2 class="API"><a name="D_843829869_1002920"></a><a name="D_843829869_984597_PageTOC_DILATE_"></a><a name="D_843829869_24115"></a>DILATEの使用</h2>
+            <p>数理モルフォロジーは、形状に基づいてデジタル画像を処理する方法です。このトピックについての議論は、このページの範囲を超えます。参考文献としては、Haralick, Sternberg, and Zhuang, “Image Analysis Using Mathematical Morphology,” <i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, Vol. PAMI-9, No. 4, July, 1987, pp. 532-550をお勧めします。この説明の多くは、この論文から引用しています。</p>
+            <p>簡単に言うと、DILATE関数は、構造化要素<i>Structure</i>による<i>Image</i>の膨張を返します。この演算子は、一般に「fill」、「expand」、「grow」と呼ばれます。構造化要素以下のサイズの「穴」を埋めるのに使えます。</p>
+            <p>各ピクセルが1か0の2値画像で使う場合、膨張はたたみ込みに似ています。画像の各ピクセルに、構造化要素の原点を重ねます。画像のピクセルが0以外の場合は、構造化要素の各ピクセルを「or」演算子で結果に加えます。</p>
+            <p>構造化要素<i>B</i>による画像<i>A</i>の膨張を<i>A</i><span style="font-family: 'Symbol'">Å</span><i>B</i>で表すと、膨張は次のように定義できます。</p>
+            <p>
+                <img src="../img/afb00a0864a3148a.jpg" alt="">
+                
+            </p>
+            <p>ここで、<i>(A)</i><sub>b </sub>は、<i>A</i>を<i>b</i>だけ平行移動したものを表します。直感的には、<i>B</i>の0以外の各要素<i>b<sub>i,j </sub></i>について、<i>A</i>を<i>i,j</i>だけ平行移動し、「or」演算子で<i>C</i>に加えます。たとえば、次のようになります。</p>
+            <p>
+                <img src="../img/0383e2e2c3d44226.jpg" alt="">
+                
+            </p>
+            <p>この例では、構造化要素の原点は(0,0)にあります。</p>
+            <p>グレースケール画像（常にバイト型に変換される）で使う場合、DILATE関数は、和の集合の最大値をとることで実現されます。これを使うと、構造化要素で近傍の形を指定した、近傍の最大値の演算子を簡単に実装できます。</p>
+            <h4>オープニングとクロージング</h4>
+            <p>構造化要素<i>K</i>による画像<i>B</i>の<i>オープニング</i>は、(<i>B</i><span style="font-family: 'Symbol'">Å</span><i>K</i>) <span style="font-family: 'Symbol'">Å</span><i>K</i>と定義されます。<i>K</i>による<i>B</i>の<i>クロージング</i>は、(<i>B</i>Å<i>K</i>) Ä<i>K </i>と定義されます。ここで、Äの記号は、IDLのERODE関数で実装される収縮の演算子を表します。</p>
+            <p>Haralick<i>ら</i>が述べているように、膨張と収縮を繰り返し適用した結果、構造化要素より小さい特定の画像の細部が取り除かれ、抑制されなかった特徴は全体的な幾何学的なゆがみを受けません。たとえば、円板の構造化要素で画像をオープニングすると、輪郭が滑らかになり、細い地峡が切れ、小さな島や鋭い頂点・岬が取り除かれます。</p>
+            <p>円板の構造化要素で画像をクロージングすると、輪郭が滑らかになり、細い切れ目や細長い湾がつながり、小さな穴が取り除かれ、輪郭の隙間が埋まります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらの処理には、MORPH_OPENとMORPH_CLOSEも使えます。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="D_843829869_989855_Keywords_DILATE__"></a>例2</h3>
+            <p>グレースケール画像では、DILATEは、構造化要素で近傍の形を指定した、近傍の最大値をとります。構造化要素が配列の外にはみ出す要素は、値が不定になります。たとえば、次の画像と構造化要素があるとします。</p>
+            <p class="Code">image = BYTE([2,1,3,3,3,3,1,2])</p>
+            <p class="Code">s = [1,1]</p>
+            <p>DILATEの呼び出しで構造化要素の原点を指定しない場合、原点はデフォルトで構造化要素の幅の半分、この場合は1になります。そのため、画像の配列の最初の要素では、構造化要素は次の図のように画像と重なります。</p>
+            <p>
+                <img src="../img/8782e92839c0c0bc.gif" style="margin-left: 64.80432px;margin-top: 1.59192px;margin-right: 1.123932px;margin-bottom: 0.5875233px;" alt="">
+            </p>
+            <p>このため、DILATEの結果の最初の要素は不定の値になります。端の値が重要な場合は、すべての次元で、構造化要素が配列の外にはみ出す要素の数だけ、画像を0で埋める（パディングする）必要があります。この場合は、画像の先頭に0を1つ埋める必要があります。構造化要素が<code>s=[1,1,1,1]</code>で、原点に2を指定した場合、構造化要素は次のように画像と重なります。</p>
+            <p>
+                <img src="../img/a8bf8ff4f460765a.gif" style="margin-left: 58.27392px;margin-right: 0.8690376px;margin-bottom: 0.4953625px;" alt="">
+            </p>
+            <p>そのため、画像の先頭に少なくとも2つ、末尾に少なくとも1つの0を埋める必要があります。その後、パディングした画像に対して膨張の操作を行い、結果からパディングを取り除きます。</p>
+            <p>次のコードは、この方法を示しています。</p>
+            <p class="Code">image = BYTE([2,1,3,3,3,3,1,2])<br>s = [1,1] ; Structuring element<br>PRINT, 'Image: '<br>PRINT, image<br><br>PRINT, 'Dilation using no padding: '<br>PRINT, DILATE(image, s, /GRAY)<br><br>result = DILATE([0, image], s, /GRAY)<br>PRINT, 'Dilation using padding: '<br>PRINT, result[1:N_ELEMENTS(image)]<br></p>
+            <p>IDLの出力:</p>
+            <p class="Code">Image: </p>
+            <p class="Code">   2   1   3   3   3   3   1   2</p>
+            <p class="Code">Dilation using no padding: </p>
+            <p class="Code">   1   3   3   3   3   3   2   2</p>
+            <p class="Code">Dilation using padding: </p>
+            <p class="Code">   2   3   3   3   3   3   2   2</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="erode.html">ERODE</a>, <a href="morph_close.html">MORPH_CLOSE</a>, <a href="morph_distance.html">MORPH_DISTANCE</a>, <a href="morph_gradient.html">MORPH_GRADIENT</a>, <a href="morph_hitormiss.html">MORPH_HITORMISS</a>, <a href="morph_open.html">MORPH_OPEN</a>, <a href="morph_thin.html">MORPH_THIN</a>, <a href="morph_tophat.html">MORPH_TOPHAT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DILATE.html">https://www.nv5geospatialsoftware.com/docs/DILATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DILATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

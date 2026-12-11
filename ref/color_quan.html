@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLOR_QUAN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/COLOR_QUAN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/COLOR_QUAN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">COLOR_QUAN </h1>
+            <p>COLOR_QUAN関数は、TrueColorの画像を量子化し、標準の疑似カラーのディスプレイで画像を表示するための疑似カラーの画像とパレットを返します。出力の画像とパレットの色数は、2～256色です。</p>
+            <p>COLOR_QUANは、最大2<sup>24</sup>色のパレットを含むことのできるDecomposedカラー（TrueColor）の画像を、赤、緑、青のカラーベクタとともに8ビットの画像に正確に変換するという一般的な問題を解決します。この変換は、次のような場合に便利です。</p>
+            <ul>
+                <li>使える色数が256色以下に制限されている疑似カラーのディスプレイで画像を表示する</li>
+                <li>GIF画像など、8ビットの画像形式のファイルを作成する</li>
+            </ul>
+            <h3>COLOR_QUANの使用</h3>
+            <p>2つのカラー量子化の方法のいずれかを使えます。</p>
+            <ul>
+                <li>方法1は、元の色の分布を最も正確に表すN色を見つけようとする統計的な方法です。このアルゴリズムは、<i>Computer Graphics</i>, Volume 16, Number 3（1982年7月）、297ページの「Color Image Quantization for Frame Buffer Display」で説明されている、メディアンカットアルゴリズムの変形を使います。要求された色数が得られるまで、色空間をより小さな直方体に繰り返し分割します。</li>
+            </ul>
+            <p class="indent">その後、元の色を最も近い出力の色に対応付け、元の画像を新しいパレットに再サンプリングします。必要に応じて、フロイド・スタインバーグのカラーディザリングを行います。得られる疑似カラーの画像とパレットは、通常、元の画像をよく近似します。</p>
+            <p class="indent">出力のパレットの色数は、デフォルトでは、現在選択されているグラフィックス出力デバイスが対応している色数です。色数は、COLORSキーワードパラメータで指定することもできます。</p>
+            <ul>
+                <li>方法2は、キーワードパラメータCUBEを設定して選び、3次元の色空間を等しい体積の立方体に分割します。各色の軸がCUBE個に分割され、CUBE<sup>3</sup>個の立方体になります。元の入力画像は、量子化誤差を隣接するピクセルに分散させるフロイド・スタインバーグのディザリングを使って、この色空間にサンプリングされます。</li>
+            </ul>
+            <p class="indent">CUBEの方法には、作成されるカラーテーブルが入力画像に依存しないので、量子化した複数の画像を同時に表示できるという利点があります。統計的な方法では、通常、見た目のよい結果が得られ、全体の誤差も小さくなります。</p>
+            <p>COLOR_QUANでは、一連の画像に同じ色の対応付けを使えます。下のGET_TRANSLATIONキーワード、MAP_ALLキーワード、TRANSLATIONキーワードの説明を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードの断片は、ピクセルインターリーブのTrueColorの画像をディスクのファイルから読み込み、128色のパレットを使って現在のグラフィックスディスプレイに表示します。</p>
+            <p class="Code">; Read in a TrueColor image.<br><br>file = FILEPATH('glowing_gas.jpg', $<br><br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data'])<br><br>READ_JPEG, file, image<br><br><br><br>; Tell IDL to use a maximum of 256 colors and load<br><br>; a greyscale color map.<br><br>DEVICE, GET_DECOMPOSED=orig_decomposed, DECOMPOSED=0<br><br>LOADCT, 0<br><br><br><br>; Create a quantized version of the image, using a<br><br>; maximum of 128 colors. Load the resulting color arrays<br><br>; into the current color table.<br><br>quantized_image=COLOR_QUAN(image, 1, r, g, b, COLORS=128)<br><br>TVLCT, r, g, b<br><br><br><br>; Display information about the original and<br><br>; quantized image arrays.<br><br>HELP, image, quantized_image<br><br><br><br>; Display the original TrueColor alongside the<br><br>; quantized image.<br><br>WINDOW, XSIZE=700, YSIZE=371<br><br>TV, image, 0, /TRUE<br><br>TV, quantized_image, 1<br><br><br><br>; Reset IDL to the original device setting<br><br>DEVICE, DECOMPOSED=orig_decomposed</p>
+            <p>画像を216個の等しい体積のカラーキューブに量子化するには、COLOR_QUANの呼び出しを次のように置き換えます。</p>
+            <p class="Code">quantized_image=COLOR_QUAN(image, 1, r, g, b, CUBE=6)</p>
+            <p>量子化した画像をGIFファイルにエクスポートするには、次のようにします。</p>
+            <p class="Code">WRITE_GIF, 'path/to/file', quantized_image, r, g, b</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = COLOR_QUAN(<i> Image_R</i>, <i>Image_G</i>, <i>Image_B</i>, <i>R</i>, <i>G</i>, <i>B</i>)</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = COLOR_QUAN( <i>Image</i>, <i>Dim</i>, <i>R</i>, <i>G</i>, <i>B </i>) </p>
+            <p><b>キーワード:</b> [,&nbsp;<a href="#C_854643309_676177">COLORS</a>=<i>integer</i>{2 to 256}] [,&nbsp;<a href="#C_854643309_676179">CUBE</a>={2 | 3 | 4 | 5 | 6} | , <a href="#C_854643309_676185">GET_TRANSLATION</a>=<i>variable</i> [,&nbsp;/MAP_ALL]] [,&nbsp;/<a href="#C_854643309_676181">DITHER</a>] [,&nbsp;<a href="#C_854643309_676183">ERROR</a>=<i>variable</i>] [,&nbsp;<a href="#C_854643309_676189">TRANSLATION</a>=<i>vector</i>]</p>
+            <p>入力画像のパラメータは、3つの別々の色成分の配列（<i>Image_R</i>、<i>Image_G</i>、<i>Image_B</i>）として渡すか、3つの成分すべてを含む3次元の配列<i>Image</i>と、色がインターリーブされている次元を示すスカラー<i>Dim</i>として渡します。</p>
+            <h2 class="API">戻り値</h2>
+            <p>2～256色からなる疑似カラーの画像を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image_R, Image_G, Image_B</h3>
+            <p>DecomposedカラーのTrueColorの画像の赤、緑、青の成分を含む配列です。最良の結果を得るには、入力画像を0～255の範囲にスケーリングしてください。</p>
+            <h3 class="Argument">Image</h3>
+            <p>TrueColorの画像の3つの成分すべてを含む3次元の配列です。</p>
+            <h3 class="Argument">Dim</h3>
+            <p><i>Image</i>パラメータでの色のインターリーブの方法を示すスカラーです。値1はピクセルによるインターリーブ（3, <i>n</i>,<i> m</i>）、値2は行によるインターリーブ（<i>n</i>, 3, <i>m</i>）、値3は画像によるインターリーブ（<i>n</i>, <i>m</i>, 3）を示します。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p>出力のパレットの赤、緑、青の成分を含む、3つの出力のバイト配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_676177"></a>COLORS</h3>
+            <p>出力のパレットの色数です。この値は2以上256以下でなければなりません。デフォルトは、現在のグラフィックス出力デバイスが対応している色数です。</p>
+            <h3 class="Keyword"><a name="C_854643309_676179"></a>CUBE</h3>
+            <p>このキーワードを設定すると、色空間がCUBE<sup>3</sup>個の立方体に分割され、入力画像はそれに量子化されます。この結果には、常にフロイド・スタインバーグのディザリングが適用されます。CUBEの値は2～6の範囲で、出力の色数は2<sup>3 </sup>= 8色から6<sup>3 </sup>= 216色になります。このキーワードを設定すると、COLORSキーワード、DITHERキーワード、ERRORキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="C_854643309_676181"></a>DITHER</h3>
+            <p>このキーワードを設定すると、出力画像にディザリングを行います。ディザリングを行うと、特に比較的少ない色数を使う場合に、出力画像の見た目がよくなることがあります。</p>
+            <h3 class="Keyword"><a name="C_854643309_676183"></a>ERROR</h3>
+            <p>このオプションのキーワードには、名前付き変数を設定します。量子化誤差の尺度が返されます。この誤差は、元の画像と出力画像の対応する色の間の、RGB空間でのユークリッド距離の2乗に比例します。</p>
+            <h3 class="Keyword"><a name="C_854643309_676185"></a>GET_TRANSLATION</h3>
+            <p>このキーワードには、（TrueColorの画像の）元のRGBの組と、得られる疑似カラーのインデックスとの対応付けをベクタとして返す名前付き変数を設定します。CUBEを設定している場合は、このキーワードを使わないでください。</p>
+            <h3 class="Keyword"><a name="C_854643309_676187_Keywords_COLOR_QUAN__"></a>MAP_ALL</h3>
+            <p>このキーワードを設定すると、可能なすべてのRGBの組から疑似カラーのインデックスへの対応付けを確立します。このキーワードは、GET_TRANSLATIONも指定している場合にだけ設定してください。可能なすべての色を対応付けると、計算時間が長くなり、得られる色の一致の品質がわずかに下がることに注意してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_676189"></a>TRANSLATION</h3>
+            <p>このキーワードには、以前にGET_TRANSLATIONキーワードを使ってCOLOR_QUANを呼び出して得た、変換インデックスのベクタを設定します。得られる画像は、このベクタを使って量子化されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="pseudo.html">PSEUDO</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/COLOR_QUAN.html">https://www.nv5geospatialsoftware.com/docs/COLOR_QUAN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/COLOR_QUAN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

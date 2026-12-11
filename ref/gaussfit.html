@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAUSSFIT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GAUSSFIT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GAUSSFIT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_749954"></a><a name="G_845992557_49956"></a>GAUSSFIT </h1>
+            <p>GAUSSFIT関数は、3～6個の未知のパラメータを持つ関数<i>f</i>&nbsp;(<i>x</i>)への非線形最小二乗フィットを計算します。<i>f</i>&nbsp;(<i>x</i>)は、ガウス関数と2次式の線形結合です。項の数は、キーワードパラメータNTERMSで制御します。</p>
+            <p>
+                <img src="../img/0df3676d60baff3d.png" alt="">
+            </p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>gaussfit.pro</code>にあります。</p>
+            <h2 class="API"><a name="G_845992557_871297"></a><a name="G_845992557_871297_PageTOC_GAUSSFIT_"></a>例</h2>
+            <p>次の例は、GAUSSFITを使って、NTERMS=3,4,5,6の4つの異なる関数にフィットする方法を示します。実際のデータを模擬するために、各関数にランダムなノイズを加えています。コードを「ex_gaussfit.pro」という名前のファイルに保存してください。</p>
+            <p class="Code">; Define the independent variable.</p>
+            <p class="Code">n = 101</p>
+            <p class="Code">x = (FINDGEN(n)-(n/2))/4</p>
+            <p class="Code">; Define the coefficients.</p>
+            <p class="Code">a = [4.0, 1.0, 2.0, 1.0, 0.25, 0.01]</p>
+            <p class="Code">print, 'Expect: ', a</p>
+            <p class="Code">z = (x - a[1])/a[2] ; Gaussian variable</p>
+            <p class="Code">seed = 123321 ; Pick a starting seed value</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">for nterms=3,6 do begin</p>
+            <p class="Code_Indented">; Define the dependent variables. Start with random noise.</p>
+            <p class="Code_Indented">y = 0.4*RANDOMN(seed, n)</p>
+            <p class="Code_Indented">; Use a switch statement so we fall through to each term.</p>
+            <p class="Code_Indented">switch nterms of</p>
+            <p class="Code_Indented">6: y = y + a[5]*x^2</p>
+            <p class="Code_Indented">5: y = y + a[4]*x</p>
+            <p class="Code_Indented">4: y = y + a[3]</p>
+            <p class="Code_Indented">3: y = y + a[0]*exp(-z^2/2)</p>
+            <p class="Code_Indented">endswitch</p>
+            <p class="Code_Indented">; Fit the data to the function, storing coefficients in</p>
+            <p class="Code_Indented">; coeff:</p>
+            <p class="Code_Indented">yfit = GAUSSFIT(x, y, coeff, NTERMS=nterms)</p>
+            <p class="Code_Indented">print, 'Result: ', coeff[0:nterms-1]</p>
+            <p class="Code_Indented">; Plot the original data and the fitted curve:</p>
+            <p class="Code_Indented">p1 = PLOT(x, y, TITLE='nterms='+STRTRIM(nterms,2), $</p>
+            <p class="Code_Indented2">LAYOUT=[4,1,nterms-2], CURRENT=(nterms gt 3), $</p>
+            <p class="Code_Indented2">DIMENSIONS=[800,200], MARGIN=[0.1,0.2,0.1,0.2])</p>
+            <p class="Code_Indented">p2 = PLOT(x, yfit, THICK=2, /OVERPLOT)</p>
+            <p class="Code">endfor</p>
+            <p class="Code">end</p>
+            <p>このプログラムをコンパイルして実行すると、IDLはこのページの冒頭のプロットを作成し、次の結果を出力します。</p>
+            <p class="Code">IDL&gt; .run ex_gaussfit</p>
+            <p class="Code">Expect: 4.00000 1.00000 2.00000 1.00000 0.250000 0.0100000</p>
+            <p class="Code">Result:       3.91262      1.05290      1.99806</p>
+            <p class="Code">Result:       4.04331      1.03996      2.06383     0.983630</p>
+            <p class="Code">Result:       4.24642      1.04692      1.95604     0.959738     0.242130</p>
+            <p class="Code">Result:       3.74969     0.934981      2.02861      1.10497     0.251669   0.00969010</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GAUSSFIT( <i>X</i>, <i>Y</i> [,&nbsp;<i>A</i>] [,&nbsp;<a href="#G_845992557_881490">CHISQ</a>=<i>variable</i>] [,&nbsp;<a href="#G_845992557_841704">ESTIMATES</a>=<i>array</i>] [,&nbsp;<a href="#G_845992557_841712">MEASURE_ERRORS</a>=<i>vector</i>] [,&nbsp;<a href="#G_845992557_889863">NTERMS</a>=<i>integer</i>{3 to 6}] [,&nbsp;<a href="#G_845992557_881498">SIGMA</a>=<i>variable</i>] [,&nbsp;<a href="#G_845992557_881500">YERROR</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、各<i>X</i>の値で評価した関数<i>f(x)</i>を含む、<i>X</i>と同じ長さのベクタです。フィットの係数は、引数<i>A</i>に返されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>独立変数の値を格納した<i>n</i>要素のベクタです。<i>X</i>には、整数型、浮動小数点型、倍精度浮動小数点型を使えます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数のベクタです。<i>X</i>と同じ長さにします。</p>
+            <h3 class="Argument">A</h3>
+            <p>フィットの係数<i>A</i>を格納する名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="G_845992557_881490"></a><a name="G_845992557_881490_Keywords_GAUSSFIT__"></a>CHISQ</h3>
+            <p>このキーワードには、適合度の統計量である換算カイ二乗の値を格納する名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="G_845992557_841704"></a><a name="G_845992557_841704_Keywords_GAUSSFIT__"></a>ESTIMATES</h3>
+            <p>このキーワードには、方程式のパラメータの初期推定値の配列を設定します。NTERMSキーワードを指定した場合、ESTIMATESの配列はNTERMS個の要素を持つ必要があります。NTERMSを指定しない場合、ESTIMATESの配列は6個の要素を持つ必要があります。ESTIMATESの配列を指定しない場合は、まず定数（NTERMS &gt;= 4の場合）または1次の項（NTERMS &gt;= 5の場合）を差し引いてから、ガウスの係数の簡単な推定値を作って、推定値を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ESTIMATES[2]（ガウス関数の幅）が0の場合、GAUSSFITは、この項の初期値の最良の推定値を自動的に計算します。</p>
+            <h3 class="Keyword"><a name="G_845992557_841712"></a><a name="G_845992557_841712_Keywords_GAUSSFIT__"></a>MEASURE_ERRORS</h3>
+            <p>このキーワードには、各点<i>Y</i>[<i>i</i>]の標準的な測定誤差を格納したベクタを設定します。このベクタは、<i>X</i>と<i>Y</i>と同じ長さでなければなりません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ガウス誤差（たとえば、測定器の不確かさ）の場合は、MEASURE_ERRORSに<i>Y</i>の各点の標準偏差を設定します。ポアソン重みや統計的な重みの場合は、MEASURE_ERRORSにSQRT(<i>Y</i>)を設定します。</p>
+            <h3 class="Keyword"><a name="G_845992557_889863"></a><a name="G_845992557_889863_Keywords_GAUSSFIT__"></a>NTERMS</h3>
+            <p>このキーワードには、フィットに使う関数を指定する、3～6の整数値を設定します。値は、下に示す関数に対応します。いずれの場合も、次のようになります。</p>
+            <h4>NTERMS=6</h4>
+            <p>
+                <img src="../img/c1dc4ee1e07f76ae.jpg" alt="">
+            </p>
+            <h4>NTERMS=5</h4>
+            <p>
+                <img src="../img/ca7b7ff8ca8403e8.jpg" alt="">
+            </p>
+            <h4>NTERMS=4</h4>
+            <p>
+                <img src="../img/eab17634825e0ec0.jpg" alt="">
+            </p>
+            <h4>NTERMS=3</h4>
+            <p>
+                <img src="../img/d585179029389067.jpg" alt="">
+            </p>
+            <p>これらのすべての場合で、<b>z</b>は次のように定義されます。</p>
+            <p>
+                <img src="../img/e463683fe919ad36.jpg" alt="">
+            </p>
+            <p>NTERMS=6がデフォルトの設定です。ここで、A<sub>0</sub>はガウス関数の高さ、A<sub>1</sub>はガウス関数の中心、A<sub>2</sub>はガウス関数の幅（標準偏差）、A<sub>3</sub>は定数項、A<sub>4</sub>は1次の項、A<sub>5</sub>は2次の項です。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ガウス関数の半値全幅（FWHM）は、2*SQRT(2*ALOG(2))*A2として計算できます。</p>
+            <h3 class="Keyword"><a name="G_845992557_881498"></a><a name="G_845992557_881498_Keywords_GAUSSFIT__"></a>SIGMA</h3>
+            <p>このキーワードには、返されるパラメータの1シグマの誤差の推定値を格納する名前付き変数を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MEASURE_ERRORSを省略した場合は、モデルがデータに対して正しいと仮定していることになり、そのため、独立した適合度の検定はできません。この場合、SIGMAに返される値には、SQRT(CHISQ/(<i>N</i>*<i>M</i>))が掛けられます。ここで、<i>N</i>は<i>X</i>の点の数、<i>M</i>は係数の数です。詳細は、<i>Numerical Recipes in C (Second Edition)</i>の15.2節を参照してください。</p>
+            <h3 class="Keyword"><a name="G_845992557_881500"></a><a name="G_845992557_881500_Keywords_GAUSSFIT__"></a>YERROR</h3>
+            <p>このキーワードに名前付き変数を設定すると、YFITとYの間の標準誤差が格納されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CHISQキーワード、SIGMAキーワード、YERRORキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MEASURE_ERRORSキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="comfit.html">COMFIT</a>, <a href="curvefit.html">CURVEFIT</a>, <a href="gauss2dfit.html">GAUSS2DFIT</a>, <a href="poly_fit.html#P_817877613_753815">POLY_FIT</a>, <a href="regress.html#R_822202989_1102676">REGRESS</a>, <a href="sfit.html#S_820040301_36073">SFIT</a>, <a href="svdfit.html#S_820040301_154010">SVDFIT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GAUSSFIT.html">https://www.nv5geospatialsoftware.com/docs/GAUSSFIT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GAUSSFIT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

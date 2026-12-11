@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRUCT_ASSIGN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/STRUCT_ASSIGN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/STRUCT_ASSIGN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_900692"></a><a name="S_820040301_15324"></a>STRUCT_ASSIGN </h1>
+            <p>IDLの「=」演算子では、構造体の値を別のタイプの構造体に代入できません。STRUCT_ASSIGNプロシージャは、ある構造体を別の構造体にフィールドごとにコピーする「緩い構造体の代入」を行います。フィールドは次の規則に従ってコピーされます。</p>
+            <ol>
+                <li value="1">コピー先の構造体にあってコピー元の構造体にないフィールドは、「ゼロクリア」されます（フィールドのタイプに応じて、0、空の文字列、ヌルポインタ、ヌルのオブジェクト参照に設定されます）。</li>
+                <li value="2">コピー元の構造体にあってコピー先の構造体にないフィールドは、何も通知されずに無視されます。</li>
+                <li value="3">コピー元とコピー先の両方の構造体にあるフィールドは、1つずつコピーされます。必要に応じて、タイプを一致させるための型変換が行われます。コピー元の構造体のフィールドのデータ要素が、コピー先の構造体の対応するフィールドより少ない場合は、コピー先の構造体のフィールドの「余分な」要素はゼロクリアされます。コピー元の構造体のフィールドの要素が、コピー先の構造体の対応するフィールドより多い場合は、余分な要素は何も通知されずに無視されます。</li>
+            </ol>
+            <p>緩い構造体の代入は、構造体の定義が変わった環境に、ディスクのファイルから構造体を復元する場合に特に便利です。詳細は、<a href="restore.html">RESTORE</a>プロシージャのRELAXED_STRUCTURE_ASSIGNMENTキーワードの説明を参照してください。構造体の定義の処理については、<a href="../docs/creating-idl-programs/components-of-the-idl-language/structures.html#Relaxed">緩い構造体の代入</a>で詳しく説明しています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>構造体のフィールドのタグ名では、大文字と小文字は区別されません。大文字と小文字にかかわらず、同じタグ名を持つ構造体のフィールドは一致すると見なされます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、2つの名前なし構造体を作成し、STRUCT_ASSIGNを使って1つ目の内容を2つ目に入れます。</p>
+            <p class="Code">source = { a:FINDGEN(4), b:12 }<br>dest = { a:INDGEN(2), c:20 }<br>STRUCT_ASSIGN, source, dest, /VERBOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% STRUCT_ASSIGN: &lt;Anonymous&gt; tag A is longer than destination.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;The end will be clipped.</p>
+            <p class="Code">% STRUCT_ASSIGN: Destination lacks &lt;Anonymous&gt; tag B. Not copied.</p>
+            <p>代入の後、<code>dest</code>のフィールドAには2要素の整数の配列[0, 1]が、フィールドCには整数0が入ります。<code>dest</code>にはフィールドBがないので、<code>source</code>のフィールドBはコピーされません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">STRUCT_ASSIGN, <i>Source</i>, <i>Destination</i>,&nbsp;/NOZERO,&nbsp;/VERBOSE</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Source</h3>
+            <p>構造体を含む名前付き変数または配列の要素で、その内容が<i>Destination</i>引数で指定した構造体に代入されます。STRUCT_ASSIGNをオブジェクトのメソッドの中で呼び出す場合、<i>Source</i>にはオブジェクト参照を指定できます。</p>
+            <h3 class="Argument">Destination</h3>
+            <p><i>Source</i>引数で指定した構造体の内容を入れる構造体を含む名前付き変数です。STRUCT_ASSIGNをオブジェクトのメソッドの中で呼び出す場合、<i>Destination</i>にはオブジェクト参照を指定できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">NOZERO</h3>
+            <p>通常、コピー先の構造体にあって、コピー元の構造体にないフィールドは0になります。NOZEROを設定すると、この動作を行わず、そのようなフィールドの元の内容を変更せずに残します。</p>
+            <h3 class="Keyword">VERBOSE</h3>
+            <p>このキーワードを設定すると、STRUCT_ASSIGNは、データのコピーを妨げる非互換性について情報メッセージを出力します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="create_struct.html">CREATE_STRUCT</a>, <a href="n_tags.html">N_TAGS</a>, <a href="tag_names.html">TAG_NAMES</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/structures.html">IDLの構造体</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/STRUCT_ASSIGN.html">https://www.nv5geospatialsoftware.com/docs/STRUCT_ASSIGN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/STRUCT_ASSIGN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUERY_PNG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/Q/QUERY_PNG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/QUERY_PNG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="Q_815714925_1045630"></a><a name="Q_815714925_42691"></a>QUERY_PNG </h1>
+            <p>QUERY_PNGは、ファイルを読み込まずにPNG画像ファイルについての情報を得る方法です。詳しくは、<a href="query___routines.html#Q_PNG">QUERY_* Routines</a>を参照してください。</p>
+            <p><a href="read_png.html">READ_PNG</a>で画像を読み込むと、ファイルにsBITの値があれば、その値にスケーリングされます。sBitは実際のビット深度を表し、「ビット深度」のバイトとは異なることがあります。詳しくは、<a href="https://www.w3.org/TR/PNG-Chunks.html" target="_blank">https://www.w3.org/TR/PNG-Chunks.html</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>RGBA（チャンネルあたり16ビット）とインデックスカラ（チャンネルあたり8ビット）の画像の作成に、問い合わせを追加</p>
+            <p class="Code">PRO ex_query_png</p>
+            <p class="Code">rgbdata = UINDGEN(4,320,240)</p>
+            <p class="Code">cidata = BYTSCL(DIST(256))</p>
+            <p class="Code">red = indgen(256)</p>
+            <p class="Code">green = indgen(256)</p>
+            <p class="Code">blue = indgen(256)</p>
+            <p class="Code">tempdir = GETENV('IDL_TMPDIR')</p>
+            <p class="Code">WRITE_PNG, tempdir+'rgb_image.png',rgbdata</p>
+            <p class="Code">WRITE_PNG, tempdir+'ci_image.png',cidata,red,green,blue</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Query and Read the data:</p>
+            <p class="Code">names = [tempdir+'rgb_image.png',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tempdir+'ci_image.png',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tempdir+'unknown.png']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FOR i=0,N_ELEMENTS(names)-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ok = QUERY_PNG(names[i],s)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (ok) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;HELP,s,/STRUCTURE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (s.HAS_PALETTE) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_PNG(names[i],rpal,gpal,bpal)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,img,rpal,gpal,bpal</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_PNG(names[i])</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,img</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT,names[i],' is not a PNG file'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = QUERY_PNG ( <i>Filename </i>[,&nbsp;<i>Info</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>このルーチンは、問い合わせが成功した（ファイルの種類が正しかった）場合は値1のロング整数型を、失敗した場合は0を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>問い合わせるPNGファイルのパス名を含むスカラの文字列です。</p>
+            <h3 class="Argument">Info</h3>
+            <p>ファイルの画像についての情報を含む名前なし構造体を返します。Info.TYPEフィールドには値‘PNG’が返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>構造体について詳しくは、<a href="query___routines.html#Q_815714925_1072337">QUERY_*ルーチンの一般的なInfo構造体</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="query___routines.html">QUERY_* Routines</a>, <a href="read_png.html">READ_PNG</a>, <a href="write_png.html">WRITE_PNG</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/QUERY_PNG.html">https://www.nv5geospatialsoftware.com/docs/QUERY_PNG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/QUERY_PNG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

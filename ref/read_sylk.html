@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_SYLK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_SYLK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/READ_SYLK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_67820"></a><a name="R_822202989_95597"></a>READ_SYLK </h1>
+            <p>READ_SYLK関数は、SYLK（Symbolic Link）形式のスプレッドシートのデータファイルの内容を読み込み、ファイルの内容、またはセルのデータ範囲の内容をIDLの変数で返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このルーチンは、SYLKのデータのうち数値と文字列だけを読み込みます。スプレッドシートとセルの書式の情報（セルの幅、文字の配置、フォントの種類、日付・時刻・通貨の表記など）はすべて無視されます。また、読み込みを成功させるには、指定したセル範囲のデータがすべて同じデータタイプ（たとえば、すべて整数）である必要があることにも注意してください。詳しくは、下の例を参照してください。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>read_sylk.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>左上のセル（値は「Index」）を位置(0, 0)とする次のスプレッドシートの表が、SYLKファイル「file.slk」として保存されているとします。</p>
+            <p class="Code">Index&nbsp;&nbsp;Name&nbsp;&nbsp;Gender&nbsp;&nbsp;Platform</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Beth&nbsp;&nbsp;&nbsp;F&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Windows</p>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Lubos&nbsp;&nbsp;M&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UNIX</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Louis&nbsp;&nbsp;M&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Windows</p>
+            <p class="Code">4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thierry&nbsp;&nbsp;M&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UNIX</p>
+            <p>表の見出しの行のデータ形式（<i>string</i>, <i>string</i>, <i>string</i>, <i>string</i>）は、続く4行（<i>int</i>, <i>string</i>, <i>string</i>, <i>string</i>）と一致しないことに注意してください。このため、表全体を1つのIDLの変数に読み込むことはできません。ただし、次の2つのコマンドで、すべてのデータを読み込めます。</p>
+            <p class="Code">title = READ_SYLK("file.slk", NROWS = 1)</p>
+            <p class="Code">table = READ_SYLK("file.slk", STARTROW = 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Display the top row of the table.</p>
+            <p class="Code">PRINT, title</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{ Index Name Gender Platform}</p>
+            <p>表を出力します。</p>
+            <p class="Code">PRINT, table</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{1 Beth F Windows}{2 Lubos M UNIX}{3 Louis M Windows}{4 Thierry M UNIX}</p>
+            <p>「Name」の列だけを取得するには、次のようにします。</p>
+            <p class="Code">names = READ_SYLK("file.slk", /ARRAY, STARTROW = 1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;STARTCOL = 1, NCOLS = 1)</p>
+            <p class="Code">PRINT, names</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Beth Lubos Louis Thierry </p>
+            <p>「Name」の列を列の形式で取得するには、次のようにします。</p>
+            <p class="Code">namescol = READ_SYLK("file.slk", /ARRAY, /COLMAJOR, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;STARTROW = 1, STARTCOL = 1, NCOLS = 1)</p>
+            <p class="Code">PRINT, namescol</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Beth </p>
+            <p class="Code">Lubos </p>
+            <p class="Code">Louis </p>
+            <p class="Code">Thierry </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = READ_SYLK( <i>File</i> [,&nbsp;/<a href="#R_822202989_67837">ARRAY</a>] [,&nbsp;/<a href="#R_822202989_67840">COLMAJOR</a>] [,&nbsp;<a href="#R_822202989_67844">NCOLS</a>=<i>columns</i>] [,&nbsp;<a href="#R_822202989_67847">NROWS</a>=<i>rows</i>] [,&nbsp;<a href="#R_822202989_67850">STARTCOL</a>=<i>column</i>] [,&nbsp;<a href="#R_822202989_67853">STARTROW</a>=<i>row</i>] [,&nbsp;/<a href="#R_822202989_67856">USEDOUBLES</a>] [,&nbsp;/<a href="#R_822202989_67859">USELONGS</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>READ_SYLKは、スプレッドシートのセルのデータを含む、構造体のベクタまたは2次元の配列を返します。デフォルトでは、READ_SYLKは構造体のベクタを返し、各構造体には、読み込む表の1つの<i>行</i>のデータが入ります。この場合、構造体の個々のフィールドのタグ名は「Col0」、「Col1」、...、「Col<i>n</i>」です。COLMAJORキーワードを指定した場合は、返される各構造体には表の1つの<i>列</i>のデータが入り、タグ名は「Row0」、「Row1」、...、「Row<i>n</i>」になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">File</h3>
+            <p>読み込むSYLKファイルのフルパス名を指定するスカラの文字列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_67837"></a><a name="R_822202989_67837_Keywords_READ_SYLK__"></a>ARRAY</h3>
+            <p>このキーワードを設定すると、構造体のベクタではなく、IDLの配列を返します。配列を正しく返すには、指定したセル範囲のデータがすべて同じデータタイプである必要があることに注意してください。</p>
+            <h3 class="Keyword"><a name="R_822202989_67840"></a><a name="R_822202989_67840_Keywords_READ_SYLK__"></a>COLMAJOR</h3>
+            <p>このキーワードを設定すると、読み込む表の1つの<i>列</i>のデータをそれぞれ含む、構造体のベクタを作成します。構造体のベクタではなく配列を作成する場合（ARRAYキーワードを設定した場合）は、COLMAJORを設定すると、結果の配列を転置するのと同じ効果があります。</p>
+            <p>列優先の構成（データが行ではなく列に格納されている）のスプレッドシートのデータを取り込むときは、このキーワードを設定してください。</p>
+            <h3 class="Keyword"><a name="R_822202989_67844"></a><a name="R_822202989_67844_Keywords_READ_SYLK__"></a>NCOLS</h3>
+            <p>このキーワードには、読み込むスプレッドシートの列の数を設定します。指定しない場合は、ファイルにあるセルの列をすべて読み込みます。</p>
+            <h3 class="Keyword"><a name="R_822202989_67847"></a><a name="R_822202989_67847_Keywords_READ_SYLK__"></a>NROWS</h3>
+            <p>このキーワードには、読み込むスプレッドシートの行の数を設定します。指定しない場合は、ファイルにあるセルの行をすべて読み込みます。</p>
+            <h3 class="Keyword"><a name="R_822202989_67850"></a><a name="R_822202989_67850_Keywords_READ_SYLK__"></a>STARTCOL</h3>
+            <p>このキーワードには、読み込むスプレッドシートのセルの最初の列を設定します。指定しない場合は、ファイルにある最初の列（列0）から読み込みます。</p>
+            <h3 class="Keyword"><a name="R_822202989_67853"></a><a name="R_822202989_67853_Keywords_READ_SYLK__"></a>STARTROW</h3>
+            <p>このキーワードには、読み込むスプレッドシートのセルの最初の行を設定します。指定しない場合は、ファイルにあるセルの最初の行（行0）から読み込みます。</p>
+            <h3 class="Keyword"><a name="R_822202989_67856"></a><a name="R_822202989_67856_Keywords_READ_SYLK__"></a>USEDOUBLES</h3>
+            <p>このキーワードを設定すると、浮動小数点のセルのデータを、デフォルトの単精度ではなく倍精度で読み込みます。</p>
+            <h3 class="Keyword"><a name="R_822202989_67859"></a><a name="R_822202989_67859_Keywords_READ_SYLK__"></a>USELONGS</h3>
+            <p>このキーワードを設定すると、整数のセルのデータを、デフォルトの整数型ではなくロング整数型で読み込みます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="write_sylk.html#W_811389549_67937">WRITE_SYLK</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_SYLK.html">https://www.nv5geospatialsoftware.com/docs/READ_SYLK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_SYLK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNSHARP_MASK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/U/UNSHARP_MASK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/UNSHARP_MASK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="U_807064173_966134"></a><a name="U_807064173_36272"></a>UNSHARP_MASK</h1>
+            <p>UNSHARP_MASK関数は、2次元の配列またはTrueColorの画像に、アンシャープマスクによる鮮鋭化フィルタを適用します。TrueColorの画像では、アンシャープマスクは各チャンネルに適用されます。</p>
+            <p>アンシャープマスクのアルゴリズムは、画像の隣り合うピクセルのコントラストを強調するもので、天体画像やデジタル写真に広く使われています。</p>
+            <p>このアルゴリズムは、次の手順で処理します。</p>
+            <ol>
+                <li value="1">元の画像をガウスフィルタで平滑化します。フィルタの幅はRADIUSキーワードで制御します。</li>
+                <li value="2">元の画像から平滑化した画像を引いて、ハイパスフィルタをかけた画像を作ります。</li>
+                <li value="3">THRESHOLDキーワードの指定に従って、ハイパスの画像に必要なクリッピングを行います。</li>
+                <li value="4">ハイパスフィルタをかけた画像の一定の割合を元の画像に加えます。割合はAMOUNTキーワードで制御します。</li>
+            </ol>
+            <p>このアルゴリズムを擬似コードで書くと、次のようになります。</p>
+            <p class="Code">HighPass = Image - Convol ( Image, Gaussian )</p>
+            <p class="Code">Result = Image + A * HighPass * ( |HighPass| ≥ T )</p>
+            <p>ここで、Aは量、Tはしきい値で、≥はブール演算を表し、真の場合は1、それ以外の場合は0になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>バイト型または整数型のデータでのオーバーフローを避けるため、計算はより大きな整数型で行い、結果を元の型の最小値と最大値でクリップしてから、元の型に戻します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>unsharp_mask.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/a4da44cd262de7c4.gif" alt="">
+            </p>
+            <p>この例では、アンシャープマスクのフィルタを適用して、火星の画像を鮮鋭化します。</p>
+            <p class="Code">file = FILEPATH('marsglobe.jpg', SUBDIR=['examples','data'])</p>
+            <p class="Code">READ_JPEG, file, marsImage</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the original image</p>
+            <p class="Code">i = IMAGE(marsImage, LAYOUT = [2, 1, 1], DIMENSIONS = [800, 500])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the unsharp-mask-filtered image</p>
+            <p class="Code">result = UNSHARP_MASK(marsImage, RADIUS=4)</p>
+            <p class="Code">i = IMAGE(result, LAYOUT = [2, 1, 2], /CURRENT)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = UNSHARP_MASK(<i>Image</i> [, <a href="#U_807064173_968717">AMOUNT</a>=<i>value</i>] [, <a href="#U_807064173_968720">RADIUS</a>=<i>value</i>] [,&nbsp;<a href="#U_807064173_968725">THRESHOLD</a>=<i>value</i>] [, <a href="#U_807064173_968729">TRUE</a>={1|2|3}] )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Result</i>は、フィルタをかけた画像を含む、<i>Image</i>と同じ次元とタイプの配列です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>フィルタをかける2次元の配列またはマルチチャンネルの画像です。<i>Image</i>がマルチチャンネルの画像の場合は、TRUEキーワードを使って、どの次元がチャンネルを表すかを指定できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="U_807064173_968717"></a><a name="U_807064173_79073"></a>AMOUNT</h3>
+            <p>このキーワードには、適用するフィルタの量（強さ）を表す浮動小数点値を設定します。デフォルトはAMOUNT=1.0で、フィルタの差分の100%を<i>Image</i>に適用することを意味します。AMOUNTには負の値も指定でき、その場合は画像を鮮鋭化する代わりにぼかす効果があります。</p>
+            <h3 class="Keyword"><a name="U_807064173_968720"></a><a name="U_807064173_11081"></a>RADIUS</h3>
+            <p>このキーワードには、ガウス平滑化フィルタの半径をピクセル単位で表す浮動小数点値を設定します。デフォルトはRADIUS=3です。ガウスフィルタは、距離RADIUS/sqrt(2)で1/e（約0.367）まで下がるように設計されています。ガウスフィルタの全体の幅は、ceil(3 * RADIUS)/2 * 2 + 1です（RADIUSが整数の場合は、単に3 * RADIUS + 1になります）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>RADIUSの値は、配列の最大の次元の半分より小さくする必要があります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>小さな画像や細部の細かい画像には、小さなRADIUSの値（3など）を使います。大きな細部を持つ大きな画像には、より大きなRADIUSの値を使います。</p>
+            <h3 class="Keyword"><a name="U_807064173_968725"></a><a name="U_807064173_98517"></a>THRESHOLD</h3>
+            <p>このキーワードには、クリッピングのしきい値を表す負でない整数（<i>Image</i>が浮動小数点の場合は浮動小数点値）を設定します。各要素について、元の画像とローパスフィルタをかけた配列との差の絶対値がTHRESHOLD以上の場合に、その点にフィルタが適用されます。デフォルトはTHRESHOLD=0で、すべての点にフィルタをかけることを意味します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>THRESHOLDの値を小さくすると鮮鋭化は強くなりますが、斑点が多く生じることがあります。THRESHOLDの値を大きくすると、コントラストの低い領域が除外され、斑点が少なくなります。</p>
+            <h3 class="Keyword"><a name="U_807064173_968729"></a><a name="U_807064173_42529"></a>TRUE</h3>
+            <p><i>Image</i>が3次元の配列（マルチチャンネルの画像）の場合は、このキーワードに1、2、3のいずれかを設定して、どの次元がチャンネルを表すかを指定します。デフォルトは1で、ピクセルインターリーブ(3, <i>m</i>, <i>n</i>)です。2はラインインターリーブ(<i>m</i>, 3, <i>n</i>)を、3はバンドインターリーブ(<i>m</i>, <i>n</i>, 3)を表します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>ガウスフィルタの全体の幅の定義を、次のものから</p>
+                            <p class="Code">ceil(2 * RADIUS)/2 * 2 +1 </p>
+                            <p>次のものに変更</p>
+                            <p class="Code">ceil(3 * RADIUS)/2 * 2 +1</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="convol.html">CONVOL</a>, <a href="leefilt.html">LEEFILT</a>, <a href="roberts.html">ROBERTS</a>, <a href="sobel.html">SOBEL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/UNSHARP_MASK.html">https://www.nv5geospatialsoftware.com/docs/UNSHARP_MASK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/UNSHARP_MASK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_BMP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_BMP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/READ_BMP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_1071023"></a><a name="R_822202989_75148"></a>READ_BMP </h1>
+            <p>READ_BMP関数は、Microsoft Windowsバージョン3のデバイス独立ビットマップファイル（.BMP）を読み込み、画像を返します。</p>
+            <p>READ_BMPは、1ビットの画像や圧縮した画像は扱えません。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>read_bmp.pro</code>にあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BMPファイルと思われるファイルのデータを読み込む前に、そのファイルについての情報を得るには、<a href="query_bmp.html#Q_815714925_1112741">QUERY_BMP </a>関数を使います。</p>
+            <h2 class="API">例</h2>
+            <p>カレントディレクトリにある<code>foo.bmp</code>という名前のBMPファイルを開いて読み込んで表示し、カラーベクタを変数R、G、Bに格納するには、次のように入力します。</p>
+            <p class="Code">; Read and display an image:</p>
+            <p class="Code">TV, READ_BMP('foo.bmp', R, G, B)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Load its colors:</p>
+            <p class="Code">TVLCT, R, G, B</p>
+            <p>IDL以外で24ビットのBMPファイルを使う多くのアプリケーションは、BMPファイルがBGRの順で格納されていることを前提にしています。たとえば、次のコマンドを入力します。</p>
+            <p class="Code">; Make a red square image:<br><br>a = BYTARR(3, 200, 200, /NOZERO)<br><br>a[0, *, *] = 255<br><br><br><br>;View the image:<br><br>TV, a, /TRUE<br><br>WRITE_BMP, 'foo.bmp', a</p>
+            <p><code>.bmp</code>ファイルを一部のビットマップエディタで開くと、正方形が青で表示されることがあります。</p>
+            <p class="Code">image = READ_BMP('foo.bmp')<br><br>; IDL reads the image back in and interprets it as red:<br>TV, image, /TRUE<br><br>; Reverse the order of the indices by adding the RGB keyword:<br>image = READ_BMP('foo.bmp', /RGB)<br><br>; Displays the image in blue:<br>TV, image, /TRUE</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = READ_BMP( <i>Filename</i>, [,&nbsp;<i>R</i>, <i>G</i>, <i>B</i>] [,&nbsp;<i>Ihdr</i>] [,&nbsp;/<a href="#R_822202989_867600">RGB</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>画像を含むバイト配列を返します。次元は、ファイルのBITMAPINFOHEADERから取得します。4ビットまたは8ビットの画像の場合、結果の配列の次元は(<code>biWidth</code>, <code>biHeight</code>)です。</p>
+            <p>24ビットの画像の場合、次元は(<code>3</code>, <code>biWidth</code>, <code>biHeight</code>)です。色のインターリーブは青、緑、赤の順です。つまり、Result[<i>0,i,j</i>] = 青、Result[<i>1,i,j</i>] = 緑、などです。インターリーブを変更するには、RGBキーワードを使います。</p>
+            <p>32ビットの画像の場合、次元は(<code>4</code>, <code>biWidth</code>, <code>biHeight</code>)です。色のインターリーブは青、緑、赤、アルファの順です。つまり、Result[<i>0,i,j</i>] = 青、Result[<i>1,i,j</i>] = 緑、Result[<i>2,i,j</i>] = 赤、Result[<i>3,i,j</i>] = アルファです。インターリーブを変更するには、RGBキーワードを使います。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>読み込むビットマップファイルのフルパス名を指定するスカラの文字列です。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p>ファイルのカラーテーブルを格納する名前付き変数です。要素数は、4ビットの画像ではそれぞれ16、8ビットの画像ではそれぞれ256です。24ビットまたは32ビットの画像では、カラーテーブルは定義されず、使われません。</p>
+            <h3 class="Argument">Ihdr</h3>
+            <p>ファイルのBITMAPINFOHEADERを保持する構造体を格納する名前付き変数です。</p>
+            <p>BITMAPINFOHEADER構造体のタグ名は、Microsoft Developer Network Libraryの定義どおりです。詳しくは、<a href="https://learn.microsoft.com/en-us/previous-versions/dd183376(v=vs.85)" target="_blank">https://learn.microsoft.com/en-us/previous-versions/dd183376(v=vs.85)</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_867600"></a><a name="R_822202989_867600_Keywords_READ_BMP__"></a>RGB</h3>
+            <p>このキーワードを設定すると、16ビット、24ビット、32ビットの画像の色のインターリーブはR、G、B [, A]の順になります。つまり、Result[<i>0,i,j</i>] = 赤、Result[<i>1,i,j</i>] = 緑、Result[2,<i>i</i>,<i>j</i>] = 青、アルファチャンネルがある場合はResult[3,<i>i</i>,<i>j</i>] = アルファです。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>32ビット（RGBA）のビットマップファイルに対応</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="iopen.html">IOPEN</a>, <a href="write_bmp.html#W_811389549_756424">WRITE_BMP</a>, <a href="query_bmp.html#Q_815714925_1112741">QUERY_BMP </a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_BMP.html">https://www.nv5geospatialsoftware.com/docs/READ_BMP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_BMP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

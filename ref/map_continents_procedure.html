@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP_CONTINENTS Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAP_CONTINENTS_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAP_CONTINENTS_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAP_CONTINENTS Procedure</h1>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このルーチンの機能を再現し、対話的なインタフェースも備えた<a href="mapcontinents.html">MAPCONTINENTS</a>関数を参照してください。</p>
+            <p>MAP_CONTINENTSプロシージャは、地図投影法の上に、大陸の境界、塗りつぶした大陸、国境、海岸線、河川を描きます。輪郭は、低解像度または高解像度（オプションの高解像度のCIA World Mapデータベースをインストールしている場合）で描けます。キーワードを指定せずにMAP_CONTINENTSを呼び出すと、低解像度で塗りつぶしのない大陸の輪郭を描きます。</p>
+            <p>MAP_STRUCTUREキーワードを使うと、UV（直交）座標に直接描けます。それ以外の場合は、MAP_CONTINENTSの前にMAP_SETを呼び出して、投影法の種類、投影法の中心、極の回転、地理的な範囲を設定しておく必要があります。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_883872"></a>例</h2>
+            <p>次の例では、地図の輪郭を使って地図投影法を装飾します。</p>
+            <p class="Code">; Handle TrueColor displays:<br><br>DEVICE, DECOMPOSED=0<br><br><br><br>; Load discrete color table:<br><br>tek_color<br><br><br><br>; Match color indices to colors we want to use:<br><br>black=0 &amp; white=1 &amp; red=2<br><br>green=3 &amp; dk_blue=4 &amp; lt_blue=5<br><br><br><br>; Set up an orthographic projection centered over the north <br><br>; Atlantic.Fill the hemisphere with dark blue. Specify black<br><br>; gridlines:<br><br>MAP_SET,  /ORTHO, 40, -30, 23, /ISOTROPIC, $<br><br>&nbsp;&nbsp;&nbsp;/HORIZON, E_HORIZON={FILL:1, COLOR:dk_blue}, $<br><br>&nbsp;&nbsp;&nbsp;/GRID, COLOR=black<br><br><br><br>; Fill the continent boundaries with solid white:<br><br>MAP_CONTINENTS, /FILL_CONTINENTS, COLOR=white<br><br><br><br>; Overplot coastline data:<br><br>MAP_CONTINENTS, /COASTS, COLOR=black<br><br><br><br>; Add rivers, in light blue:<br><br>MAP_CONTINENTS, /RIVERS, COLOR=lt_blue<br><br><br><br>; Show national borders:<br><br>MAP_CONTINENTS, /COUNTRIES, COLOR=red, MLINETHICK=2</p>
+            <p>次の例では、MAP_STRUCTUREキーワードを使い、MAP_SETで!MAPの変換を設定せずに、UV（直交）座標で大陸を描きます。</p>
+            <p class="Code">; GCTP Polar stereographic projection<br>mapStruct = MAP_PROJ_INIT(106, LIMIT=[0,-180,90,180], $<br>&nbsp;&nbsp;&nbsp;CENTER_LATITUDE=90)<br><br>; Create a plot window using the UV Cartesian range.<br>PLOT, mapStruct.uv_box[[0,2]],mapStruct.uv_box[[1,3]], $<br>&nbsp;&nbsp;&nbsp;/NODATA, /ISOTROPIC, XSTYLE=1, YSTYLE=1<br><br>MAP_CONTINENTS, MAP_STRUCTURE=mapStruct<br>MAP_GRID, MAP_STRUCTURE=mapStruct</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">MAP_CONTINENTS [,&nbsp;/<a href="#dg_routines_3604229493_883767">COASTS</a>] [,&nbsp;<a href="#dg_routines_3604229493_883770">COLOR</a>=<i>index</i>] [,&nbsp;/<a href="#dg_routines_3604229493_883773">CONTINENTS</a>] [,&nbsp;/<a href="#dg_routines_3604229493_883778">COUNTRIES</a>] [&nbsp;,<a href="#dg_routines_3604229493_883781">FILL_CONTINENTS</a>={1 | 2}[,&nbsp;<a href="#dg_routines_3604229493_883845">ORIENTATION</a>=<i>value</i>]] [,&nbsp;/<a href="#dg_routines_3604229493_883785">HIRES</a>] [,&nbsp;<a href="#dg_routines_3604229493_883789">LIMIT</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_883794">MAP_STRUCTURE</a>=<i>structure</i>] [,&nbsp;<a href="#dg_routines_3604229493_883801">MLINESTYLE</a>={0 | 1 | 2 | 3 | 4 | 5}] [,&nbsp;<a href="#dg_routines_3604229493_883841">MLINETHICK</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_883848">RIVERS</a>] [,&nbsp;<a href="#dg_routines_3604229493_883851">SPACING</a>=<i>centimeters</i>] [,&nbsp;/<a href="#dg_routines_3604229493_883854">USA</a>]</p>
+            <p class="Syntax"><b>Graphics Keywords:</b> [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315956">T3D</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316102">ZVALUE</a>=<i>value</i>{0 to 1}]</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883767"></a>COASTS</h3>
+            <p>このキーワードを設定すると、デフォルトの大陸の輪郭の代わりに、海岸線、島、湖を描きます。低解像度の地図データベースを使っている場合（HIRESキーワードを設定<i>していない</i>場合）は、COASTSを設定しなくても多くの島が描かれることに注意してください。高解像度の地図データベースを使っている場合（HIRESキーワードを設定<i>している</i>場合）は、COASTSを設定しない限り島は描かれません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883770"></a>COLOR</h3>
+            <p>このキーワードには、描く線のカラーインデックスを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883773"></a>CONTINENTS</h3>
+            <p>このキーワードを設定すると、大陸の境界をプロットします。COASTS、COUNTRIES、RIVERS、USAのいずれも設定しない場合は、これがデフォルトです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>低解像度の地図データベースを使っている場合（HIRESキーワードを設定<i>していない</i>場合）は、CONTINENTSキーワードを設定すると、大陸、島、湖の輪郭が描かれます。高解像度の地図データベースを使っている場合（HIRESキーワードを設定<i>している</i>場合）は、CONTINENTSキーワードを設定すると、大陸の輪郭だけが描かれます。高解像度の地図データベースを使って島と湖を描くには、COASTSキーワードを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>USAキーワードとCONTINENTSキーワードを組み合わせて、既存の大陸の輪郭の上にアメリカ合衆国の各州の輪郭を描くと、海岸線にずれが見られることがあります。これは、2つの輪郭が異なるデータベースから得られているためです（USAキーワードは地理的なデータベースを、CONTINENTSキーワードは地質学的なデータベースを使います）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883778"></a>COUNTRIES</h3>
+            <p>このキーワードを設定すると、1993年時点の国境を描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883781"></a>FILL_CONTINENTS</h3>
+            <p>このキーワードを1に設定すると、大陸の境界の内側を単色で塗りつぶします。色はCOLORキーワードで設定します。このキーワードを2に設定すると、大陸の境界の内側を線で塗りつぶします。線で塗りつぶす場合は、COLOR、MLINESTYLE、MLINETHICK、ORIENTATION、SPACINGの各キーワードを使って線の塗りつぶしの種類を制御できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードをHIRESキーワードとともに使うと、大陸の湖は塗りつぶされ、島は塗りつぶされません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883785"></a>HIRES</h3>
+            <p>このキーワードを設定すると、デフォルトの低解像度のデータの代わりに、高解像度の地図データを使います。このオプションは、オプションの高解像度の地図データセットをインストールしている場合にだけ使えます。高解像度のデータが使えない場合は、警告が出力され、代わりに低解像度のデータが使われます。</p>
+            <p>このキーワードは、COASTS、COUNTRIES、FILL_CONTINENTS、RIVERSの各キーワードと組み合わせて使えます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883789"></a>LIMIT</h3>
+            <p>このキーワードに4要素のベクタ[<i>Lat</i><sub>min</sub>, <i>Lon</i><sub>min</sub>, <i>Lat</i><sub>max</sub>, <i>Lon</i><sub>max</sub>]を設定すると、LIMITの長方形を通る大陸だけをプロットします。点(<i>Lat</i><sub>min</sub>, <i>Lon</i><sub>min</sub>)と(<i>Lat</i><sub>max</sub>, <i>Lon</i><sub>max</sub>)は、領域の境界上で対角にある2点の緯度と経度です。デフォルトでは、現在の地図投影法の範囲を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LIMITの長方形の外にはみ出す大陸の線分もプロットされます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883794"></a>MAP_STRUCTURE</h3>
+            <p>このキーワードには、<a href="map_proj_init.html">MAP_PROJ_INIT</a>が返す!MAPの構造体を設定します。このキーワードを設定すると、システム変数!MAPは無視され、ポリゴンとポリラインはUV（直交）座標を使って描かれます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883801"></a>MLINESTYLE</h3>
+            <p>描く境界の線種です。線種は下の表のとおりです。デフォルトは0（実線）です。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <caption>&nbsp;</caption>
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>インデックス</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>線種</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>実線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>点線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>破線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>一点鎖線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>一点鎖線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>長い破線</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883841"></a>MLINETHICK</h3>
+            <p>境界の線または塗りつぶしの線の太さです。デフォルトの太さは1です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883845"></a>ORIENTATION</h3>
+            <p>このキーワードには、線の塗りつぶしを描く角度を、水平から反時計回りの度単位で設定します。デフォルトは0です。このキーワードは、FILL_CONTINENTSキーワードを2に設定した場合にだけ効果があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883848"></a>RIVERS</h3>
+            <p>このキーワードを設定すると、河川を描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883851"></a>SPACING</h3>
+            <p>このキーワードには、線の塗りつぶしの間隔をセンチメートル単位で設定します。このキーワードは、FILL_CONTINENTSキーワードを2に設定した場合にだけ効果があります。デフォルトは0.5センチメートルです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_883854"></a>USA</h3>
+            <p>このキーワードを設定すると、大陸の境界に加えて、アメリカ合衆国の各州の境界を描きます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>USAキーワードとCONTINENTSキーワードを組み合わせて、既存の大陸の輪郭の上にアメリカ合衆国の各州の輪郭を描くと、海岸線にずれが見られることがあります。これは、2つの輪郭が異なるデータベースから得られているためです（USAキーワードは地理的なデータベースを、CONTINENTSキーワードは地質学的なデータベースを使います）。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MAP_STRUCTUREキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="map_grid_procedure.html">MAP_GRID Procedure</a>, <a href="map_image.html">MAP_IMAGE</a>, <a href="map_patch.html">MAP_PATCH</a>, <a href="map_proj_init.html">MAP_PROJ_INIT</a>, <a href="map_set_procedure.html">MAP_SET Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAP_CONTINENTS_Procedure.html">https://www.nv5geospatialsoftware.com/docs/MAP_CONTINENTS_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAP_CONTINENTS_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLのスレッドプールの制御 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Controlling_the_IDL_Thre.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Controlling_the_IDL_Thre.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLのスレッドプールの制御</h1>
+            <p>IDLでは、スレッドプールの使い方をプログラムで制御できます。この節では、スレッドプールの使い方について、次のことを説明します。</p>
+            <ul>
+                <li><a href="#threading_2361397167_999510">現在のスレッドプールの設定の確認</a></li>
+                <li><a href="#threading_2361397167_998482">デフォルトのスレッドプールの設定の使用</a></li>
+                <li><a href="#threading_2361397167_998492">スレッドプールのグローバルな設定の変更</a></li>
+                <li><a href="#threading_2361397167_998592">特定の計算のスレッドプールの設定の変更</a></li>
+                <li><a href="#threading_2361397167_998627">スレッドプールの無効化</a></li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>マルチスレッドによって、すべてのIDLのルーチンの実行速度が上がるわけではありません。可能な場合にマルチスレッドを使うように実装されているルーチンの一覧については、<a href="routines_that_use_the_th.html#threading_2361397167_998638">スレッドプールを使うルーチン</a>を参照してください。</p>
+            <h2 class="API"><a name="threading_2361397167_999510"></a>現在のスレッドプールの設定の確認</h2>
+            <p>IDLが計算にスレッドプールを使う方法を制御するパラメータの現在の値は、読み取り専用の!CPUシステム変数でいつでも確認できます。!CPUは、IDLの起動時に、使うCPU（スレッド）の数と、データの要素数の最小値と最大値のデフォルト値で初期化されます。設定を確認するには、次のコマンドを使います。</p>
+            <p class="Code">HELP, /STRUCTURE, !CPU</p>
+            <p>!CPUシステム変数の各フィールドの値については、<a href="../appendices/idl_environment_system_v.html#!CPU">!CPU</a>で説明しています。</p>
+            <h2 class="API"><a name="threading_2361397167_998482"></a>デフォルトのスレッドプールの設定の使用</h2>
+            <p>システムに複数のプロセッサがあり、使っているルーチンがスレッドプールを使うことができ、計算するデータの要素数が許容範囲（少なすぎず、多すぎない）にある場合、IDLはその計算にスレッドプールを使います。</p>
+            <p>上の条件を満たしていれば、IDLは自動的に計算にスレッドプールを使います。IDLのマルチスレッドの機能を有効にするために、特別なことをする必要はありません。</p>
+            <h2 class="API"><a name="threading_2361397167_998492"></a>スレッドプールのグローバルな設定の変更</h2>
+            <p>実行時に指定するスレッドプールキーワードで上書きされない限り、IDLのスレッドプールの使い方は、!CPUシステム変数に含まれる値で制御されます。!CPUは「読み取り専用」のシステム変数なので、コマンドラインでもプログラムの中でも、構造体のフィールドに直接値を代入することはできません。ただし、IDL_CPU_TPOOL_NTHREADS設定を使うと、IDLを起動する前にデフォルトのスレッド数を設定できます。詳しくは、<a href="../appendices/prefs_cpu.html#preferences_2247882535_1024551">!CPUの設定</a>を参照してください。また、<a href="../../../ref/cpu.html">CPU </a>プロシージャを使うと、現在のIDLのセッションの間だけ、!CPUシステム変数の値を変更できます。</p>
+            <p>CPUプロシージャには、次のキーワードがあります。</p>
+            <h4>TPOOL_MAX_ELTS</h4>
+            <p>このキーワードに0以外の値を設定すると、スレッドプールを使う計算に関係するデータの要素数の最大値を設定します。計算の要素数が指定した数を超えると、IDLはその計算にスレッドプールを使いません。この値を0に設定すると、要素数の最大値の制限がなくなり、要素数がTPOOL_MIN_ELTS以上のすべての計算でスレッドプールが使われます。</p>
+            <p>このキーワードは、!CPU.TPOOL_MAX_ELTSが返す値を変更します。</p>
+            <h4>TPOOL_MIN_ELTS</h4>
+            <p>このキーワードに0以外の値を設定すると、スレッドプールを使う計算に関係するデータの要素数の最小値を設定します。計算の要素数が指定した数より少ない場合、IDLはその計算にスレッドプールを使いません。このキーワードを使うと、小さすぎてスレッドプールの恩恵を受けられない処理で、IDLがスレッドプールを使わないようにできます。</p>
+            <p>このキーワードは、!CPU.TPOOL_MIN_ELTSが返す値を変更します。</p>
+            <h4>TPOOL_NTHREADS</h4>
+            <p>このキーワードには、スレッドプールを利用する計算を行うときに、IDLが使うスレッドの数を設定します。デフォルトでは、IDLは!CPU.HW_NCPU個のスレッドを使うので、各スレッドはほかのスレッドと並列に実行される可能性があります。このキーワードを0に設定すると、必ず!CPU.HW_NCPU個のスレッドが使われます。このキーワードを1に設定すると、スレッドプールが使われなくなります。</p>
+            <p>このキーワードは、!CPU.TPOOL_NTHREADSが返す値を変更します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>数値計算では、システムのCPUの数より多いスレッドを使っても利点はありません。ただし、問題の規模や、システムで実行しているほかのプログラムの数によっては、CPUを<i>少なく</i>使うほうが性能上有利な場合があります。CPUの最大数より少ない数を使うのが理にかなう状況については、<a href="the__thread_pool.html#threading_2361397167_998454">スレッドプールを使うことの欠点</a>を参照してください。</p>
+            <p>CPUプロシージャについて詳しくは、<a href="../../../ref/cpu.html">CPU</a>を参照してください。</p>
+            <h3>例</h3>
+            <p>次の例は、CPUプロシージャを使って、IDLのスレッドプールのグローバルな設定を変更する方法を示しています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>次の例は、複数のプロセッサを持つシステム向けです。シングルプロセッサのシステムでも正しい結果が得られますが、スレッドプールを使わずに同じ処理をする場合より遅くなることがあります。</p>
+            <h4>例1</h4>
+            <p>最初の例として、データの要素数が50,000以上でない限りスレッドプールを使わないようにしたいとします。このシステムでは、スレッドプールを使う利点がそのオーバーヘッドを上回るには、少なくとも50,000個の浮動小数点のデータの要素が必要であることがわかっているので、最小値を50,000に設定します。</p>
+            <p>また、計算に関係するデータの要素数が1,000,000を超える場合は、スレッドプールを使わないようにしたいとします。1,000,000個の浮動小数点のデータの要素は、計算に使えるメモリの最大量を超え、仮想メモリを使う必要があることがわかっているので、最大値を1,000,000に設定します。</p>
+            <p>次のIDLのステートメントでは、CPUプロシージャを使って、スレッドプールの計算に使う要素数の最小値と最大値を変更し、浮動小数点の値の配列を作成して、その配列で計算を行います。</p>
+            <p class="Code">; Modify the thread pool settings</p>
+            <p class="Code">CPU, TPOOL_MAX_ELTS = 1000000, TPOOL_MIN_ELTS = 50000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create 65,341 elements of floating point data</p>
+            <p class="Code">theta = FINDGEN(361, 181)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform computation</p>
+            <p class="Code">sineSquared = 1. - (COS(!DTOR*theta))^2</p>
+            <p>この例では、361×181＝65,341個のデータの要素を持つ配列で計算を行い、これは最小値と最大値のしきい値のあいだにあるので、スレッドプールが使われます。ここでは、計算でスレッドプールが使われるように、スレッドプールの<i>グローバルな</i>パラメータを変更したことに注意してください。CPUプロシージャで設定した値は、別のCPUの呼び出しで再び変更されるか、IDLのセッションが終わるまで有効です。グローバルなデフォルトを変更しない別の方法については、<a href="#threading_2361397167_998592">特定の計算のスレッドプールの設定の変更</a>で説明しています。</p>
+            <h4>例2</h4>
+            <p>この例では、次のことを行います。</p>
+            <ol>
+                <li value="1">!CPUシステム変数から、現在のスレッドプールの設定を保存します。</li>
+                <li value="2">このシステムでIDLが浮動小数点の計算を効率よく行えるように、スレッドプールの設定を変更します。</li>
+                <li value="3">浮動小数点の計算をいくつか行います。</li>
+                <li value="4">このシステムでIDLが倍精度の計算を効率よく行えるように、スレッドプールの設定を変更します。</li>
+                <li value="5">倍精度の計算をいくつか行います。</li>
+                <li value="6">スレッドプールの設定を元の値に戻します。</li>
+            </ol>
+            <p>最初の計算は、指定したパラメータを超えないので、スレッドプールが使われます。2番目の計算は、データの要素数の最大値を超えるので、スレッドプールは使われません。</p>
+            <p class="Code">; Retrieve the current thread pool settings</p>
+            <p class="Code">threadpool = !CPU</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Modify the thread pool settings</p>
+            <p class="Code">CPU, TPOOL_MAX_ELTS = 1000000, TPOOL_MIN_ELTS = 50000, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TPOOL_NTHREADS = 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create 65,341 elements of floating point data</p>
+            <p class="Code">theta = FINDGEN(361, 181)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform computations, using 2 threads</p>
+            <p class="Code">sineSquared = 1. - (COS(!DTOR*theta))^2</p>
+            <p class="Code"><i>next computation</i>
+            </p>
+            <p class="Code"><i>next computation</i>
+            </p>
+            <p class="Code"><i>etc.</i>
+            </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Modify thread pool settings for new data type</p>
+            <p class="Code">CPU, TPOOL_MAX_ELTS = 50000, TPOOL_MIN_ELTS = 10000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create 65,341 elements of double precision data</p>
+            <p class="Code">theta = DINDGEN(361, 181)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform computation</p>
+            <p class="Code">sineSquared = 1. - (COS(!DTOR*theta))^2</p>
+            <p class="Code"><i>next computation</i>
+            </p>
+            <p class="Code"><i>next computation</i>
+            </p>
+            <p class="Code"><i>etc.</i>
+            </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Return thread pool settings to their initial values</p>
+            <p class="Code">CPU, TPOOL_MAX_ELTS = threadpool.TPOOL_MAX_ELTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TPOOL_MIN_ELTS = threadpool.TPOOL_MIN_ELTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TPOOL_NTHREADS = threadpool.HW_NCPU</p>
+            <p>この例でも、スレッドプールの<i>グローバルな</i>パラメータを変更しました。同じスレッドプールの構成を利用する計算を複数行う予定の場合は、スレッドプールのグローバルなパラメータを変更すると便利です。指定したスレッドプールの構成を1つの計算だけで使う場合は、次の節で説明するように、計算を行うルーチンのスレッドプールキーワードを使うほうが簡単です。</p>
+            <h2 class="API"><a name="threading_2361397167_998592"></a>特定の計算のスレッドプールの設定の変更</h2>
+            <p>スレッドプールを使うように実装されているすべてのルーチンには、そのルーチンの1回の呼び出しについて、!CPUに格納されているスレッドプールの設定を上書きできるキーワードがあります。これを使うと、セッションのグローバルなデフォルトの設定に影響を与えずに、特定の計算の設定を変更できます。詳しくは、<a href="routines_that_use_the_th.html">スレッドプールを使うルーチン</a>を参照してください。</p>
+            <p>スレッドプールキーワードは次のとおりです。</p>
+            <h4>TPOOL_MAX_ELTS</h4>
+            <p>このキーワードに0以外の値を設定すると、スレッドプールを使う計算に関係するデータの要素数の最大値を設定します。計算の要素数が指定した数を超えると、IDLはその計算にスレッドプールを使いません。この値を0に設定すると、要素数の最大値の制限がなくなり、要素数がTPOOL_MIN_ELTS以上のすべての計算でスレッドプールが使われます。</p>
+            <p>このキーワードは、!CPU.TPOOL_MAX_ELTSで与えられるデフォルト値を上書きします。</p>
+            <h4>TPOOL_MIN_ELTS</h4>
+            <p>このキーワードに0以外の値を設定すると、スレッドプールを使う計算に関係するデータの要素数の最小値を設定します。計算の要素数が指定した数より少ない場合、IDLはその計算にスレッドプールを使いません。このキーワードを使うと、小さすぎてスレッドプールの恩恵を受けられない処理で、IDLがスレッドプールを使わないようにできます。</p>
+            <p>このキーワードは、!CPU.TPOOL_MIN_ELTSで与えられるデフォルト値を上書きします。</p>
+            <h4>TPOOL_NOTHREAD</h4>
+            <p>このキーワードを設定すると、現在の計算でIDLがスレッドプールを使わないように明示的に指定します。このキーワードを設定すると、!CPUシステム変数の現在の設定でスレッドを使う実装が使える場合でも、IDLはスレッドを使わない実装のルーチンを使います。</p>
+            <h3>例</h3>
+            <p>COS関数のTPOOL_MIN_ELTSキーワードとTPOOL_MAX_ELTSキーワードを使うと、前の節の例を、スレッドプールの設定の変更がグローバルなデフォルトに影響しないように書き換えることができます。</p>
+            <p class="Code">; Create 65,341 elements of floating point data</p>
+            <p class="Code">theta = FINDGEN(361, 181)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform computation and override session settings for maximum</p>
+            <p class="Code">; and minimum number of elements</p>
+            <p class="Code">sineSquared = 1. - (COS(!DTOR*theta, TPOOL_MAX_ELTS = 1000000, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TPOOL_MIN_ELTS = 50000))^2</p>
+            <h2 class="API"><a name="threading_2361397167_998627"></a>スレッドプールの無効化</h2>
+            <p>IDLでスレッドプールを無効にする方法は2つあります。</p>
+            <ul>
+                <li>CPUプロシージャを使って、スレッドプールのグローバルなパラメータを変更する。</li>
+                <li>ルーチンのTPOOL_NOTHREADキーワードを使って、特定の1つの計算でスレッドプールを無効にする。</li>
+            </ul>
+            <p>最初の例では、使うスレッドの数を1に設定して、セッションのスレッドプールを無効にします。</p>
+            <p class="Code">CPU, TPOOL_NTHREADS = 1</p>
+            <p>次の例では、TPOOL_NOTHREADキーワードを使って、特定の計算でスレッドプールを無効にします。</p>
+            <p class="Code">sineSquared = 1. - (COS(!DTOR*theta, /TPOOL_NOTHREAD))^2</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="the__thread_pool.html">IDLのスレッドプール</a>、<a href="routines_that_use_the_th.html">スレッドプールを使うルーチン</a>、<a href="../appendices/tpoolkeyw.html">スレッドプールキーワード</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Controlling_the_IDL_Thre.html">https://www.nv5geospatialsoftware.com/docs/Controlling_the_IDL_Thre.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Controlling_the_IDL_Thre.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

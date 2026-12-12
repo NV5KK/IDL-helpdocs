@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAKE_RTによるディストリビューションの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Distributing IDL Applications/CreateRuntimeDistribution/CreatingDistributionUsingMAKE_RT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CreatingDistributionUsingMAKE_RT.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>MAKE_RTによるディストリビューションの作成</h1>
+            <p><a href="../../../../ref/make_rt.html">MAKE_RT</a>プロシージャは、1つ以上のプラットフォーム用のIDLのディストリビューションを作成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MAKE_RTを使うのにSAVEファイルを作成する必要はありませんが、アプリケーションの起動スクリプトが作成されるのは、SAVEファイルを含めた場合だけです。</p>
+            <p>アプリケーションのランタイムディストリビューションを作成するには、次のようにします。</p>
+            <ol>
+                <li value="1"><a href="#Collect">必要な情報を集める</a></li>
+                <li value="2"><a href="#Modify">マニフェストファイルを変更または作成する</a></li>
+                <li value="3"><a href="#Run">MAKE_RTプロシージャを実行する</a></li>
+                <li value="4"><a href="#Add">必要なファイルをディストリビューションに追加する</a></li>
+                <li value="5"><a href="#Modify2">起動スクリプトを変更する</a></li>
+            </ol>
+            <h2><a name="Collect"></a>必要な情報を集める</h2>
+            <p>MAKE_RTプロシージャでランタイムディストリビューションを作成する前に、次の情報を集め、アプリケーションの実行方法についていくつかのことを決めておく必要があります。必要な作業は次のとおりです。</p>
+            <ul>
+                <li>ランタイムアプリケーションの名前を決めます。アプリケーションの名前は、ランタイムディストリビューションを含むディレクトリの名前と、MAKE_RTが作成する起動スクリプトのベース名に使われます。</li>
+                <li>ディストリビューションを作成する出力先のディレクトリの完全なパスを確認します。このディレクトリは存在している必要があり、ファイルを書き込む適切な権限が必要です。出力先のディレクトリの中に、アプリケーションと同じ名前のディレクトリが作成されます。</li>
+                <li>アプリケーションのコードを含むSAVEファイルがある場合は、その完全なパスを確認します。SAVEファイルを指定すると、それに含まれるアプリケーションを実行する起動スクリプトが作成されます。</li>
+                <li>アプリケーションを実行するプラットフォームを決めます。ランタイムディストリビューションに含めるすべてのプラットフォームについて、インストール済みのIDLのディストリビューションにアクセスできる必要があります。</li>
+                <li>IDLのライセンスがある場合に、アプリケーションでそのライセンスを使うかどうかを決めます。デフォルトでは、MAKE_RTは、IDLのライセンスがあればそれを使う起動スクリプトを作成します。ライセンスがない場合、アプリケーションはIDL Virtual Machineで実行されます。IDLのライセンスがあってもアプリケーションをVirtual Machineで実行するには、MAKE_RTプロシージャにVMキーワードを指定します。</li>
+                <li>独自のマニフェストファイルを使う場合は、その完全なパスを確認します。マニフェストファイルについては、次の節で説明します。</li>
+            </ul>
+            <h2><a name="Modify"></a>マニフェストファイルを変更または作成する</h2>
+            <p>デフォルトのマニフェストファイル<code><i>IDL_DIR</i>/bin/make_rt/manifest_rt.txt</code>（<code style="font-style: italic;">IDL_DIR</code>はIDLのインストール先のディレクトリ）には、サポートするすべてのプラットフォームについて、IDLのランタイムディストリビューションの作成に必要なすべてのファイルのエントリが含まれています。ほとんどの場合、<code>manifest_rt.txt</code>ファイルを変更せずに使えます。MAKE_RTプロシージャは、指定したディストリビューションの作成に適したファイルを選択します。</p>
+            <p>ただし、manifest_rt.txtに含まれるファイルのリストを変更したり、追加したりする必要がある場合もあります（「<a href="workingwithmanifestfile.html">manifest_rt.txtファイルの扱い</a>」を参照）。</p>
+            <h2><a name="Run"></a>MAKE_RTプロシージャを実行する</h2>
+            <p><a href="../../../../ref/make_rt.html">MAKE_RT</a>プロシージャを実行して、ランタイムディストリビューションを作成します。</p>
+            <h3>UNIXとWindowsの混在したディストリビューションの作成</h3>
+            <p>MAKE_RTプロシージャでは、複数のプラットフォームをサポートする1つのランタイムディストリビューションを作成できます。複数のプラットフォームが混在したディストリビューションを作成するには、必要なファイルをすべて含む1つ以上のIDLのインストールに、MAKE_RTがアクセスできる必要があります。</p>
+            <p>複数のプラットフォーム（Windows、macOS、Linuxなど）をサポートするランタイムディストリビューションを作成するには、プラットフォームごとに1回ずつMAKE_RTプロシージャを実行する必要があります。/OVERWRITEキーワードを使うと、MAKE_RTを呼び出すたびに同じ出力先のディレクトリを使えます。選択したプラットフォームのディストリビューションで重複するファイルは、何も表示されずに上書きされます。</p>
+            <p>たとえば、Windows、macOS、Linuxをサポートするランタイムディストリビューションを作成するとします。混在したランタイムディストリビューションを作成する手順は、次のようになります。</p>
+            <ol>
+                <li value="1">On the Windows machine, run IDL and give the following command:
+        <pre>MAKE_RT, 'myApp', <i>Outdir</i>, SAVEFILE=sfile</pre><p><code style="font-style: italic;">Outdir</code>はすべてのシステムからアクセスできるネットワークドライブ上のディレクトリ、<code>sfile</code>はアプリケーションを構成するIDLのSAVEファイルの完全なパスです。</p></li>
+                <li value="2">On the Mac, run IDL and give the following command:
+        <pre>MAKE_RT, 'myApp', <i>Outdir</i>, SAVEFILE=sfile, /OVERWRITE</pre><p><code style="font-style: italic;">Outdir</code>は上と同じディレクトリ、<code>sfile</code>はアプリケーションを構成するIDLのSAVEファイルの完全なパスです。</p><p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SAVEファイルはすでに<code>application</code>ディレクトリにコピーされていますが、アプリケーションのMac用の起動スクリプトを作成するために、ここでもMAKE_RTにSAVEFILEキーワードを指定する必要があります。</p></li>
+                <li value="3">On the Linux machines, run IDL and give the following command:
+        <pre>MAKE_RT, 'myApp', <i>Outdir</i>, SAVEFILE=sfile, /OVERWRITE</pre><p><code style="font-style: italic;">Outdir</code>はやはり上と同じディレクトリ、<code>sfile</code>はアプリケーションを構成するIDLのSAVEファイルの完全なパスです。</p><p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ここでも、アプリケーションのUNIX用の起動スクリプトを作成するために、MAKE_RTにSAVEFILEキーワードを指定する必要があります。</p></li>
+            </ol>
+            <h2><a name="Add"></a>必要なファイルをディストリビューションに追加する</h2>
+            <p>MAKE_RTでディストリビューションを作成したら、IDLのディストリビューションに含まれないファイルと、マニフェストに追加しなかった必要なIDLのファイルを、手作業でディストリビューションにコピーする必要があります。次のようにします。</p>
+            <ol>
+                <li value="1">アプリケーションが、IDLのディストリビューションに含まれないデータファイル（ASCIIファイル、バイナリファイル、画像ファイルなど）を必要とする場合は、それらをディストリビューションに追加します。</li>
+                <li value="2">アプリケーションに複数のSAVEファイルがある場合は、それらのファイルをディストリビューションに追加します。</li>
+                <li value="3">アプリケーションにヘルプファイルなどのドキュメントがある場合は、それらのファイルをディストリビューションに追加します。</li>
+            </ol>
+            <p>詳しくは、<a href="../../application-programming/creating_save_files_of_p.html">プログラムファイルのSAVEファイルの作成</a>を参照してください。</p>
+            <h2><a name="Modify2"></a>起動スクリプトを変更する</h2>
+            <p>MAKE_RTプロシージャは、ランタイムディストリビューションがサポートするプラットフォームごとに、起動スクリプトを生成します。起動スクリプトの名前には、MAKE_RTの<i>Appname</i>引数に指定した文字列が使われ、起動スクリプトの中のいくつかの値が変更されます。</p>
+            <p>SAVEFILEキーワードに値を指定すると、起動スクリプトは、SAVEファイルに含まれるアプリケーションを自動的に起動します。SAVEFILEキーワードを指定しない場合、起動スクリプトはIDLをランタイムモードまたはVirtual Machineモードで起動し、復元して実行するSAVEファイルをエンドユーザが選択するファイル選択ダイアログを表示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>起動スクリプトは変更しなくても動作しますが、カスタマイズすることもできます。</p>
+            <p>起動スクリプトについて詳しくは、<a href="runtimeapplicationlaunchscripts.html">ランタイムアプリケーションの起動スクリプト</a>で説明しています。その節では、ほかにも加えるとよい変更をいくつか説明しています。</p>
+            <h3>Windows</h3>
+            <p>Windowsの<a href="runtimeapplicationlaunchscripts.html#Windows">起動スクリプト</a>の名前は<code>Appname.exe</code>です。<code>Appname</code>は、MAKE_RTの<i>Appname</i>引数の値です。この起動スクリプトは、<code>Appname.ini</code>という初期化ファイルで設定します。アプリケーションの起動ダイアログで使う文字列を変更するには、<code>Appname.ini</code>を編集します。</p>
+            <p>アプリケーションが32ビットと64ビットの両方のIDLで動作する場合は、それぞれのバージョンを起動するボタンを別々に作成するとよいでしょう。</p>
+            <p>詳しくは、<a href="distributingrtappsremovablemedia.html">リムーバブルメディアによるランタイムアプリケーションの配布</a>を参照してください。</p>
+            <h3>Mac</h3>
+            <p>Macの<a href="runtimeapplicationlaunchscripts.html#Macintos">起動スクリプト</a>は、<code>Appname.app</code>という名前のAppleScriptです。<code>Appname</code>は、MAKE_RTの<i>Appname</i>引数の値です。</p>
+            <h2>関連項目</h2>
+            <p><a href="distributingrtappsremovablemedia.html">リムーバブルメディアによるランタイムアプリケーションの配布</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CreatingDistributionUsingMAKE_RT.html">https://www.nv5geospatialsoftware.com/docs/CreatingDistributionUsingMAKE_RT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CreatingDistributionUsingMAKE_RT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

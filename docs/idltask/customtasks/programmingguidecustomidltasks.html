@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カスタムIDLタスク | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"IDLTask/CustomTasks/ProgrammingGuideCustomIDLTasks.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ProgrammingGuideCustomIDLTasks.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>カスタムIDLタスク</h1>
+            <p>このトピックでは、カスタムIDLタスクの作成方法を説明します。この機能の中心となるのは<a href="../idltask.html">IDLTask</a>関数です。IDLTask関数は、エンドユーザがカスタムのコードのインスタンスを作成して実行するための、1つの入り口になります。</p>
+            <p>詳しくは、次のトピックを参照してください。</p>
+            <ul>
+                <li><a href="#Benefits">IDLTaskを使う利点</a></li>
+                <li><a href="#Your">最初のカスタムIDLタスク</a></li>
+                <li><a href="#QUERY">カスタムIDLタスクとしてのQUERY_IMAGE&nbsp;</a></li>
+            </ul>
+            <h2><a name="Benefits"></a>IDLTaskを使う利点</h2>
+            <p>IDLタスクは、IDLのプロシージャをカプセル化する、オブジェクト指向のAPIです。</p>
+            <p>IDLタスクには、ユーザにとって次の利点があります。</p>
+            <ul>
+                <li><a href="../idltask.html">IDLTask</a>関数という、ユーザのための1つの入り口があります。</li>
+                <li>すべての入力と出力がIDLTaskオブジェクトに格納されるので、簡単に取り出せます。</li>
+                <li><a href="../tasks/idlquerytaskcatalogtask.html">QueryTaskCatalogタスク</a>で、使えるタスクを調べられます。</li>
+                <li>イントロスペクションの機能があり、入力パラメータとその要件を調べられます。</li>
+                <li>入力について、期待するデータタイプ、選択肢、範囲、タスクが定義したその他の制約を検証します。</li>
+            </ul>
+            <p>IDLタスクには、開発者にとって次の利点があります。</p>
+            <ul>
+                <li>新しいプロシージャを作成するとき、ルーチンに追加のコードを書かなくても、<a href="../idltask.html">IDLTask</a>に入力を検証させることができます。</li>
+                <li>ライブラリのルーチンに対応付けたタスクファイル（<code>*.task</code>）を作成すると、既存のライブラリをIDLタスクとしてラップできます。</li>
+                <li>各パラメータについて、方向、期待するデータタイプ、選択肢、範囲などの情報を提供します。</li>
+                <li>
+                    <p>IDLタスクは、ほかのプログラミング言語から実行できます。詳しくは、<a href="../taskengine/runidlanalyticscommandline.html">IDLタスクエンジン</a>を参照してください。</p>
+                    <p>IDLタスクエンジンを使うアプリケーションでタスクの情報が必要な場合は、<a href="../tasks/idlquerytasktask.html">QueryTaskタスク</a>と<a href="../tasks/idlqueryalltaskstask.html">QueryAllTasksタスク</a>を使います。</p>
+                </li>
+            </ul>
+            <p>タスクの作成について詳しくは、<a href="#" class="selected">カスタムタスク</a>を参照してください。</p>
+            <h2><a name="Your"></a>最初のカスタムIDLタスク</h2>
+            <p>この例では、2つの数の和を返すカスタムタスクを作成する方法を示します。</p>
+            <ol>
+                <li value="1">例のファイルを置くための、書き込み権限のある作業用のディレクトリを作成し、そのディレクトリを<a href="../../creating-idl-programs/managing-idl-paths.html">IDLパスの管理</a>の手順でIDLのパスに追加します。</li>
+                <li value="2">次の内容をコピーし、作業用のディレクトリに<code>addition.pro</code>という名前のファイルとして保存します。</li>
+                <p class="Code_Indented">pro addition, A=a, B=b, C=c</p>
+                <p class="Code_Indented2">compile_opt idl2</p>
+                <p class="Code_Indented2">c = a + b</p>
+                <p class="Code_Indented">end</p>
+                <li value="3">次のJSONの内容をコピーし、作業用のディレクトリに<code>addition.task</code>という名前のファイルとして保存します。</li>
+                <p class="Code">{</p>
+                <p class="Code_Indented">"name": "addition",</p>
+                <p class="Code_Indented">"description": "Returns the sum of a and b.",</p>
+                <p class="Code_Indented">"base_class": "IDLTaskFromProcedure",</p>
+                <p class="Code_Indented">"routine": "addition",</p>
+                <p class="Code_Indented">"schema": "idltask_1.1",</p>
+                <p class="Code_Indented">"revision": "1.0.0",</p>
+                <p class="Code_Indented">"parameters": [</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "A",</p>
+                <p class="Code_Indented3">"type": "INT",</p>
+                <p class="Code_Indented3">"direction": "input",</p>
+                <p class="Code_Indented3">"required": true,</p>
+                <p class="Code_Indented3">"test_exact": true</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "B",</p>
+                <p class="Code_Indented3">"type": "INT",</p>
+                <p class="Code_Indented3">"direction": "input",</p>
+                <p class="Code_Indented3">"required": true,</p>
+                <p class="Code_Indented3">"test_exact": true</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "C",</p>
+                <p class="Code_Indented3">"type": "INT",</p>
+                <p class="Code_Indented3">"direction": "output",</p>
+                <p class="Code_Indented3">"required": true</p>
+                <p class="Code_Indented2">}</p>
+                <p class="Code_Indented">]</p>
+                <p class="Code">}</p>
+                <li value="4">IDLコンソールで、<a href="../idltask.html">IDLTask</a>関数を使ってカスタムタスクを実行します。</li>
+                <p class="Code_Indented">task = IDLTask('addition')</p>
+                <p class="Code_Indented">task.A = 2</p>
+                <p class="Code_Indented">task.B = 2</p>
+                <p class="Code_Indented">task.Execute</p>
+                <p class="Code_Indented">print, 'The sum is:', task.C</p>
+                <li value="5">IDLTaskは入力を保持しています。入力を1つだけ変更して再実行するには、次のようにします。</li>
+                <p class="Code_Indented">task.B = 8</p>
+                <p class="Code_Indented">task.Execute</p>
+                <p class="Code_Indented">print, 'The sum is:', task.C</p>
+                <li value="6"><code>addition.task </code>ファイルを見ると、入力パラメータ<code>A</code>と<code>B</code>では、<code>test_exact</code>キーが<code>true</code>に設定されていることがわかります。<code>test_exact</code>を<code>true</code>に設定すると、整数でない浮動小数点の値を入力できなくなります。IDLコンソールで次のように実行すると、エラーになることを確認してください。</li>
+            </ol>
+            <p class="Code_Indented">task = IDLTask('addition')</p>
+            <p class="Code_Indented">task.A = 2.5</p>
+            <h2><a name="QUERY"></a>カスタムIDLタスクとしてのQUERY_IMAGE&nbsp;</h2>
+            <p>この例では、<a href="../../../ref/query_image.html">QUERY_IMAGE</a>ルーチンをカスタムタスクとしてラップする方法を示します。</p>
+            <ol>
+                <li value="1">例のファイルを置くための、書き込み権限のある作業用のディレクトリを作成し、そのディレクトリを<a href="../../creating-idl-programs/managing-idl-paths.html">IDLパスの管理</a>の手順でIDLのパスに追加します。</li>
+                <li value="2">IDLタスクでは、キーワードを持つプロシージャを実行できます。QUERY_IMAGEは引数を持つ関数です。QUERY_IMAGEに対応するには、QUERY_IMAGEをラップする薄いプロシージャを作成します。次の内容をコピーし、作業用のディレクトリに<code>myqueryimage.pro</code>という名前のファイルとして保存します。</li>
+                <p class="Code_Indented">pro myqueryimage, FILENAME=filename, $</p>
+                <p class="Code_Indented2">SUPPORTED=supported, $</p>
+                <p class="Code_Indented2">_REF_EXTRA=extra</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">compile_opt idl2</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">supported = Query_Image(filename, $</p>
+                <p class="Code_Indented3">_STRICT_EXTRA=extra)</p>
+                <p class="Code_Indented3">&nbsp;</p>
+                <p class="Code_Indented">end</p>
+                <li value="3">次のJSONの内容をコピーし、作業用のディレクトリに<code>myqueryimage.task</code>という名前のファイルとして保存します。</li>
+                <p class="Code">{</p>
+                <p class="Code_Indented">"name": "MyQueryImage",</p>
+                <p class="Code_Indented">"description": "Returns information about an image format file.",</p>
+                <p class="Code_Indented">"base_class": "IDLTaskFromProcedure",</p>
+                <p class="Code_Indented">"routine": "myqueryimage",</p>
+                <p class="Code_Indented">"schema": "idltask_1.1",</p>
+                <p class="Code_Indented">"revision": "1.0.0",</p>
+                <p class="Code_Indented">"parameters": [</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "FILENAME",</p>
+                <p class="Code_Indented3">"type": "STRING",</p>
+                <p class="Code_Indented3">"direction": "input",</p>
+                <p class="Code_Indented3">"required": true</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "SUPPORTED",</p>
+                <p class="Code_Indented3">"type": "BOOLEAN",</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "CHANNELS",</p>
+                <p class="Code_Indented3">"type": "LONG",</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "DIMENSIONS",</p>
+                <p class="Code_Indented3">"type": "LONGARRAY",</p>
+                <p class="Code_Indented3">"dimensions": [2],</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "PALETTE_EXISTS",</p>
+                <p class="Code_Indented3">"keyword": "HAS_PALETTE",</p>
+                <p class="Code_Indented3">"type": "BOOLEAN",</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">},</p>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "FORMAT",</p>
+                <p class="Code_Indented3">"keyword": "TYPE",</p>
+                <p class="Code_Indented3">"type": "STRING",</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">}</p>
+                <p class="Code_Indented">]</p>
+                <p class="Code">}</p>
+                <li value="4">次の<code>DIMENSIONS</code>のパラメータの定義を確認してください。QUERY_IMAGEは、DIMENSIONSキーワードに2つの要素を含む配列を返します。このキーワードをタスクで公開するには、パラメータのキー<code>type</code>を<code>LONGARRAY</code>に、<code>dimensions</code>を<code>[2]</code>に定義します。</li>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "DIMENSIONS",</p>
+                <p class="Code_Indented3">"type": "LONGARRAY",</p>
+                <p class="Code_Indented3">"dimensions": [2],</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">}</p>
+                <li value="5">次の<code>FORMAT</code>のパラメータの定義を確認してください。QUERY_IMAGEでは、キーワードに<code>TYPE</code>を使っていました。タスクでは、ユーザにわかりやすいように、パラメータの名前を<code>FORMAT</code>として公開しています。IDLタスクのパラメータの定義では、パラメータのキー<code>keyword</code>とパラメータのキー<code>name</code>を定義すると、古いキーワードを新しいキーワードに対応付け直すことができます。パラメータの定義に<code>keyword</code>キーがない場合は、ルーチンを呼び出すときのキーワード名として<code>name</code>キーが使われます。</li>
+                <p class="Code_Indented2">{</p>
+                <p class="Code_Indented3">"name": "FORMAT",</p>
+                <p class="Code_Indented3">"keyword": "TYPE",</p>
+                <p class="Code_Indented3">"type": "STRING",</p>
+                <p class="Code_Indented3">"direction": "output"</p>
+                <p class="Code_Indented2">}</p>
+                <li value="6">IDLコンソールで、<a href="../idltask.html">IDLTask</a>関数を使ってカスタムタスクを実行します。</li>
+                <p class="Code_Indented">task = IDLTask('myqueryimage')</p>
+                <p class="Code_Indented">task.FILENAME&nbsp;= FILEPATH('rose.jpg', SUBDIR=['examples','data'])</p>
+                <p class="Code_Indented">task.Execute</p>
+                <p class="Code_Indented">print, 'The format is '+task.FORMAT+' with dimensions of:'</p>
+                <p class="Code_Indented">print, task.DIMENSIONS</p>
+                <li value="7">複数のファイルに対してタスクを実行します。次の内容をコピーし、作業用のディレクトリに<code>runmyqueryimagetask.pro</code>という名前のファイルとして保存します。</li>
+                <p class="Code_Indented">pro runMyQueryImageTask</p>
+                <p class="Code_Indented2">compile_opt idl2</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">; Define a data directory to search for data files</p>
+                <p class="Code_Indented2">dataDir = FilePath('', SUBDIR=['examples','data'])</p>
+                <p class="Code_Indented2">dataFiles = File_Search(dataDir,'*')</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">; Create an instance of MyQueryImage task</p>
+                <p class="Code_Indented2">task = IDLTask('MyQueryImage')</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">; Run MyQueryImage task against all files in the data directory</p>
+                <p class="Code_Indented2">; to see which ones contain a PALETTE</p>
+                <p class="Code_Indented2">print,'Data files that contain palettes that '+$</p>
+                <p class="Code_Indented3">'can be read by QUERY_IMAGE:'</p>
+                <p class="Code_Indented2">foreach file, dataFiles do begin</p>
+                <p class="Code_Indented3">; Update the FILENAME parameter on the task to the new file</p>
+                <p class="Code_Indented3">task.FILENAME = file</p>
+                <p class="Code_Indented3">&nbsp;</p>
+                <p class="Code_Indented3">; Execute the task with each file</p>
+                <p class="Code_Indented3">task.Execute</p>
+                <p class="Code_Indented3">&nbsp;</p>
+                <p class="Code_Indented3">; Check if supported and has a palette.</p>
+                <p class="Code_Indented3">; Print if the file has a palette</p>
+                <p class="Code_Indented3">if (task.SUPPORTED &amp;&amp; task.PALETTE_EXISTS) then $</p>
+                <p class="Code_Indented3">print, task.FILENAME</p>
+                <p class="Code_Indented2">endforeach</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">print,''</p>
+                <p class="Code_Indented2">&nbsp;</p>
+                <p class="Code_Indented2">; Run MyQueryImage task against all files in data directory</p>
+                <p class="Code_Indented2">; to see which ones are of JPEG format</p>
+                <p class="Code_Indented2">format = 'JPEG'</p>
+                <p class="Code_Indented2">print,'Data files that are of '+format+' format:'</p>
+                <p class="Code_Indented2">foreach file, dataFiles do begin</p>
+                <p class="Code_Indented3">; Update the FILENAME parameter on the task to the new file</p>
+                <p class="Code_Indented3">task.FILENAME = file</p>
+                <p class="Code_Indented3">&nbsp;</p>
+                <p class="Code_Indented3">; Execute the task with each file</p>
+                <p class="Code_Indented3">task.Execute</p>
+                <p class="Code_Indented3">&nbsp;</p>
+                <p class="Code_Indented3">; Check if format looking for and print if it is</p>
+                <p class="Code_Indented3">if (task.FORMAT eq format) then $</p>
+                <p class="Code_Indented3">print, task.FILENAME</p>
+                <p class="Code_Indented2">endforeach</p>
+                <p class="Code_Indented">end</p>
+            </ol>
+            <h2>関連項目</h2>
+            <p><a href="../tasktemplates/taskschemahistory.html">IDLタスクのスキーマの履歴</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ProgrammingGuideCustomIDLTasks.html">https://www.nv5geospatialsoftware.com/docs/ProgrammingGuideCustomIDLTasks.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ProgrammingGuideCustomIDLTasks.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

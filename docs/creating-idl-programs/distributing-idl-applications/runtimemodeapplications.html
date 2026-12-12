@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ランタイムモードのアプリケーション | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Distributing IDL Applications/RuntimeModeApplications.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RuntimeModeApplications.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ランタイムモードのアプリケーション</h1>
+            <ul>
+                <li>
+                    <p><a href="#Licensin">ライセンスの方式</a></p>
+                </li>
+                <li>
+                    <p><a href="#Starting">ランタイムアプリケーションの起動</a></p>
+                </li>
+                <li>
+                    <p><a href="#Preferen">ランタイムアプリケーションの環境設定</a></p>
+                </li>
+                <li>
+                    <p><a href="#Limitati">制限</a></p>
+                </li>
+            </ul>
+            <p><i>IDLのランタイムモードのアプリケーション</i>は、IDLのデータ解析と表示の機能を単体で使えるように書かれたプログラム（またはプログラムの集まり）です。IDLワークベンチやIDLのコマンドラインは使えず、IDLの<code>.pro</code>ファイルをコンパイルすることもできません。ランタイムモードのアプリケーションのIDLのコードは、すべて事前にコンパイルし、バイナリのSAVEファイル形式で提供する必要があります。ユーザはIDLのコマンドラインやコマンドの出力ログを使えないため、ランタイムモードのアプリケーションでユーザインタフェースを提供する場合は、IDLのウィジェットツールキットの機能を使う必要があります。</p>
+            <p>ランタイムモードのアプリケーションは、一般に、IDLの開発ライセンスを持っていないユーザを対象としています。ただし、開発ライセンスを持っているユーザも、ランタイムモードのアプリケーションを実行できます。通常、ランタイムモードのアプリケーションは、アプリケーションの実行に必要なすべてのファイルを含むIDLのディストリビューションの階層と一緒に配布します（例外は、<a href="virtualmachineapplications.html">Virtual Machineのアプリケーション</a>で実行するように書かれたアプリケーションです。IDL Virtual Machineは、IDLアプリケーションとは別にインストールします）。</p>
+            <p>IDLの開発ライセンス（アプリケーションが<code>.pro</code>ファイルをコンパイルでき、IDLのコマンドラインを使えるライセンス）で実行するように書かれたIDLアプリケーションは、ほかのIDLのユーザに配布できます。IDLの開発ライセンスで実行するアプリケーションの配布は、アプリケーションのファイルを、ファイルのインストール方法とアプリケーションの設定方法を説明した手順書と一緒にエンドユーザに渡すだけで済む場合もあります。</p>
+            <p>この節では、すべてIDLで書かれたアプリケーションを、IDLの開発ライセンスを持っていないエンドユーザに配布できるように、パッケージにする手順を説明します。この節の情報の多くは、アプリケーションのエンドユーザがIDLの開発ライセンスを持っているかどうかにかかわらず役に立ちますが、ここではエンドユーザが開発ライセンスを持っていないことを前提とします。</p>
+            <p>IDLのランタイムアプリケーションを作成して配布するには、次のようにします。</p>
+            <ol>
+                <li value="1"><a href="#Limitati">ランタイムアプリケーションの制限</a>を参照します。</li>
+                <li value="2">IDLの開発ライセンスを使ってアプリケーションを作成します。エンドユーザが使う予定の種類のライセンスでアプリケーションをテストします。</li>
+                <li value="3">アプリケーションでCallable IDLを使う場合は、ランタイムディストリビューションの作成について、<a href="callableidlapplications.html">Callable IDLアプリケーション</a>を参照してください。</li>
+                <li value="4">ライセンスの方式を決め（後述）、アプリケーション用のライセンスを入手します。</li>
+                <li value="5">アプリケーションのディストリビューションを作成します。IDLの開発ライセンスがある環境でIDLアプリケーションを実行する場合は、IDLのディストリビューションを作成する必要はありません。アプリケーションのファイル（<code>.pro</code>ファイルまたは<code>.sav</code>ファイルと、必要なデータファイル）をまとめ、アプリケーションのインストール方法と起動方法を説明した手順書を添えてユーザに配布するだけです。IDLをインストールしていないユーザや、適切なバージョンのIDLを持っていないユーザがアプリケーションを実行する場合は、<a href="createruntimedistribution/creatingdistributionusingmake_rt.html">MAKE_RTによるディストリビューションの作成</a>の手順で、MAKE_RTプロシージャを使ってランタイムアプリケーションのディストリビューションを作成し、配布できます。</li>
+                <li value="6">アプリケーションの起動方法と使い方の説明を作成します（詳しくは後述）。</li>
+                <li value="7">必要に応じて、アプリケーションのインストーラとインストール手順を作成します。エンドユーザのマシンへのアプリケーションのインストールは、ユーザが手作業で行うことも、インストーラで自動化することもできます。インストーラの作成を支援する市販のアプリケーションも数多くあります。既存のバージョンのIDLとの競合を避けるため、アプリケーションを<code>IDL x.x</code>（<code>IDL x.x</code>はアプリケーションが使うバージョン）と同じディレクトリにインストールしないよう、ユーザに注意してください。<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>のProfessional Services Groupでは、アプリケーションのインストールパッケージを作成できます。詳しくは、営業担当者にお問い合わせください。</li>
+            </ol>
+            <h1><a name="Licensin"></a>ランタイムモードのアプリケーションのライセンスの方式</h1>
+            <h3>無償のランタイムライセンス（IDL Virtual Machine）</h3>
+            <p><a href="virtualmachineapplications.html">IDL Virtual Machine</a>は、IDLのライセンスなしでIDLのSAVEファイルを実行できる、ランタイム版のIDLです。ユーザは、IDLのディストリビューションのCD-ROMまたはIDLのダウンロードサイトから入手できるIDLのインストーラで、IDL Virtual Machineをインストールします。</p>
+            <h3>購入するランタイムライセンス</h3>
+            <p>ランタイムモードのライセンスを購入できます。ランタイムモードのライセンスを使うと、ライセンスのあるIDLを、IDLアプリケーションやCallable IDLアプリケーションに含めることができます。</p>
+            <p>ライセンスのあるIDLをアプリケーションと一緒に配布すると、ユーザはIDLの機能を使えますが、IDLのコマンドラインやIDLワークベンチは使えず、IDLの<code>.pro</code>ファイルをコンパイルすることもできません。ランタイムライセンスは、次のような場合に適しています。</p>
+            <ul>
+                <li>IDLで開発し、ユーザからは単体のアプリケーションとして見える、特定の業種向けのパッケージ。</li>
+                <li>IDLの解析ツール全体をプログラムから使う必要のない、オペレータや技術者が使うためのソフトウェア。</li>
+                <li>IDL言語で書いた関数を、エンドユーザに変更させたくない場合。</li>
+                <li>すでにIDLのコードに投資していて、配布用のIDLライセンスと開発用のIDLライセンスを組み合わせると費用対効果が高い組織。</li>
+            </ul>
+            <p>アプリケーションの範囲を超えて、IDLのすべての機能や高度な解析ツールをユーザが使う必要がある場合は、アプリケーションをIDLの開発ライセンスと一緒に配布することもできます。配布用のコピーを購入するには、営業担当者にお問い合わせください。</p>
+            <h3><a name="Runtime"></a>ランタイムライセンス</h3>
+            <p>ランタイムライセンスを使うと、IDLワークベンチやIDLのコマンドラインを表示できず、<code>.pro</code>ファイルをコンパイルできないIDLアプリケーションを実行できます。この種類のライセンスでは、顧客の少ない開発者が、必要に応じて配布用のライセンスを1つずつ、ライセンスごとに少額の料金で購入できます。ライセンスは、アプリケーションをインストールしたマシンで動作するノードロックライセンス（顧客のマシンの情報が必要です）か、ライセンスサーバのマシンで動作するフローティングライセンスのどちらかです。</p>
+            <p>ランタイムライセンスを使う場合は、ライセンスのないディストリビューションを1つ作成してすべての顧客に配布し、顧客ごとにライセンスを購入して、顧客がアプリケーションのライセンスを設定するのに必要な情報と一緒にそのライセンスを提供します。インターネットにアクセスできないユーザ用のライセンスを作成するには、テクニカルサポートにお問い合わせください。</p>
+            <h4>ライセンスが使われるようにする</h4>
+            <p>アプリケーションがIDL Virtual Machineではなくランタイムライセンスで実行されるようにするには、アプリケーションのディストリビューションを準備する前に、次のようなコードをアプリケーションに追加します。</p>
+            <p class="Code">isVM = LMGR(/VM)</p>
+            <p class="Code">
+IF isVM THEN BEGIN</p>
+            <p class="Code">
+&nbsp;&nbsp;&nbsp;void = DIALOG_MESSAGE(['Please contact the author', $</p>
+            <p class="Code">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'for licensing instructions'])</p>
+            <p class="Code">
+&nbsp;&nbsp;&nbsp;RETURN</p>
+            <p class="Code">
+ENDIF</p>
+            <h4>ランタイムライセンスの入手とインストール</h4>
+            <p>ランタイムアプリケーションのライセンスは、ノードロックライセンスかフローティングライセンスです。ランタイムライセンスを購入すると、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>から、ライセンスのアクティベーションコードを記載したメールが届きます。ノードロックライセンスをアクティベートするには、ソフトウェアのエンタイトルメントに付属するインストールとライセンスのドキュメントを参照してください。フローティングライセンスをアクティベートするには、ソフトウェアのエンタイトルメントに付属する、Flexeraのライセンスサーバのインストールと管理のドキュメントを参照してください。</p>
+            <h4>カスタムフィーチャ</h4>
+            <p>独自のカスタムフィーチャのライセンスを、ランタイムライセンスに追加するよう依頼できます。カスタムフィーチャのライセンスを使うと、そのライセンスがある場合にだけアプリケーションが動作するように指定できます。ランタイムライセンスへのカスタムフィーチャの追加については、営業担当者にお問い合わせください。</p>
+            <h3><a name="Embedded"></a>組み込みライセンス</h3>
+            <p>組み込みライセンスを使うと、外部のIDLライセンスなしでアプリケーションを実行できます。アプリケーションは複数のユーザに配布でき、IDLがサポートするどのシステムでも動作します。組み込みライセンスによるIDLアプリケーションのライセンスは、エンドユーザにとって最も簡単な方式です。</p>
+            <p>組み込みライセンスを使うアプリケーションを作成するには、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>からIDL Developer’s Kitのライセンスを購入します。Developer’s Kitのライセンスがあると、IDLで、アプリケーションのSAVEファイルに組み込みライセンスを追加できるようになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="callableidlapplications.html">Callable IDLアプリケーション</a>のライセンスは、アプリケーションのコードに直接組み込みます。</p>
+            <h4>オプションのフィーチャ</h4>
+            <p>IDL Developer’s Kitのライセンスを購入するときに、1つ以上のオプションのフィーチャをライセンスに含めるよう依頼できます。オプションのフィーチャのライセンスは、IDL DataMinerなど、追加料金が必要なIDLのモジュールを使えるかどうかを制御します。</p>
+            <p>アプリケーションが追加料金の必要なIDLのモジュールを使おうとすると、IDLはまず、アプリケーションの組み込みライセンスにそのモジュールのライセンスが含まれているかどうかを確認します。組み込みライセンスにモジュールのライセンスが含まれていない場合は、そのインストールで使えるノードロックライセンスかフローティングライセンスを確認します。モジュールのライセンスがない場合、ユーザはそのモジュールの機能を使えません。</p>
+            <h1><a name="Starting"></a>ランタイムアプリケーションの起動</h1>
+            <p>アプリケーションの起動方法を説明した手順書を、エンドユーザに提供する必要があります。アプリケーションの実行ファイルの名前と場所を、実行する起動コマンドと一緒に知らせる方法と、（アプリケーションのインストーラを使う場合は）シェルスクリプト、ショートカット、スタートメニューの項目を用意する方法があります。</p>
+            <p>アプリケーションの起動手順は、（IDLのプロジェクトのインタフェースまたはmake_rtスクリプトで作成した）IDLのランタイムディストリビューションを提供するか、（ライセンスがない場合もある）IDLのフルディストリビューションをユーザにインストールしてもらうかによって異なります。以下の節で、それぞれの場合の手順を説明します。</p>
+            <h2 class="API">IDLのランタイムディストリビューションを使う場合</h2>
+            <p><a href="createruntimedistribution/creatingdistributionusingmake_rt.html">MAKE_RTによるディストリビューションの作成</a>の手順でMAKE_RTプロシージャを使い、アプリケーションのSAVEファイルを指定してランタイムディストリビューションを作成すると、アプリケーションの起動スクリプトが自動的に作成されます（起動スクリプトの変更が必要な場合もあります）。MAKE_RTを使わない場合でも、IDLのディストリビューションに含まれる汎用のスクリプトをもとに、アプリケーションの起動スクリプトを作成できます。</p>
+            <h2 class="API">既存のIDLのディストリビューションを使う場合</h2>
+            <p>アプリケーションを実行する前に、エンドユーザにIDLのディストリビューション（ライセンスの有無は問わない）をインストールしてもらう場合は、次の情報をもとにユーザ向けの手順書を用意するか、アプリケーションを起動するスクリプトを作成します。詳細は、エンドユーザのプラットフォームによって異なります。</p>
+            <h3>Windows</h3>
+            <p>ランタイム版のIDLのディストリビューションを提供しない場合に、ランタイムアプリケーションを起動するには、<code><i>IDL_DIR</i>\bin\bin.<i>platform</i></code>ディレクトリ（<code style="font-style: italic;">IDL_DIR</code>はIDLのメインのディレクトリ、<code style="font-style: italic;">platform</code>はプラットフォーム固有の<code>bin</code>ディレクトリ）に移動するか、このディレクトリがWindowsのPATH環境変数に含まれていることを確認します。次のどちらかを行います。</p>
+            <ul>
+                <li>アプリケーションをIDL Virtual Machineで実行する場合は、次のように入力します。</li><pre>idlrt -vm=&lt;<i>path</i>&gt;&lt;<i>filename</i>&gt;</pre>
+                <li>アプリケーションでランタイムライセンスを使う場合は、次のように入力します。</li><pre>idlrt &lt;<i>path</i>&gt;&lt;<i>filename</i>&gt;</pre>
+                <p><code>&lt;<i>path</i>&gt;</code>はSAVEファイルのパス、<code>&lt;<i>filename</i>&gt;</code>はSAVEファイルの名前です。</p>
+            </ul>
+            <p>アプリケーションの起動を簡単にするには、<a href="createruntimedistribution/runtimeapplicationlaunchscripts.html#Windows">Windowsの起動スクリプト</a>を使えます。または、IDLの<code>bin</code>ディレクトリに移動し、SAVEファイルの名前を指定して<code>idlrt</code>を起動するバッチファイルを作成することもできます。そのようなバッチファイルは、たとえば次のようになります（***はインストール先のパスに置き換えてください）。</p>
+            <p class="Code">@ECHO OFF</p>
+            <p class="Code">
+REM This batch file launches the IDL runtime application myapp</p>
+            <p class="Code">
+cd c:\Program Files\***\IDL<i>xx</i>\bin\bin.x86</p>
+            <p class="Code">
+idlrt C:\mydir\myapp.sav</p>
+            <h3>UNIX／Mac</h3>
+            <p>ランタイム版のIDLのディストリビューションを提供しない場合に、ランタイムアプリケーションを起動するには、まず、環境変数IDL_DIRに、IDLのインストール先のメインのディレクトリのパスが設定されていることを確認します。IDL_DIR環境変数が設定されている状態で、次のどちらかを行います。</p>
+            <ul>
+                <li>アプリケーションをIDL Virtual Machineで実行する場合は、次のように入力します。</li><pre>idl -vm=&lt;<i>path</i>&gt;&lt;<i>filename</i>&gt;</pre>
+                <li>アプリケーションでランタイムライセンスを使う場合は、次のように入力します。</li><pre>idl -rt=&lt;<i>path</i>&gt;&lt;<i>filename</i>&gt;</pre>
+                <p><code>&lt;<i>path</i>&gt;</code>はSAVEファイルのパス、<code>&lt;<i>filename</i>&gt;</code>はSAVEファイルの名前です。</p>
+            </ul>
+            <p>アプリケーションの起動を簡単にするには、<a href="createruntimedistribution/runtimeapplicationlaunchscripts.html#Linux/So">UNIX</a>または<a href="createruntimedistribution/runtimeapplicationlaunchscripts.html#Macintos">Mac</a>の起動スクリプトを使えます。または、IDL_DIR環境変数を設定し、正しいフラグとSAVEファイルの名前を指定してIDLを呼び出すシェルスクリプトを作成することもできます。そのようなスクリプトは、たとえば次のようになります。</p>
+            <p class="Code">#!/bin/sh</p>
+            <p class="Code">
+# This script launches the IDL runtime application myapp</p>
+            <p class="Code">
+IDL_DIR=/usr/local/***/idl<i>xx</i></p>
+            <p class="Code">
+idl -rt=/mydir/myapp.sav</p>
+            <h2 class="API">起動時にアプリケーションの環境設定を指定する</h2>
+            <p>起動コマンドに<code>-pref</code>コマンドラインオプションを含めるか、個々の設定値をコマンドラインで指定すると、IDLの環境設定の値を指定できます。</p>
+            <p>たとえば、アプリケーションを<code>/mydir</code>ディレクトリにインストールしたとします。アプリケーションの起動時に、同じディレクトリにある<code>myapp.pref</code>というファイルの設定値をIDLに読み込ませるには、上で説明したUNIXの起動スクリプトを次のように変更します。</p>
+            <p class="Code">#!/bin/sh</p>
+            <p class="Code">
+# This script launches the IDL runtime application myapp</p>
+            <p class="Code">
+IDL_DIR=/usr/local/***/idl<i>xx</i></p>
+            <p class="Code">
+idl -rt=/mydir/myapp.sav -pref=/mydir/myapp.pref</p>
+            <p>同様に、Windowsのランタイムアプリケーションでソフトウェアレンダリングを強制的に使うには、アプリケーションを起動するバッチファイルで、設定値を明示的に指定します。</p>
+            <p class="Code">@ECHO OFF</p>
+            <p class="Code">
+REM This batch file launches the IDL runtime application myapp</p>
+            <p class="Code">
+cd C:\Program Files\***\IDL<i>xx</i>\bin\bin.x86</p>
+            <p class="Code">
+idlrt C:\mydir\myapp.sav -IDL_GR_WIN_RENDERER 1</p>
+            <p>詳しくは、<a href="#Preferen">ランタイムアプリケーションの環境設定</a>を参照してください。</p>
+            <h2 class="API">IDLがアプリケーションを実行するときの処理</h2>
+            <p>IDLのランタイムアプリケーションを起動すると、IDLは次の処理を行います。</p>
+            <ul>
+                <li>コマンドラインで、またはIDLのプロジェクトのインタフェースか<code>make_rt</code>スクリプトでディストリビューションを作成するときにSAVEファイルを指定した場合は、そのSAVEファイルを復元します。</li>
+                <li>Windowsで、SAVEファイルを指定しなかった場合は、IDL_WIN_RT設定で指定したSAVEファイルを復元します。</li>
+                <li>SAVEファイルを指定しなかった場合は、runtime.savファイルを復元します。</li>
+            </ul>
+            <p>次に、IDLはメインのプロシージャを呼び出します。メインのプロシージャは、次のどちらかです。</p>
+            <ul>
+                <li>復元したSAVEファイルにある、<code>main</code>という名前のプロシージャ</li>
+                <li>SAVEファイルと同じ名前のプロシージャ</li>
+            </ul>
+            <p>メインのプロシージャから戻ると、IDLは終了します。</p>
+            <h1><a name="Preferen"></a>ランタイムアプリケーションの環境設定</h1>
+            <p>IDLの環境設定のしくみを使うと、開発者、管理者、個々のユーザが、IDLの環境と構成の多くの項目のデフォルト値を制御できます。ランタイムアプリケーションの作成者は、環境設定のしくみを利用して、特定のアプリケーションを実行する環境をカスタマイズできます。</p>
+            <p>環境設定を使ってランタイムのIDLの環境をカスタマイズする前に、IDLが設定値をどのように読み込んで使うかを十分に理解しておいてください。</p>
+            <h2 class="API">環境設定のエチケット</h2>
+            <p>IDLの環境設定のルーチン<a href="../../../ref/pref_set.html">PREF_SET</a>と<a href="../../../ref/pref_commit.html">PREF_COMMIT</a>を使うと、個々のユーザの環境設定ファイルに保存される設定値をプログラムで制御できます。<b>一般に、アプリケーションの作成者は、IDLのコードでこれらのルーチンを使うべきではありません。</b>ユーザの環境設定ファイルに設定した値はセッションをまたいで保持されるため、アプリケーションがこれらのルーチンで加えた変更は、エンドユーザがほかのアプリケーションを実行しているときにも、エンドユーザのIDLの環境に影響します。</p>
+            <p>アプリケーションの起動時に読み込む環境設定ファイルを使うほうが、アプリケーションだけに適用される設定値を指定する方法として、はるかにユーザに優しいしくみです。このしくみを使うには、アプリケーションの実行時に有効にしたい設定値を含む環境設定ファイルを作成し、アプリケーションを起動するコマンドで、-prefコマンドラインオプションにその環境設定ファイルの名前を指定します。詳しくは、<a href="../../../ref/command_line_options_for.html">IDL起動時のコマンドラインオプション</a>を参照してください。</p>
+            <h2 class="API">アプリケーションの起動時に設定値を読み込む</h2>
+            <p>IDLには、IDLアプリケーションの起動時に設定値を読み込む、次のしくみがあります。</p>
+            <ul>
+                <li><code>-pref</code>コマンドラインオプションで環境設定ファイルを指定する。</li>
+                <li>IDLのDLLファイルと同じディレクトリに<code>idl.pref</code>ファイルを置く（Windowsのみ）。</li>
+                <li>個々の設定値をコマンドラインオプションとして指定する。</li>
+                <li>個々の設定値を、対応するシステムの環境変数の値で指定する。</li>
+                <li>アプリケーションディストリビューションの<code>resource/pref</code>サブディレクトリにある<code>idl.pref</code>ファイルを変更する。この方法が役に立つのは、アプリケーションを動かすためのIDLのディストリビューションを配布する場合だけです。エンドユーザがインストールしているIDLのディストリビューションにある既存の<code>idl.pref</code>ファイルは、変更しないでください。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらのしくみで変更されるのは、現在のIDLのセッションでの、指定した設定の値だけです。値はユーザの環境設定ファイルには書き込まれません。</p>
+            <h3>コマンドラインでの設定の指定</h3>
+            <p>これらの方法のうち、最初の方法（<code>-pref</code>コマンドラインオプションで環境設定ファイルを指定する）が最も汎用的で、ユーザにも優しい方法です。アプリケーションが使う設定値を、アプリケーション専用の別の環境設定ファイルで指定すると、IDLのランタイムの環境を制御できるうえに、エンドユーザが自分でIDLの環境を調整するしくみも提供できます。別の設定値を使うと性能が上がるエンドユーザは、起動時に読み込む環境設定ファイルの値を変更するだけで済みます。</p>
+            <h3>idl.prefファイルを置く（Windowsのみ）</h3>
+            <p>IDLのDLLと同じディレクトリに<code>idl.pref</code>ファイルを置く方法は、Microsoft Windowsでのみ使えます。</p>
+            <p>Windowsだけのランタイムの設定が3つあります。</p>
+            <ul>
+                <li><a href="../appendices/prefs_win_rt.html#preferences_2247882535_1025886">IDL_WINRT_FILE</a>では、IDLの起動時に実行するSAVEファイルの名前を指定できます</li>
+                <li><a href="../appendices/prefs_win_rt.html#preferences_2247882535_1025891">IDL_WINRT_FILE_TYPE</a>では、ランタイムアプリケーションのライセンスのモードを指定できます</li>
+                <li><a href="../appendices/prefs_win_rt.html#preferences_2247882535_1033093">IDL_WINRT_ICON</a>では、ランタイムアプリケーションで使うアイコンファイルの名前を指定できます</li>
+            </ul>
+            <p>これらの設定は、<code>idlrt.exe</code>実行ファイルを使っている場合にだけ有効です。</p>
+            <h3>個々の設定値を指定する</h3>
+            <p>個々の設定値をコマンドラインで指定しても、環境設定ファイルの名前を指定する場合と比べて利点はほとんどありませんが、指定する設定の数が少ない場合には便利です。</p>
+            <h3>環境変数を使う</h3>
+            <p>環境変数を使って設定値を指定する方法は便利な場合もありますが、注意して使う必要があります。環境変数を設定すると、エンドユーザは、配布した環境設定ファイルを変更しなくても、比較的簡単に設定を上書きできます。ただし、環境変数の値の指定方法によっては、アプリケーションを起動するたびに値が引き継がれることがあります。その結果、アプリケーション用に指定した環境変数が有効なままほかのアプリケーションを実行すると、エンドユーザが、ほかのIDLアプリケーション（またはIDLそのもの）で予期しない動作に遭遇することがあります。</p>
+            <h3>デフォルトの環境設定ファイルを変更する</h3>
+            <p><code>resource/pref/idl.pref</code>ファイルを変更するのは、独自のランタイムアプリケーションのディストリビューションを作成して配布する場合だけにしてください。これらの方法について詳しくは、<a href="../appendices/about_idl_system_prefere.html">IDLのシステム環境設定について</a>を参照してください。</p>
+            <h2 class="API">環境設定の例</h2>
+            <p>マルチプロセッサのシステムで複数のCPUを使える可能性がある、CPUに負荷のかかる計算を数多く行う<code>myapp</code>というIDLのランタイムアプリケーションを作成したとします。アプリケーションが使うCPUを最大2個にするには、<code>myapp.pref</code>という環境設定ファイルに次の設定を含めます。</p>
+            <p class="Code">IDL_CPU_TPOOL_NTHREADS : 2</p>
+            <p>UNIXでは、次のようなコマンドラインでランタイムアプリケーションを起動します。</p>
+            <p class="Code">idl -rt=/myapp/myapp.sav -pref=/myapp/myapp.pref</p>
+            <p>Windowsでは、次の内容の環境設定ファイルを作成します。</p>
+            <p class="Code">IDL_CPU_TPOOL_NTHREADS : 2</p>
+            <p class="Code">
+IDL_WINRT_FILETYPE: 0</p>
+            <p class="Code">
+IDL_WINRT_ICON: c:\myapp\myapp.ico</p>
+            <p>これらの設定値では、CPUの最大数、アプリケーションにランタイムライセンスが必要であること、アプリケーションのアイコンを指定しています。環境設定ファイルの名前を<code>idl.pref</code>にして、アプリケーションディストリビューションの<code>bin/bin.<i>platform</i></code>サブディレクトリ（<code style="font-style: italic;">platform</code>はプラットフォーム固有の<code>bin</code>ディレクトリ）に置くと、ユーザがアプリケーションのアイコンをダブルクリックしたときに、IDLが設定を読み込みます。</p>
+            <h1><a name="Limitati"></a>ランタイムアプリケーションの制限</h1>
+            <p>IDLの開発ライセンスなしで実行するIDLアプリケーションは、IDLだけで書かれたものもCallable IDLのものも、IDLのコンパイラを使えないため、<code>.pro</code>ファイルのIDLのソースコードをコンパイルできません。そのため、開発ライセンスがない場合、コンパイラを必要とする操作は実行されません。これは、IDLの開発ライセンスを持たないユーザに配布するために書かれたIDLアプリケーションにも当てはまります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ランタイムアプリケーションではコードをコンパイルできないため、起動ファイルは実行されません。</p>
+            <ul>
+                <li>ON_ERRORプロシージャは、エラーが発生したときにIDLのインタープリタを強制的にアイドル状態にする可能性があるため、IDLの開発ライセンスを持たないユーザにアプリケーションを配布する場合は、代わりにCATCHプロシージャを使ってください。</li>
+                <li>SAVEファイルを実行するとき、IDLのカレントディレクトリは、SAVEファイルのあるディレクトリになります。</li>
+                <li>デフォルトでは、ランタイムディストリビューションにIDLのヘルプシステムのサポートは含まれません。そのため、ONLINE_HELPプロシージャでIDLのヘルプのトピックを表示するアプリケーションは、必要なサポートを明示的に含めない限り失敗します。MAKE_RTプロシージャでランタイムディストリビューションを作成する場合は、IDL_HELPキーワードを使って必要なファイルを含めることができます。デフォルトでは、ランタイムディストリビューションにIDL Assistantのヘルプビューア（IDL 6.2から6.4までの標準のヘルプビューア）のサポートも含まれません。アプリケーションがIDL Assistantのヘルプシステムを使う場合（つまり、<code>.adp</code>ファイルを含む場合）は、IDL Assistantのヘルプビューアを明示的に含める必要があります。MAKE_RTプロシージャでランタイムディストリビューションを作成する場合は、IDL_ASSISTANTキーワードを使って必要なファイルを含めることができます。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RuntimeModeApplications.html">https://www.nv5geospatialsoftware.com/docs/RuntimeModeApplications.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RuntimeModeApplications.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

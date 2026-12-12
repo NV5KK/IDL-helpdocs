@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自動コンパイルと実行 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Automatic_Compilation_an.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Automatic_Compilation_an.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>自動コンパイルと実行</h1>
+            <p>対話モード（IDLワークベンチ、コマンドシェルのセッションなど、<code>IDL&gt;</code>プロンプトが表示される場所）で使う場合、ユーザが書いた関数やプロシージャは、次の条件を満たしていれば、最初に参照されたときにIDLが自動的にコンパイルして実行します。</p>
+            <ol>
+                <li value="1">関数のソースコードが、カレントディレクトリ、またはシステム変数<a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>で定義されるIDLの検索パスのディレクトリにある。</li>
+                <li value="2">関数を含むファイルの名前が、関数名に<code>.pro</code>または<code>.sav</code>を付けたものと同じである。拡張子は小文字にしてください。</li>
+            </ol>
+            <p>ランタイムモードでは、IDLはコンパイルや復元をするファイルを検索<i>しません</i>。IDL Virtual Machineなどのランタイムのしくみを使う場合は、アプリケーションに必要なすべてのルーチンを、アプリケーションを最初に読み込むときに復元するか、アプリケーションのコードで明示的に復元する必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは大文字と小文字を区別しません。ただし、一部のオペレーティングシステムでは、IDLは、プロシージャや関数の名前をもとに、小文字のファイル名だけを探します。ファイル名はすべて小文字にすることをお勧めします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ユーザが書いた関数は、上記の自動コンパイルの条件を満たしているか、後述のFORWARD_FUNCTIONステートメントで関数名を予約していない限り、参照する前に定義しておく必要があります。この制限は、関数の呼び出しと、添字付きの変数の参照を区別するために必要です。</p>
+            <p>ルーチンを使う方法について詳しくは、「Running Named Programs」を参照してください。</p>
+            <h3>同じ名前のファイルについての注意</h3>
+            <p><a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>システム変数で指定されるディレクトリに、同じベース名の<code>.pro</code>ファイルや<code>.sav</code>ファイルが複数ある場合、IDLは次の規則に従って、最初に見つけたファイルをコンパイルまたは復元します。</p>
+            <ol>
+                <li value="1">IDLは、まずカレントディレクトリを検索します。</li>
+                <li value="2">検索しているディレクトリに、ベース名が指定したルーチンと一致する<code>.pro</code>ファイルがある場合、IDLはそれをコンパイルし、ルーチンを実行して、検索を終えます。</li>
+                <li value="3">検索しているディレクトリに、ベース名が指定したルーチンと一致する<code>.sav</code>ファイルがある場合、IDLはそれを復元し、ルーチンを実行して、検索を終えます。</li>
+                <li value="4">IDLは、<a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>システム変数で指定される最初のディレクトリに進み、手順2から再び調べます。一致するものが見つからない場合は、<a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>システム変数で指定される各ディレクトリを、!PATHに現れる順に調べます。</li>
+                <li value="5"><a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>システム変数で指定されるディレクトリに、ベース名が指定したルーチンと一致するファイルが見つからない場合、IDLは<code>Attempt to call undefined procedure/function</code>エラーを出し、実行を停止します。</li>
+            </ol>
+            <h2 class="API">関数の呼び出しとコンパイルについて</h2>
+            <p>バージョン5.0より前のIDLでは、配列の添字を丸かっこで表していました。関数の呼び出しにも丸かっこを使うため、IDLのコンパイラは、ステートメントの構文を調べるだけでは配列と関数を区別できません。</p>
+            <p>ユーザ定義の関数は、IDLのシステム変数!PATHで指定されるディレクトリにあるものを除き、関数への最初の参照が現れる前にコンパイルしておく必要があります。IDLのコンパイラは、丸かっこで添字を付けた変数の参照と、同じ名前の、まだ定義されていないユーザ関数の呼び出しを区別できないためです。たとえば、次のステートメントでは、</p>
+            <p class="Code">A = XYZ(5)</p>
+            <p>文脈だけでは、XYZが配列か関数かを判断できません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>バージョン5.0より前のIDLでは、配列の添字を丸かっこで囲んでいました。配列の添字を丸かっこで囲む書き方は以前のバージョンのIDLと同じく今後も使えますが、新しいコードではすべて角かっこを使うことを強くお勧めします。詳しくは、<a href="../components-of-the-idl-language/understanding_array_subs.html#arrays_3727706888_737171">配列の添字の構文: [ ]と( )</a>を参照してください。</p>
+            <p>関数の呼び出しとも添字付きの変数ともとれる参照があると、IDLは、カレントディレクトリ、次に<a href="../appendices/idl_environment_system_v.html#sysvars_272074529_997094">!PATH</a>で指定されるディレクトリから、不明な関数名または変数名と一致する名前のファイルを探します。不明な名前と一致するファイルが1つ以上ある場合、IDLは式を評価する前にそれらをコンパイルします。指定した名前の関数も変数も存在しない場合、IDLはエラーメッセージを表示します。</p>
+            <p>この問題を避けるには、いくつかの方法があります。</p>
+            <ul>
+                <li>最も低いレベルの関数（ほかの関数を呼び出さない関数）を最初にコンパイルし、次に上位の関数、最後にプロシージャをコンパイルします。</li>
+                <li>関数を、関数と同じ名前のファイルに置き、そのファイルを!PATHで指定されるディレクトリのどれかに置きます。</li>
+                <li>FORWARD_FUNCTION定義ステートメントを使って、指定した名前が変数ではなく関数を指すことをIDLに知らせます。<a href="../../../ref/forward_function.html">FORWARD_FUNCTION</a>を参照してください。</li>
+                <li>参照する前にすべての関数を手動でコンパイルするか、<a href="../../../ref/resolve_routine.html">RESOLVE_ROUTINE</a>または<a href="../../../ref/resolve_all.html">RESOLVE_ALL</a>を使って関数をコンパイルします。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Automatic_Compilation_an.html">https://www.nv5geospatialsoftware.com/docs/Automatic_Compilation_an.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Automatic_Compilation_an.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

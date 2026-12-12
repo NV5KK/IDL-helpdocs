@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3次元の地形と地下水面のプロット | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/LongExamples/EnvMonitoring/EM1_SurfacePlot.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EM1_SurfacePlot.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>3次元の地形と地下水面のプロット</h1>
+            <p>このトピックでは、2つの<a href="../../../../ref/surface.html">SURFACE</a>のプロットを<a href="../../../../ref/polyline.html">POLYLINE</a>や<a href="../../../../ref/scatterplot3d.html">SCATTERPLOT3D</a>と組み合わせて、調査地域の特徴をさらに明らかにする方法を説明します。データは「<a href="em1_gridding.html">調査地域と環境のモデル化</a>」と同じものを使いますが、2次元のコンタプロットではなく、3次元のサーフェスとして表示します。</p>
+            <p>できあがるグラフィックスは、プロットとウィンドウの回転やサイズの変更の仕方によって、次のようになります（これらのプロットはX方向に引き伸ばしています）。</p>
+            <p>
+                <img src="../../../../img/265432d59c57ab90.png" alt="">
+            </p>
+            <p>
+                <img src="../../../../img/cd0c7d4324485fcd.png" alt="">
+            </p>
+            <h2>地形のデータの読み込みとグリッド化</h2>
+            <p>まず、以降の例で使う基本のデータを読み込みます。データは、IDLのインストール先の<code>\examples\data</code>ディレクトリにあるファイル<code>TankDataTerrain.csv</code>に入っています。このファイルには、調査地の地表の地形のデータが、X、Y、Zの座標（単位はすべてメートル）で入っています。このファイルの4列目のデータは、その下にある帯水層の面の標高です。</p>
+            <p>この例では、<a href="../../../../ref/ascii_template.html">ASCII_TEMPLATE</a>でテンプレートを作成し、<a href="../../../../ref/read_ascii.html">READ_ASCII</a>でデータを読み込みます。</p>
+            <p class="Code">; Create the base template and assign X, Y, Z, </p>
+            <p class="Code">; and AQ as the variable names.</p>
+            <p class="Code">; Make sure to start the data at row 2 </p>
+            <p class="Code">; (row 1 contains column headers).</p>
+            <p class="Code">myTemplate = ASCII_TEMPLATE()</p>
+            <p class="Code">site = READ_ASCII('TankDataTerrain.csv', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TEMPLATE=myTemplate)</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Grid the data using the Kriging method </p>
+            <p class="Code">; (set DIMENSION to 1000 </p>
+            <p class="Code">; to align with the size of the study area). </p>
+            <p class="Code">;  Choose another gridding method if you wish.</p>
+            <p class="Code">grid = GRIDDATA(site.X, site.Y, site.Z, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSION=1000, METHOD="Kriging")</p>
+            <p class="Code">&nbsp;</p>
+            <h2>サーフェスのプロットの作成</h2>
+            <p>次に、グリッド化した地形のデータから、サーフェスのプロットを作成していきます。</p>
+            <p>上のグラフィックスのかすみの効果は、DEPTH_CUEプロパティで作っています。この例ではグーローシェーディングを使い、ASPECT_Zを2.5に設定して、Z方向を誇張し、プロットを見やすくしています。</p>
+            <p class="Code">mySurf = SURFACE(grid, RGB_TABLE=16, TRANSPARENCY=40, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR='sienna', DEPTH_CUE=[0,1], SHADING=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE="Study Area 3D Terrain with Water Table", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ASPECT_RATIO=.75, ASPECT_Z=2.5)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the direction of the title to be parallel</p>
+            <p class="Code">; to the z-azis.</p>
+            <p class="Code">mySurf.TITLE.UPDIR = [0,0,1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Hide the original axes to make viewing the plot easier.</p>
+            <p class="Code">mySurf['axis0'].TRANSPARENCY = 100</p>
+            <p class="Code">mySurf['axis1'].TRANSPARENCY = 100</p>
+            <p class="Code">mySurf['axis2'].TRANSPARENCY = 100</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Create alternate axes for easier reading and more accurate </p>
+            <p class="Code">; data representation.</p>
+            <p class="Code">surfXAxis = AXIS('X', LOCATION=-15, TITLE='km', TICKINTERVAL=2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COORD_TRANSFORM=[0,0.01])</p>
+            <p class="Code">surfYAxis = AXIS('Y', LOCATION=-15, TITLE='km', TICKINTERVAL=2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COORD_TRANSFORM=[0,0.01])</p>
+            <p class="Code">zAxis = AXIS('Z', LOCATION=[0, 1010], TICKINTERVAL=50, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Terrain with Water Table (m)', AXIS_RANGE=[0.0,600])</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Finally, add the gridded contours leaving off the labels.</p>
+            <p class="Code">contours = CONTOUR(grid, C_VALUE=site.Z, PLANAR=0, FONT_SIZE=12, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_LABEL_SHOW=0, /OVERPLOT)</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Add the water table: grid the data then plot it with SURFACE.</p>
+            <p class="Code">gridH2O = GRIDDATA(site.X, site.Y, site.AQ, DIMENSION=1000, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;METHOD="Kriging")</p>
+            <p class="Code">myWaterTable = SURFACE(gridH2O, TRANSPARENCY=25, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR='cornflower', /OVERPLOT)</p>
+            <h2>タンクと井戸の位置のプロットへの追加</h2>
+            <p>廃棄物は井戸と貯蔵タンクの両方に送り込まれたので、これらを地下水面との関係がわかるように3次元空間にプロットします。また、タンクと井戸の位置を、SURFACEのプロットの上にもプロットします。</p>
+            <p class="Code">; Plot the tank and well locations in space using POLYLINE.</p>
+            <p class="Code">tank1 = POLYLINE([66,66], [210,210], [475,473], /DATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TARGET=mySurf, COLOR='red', THICK=10)</p>
+            <p class="Code">well2 = POLYLINE([276,276], [221,221], [479,450], /DATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TARGET=mySurf, COLOR='hot pink', THICK=3)</p>
+            <p class="Code">well3 = POLYLINE([566,566], [146,146], [463,450], /DATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TARGET=mySurf, COLOR='dark red', THICK=3)</p>
+            <p class="Code">tank4 = POLYLINE([471,471], [483,483], [465,462], /DATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TARGET=mySurf, COLOR='orange red', THICK=10)</p>
+            <p class="Code">well5 = POLYLINE([484,484], [313,313], [470,460], /DATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TARGET=mySurf, COLOR='medium violet red', THICK=3)</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Plot the gridded locations of the wells/tanks, </p>
+            <p class="Code">; and labels their location on the SURFACE.</p>
+            <p class="Code">xLoc = [66,276,566,471,484]</p>
+            <p class="Code">yLoc = [210,221,146,483,313]</p>
+            <p class="Code">zLoc = [491,480,463,473,470]</p>
+            <p class="Code">zLocLabels = [495,484,467,477,474]</p>
+            <p class="Code">labels = ['A-401','A-402','A-403','A-404','A-405']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use SCATTERPLOT3D to put the locations on the SURFACE</p>
+            <p class="Code">; and use TEXT to place the labels.</p>
+            <p class="Code">myPlot2 = SCATTERPLOT3D(xLoc, yLoc, zLoc, /OVERPLOT, SYMBOL='*', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SYM_SIZE=1, SYM_FILLED=1, SYM_THICK=2, SYM_FILL_COLOR='black')</p>
+            <p class="Code">myLabels = TEXT(xLoc, yLoc, zLocLabels, labels, /DATA, /OVERPLOT)</p>
+            <h2>このシリーズのほかのトピック</h2>
+            <ul>
+                <li><a href="em1_gridding.html">調査地域と環境のモデル化</a></li>
+                <li><a href="em1_plotsupportinginformation.html">補足情報のプロット</a></li>
+                <li><a href="em1_plumecontours.html">汚染物質のプルームの等高線の作成</a></li>
+                <li><a href="em1_flowvectors.html">帯水層の相対的な流れのベクタのプロット</a></li>
+            </ul>
+            <h2>関連項目</h2>
+            <p><a href="../../../../ref/ascii_template.html">ASCII_TEMPLATE</a>、<a href="../../../../ref/axis.html">AXIS</a>、<a href="../../../../ref/contour.html">CONTOUR</a>、<a href="../../../../ref/griddata.html">GRIDDATA</a>、<a href="../../../../ref/polyline.html">POLYLINE</a>、<a href="../../../../ref/read_ascii.html">READ_ASCII</a>、<a href="../../../../ref/read_csv.html">READ_CSV</a>、<a href="../../../../ref/scatterplot.html">SCATTERPLOT</a>、<a href="../../../../ref/scatterplot3d.html">SCATTERPLOT3D</a>、<a href="../../../../ref/surface.html">SURFACE</a>、<a href="../../../../ref/text.html">TEXT</a> <!--[CDATA[ ]]--></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EM1_SurfacePlot.html">https://www.nv5geospatialsoftware.com/docs/EM1_SurfacePlot.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EM1_SurfacePlot.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

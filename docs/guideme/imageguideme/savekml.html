@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KMLファイルとしての画像の保存 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageGuideMe/SaveKML.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SaveKML.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="top"></a>KMLファイルとしての画像の保存</h1>
+            <p>グラフィックスファイルを地図に投影してImageグラフィックスを作成した場合は、IDLのグラフィックスをほかの種類のグラフィックスに変換できます。その中には、Open Geospatial ConsortiumのKeyhole Markup Language（KML）も含まれます。KMLはXMLベースのスキーマで、インターネットベースの2次元の地図や3次元の地球儀のブラウザ（Google Earth™の地図サービスを含む）で、地理データと注釈を可視化します。</p>
+            <p>このトピックでは、グラフィックスのSaveメソッドを使って、ImageグラフィックスをKMLファイルに変換する方法を示します。</p>
+            <h2 class="API"><a name="Arctic"></a>北極圏の調査飛行の例</h2>
+            <p>この例では、世界のJPGの画像の一部を地球儀に投影し、グリーンランドのチューレ空軍基地とアラスカのエルメンドルフ空軍基地の間の調査用航空機の飛行経路を示す線を追加します。また、飛行中に検出された磁気異常を示す多角形をImageグラフィックスに追加します。最後に、注釈を追加したこのImageグラフィックスをKMLファイルに保存し、そのファイルをGoogle Earth™の地図サービスに読み込みます。</p>
+            <p>
+                <img src="../../../img/cf5b797879f750c7.gif" alt="">
+            </p>
+            <p>このコードで作成したKMLファイルをGoogle Earth™の地図サービスに読み込むと、上の画像ができます。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Determine the path to Day.jpg in the IDL distribution</p>
+            <p class="Code">world =  FILEPATH('Day.jpg', SUBDIRECTORY=['examples','data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the arctic Image graphic.</p>
+            <p class="Code">arctic = IMAGE(world, LIMIT=[51,-161,78,-52], $</p>
+            <p class="Code">&nbsp;&nbsp;GRID_UNITS=2, IMAGE_LOCATION=[-180,-90], $</p>
+            <p class="Code">&nbsp;&nbsp;IMAGE_DIMENSIONS=[360,180], MAP_PROJECTION='Stereographic', $</p>
+            <p class="Code">&nbsp;&nbsp;/CURRENT, NAME='Arctic Research')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add a polyline annotation to the graphic connecting Thule</p>
+            <p class="Code">; to Elmendorf</p>
+            <p class="Code">polyline = POLYLINE([[-149.81,61.25],[-68.70,76.53]], $</p>
+            <p class="Code">&nbsp;&nbsp;/DATA, COLOR='red', NAME='Thule to Elmendorf', $</p>
+            <p class="Code">&nbsp;&nbsp;THICK=2, TARGET=arctic)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the magnetic anomaly polygon</p>
+            <p class="Code">x = [-119.017, -124.82, -129.22, -118.23, -113.03, -113.183]</p>
+            <p class="Code">y = [66.25, 64.65, 61.43, 62.3, 63.783, 65.11]</p>
+            <p class="Code">polygon = POLYGON(x, y, /DATA, COLOR='purple', $</p>
+            <p class="Code">&nbsp;&nbsp;FILL_COLOR='purple', FILL_TRANSPARENCY=0, $</p>
+            <p class="Code">&nbsp;&nbsp;NAME='Magnetic Anomaly', TARGET=arctic)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Save the Image graphic as a KML file</p>
+            <p class="Code">arctic.SAVE, 'arctic_map.kml'</p>
+            <p>&nbsp;</p>
+            <p>この例では、2次元の<code>Day.jpg</code>ファイル（IDLに付属）から始めます。</p>
+            <p>
+                <img src="../../../img/f601184aa87657cd.jpg" alt="">
+            </p>
+            <p class="Code">; Determine the path to Day.jpg in the IDL distribution</p>
+            <p class="Code">world =  FILEPATH('Day.jpg', SUBDIRECTORY=['examples','data'])</p>
+            <p>&nbsp;</p>
+            <p>次に、IMAGE関数を呼び出します。IMAGE関数は、次の処理を行います。</p>
+            <ul>
+                <li>2次元の<code>Day.jpg</code>を、平射図法で地図に投影します</li>
+                <li>向かい合う2つの角の座標を使って、地球儀の上の多角形を定義します</li>
+                <li>その多角形を2次元の面に戻して投影します</li>
+            </ul>
+            <p class="Code">; Create the arctic Image graphic.</p>
+            <p class="Code">arctic = IMAGE(world, LIMIT=[51,-161,78,-52], $</p>
+            <p class="Code">&nbsp;&nbsp;GRID_UNITS=2, IMAGE_LOCATION=[-180,-90], $</p>
+            <p class="Code">&nbsp;&nbsp;IMAGE_DIMENSIONS=[360,180], MAP_PROJECTION='Stereographic', $</p>
+            <p class="Code">&nbsp;&nbsp;/CURRENT, NAME='Arctic Research')</p>
+            <p>&nbsp;</p>
+            <p>次に、調査用航空機の飛行経路を表すポリラインの注釈と、飛行中に検出された磁気異常を示す多角形を追加します。</p>
+            <p class="Code">; Add a polyline annotation to the graphic connecting Thule</p>
+            <p class="Code">; to Elmendorf</p>
+            <p class="Code">polyline = POLYLINE([[-149.81,61.25],[-68.70,76.53]], $</p>
+            <p class="Code">&nbsp;&nbsp;/DATA, COLOR='red', NAME='Thule to Elmendorf', $</p>
+            <p class="Code">&nbsp;&nbsp;THICK=2, TARGET=arctic)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the magnetic anomaly polygon</p>
+            <p class="Code">x = [-119.017, -124.82, -129.22, -118.23, -113.03, -113.183]</p>
+            <p class="Code">y = [66.25, 64.65, 61.43, 62.3, 63.783, 65.11]</p>
+            <p class="Code">polygon = POLYGON(x, y, /DATA, COLOR='purple', $</p>
+            <p class="Code">&nbsp;&nbsp;FILL_COLOR='purple', FILL_TRANSPARENCY=0, $</p>
+            <p class="Code">&nbsp;&nbsp;NAME='Magnetic Anomaly', TARGET=arctic)</p>
+            <p>&nbsp;</p>
+            <p>できあがったImageグラフィックスには、地球儀の多角形の部分が平射図法で投影されています。</p>
+            <p>
+                <img src="../../../img/a531a7eeafb83c32.gif" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>最後に、ImageオブジェクトのSaveメソッドを使ってImageグラフィックスをKMLファイルとして保存し、そのファイルをGoogle Earth™の地図サービスに読み込みます。地球儀の上に重ねて表示されます。</p>
+            <p>
+                <img src="../../../img/cf5b797879f750c7.gif" alt="">
+            </p>
+            <h2 class="API"><a name="Contour"></a>等高線の例</h2>
+            <p>
+                <img src="../../../img/735bc1e83c801e1d.gif" alt="">
+            </p>
+            <p>この例では、モルワイデ図法で世界地図を作成し、その地図に2つの3次元のコンタプロット（等高線のレベルを色分けして塗りつぶしたものと、等高線の境界だけを示したもの）を重ねてプロットします。その後、CONTOUR関数のSAVEメソッドを使ってKMLファイルを作成し、そのファイルをGoogle Earth™の地図サービスに読み込みます。</p>
+            <p>このコードで、上の画像になるKMLファイルを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Create the contour data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; X-coordinates of the Z data (-180 to 180)</p>
+            <p class="Code">longitude = FINDGEN(360) - 180</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; y-coordinates of the Z data (-90 to 90)</p>
+            <p class="Code">latitude = FINDGEN(180) - 90</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; A 2-D array containing the contour data</p>
+            <p class="Code">cntrdata = SIN(longitude/30) # COS(latitude/30)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create a map graphic as a canvas for the contour plot</p>
+            <p class="Code">worldmap = MAP('Mollweide', LIMIT=[-90,-180,90,180])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Overplot a ten-level contour plot, where each contour level is</p>
+            <p class="Code">; filled with a color. The levels are 50% opaque and the colors</p>
+            <p class="Code">; are taken from the Rainbow color table</p>
+            <p class="Code">cntr1 = CONTOUR(cntrdata, longitude, latitude, $</p>
+            <p class="Code">&nbsp;&nbsp;GRID_UNITS=2, N_LEVELS=10, RGB_TABLE=13, /OVERPLOT, $</p>
+            <p class="Code">&nbsp;&nbsp;/FILL, TRANSPARENCY=50)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Overplot another contour plot, this time displaying only</p>
+            <p class="Code">; contour boundaries. These boundaries are two points thick</p>
+            <p class="Code">; and are colored with the Rainbow + White color table</p>
+            <p class="Code">cntr2 = CONTOUR(cntrdata, longitude, latitude, $</p>
+            <p class="Code">&nbsp;&nbsp;GRID_UNITS=2, N_LEVELS=10, RGB_TABLE=39, $</p>
+            <p class="Code">&nbsp;&nbsp;/OVERPLOT, C_THICK=[2])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Save the graphic as a KML file</p>
+            <p class="Code">worldmap.SAVE, 'contour_map.kml'</p>
+            <p>ここで<code>contour_map.kml</code>をGoogle Earth™の地図サービスに読み込むと、地図と、重ねてプロットしたコンタプロットが地球儀に投影されます。</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../../idl-graphics/save-method.html">Saveメソッド</a></li>
+                <li><a href="../../../ref/contour.html">CONTOUR</a></li>
+                <li><a href="../../../ref/findgen.html">FINDGEN</a></li>
+                <li><a href="../../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../../ref/map.html">MAP</a></li>
+                <li><a href="../../../ref/polygon.html">POLYGON</a></li>
+                <li><a href="../../../ref/polyline.html">POLYLINE</a></li>
+                <li><a href="../../../ref/sin.html">SIN</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SaveKML.html">https://www.nv5geospatialsoftware.com/docs/SaveKML.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SaveKML.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

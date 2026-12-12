@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ローパスフィルタ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/LowPassFilter.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LowPassFilter.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ローパスフィルタ</h1>
+            <p>ローパスフィルタは、ほとんどの平滑化の手法の基本です。画像は、近くのピクセルを平均してピクセルの値の差を小さくすることで<a href="smoothimages.html">画像の平滑化</a>が行われます。ローパスフィルタを使うと、画像の中の低周波の情報を保ちながら、高周波の情報を減らす傾向があります。ローパスフィルタの例として、次の3×3のカーネルのように、1を並べた配列をカーネルの要素数で割ったものがあります。</p>
+            <p>
+                <img src="../../../img/e7af470500d6da4d.gif" alt="">
+            </p>
+            <p>上の配列は、ローパスフィルタのカーネルとして考えられるものの一例にすぎません。ほかのフィルタでは、中心の点の重みを大きくしたり、次元ごとに異なる平滑化を行ったりすることがあります。</p>
+            <p>次の例では、<a href="../../../ref/convol.html">CONVOL</a>関数を使って、子持ち銀河M51の画像を平滑化します。このサンプルデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。下のコードで、次の画像を作成します。</p>
+            <p>
+                <img src="../../../img/c84fba613f03c7a8.gif" alt="">
+            </p>
+            <p class="Code">; Import the image from the file.</p>
+            <p class="Code">file = FILEPATH('m51.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">orig_imageSize = [340, 440]</p>
+            <p class="Code">  
+			orig_image = READ_BINARY(file, DATA_DIMS = orig_imageSize)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">  
+   
+			im = IMAGE(orig_image, RGB_TABLE=26, $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = "Original Galaxy Image", $</p>
+            <p class="Code">&nbsp;&nbsp;POSITION = [.10, .025, .50, .55], DIMENSIONS=[800, 800])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">  
+
+			croppedSize = [96, 96]</p>
+            <p class="Code">croppedImage = orig_image[200:(croppedSize[0] - 1) + 200, $</p>
+            <p class="Code">180:(croppedSize[1] - 1) + 180]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">im01 = IMAGE(croppedImage, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE = 26, $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = "Cropped Galaxy Image", $</p>
+            <p class="Code">&nbsp;&nbsp;POSITION = [.10, .625, .40, .925], /CURRENT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create a low pass filter.</p>
+            <p class="Code">kernelSize = [3, 3]</p>
+            <p class="Code">kernel = REPLICATE((1./(kernelSize[0]*kernelSize[1])), $</p>
+            <p class="Code">&nbsp;&nbsp;kernelSize[0], kernelSize[1])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply the filter to the image.</p>
+            <p class="Code">filteredImage = CONVOL(FLOAT(croppedImage), kernel, $</p>
+            <p class="Code">&nbsp;&nbsp;/CENTER, /EDGE_TRUNCATE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">im02 = IMAGE(filteredImage, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE = 26, $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = "Low-Pass Filtered Galaxy Image", $</p>
+            <p class="Code">&nbsp;&nbsp;POSITION = [.60, .625, .90, .925], /CURRENT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> 
+			im03 = IMAGE(croppedImage + filteredImage, $</p>
+            <p class="Code">&nbsp;&nbsp;			RGB_TABLE = 26, $</p>
+            <p class="Code">&nbsp;&nbsp;			TITLE = "Filtered and Cropped Images Combined", $</p>
+            <p class="Code">&nbsp;&nbsp;		POSITION = [.60, .125, .90, .45], /CURRENT) </p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../../../ref/convol.html">CONVOL</a></li>
+                <li><a href="../../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../../ref/read_binary.html">READ_BINARY</a></li>
+                <li><a href="../../../ref/replicate.html">REPLICATE</a></li>
+                <li><a href="../../loadingdefaultcolortables.html">デフォルトのカラーテーブルの読み込み</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LowPassFilter.html">https://www.nv5geospatialsoftware.com/docs/LowPassFilter.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LowPassFilter.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

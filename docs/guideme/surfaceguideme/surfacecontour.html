@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等高線付きのサーフェス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/SurfaceGuideMe/surfaceContour.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/surfaceContour.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>等高線付きのサーフェス</h1>
+            <p>サーフェスのグラフィックスに等高線のデータを重ねてプロットすると、より詳しい情報を示せます。このトピックでは、SURFACE関数とCONTOURを組み合わせて、重力と標高のデータを表示する2つの例を示します。</p>
+            <p>SURFACEを使ったほかの例は、<a href="../longexamples/envmonitoring/em1_surfaceplot.html">3次元の地形と地下水面のプロット</a>を参照してください。</p>
+            <h2>例1</h2>
+            <p>この例では、オーストラリアのニューサウスウェールズ州にあると仮定した隕石の衝突クレーターの、重力の測定値のシミュレーションデータを表示します。データは、IDLのExamples/Dataディレクトリにあるファイル'CraterGravityMeasurements.csv'に入っています。</p>
+            <p>
+                <img src="../../../img/661e9d2943cf3923.png" alt="">
+            </p>
+            <p>これはグリッド化されていないCSVのデータなので、好きなASCIIの読み込みルーチンで読み込みます。この例では、<a href="../../../ref/read_ascii.html">READ_ASCII()</a>と<a href="../../../ref/ascii_template.html">ASCII_TEMPLATE()</a>を使います。その後、データをグリッド化してから、<a href="../../../ref/surface.html">SURFACE</a>と<a href="../../../ref/contour.html">CONTOUR</a>のプロットを作成します。</p>
+            <p class="Code">; Create the base template and assign X, Y, and Z as the variable names.</p>
+            <p class="Code">; Make sure to start the data at row 2 (row 1 contains column headers).</p>
+            <p class="Code">myTemplate = ASCII_TEMPLATE()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in the data.</p>
+            <p class="Code">grav = READ_ASCII('CraterGravityMeasurements.csv', TEMPLATE=myTemplate)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Grid the data to 1 meter using the Kriging method (set DIMENSION to 1000</p>
+            <p class="Code">; since the data covers 1000 meters squared). Optionally, to reduce rendering time</p>
+            <p class="Code">; change DIMENSION to 100 (gridding to 10 meter squares).</p>
+            <p class="Code">grid = GRIDDATA(grav.x, grav.y, grav.z, DIMENSION=1000, METHOD="Kriging")</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the surface plot from the gridded data. Note that if you set</p>
+            <p class="Code">; DIMENSION to 100 in the previous step, change the X and Y titles to</p>
+            <p class="Code">; "Meters (x 10)".</p>
+            <p class="Code">mySurf = SURFACE(grid, RGB_TABLE=16, TRANSPARENCY=25, COLOR='burlywood', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE="Meters", YTITLE="METERS", TITLE="Gravity Measurements at Impact Crater, NSW Australia")</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create an alternate z-axis at the back of the plot for easier reading.</p>
+            <p class="Code">; Note that if you set DIMENSION to 100, use LOCATION=[0,105] here.</p>
+            <p class="Code">zAxis = AXIS('Z', LOCATION=[0, 1010], TITLE='Measured Gravity (mGal)', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TICKINTERVAL=0.5, AXIS_RANGE=[-2.0,0.0])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Do not display the original z-axis.</p>
+            <p class="Code">mySurf['axis2'].TRANSPARENCY=100</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Finally, add the gridded contours.</p>
+            <p class="Code">contours = CONTOUR(grid, C_VALUE=grav.z, PLANAR=0, /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <h2>例2</h2>
+            <p>この例では、米国コロラド州のマルーンベルズ原生地域の数値標高データを使います。</p>
+            <p>
+                <img src="../../../img/5c8b1378ef231340.gif" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code_Indented">; Define the elevation data to use.</p>
+            <p class="Code_Indented">RESTORE, FILEPATH('marbells.dat', $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data'])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Display the elevation surface.</p>
+            <p class="Code_Indented">mySurface = SURFACE(elev, TITLE='Maroon Bells Elevation Data')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Overlay the contour data.</p>
+            <p class="Code_Indented">myContour = CONTOUR(elev, N_LEVELS=15, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;/ZVALUE, PLANAR=0, /OVERPLOT)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ZVALUEキーワードは、PLANARを0に設定し、プロットが3次元のデータ空間にある場合（<a href="../../../ref/surface.html">SURFACE</a>関数と組み合わせた場合など）でなければ、見た目には何の効果もありません。</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="../multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="../imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="surfaces.html">サーフェス</a></li>
+                <li><a href="../../../ref/contour.html">CONTOUR</a></li>
+                <li><a href="../../../ref/surface.html">SURFACE</a></li>
+                <li><a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+                <li><a href="../longexamples/envmonitoring/em1_surfaceplot.html">3次元の地形と地下水面のプロット</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/surfaceContour.html">https://www.nv5geospatialsoftware.com/docs/surfaceContour.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/surfaceContour.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

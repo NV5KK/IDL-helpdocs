@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高速フーリエ変換（FFT）の背景 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/BackgroundFastFourierTransform.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BackgroundFastFourierTransform.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>高速フーリエ変換（FFT）の背景</h1>
+            <p>画像処理では、ピクセルの位置を<i>空間領域</i>で、列（<i>x</i>）、行（<i>y</i>）、<i>z</i>（値）で表すのが最も一般的です。しかし、画像処理のルーチンが空間領域では遅かったり効率が悪かったりして、圧縮の利点がある別の領域に変換する必要が生じることがあります。</p>
+            <p>よく使われる変換は、空間領域から<i>周波数</i>領域（<i>フーリエ</i>領域）への変換です。周波数領域は、ノイズの除去、画像のシャープ化、繰り返しのパターンの解析、特徴の抽出に使う、多くの画像フィルタの基礎になっています。周波数領域では、ピクセルの位置は<i>x</i>方向と<i>y</i>方向の周波数で表し、値は振幅で表します。</p>
+            <p>高速フーリエ変換（FFT）は、画像を空間領域と周波数領域の間で変換するのによく使われます。ハフ（<a href="../../../ref/hough.html">HOUGH</a>）やラドン（<a href="../../../ref/radon.html">RADON</a>）などのほかの領域と違って、FFTの方法では元のデータがすべて保たれます。また、時間周波数変換やウェーブレット変換（<a href="../../../ref/wtn.html">WTN</a>）と違って、FFTは画像を周波数領域に<i>完全に</i>変換します。FFTは、画像を振幅と位相の異なる正弦と余弦に分解するので、画像の中の繰り返しのパターンが明らかになります。</p>
+            <p>低い周波数は、画像の中のゆるやかな変化を表します。低い周波数は、画像の全体的な形やパターンを決めるので、最も多くの情報を含みます。高い周波数は、画像の中の急な変化に対応します。高い周波数は、画像の細部を表しますが、ノイズも多く含みます。背景のノイズを取り除く方法の1つは、マスクを適用することです。FFTでマスクを適用する例は、<a href="fftreducebackgroundnoise.html">高速フーリエ変換</a>を参照してください。</p>
+            <p>順方向のFFTを使って画像を空間領域から周波数領域に変換すると、最も低い周波数は、データの中心にある大きなピークとして現れることがよくあります。次の画像はその例です。ここでは、FFT関数の結果をサーフェスとしてプロットし、x方向とy方向の周波数の原点(0,0)を中心に移動しています。周波数の大きさは、原点からの距離とともに大きくなります。</p>
+            <p>
+                <img src="../../../img/d35ab6f29c09d496.gif" alt="">
+            </p>
+            <p>低い周波数のピークから高い周波数のノイズまでの値の範囲は極端に広く、画像に背景のノイズがあることがわかります。より詳しく見るには、z軸の範囲を狭くしてパワースペクトルのサーフェスのプロットをもう1つ作成します。次の画像はその例です。ここでは、z軸の範囲は0〜5です。</p>
+            <p>
+                <img src="../../../img/ff3551704e514d71.gif" alt="">
+            </p>
+            <p>中心のピークの周りを、高い周波数の情報とノイズの両方を含む小さなピークが囲んでいます。</p>
+            <p>別の見方として、<i>パワースペクトル</i>（変換の絶対値の2乗）のサーフェスを表示することもできます。次に、底が10の対数スケールを使って、サーフェスの形を保ちながら、パワースペクトルの正の値を表示します。次の画像はその例です。ここでは、低い周波数と高い周波数の情報が見え、ノイズはランダムに現れています。</p>
+            <p>
+                <img src="../../../img/44614def948d7f1b.gif" alt="">
+            </p>
+            <p>パワースペクトルをサーフェスで表すと、画像からノイズを取り除くのに必要なしきい値を決めやすくなります。その後、ノイズを取り除くマスクを作成し、逆FFTを計算すると、よりきれいな画像が得られます。この処理全体の例は、<a href="fftreducebackgroundnoise.html">高速フーリエ変換</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BackgroundFastFourierTransform.html">https://www.nv5geospatialsoftware.com/docs/BackgroundFastFourierTransform.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BackgroundFastFourierTransform.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

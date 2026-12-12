@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像の平滑化 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/SmoothImages.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SmoothImages.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>画像の平滑化</h1>
+            <p>平滑化は、ノイズを減らしたり、ピクセルの粗さが目立たない画像を作ったりするのに使います。平滑化の手法のほとんどはローパスフィルタに基づいていますが、画像の中を移動するピクセルのグループ（<i>カーネル</i>）の平均値や中央値を使って画像を平滑化することもできます。</p>
+            <p>次の例では、ヒトの赤血球の顕微鏡写真の画像に対して、<a href="../../../ref/smooth.html">SMOOTH</a>関数と<a href="../../../ref/median.html">MEDIAN</a>関数で移動平均を使います。このサンプルデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。</p>
+            <p>下のコードで次の画像を作成し、それぞれ別のウィンドウに表示します。</p>
+            <p>
+                <img src="../../../img/90c45de021d974e5.jpg" alt=""> <img src="../../../img/eefdb03a88067c0e.gif" alt=""></p>
+            <p>
+                <img src="../../../img/9c22b077d23290d3.jpg" alt=""> <img src="../../../img/c75303a1c3f72774.gif" alt=""></p>
+            <p>
+                <img src="../../../img/d0dc69283056fffb.jpg" alt=""> <img src="../../../img/4c0c893972d7b58e.gif" alt=""></p>
+            <p>コードブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Select the file.</p>
+            <p class="Code">file = FILEPATH('rbcells.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use READ_JPEG to define the image as byte data for </p>
+            <p class="Code">; the SURFACE function.</p>
+            <p class="Code">READ_JPEG, file, rbcimage</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the image.</p>
+            <p class="Code">img01 = IMAGE(rbcimage, LOCATION = [0, 0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Red blood cells original image')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the image as a 3D&nbsp;surface. The resulting image shows </p>
+            <p class="Code">; many discontinuous values as sharp spikes in the middle range </p>
+            <p class="Code">; of values.</p>
+            <p class="Code">s1 = SURFACE(rbcimage, LOCATION = [500, 0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE = 'Width pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YTITLE = 'Height pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTITLE = 'Intensity Values', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Surface of Original Image', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = 'aquamarine', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTICKVALUES = [100, 150, 200, 250, 300])</p>
+            <p class="Code">; move the z-axis to the back</p>
+            <p class="Code">(s1['zaxis']).location = [0, (s1.yrange)[1], 0] </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Smooth the image with the SMOOTH&nbsp;function, which uses the</p>
+            <p class="Code">; average value of a moving 5 x 5 kernel applied to each pixel </p>
+            <p class="Code">; in the image.</p>
+            <p class="Code">smoothed_image = SMOOTH(rbcimage, 5, /EDGE_TRUNCATE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the average-smoothed image.</p>
+            <p class="Code">img02 = IMAGE(smoothed_image, LOCATION = [0, 50], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Average-smoothed image')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">s2 = SURFACE(smoothed_image, location = [500, 50], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE = 'Width pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YTITLE = 'Height pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTITLE = 'Intensity Values', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Surface of Average-Smoothed Image', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = 'aquamarine', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTICKVALUES = [100, 150, 200, 250, 300])</p>
+            <p class="Code">; move the z-axis to the back</p>
+            <p class="Code">(s2['zaxis']).location = [0, (s2.yrange)[1], 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Smooth the image with the MEDIAN&nbsp;function, which uses the</p>
+            <p class="Code">; median value of a moving 5 x 5 kernel applied to each pixel </p>
+            <p class="Code">; in the image.</p>
+            <p class="Code">median_image = MEDIAN(rbcimage, 5)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the median-smoothed image.</p>
+            <p class="Code">img03 = image(median_image, LOCATION = [0, 100], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Median-smoothed image')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">s3 = SURFACE(median_image, LOCATION = [500, 100], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE = 'Width pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YTITLE = 'Height pixels', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTITLE = 'Intensity Values', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Surface of Median-Smoothed Image', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = 'aquamarine', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTICKVALUES = [100, 150, 200, 250, 300])</p>
+            <p class="Code">; move the z-axis to the back</p>
+            <p class="Code">(s3['zaxis']).location = [0, (s3.yrange)[1], 0]</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../../../ref/smooth.html">SMOOTH</a></li>
+                <li><a href="../../../ref/median.html">MEDIAN</a></li>
+                <li><a href="../../../ref/surface.html">SURFACE</a></li>
+                <li><a href="../../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../../ref/read_jpeg.html">READ_JPEG</a></li>
+                <li><a href="../../loadingdefaultcolortables.html">デフォルトのカラーテーブルの読み込み</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SmoothImages.html">https://www.nv5geospatialsoftware.com/docs/SmoothImages.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SmoothImages.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

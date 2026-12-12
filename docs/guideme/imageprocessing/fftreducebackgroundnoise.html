@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高速フーリエ変換 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/FFTReduceBackgroundNoise.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FFTReduceBackgroundNoise.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>高速フーリエ変換</h1>
+            <p>高速フーリエ変換（FFT。<a href="backgroundfastfouriertransform.html">高速フーリエ変換（FFT）の背景</a>を参照）は、画像を空間領域から周波数領域に変換するのに使います。最もよく使われる目的は、画像の背景のノイズを減らすことです。次の例は、子持ち銀河M-51の画像から背景のノイズを取り除く方法を示しています。手順は次のとおりです。</p>
+            <ul>
+                <li>順方向のFFTを行って、画像を周波数領域に変換します</li>
+                <li>パワースペクトルを計算し、ノイズを取り除くためのしきい値を決めます</li>
+                <li>FFTで変換した画像にマスクを適用します</li>
+                <li>逆FFTを行って、画像を空間領域に戻します</li>
+            </ul>
+            <p>FFTの処理の詳しい説明は、<a href="backgroundfastfouriertransform.html">高速フーリエ変換（FFT）の背景</a>を参照してください。</p>
+            <p>サンプルデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。下のコードで次の画像を作成し、それぞれ別のウィンドウに表示します。下は、M-51銀河の元の画像（左）と、逆FFTで変換した画像（右）です。2つ目の画像では、赤い背景のピクセルが減っています。</p>
+            <p>
+                <img src="../../../img/e64e19002553c144.gif" alt=""> <img src="../../../img/a4f8598b5d263a2a.gif" alt=""></p>
+            <p style="font-weight: bold;">途中の結果:</p>
+            <p style="font-weight: normal;">パワースペクトルの画像（左）とサーフェスのプロット（右）。</p>
+            <p style="font-weight: normal;">
+                <img src="../../../img/b4b0950d2b45424f.gif" alt=""> <img src="../../../img/d17159d263f41a21.gif" alt=""></p>
+            <p class="Code">; Open the image.</p>
+            <p class="Code">imageSize = [340, 440]</p>
+            <p class="Code">file = FILEPATH('m51.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use READ_BINARY to read the image as a binary file.</p>
+            <p class="Code">binary_img = READ_BINARY(file, DATA_DIMS = imageSize)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the original image</p>
+            <p class="Code">img01 = image(binary_img, RGB_TABLE = 6)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Transform the image into the frequency domain and</p>
+            <p class="Code">; shift the zero-frequency location from (0,0) to</p>
+            <p class="Code">; the center of the data.</p>
+            <p class="Code">ffTransform = FFT(binary_img, /CENTER)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the power spectrum of the transform and</p>
+            <p class="Code">; apply a log scale.</p>
+            <p class="Code">powerSpectrum = ABS(ffTransform)^2</p>
+            <p class="Code">scaledPowerSpect = ALOG10(powerSpectrum)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the log-scaled power spectrum as an image.</p>
+            <p class="Code">img02 = IMAGE(scaledPowerSpect, RGB_TABLE = 6)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Scale the power spectrum to make its maximum value</p>
+            <p class="Code">; equal to 0.</p>
+            <p class="Code">scaledPS0 = scaledPowerSpect - MAX(scaledPowerSpect)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the log-scaled power spectrum as a surface.</p>
+            <p class="Code">s3 = SURFACE(scaledPS0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;AXIS_STYLE = 0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ZTITLE = 'Max-Scaled(Log(Squared Amplitude))', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FONT_SIZE = 8, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = 'aquamarine')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the z-axis.</p>
+            <p class="Code">ax = AXIS('Z', LOCATION = [0, imageSize[1], 0])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply a mask to remove values less than -7, just</p>
+            <p class="Code">; below the peak of the power spectrum. The data type</p>
+            <p class="Code">; of the array returned by the FFT function is complex,</p>
+            <p class="Code">; which contains real and imaginary parts. In image </p>
+            <p class="Code">; processing, we are more concerned with the amplitude, </p>
+            <p class="Code">; which is the real part. The amplitude is the only part</p>
+            <p class="Code">; represented in the surface and displays the results of</p>
+            <p class="Code">; the transformation.</p>
+            <p class="Code">mask = REAL_PART(scaledPS0) GT -7</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply the mask to the transform to exclude the noise.</p>
+            <p class="Code">maskedTransform = ffTransform*mask</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform an inverse FFT to the masked transform, to</p>
+            <p class="Code">; transform it back to the spatial domain.</p>
+            <p class="Code">inverseTransform = REAL_PART(FFT(maskedTransform, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/INVERSE, /CENTER))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the result of the inverse transformation.</p>
+            <p class="Code">img03 = IMAGE(inverseTransform, RGB_TABLE = 6)</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../../../ref/fft.html">FFT</a>関数</li>
+                <li><a href="../../../ref/read_binary.html">READ_BINARY</a>関数</li>
+                <li><a href="../../../ref/image.html">IMAGE</a>関数</li>
+                <li><a href="../../../ref/surface.html">SURFACE</a>関数</li>
+                <li><a href="../../loadingdefaultcolortables.html">デフォルトのカラーテーブルの読み込み</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FFTReduceBackgroundNoise.html">https://www.nv5geospatialsoftware.com/docs/FFTReduceBackgroundNoise.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FFTReduceBackgroundNoise.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

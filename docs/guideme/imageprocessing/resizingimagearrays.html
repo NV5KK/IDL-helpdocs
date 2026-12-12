@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像の配列のサイズ変更 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/ResizingImageArrays.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ResizingImageArrays.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>画像の配列のサイズ変更</h1>
+            <p><a href="../../../ref/congrid.html">CONGRID</a>関数と<a href="../../../ref/rebin.html">REBIN</a>関数を使うと、1次元、2次元、3次元の画像の配列を縮小または拡大できます。CONGRIDは配列を任意の量でサイズ変更し、REBINは元の寸法の整数倍でサイズ変更します。</p>
+            <p>これらの関数の動作の詳細は、<a href="#How">画像の配列のサイズ変更の仕組み</a>を参照してください。</p>
+            <h2 class="API">特定のサイズへの変更</h2>
+            <p>次の例では、<a href="../../../ref/congrid.html">CONGRID</a>関数を使います。このサンプルデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。下のコードで、ここに示すグラフィックスを作成します。</p>
+            <p>
+                <img src="../../../img/44603c71eb98e251.gif" alt="Original image array"> <img src="../../../img/843a2bec17bd439f.gif" alt="image array after congrid resize"></p>
+            <p>コードブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Select the file.</p>
+            <p class="Code">file = FILEPATH('convec.dat', SUBDIRECTORY=['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use READ_BINARY  to read in the data, </p>
+            <p class="Code">; specifying known data dimensions.</p>
+            <p class="Code">data = READ_BINARY(file, DATA_DIMS=[248, 248])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the IMAGE function to display the original image with a color table.</p>
+            <p class="Code">im = IMAGE(data, RGB_TABLE=28)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the CONGRID function to increase the image array </p>
+            <p class="Code">; size to 600 by 600 pixels and force bilinear interpolation.</p>
+            <p class="Code">magnifiedIm = CONGRID(data, 600, 600, /INTERP)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the magnified image in a new window</p>
+            <p class="Code">; with a color table.</p>
+            <p class="Code">im2 = IMAGE(magnifiedIm, RGB_TABLE=28)</p>
+            <h2 class="API">画像の配列のサイズの倍数への変更</h2>
+            <p>REBINでも同様の結果が得られますが、元の配列のサイズの倍数を指定する必要があります。</p>
+            <p>次の例では、前の例と同じデータを使い、REBINで画像の表示のサイズを変更します。</p>
+            <p class="Code">; Select the file. </p>
+            <p class="Code">file = FILEPATH('convec.dat', SUBDIRECTORY=['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use READ_BINARY  to read in the data, </p>
+            <p class="Code">; specifying known data dimensions.</p>
+            <p class="Code">convec_image = READ_BINARY(file, DATA_DIMS=[248, 248])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the IMAGE function to display</p>
+            <p class="Code">; the original image with a color table.</p>
+            <p class="Code">im = IMAGE(convec_image, RGB_TABLE=28)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the REBIN function to increase the</p>
+            <p class="Code">; image array size to three times the original size</p>
+            <p class="Code">rebinIm = REBIN(convec_image, 744, 744)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the resized image in a new window with a color table.</p>
+            <p class="Code">im2 = IMAGE(rebinIm, RGB_TABLE=28)</p>
+            <h2 class="API"><a name="How"></a>画像の配列のサイズ変更の仕組み</h2>
+            <p>画像の配列を拡大するときは、元の画像から新しい値を補間して、出力する画像の配列のピクセルを増やします。</p>
+            <ul>
+                <li>CONGRIDは、1次元と2次元の配列では既定で最近傍サンプリングを使い、3次元の配列では自動的に双線形補間を使います。</li>
+                <li>REBINは、既定で双線形補間を使います。</li>
+            </ul>
+            <p>画像の配列を縮小するときは、IDLはピクセルをリサンプリングして、出力する画像の配列のピクセルを減らします。</p>
+            <ul>
+                <li>CONGRIDは、最近傍補間で配列をリサンプリングします。</li>
+                <li>REBINは、出力する画像の1つのピクセルの値に対応する、元の画像の近傍のピクセルの値を平均します。</li>
+            </ul>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../../ref/congrid.html">CONGRID</a></li>
+                <li><a href="../../../ref/rebin.html">REBIN</a></li>
+                <li><a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="../multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="../imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ResizingImageArrays.html">https://www.nv5geospatialsoftware.com/docs/ResizingImageArrays.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ResizingImageArrays.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

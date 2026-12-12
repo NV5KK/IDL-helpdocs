@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像のしきい値処理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/ImageThresholding.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ImageThresholding.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>画像のしきい値処理</h1>
+            <p>画像のしきい値処理は、画像のセグメンテーションの単純な形です。グレースケールやフルカラーの画像から2値画像を作る方法です。通常は、画像処理をしやすくするために、「オブジェクト」つまり前景のピクセルを背景のピクセルから分離する目的で行います。</p>
+            <p>この例では、<a href="../../../ref/image_threshold.html">IMAGE_THRESHOLD</a>を使い、1つの画像に対して、異なるアルゴリズムでそれぞれのしきい値を自動的に計算します。その後、それぞれのしきい値を使って別々の画像を作成し、アルゴリズムごとの出力を比較できるようにします。</p>
+            <p class="Code">; Read in and view the file</p>
+            <p class="Code">data = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">view_orig = IMAGE(data)</p>
+            <p>IDLに画像が表示されます（下の左）。</p>
+            <p>
+                <img src="../../../img/2495dc4062e20157.png" alt=""> <img src="../../../img/f125b81fbc18e845.png" alt=""></p>
+            <p class="Code">; Optional: obtain the image's histogram (right, above)</p>
+            <p class="Code">hist = BYTSCL(HISTOGRAM(data))</p>
+            <p class="Code">hist_plot = PLOT(hist)</p>
+            <p>まず、既定のアルゴリズムISODATAを適用します。</p>
+            <p class="Code">iso_result = IMAGE_THRESHOLD(data, THRESHOLD=t, /BYIMAGE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, t</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">165</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data[WHERE(iso_result EQ 0)] = 0</p>
+            <p class="Code">iso_view = IMAGE(data)</p>
+            <p>ISODATAアルゴリズムを適用した後の画像:</p>
+            <p>
+                <img src="../../../img/fa34d2f30a6b1bbb.png" alt="">
+            </p>
+            <p>次に、2つ目のアルゴリズムOTSUを使います。</p>
+            <p class="Code">data2 = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">otsu_result = IMAGE_THRESHOLD(data2, THRESHOLD=o, /BYIMAGE, /OTSU)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, o</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">163</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data2[WHERE(otsu_result EQ 0)] = 0</p>
+            <p class="Code">otsu_view = IMAGE(data2)</p>
+            <p>OTSUアルゴリズムを適用した後の画像:</p>
+            <p>
+                <img src="../../../img/89a241ea573cb325.png" alt="">
+            </p>
+            <p>3つ目のアルゴリズムMOMENTSを適用します。</p>
+            <p class="Code">data3 = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">moments_result = IMAGE_THRESHOLD(data3, THRESHOLD=m, /BYIMAGE, /MOMENTS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, m</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">162</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data3[WHERE(moments_result EQ 0)] = 0</p>
+            <p class="Code">moments_view = IMAGE(data3)</p>
+            <p class="Code">&nbsp;</p>
+            <p>MOMENTSアルゴリズムを適用した後の画像:</p>
+            <p class="Code">&nbsp;</p>
+            <p>
+                <img src="../../../img/463e33bb48160c7e.png" alt="">
+            </p>
+            <p>4つ目のアルゴリズムMAXENTROPYを適用します。</p>
+            <p class="Code">data4 = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">entr_result = IMAGE_THRESHOLD(data4, THRESHOLD=e, /BYIMAGE, /MAXENTROPY)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, e</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">137</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data4[WHERE(entr_result EQ 0)] = 0</p>
+            <p class="Code">entr_view = IMAGE(data4)</p>
+            <p class="Code">&nbsp;</p>
+            <p>MAXENTROPYを適用した後の画像:</p>
+            <p>
+                <img src="../../../img/40a8cfd88b867f18.png" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>上の画像では、画像の下4分の1にわたる影の部分の文字が、いくらか見分けられるようになってきています。</p>
+            <p>次のアルゴリズムMINERRORを適用します。</p>
+            <p class="Code">data5 = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">minerr_result = IMAGE_THRESHOLD(data5, THRESHOLD=r, /BYIMAGE, /MINERROR)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, r</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">197</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data5[WHERE(minerr_result EQ 0)] = 0</p>
+            <p class="Code">minerr_view = IMAGE(data5)</p>
+            <p>MINERRORを適用した後の画像:</p>
+            <p>
+                <img src="../../../img/6a7c165b92983686.png" alt="">
+            </p>
+            <p>最後のアルゴリズムMEANを適用します。</p>
+            <p class="Code">data6 = READ_IMAGE(FILEPATH('MagnaCarta1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">mean_result = IMAGE_THRESHOLD(data6, THRESHOLD=a, /BYIMAGE, /MEAN)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the threshold value</p>
+            <p class="Code">PRINT, a</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">186</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign everything below the threshold to black</p>
+            <p class="Code">; and view the resulting image</p>
+            <p class="Code">data6[WHERE(mean_result EQ 0)] = 0</p>
+            <p class="Code">mean_view = IMAGE(data6)</p>
+            <p>MEANアルゴリズムを適用した後の画像:</p>
+            <p>
+                <img src="../../../img/3215a85e75c4e87e.png" alt="">
+            </p>
+            <p>上の例からわかるように、この画像に対しては、どのアルゴリズムも同じようにうまくいくわけではありません。自分の状況で使うのに役立つかどうかを判断するには、アルゴリズムを1つずつ試してみる必要があるでしょう。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ImageThresholding.html">https://www.nv5geospatialsoftware.com/docs/ImageThresholding.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ImageThresholding.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

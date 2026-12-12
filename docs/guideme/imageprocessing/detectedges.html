@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エッジの検出 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageProcessing/DetectEdges.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DetectEdges.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>エッジの検出</h1>
+            <p>エッジの検出は、特徴を抽出するもう1つの方法です。エッジの検出の手法の多くは、方向性フィルタ（<a href="directionalfilters.html">方向性フィルタの適用</a>）やラプラシアンフィルタ（<a href="laplacianfilters.html">ラプラシアンフィルタの適用</a>）を使います。IDLには、次のエッジの検出のルーチンがあります。</p>
+            <ul>
+                <li><a href="../../../ref/edge_dog.html">EDGE_DOG</a></li>
+                <li><a href="../../../ref/emboss.html">EMBOSS</a></li>
+                <li><a href="../../../ref/laplacian.html">LAPLACIAN</a></li>
+                <li><a href="../../../ref/prewitt.html">PREWITT</a></li>
+                <li><a href="../../../ref/roberts.html">ROBERTS</a></li>
+                <li><a href="../../../ref/shift_diff.html">SHIFT_DIFF</a></li>
+                <li><a href="../../../ref/sobel.html">SOBEL</a></li>
+            </ul>
+            <p>これらのルーチンの結果を元の画像に足したり、元の画像から引いたりすると、エッジのコントラストを強められます。より複雑なエッジの検出には、モルフォロジー演算子を使います。</p>
+            <p>次の例では、上の関数をそれぞれ使って、ニューヨーク市の航空写真の画像のエッジを検出します。このサンプルデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。下のコードで、1つの画像ウィンドウに次のレイアウトを作成します。</p>
+            <p>
+                <img src="../../../img/211c9f85dde8ec60.gif" alt="">
+            </p>
+            <p class="Code">; Import the image from the file.</p>
+            <p class="Code">file = FILEPATH('nyny.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">orig_imageSize = [768, 512]</p>
+            <p class="Code">orig_image = READ_BINARY(file, DATA_DIMS = orig_imageSize)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Crop the image to focus in on the bridges:</p>
+            <p class="Code">croppedSize = [96, 96]</p>
+            <p class="Code">croppedImage = orig_image[200:(croppedSize[0] - 1) + 200, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;180:(croppedSize[1] - 1) + 180]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display original image.</p>
+            <p class="Code">img01 = IMAGE(croppedImage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "Original", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 1], DIMENSIONS = [640, 400])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply Roberts filter.</p>
+            <p class="Code">robimage = ROBERTS(croppedImage)</p>
+            <p class="Code">img02 = IMAGE(robimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "Roberts Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 2])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply Sobel filter.</p>
+            <p class="Code">sobimage = SOBEL(croppedImage)</p>
+            <p class="Code">img03 = IMAGE(sobimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "Sobel Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 3])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply Prewitt filter.</p>
+            <p class="Code">prewimage = PREWITT(croppedImage)</p>
+            <p class="Code">img04 = IMAGE(prewimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "Prewitt Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 4])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply SHIFT_DIFF filter.</p>
+            <p class="Code">shiftimage = SHIFT_DIFF(croppedImage)</p>
+            <p class="Code">img05 = IMAGE(shiftimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "SHIFT_DIFF Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 5])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply EDGE_DOG filter.</p>
+            <p class="Code">edgedogimage = EDGE_DOG(croppedImage)</p>
+            <p class="Code">img06 = image(edgedogimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "EDGE_DOG Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4,2,6])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply Laplacian filter.</p>
+            <p class="Code">lapimage = LAPLACIAN(croppedImage)</p>
+            <p class="Code">img07 = IMAGE(lapimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "Laplacian Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 7])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply EMBOSS filter.</p>
+            <p class="Code">embossimage = EMBOSS(croppedImage)</p>
+            <p class="Code">img08 = IMAGE(embossimage, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = "EMBOSS Filter", /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT = [4, 2, 8])</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="../../loadingdefaultcolortables.html">デフォルトのカラーテーブルの読み込み</a></li>
+                <li><a href="directionalfilters.html">方向性フィルタの適用</a></li>
+                <li><a href="laplacianfilters.html">ラプラシアンフィルタの適用</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DetectEdges.html">https://www.nv5geospatialsoftware.com/docs/DetectEdges.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DetectEdges.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

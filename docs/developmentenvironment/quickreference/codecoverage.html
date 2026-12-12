@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コードカバレッジ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"DevelopmentEnvironment/QuickReference/CodeCoverage.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CodeCoverage.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>コードカバレッジ</h1>
+            <p>IDLのコードカバレッジの機能は、アプリケーションの中で実行されたコードの行を分析するのに役立ちます。コードカバレッジを使うと、使われていないコードパスや不要なコードパスを見つけたり、「単体テスト」がすべてのコードを実行していることを確かめたりできます。</p>
+            <p>コードカバレッジの機能を使う方法は3つあります。</p>
+            <ul>
+                <li>CODE_COVERAGE関数</li>
+                <li>IDLワークベンチのEditorビュー</li>
+                <li>IDLワークベンチのProfilerビュー</li>
+            </ul>
+            <h2>CODE_COVERAGE関数</h2>
+            <p>この方法では、アプリケーションをコンパイルして実行した後、ルーチンごとに<a href="../../../ref/code_coverage.html">CODE_COVERAGE</a>を呼び出します。実行されなかったコードの行が返されます。実行されたコードの行を返すこともできます。</p>
+            <p>たとえば、次のコードをファイルに保存します。コードをコンパイルしますが、実行はしません。</p>
+            <p class="Code">function ex_codecover</p>
+            <p class="Code_Indented">PRINT, 2+2</p>
+            <p class="Code_Indented">; not reached</p>
+            <p class="Code_Indented">if (0) then begin</p>
+            <p class="Code_Indented2">PRINT, "never reached"</p>
+            <p class="Code_Indented">endif else begin</p>
+            <p class="Code_Indented2">PRINT, "reached"</p>
+            <p class="Code_Indented">endelse</p>
+            <p class="Code_Indented">return, 1 &amp; PRINT,'never reached'</p>
+            <p class="Code_Indented">PRINT, 'past the return'</p>
+            <p class="Code">end</p>
+            <p>CODE_COVERAGEルーチンを呼び出して、結果を表示します。</p>
+            <p class="Code">r = CODE_COVERAGE('ex_codecover', EXECUTED=e)</p>
+            <p class="Code">PRINT, 'Lines not executed: ', r.ToString()</p>
+            <p class="Code">PRINT, 'Lines executed: ', e.ToString()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Lines not executed:            1           2           4           5           7           9           9          10</p>
+            <p class="Code">Lines executed:            0</p>
+            <p>9行目には2つのステートメントがあるので、9行目が2回出てくることに注意してください。</p>
+            <p>今度は関数を呼び出してから、CODE_COVERAGEを呼び出します。</p>
+            <p class="Code">void = EX_CODECOVER()</p>
+            <p class="Code">r = CODE_COVERAGE('ex_codecover', EXECUTED=e)</p>
+            <p class="Code">print, 'Lines not executed: ', r.ToString()</p>
+            <p class="Code">print, 'Lines executed: ', e.ToString()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Lines not executed:            5           9          10</p>
+            <p class="Code">Lines executed:            1           2           4           7           9</p>
+            <p>9行目は、「実行済み」と「未実行」の両方のリストに含まれるようになったことに注意してください。2つのステートメントのうち、1つだけが実行されたためです。</p>
+            <p>何を「コードの行」とみなすかの規則は、<a href="../../../ref/code_coverage.html">CODE_COVERAGE</a>を参照してください。</p>
+            <h2>Editorビューでのコードカバレッジ</h2>
+            <p>Editorビューでコードカバレッジを有効にするには、ワークベンチのメインメニューで<b>Run &gt; Show Code Coverage</b>を選びます。</p>
+            <p>コードカバレッジの注釈は、コンパイル済みのコードを含むすべてのEditorビューに表示されます。コンパイル済みのコードを含まないエディタを開いた場合、その行はハイライトされません。</p>
+            <p>たとえば、上のルーチンをEditorビューで開きます。<b>Compile</b>ボタンを押して、コードをコンパイルします（実行はしません）。Editorビューは次のようになります。</p>
+            <p>
+                <img src="../../../img/2968ce9a83fceca3.png" alt="">
+            </p>
+            <p>コードの行が赤でハイライトされ、実行されていないことを示します。</p>
+            <p>次のコマンドを入力して、コードを実行します。</p>
+            <p class="Code">IDL&gt; void = EX_CODECOVER()</p>
+            <p>Editorビューのハイライトが更新され、実行された行がわかります。</p>
+            <p>
+                <img src="../../../img/a287cf9ea2126844.png" alt="">
+            </p>
+            <p>上の例では、緑の行は少なくとも1回実行され、赤の行は実行されていません。9行目では、1つ目のステートメントは実行されましたが、2つ目のステートメントは実行されていません。このように一部だけが実行された行は、黄色で表示されます。</p>
+            <p>Editorビューの右端には、ファイル全体の概要が、緑、黄、赤の小さなバーで表示されます。小さなバーの上にマウスを置くと、対応するコードの行が表示されます。小さなバーをクリックすると、そのコードの部分に移動します。</p>
+            <p>ほかのエディタを開いている場合は、そのエディタに切り替えると、そのファイルのコードカバレッジがすぐに表示されます。</p>
+            <p>ファイルのコードカバレッジをリセットするには、ファイルをコンパイルし直すか、CODE_COVERAGE関数を/CLEARキーワード付きで使います。IDLのセッションをリセットしても、コードカバレッジは消去されます。</p>
+            <p>コードカバレッジのハイライトをオフにするには、ワークベンチのメインメニューで<b>Run &gt; Hide Code Coverage</b>を選びます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLは、Code Coverageのメニュー項目の設定にかかわらず、コンパイル済みのすべてのルーチンについてコードカバレッジを自動的に記録しています。アプリケーション全体を実行してから「Show Code Coverage」をオンにし、エディタでコードを開くこともできます。エディタは、その時点のコードカバレッジでハイライトを更新します。</p>
+            <h2>Profilerビューでのコードカバレッジ</h2>
+            <p>Profilerビューには、コードカバレッジに関する列が3つあります。</p>
+            <ul>
+                <li><b>Lines Run</b>は、ルーチンの中で実行されたコードの行数です。システムルーチンでは空になります。</li>
+                <li><b>Total Lines</b>は、ルーチンの中のコードの総行数です。システムルーチンでは空になります。</li>
+                <li><b>Code Coverage</b>は、コードの総行数のうち実行された行の割合で、<b>Lines Run</b>と<b>Total Lines</b>の比です。0%はコードがまったく実行されなかったこと、100%はすべてのコードが実行されたことを示します。</li>
+            </ul>
+            <p><b>Code Coverage</b>の列には、ルーチンごとのグラフもあり、実行されたコードの割合を緑で、実行されなかったコードの割合を赤で示します。<b>Code Coverage</b>の列見出しをクリックすると、割合の昇順または降順でビューを並べ替えます。</p>
+            <p>IDLの<code>.pro</code>のルーチンをダブルクリックすると、そのルーチンがエディタで開きます。コードカバレッジが表示されていない場合は、Profilerビューのツールバーで<b>Show Code Coverage</b>ボタンを有効にするか、IDLワークベンチのメインメニューで<b>Run &gt; Show Code Coverage</b>を選びます。</p>
+            <p>Profilerの使い方の詳細は、<a href="workbenchwindows.html#Profiler">Profilerビュー</a>を参照してください。</p>
+            <p>
+                <img src="../../../img/f0ed4d27abc32e2e.png" alt="">
+            </p>
+            <h2>ハイライトの色の変更</h2>
+            <p>緑、黄、赤のハイライトのバーの外観は、<a href="depreferences.html">IDLワークベンチの環境設定</a>で変更できます。Preferenceダイアログで<b>General &gt; Editors &gt; Text Editors &gt; Annotations</b>を選びます。表示されるAnnotationsダイアログで、3種類の注釈のハイライトの色を設定できます。</p>
+            <ul>
+                <li><b>Code Coverage Executed</b>（既定は緑）</li>
+                <li><b>Code Coverage Not Executed</b>（既定は赤）</li>
+                <li><b>Code Coverage Partially Executed</b>（既定は黄）</li>
+            </ul>
+            <p>色を変更すると、EditorビューとProfilerビューの両方のハイライトが変わります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CodeCoverage.html">https://www.nv5geospatialsoftware.com/docs/CodeCoverage.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CodeCoverage.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

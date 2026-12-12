@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>塗りつぶした等高線 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ContourGuideMe/contourFill.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/contourFill.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>塗りつぶした等高線</h1>
+            <p>等高線のレベルごとに色で塗りつぶして表示すると、等高線のグラフィックスをわかりやすくできます。このトピックでは、<a href="../../../ref/contour.html">CONTOUR関数</a>とさまざまなキーワードを使って、CONTOURの機能の一部を示します。</p>
+            <p>CONTOURを使ったほかの例は、<a href="../longexamples/envmonitoring/em_splash.html">環境モニタリング</a>を参照してください。</p>
+            <h2>平滑化した等高線の例</h2>
+            <p>最初の例では、ランダムなデータを使って、使う色を定義し、等高線を塗りつぶしてから、表示したいレベルの輪郭を描く方法を示します。この例では、等高線のデータを平滑化する方法も示します。</p>
+            <p>
+                <img src="../../../img/643f76b0fb141514.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Create a simple dataset:</p>
+            <p class="Code">data = RANDOMU(seed, 9, 9)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the unsmoothed data:</p>
+            <p class="Code">unsmooth = CONTOUR(data, TITLE='Unsmoothed', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[2,1,1], RGB_TABLE=13, /FILL, N_LEVELS=10)</p>
+            <p class="Code">; Draw the outline of the 10 levels</p>
+            <p class="Code">outline1 = CONTOUR(data, N_LEVELS=10, /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the smoothed data:</p>
+            <p class="Code">smooth = CONTOUR(MIN_CURVE_SURF(data), TITLE='Smoothed', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/CURRENT, LAYOUT=[2,1,2], RGB_TABLE=13, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/FILL, N_LEVELS=10)</p>
+            <p class="Code">; Draw the outline of the 10 levels</p>
+            <p class="Code">outline2 = CONTOUR(MIN_CURVE_SURF(data), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;N_LEVELS=10, /OVERPLOT)</p>
+            <h2><a name="Digital"></a>数値標高モデル（DEM）の等高線の例</h2>
+            <p>この例のデータは、カリフォルニア州のサンタモニカ山地の数値標高モデル（DEM）のデータです。</p>
+            <p>
+                <img src="../../../img/2790f6e697a5ff7a.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。使っているキーワードについては、コード例の後で詳しく説明します。</p>
+            <p class="Code">; Define the digital elevation model data to open.</p>
+            <p class="Code">file = FILEPATH('elevbin.dat', SUBDIR=['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read the binary file and define the data dimensions.</p>
+            <p class="Code">dem = READ_BINARY(file, DATA_DIMS=[64,64])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Rotate the data for display purposes.</p>
+            <p class="Code">dem = ROTATE(dem, 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the minimum data elements.</p>
+            <p class="Code">dem_min = MIN(dem, MAX=dem_max)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the number of levels to display.</p>
+            <p class="Code">nlevels = 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the levels to display.</p>
+            <p class="Code">levels = FINDGEN(nlevels)/nlevels*(dem_max-dem_min) + dem_min</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the levels to show and the colors to use.</p>
+            <p class="Code">levels = [-1, levels]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the filled contour.</p>
+            <p class="Code">c1 = CONTOUR(dem, C_VALUE=levels, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RGB_TABLE=34, /FILL, PLANAR=0,  $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE='X', YTITLE='Y', ZTITLE='Elevation (m)', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='L.A. Basin and Santa Monica Mountains')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Move the Z Axis to the back by changing its location property.</p>
+            <p class="Code">(c1['zaxis']).location = [0, (c1.yrange)[1], 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Overplot the contour lines to show more detail.</p>
+            <p class="Code">; Do not display the labels for the contour lines.</p>
+            <p class="Code">c2 = CONTOUR(dem, C_LABEL_SHOW=0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=levels, PLANAR=0, COLOR='black', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <p>上のコードで使っているプロパティとキーワードの一部を説明します。</p>
+            <ul>
+                <li>CONTOURの1回目の呼び出しでは、C_VALUESで、等高線のレベルを定義した変数に設定します。</li>
+                <li>The use of "/FILL" turns on the filling of the contour levels using the assigned color table. There are two ways to turn on FILL:<ul><li>/FILL</li><li>FILL=1</li></ul></li>
+                <li>既定では、CONTOURはPLANARプロパティを1に設定し、等高線のレベルを2次元の平面に投影します。PLANARを0に設定すると、2次元の平面への投影がオフになり、等高線は3次元空間に配置されます。実質的に、CONTOURの出力がSURFACEのプロットになります。</li>
+                <li>CONTOURの2回目の呼び出しでは、C_LABEL_SHOWを0に設定して、ラベルをオフにします。</li>
+                <li>この呼び出しでは、FILLプロパティを指定しないので、FILLは0（既定値）になり、等高線の線だけが3次元空間に描かれます（PLANAR=0の場合）。</li>
+            </ul>
+            <h2>関連項目</h2>
+            <ul>
+                <li><a href="../axes.html">軸</a></li>
+                <li><a href="../axesingraphics.html">IDLグラフィックスでの軸の参照</a></li>
+                <li><a href="../propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="../multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="../imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../surfaceguideme/surfaces.html">サーフェス</a></li>
+                <li><a href="../surfaceguideme/surfacecontour.html">等高線付きのサーフェス</a></li>
+                <li><a href="../../../ref/contour.html">CONTOUR</a></li>
+                <li><a href="../../../ref/findgen.html">FINDGEN</a></li>
+                <li><a href="../../../ref/min.html">MIN</a></li>
+                <li><a href="../../../ref/min_curve_surf.html">MIN_CURVE_SURF </a></li>
+                <li><a href="../../../ref/randomu.html">RANDOMU</a></li>
+                <li><a href="../../../ref/read_binary.html">READ_BINARY</a></li>
+                <li><a href="../../../ref/rotate.html">ROTATE</a></li>
+                <li><a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/contourFill.html">https://www.nv5geospatialsoftware.com/docs/contourFill.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/contourFill.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

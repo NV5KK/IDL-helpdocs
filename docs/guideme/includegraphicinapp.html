@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ウィジェットアプリケーションへのグラフィックスの追加 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/IncludeGraphicInApp.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IncludeGraphicInApp.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ウィジェットアプリケーションへのグラフィックスの追加</h1>
+            <p>WIDGET_WINDOW関数を使うと、IDLのウィジェットアプリケーションにグラフィックスを組み込めます。ウィジェットアプリケーションにグラフィックスを追加すると、対話型のグラフィックスウィンドウの機能に加えて、独自のGUIの要素を追加できます。</p>
+            <p>
+                <img src="../../img/5311d0e660b5c1af.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>下のコードで、上のGUI（ウィジェット）アプリケーションを作成します。ブロック全体をコピーしてIDLのエディタに貼り付けるか、IDLのコマンドラインで<code>.edit plot_widget_doc</code>と入力してプログラムを開きます。</p>
+            <p class="Code">PRO PLOT_WIDGET_DOC_EVENT, event</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;CASE TAG_NAMES(event, /STRUCTURE_NAME) OF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'WIDGET_BUTTON': BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.id, GET_UVALUE = event_UV</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Retrieve the Widget Window</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;wDraw = WIDGET_INFO(event.top, FIND_BY_UNAME = 'DRAW')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, wDraw, GET_VALUE = graphicWin</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Retrieve the plot with the NAME</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; provided on plot creation</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;p = graphicWin['PLOT_WIDGET_DOC']</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;CASE event_UV OF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'DONE': WIDGET_CONTROL, event.top, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'RED': p.color='red'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'BLUE': p.color='blue'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ELSE: ; do nothing</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;'WIDGET_BASE': begin</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Handle base resize events. Retrieve our cached padding,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; and our new size.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.id, GET_UVALUE=pad, TLB_GET_SIZE=newSize</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;wDraw = WIDGET_INFO(event.top, FIND_BY_UNAME='DRAW')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Change the draw widget to match the new size, minus padding.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;xy = newSize - pad</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, wDraw, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;DRAW_XSIZE=xy[0], DRAW_YSIZE=xy[1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;SCR_XSIZE=xy[0], SCR_YSIZE=xy[1]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;end</p>
+            <p class="Code">&nbsp;&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ELSE: ; do nothing</p>
+            <p class="Code">&nbsp;&nbsp;ENDCASE</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO PLOT_WIDGET_DOC</p>
+            <p class="Code">&nbsp;&nbsp;base1 = WIDGET_BASE(/COLUMN, TITLE='Widget Window example', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/TLB_SIZE_EVENTS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;wDraw = WIDGET_WINDOW(base1, UVALUE='draw', UNAME='DRAW')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the base for the button:</p>
+            <p class="Code">&nbsp;&nbsp;base2 = WIDGET_BASE(base1, /ROW, /ALIGN_CENTER)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create the action buttons.</p>
+            <p class="Code">&nbsp;&nbsp;redline = WIDGET_BUTTON(base2, VALUE='Red Line', UVALUE = 'RED')</p>
+            <p class="Code">&nbsp;&nbsp;blueline = WIDGET_BUTTON(base2, VALUE='Blue line', UVALUE='BLUE')</p>
+            <p class="Code">&nbsp;&nbsp;done = WIDGET_BUTTON(base2, VALUE = 'Done', UVALUE = 'DONE')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Realize the widget (i.e., display it on screen).</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base1, /REALIZE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Register the widget with the XMANAGER, leaving the IDL command</p>
+            <p class="Code">&nbsp;&nbsp;; line active.</p>
+            <p class="Code">&nbsp;&nbsp;XMANAGER, 'PLOT_WIDGET_DOC', base1, /NO_BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Cache the padding between the base and the draw</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base1, TLB_GET_SIZE=basesize</p>
+            <p class="Code">&nbsp;&nbsp;xpad = basesize[0] - 640</p>
+            <p class="Code">&nbsp;&nbsp;ypad = basesize[1] - 512</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, base1, SET_UVALUE=[xpad,ypad]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Retrieve the newly-created Window object.</p>
+            <p class="Code">&nbsp;&nbsp;WIDGET_CONTROL, wDraw, GET_VALUE = graphicWin</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;graphicWin.SELECT</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;PRECIP=[0.5,0.7,1.2,1.8,2.5,1.6,1.9,1.5,1.2,1.0,0.8,0.6]</p>
+            <p class="Code">&nbsp;&nbsp;TEMP=[30, 34, 38, 47, 57, 67, 73, 71, 63, 52, 39, 33]</p>
+            <p class="Code">&nbsp;&nbsp;DAY=FINDGEN(12) * 30 + 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Plot #1: In position #1 on the grid defined by LAYOUT</p>
+            <p class="Code">&nbsp;&nbsp;p=PLOT(DAY, PRECIP, NAME = 'PLOT_WIDGET_DOC', SYMBOL='o', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;LINESTYLE='--', TITLE = 'Precipitation', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;YTITLE = 'Inches', XTITLE= 'Day of Year', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;THICK=2, /CURRENT)</p>
+            <p class="Code">END</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../creating-idl-programs/creating-applications-in-idl/about_widgets.html">ウィジェットについて</a></li>
+                <li><a href="propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../../ref/ellipse.html">ELLIPSE</a></li>
+                <li><a href="../../ref/plot.html">PLOT</a></li>
+                <li><a href="../../ref/widget_base.html">WIDGET_BASE</a></li>
+                <li><a href="../../ref/widget_button.html">WIDGET_BUTTON</a></li>
+                <li><a href="../../ref/widget_control.html">WIDGET_CONTROL</a></li>
+                <li><a href="../../ref/widget_window.html">WIDGET_WINDOW</a></li>
+                <li><a href="../../ref/xmanager.html">XMANAGER</a></li>
+                <li><a href="../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IncludeGraphicInApp.html">https://www.nv5geospatialsoftware.com/docs/IncludeGraphicInApp.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IncludeGraphicInApp.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

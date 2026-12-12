@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1つのウィンドウでの複数のグラフィックス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/MultiViz.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MultiViz.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>1つのウィンドウでの複数のグラフィックス</h1>
+            <p>IDLでは、1つのウィンドウに複数のグラフィックスを表示する方法がいくつかあります。次のキーワードは、IDLのすべてのグラフィックスで共通です。</p>
+            <ul>
+                <li><a href="#LAYOUT">LAYOUT</a>: このキーワードを使うと、グリッドを定義し、CURRENTキーワードを使ってグリッドのセルに複数のグラフィックスを配置できます。</li>
+                <li><a href="#POSITION">POSITION</a>: このキーワードを使うと、CURRENTキーワードを使って、ウィンドウの中でグラフィックスを配置する場所を正確に指定できます。</li>
+                <li><a href="#POSITION2">OVERPLOT</a>: このキーワードを使うと、あるグラフィックスを別のグラフィックスの上に重ねられます。</li>
+                <li><a href="#_EXTRA">_EXTRA</a>: このキーワードを使うと、あるグラフィックスのプロパティを継承して、ほかのグラフィックスに使えます。</li>
+            </ul>
+            <h2 class="API"><a name="LAYOUT"></a>LAYOUT</h2>
+            <p>LAYOUTプロパティは、グラフィックスウィンドウの中のグリッドを指定し、グラフィックスを表示する場所を決めます。LAYOUTの構文は、3つの数値[<code>ncolumns</code>, <code>nrows</code>, <code>location</code>]です。グリッドは、列数（ncolumns）×行数（nrows）で決まります。グラフィックスの位置は、3つ目の数値で決まります。グリッドの番号は左上（1）から始まり、まず列の方向に、次に行の方向に順に進みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>2つ目以降のグラフィックスでは、CURRENTプロパティを使って、同じウィンドウにグラフィックスを配置するようIDLに指示する必要があります。</p>
+            <p>次の例は、コロラド州デンバーの降水量と気温のデータを示しています。</p>
+            <p>
+                <img src="../../img/f619287dea7cd07e.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">PRECIP = [0.5,0.7,1.2,1.8,2.5,1.6,1.9,1.5,1.2,1.0,0.8,0.6]</p>
+            <p class="Code">TEMP = [30, 34, 38, 47, 57, 67, 73, 71, 63, 52, 39, 33]</p>
+            <p class="Code">DAY = FINDGEN(12) * 30 + 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot #1: In position #1 on the grid defined by LAYOUT</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;myPlot = PLOT(DAY, PRECIP, 'ro--',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Denver Precipitation', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;YTITLE='Inches', XTITLE='Day of Year', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;LAYOUT=[2,2,1])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot #2: In position #4 on the grid defined by LAYOUT</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;myPlotToo = PLOT(DAY, TEMP, 'bS:', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Denver Temperature', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;XTITLE='Day of Year', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;YTITLE='Degrees Fahrenheit', /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;LAYOUT=[2,2,4])</p>
+            <p>LAYOUTで定義したとおり、両方のプロットが同じウィンドウに表示されます。</p>
+            <p>&nbsp;</p>
+            <h3>CONTOUR関数とOVERPLOTを使ったLAYOUTの例</h3>
+            <p>次の例は、LAYOUTを単純なグリッドとして使う方法を示しています。</p>
+            <p>
+                <img src="../../img/6b43a31d04190e63.gif" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Open the Maroon Bells elevation data</p>
+            <p class="Code">RESTORE, FILEPATH('marbells.dat', SUBDIR=['examples','data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the data as an image in the first cell</p>
+            <p class="Code">; and define the cell grid as two columns, one row.</p>
+            <p class="Code">myImage = IMAGE(elev, LAYOUT=[2,1,1],$</p>
+            <p class="Code"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MARGIN=[0.05, 0.22, 0.05, 0.22], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Maroon Bells Image')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use CURRENT to display the visualization in</p>
+            <p class="Code">; the same window, in the next cell.</p>
+            <p class="Code">myImageToo = IMAGE(elev, /CURRENT, LAYOUT=[2,1,2],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;MARGIN=[0.05, 0.22, 0.05, 0.22], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Maroon Bells Image with Contours')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the contour lines as an overplot in the same cell.</p>
+            <p class="Code">myContour = CONTOUR(elev, N_LEVELS=10, /OVERPLOT)</p>
+            <h2 class="API"><a name="POSITION"></a>POSITION</h2>
+            <p>POSITIONプロパティ（すべてのグラフィックス関数に共通）を使うと、1つのグラフィックスウィンドウの中に1つ以上のグラフィックスを配置できます。このプロパティには、2要素か4要素のベクタを設定します。2要素の場合、POSITIONは、グラフィックスの左下の角の位置を正規化座標[x0, y0]で表します。4要素の場合、POSITIONは、グラフィックスの左下と右上の角を[x0, y0, x1, y1]の形式で表します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>2つ目以降のグラフィックスでは、CURRENTプロパティを使って、同じウィンドウにグラフィックスを配置するようIDLに指示する必要があります。</p>
+            <h2 class="API"><a name="POSITION2"></a>OVERPLOTキーワードを使ったPOSITIONの例</h2>
+            <p>次の例は、POSITIONを自由なレイアウトで使う方法を示しています。</p>
+            <p>
+                <img src="../../img/9aee4179d535cb13.png" alt="">
+                
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the data.</p>
+            <p class="Code">sinewave = SIN(2.0*FINDGEN(200)*!PI/25.0)*EXP(-0.02*FINDGEN(200))</p>
+            <p class="Code">cosine = COS(2.0*FINDGEN(200)*!PI/25.0)*EXP(-0.02*FINDGEN(200))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the PLOT function, defining the plot line </p>
+            <p class="Code">; as a red dash using '-r', and use </p>
+            <p class="Code">; POSITION to define three cells.</p>
+            <p class="Code">myPlot = PLOT(sinewave, '-r',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;POSITION=[.05,.55,.40,.95], TITLE='Sinewave')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the cosine data, defining the plot symbol </p>
+            <p class="Code">; as a blue dash. Use CURRENT to draw  in the same window.</p>
+            <p class="Code">myPlotToo = PLOT(cosine, '-b',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/CURRENT, POSITION=[.25,.05,.65,.45],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Cosine')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the sine and cosine data combined. </p>
+            <p class="Code">myThirdPlot = PLOT(sinewave, '-r',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/CURRENT, POSITION=[.50,.55,.90,.95])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Draw the cosine plot. Use OVERPLOT to draw </p>
+            <p class="Code">; on top of the previous plot.</p>
+            <p class="Code">aPlot = PLOT(cosine, '-b', /OVERPLOT, TITLE='Combined plots')</p>
+            <p class="Code">&nbsp;</p>
+            <h3><a name="POSITION3"></a>プロットとサブプロットを示すPOSITIONの例</h3>
+            <p>
+                <img src="../../img/cb9f009b3c37d16b.png" alt="">
+            </p>
+            <p>上の例と同じデータを使って、大きなプロットとサブプロットを配置する方法を次の例で示します。</p>
+            <p class="Code">; Define plot data</p>
+            <p class="Code">sinewave = SIN(2.0*FINDGEN(200)*!PI/25.0)*EXP(-0.02*FINDGEN(200))</p>
+            <p class="Code">cosine = COS(2.0*FINDGEN(200)*!PI/25.0)*EXP(-0.02*FINDGEN(200))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the first visualization using the PLOT function.</p>
+            <p class="Code">; Display the sine data.</p>
+            <p class="Code">; Position the plot to cover most of the graphic window.</p>
+            <p class="Code">myPlot = PLOT(sinewave, '-r', AXIS_STYLE=1, $</p>
+            <p class="Code">POSITION=[.075,.075,.90,.90], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;TITLE='Sine with cosine subplot')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the second plot.</p>
+            <p class="Code">; Position the plot to display as a subplot in the same space.</p>
+            <p class="Code">myPlotTwo = PLOT(cosine, '-b', AXIS_STYLE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/CURRENT, POSITION=[.60,.60,.90,.90])</p>
+            <h2 class="API"><a name="_EXTRA"></a>_EXTRA</h2>
+            <p>_EXTRAキーワードを使うと、あるプロットのコマンドのキーワードを継承し、ほかのプロットのプロパティを保存・設定できます。</p>
+            <h2 class="API">_EXTRAキーワードを使ったキーワードの継承の例</h2>
+            <p>
+                <img src="../../img/d1e38b0dec79bb73.png" alt="Multiple plots in one window">
+            </p>
+            <p>次の例は、最初のプロットのプロパティを定義し、_EXTRAキーワードを使って残りのプロットに同じプロパティを適用する方法を示しています。この例では、すべてのプロットを同じグラフィックスウィンドウに配置します。</p>
+            <p class="Code">y1 = FINDGEN(10)</p>
+            <p class="Code">y2 = y1 * 5</p>
+            <p class="Code">y3 = -2 * y1 + 40</p>
+            <p class="Code">y4 = 0.5 * y1^2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Put four plots in the same window </p>
+            <p class="Code">; and use the same color, linestyle, </p>
+            <p class="Code">; symbol and yrange.</p>
+            <p class="Code">props = {current:1, color:'blue', $</p>
+            <p class="Code">&nbsp;&nbsp;linestyle:'dashed', symbol:'triangle', $</p>
+            <p class="Code">&nbsp;&nbsp;yrange:[0,50]}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">myWindow = WINDOW( $</p>
+            <p class="Code">&nbsp;&nbsp;WINDOW_TITLE='Four plots with common properties')</p>
+            <p class="Code">&nbsp;&nbsp;myPlotOne = PLOT(y1, LAYOUT=[2,2,1], _EXTRA=props)</p>
+            <p class="Code">&nbsp;&nbsp;myPlotToo = PLOT(y2, LAYOUT=[2,2,2], _EXTRA=props)</p>
+            <p class="Code">&nbsp;&nbsp;myPlotThree = PLOT(y3, LAYOUT=[2,2,3], _EXTRA=props)</p>
+            <p class="Code">&nbsp;&nbsp;myPlotFour = PLOT(y4, LAYOUT=[2,2,4], _EXTRA=props)</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="plotguideme/barplots.html">棒グラフ</a></li>
+                <li><a href="../../ref/contour.html">CONTOUR</a></li>
+                <li><a href="../../ref/cos.html">COS</a></li>
+                <li><a href="../../ref/errorplot.html">ERRORPLOT</a></li>
+                <li><a href="../../ref/findgen.html">FINDGEN</a></li>
+                <li><a href="../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../ref/plot.html">PLOT</a></li>
+                <li><a href="../../ref/sin.html">SIN</a></li>
+                <li><a href="../../ref/window.html">WINDOW</a></li>
+                <li><a href="../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MultiViz.html">https://www.nv5geospatialsoftware.com/docs/MultiViz.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MultiViz.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

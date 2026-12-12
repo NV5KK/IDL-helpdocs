@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3次元グラフィックスの座標 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/Coordinates3DGraphics.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Coordinates3DGraphics.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>3次元グラフィックスの座標</h1>
+            <p>xyz空間の点は、同次座標のベクタで表します。これらのベクタに変換行列を掛けることで、平行移動、回転、拡大縮小を行い、2次元の描画面に投影します。IDLが使う幾何変換は、Foley and Van Dam（Foley, J.D., and A. Van Dam (1982), <i>Fundamentals of Interactive Computer Graphics</i>, Addison-Wesley Publishing Co.）の第7章と第8章によるものです。このトピックは概要なので、同次座標と変換行列の詳しい説明は、この本を参照してください。</p>
+            <h2>同次座標</h2>
+            <p>同次座標の点は、3つの座標と倍率w（w ≠ 0）からなる4要素の列ベクタで表します。たとえば、次のようになります。</p>
+            <p class="Code">P(wx, wy, wz, w) º P(x/w, y/w, z/w, 1) º (x, y, z)</p>
+            <p>この方法の利点の1つは、通常は加算で表さなければならない平行移動を、行列の乗算で表せることです。もう1つの利点は、同次座標で表すと透視変換が簡単になることです。IDLでの行と列の考え方は、Foley and Van Dam (1982)とは逆です。IDLでは列の添字が先ですが、Foley and Van Dam (1982)では行の添字が先です。このため、行ベクタはすべて列ベクタになり、行列は転置されます。</p>
+            <h2>右手座標系</h2>
+            <p>座標系は右手系なので、正の軸から原点を見たとき、正の回転は反時計回りになります。通常どおり、x軸はディスプレイの横方向、y軸は縦方向で、正のz軸はディスプレイから見る人の方向に伸びます。たとえば、z軸の周りに正の方向に90度回転すると、x軸はy軸に移ります。</p>
+            <h2>変換行列</h2>
+            <p>変換行列は、点のベクタに右から掛けて新しい点のベクタを作るもので、(4, 4)の行列でなければなりません。一連の変換行列は、掛け合わせることで1つの行列にまとめられます。A1、A2、A3が順に適用する変換行列で、行列Aがこの3つの行列の積であるとき、次の式が成り立ちます。</p>
+            <p class="Code">((P · A1) · A2) · A3 º P · ((A1 · A2) · A3) = P · A</p>
+            <p>オブジェクトグラフィックスでは、表示するオブジェクトを含むモデルオブジェクトが変換行列を保持します。ダイレクトグラフィックスでは、IDLはまとめた変換行列をシステム変数のフィールド!P.Tに保持します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>3次元のビューでオブジェクトを表示するときは、変換行列を使ってオブジェクトの位置を正確に設定できます。詳細は、「Translating, Rotating and Scaling Objects」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ダイレクトグラフィックスのほとんどのアプリケーションでは、変換行列を作成したり操作したり、理解したりする必要さえありません。よく使われる変換のほとんどを実装しているT3Dプロシージャを参照してください。</p>
+            <p>平行移動、拡大縮小、回転、せん断の各操作は、変換行列で表せます。</p>
+            <h2>平行移動</h2>
+            <p>点を(D<sub>x</sub>, D<sub>y</sub>, D<sub>z</sub>)だけ平行移動する変換行列を次に示します。</p>
+            <p>
+                <img src="../../img/c12fbc1508567d55.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <h2>拡大縮小</h2>
+            <p>x軸、y軸、z軸に関してそれぞれS<sub>x</sub>、S<sub>y</sub>、S<sub>z</sub>倍に拡大縮小する変換は、次の行列で表します。</p>
+            <p>
+                <img src="../../img/7d62dc5821c553dc.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <h2>回転</h2>
+            <p>x軸、y軸、z軸の周りの回転は、それぞれ次の3つの行列で表します。</p>
+            <p>
+                <img src="../../img/e37ea63419ebea0c.png" alt="">
+            </p>
+            <h2>関連項目</h2>
+            <p><a href="../../class/idlgrmodel.html">IDLgrModel</a>、<a href="translatingrotatingscaling.html">オブジェクトの平行移動、回転、拡大縮小</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Coordinates3DGraphics.html">https://www.nv5geospatialsoftware.com/docs/Coordinates3DGraphics.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Coordinates3DGraphics.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLプロジェクトのビルド | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/IDL Projects/ProjectBuildConcepts.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ProjectBuildConcepts.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLプロジェクトのビルド</h1>
+            <p>IDLワークベンチのプロジェクトのビルドとは、プロジェクトに含まれるすべての<code>.pro</code>ファイルがエラーなしでコンパイルできることを確かめる処理です。必須ではありませんが、ビルドの処理ではほとんどの場合、次のことも行います。</p>
+            <ul>
+                <li>プロジェクトの<code>.pro</code>ファイルから呼び出されるすべてのルーチンもコンパイルされていることを確かめる</li>
+                <li>コンパイルしたルーチンを含むIDLのSAVEファイルを作成する</li>
+            </ul>
+            <p>IDLワークベンチのビルドの処理では、必要なルーチンをすべてコンパイルしたりSAVEファイルを作成したりせずに、プロジェクトに含まれる<code>.pro</code>のコードだけをコンパイルすることもできますが、これらのトピックでは両方を行うことを前提にしています。</p>
+            <p>IDLワークベンチのプロジェクトのビルドのプロパティは、Project PropertiesダイアログのIDL Build Propertiesのページで変更できます。プロジェクトのビルドの各プロパティの詳細は、<a href="idlbuildproperties.html">IDLのビルドのプロパティ</a>を参照してください。</p>
+            <h2 class="API">クリーンな環境でのビルド</h2>
+            <p>すべてのデータ変数とコンパイル済みのルーチンをメモリから取り除いた「クリーンな」IDLの環境でプロジェクトをビルドすると便利な場合があります。クリーンな環境でプロジェクトをビルドすると、アプリケーションが必要とするものがすべて、できあがるSAVEファイルに実際にコンパイルされていることを確認できます。</p>
+            <p>クリーンな環境でプロジェクトをビルドする方法は2つあります。<b>Build in a separate IDL session</b>と<b>Execute .RESET_SESSION before building project</b>のどちらかのプロパティを選びます。</p>
+            <p><b>Build in a separate IDL session</b>プロパティを選ぶと、IDL_IDLBridgeで作成した別のIDLセッションでプロジェクトをビルドします。</p>
+            <p><b>Execute .RESET_SESSION before building project</b>プロパティを選ぶと、コンパイルの処理を始める前に、IDLは実行コマンドの.RESET_SESSIONを実行します。</p>
+            <p><b>Compile Project Files</b>プロパティを選ぶと、プロジェクトのRun Commandを実行する前に、プロジェクトのすべてのファイルをコンパイルし直します。プロジェクトを実行する前に最新のソースコードがコンパイルされるようにするために、セッションをリセットする必要はありません。</p>
+            <h2 class="API">ビルドの順序の問題の解決</h2>
+            <p>状況によっては、プロジェクトのビルドでPROファイルをコンパイルする順序によって、ビルドが成功するかどうかが変わることがあります。たとえば、IDLが次の行を含むルーチンをコンパイルしようとしたとします。</p>
+            <p class="Code">A = xyz(1, COLOR=1)</p>
+            <p>ユーザが書いた関数<code>XYZ</code>がまだコンパイルされておらず、ファイル<code>xyz.pro</code>がIDLのパス（自動的にコンパイルされる場所）に見つからない場合、IDLは構文エラーを報告します。<code>xyz</code>が関数名ではなく、配列変数と解釈されるためです。</p>
+            <p>ビルドの順序の問題を解決するわかりやすい方法は、<b>Project Properties</b>ダイアログの<a href="changingcompileorder.html">IDLのコンパイル順序</a>のページで、プロジェクトのファイルのビルドの順序を変えることです。独自のビルドコマンドを作ることもできますが、ファイル間の依存関係が多い場合や、関係するファイルが多い場合は、独自のビルドコマンドを書いて保守するのは面倒で、誤りも起きやすくなります。</p>
+            <p>この問題を解決するには、ほかに2つの方法があります。</p>
+            <ol>
+                <li value="1">各PROファイルで、COMPILE_OPTルーチンに<code>idl2</code>フラグを指定します。このフラグを指定すると、IDLは配列変数にかっこではなく<code>[</code>と<code>]</code>の文字（角かっこ）を使うものとみなすので、ある行が関数なのか配列変数なのかの混乱がなくなります。この方法では、すべてのPROファイルにCOMPILE_OPTステートメントがあり、すべてのPROファイルが配列の参照に<code>[</code>と<code>]</code>の文字を使っている必要があります（IDL 5.0より前のバージョン向けに書かれたコードでは、配列の参照に<code>(</code>と<code>)</code>の文字を使っている場合があります。古い書き方を使ったコードは、COMPILE_OPTルーチンに<code>idl2</code>フラグを設定するとコンパイルエラーになります）。</li>
+                <li value="2">独自のビルドコマンドでFORWARD_FUNCTIONルーチンを使い、アプリケーションで使うすべての関数の名前を定義します。この方法では、最初にすべての関数を宣言し、アプリケーションを起動するルーチンをコンパイルしてからRESOLVE_ALLを呼び出せば、ファイルがコンパイルされる順序を気にする必要はありません。</li>
+            </ol>
+            <h2 class="API">リンクされたプロジェクト</h2>
+            <p>IDLワークベンチでは、あるプロジェクトを別のプロジェクトに結び付けるプロジェクトの<i>参照</i>を作成できます。実際には、ビルドするために選んだプロジェクトと、そのプロジェクトが参照するプロジェクトの両方のPROファイルがコンパイルされ、作成されるSAVEファイルに含まれます。詳細は、<b>Project Properties</b>ダイアログの<b>Project References</b>のページを参照してください。</p>
+            <h2 class="API">複数のプロジェクトのビルド</h2>
+            <p>IDLワークベンチのビルドの処理では、現在のIDLのワークスペースにある<i>すべての</i>プロジェクトを一度にビルドできます。すべてのプロジェクトをビルドするには、次のようにします。</p>
+            <ol>
+                <li value="1"><b>Project Properties</b>ダイアログのIDL Build Propertiesのページで、各プロジェクトのビルドのプロパティを定義します。</li>
+                <li value="2">必要に応じて、<b>Preferences &gt; General &gt; Workspace &gt; Build Order</b>の設定のページで、プロジェクトをビルドする順序を指定します（ほとんどの場合、IDLワークベンチのプロジェクトをビルドする順序を制御する必要はありません）。</li>
+                <li value="3"><b>Project &gt; Build All</b>を選びます。</li>
+            </ol>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ProjectBuildConcepts.html">https://www.nv5geospatialsoftware.com/docs/ProjectBuildConcepts.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ProjectBuildConcepts.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バブルプロット | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/PlotGuideMe/Bubbleplots.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Bubbleplots.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>バブルプロット</h1>
+            <h2 class="API"><a name="BUBBLEPL"></a>地図上のBUBBLEPLOT</h2>
+            <p>
+                <img src="../../../img/ae121626d0269818.png" alt="">
+            </p>
+            <p>この例では、下にある地図と一体になった<a href="../../../ref/bubbleplot.html">BUBBLEPLOT</a>を作成する方法を示します。上のグラフィックスは、北米のいくつかの火山と、その最大の噴火（体積）をBUBBLEPLOT関数で表したものです。それぞれのバブルの面積は、最大の噴火の規模に比例しています。</p>
+            <p>まず、<a href="../../../ref/map.html">MAP</a>関数と<a href="../../../ref/mapcontinents.html">MAPCONTINENTS</a>関数で下の地図を作成します。次に、火山の噴火のデータを入れる変数を用意し、BUBBLEPLOTと、別の凡例を作成します。必要に応じて、<a href="../../../ref/plot.html">PLOT</a>関数でバブルの中心点をプロットします。</p>
+            <p>上のグラフィックスを作成するには、次のコードをコピーして、IDLのコマンドラインに貼り付けます。</p>
+            <p class="Code">; Set up the map projection.</p>
+            <p class="Code">Map = MAP('Geographic', CENTER_LONGITUDE=-122, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS=[900,700], LIMIT=[30,-160,70,-90], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FILL_COLOR="steel blue", LINESTYLE='dotted', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LABEL_POSITION=0, FONT_SIZE=12, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;MARGIN=[0.05,0.1,0.05,0.1], ASPECT_RATIO=0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Insert the map boundaries and features.</p>
+            <p class="Code">m1 = MAPCONTINENTS(/USA, COMBINE=0, FILL_COLOR="MOCCASIN")</p>
+            <p class="Code">m2 = MAPCONTINENTS(/CANADA, COMBINE=0, FILL_COLOR="tan")</p>
+            <p class="Code">m3 = MAPCONTINENTS(/LAKES, FILL_COLOR="light blue")</p>
+            <p class="Code">m4 = MAPCONTINENTS(/RIVERS, COLOR="blue")</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up the longitudes, latitudes, eruption volumes (cubic km),</p>
+            <p class="Code">; and the names of the volcanoes.</p>
+            <p class="Code">long = [-158.2,-122.18,-122.1,-154.9,-106.94,-118.9,-111.33,-111.2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;-121.25,-106.5,-110.7,-135.3,-121.75,-117.35]</p>
+            <p class="Code">lat = [56.9,46.18,42.9,58.26,37.75,37.7,44.33,44.33,43.68,35.9,44.4, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;60,46.85,44.53]</p>
+            <p class="Code">vol = [1,0.4,50,41,5000,600,280,2500,0.3,750,1000,850,8,600]</p>
+            <p class="Code">labels = [' Mt Aniakchak',' Mt St Helens',' Mt Mazama',' Mt Katmai', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'La Garita','Long Valley','Henrys Fork','Island Park',' Newberry', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'Valles Caldera','Yellowstone','Bennett Lake',' Mt Rainier','Columbia Basin']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Specify the label positions individually to make reading them clearer, and</p>
+            <p class="Code">; choose colors for the bubbles individually to keep them distinctive.</p>
+            <p class="Code">positions = ['right','right','right','top','center','right','left','bottom', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'right','center','top','top','right','top']</p>
+            <p class="Code">myColors = ['deep pink','deep pink','deep pink','deep pink','orange red', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'gold','hot pink','orange red','deep pink', 'gold', 'firebrick', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'firebrick','deep pink','gold']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the bubbles setting the exponent to 0.5 in order to plot</p>
+            <p class="Code">; bubble sizes as areas.</p>
+            <p class="Code">myBP = BUBBLEPLOT(long, lat, MAGNITUDE=vol, EXPONENT=0.5, /OVERPLOT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LABELS=labels, LABEL_FONT_SIZE=8, LABEL_ALIGNMENT=0.0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LABEL_POSITION=positions, COLOR=myColors)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Optional - plot the centerpoints of the bubbles.</p>
+            <p class="Code">myPlot = SCATTERPLOT(long, lat, /OVERPLOT, SYMBOL='dot', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SYM_SIZE=2, SYM_FILLED=1, SYM_FILL_COLOR='black')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up the plot title and font size.</p>
+            <p class="Code">myBP.Title = 'Select Pre-Holocene Volcanic Eruptions of North America ' + $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'by Volume* $(km^3)$' </p>
+            <p class="Code">myBP.Title.Font_size = 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add an annotation in the lower left of the map using map coordinates.</p>
+            <p class="Code">areaText = TEXT(-159, 32, TARGET=myBP, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'*Bubble areas proportional to volume of eruption.', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/DATA, COLOR='black', FONT_SIZE=11, FONT_STYLE='italic')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use another call to BUBBLEPLOT to create a color key.</p>
+            <p class="Code">; First, set up the variables.</p>
+            <p class="Code">x = [1,1,1,1] ; line up the bubbles vertically</p>
+            <p class="Code">y = [.46,.71,.86,.95] ; values to evenly space these particular bubbles</p>
+            <p class="Code">myLegendColors = ['orange red','firebrick','gold','deep pink']</p>
+            <p class="Code">bSizes = [2500,750,250,50]</p>
+            <p class="Code">bLabels = ['&gt;2500','750-2499','50-750','&lt;50']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call BUBBLEPLOT carrying over the EXPONENT from the original</p>
+            <p class="Code">; BUBBLEPLOT - this creates the key in the lower left of the map.</p>
+            <p class="Code">myLegend = BUBBLEPLOT(x, y, MAGNITUDE=bSizes, COLOR=myLegendColors, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;EXPONENT=myBP.EXPONENT, XRANGE=[.8,1.2], YRANGE=[0,1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;POSITION=[.1,.1,.17,.38], /CURRENT, AXIS_STYLE=0, LABELS=bLabels, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LABEL_FONT_SIZE=8, TITLE='Color Key - Volume'+ '$(km^3)$', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FONT_SIZE=10, FONT_STYLE='italic', MAX_VALUE=myBP.MAX_VALUE)</p>
+            <p class="Code">&nbsp;</p>
+            <p>BUBBLEPLOTを使ったほかの例は、<a href="../longexamples/envmonitoring/em_splash.html">環境モニタリング</a>の<a href="../longexamples/envmonitoring/em1_gridding.html">調査地域と環境のモデル化</a>を参照してください。</p>
+            <h2>関連項目</h2>
+            <p><a href="../../creating-idl-programs/appendices/constant_system_variable.html">!COLOR</a>、<a href="../../../ref/bubbleplot.html">BUBBLEPLOT</a>、<a href="../../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a>、<a href="../graphicswindowinterface.html">グラフィックスウィンドウのインターフェイス</a>、<a href="../../../ref/map.html">MAP</a>、<a href="../../../ref/mapcontinents.html">MAPCONTINENTS</a>、<a href="../../../ref/plot.html">PLOT</a>、<a href="../../../ref/text.html">TEXT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Bubbleplots.html">https://www.nv5geospatialsoftware.com/docs/Bubbleplots.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Bubbleplots.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>散布図 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/PlotGuideMe/Scatterplots.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Scatterplots.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>散布図</h1>
+            <p>このトピックでは、SCATTERPLOT関数を使った基本的な例を2つ示します。1つ目は衝突クレーターのデータを回帰直線とともにプロットし、2つ目は画像の2つのバンドのピクセル値のプロットを作成します。</p>
+            <h2>単純な回帰直線付きの散布図</h2>
+            <p>IDLのインストール先の<code>\examples\data</code>ディレクトリには、「VenusCraterData.csv」というファイルがあり、意外なことに、金星の衝突クレーターに関する基本的な情報が入っています。このデータを使い、<a href="../../../ref/linfit.html">LINFIT</a>と<a href="../../../ref/plot.html">PLOT</a>で、簡単な<a href="../../../ref/scatterplot.html">SCATTERPLOT</a>とそれに付随する回帰直線を作成します。</p>
+            <p>「VenusCraterData.csv」には、次のフィールドがあります。</p>
+            <ul>
+                <li>Name: IAUが定めたクレーターの正式名称。</li>
+                <li>Latitude : クレーターの中心の緯度。誤差は±0.05°。</li>
+                <li>Longitude: クレーターの中心の経度。誤差は±0.05°。</li>
+                <li>Rim-to-Rim Diameter (d): クレーターの平均直径（km）。</li>
+                <li>dnd: クレーターの底の代表的な位置（dni）と、クレーターの周囲の地形の位置（dno）との後方散乱の差。1 DNは、RADARの後方散乱の0.2 dBに当たります。</li>
+                <li>Ejecta Radius (erad): クレーターの放出物の堆積域の平均半径（km）。</li>
+                <li>Central Structure Diameter (Cd): 中央構造を囲む領域と同じ面積の円の直径（km）。</li>
+            </ul>
+            <p>
+                <img src="../../../img/fdc56bea0d43fdcf.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>上のプロットを作成するには、次のコードをコピーして、IDLのコマンドラインに貼り付けます。</p>
+            <p class="Code">; Create the base template. Navigate to 'VenusCraterData.csv'</p>
+            <p class="Code">; in the \examples\data directory of your IDL installation.</p>
+            <p class="Code">; Fields are: Name, lat, long, diameter, dnd, erad, cstruct</p>
+            <p class="Code">myTemplate = ASCII_TEMPLATE()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in the data. Make sure that \examples\data is in your IDL path.</p>
+            <p class="Code">craters = READ_ASCII('VenusCraterData.csv', TEMPLATE=myTemplate)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Re-assign the crater variables to make them easier to type.</p>
+            <p class="Code">x = craters.diameter</p>
+            <p class="Code">y = craters.erad</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">;;----------------------------------------</p>
+            <p class="Code_Indented">;; This block is optional and uses an alternate read method.</p>
+            <p class="Code_Indented">;; Replaces the above lines of code.</p>
+            <p class="Code_Indented">;; Uncomment this block before copying/pasting</p>
+            <p class="Code_Indented">;; to the IDL command line.</p>
+            <p class="Code_Indented">;file = FILEPATH( "VenusCraterData.csv", $</p>
+            <p class="Code_Indented">;&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples','data'] )</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">;craters = READ_CSV(file, COUNT=nRows, N_TABLE_HEADER=1)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">;PRINT, nRows</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">;; Show information on the file structure</p>
+            <p class="Code_Indented">;HELP, craters, /STRUCTURES</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">;; Create aliases for the field names we want to use.</p>
+            <p class="Code_Indented">;x = craters.FIELD4 ;crater diameter</p>
+            <p class="Code_Indented">;y = craters.FIELD6 ;ejecta radius</p>
+            <p class="Code_Indented">;;----------------------------------------</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now create the SCATTERPLOT, setting the XRANGE to mirror the</p>
+            <p class="Code">; actual range of the data in the file. </p>
+            <p class="Code">myPlot = SCATTERPLOT(x, y,  SYMBOL='*', XRANGE=[10,300], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Venus Crater Diameters* vs. Ejecta Radius (km)', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE='Crater Diameter (km)', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SYM_SIZE=1.0, YTITLE='Ejecta Radius (km)')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Calculate the values to fit into the regression line equation</p>
+            <p class="Code">; of y = A + Bx. Set up variables to hold the other values</p>
+            <p class="Code">; generated by LINFIT. </p>
+            <p class="Code">myLine = LINFIT(x, y, CHISQR=chisqr, COVAR=covar, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;MEASURE_ERRORS=measures, PROB=prob, SIGMA=sigma, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YFIT=yfit)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the regression line by plugging the calculated A and B</p>
+            <p class="Code">; values into the equation y = A + Bx. See below.</p>
+            <p class="Code">; Use FINDGEN(250) to generate the x values to plug </p>
+            <p class="Code">; into the equation.</p>
+            <p class="Code">myX = FINDGEN(250)</p>
+            <p class="Code">myY = (5.046 + (0.626)*(myX))</p>
+            <p class="Code">myLineEq = PLOT(myX, myY, /OVERPLOT, COLOR='green', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;THICK=2, LINESTYLE=3, XRANGE=[10,300])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add some text to display the regression equation and a</p>
+            <p class="Code">; notation about the data included in the plot.</p>
+            <p class="Code">myText = TEXT(210, 130, 'y = 5.046 + (0.626)x', FONT_COLOR='green', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FONT_SIZE=9, FONT_STYLE='italic', /DATA, TARGET=myPlot)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">myText2=TEXT(1, 1, '*for craters &gt;10km', FONT_COLOR='black', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FONT_SIZE=8, FONT_STYLE='italic', /DEVICE, TARGET=myPlot)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the A and B values of the regression line.</p>
+            <p class="Code">PRINT, myLine</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">5.04582     &nbsp;&nbsp;&nbsp;0.626086</p>
+            <p class="Code">&nbsp;</p>
+            <p>LINFIT関数が生成するほかの変数（CHISQRなど）は使っていないことに注意してください。必要に応じて、TEXTを使ってそれらをプロットに表示したり、論文や発表で使ったりできます。</p>
+            <h2>画像データの散布図</h2>
+            <p>画像データの2つのバンドを使って、<a href="../../../ref/scatterplot.html">SCATTERPLOT</a>を作成できます。2次元（2D）の散布図は、各バンドのピクセル値の範囲を示し、データのばらつきを目で見て評価する手段になります。</p>
+            <p>
+                <img src="../../../img/48ee41a821508dd1.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Read in a 2-band image.</p>
+            <p class="Code">file = FILE_WHICH('glowing_gas.jpg')</p>
+            <p class="Code">!null = QUERY_IMAGE(file, info)</p>
+            <p class="Code">gas = READ_IMAGE(file)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">red_band_pixels = REFORM(gas[0,*,*], PRODUCT(info.dimensions))</p>
+            <p class="Code">green_band_pixels = REFORM(gas[1,*,*], PRODUCT(info.dimensions))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot red versus green band.</p>
+            <p class="Code">myPlot = SCATTERPLOT(red_band_pixels, green_band_pixels, $</p>
+            <p class="Code">&nbsp;&nbsp;SYMBOL = 'dot', /SYM_FILLED, SYM_COLOR = 'purple', $</p>
+            <p class="Code">&nbsp;&nbsp;XTITLE = 'Red band value', $</p>
+            <p class="Code">&nbsp;&nbsp;YTITLE = 'Green band value', $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = 'Red vs. green band of "glowing_gas.jpg"')</p>
+            <p class="Code">&nbsp;</p>
+            <h2>参考文献</h2>
+            <p>この例で使っている金星のクレーターのデータベースは、Venus IIという本の「Morphology and Morphometry of Impact Craters」という章（Robert R. Herrick、Virgil L. Sharpton、Michael C. Malin、Suzanne N. Lyons、Kimberly Feely著。1997年、U. of Arizona Press、S. W. Bougher、D. M. Hunten、R. J. Phillips編、pp. 1015-1046）に付属するものからの抜粋です。</p>
+            <p>このデータベースの元の版（リリース1）は、Robert R. HerrickとRoger J. Phillipsの論文（1994, Implications of a global survey of Venusian impact craters, Icarus, v. 111, 387-416）で使われました。</p>
+            <h2>関連項目</h2>
+            <ul>
+                <li><a href="../../../ref/file_which.html">FILE_WHICH</a></li>
+                <li><a href="../../../ref/findgen.html">FINDGEN</a></li>
+                <li><a href="../../idl-graphics/formattingsymsandlines.html">IDLグラフィックスのシンボルと線の書式設定</a></li>
+                <li><a href="../../../ref/linfit.html">LINFIT</a></li>
+                <li><a href="../../../ref/plot.html">PLOT</a></li>
+                <li><a href="../../../ref/product.html">PRODUCT</a></li>
+                <li><a href="../../../ref/query_image.html">QUERY_IMAGE</a></li>
+                <li><a href="../../../ref/read_image.html">READ_IMAGE</a></li>
+                <li><a href="../../../ref/reform.html">REFORM</a></li>
+                <li><a href="../../../ref/scatterplot.html">SCATTERPLOT</a></li>
+                <li><a href="../../../ref/text.html">TEXT</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Scatterplots.html">https://www.nv5geospatialsoftware.com/docs/Scatterplots.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Scatterplots.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

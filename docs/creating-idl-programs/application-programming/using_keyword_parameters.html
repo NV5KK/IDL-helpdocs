@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キーワードパラメータの使用 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Using_Keyword_Parameters.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Using_Keyword_Parameters.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="procedures_3673536221_758277"></a>キーワードパラメータの使用</h1>
+            <p>次に示すのは、4 x 4の同次座標変換行列の2つの列を入れ替える関数の短い例です。この関数には、位置パラメータとして座標変換行列Tが1つあります。呼び出し側は、キーワードXYEXCH、XZEXCH、YZEXCHのどれかを指定して、行列の<i>xy</i>、<i>xz</i>、<i>yz</i>のどれかの軸を入れ替えることができます。関数の結果は、次で定義する新しい座標変換行列です。</p>
+            <p class="Code">; Function to swap columns of T. XYEXCH swaps columns 0 and 1, </p>
+            <p class="Code">; XZEXCH swaps 0 and 2, and YZEXCH swaps 1 and 2.</p>
+            <p class="Code">FUNCTION SWAP, T, XYEXCH = xy, XZEXCH = xz, YZEXCH = yz</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Swap columns 0 and 1 if keyword XYEXCH is set.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF KEYWORD_SET(XY) THEN S=[0,1] $</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Check to see if xz is set.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ELSE IF KEYWORD_SET(XZ) THEN S=[0,2] $</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Check to see if yz is set.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ELSE IF KEYWORD_SET(YZ) THEN S=[1,2] $</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; If nothing is set, return.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ELSE RETURN, T</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Copy matrix for result.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;R = T</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Exchange two columns using matrix insertion operators and </p>
+            <p class="Code">; subscript ranges.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;R[S[1], 0] = T[S[0], *]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;R[S[0], 0] = T[S[1], *] </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Return result.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, R</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>SWAPの典型的な呼び出し方は次のとおりです。</p>
+            <p class="Code">Q = SWAP(!P.T, /XYEXCH) </p>
+            <p class="Code">Q = SWAP(Q, /XYEX)</p>
+            <p class="Code">Q = SWAP(INVERT(Z), YZ = 1)</p>
+            <p class="Code">Q = SWAP(Z, XYE = I EQ 0, XZE = I EQ 1, YZE = I EQ 2)</p>
+            <p>キーワードの名前は、あいまいにならない最も短い文字列に省略できます。最後の例では、変数<code>I</code>の値に応じて、3つのキーワードのどれか1つを設定しています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>キーワードは省略できるため、ルーチンの中のキーワードには、同じルーチンのほかのキーワードの名前を含まない、一意の名前を付ける必要があります。たとえば、<code>mykeyword</code>という名前のキーワードと<code>mykeyword1</code>という名前のキーワードを使うと、エラーになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>キーワードの省略の唯一の例外は、<a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a>のプロパティです。これらの関数では、プロパティの名前は省略できません。プロパティの完全な名前を使う必要があります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Using_Keyword_Parameters.html">https://www.nv5geospatialsoftware.com/docs/Using_Keyword_Parameters.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Using_Keyword_Parameters.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLでのバッチジョブファイルの実行 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/BatchJobs.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BatchJobs.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLでのバッチジョブファイルの実行</h1>
+            <p>IDLのバッチファイルは、順に実行される一連の単一のIDLのステートメントを含む<code>.PRO</code>ファイルです。バッチファイルはプログラムではないため、コンパイルして実行することはできません。代わりに、IDLは、IDLのコマンドプロンプトで直接入力したかのように、バッチファイルの中の各ステートメントを順に解釈して実行します。</p>
+            <p>文字@に続けて、IDLの実行コマンドとステートメントを含むファイルの名前を入力すると、IDLを非対話モード（バッチモード）で実行できます。</p>
+            <p>IDLのコマンドラインからバッチモードに入るには、IDLのプロンプトで次のように入力します。</p>
+            <p class="Code">@filename</p>
+            <p>filenameはバッチファイルの名前です（正しく解釈されるためには、@記号が行の最初の文字である必要があります）。IDLは、指定したファイルの終わりに達するまで、ファイルの中のコマンドを読み込みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>バッチファイルは、あるバッチファイルの中で別のバッチファイルを呼び出して入れ子にできます。また、関数やルーチンを呼び出すこともできます。</p>
+            <p>filenameにファイルの拡張子が含まれていない場合、IDLは、現在の作業ディレクトリと!PATHシステム変数で指定されたディレクトリで、filenameをベース名とし、拡張子が.proのファイルを探します。あるディレクトリにfilename.proが見つからない場合、IDLはそのディレクトリで拡張子のないfilenameを探します。（<code>.PRO</code>拡張子の有無にかかわらず）filenameが見つかると、そのファイルが実行され、検索は終了します。filenameに完全なパスが含まれている場合、IDLは!PATHのディレクトリを探しません。</p>
+            <p>バッチファイルから<a href="../../ref/stop.html">STOP</a>プロシージャを呼び出すと、ファイルの終わりより前でバッチの実行を終了し、IDLを終了せずに対話モードに制御を戻せます。バッチプロシージャから<a href="../../ref/exit.html">EXIT</a>プロシージャを呼び出すと、通常どおりIDLが終了します。</p>
+            <h2>バッチのステートメントの解釈</h2>
+            <p>バッチファイルの各行は、IDLのコマンドラインでキーボードから入力したのとまったく同じように解釈されます。バッチモードでは、IDLは各ステートメントを実行してから次のステートメントを読み込みます。これは、.RNEWや.RUNでコンパイルしたプログラムの解釈とは異なります。その場合は、プログラムのすべてのステートメントが1つの単位としてコンパイルされてから実行されます。</p>
+            <p>バッチモードでは、各ステートメントが独立してコンパイル、実行されるため、ラベルは使えません。</p>
+            <p>IDLは、$で終わらない対話モードのステートメントをすべてENDステートメントで終了させるため、複数行にわたるステートメントは、継続文字$を使って次の行に続ける必要があります。よくある誤りは、次のように、複数行のブロックステートメントをバッチファイルに含めることです。</p>
+            <p class="Code">; This will not work in batch mode.</p>
+            <p class="Code">FOR I = 1, 10 DO BEGIN</p>
+            <p class="Code_Indented">A = X[I]</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">ENDFOR</p>
+            <p>バッチモードでは、IDLは各行を別々にコンパイルして実行するため、上の例では構文エラーが発生します。BEGINステートメントを含む行をコンパイルするときに、その行に対応するENDFORがないためです。上の例は、$（継続）と&amp;（1行に複数のコマンド）の文字を使って、ステートメントのブロックを1行に書けば動作するようになります。</p>
+            <h2>例</h2>
+            <p>バッチの実行を開始するIDLの実行コマンドの行の例を次に示します。</p>
+            <p class="Code">@myfile</p>
+            <p>このコマンドにより、ファイル<code>myfile.pro</code>がステートメントとコマンドの入力に使われます。このファイルが現在のディレクトリにない場合は、!PATHで指定されたディレクトリも探されます。</p>
+            <p><code> in.pro</code>という名前のバッチファイルの内容の例を次に示します。</p>
+            <p class="Code">PRINT, 'Job started'</p>
+            <p class="Code">n = 100</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">TASK1, n</p>
+            <p class="Code">;TASK2</p>
+            <p class="Code">;TASK3</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'Job complete'</p>
+            <p class="Code">&nbsp;</p>
+            <p>上のバッチファイルにはENDステートメントがないことに注意してください。バッチファイル<code> in.pro </code>の役割は、実行するタスクを並べることです。この例では、タスクにTASK1、TASK2などの名前を付けていて、それぞれがIDLのプログラムです。この例ではタスクをプロシージャで表していますが、どの種類のプログラムでも動作します。上のバッチファイルで呼び出しているプログラムTASK1は、1つのタスクを実行します。</p>
+            <p class="Code">PRO TASK1, n</p>
+            <p class="Code_Indented">COMPILE_OPT idl2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF n EQ !null THEN n = 100</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">x = FINDGEN(n)</p>
+            <p class="Code_Indented">p = PLOT(x, /BUFFER, TITLE='Plot #000')</p>
+            <p class="Code_Indented">p.SAVE, 'plot000.png', RESOLUTION=96</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">FOR i=1, n-1 DO&nbsp;BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;si = STRING(i, FORMAT='(i3.3)')</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;p.TITLE = 'Plot #' + si</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;p.SETDATA, x + i</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;p.SAVE, 'plot' + si + '.png', RESOLUTION=96</p>
+            <p class="Code_Indented">ENDFOR</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">p.CLOSE</p>
+            <p class="Code">END</p>
+            <h2>関連項目</h2>
+            <p><a href="../../ref/command_line_options_for.html">IDL起動時のコマンドラインオプション</a>、<a href="includefiles.html">インクルードファイル</a>、<a href="idl-projects/idlbuildproperties.html">IDLのビルドのプロパティ</a>、<a href="application-programming/overview_of_idl_program.html">IDLのプログラムの種類の概要</a>、<a href="distributing-idl-applications/runtimemodeapplications.html#Starting">ランタイムアプリケーションの起動</a>、<a href="appendices/specchars.html">特殊文字</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BatchJobs.html">https://www.nv5geospatialsoftware.com/docs/BatchJobs.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BatchJobs.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

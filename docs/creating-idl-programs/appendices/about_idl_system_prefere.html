@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLのシステム設定について | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Appendices/About_IDL_System_Prefere.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/About_IDL_System_Prefere.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLのシステム設定について</h1>
+            <p><i>システム設定</i>は、IDLのさまざまな面を制御し、システム変数に初期値を与える内部の値です。設定はさまざまな場所から指定でき、IDLのセッションをまたいで保持されます。</p>
+            <p>各設定には、IDL_で始まる名前があります。</p>
+            <p>IDLのシステム設定のデータタイプは、文字列と整数（数値）の2つです。</p>
+            <p>数値の設定には、それを超えて設定できない最小値と最大値の一方または両方がある場合があります。また、数値の設定が離散的で、指定できる値が決まった値の集合に限られる場合もあります。ほとんどの場合、IDLではこれらの離散的な値を別名で参照できます。たとえば、IDLの設定の多くはBOOLEANという整数型で、指定できる値は1と0です。値1には別名"True"、"Yes"、"On"を、0には"False"、"No"、"Off"を使えます。</p>
+            <p>IDLのシステム設定の一覧は、<a href="prefs_general.html">一般的なユーザ環境の設定</a>以降で説明しています。</p>
+            <p>IDLで現在の設定を確認するには、次のコマンドを使います。</p>
+            <p class="Code">HELP, /PREFERENCES</p>
+            <p>デフォルトの表示には、設定の名前、値、ソースが表示されます。詳しく表示するには、<a href="../../../ref/help.html#H_835179117_748700">HELP</a>にFULLキーワードを追加します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLワークベンチのインタフェースだけに適用される設定は、別に格納されます。IDLワークベンチのPreferencesダイアログでは、ワークベンチの設定と、多くのIDLのシステム設定の両方を変更できますが、ここで説明するのはシステム設定だけで、PREF_GETルーチンとPREF_SETルーチンで変更できるのもシステム設定だけです。</p>
+            <h2 class="API">システム設定のソース</h2>
+            <p>IDLのシステム設定は、次のどれかのソースから与えられます。ソースは優先順位の順に並んでいて、上にあるものが下にあるものより優先されます。</p>
+            <h3>コマンドライン</h3>
+            <p>システム設定の値は、IDLのコマンドラインで指定できます。形式は2つあります。1つ目は、コマンドラインで設定の名前と値を直接指定する形式です。たとえば、次のようにすると、デフォルトのグラフィックスデバイスをPostScriptに設定してIDLを起動します。</p>
+            <p class="Code">% idl -IDL_DEVICE ps </p>
+            <p>2つ目は、<code>-pref</code>コマンドラインオプションを使って、IDLが起動時に読み込むIDLの環境設定ファイルを指定する形式です。たとえば、次の行を含む<code>thread.pref</code>というファイルがあるとします。</p>
+            <p class="Code">IDL_CPU_TPOOL_MAX_ELTS : 1000000</p>
+            <p class="Code">IDL_CPU_TPOOL_MIN_ELTS : 500000</p>
+            <p class="Code">IDL_CPU_TPOOL_NTHREADS : 4</p>
+            <p>次のコマンドでIDLを起動すると、これらの設定が有効になります。</p>
+            <p class="Code">% idl -pref=thread.pref </p>
+            <p>コマンドラインで直接指定した設定は、コマンドラインの環境設定ファイルで指定した設定より優先されます。直接指定する形式は主にIDLをその場で対話的に使う場合に便利で、環境設定ファイルの形式は、IDLで単体のアプリケーションを作成する開発者にとって特に有用です。コマンドラインの環境設定ファイルを使うと、そのようなアプリケーションの作成者は、アプリケーションにとって重要な設定の値を、アプリケーションのコードにハードコーディングせず、ユーザが調整できる形で制御できます。</p>
+            <h3>IDLのbinディレクトリ</h3>
+            <p>IDLのインストールには、<code>&lt;IDL_DIR&gt;/bin/bin.&lt;arch&gt;</code>ディレクトリに<code>idl.pref</code>ファイルが含まれている場合があります。この環境設定ファイルは、通常、IDLをインストールするほかのアプリケーションが、IDL_PREF_DIR設定を設定して、そのアプリケーションの設定に特定のサブディレクトリを使わせるために使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コマンドラインの環境設定ファイルを指定した場合、この環境設定ファイルは無視されます。</p>
+            <h3>環境変数</h3>
+            <p>IDLのどのシステム設定も、同じ名前のシステムまたはユーザの環境変数で値を定義できます。たとえば、!PATHシステム変数の初期値を与えるIDL_PATH設定の値を設定するには、IDL_PATHという名前の環境変数を定義します。</p>
+            <p>UNIXでは、環境変数は通常、ユーザのシェルの初期化ファイル（<code>.cshrc</code>、<code>.login</code>、<code>.profile</code>、<code>.bashrc</code>など）で設定します。Microsoft Windowsでは、一般にシステムの環境変数のダイアログを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>環境変数の名前は、常に大文字で指定してください。</p>
+            <h3>IDLのディストリビューションの環境設定ファイル</h3>
+            <p>すべてのIDLのディストリビューションには、resourceディレクトリの<code>pref</code>サブディレクトリに<code>idl.pref</code>ファイルがあります（<code>&lt;IDL_DIR&gt;/resource/pref/idl.pref</code>）。このファイルは、システム管理者がすべてのIDLのユーザに対してグローバルなデフォルトを設定するための、1つの場所になります。</p>
+            <h3>ユーザの環境設定ファイル</h3>
+            <p>IDLのユーザの設定は、<code>idl.pref</code>という名前のファイルに保存されます。このファイルの場所は、<a href="../../../ref/app_user_dir.html">APP_USER_DIR</a>関数で決まります。ユーザの環境設定ファイルは、IDLのバージョンとオペレーティングシステムの系統（UNIXまたはMicrosoft Windows）の組み合わせごとに、別々に保持されます。このファイルのパスは、次のコマンドで表示できます。</p>
+            <p class="Code">HELP, /PREFERENCES</p>
+            <p>このファイルは直接編集することもできますが、誤りを避けるため、IDLワークベンチのダイアログか<a href="../../../ref/pref_set.html">PREF_SET</a>プロシージャを使ってください。</p>
+            <h3>IDLのデフォルト値</h3>
+            <p>IDLのすべての設定には、組み込みのデフォルト値があります。すべての設定のデフォルト値を確認するには、次のコマンドを使います。</p>
+            <p class="Code">HELP, /PREFERENCES, /FULL</p>
+            <h2 class="API">設定の値の変更</h2>
+            <h3>IDLワークベンチのPreferencesダイアログ</h3>
+            <p>IDLのシステム設定の多くは、IDLワークベンチのPreferencesダイアログで設定できます。<b>Preferences</b>ダイアログで値を変更して<b>Apply</b>をクリックするのは、PREF_SETルーチンにCOMMITキーワードを指定して設定を変更するのと同じです。</p>
+            <h3>環境設定のルーチン</h3>
+            <p>次のルーチンを使うと、ユーザのレベルで環境設定のしくみを利用できます。</p>
+            <ul>
+                <li><a href="../../../ref/pref_commit.html">PREF_COMMIT</a>：設定を確定するか、保留中の値を破棄します。</li>
+                <li><a href="../../../ref/pref_set.html">PREF_SET</a>：ユーザの設定の値を設定します。</li>
+                <li><a href="../../../ref/pref_get.html">PREF_GET</a>：設定の情報を取得します。</li>
+            </ul>
+            <h3>保留状態</h3>
+            <p>IDLでは、<a href="../../../ref/pref_set.html">PREF_SET</a>プロシージャで任意の設定の値を変更できます。設定に新しい値を設定すると、その設定は保留状態になります。IDLは変更を記憶しますが、新しい値が確定されるまでは前の値を使い続けます。設定を確定するとき、IDLは次の処理を行います。</p>
+            <ol>
+                <li value="1">ユーザの環境設定ファイルに書き込みます。</li>
+                <li value="2">内部の状態を更新して、保留中の値を現在の値にします。</li>
+                <li value="3">変更された設定をIDLの内部に通知します。</li>
+            </ol>
+            <p>設定を確定するには、<a href="../../../ref/pref_commit.html">PREF_COMMIT</a>を使うか、<a href="../../../ref/pref_set.html">PREF_SET</a>にCOMMITキーワードを指定します。</p>
+            <p>保留状態は、ユーザが設定を変更でき、その変更を取り消したり、すべての変更をまとめて確定したりしたいアプリケーションで便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>保留中でまだ確定していない変更は、<code>HELP, /PREFERENCES</code>の出力に示されます。</p>
+            <h3>確定した変更が有効になる時期</h3>
+            <p>新しい設定の値を確定すると、新しい値の効果は次のどれかの時点で現れます。</p>
+            <ul>
+                <li><b>すぐに</b>：通常、設定を変更すると、関連するシステム変数がすぐに変わります。</li>
+                <li><b>リセット時</b>：一部の設定は、次に<code>.reset_session</code>または<code>.full_reset_session</code>実行コマンドを使うまで有効になりません。この種類の例として、デフォルトのダイレクトグラフィックスのデバイスを指定するIDL_DEVICE設定があります。</li>
+                <li><b>再起動時</b>：いくつかの設定は、以降のIDLのセッションでだけ有効になります。たとえば、IDL_DLM_PATHへの変更は現在のIDLのセッションでは反映されず、次にIDLを実行したときに有効になります。</li>
+            </ul>
+            <p>次のコマンドの出力で、各設定への変更がいつ有効になるかがわかります。</p>
+            <p class="Code">HELP, /PREFERENCES, /FULL</p>
+            <h2 class="API">環境設定ファイル</h2>
+            <p>IDLの環境設定ファイルは単純なテキストファイルで、各設定を1行で指定します。行は、設定の名前、コロン（:）、設定の値の順で構成されます。IDLは、空行と（ハッシュ文字で始まる）コメント行を何も表示せずに無視します。</p>
+            <p>環境設定ファイルの例を次に示します。</p>
+            <p class="Code"># Sample IDL preference file</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"># No user information in SAVE and JOURNAL files</p>
+            <p class="Code">IDL_DATAFILE_USER_COMMENTS : 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"># Suppress information messages (alias used)</p>
+            <p class="Code">IDL_QUIET : on</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"># Buffer size = 1000 lines</p>
+            <p class="Code">IDL_RBUF_SIZE : 1000</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PREF_SETやPREF_COMMITを使って設定の変更を確定すると、IDLはユーザの環境設定ファイルを上書きし、ユーザのコメントを削除します。一般に、ユーザの環境設定ファイルは、組み込みのルーチンやダイアログを使って変更するほうがよいでしょう。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/About_IDL_System_Prefere.html">https://www.nv5geospatialsoftware.com/docs/About_IDL_System_Prefere.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/About_IDL_System_Prefere.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

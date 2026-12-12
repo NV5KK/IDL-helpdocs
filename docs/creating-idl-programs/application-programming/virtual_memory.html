@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仮想メモリ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Virtual_Memory.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Virtual_Memory.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>仮想メモリ</h1>
+            <p>仮想メモリを使うと、プログラムやデータのうち使っていない部分をディスクに置いておくことで、マシンに実際にあるより多くのメモリを必要とするプログラムを実行できます。この処理はユーザからは見えませんが、プログラムの効率に大きく影響します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>比較的新しいコンピュータでは、豊富な物理メモリ（1人で使うマシンで数百メガバイト）も珍しくありません。ただし、システムでメモリを使うのは、一般にIDLだけではないことを忘れないでください。ほかのアプリケーション、オペレーティングシステムそのもの、マルチユーザのシステムではほかのユーザが、大量の物理メモリと仮想メモリを使うことがあります。IDLのプログラムの効率が悪い、または遅いと思われる場合は、システムのメモリの状況を調べて、仮想メモリが使われているかどうか、使われている場合は十分な量があるかどうかを確認してください。</p>
+            <p>IDLの配列は、動的に割り当てられたメモリに格納されます。プログラムは大量のデータを扱えますが、ある時点で実際に物理メモリにあるのはそのデータのごく一部で、残りはディスクに格納されています。実際の物理メモリにあるデータとプログラムのコードの部分は、一般にワーキングセットと呼ばれます。</p>
+            <p>現在物理メモリにない仮想メモリのデータにアクセスしようとすると、オペレーティングシステムはIDLを一時停止し、そのデータを含むメモリのページを物理メモリに移してから、IDLの処理を続けさせます。この処理では、データをメモリのどこに置くかを決め、選んだメモリページの現在の内容をディスクに書き出し、データを含むページを選んだメモリページに読み込みます。この処理が行われるたびに、<i>ページフォールト</i>が発生したといいます。ディスクの読み書きにかかる時間は物理メモリのアクセス時間に比べて非常に長いため、ページフォールトは重要な考慮事項になります。</p>
+            <p>IDLで大きな配列を扱う場合は、十分な物理メモリと仮想メモリを使えることが重要です。適切な量の物理メモリがある場合でも、最高の性能を得るには、仮想メモリを制御するパラメータを調整する必要があります。これらのパラメータについては後述します。<a href="#efficient_4251287977_215839">仮想メモリのシステムパラメータ</a>を参照してください。物理メモリや仮想メモリの不足が問題の原因と思われる場合は、システム管理者に相談してください。</p>
+            <h2 class="API">大きな配列にはメモリの順序でアクセスする</h2>
+            <p>配列がワーキングセットのサイズ（つまり、そのプロセスが使える物理メモリの量）より大きいか、それに近い場合は、メモリのアドレスの順にアクセスするのが望ましいです。</p>
+            <p>大きな配列を転置する処理を考えてみます。配列が512×512バイトの画像で、ワーキングセットが100キロバイトであるとします。この配列には512×512、つまり約250キロバイトが必要です。ある時点でメモリに置けるのは、画像の半分未満です。</p>
+            <p>転置の処理では、各行を対応する列と入れ替える必要があります。画像の最初の512バイトを含む最初の行は、必要に応じてメモリに読み込まれ、最初の列に書き込まれます。配列は行の順（最初の添字が最も速く変わる）で格納されるので、画像の1列は、画像全体のサイズとほぼ同じアドレスの範囲にわたります。最初の列を書き込むには、250,000バイトのデータを物理メモリに読み込み、更新して、ディスクに書き戻す必要があります。この処理を列ごとに繰り返す必要があるため、配列全体を512回近く読み書きすることになります。上で説明した方法で配列を転置するのにかかる時間は比較的長くなります。</p>
+            <p>これに対して、IDLの<a href="../../../ref/transpose.html#T_809226861_1152946">TRANSPOSE</a>関数は、大きな配列をワーキングセットのサイズより小さい部分配列に分割して転置するので、512×512の画像をはるかに短い時間で転置できます。</p>
+            <h3>例</h3>
+            <p>次のIDLのステートメントの処理を考えてみます。</p>
+            <p class="Code">FOR X = 0, 511 DO FOR Y = 0, 511 DO ARR[X, Y] = ...</p>
+            <p>このステートメントでは、配列全体をメモリとディスクのあいだで512回転送する必要があるため、実行に非常に長い時間がかかります。正しくは、次のステートメントを使って、アドレスの順に点を処理します。</p>
+            <p class="Code">FOR Y = 0, 511 DO FOR X = 0, 511 DO ARR[X, Y] = ...</p>
+            <p>この方法では、計算時間が少なくとも50分の1になります。</p>
+            <h2 class="API">仮想メモリが足りなくなった場合</h2>
+            <p>IDLで大きな画像を処理し、ベンダが提供するデフォルトのシステムパラメータを使っている場合（特に小さなシステムの場合）は、次のエラーメッセージが表示されることがあります。</p>
+            <p class="Code">% Unable to allocate memory.</p>
+            <p>このエラーメッセージは、IDLがすべてのデータを保持するのに十分な仮想メモリを確保できなかったことを意味します。配列、画像、ベクタを定義するたびに、IDLはデータを格納する仮想メモリをオペレーティングシステムに要求します。変数を代入し直すと、IDLはそのメモリを解放して再利用できるようにします。</p>
+            <p>最初にこのエラーが出たときは、作業を止めてIDLを終了するか、画像や配列を含む使っていない変数を削除して、作業を続けるのに十分な仮想メモリを解放する必要があります。配列の変数のメモリの割り当てを削除するには、その変数にスカラの値を設定します。</p>
+            <p>IDLを終了する必要がある場合は、先にSAVEプロシージャを使って、変数をIDLのSAVEファイルに保存してください。後で、RESTOREプロシージャを使って、SAVEファイルからそれらの変数を復元できます。</p>
+            <p>HELP,/MEMORYコマンドを使うと、割り当てた仮想メモリの量がわかります。たとえば、512×512の複素数の浮動小数点の配列は、各複素数の要素に8バイト必要なので、8×512<sup>2</sup>バイト、つまり約2メガバイトのメモリを必要とします。512×512の複素数の配列を含む変数を削除すると、使えるメモリの量がこの分だけ増えます。</p>
+            <h2 class="API">仮想メモリの使用を最小限にする</h2>
+            <p>仮想メモリが問題になる場合は、IDLの変数に保持する画像の数が最小限になるようにプログラムを工夫してください。IDLは、配列を含む式を評価するために一時的な配列を作成することに注意してください。たとえば、次のステートメントを評価するとき、</p>
+            <p class="Code">A = (B + C) * (E + F)</p>
+            <p>IDLは、まず式B + Cを評価し、BとCのどちらかが配列であれば一時的な配列を作成します。同様に、EとFのどちらかが配列であれば、もう1つ一時的な配列が作成されます。最後に、結果が計算され、Aの以前の内容が削除されて、結果を保持している一時的な領域が変数Aとして保存されます。そのため、このステートメントの評価中は、通常の変数の格納領域に加えて、配列2つ分のデータを保持できる仮想メモリが必要になります。</p>
+            <p>次のプログラムのように、画像を含み、代入ステートメントの左辺にある変数は、割り当てを削除しておくとよいでしょう。</p>
+            <p class="Code">;Loop to process an image.</p>
+            <p class="Code">FOR I = ... DO BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Processing steps.</p>
+            <p class="Code">...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Delete old allocation for A.</p>
+            <p class="Code">A = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Compute image expression and store.</p>
+            <p class="Code">A = Image_Expression</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;End of loop.</p>
+            <p class="Code">ENDFOR</p>
+            <p>ステートメントA=0の目的は、次のステートメントで画像の式を計算する前に、変数Aの古いメモリの割り当てを解放することです。Aの古い値は次のステートメントで置き換えられるので、先にAの割り当てを解放するのは理にかなっています。</p>
+            <h2 class="API">TEMPORARY関数</h2>
+            <p>大きな配列で演算を行うときにメモリの使用を最小限にするもう1つの方法は、<a href="../../../ref/temporary.html#T_809226861_141045">TEMPORARY</a>関数を使うことです。TEMPORARYは、引数の値を一時的な変数として返し、引数を未定義にします。これによって、一時的な結果の新しいコピーを作らずに済みます。たとえば、Aが大きな配列であるとします。Aの各要素に1を加えるには、次のように入力できます。</p>
+            <p class="Code">A = A+1</p>
+            <p>しかし、このステートメントは、加算の結果のための新しい配列を作成し、Aの古い割り当てを解放する<i>前に</i>、結果をAに代入します。そのため、この演算に必要な格納領域の合計は、Aのサイズの2倍になります。次のステートメントでは、</p>
+            <p class="Code">A = TEMPORARY(A) + 1</p>
+            <p>追加の領域を必要としません。</p>
+            <h2 class="API"><a name="efficient_4251287977_215839"></a>仮想メモリのシステムパラメータ</h2>
+            <p>最初に、必要な仮想メモリの量を決めます。たとえば、512×512の画像で複素数の高速フーリエ変換（FFT）を計算する場合、複素数の画像はそれぞれ2メガバイトを必要とします。通常のセッションで、20枚の画像を変数に格納しておく必要があり、さらに一時的な結果を保持するために画像10枚分のメモリが必要だとすると、合計30枚の画像、つまり60メガバイトになります。80メガバイトに切り上げると、IDLが使える物理メモリと仮想メモリの量として妥当な値になります。</p>
+            <h4>UNIXの仮想メモリ</h4>
+            <p>UNIXでは、プロセスが使える仮想メモリの量は、スワップ領域のサイズで決まります。使える仮想メモリの量を増やすには、スワップデバイス（スワップパーティションとも呼ばれます）のサイズを大きくする必要があります。スワップパーティションのサイズを大きくするのは時間のかかる作業で、慎重に計画する必要があります。通常は、ディスクの内容を保存し、新しいパーティションのサイズでディスクをフォーマットし直して、元の内容を復元する必要があります。システムによっては、通常のファイルにスワップする方法も使えます。これはかなり簡単な方法ですが、効率は劣ることがあります。これらの作業の詳細と手順については、システムのドキュメントを参照してください。</p>
+            <h4>Windowsの仮想メモリ</h4>
+            <p>Microsoft Windowsでは、仮想メモリのファイル（「ページングファイル」と呼ばれます）の作成と管理は、ほぼ自動的に行われます。ただし、ディスクごとにページングファイルの初期サイズと最大サイズを調整できます。これらの作業の詳細と手順については、システムのドキュメントを参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Virtual_Memory.html">https://www.nv5geospatialsoftware.com/docs/Virtual_Memory.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Virtual_Memory.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

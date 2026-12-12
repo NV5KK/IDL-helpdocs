@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pythonブリッジ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/Python.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"docs/connectivity-bridges/python/python.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/Python.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Pythonブリッジ</h1>
+            <ul>
+                <li><a href="#Overview">概要</a></li>
+                <li><a href="#Examples">例</a></li>
+                <li><a href="install_idltopython@9.2.html">IDL-Pythonブリッジのインストール</a></li>
+                <li><a href="install_pythontoidl@9.2.html">Python-IDLブリッジのインストール</a></li>
+                <li><a href="idltopython@9.2.html">IDL-Pythonブリッジの使い方</a></li>
+                <li><a href="pythontoidl.html">Python-IDLブリッジの使い方</a></li>
+                <li><a href="pyutils@9.2.html">PyUtilsクラスと埋め込みPython</a></li>
+                <li><a href="pythondataconvert@9.2.html">パラメータの受け渡しとデータの変換</a></li>
+                <li><a href="idl_kernel.html">IDL IPython Notebookカーネル</a></li>
+                <li><a href="serialportcommunication.html">Pythonブリッジを使用したシリアルポートとの通信</a></li>
+            </ul>
+            <h2><a name="Overview"></a>概要</h2>
+            <p>Pythonブリッジは、<a href="idltopython@9.2.html">IDL-Pythonブリッジの使い方</a>で説明するIDL-Pythonブリッジと、<a href="pythontoidl.html">Python-IDLブリッジの使い方</a>で説明するPython-IDLブリッジの2つの部分からなります。このブリッジには、次の特徴があります。</p>
+            <ul>
+                <li>複数のバージョンのPythonに対応（詳しくは<a href="../../platformsupporttable@9.2.html">IDLのシステム要件</a>を参照）</li>
+                <li>IDLのすべてのルーチンとPythonのモジュールにアクセスできる</li>
+                <li>IDLのオブジェクトやPythonのモジュールとまったく同じように見える</li>
+                <li>ブリッジの出力はすべて標準出力にリダイレクトされる</li>
+                <li>大文字と小文字の区別と、行優先・列優先の違いを自動的に処理する</li>
+                <li>どちらの言語でも、任意のコマンド文字列を実行できる</li>
+                <li>IDLの配列からnumpyの配列へデータを自動的に変換する</li>
+                <li>ルーチンやメソッドを呼び出すとき、データは参照渡しで渡される</li>
+                <li>メインの変数を相互にやり取りできる</li>
+            </ul>
+            <p>Pythonブリッジには、IPython NotebookでIDLを実行するためのカーネルもあります。詳しくは<a href="idl_kernel.html">IDL IPython Notebookカーネル</a>を参照してください。</p>
+            <h2><a name="Examples"></a>例</h2>
+            <p>Pythonのコマンドを次のように使って、直交座標を表す10 x 2の行列を極座標に変換します。</p>
+            <h3>例1: IDLからPythonのオブジェクトを使う</h3>
+            <p>IDLで:</p>
+            <p class="Code">IDL&gt; <b>np = Python.Import('numpy')</b></p>
+            <p class="Code">IDL&gt; <b>coords = np.random.random([10,2])</b></p>
+            <p class="Code">IDL&gt; <b>x = coords[0,*]</b></p>
+            <p class="Code">IDL&gt; <b>y = coords[1,*]</b></p>
+            <p class="Code">IDL&gt; <b>r = np.sqrt(x^2+y^2)</b></p>
+            <p class="Code">IDL&gt; <b>t = np.arctan2(y,x)</b></p>
+            <p class="Code">IDL&gt; <b>print, r</b></p>
+            <p class="Code">IDL&gt; <b>print, t</b></p>
+            <h3>例2: IDLからPythonのコマンドラインモードを使う</h3>
+            <p>IDLでは、3つの文字「&gt;&gt;&gt;」を入力して<b>Enter</b>キーを押すと、Pythonの「コマンドラインモード」に直接入れます。</p>
+            <p class="Code">IDL&gt; <b>&gt;&gt;&gt;</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>import numpy as np</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>coords = np.random.random((10,2))</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>x,y = coords[:,0], coords[:,1]</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>r = np.sqrt(x**2+y**2)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>t = np.arctan2(y,x)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>print(r)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>print(t)</b></p>
+            <p class="Code">&gt;&gt;&gt; </p>
+            <p class="Code">IDL&gt;</p>
+            <p>最後に<b>Enter</b>キーを押すと、通常のIDLのコマンドモードに戻ります。</p>
+            <h3>例3: PythonからIDLを使う</h3>
+            <p>Pythonでは、IDLのすべての機能に簡単にアクセスできます。</p>
+            <p class="Code">&gt;&gt;&gt; <b>from idlpy import *</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>import numpy as np</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>coords = np.random.random((10,2))</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>x,y = coords[:,0], coords[:,1]</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>r = IDL.sqrt(x**2+y**2)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>t = IDL.atan(y,x)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>print(r)</b></p>
+            <p class="Code">&gt;&gt;&gt; <b>print(t)</b></p>
+            <h3>例4: IDLによるシリアルポートとの通信</h3>
+            <p>Pythonブリッジを使ってシリアルポートと通信する詳しい例については、<a href="serialportcommunication.html">Pythonブリッジを使用したシリアルポートとの通信</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle-VersionTable" cellspacing="0">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.6</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Python 3.5のサポートを追加。setup.pyスクリプトを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Python 3.6のサポートを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.7.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.4のサポートを削除</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.8</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.7と3.8のサポートを追加。Python 2.7と3.5のサポートを削除</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.8.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.9のサポートを追加</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.8.2</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.10のサポートを追加。Python 3.6のサポートを削除</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.9</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.7のサポートを削除。すべてのプラットフォームでインストールを簡単にした</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.0</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.11のサポートを追加</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">Python 3.12のサポートを追加。Python 3.8のサポートを削除</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PyUtilsクラスを追加。埋め込みPythonを追加。Python 3.13のサポートを追加し、Python 3.9と3.10のサポートを削除</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Python.html">https://www.nv5geospatialsoftware.com/docs/Python.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Python.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

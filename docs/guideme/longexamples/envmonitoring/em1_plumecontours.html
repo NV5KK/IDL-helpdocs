@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汚染物質のプルームの等高線の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/LongExamples/EnvMonitoring/EM1_PlumeContours.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EM1_PlumeContours.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>汚染物質のプルームの等高線の作成</h1>
+            <p>この調査地域でのプロジェクトには、トリチウムのプルームの現在の広がりを把握することと、将来の広がりを予測することが含まれていました。ファイル「MonitoringWells.csv」には、トリチウムの濃度の現在の測定値（T<sub>0</sub>）と、別々のアルゴリズムでモデル化した3つの将来の状態のデータが含まれています。この例では、2030年のプルームの広がりに当たる列T<sub>3</sub>のデータを使います。</p>
+            <h2>トリチウムのプルームの将来の状態のコンタプロットの作成</h2>
+            <p>ファイル「MonitoringWells.csv」と「TankTerrainData.csv」のデータを使って、地形の上にコンタプロットを作成し、計算で求めた2030年のトリチウムのプルームの広がりを表示します。右上の白一色の領域は、445 mの等高線での川の範囲を表していることに注意してください。</p>
+            <p>次のコード例をIDLのコマンドラインにコピーすると、次のようなグラフィックスが作成されます。</p>
+            <p>
+                <img src="../../../../img/50b452c90451fe46.png" alt="">
+            </p>
+            <h3>地形とプルームのデータの読み込みとグリッド化</h3>
+            <p>まず、地形とプルームのデータファイルを読み込みます。地形のデータは、IDLのインストール先の<code>\examples\data</code>ディレクトリにある<code>TankTerrainData.csv</code>ファイルにあります。このデータには、敷地の地表の地形がX、Y、Z座標（単位はすべてメートル）で含まれており、4列目には下にある帯水層の表面の標高が含まれています。2つ目のファイル（「MonitoringWells.csv」）には、調査地域のトリチウムの濃度が4つの時点（T<sub>0</sub>=現在、T<sub>1</sub>=2020年、T<sub>2</sub>=2025年、T<sub>3</sub>=2030年）について含まれています。</p>
+            <p>この例では、ASCII_TEMPLATEでテンプレートを作成し、READ_ASCIIでデータを読み込みます。</p>
+            <p class="Code">; Create the base terrain template and assign X, Y, Z, </p>
+            <p class="Code">; and AQ as the variable names.</p>
+            <p class="Code">; Make sure to start the data at row 2 </p>
+            <p class="Code">; (row 1 contains column headers).</p>
+            <p class="Code">myTemplate = ASCII_TEMPLATE()</p>
+            <p class="Code">site = READ_ASCII('TankDataTerrain.csv', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TEMPLATE=myTemplate)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Grid the terrain data using the Kriging method </p>
+            <p class="Code">grid = GRIDDATA(site.X, site.Y, site.Z, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSION=1000, METHOD="Kriging")</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the template and read in the plume data.</p>
+            <p class="Code">; Field1=Labels, Field2=X, Field3=Y, Field4=T0,</p>
+            <p class="Code">; Field5=T1, Field6=T2, Field3=T3.</p>
+            <p class="Code">myTemplate2 = ASCII_TEMPLATE()</p>
+            <p class="Code">wells = READ_ASCII('MonitoringWells.csv', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TEMPLATE=myTemplate2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Grid the plume data for T3.</p>
+            <p class="Code">gridT3 = GRIDDATA(wells.X, wells.Y, wells.T3, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSION=1000, METHOD="Kriging")</p>
+            <p class="Code">&nbsp;</p>
+            <h3>土台の等高線図の作成</h3>
+            <p>土台となるコンタプロットを作成します。その上にトリチウムのプルームの等高線を重ねて描き、後でSCATTERPLOTを使ってタンクの位置を示します。</p>
+            <p>等高線の値を445から始めると川の水位と一致し、出来上がった地図では白く表示されることに注意してください。</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Create a variable for a refactored color table. Use the REVERSE</p>
+            <p class="Code">; keyword of the COLORTABLE function on colortable #74 </p>
+            <p class="Code">; to flip the colors so that the darker colors are </p>
+            <p class="Code">; in the lower areas of the terrain.</p>
+            <p class="Code">myCT = COLORTABLE(74, /REVERSE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up an index variable to hold the contour levels.</p>
+            <p class="Code">; Create the contour  plot from the gridded data. </p>
+            <p class="Code">index = [445,450,460,470,480,490,500,510,520,530, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;540,550,560,570,580]</p>
+            <p class="Code">myContour = CONTOUR(grid, RGB_TABLE=myCT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=index, ASPECT_RATIO=.75, /FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE="Study Area Terrain with Tank Locations", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE="Meters (x10)", YTITLE="Meters (x10)")</p>
+            <p class="Code">myContour2 = CONTOUR(grid, COLOR='black', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=index, ASPECT_RATIO=.75, /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <h3>井戸の位置を示すトリチウムの等高線の作成</h3>
+            <p>T3（2030年）のトリチウムのプルームの広がりのシミュレーションのプロットを作成します。</p>
+            <p class="Code">; Set up the variables for the locations of the wells. </p>
+            <p class="Code">; Well locations are given in the same coordinate </p>
+            <p class="Code">; system as the (x, y) coordinates of our initial terrain.</p>
+            <p class="Code">xLoc = [66,276,566,471,484]</p>
+            <p class="Code">yLoc = [210,221,146,483,313]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up colors to use for the contours.</p>
+            <p class="Code">colors = ['indigo','purple','medium violet red','medium orchid', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'hot pink','fuchsia','deep pink']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create a second index to hold the contours for</p>
+            <p class="Code">; the tritium concentrations, then create the contours</p>
+            <p class="Code">; for the projected plume extent.</p>
+            <p class="Code">index2 = [20000,100000,200000,500000,1000000,1500000,2000000]</p>
+            <p class="Code">myContourT3 = CONTOUR(gridT3, ASPECT_RATIO=.75, C_LABEL_INTERVAL=0.75, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=index2, C_LABEL_SHOW=1, C_COLOR=colors, /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add an annotation in the lower left of the window.</p>
+            <p class="Code">; Use relative coordinates.</p>
+            <p class="Code">areaText2 = TEXT(-.15, -.17, TARGET=myContourB, /RELATIVE, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'Tritium concentrations in pCi/L', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR='black', FONT_SIZE=8, FONT_STYLE='italic')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Optionally, plot the locations of the source tanks/wells.</p>
+            <p class="Code">tanks = SCATTERPLOT(xLoc, yLoc, /SYM_FILLED, SYMBOL='star', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SYM_COLOR='red', /OVERPLOT, /DATA)</p>
+            <p class="Code">&nbsp;</p>
+            <h2>このシリーズのほかのトピック</h2>
+            <ul>
+                <li><a href="em1_gridding.html">調査地域と環境のモデル化</a></li>
+                <li><a href="em1_surfaceplot.html">3次元の地形と地下水面のプロット</a></li>
+                <li><a href="em1_plotsupportinginformation.html">補足情報のプロット</a></li>
+                <li><a href="em1_flowvectors.html">帯水層の相対的な流れのベクタのプロット</a></li>
+            </ul>
+            <h2>関連項目</h2>
+            <p><a href="../../../../ref/ascii_template.html">ASCII_TEMPLATE</a>、<a href="../../../../ref/colortable.html">COLORTABLE</a>、<a href="../../../../ref/contour.html">CONTOUR</a>、<a href="../../../../ref/griddata.html">GRIDDATA</a>、<a href="../../../../ref/read_ascii.html">READ_ASCII</a>、<a href="../../../../ref/read_csv.html">READ_CSV</a>、<a href="../../../../ref/scatterplot.html">SCATTERPLOT</a>、<a href="../../../../ref/text.html">TEXT</a> <!--[CDATA[ ]]--></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EM1_PlumeContours.html">https://www.nv5geospatialsoftware.com/docs/EM1_PlumeContours.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EM1_PlumeContours.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

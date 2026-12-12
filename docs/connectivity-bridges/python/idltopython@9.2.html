@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL to Python Bridge | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/IDLToPython.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"docs/connectivity-bridges/python/idltopython.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IDLToPython.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IDL to Python Bridge</h1>
+            <p>PYTHONクラスは、IDLからPythonへのブリッジを提供します。このクラスには、Pythonのインタープリタを初期化して操作するための一連の静的メソッドがあります。また、Pythonから返される各オブジェクトはPYTHONクラスのインスタンスで包まれ、元のPythonのオブジェクトのメソッドを呼び出したり、オブジェクトの属性を設定・取得したりできます。PYTHONクラスは演算子のオーバーロードも利用しているので、IDLの多くの組み込みルーチンや数学的な演算が、包まれたPythonのオブジェクトでそのまま動作します。</p>
+            <p>インストールの手順については、<a href="python@9.2.html">Pythonブリッジ</a>を参照してください。</p>
+            <h3>メソッドとその他の情報</h3>
+            <ul>
+                <li><a href="#PyClass">PYTHON( )</a></li>
+                <li><a href="#GetAttrMethod">Python::GetAttr</a></li>
+                <li><a href="#ImportMethod">Python::Import</a></li>
+                <li><a href="#RunMethod">Python::Run</a></li>
+                <li><a href="#WrapMethod">Python::Wrap</a></li>
+                <li><a href="#CallingMethods">Pythonのメソッドの呼び出し</a></li>
+                <li><a href="#Attributes">Pythonの属性の取得と設定</a></li>
+                <li><a href="#AttributeList">メソッドと属性の一覧の取得</a></li>
+                <li><a href="#CaseSensitivity">大文字と小文字の区別</a></li>
+                <li><a href="#Builtins">組み込み関数</a></li>
+                <li><a href="#OperatorOverload">演算子のオーバーロードとマジックメソッド</a></li>
+                <li><a href="#ArrayAccess">Pythonのリスト、タプル、辞書、配列の要素へのアクセス</a></li>
+                <li><a href="#Foreach">Foreachによる反復</a></li>
+                <li><a href="#CallableObjects">Pythonの呼び出し可能なオブジェクトの使用</a></li>
+                <li><a href="#Passing">Pythonのメインレベルへの変数の受け渡し</a></li>
+                <li><a href="#CommandMode">Pythonのコマンドモード</a></li>
+                <li>
+                    <p><a href="#Information">Pythonのオブジェクトに関する情報</a></p>
+                </li>
+            </ul>
+            <p><a href="pythondataconvert@9.2.html">パラメータの受け渡しとデータの変換</a>も参照してください。</p>
+            <h2 class="API">例</h2>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>（IDLの埋め込みPythonではなく）独自のPythonを使う場合は、まず<a href="pyutils@9.2.html#PyUtils:">PyUtils.Load</a>を呼び出して、適切なPythonブリッジのライブラリを選ぶ必要があります。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; PyUtils.Load, 'python313'&nbsp;&nbsp;; your Python is 3.13</p>
+            <p>&nbsp;</p>
+            <p>IDLのオブジェクトであるかのように、IDLのコードからPythonのメソッドを直接呼び出します。</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; np = Python.Import('numpy')</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; arr = np.random.rand(100)  ; call "rand" method</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; print, np.mean(arr)</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; print, np.std(arr, dtype='float32') ; pass keyword</p>
+            <p style="font-weight: normal;">同じコマンドを、Pythonのインタープリタの中で直接実行します。</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; Python.Run('import numpy.random as ran')</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; Python.Run('arr = ran.rand(100)')</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; Python.Run('print(arr.mean())')</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; Python.Run('print(arr.std(dtype="float32"))')</p>
+            <p style="font-weight: normal;">Python.Runの短縮形として、各ステートメントの前に3つの文字「&gt;&gt;&gt;」を入力できます。</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; &gt;&gt;&gt;import numpy.random as ran</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; &gt;&gt;&gt;arr = ran.rand(100)</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; &gt;&gt;&gt;print(arr.mean())</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; &gt;&gt;&gt;print(arr.std(dtype='float32'))</p>
+            <p style="font-weight: normal;">3つの文字「&gt;&gt;&gt;」を入力して<b>Enter</b>キーを押すと、Pythonのコマンドモードに入ることもできます。</p>
+            <p class="Code" style="font-weight: normal;">IDL&gt; &gt;&gt;&gt;</p>
+            <p class="Code" style="font-weight: normal;">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code" style="font-weight: normal;">&gt;&gt;&gt; arr = ran.rand(100)</p>
+            <p class="Code" style="font-weight: normal;">&gt;&gt;&gt; print(arr.mean())</p>
+            <p class="Code" style="font-weight: normal;">&gt;&gt;&gt; print(arr.std(dtype='float32'))</p>
+            <p class="Code">&gt;&gt;&gt; </p>
+            <p class="Code">IDL&gt;</p>
+            <p>最後に<b>Enter</b>キーを押すと、通常のIDLのコマンドモードに戻ります。</p>
+            <h1><a name="PyClass"></a>Pythonクラス</h1>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = PYTHON( [<i>PyID</i>])</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PYTHON関数を直接呼び出す必要はありません。代わりに、<a href="#ImportMethod">Python.Import()</a>または<a href="#WrapMethod">Python.Wrap()</a>を使って、Pythonのオブジェクトへの参照を取得します。この構文は、説明を完全にするために示しているだけです。</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したPYTHONオブジェクトへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">PyID</h3>
+            <p>Pythonのインタープリタの中でのオブジェクトの識別子を表す整数です。<i>PyID</i>を指定しない場合は、Pythonの<code>__main__</code>オブジェクトへの参照が返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="GetAttrMethod"></a>Python::GetAttr</h1>
+            <p>Python::GetAttr静的メソッドは、Pythonのオブジェクトから属性を取得します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ほとんどの場合は、「ドット」表記を使って属性を取得できます。GetAttrメソッドは、属性を文字列で指定したい場合や、WRAPキーワードを使って、属性をIDLの型に変換せずにPythonのオブジェクトとして返したい場合に便利です。</p>
+            <h2 class="API">例</h2>
+            <p>PandasのDataFrameを作成し、各次元の長さを表す「shape」属性を取得します。</p>
+            <p class="Code">np = python.import('numpy')</p>
+            <p class="Code">pd = python.import('pandas')</p>
+            <p class="Code">arr = np.random.randn(6,4)</p>
+            <p class="Code">df = pd.dataframe(arr)</p>
+            <p class="Code">print, `shape = ${df.shape}` &nbsp;&nbsp;; use dot notation</p>
+            <p class="Code">shape1 = Python.getattr(df, 'shape')</p>
+            <p class="Code">shape2 = Python.getattr(df, 'shape', /wrap)</p>
+            <p class="Code">help, shape1</p>
+            <p class="Code">help, shape2</p>
+            <p class="Code">print, shape2</p>
+            <p>IDLの出力:</p>
+            <p class="Code">shape = [6,4]</p>
+            <p class="Code">SHAPE           LIST  &lt;ID=833  NELEMENTS=2&gt;</p>
+            <p class="Code">SHAPE           PYTHON  &lt;ID=837&gt;  &lt;class 'tuple'&gt;</p>
+            <p class="Code">(6, 4)</p>
+            <p>最初のGetAttrの呼び出しでは、PythonのタプルがIDLのリストに変換されたことに注意してください。2回目の呼び出しでは、WRAPキーワードを使って、Pythonのタプルを変換せずに返しています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Python.GetAttr( <i>PyObject</i>, <i>Attribute</i>, /WRAP)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は属性の値です。（WRAPキーワードを設定しない限り）値は、<a href="pythondataconvert@9.2.html#Datatype">データタイプの変換</a>の規則に従ってIDLの型に変換されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">PyObject</h3>
+            <p>属性を取得するPythonのオブジェクトの参照です。</p>
+            <p>Pythonの最上位の<code>__main__</code>から属性を取得するには、空のPythonのオブジェクトを渡します。たとえば、次のようにします。</p>
+            <h3 class="Argument">Attribute</h3>
+            <p>取得する属性の名前を表すスカラーの文字列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>大文字と小文字は区別しません。GetAttrは、大文字・小文字に関係なく正しい属性を見つけます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">WRAP</h3>
+            <p>デフォルトでは、GetAttrメソッドは、<a href="pythondataconvert@9.2.html#Datatype">データタイプの変換</a>の規則に従って、属性の値をIDLのデータタイプに変換します。変換をせずに、属性を包むPythonのオブジェクトを返すには、WRAPキーワードを設定します。</p>
+            <h1 class="ObjMethod"><a name="ImportMethod"></a>Python::Import</h1>
+            <p>Python::Import静的メソッドは、モジュールをPythonのインタープリタにインポートします。Pythonのインタープリタがまだ起動していなければ、起動もします。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Python.Import( <i>Module</i> )</p>
+            <p>または</p>
+            <p class="Syntax">Python.Import, <i>Module</i></p>
+            <h2 class="API">戻り値</h2>
+            <p>Python.Importを関数として呼び出すと、結果はPythonのモジュールを包むPYTHONオブジェクトになります。そのオブジェクトに対して「ドット」表記を使って、関数を呼び出したり属性を取得・設定したりできます。これは、Pythonのステートメント<code>import <i>Module</i> as </code><i style="font-family: monospace;">Result</i>と同じです。</p>
+            <p>Python.Importをプロシージャとして呼び出すと、<i>Module</i>の中のすべての関数と属性が、Pythonの<code>__main__</code>にインポートされます。これは、Pythonのステートメント<code>from <i>Module</i> import *</code>と同じです。この場合、すべての関数と属性を静的なPythonクラスから使えます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Pythonでは、<code>from module import *</code>を使うことは一般に良くない習慣とされています。Pythonの<code>__main__</code>の名前空間を汚し、名前の衝突を起こすおそれがあるからです。これを避けるには、Python.Import関数メソッドを使い、返されたPYTHONオブジェクトからすべてのメソッドと属性にアクセスします。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Module</h3>
+            <p>インポートするPythonのモジュールの名前を表す文字列です。パッケージの中のモジュールをインポートするには、<code>module.submodule.subsubmodule</code>のように、名前をドットで区切ります。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="RunMethod"></a>Python::Run</h1>
+            <p>Python::Run静的メソッドは、Pythonのインタープリタの中でPythonのコマンドを実行します。Pythonのインタープリタがまだ起動していなければ、起動もします。</p>
+            <h2 class="API">例</h2>
+            <p>任意のPythonのコードを実行し、結果を出力します。</p>
+            <p class="Code">IDL&gt; print, Python.Run('[x*x for x in range(1,11)]')</p>
+            <p class="Code">[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]</p>
+            <p>&nbsp;</p>
+            <p>Pythonの「ジェネレータ」を作成して取得し、<code>foreach</code>を使って値を出力します。</p>
+            <p class="Code">IDL&gt; Python.Run, 'mygen = (x*x for x in range(1,11))'</p>
+            <p class="Code">IDL&gt; mygen = Python.mygen</p>
+            <p class="Code">IDL&gt; help, mygen</p>
+            <p class="Code">MYGEN           &nbsp;&nbsp;&nbsp;&nbsp;PYTHON  &lt;ID=3618&gt;  &lt;class 'generator'&gt;</p>
+            <p class="Code">IDL&gt; foreach val, mygen do PRINT, val</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;4</p>
+            <p class="Code">&nbsp;...</p>
+            <p class="Code">&nbsp;100</p>
+            <p>&nbsp;</p>
+            <p>複数行のステートメントを使って新しいPythonの関数を作成し、それを使います。</p>
+            <p class="Code">IDL&gt; Python.Run, "def hello(x):\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;'Prints out a friendly message'\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;return 'Hello, ' + x + '!'"</p>
+            <p class="Code">IDL&gt; Python.Help(Python.hello)</p>
+            <p class="Code">Python Library Documentation: function hello in module_main_</p>
+            <p class="Code">hello(x)</p>
+            <p class="Code_Indented2">わかりやすいメッセージを出力します</p>
+            <p class="Code">IDL&gt; print, Python.hello("World")</p>
+            <p class="Code">Hello, World!</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = Python.Run( <i>Command</i> )</p>
+            <p>または</p>
+            <p class="Syntax" style="font-style: normal;">Python.Run, <i>Command</i></p>
+            <h2 class="API">戻り値</h2>
+            <p>Python.Runを関数メソッドとして呼び出すと、結果は、コマンドを実行したときのPythonの出力を含むIDLのスカラーの文字列または文字列の配列になります。コマンドが何も出力しなかった場合は、空の文字列が返されます。</p>
+            <p>Python.Runをプロシージャメソッドとして呼び出すと、Pythonの出力はIDLのコンソールにリダイレクトされます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Command</h3>
+            <p>Pythonのインタープリタで実行するPythonのステートメントを含む、IDLの文字列または文字列の配列です。<i>Command</i>が文字列の配列の場合は、IDLは各要素を別々のステートメントとしてPythonに送ります。1つのIDLの文字列を使い、行をエスケープコード「\n」で区切れば、複数行のステートメント（関数の定義など）を送ることもできます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="WrapMethod"></a>Python::Wrap</h1>
+            <p>Python::Wrap静的メソッドは、IDLの変数をPythonのオブジェクトに変換し、包まれたPYTHONオブジェクトを返します。Pythonのインタープリタがまだ起動していなければ、起動もします。</p>
+            <h2 class="API">例</h2>
+            <p>IDLの浮動小数点型の配列を包み、それに対してPythonのメソッドを呼び出します。</p>
+            <p class="Code">IDL&gt; a = Python.Wrap(RANDOMU(seed,10000))</p>
+            <p class="Code">IDL&gt; help, a</p>
+            <p class="Code">A               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PYTHON  &lt;ID=399043&gt;  &lt;class 'numpy.ndarray'&gt;</p>
+            <p class="Code">IDL&gt; print, a.mean() ; call a numpy.ndarray method</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.497082</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= Python.Wrap( <i>Value</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、IDLのデータのコピーを含むPYTHONオブジェクトです。そのオブジェクトに対して「ドット」表記を使って、関数を呼び出したり属性を取得・設定したりできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>データは元のデータのコピーであり、参照ではありません。たとえば、IDLの配列の値を変えても、包まれた配列には影響しません。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>ポインタを除く任意の型のIDLの変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1><a name="CallingMethods"></a>Pythonのメソッドの呼び出し</h1>
+            <p>（Python::Importを呼び出すなどして）PYTHONオブジェクトを取得したら、「ドット」表記を使って、そのオブジェクトのPythonのメソッドを呼び出せます。IDLのメソッドを呼び出すときと同じように、メソッドに引数とキーワードを渡せます。たとえば、次のようにします。</p>
+            <p class="Code">; Define some IDL variables</p>
+            <p class="Code">labels = ['Matlab', 'Python', 'IDL', 'Other']</p>
+            <p class="Code">sizes = [20, 30, 40, 10]</p>
+            <p class="Code">colors = ['yellowgreen', 'gold', 'lightskyblue', 'lightcoral']</p>
+            <p class="Code">explode = [0, 0, 0.1, 0] ; "explode" the 3rd slice</p>
+            <p class="Code">&nbsp;</p>
+            <img src="../../../img/871c5a00028e12f5.png" style="float: right;width: 322;height: 241;" alt="">
+            <p class="Code">; Import matplotlib.  Make sure it is installed by running 'pip install matplotlib</p>
+            <p class="Code">pyplot = Python.Import('matplotlib.pyplot')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call methods on the Python modules</p>
+            <p class="Code">pie = pyplot.pie(sizes, explode=explode, $</p>
+            <p class="Code_Indented">labels=labels, colors=colors, $</p>
+            <p class="Code_Indented">autopct='%1.1f%%', /shadow, startangle=90)</p>
+            <p class="Code">void = pyplot.axis('equal')</p>
+            <p class="Code">void = pyplot.savefig("myplot.png", dpi = 96)</p>
+            <p class="Code">void = pyplot.show()</p>
+            <p>これで、右に示す図が作成されます。メソッドを呼び出すときは、引数とキーワードの標準の構文を使ってIDLの変数を渡せることに注意してください。</p>
+            <h3>データの変換とWRAPキーワード</h3>
+            <p>IDLの変数をPythonのメソッドや関数に渡すと、Pythonの変数に変換されます。同様に、Pythonの関数の結果は、IDLのデータタイプに変換されて戻ります。結果がPythonのデータタイプではなくPythonのオブジェクトの場合は、IDLのPythonオブジェクトとして包まれるだけです。データの変換の規則については、<a href="pythondataconvert@9.2.html#Datatype">データタイプの変換</a>を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>結果をIDLの型に変換したくない場合は、Pythonのメソッドや関数の呼び出しでWRAPキーワードを設定できます。たとえば、デフォルトでは、numpy.whereメソッドはPythonのタプルを返し、それは自動的にIDLのリストに変換されます。</p>
+            <p class="Code">IDL&gt; np = python.import('numpy')</p>
+            <p class="Code">IDL&gt; print, np.where([[0, 1], [1, 0]])</p>
+            <p class="Code">0                     1</p>
+            <p class="Code">1                     0</p>
+            <p class="Code">IDL&gt; help, np.where([[0, 1], [1, 0]])</p>
+            <p class="Code">&lt;Expression&gt;    LIST  &lt;ID=461  NELEMENTS=2&gt;</p>
+            <p class="Code">IDL&gt; help, np.where([[0, 1], [1, 0]], /wrap) ; use WRAP to return the Python tuple object</p>
+            <p class="Code">&lt;Expression&gt;    PYTHON  &lt;ID=475&gt;  &lt;class 'tuple'&gt;</p>
+            <p class="Code">&nbsp;</p>
+            <p>この例では、Pythonの<code>__main__</code>クラスのtupleメソッドを呼び出し、ここでもWRAPキーワードを使って変換を避けています。</p>
+            <p class="Code">IDL&gt; help, Python.tuple([1, 2, 3]) ; tuple gets converted to an IDL&nbsp;list</p>
+            <p class="Code">&lt;Expression&gt;    LIST  &lt;ID=70  NELEMENTS=3&gt;</p>
+            <p class="Code">IDL&gt; help, Python.tuple([1, 2, 3], /WRAP) ; return the tuple as a Python object</p>
+            <p class="Code">&lt;Expression&gt;    PYTHON  &lt;ID=85&gt;  &lt;class 'tuple'&gt;</p>
+            <h1><a name="Attributes"></a>Pythonの属性の取得と設定</h1>
+            <p>（Python::ImportやPython::Wrapを呼び出すなどして）PYTHONオブジェクトを取得したら、「ドット」表記を使って、そのオブジェクトの属性を取得・設定できます。たとえば、多くのPythonのオブジェクトには、クラスの簡単な説明を含む<code>__doc__</code>属性があります。次のコードで、これにアクセスできます。</p>
+            <p class="Code">IDL&gt; rand = Python.Import('numpy.random')</p>
+            <p class="Code">IDL&gt; rand.__doc__</p>
+            <p class="Code_Indented2">========================</p>
+            <p class="Code_Indented2">乱数の生成</p>
+            <p class="Code_Indented2">========================</p>
+            <p class="Code_Indented2">...</p>
+            <p>「ドット」表記を使って、属性の値を設定することもできます。たとえば、独自のPythonのクラスを定義し、そのクラスのインスタンスの属性を取得・設定できます。</p>
+            <p class="Code">Python.Run, "class MyClass:\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;myattr = 'world?'\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;def hello(self):\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;&nbsp;&nbsp;'Prints out a friendly message'\n" + $</p>
+            <p class="Code_Indented">"&nbsp;&nbsp;&nbsp;&nbsp;return 'Hello, ' + self.myattr</p>
+            <p class="Code">; Create an instance and retrieve the Python variable.</p>
+            <p class="Code">Python.Run, 'myvar = MyClass()'</p>
+            <p class="Code">myvar = Python.myvar</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now retrieve the attribute value and then modify it.</p>
+            <p class="Code">print, myvar.myattr</p>
+            <p class="Code">myvar.myattr = 'World!'</p>
+            <p class="Code">print, myvar.hello()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">world?</p>
+            <p class="Code">Hello, World!</p>
+            <h3>データの変換とWRAPキーワード</h3>
+            <p>Pythonの属性を設定すると、IDLの変数はPythonの変数に変換されます。同様に、Pythonの属性を取得すると、Pythonの属性の値はIDLのデータタイプに変換されて戻ります。属性の値がPythonのデータタイプではなくPythonのオブジェクトの場合は、IDLのPythonオブジェクトとして包まれるだけです。データの変換の規則については、<a href="pythondataconvert@9.2.html#Datatype">データタイプの変換</a>を参照してください。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>場合によっては、<a href="#GetAttrMethod">Python::GetAttr</a>メソッドを使って、ドット表記ではなく文字列で属性を取得したいことがあります。GetAttrを呼び出すときは、WRAPキーワードを指定して、返される値をIDLのデータタイプに変換せずにPythonのオブジェクトとして包むこともできます。たとえば、デフォルトでは、numpy.shape属性はタプルを返し、それはIDLのリストに変換されます。</p>
+            <p class="Code">IDL&gt; arr = Python.wrap(indgen(5,4,3)) ; dimensions will be reversed in Python</p>
+            <p class="Code">IDL&gt; help, arr</p>
+            <p class="Code">ARR             PYTHON  &lt;ID=488&gt;  &lt;class 'numpy.ndarray'&gt;</p>
+            <p class="Code">IDL&gt; print, arr.shape</p>
+            <p class="Code_Indented">3 &nbsp;4 &nbsp;5</p>
+            <p class="Code">IDL&gt; help, arr.shape</p>
+            <p class="Code">&lt;Expression&gt;    LIST  &lt;ID=510  NELEMENTS=3&gt;</p>
+            <p class="Code">IDL&gt; help, Python.GetAttr(arr, 'shape', /WRAP) ; use WRAP keyword to return a Python tuple object</p>
+            <p class="Code">&lt;Expression&gt;    PYTHON  &lt;ID=522&gt;  &lt;class 'tuple'&gt;</p>
+            <h1><a name="AttributeList"></a>メソッドと属性の一覧の取得</h1>
+            <p>Pythonの組み込みの<code>dir</code>メソッドを呼び出すと、使えるメソッドと属性を含むIDLのリストを取得できます。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; pyplot = Python.Import('matplotlib.pyplot')</p>
+            <p class="Code">IDL&gt; attr = Python.dir(pyplot)</p>
+            <p class="Code">IDL&gt; attr.ToArray()</p>
+            <p class="Code">Annotation</p>
+            <p class="Code">Arrow</p>
+            <p class="Code">Artist</p>
+            <p class="Code">...</p>
+            <p class="Code">ylim</p>
+            <p class="Code">yscale</p>
+            <p class="Code">yticks</p>
+            <h1><a name="CaseSensitivity"></a>大文字と小文字の区別</h1>
+            <p>IDLの変数名とメソッド名は大文字と小文字を区別しませんが、Pythonの名前は大文字と小文字を区別します。<code>matplotlib.pyplot</code>モジュールの<code>savefig</code>メソッドなど、Pythonのメソッドを呼び出すと、Pythonブリッジはまず、その名前の小文字のメソッドを探します。一致するものが見つからない場合は、メソッドと属性の内部の辞書（<code>__dict__</code>）を使って、大文字と小文字を区別せずに一致するものを探します。最初に一致したものが正しいと見なされます。</p>
+            <p>モジュールに、大文字と小文字だけが違う同じ名前のメソッドや属性が2つある場合は、組み込みの<code>Python.getattr</code>を使って正しいものを取得できます。</p>
+            <h1><a name="Builtins"></a>組み込み関数</h1>
+            <p>Pythonには、<code>abs()</code>、<code>cmp()</code>、<code>dir()</code>、<code>map()</code>、<code>reduce()</code>などの「組み込み」メソッドがいくつもあります。これらは、Pythonクラスの静的メソッドとして呼び出せます。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; a = -5</p>
+            <p class="Code">IDL&gt; Python.abs(a)</p>
+            <p class="Code_Indented">5</p>
+            <p class="Code">IDL&gt; Python.dir()</p>
+            <p class="Code">[</p>
+            <p class="Code_Indented">"_builtins_",</p>
+            <p class="Code_Indented">"_doc_",</p>
+            <p class="Code_Indented">"_name_",</p>
+            <p class="Code_Indented">"_package_",</p>
+            <p class="Code_Indented">"mygen",</p>
+            <p class="Code_Indented">"myvar"</p>
+            <p class="Code">]</p>
+            <p>役に立つ組み込み関数の一部を次に示します。</p>
+            <h4>Python.dir( [<i>object</i>] )</h4>
+            <p>引数がない場合は、現在のローカルスコープの名前の一覧を返します。Pythonのオブジェクトを指定した場合は、そのオブジェクトの有効な属性の一覧を返します。</p>
+            <h4>Python.getattr( <i>object</i>, <i>attr</i> [, <i>default</i>] )</h4>
+            <p>Pythonのオブジェクトから属性<i>attr</i>を取得します。詳しくは<a href="#GetAttrMethod">Python::GetAttr</a>を参照してください。</p>
+            <h4>Python.hasattr( <i>object</i>, <i>attr</i> )</h4>
+            <p>オブジェクトに属性<i>attr</i>があればtrue、なければfalseを返します。</p>
+            <h4>Python.help( <i>object</i> )</h4>
+            <p>指定した<i>object</i>のヘルプのドキュメントを含む文字列の配列を返します。</p>
+            <h4>Python.id( <i>object</i> )</h4>
+            <p>Pythonの識別番号を表す整数を返します。</p>
+            <h4>Python.isinstance( <i>object</i>, <i>classinfo</i> )</h4>
+            <p>Pythonの<i>object</i>が、Pythonのオブジェクト<i>classinfo</i>のインスタンスであれば1（true）、そうでなければ0（false）を返します。</p>
+            <h4>Python.len( <i>object</i> )</h4>
+            <p>オブジェクトの中の項目の数を表す整数を返します。</p>
+            <h4>Python.repr( <i>object</i> )</h4>
+            <p>オブジェクトの文字列表現を返します。IDLの暗黙的な出力で返されるものと同じです。</p>
+            <h4>Python.setattr(<i>object</i>, <i>attr</i>, <i>value</i>)</h4>
+            <p>Pythonのオブジェクトの属性<i>attr</i>に、指定した<i>value</i>を設定します。<i>attr</i>は文字列でなければなりません。</p>
+            <h4>Python.str( <i>object</i> )</h4>
+            <p>オブジェクトの文字列表現を返します。IDLの通常のprintで返されるものと同じです。</p>
+            <h4>Python.tuple( <i>object or array</i>, /WRAP)</h4>
+            <p>オブジェクトまたは配列からPythonのタプルを作成します。オプションのWRAPキーワードを設定すると、結果をIDLのリストに変換せずに、Pythonのタプルのオブジェクトとして返します。</p>
+            <h4>Python.vars( <i>object</i> )</h4>
+            <p>オブジェクトの<code>__dict__</code>属性を含むIDLのハッシュを返します。<code>__dict__</code>属性には、オブジェクトのすべての属性とメソッドが含まれています。</p>
+            <h1><a name="OperatorOverload"></a>演算子のオーバーロードとマジックメソッド</h1>
+            <p>IDLでは、PYTHONオブジェクトを、ほとんどの数学的な式、論理式、ビット演算の式で使えます。PYTHONオブジェクトを式で使うと、まず「通常の」IDLの変数（整数、浮動小数点数、文字列など）がPYTHONオブジェクトに変換されます。次に、適切なPythonの「マジックメソッド」が呼び出され、結果が返されます。結果は、可能であれば通常のIDLの変数に変換され、そうでなければPYTHONオブジェクトが返されます。</p>
+            <p>次の表は、IDLの各演算子で呼び出されるPythonのマジックメソッドを示しています。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>演算子</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>IDLの構文</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Pythonの呼び出し</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>プラス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a + b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__add__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>マイナス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a – b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__sub__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>アスタリスク</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a * b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__mul__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>スラッシュ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a / b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__div__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単項マイナス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>–a</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__neg__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>キャレット</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a^b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__pow__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>剰余</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a mod b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__mod__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>等しい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a EQ b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__eq__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>等しくない</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a NE b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__ne__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>以上</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a GE b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__ge__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>以下</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a LE b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__le__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>より大きい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a GT b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__gt__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>より小さい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a LT b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__lt__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ビット単位のAND</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a AND b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__and__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ビット単位のOR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>a OR b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__or__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ビット単位のXOR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>a XOR b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>__xor__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ビット単位のNOT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>NOT b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>__invert__</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>真かどうか</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>if (a)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>bool( )</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>論理否定</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>~a</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>~bool(a)</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h1><a name="ArrayAccess"></a>Pythonのリスト、タプル、辞書、配列の要素へのアクセス</h1>
+            <p>多くの場合、PYTHONオブジェクトの要素には、そのオブジェクトが「通常の」IDLの配列であるかのように、IDLの標準の配列の構文でアクセスできます。Pythonのオブジェクトにアクセスして1つの要素や要素の集まりを取得すると、IDLは結果を「通常の」IDLの変数に変換します。次に例を示します。</p>
+            <h4>Pythonのリストまたはタプルの使用</h4>
+            <p class="Code">IDL&gt; var = Python.Wrap(List(3.14, 1234, 'hello'))</p>
+            <p class="Code">IDL&gt; help, var</p>
+            <p class="Code">VAR             &nbsp;&nbsp;PYTHON  &lt;ID=202&gt;  &lt;class 'list'&gt;</p>
+            <p class="Code">IDL&gt; print, var[2]</p>
+            <p class="Code">&nbsp;&nbsp;hello</p>
+            <p class="Code">IDL&gt; var[0] = 3.14159</p>
+            <p class="Code">IDL&gt; print, var</p>
+            <p class="Code">[3.1415901, 1234, 'hello']<br></p>
+            <h4>Pythonの辞書の使用</h4>
+            <p class="Code">IDL&gt; var = Python.Wrap(HASH('Mercury', 1, 'Venus', 2, 'Earth', 3))</p>
+            <p class="Code">IDL&gt; help, var</p>
+            <p class="Code">VAR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;            PYTHON  &lt;ID=248&gt;  &lt;class 'dict'&gt;</p>
+            <p class="Code">IDL&gt; print, var['Venus']</p>
+            <p class="Code">&nbsp;&nbsp;2</p>
+            <p class="Code">IDL&gt; var['Mars'] = 4</p>
+            <p class="Code">IDL&gt; print, var</p>
+            <p class="Code">{'Mercury': 1, 'Earth': 3, 'Mars': 4, 'Venus': 2}</p>
+            <h4>Pythonの配列の使用</h4>
+            <p class="Code">IDL&gt; var = Python.Wrap(INDGEN(10))</p>
+            <p class="Code">IDL&gt; help, var</p>
+            <p class="Code">VAR &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;            PYTHON  &lt;ID=258&gt;  &lt;class 'numpy.ndarray'&gt;</p>
+            <p class="Code">IDL&gt; print, var[3:5]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;5</p>
+            <p class="Code">IDL&gt; var[-2:*] = -1</p>
+            <p class="Code">IDL&gt; print, var</p>
+            <p class="Code">[ &nbsp;0&nbsp;  1&nbsp;  2&nbsp;  3&nbsp;  4&nbsp;  5&nbsp;  6&nbsp;  7&nbsp;-1 -1]</p>
+            <h1><a name="Foreach"></a>Foreachによる反復</h1>
+            <p>IDLのFOREACHステートメントは、Pythonの<code>list</code>、<code>tuple</code>、<code>dict</code>、<code>ndarray</code>のほか、イテレータのプロトコルを実装したPythonのクラスで使えます。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; a = Python.Wrap(LIST('a',2,'c',3.14))</p>
+            <p class="Code">IDL&gt; foreach value,a,index do print, value, index</p>
+            <p class="Code">a &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">c &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">3.14000 3</p>
+            <p>Pythonの<code>dict</code>（またはイテレータを持つそのほかのクラス）では、FOREACHの「インデックス」変数（3番目の引数）には、各値に対応するキーが設定されます。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt;  a = Python.Wrap(orderedhash('Mercury',1,'Venus',2,'Earth',3))</p>
+            <p class="Code">IDL&gt; help, a</p>
+            <p class="Code">A               PYTHON  &lt;ID=324&gt;  &lt;class 'collections.OrderedDict'&gt;</p>
+            <p class="Code">IDL&gt; foreach planet,a,index do print, `${index}: ${planet}`</p>
+            <p class="Code">Mercury: 1</p>
+            <p class="Code">Venus: 2</p>
+            <p class="Code">Earth: 3</p>
+            <h1><a name="CallableObjects"></a>Pythonの呼び出し可能なオブジェクトの使用</h1>
+            <p>ほとんどの場合は、Pythonのモジュールやオブジェクトに対して「ドット」表記を使ってメソッドを呼び出します。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; randomModule = Python.Import("numpy.random")</p>
+            <p class="Code">IDL&gt; x = randomModule.rand(50) ; invoke the "rand" method</p>
+            <p class="Code">IDL&gt; help, x</p>
+            <p class="Code">X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE    = Array[50]</p>
+            <p>ただし、実際のPythonのメソッドのオブジェクトへの参照を得ることもあります。たとえば、<code>Python.getattr</code>を使って、名前でメソッドのオブジェクトを取得した場合です。</p>
+            <p class="Code">IDL&gt; randMethod = Python.getattr(randomModule, 'rand')</p>
+            <p class="Code">IDL&gt; help, randMethod</p>
+            <p class="Code">RANDMETHOD      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PYTHON  &lt;ID=2252&gt;  &nbsp;&lt;class 'builtin_function_or_method'&gt;</p>
+            <p class="Code">IDL&gt; Python.callable(randMethod)</p>
+            <p class="Code_Indented2">1</p>
+            <p>このような場合は、かっこを使ってメソッドを呼び出せます。</p>
+            <p class="Code">IDL&gt; x = randMethod(50) ; invoke the "rand" method</p>
+            <p class="Code">IDL&gt; help, x</p>
+            <p class="Code">X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE    = Array[50]</p>
+            <p>__call__マジックメソッドを使ってメソッドを呼び出すこともできます。</p>
+            <p class="Code">IDL&gt; x = randMethod.__call__(50) ; invoke the "rand" method</p>
+            <h1><a name="Passing"></a>Pythonのメインレベルへの変数の受け渡し</h1>
+            <p>通常は、IDLの変数を入力の引数やキーワードとしてPythonのメソッドの呼び出しに渡し、結果をIDLの変数として受け取ります。ただし、<code>Python.Run</code>メソッドを使う場合は、Pythonとのあいだで変数を直接やり取りしたいことがあります。それには、静的なPYTHONクラスに対してIDLの標準の「ドット」表記を使います。たとえば、次のようにします。</p>
+            <h4>Pythonの変数を設定します</h4>
+            <p class="Code">IDL&gt; Python.myvar = FINDGEN(10) ; pass by value (makes a copy)</p>
+            <p class="Code">IDL&gt; Python.Run('print(myvar)')</p>
+            <p class="Code">[0. 1. 2. 3. 4. 5. 6. 7. 8. 9.]</p>
+            <h4>Pythonの変数を取得します</h4>
+            <p class="Code">IDL&gt; myvar2 = Python.myvar ; pass by value (makes a copy)</p>
+            <p class="Code">IDL&gt; help, myvar2</p>
+            <p class="Code">MYVAR2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FLOAT &nbsp;&nbsp;= Array[10]</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Pythonに渡す変数には、元の大文字・小文字に関係なく、すべて小文字の名前が付けられます。Pythonから変数を取得するときは、まず小文字の名前を試します。一致するものが見つからない場合は、ブリッジはPythonの属性の内部の辞書（<code>__dict__</code>）を使って、大文字と小文字を区別せずに一致するものを探します。最初に一致したものが正しいと見なされます。大文字と小文字だけが違う同じ名前の変数が2つある場合は、<a href="#GetAttrMethod">Python::GetAttr</a>を使って正しいものを取得できます。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; void = Python.Run('var = 1')</p>
+            <p class="Code">IDL&gt; void = Python.Run('Var = 2')</p>
+            <p class="Code">IDL&gt; print, Python.var ; retrieves the first variable</p>
+            <p class="Code_Indented">1</p>
+            <p class="Code">IDL&gt; ; Retrieve the second variable by name from Python __main__</p>
+            <p class="Code">IDL&gt; print, Python.getattr(Python(), 'Var') ; use Python() to get a handle to the top-level __main__ Python</p>
+            <p class="Code_Indented">2</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>変数の受け渡しについて詳しくは、<a href="pythondataconvert@9.2.html">パラメータの受け渡しとデータの変換</a>を参照してください。</p>
+            <h1><a name="CommandMode"></a>Pythonのコマンドモード</h1>
+            <p>ほとんどの場合は、<code>Python.Import</code>を使ってモジュールを取得し、返されたPYTHONオブジェクトのメソッドを呼び出して、Pythonを操作します。ただし、<code>Python.Run</code>メソッドを使って、Pythonのインタープリタの中で直接Pythonのステートメントを実行することもできます。Python.Runと入力する代わりに、3つの文字「&gt;&gt;&gt;」を入力することもできます。</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;import matplotlib.pyplot as plt</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;import numpy.random as ran</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;arr = ran.rand(100)</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;p = plt.plot(arr)</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;plt.show()</p>
+            <p>各Pythonのステートメントの前に、3つの文字「&gt;&gt;&gt;」を入力する必要があることに注意してください。</p>
+            <p>別の方法として、3つの文字「&gt;&gt;&gt;」を入力して<b>Enter</b>キーを押すと、「Pythonのコマンドモード」に入れます。</p>
+            <p class="Code">IDL&gt; &gt;&gt;&gt;</p>
+            <p class="Code">&gt;&gt;&gt; import matplotlib.pyplot as plt</p>
+            <p class="Code">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code">&gt;&gt;&gt; arr = ran.rand(100)</p>
+            <p class="Code">&gt;&gt;&gt; p = plt.plot(arr)</p>
+            <p class="Code">&gt;&gt;&gt; plt.show()</p>
+            <p class="Code">&gt;&gt;&gt; </p>
+            <p>最後に<b>Enter</b>キーを押すと、通常のIDLのコマンドモードに戻ります。</p>
+            <p>Pythonのコマンドモードには、いくつかの制限があります。</p>
+            <ul>
+                <li>通常のPythonのコンソールとは違い、複数行の構文を別々の行に入力することはできません。複数のステートメントからなる構文（関数の定義など）を入力するには、すべてのステートメントをセミコロンで区切って同じ行に入れる必要があります。たとえば、次のようにします。</li>
+            </ul>
+            <p class="Code_Indented">&gt;&gt;&gt; def hello(x): print(x); return 'Hello'</p>
+            <ul>
+                <li><code>Python.Run</code>やPythonのコマンドモードで作成した変数やオブジェクトは、Pythonのインタープリタの中にだけ存在します。これらのオブジェクトをIDLで扱うには、参照を取得する必要があります。たとえば、次のようにします。</li>
+            </ul>
+            <p class="Code_Indented">IDL&gt; &gt;&gt;&gt;</p>
+            <p class="Code_Indented">&gt;&gt;&gt; import matplotlib.pyplot as plt</p>
+            <p class="Code_Indented">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code_Indented">&gt;&gt;&gt; arr = ran.rand(100)</p>
+            <p class="Code_Indented">&gt;&gt;&gt;</p>
+            <p class="Code_Indented">IDL&gt; myarr = Python.arr ; retrieve the array from Python</p>
+            <h1><a name="Information"></a>Pythonのオブジェクトに関する情報</h1>
+            <h4>N_ELEMENTS, DIM, LENGTH, NDIM</h4>
+            <p>N_ELEMENTS関数とLENGTH変数属性は、Pythonのオブジェクトの中の要素の数を返します。Pythonの<code>ndarray</code>オブジェクトでは、<code>shape</code>属性を使って要素の総数を計算します。そのほかのPythonのオブジェクトでは、IDLは<code>Python.len()</code>を呼び出し、その結果を返します。</p>
+            <p>DIM変数属性は、オブジェクトの次元を表すスカラーまたは配列を返します。Pythonの<code>ndarray</code>オブジェクトでは、DIMは<code>shape</code>属性を逆順にしたものになります（Pythonは「行優先」のため）。そのほかのPythonのオブジェクトでは、IDLはオブジェクトに対して<code>Python.len()</code>を呼び出し、その結果を返します。</p>
+            <p>NDIM変数属性は、オブジェクトの次元の数を表す整数を返します。Pythonの<code>ndarray</code>オブジェクトでは、NDIMは<code>shape</code>属性の要素の数になります。そのほかのPythonのオブジェクトでは、IDLは、複数の項目を持つPythonのオブジェクト（リスト、タプル、辞書など）にはNDIM=1を、スカラーのPythonのオブジェクトには0を返します。<br></p>
+            <h4>HELP</h4>
+            <p><a href="../../../ref/help.html">HELPプロシージャ</a>は、PYTHONオブジェクトの簡単な説明を出力します。</p>
+            <p class="Code">IDL&gt; np = Python.Import('numpy')</p>
+            <p class="Code">IDL&gt; help, np</p>
+            <p class="Code">NP              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PYTHON  &lt;ID=327&gt;  &nbsp;&lt;class 'module'&gt;</p>
+            <p class="Code">IDL&gt; help, np.ndarray</p>
+            <p class="Code">&lt;Expression&gt;    PYTHON  &lt;ID=330&gt; &nbsp; &lt;class 'type'&gt;</p>
+            <p>より詳しい情報を得るには、オブジェクトに対して<code>Python.help()</code>を呼び出します。</p>
+            <h4>ISA</h4>
+            <p>IDLのISA関数は、次の規則を使います。</p>
+            <ul>
+                <li>ISA(<i>pyObj</i>, 'OBJREF')は、常にtrueを返します</li>
+                <li>ISA(<i>pyObj</i>, /ARRAY)は、<i>pyObj</i>が「配列」と見なされる場合はtrue、そうでない場合はfalseを返します。規則については、上のN_ELEMENTSを参照してください。</li>
+                <li>ISA(<i>pyObj</i>, /SCALAR)は、<i>pyObj</i>が「スカラー」と見なされる場合はtrue、そうでない場合はfalseを返します。規則については、上のN_ELEMENTSを参照してください。</li>
+            </ul>
+            <p>そのほかのISAのキーワードは、すべてfalseを返します。</p>
+            <h4>TYPECODE, TNAME, TYPENAME, TYPESIZE</h4>
+            <p>PYTHONオブジェクトは、常にIDLのオブジェクト参照の標準の値を返します: TYPECODE=11、TNAME='OBJREF'、TYPENAME='PYTHON'、TYPESIZE=4。</p>
+            <h4>PRINTと暗黙的な出力</h4>
+            <p><a href="../../../ref/print.html">PRINTプロシージャ</a>はオブジェクトに対して<code>Python.str()</code>を呼び出し、<a href="../../creating-idl-programs/components-of-the-idl-language/impliedprint.html">暗黙的な出力（Implied Print）</a>や<a href="../../creating-idl-programs/components-of-the-idl-language/template_strings.html">テンプレートリテラル文字列</a>は<code>Python.repr()</code>を呼び出します。たとえば、次のようにします。</p>
+            <p class="Code">IDL&gt; arr = Python.Wrap(INDGEN(5))</p>
+            <p class="Code">IDL&gt; print, arr</p>
+            <p class="Code">[0 1 2 3 4]</p>
+            <p class="Code">IDL&gt; arr</p>
+            <p class="Code">array([0, 1, 2, 3, 4], dtype=int16)</p>
+            <p class="Code">IDL&gt; print, `${arr}`</p>
+            <p class="Code">array([0, 1, 2, 3, 4], dtype=int16)</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>GetAttrメソッドを追加。GetAttrとPythonのメソッドの呼び出しにWRAPキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../../creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>、<a href="../../../ref/hash@9.2.html">HASH</a>、<a href="../../../ref/list@9.2.html">LIST</a>、<a href="pythontoidl.html">Python-IDLブリッジの使い方</a>、<a href="pythondataconvert@9.2.html">パラメータの受け渡しとデータの変換</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLToPython.html">https://www.nv5geospatialsoftware.com/docs/IDLToPython.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLToPython.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

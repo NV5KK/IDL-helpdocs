@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pythonブリッジを使用したシリアルポートとの通信 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/SerialPortCommunication.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SerialPortCommunication.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Pythonブリッジを使用したシリアルポートとの通信</h1>
+            <p>埋め込みPythonとIDL-Pythonブリッジを使うと、IDLとシステムのシリアルポートのあいだで簡単に通信できます。</p>
+            <p>まず、<code>pyserial</code>パッケージをインストールします。</p>
+            <p class="Code">IDL&gt; pyutils.pipinstall, 'pyserial'</p>
+            <p>次に、シリアルデバイスをコンピュータに接続します。その後、IDLで<code>pyserial</code>ライブラリをインポートし、使用できるポートの一覧を取得できます。</p>
+            <p class="Code">serial = Python.import('serial')</p>
+            <p class="Code">ports = Python.import('serial.tools.list_ports')</p>
+            <p class="Code">com_ports = ports.comports()</p>
+            <p class="Code">foreach p, com_ports do print, p.device</p>
+            <p>Windowsでは、<code>COM2</code>や<code> COM3</code>のようなポートが出力されます。LinuxとMacでは、ポート名は<code>/dev/ttyUSB0</code>のようになります。</p>
+            <p>正しいポートがわかったら、そのポートに接続して通信を始めることができます。</p>
+            <p>たとえば、ここではArduinoをWindowsマシンに接続し、文字列をやり取りします。</p>
+            <p class="Code">serial = Python.import('serial')</p>
+            <p class="Code">arduino = serial.Serial(port="COM3", baudrate=9600, timeout=0.1)</p>
+            <p class="Code">wait, 2 ; give time to connect</p>
+            <p class="Code">!null = arduino.write(byte("hello"))</p>
+            <p class="Code">wait, 0.05</p>
+            <p class="Code">data = arduino.readline()</p>
+            <p class="Code">print, data</p>
+            <p class="Code">!null = arduino.close()</p>
+            <p>上のコードは、入力をエコーするスクリプトがArduinoで実行されていることを前提にしています（完全な例は下を参照）。</p>
+            <h2 class="API">Arduinoのスクリプトの例</h2>
+            <p>Arduinoの開発環境（IDE）を使って、次のC++のスクリプトをArduinoにアップロードします。</p>
+            <p class="Code">String x;</p>
+            <p class="Code">void setup() {</p>
+            <p class="Code_Indented">Serial.begin(9600);</p>
+            <p class="Code_Indented">Serial.setTimeout(1);</p>
+            <p class="Code">}</p>
+            <p class="Code">void loop() {</p>
+            <p class="Code_Indented">while (!Serial.available());</p>
+            <p class="Code_Indented">x = Serial.readString();</p>
+            <p class="Code_Indented">Serial.print(x);</p>
+            <p class="Code">}</p>
+            <p>このスクリプトは、シリアルポートで受信できるデータを探し、それをそのまま送り返すだけです。</p>
+            <h2 class="API">IDLのスクリプトの例</h2>
+            <p>次のIDLのコードでは、コマンドラインで文字列を入力できます。その文字列はArduinoに送られ、IDLに読み戻されて、コンソールに出力されます。</p>
+            <p class="Code">function serial_write_read, arduino, x</p>
+            <p class="Code_Indented">!null = arduino.write(byte(x))</p>
+            <p class="Code_Indented">wait, 0.05</p>
+            <p class="Code_Indented">data = arduino.readline()</p>
+            <p class="Code_Indented">return, data</p>
+            <p class="Code">end</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">serial = Python.import('serial')</p>
+            <p class="Code">ports = Python.import('serial.tools.list_ports')</p>
+            <p class="Code">com_ports = ports.comports()</p>
+            <p class="Code">foreach p, com_ports do print, p.device</p>
+            <p class="Code">port = com_ports[0].device   ; for example, 'COM3' on Windows or '/dev/ttyUSB0' on Linux</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">arduino = serial.Serial(port=port, baudrate=9600, timeout=0.1)</p>
+            <p class="Code">str = ""</p>
+            <p class="Code">while (!true) do begin</p>
+            <p class="Code_Indented">read, str</p>
+            <p class="Code_Indented">if (str eq "") then begin</p>
+            <p class="Code_Indented2">print, "Closing connection."</p>
+            <p class="Code_Indented2">!null = arduino.close()</p>
+            <p class="Code_Indented2">break</p>
+            <p class="Code_Indented">endif</p>
+            <p class="Code_Indented">value = serial_write_read(arduino, str)</p>
+            <p class="Code_Indented">print, value</p>
+            <p class="Code">endwhile</p>
+            <p class="Code">end</p>
+            <p>上のコードを、たとえば<code>testserial.pro</code>という名前のIDLのファイルに保存し、実行します。IDLが入力を求めます。文字列を入力すると、IDLはその文字列をArduinoに送り、Arduinoはすぐにそれを送り返して、IDLのコンソールに出力されます。プログラムを止めて接続を閉じるには、Return／Enterを押して空の文字列を入力するだけです。</p>
+            <p class="Code">IDL&gt; .r testserial</p>
+            <p class="Code">% Compiled module: SERIAL_WRITE_READ.</p>
+            <p class="Code">% Compiled module: $MAIN$.</p>
+            <p class="Code">COM3</p>
+            <p class="Code">: hello</p>
+            <p class="Code">hello</p>
+            <p class="Code">: IDL is great!</p>
+            <p class="Code">IDL is great!</p>
+            <p class="Code">:</p>
+            <p class="Code">Closing connection.</p>
+            <h2 class="API">まとめ</h2>
+            <p><code>pyserial</code>パッケージのserialクラスには、ほかにも多くのメソッドがあり、どれもPythonブリッジを介してIDLで使えます。詳しくは、<code>pyserial</code>のドキュメントを参照してください。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="python.html">Pythonブリッジ</a>、<a href="pyutils.html">PyUtilsクラスと埋め込みPython</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SerialPortCommunication.html">https://www.nv5geospatialsoftware.com/docs/SerialPortCommunication.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SerialPortCommunication.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

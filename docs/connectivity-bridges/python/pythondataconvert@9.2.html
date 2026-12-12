@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Bridge: Parameter Passing and Data Conversion | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/PythonDataConvert.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"docs/connectivity-bridges/python/pythondataconvert.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/PythonDataConvert.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">Python Bridge: Parameter Passing and Data Conversion</h1>
+            <ul>
+                <li><a href="#ParameterPassing">パラメータを渡す仕組み</a></li>
+                <li><a href="#Datatype">データタイプの変換</a></li>
+                <li><a href="#ArrayDimensions">配列の次元と配列の優先順</a></li>
+            </ul>
+            <h1><a name="ParameterPassing"></a>パラメータを渡す仕組み</h1>
+            <ul>
+                <li>スカラー値はすべて、Pythonとのあいだで<i>値</i>渡しで渡されます。つまり、変数のコピーが作られ、一方の側で変数を変えても、もう一方の側の値には影響しません。</li>
+                <li>文字列の配列、リスト、タプル、辞書は、<i>値</i>渡しでやり取りされます。</li>
+                <li>数値の配列は、Pythonのメソッドの引数やキーワードとして使うときは、<i>参照</i>渡しで渡されます。</li>
+                <li>数値の配列は、IDLからPythonの<code>__main__</code>レベルに渡すときと、PythonがIDLに結果を返すときは、<i>値</i>渡しで渡されます。つまり、配列全体のコピーが作られます。これには2つの理由があります。第一に、Pythonとは違い、IDLにはスライス（同じ配列に対する複数のビュー）の概念がなく、同じ配列への複数の参照が返されると混乱するおそれがあります。第二に、Pythonには変数へのすべての参照がなくなったことを通知する簡単な方法がないので、IDLはいつ変数を安全に削除できるかがわかりません。</li>
+            </ul>
+            <h1><a name="Datatype"></a>データタイプの変換</h1>
+            <p>変数をIDLからPythonへ、またはPythonからIDLへ（引数、キーワード、<code>__main__</code>の変数として）渡すときは、<i>両方</i>の方向で次のデータタイプの変換が行われます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th style="text-align: left;" class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                        <th style="text-align: left;" class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Pythonの型</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>!NULL (0)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>なし</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">Boolean (1)</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">bool</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Byte (1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>numpy.uint8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Int (2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>numpy.int16</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long (3)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>numpy.int32</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Float (4)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>numpy.float32</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Double (5)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>numpy.float64, float</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Complex (6)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>numpy.complex64</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>String (7)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>str, unicode</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Structure (8)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>下の表を参照</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Double Complex (9)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>numpy.complex128</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Pointer (10)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>使用不可</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Objref (11)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>下の表を参照</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Uint (12)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>numpy.uint16</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Ulong (13)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>numpy.uint32</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Long64 (14)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>numpy.int64</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Ulong64 (15)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>numpy.uint64</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>IDL<i>から</i>Python<i>へ</i>変換するときは、次のデータタイプが使われます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th style="text-align: left;" class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                        <th style="text-align: left;" class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Pythonの型</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Structure (8)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>collections.OrderedDict</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>文字列の配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>list</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="../../../ref/list@9.2.html">List</a>オブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>list</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="../../../ref/hash@9.2.html">Hash</a>、<a href="../../../ref/dictionary.html">Dictionary</a>オブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>dict</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="../../../ref/orderedhash.html">OrderedHash</a>オブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>collections.OrderedDict</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>IDLの<a href="idltopython@9.2.html">PYTHON</a>オブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>対応するPythonのオブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>そのほかのIDLのクラス</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>Pythonのidlpy.IDLオブジェクト</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Python<i>から</i>IDL<i>へ</i>変換するときは、次のデータタイプが使われます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th style="text-align: left;" class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Pythonの型</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p style="text-align: left;">IDLのタイプ</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>bool, numpy.bool_</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Byte (1)、<a href="../../../ref/boolean.html">boolean</a>フラグ付き</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>int, long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>値に応じてLong (3)またはLong64 (14)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>float</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Double (5)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>complex</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Double Complex (9)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>bytes, bytearray</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>String (7)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>unicode</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>String (7)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>numpyの文字列／unicodeの配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>文字列の配列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>list</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><a href="../../../ref/list@9.2.html">List</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>dict</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><a href="../../../ref/hash@9.2.html">Hash</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>collections.OrderedDict</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><a href="../../../ref/orderedhash.html">OrderedHash</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>tuple</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><a href="../../../ref/list@9.2.html">List</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>そのほかのPythonのオブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Pythonのオブジェクトを包むIDLの<a href="idltopython@9.2.html">PYTHON</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>PythonのIDLオブジェクト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>対応するIDLの<a href="idltopython@9.2.html">PYTHON</a>オブジェクト</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h1><a name="ArrayDimensions"></a>配列の次元と配列の優先順</h1>
+            <p>IDLでは、多次元の配列の中のデータは「列優先」で並んでいますが、Pythonでは「行優先」で並んでいます。</p>
+            <h4>列優先と行優先</h4>
+            <p>IDLでは、2次元の配列の1番目の次元はその配列の「列」を表し、2番目の次元は「行」を表します。メモリ上の配置では、1番目の次元が「最も速く」変化し、その間隔（ストライド）はデータタイプのバイト数に等しくなります。2番目の次元は「最も遅く」変化し、その間隔は列の数にデータタイプのバイト数を掛けたものに等しくなります。たとえば、16ビットの整数型の配列では、各列は2バイト、各行は6バイト離れています。</p>
+            <p class="Code">IDL&gt; x = INDGEN(3,2)+1 &nbsp;; 3 columns by 2 rows</p>
+            <p class="Code">IDL&gt; PRINT, x</p>
+            <p class="Code_Indented">1&nbsp;&nbsp;2&nbsp;&nbsp;3</p>
+            <p class="Code_Indented">4&nbsp;&nbsp;5&nbsp;&nbsp;6</p>
+            <p class="Code">IDL&gt; PRINT, x[2,1] &nbsp;; value in column 2, row 1</p>
+            <p class="Code_Indented">6<br><br></p>
+            <p class="Code">IDL&gt; PRINT, BYTE(x, 0, 6*2) ; print the byte representation</p>
+            <p class="Code">&nbsp;&nbsp;1&nbsp;&nbsp;0&nbsp;&nbsp;2&nbsp;&nbsp;0&nbsp;&nbsp;3&nbsp;&nbsp;0&nbsp;&nbsp;4&nbsp;&nbsp;0&nbsp;&nbsp;5&nbsp;&nbsp;0&nbsp;&nbsp;6&nbsp;&nbsp;0</p>
+            <p>Pythonでは、2次元の配列の1番目の次元はその配列の「行」を表し、2番目の次元は「列」を表します。メモリ上の配置では、1番目の次元が「最も遅く」変化し、その間隔は列の数にデータタイプのバイト数を掛けたものに等しくなります。2番目の次元は「最も速く」変化し、その間隔はデータタイプのバイト数に等しくなります。たとえば、16ビットの整数型の配列では、各列は2バイト、各行は6バイト離れています。</p>
+            <p class="Code">&gt;&gt;&gt; import numpy as np</p>
+            <p class="Code">&gt;&gt;&gt; x = np.array([[1, 2, 3], [4, 5, 6]], np.int16)</p>
+            <p class="Code">&gt;&gt;&gt; x.shape</p>
+            <p class="Code_Indented">(2L, 3L)</p>
+            <p class="Code">&gt;&gt;&gt; x.strides</p>
+            <p class="Code_Indented">(6L, 2L)</p>
+            <p class="Code">&gt;&gt;&gt; x[1,2]&nbsp;&nbsp;# value in row 1, column 2</p>
+            <p class="Code_Indented">6</p>
+            <p class="Code">&gt;&gt;&gt; x.tobytes()</p>
+            <p class="Code_Indented">'\x01\x00\x02\x00\x03\x00\x04\x00\x05\x00\x06\x00'</p>
+            <p>PythonでもIDLでも、メモリ上のバイトの並びは同じであることに注意してください。違うのは、次元の表し方とインデックスの順序だけです。</p>
+            <h4>配列の変換</h4>
+            <p>IDLが配列をPythonに渡すときや、Pythonが配列をIDLに返すときは、データの配列の中のバイトは変わりません。代わりに、次元の順序が逆になります。たとえば、IDLで次元が[3, 640, 480]の配列を作成すると、Pythonでは次元は[480, 640, 3]と表されます。</p>
+            <p class="Code">IDL&gt; x = BYTARR(3, 640, 480)</p>
+            <p class="Code">IDL&gt; HELP, x</p>
+            <p class="Code">X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;              BYTE &nbsp;     = Array[3, 640, 480]</p>
+            <p class="Code">IDL&gt; Python.x = x&nbsp;&nbsp;; transfer array to Python</p>
+            <p class="Code">IDL&gt; Python.Run('x.shape')</p>
+            <p class="Code">(480, 640, 3)</p>
+            <p>ほとんどの場合は、これが望ましい動作です。ただし、実際のデータの値を転置する必要がある場合もあります。たとえば、IDLでファイルからデータを読み込み、そのデータを特定の順序を前提とするPythonのアルゴリズムに通す場合です。IDLでは、Pythonに送る前に<a href="../../../ref/transpose.html">TRANSPOSE</a>関数を使って配列の中の値を並べ替えられます。Pythonでは<code>numpy.transpose</code>を使えます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5 </p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>numpyの文字列／unicodeの配列を処理。IDLの構造体、OrderedHashを処理。Pythonのcollections.OrderedDictを処理</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>PythonからIDLに渡す変数を、参照渡しから値渡しに変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">IDLのboolean型を、numpy.uint8ではなくPythonのboolに変換</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="python@9.2.html">Pythonブリッジ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PythonDataConvert.html">https://www.nv5geospatialsoftware.com/docs/PythonDataConvert.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PythonDataConvert.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

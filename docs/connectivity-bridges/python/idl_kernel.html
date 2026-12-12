@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL IPython Notebookカーネル | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/IDL_Kernel.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_Kernel.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL IPython Notebookカーネル</h1>
+            <p>IDL IPythonカーネルは、IPython（Jupyter）NotebookでIDLのコードを実行するために必要なフックを提供します。</p>
+            <h2>インストール</h2>
+            <p>まず、IDLをインストールし、<a href="python.html">Pythonブリッジ</a>を設定します。Pythonが<code>idl_kernel.py</code>スクリプトを見つけられるように、<code>&lt;IDL_DIR&gt;/lib/bridges</code>が環境変数PYTHONPATHに含まれていることを確認してください。次のPythonのコマンドで確認できます。</p>
+            <p class="Code">&gt;&gt;&gt; from idl_kernel import *</p>
+            <p>IDLがエラーなしで起動するはずです。エラーが出た場合は、<a href="install_pythontoidl.html">Python-IDLブリッジのインストール</a>でトラブルシューティングを参照してください。</p>
+            <p>次に、使っているプラットフォーム向けの手順に従って、IPythonをインストールします: <a href="https://ipython.org/install.html" target="_blank">https://ipython.org/install.html</a></p>
+            <p>たとえば、AnacondaやMinicondaを使っている場合は、次のコマンドでIPythonをインストールできます。</p>
+            <p class="Code">conda update conda</p>
+            <p class="Code">conda install jupyter</p>
+            <p>IPython（Jupyter）をインストールしたら、IDLのカーネルをインストールする必要があります。IDLのカーネルは次の場所にあります。</p>
+            <p class="Code">&lt;IDL_DIR&gt;/lib/bridges/kernels/IDL/kernel.json </p>
+            <p>プラットフォームに応じて、このファイルを次のいずれかのディレクトリにインストールします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>どのプラットフォームでも、<code>kernels</code>という名前のディレクトリと、その下に<code>IDL</code>という名前のサブディレクトリを作成し、そこに<code>kernel.json</code>ファイルをコピーしてください。</p>
+            <h3>Windows</h3>
+            <p>すべてのユーザ向けにインストールするには、<code>kernel.json</code>ファイルを次の場所にコピーします。</p>
+            <p class="Code">%PROGRAMDATA%\jupyter\kernels\IDL\kernel.json</p>
+            <h3>Linux</h3>
+            <p>すべてのユーザ向けにインストールするには:</p>
+            <p class="Code">/usr/share/jupyter/kernels/IDL/kernel.json</p>
+            <p>または</p>
+            <p class="Code">/usr/local/share/jupyter/kernels/IDL/kernel.json</p>
+            <p>Linuxで1人のユーザ向けにインストールするには:</p>
+            <p class="Code">~/.local/share/jupyter/kernels/IDL/kernel.json</p>
+            <h3>macOS</h3>
+            <p>すべてのユーザ向けにインストールするには:</p>
+            <p class="Code">/usr/share/jupyter/kernels/IDL/kernel.json</p>
+            <p>または</p>
+            <p class="Code">/usr/local/share/jupyter/kernels/IDL/kernel.json</p>
+            <p>macOSで1人のユーザ向けにインストールするには:</p>
+            <p class="Code">~/Library/Jupyter/kernels/IDL/kernel.json</p>
+            <h3>環境変数</h3>
+            <p>どのプラットフォームでも、<code>kernel.json</code>ファイルをコピーする代わりに、環境変数を定義することもできます。</p>
+            <p class="Code">JUPYTER_PATH = &lt;IDL_DIR&gt;/lib/bridges</p>
+            <p><code>&lt;IDL_DIR&gt;</code>は、IDLのインストール先のディレクトリに変えてください。ENVIをインストールしている場合は、この<code>lib/bridges</code>ディレクトリはIDLのサブディレクトリの中にあります。</p>
+            <h2>使い方</h2>
+            <p>インストールすると、IDLという種類のノートブックが使えるようになります。</p>
+            <p>コマンドシェルから次のコマンドを実行して、IPython（Jupyter）Notebookのインタフェースを起動します。</p>
+            <p class="Code">jupyter notebook</p>
+            <p>デフォルトのWebブラウザが起動し、「ダッシュボード」と呼ばれるノートブックのメインのWebページが読み込まれます。<b>New</b>ドロップダウンボタンの下に、PythonとIDLのメニュー項目があります。<b>IDL</b>を選ぶと、新しいIDLのノートブックが始まります。</p>
+            <p>新しいWebブラウザのウィンドウまたはタブが開き、IDLのノートブックが表示されます。IDLのカーネルが起動したら、IDLのコマンドを入力できます。このノートブックの中のコードは、すべてIDLのコードとして扱われます。IDLのコマンドを実行するには、ノートブックのセルにコマンドを入力し、<b>Shift+Enter</b>を押します。</p>
+            <p>セルには、コマンドを1つだけ入力することも、複数入力することもできます。複数のコマンドを入力すると、ノートブックは各行を別々のコマンドとしてIDLに送ります（ただし、下の「複数行」の節を参照してください）。IDLからのテキストの出力（エラーメッセージを含む）は、コマンドのセルの下の「出力」セルに表示されます。</p>
+            <p><code>.RESET</code>や<code>.COMPILE</code>などの実行コマンドも入力できます。<code>.EDIT</code>など、何も行わないコマンドもあることに注意してください。</p>
+            <p>ノートブックで作成したグラフィックスは、デフォルトではインラインで表示されます。これには、ダイレクトグラフィックス、オブジェクトグラフィックス（<a href="../../../class/idlgrbuffer.html">IDLgrBuffer</a>を使用）、関数グラフィックスで作成したグラフィックスが含まれます。</p>
+            <p>IDLのウィジェットは、ノートブックに埋め込まれず、別のウィンドウに表示されます。</p>
+            <h2>グラフィックスの出力の制御</h2>
+            <p>デフォルトでは、IDLで作成したグラフィックスは、IDLのノートブックの中にインラインで（埋め込まれて）表示されます。この動作は、<code>%inline</code>と<code>%window</code>のマジックコマンドで変えられます。</p>
+            <p>次に例を示します。</p>
+            <p class="Code">In [0]: %window</p>
+            <p class="Code">In [1]: p = PLOT('r',/TEST) ; display in a separate window</p>
+            <p class="Code">In [2]: %inline</p>
+            <p class="Code">In [3]: p = PLOT('g',/TEST) ; display inline in the browser</p>
+            <h2>HTMLの出力</h2>
+            <p>通常、IDLの出力はすべて、書式のない生のテキストとしてブラウザに送られます。HTMLのコマンドや特殊なエスケープ文字は無視され、ただのテキストとして表示されます。ただし、IDLの出力が<code>&lt;HTML&gt;</code>という文字で始まる場合は、その行の出力はHTMLとしてブラウザに送られます。</p>
+            <p>次に例を示します。</p>
+            <p class="Code" style="font-weight: bold;">In [0]:</p>
+            <p class="Code">s1 = '&lt;html&gt;Here is some &lt;B&gt;BOLD&lt;/B&gt; and &lt;i&gt;italic&lt;/i&gt; HTML.&lt;br&gt;'</p>
+            <p class="Code">s2 = 'Go to the &lt;a href="https://www.google.com/search?q=idl%20documentation%20center" target="_blank"&gt;IDL Documentation Center&lt;/a&gt;.'</p>
+            <p class="Code">print, s1 + s2</p>
+            <p>IDLのノートブックには、次のように表示されます。</p>
+            <p class="indent2">Here is some <b>BOLD</b> and <i>italic</i> HTML.</p>
+            <p class="indent2"><a href="https://www.nv5geospatialsoftware.com/docs/using_idl_home.html" target="_blank">Webサイト</a>のDocumentation Centerに移動します。</p>
+            <p>ここでは、<a href="../../../ref/write_png.html">WRITE_PNG</a>のBUFFERキーワードと、<a href="../../../ref/idl_base64.html">IDL_BASE64</a>関数によるbase64エンコードを使って、画像を表示します。</p>
+            <p class="Code" style="font-weight: bold;">In [0]:</p>
+            <p class="Code">lam = Lambda(n,m:Reform(Congrid(255*Randomu(seed,n,n),n*m,n*m),1,n*m,n*m))</p>
+            <p class="Code">WRITE_PNG, '', [lam(15,10),lam(15,10),lam(15,10)], BUFFER=b</p>
+            <p class="Code">img = IDL_BASE64(b)</p>
+            <p class="Code">print,'&lt;html&gt;&lt;img src="data:image/png;base64,'+img+'"/&gt;&lt;/html&gt;'</p>
+            <p>IDLのノートブックには、次のように表示されます。</p>
+            <p class="indent">
+                <img src="../../../img/72d017bd9d556537.png" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><code>%%HTML</code>マジックコマンドを使って、HTMLを含めることもできます。詳しくは、下の「マジックコマンド」を参照してください。</p>
+            <h2>複数行のIDLのブロック</h2>
+            <p>デフォルトでは、IDLのノートブックは、セルの中の各行を1つのコマンドとして実行します。</p>
+            <p>IDLの継続文字「<code>$</code>」を使うと、ノートブックは自動的にそれらの行を連結し、1つのコマンドとして実行します（下の「例」を参照）。</p>
+            <p>セルの最後の行が<code>END</code>ステートメントの場合は、IDLのノートブックは、複数行のコマンドのブロックであると見なします。この場合、ノートブックはブロック全体を1つの単位としてコンパイルします。これにより、関数やプロシージャを動的にコンパイルできます。また、セルに<code>$MAIN</code>プログラムが含まれる場合は、ノートブックは<code>.RUN</code>コマンドを実行してブロックを実行します。</p>
+            <p>たとえば、<code>FOR BEGIN/END</code>ループと<code>IF/THEN</code>ブロックを使うには、次のようにします。</p>
+            <p class="Code">In [0]:</p>
+            <p class="Code">for i=1,6 do begin</p>
+            <p class="Code_Indented">if i gt 3 then begin</p>
+            <p class="Code_Indented2">print, i</p>
+            <p class="Code_Indented">endif</p>
+            <p class="Code">endfor</p>
+            <p class="Code">end</p>
+            <p>別の例として、関数を作成し、後でそれを使います。</p>
+            <p class="Code">In [0]:</p>
+            <p class="Code">FUNCTION cubic, X</p>
+            <p class="Code_Indented">RETURN, X^3 + (X - 1.0)^2 + 3.0</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">In [1]:</p>
+            <p class="Code">PRINT, QROMB('cubic', 0.0, 3.0)</p>
+            <p>IDLのノートブックには、次のように表示されます。</p>
+            <p class="Code_Indented">32.2500</p>
+            <p>両方のセルを、最後の行が<code>END</code>の1つのセルにまとめることもできます。IDLのノートブックはコードをコンパイルしてから実行します。</p>
+            <p class="Code">In [0]:</p>
+            <p class="Code">FUNCTION cubic, X</p>
+            <p class="Code_Indented">RETURN, X^3 + (X - 1.0)^2 + 3.0</p>
+            <p class="Code">END</p>
+            <p class="Code">PRINT, QROMB('cubic', 0.0, 3.0)</p>
+            <p class="Code">END</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>複数行のブロックを使うと、セル全体が1つのコマンドとして実行されます。そのブロックの中でグラフィックスを作成すると、（<code>!MAGIC</code>で埋め込みを無効にしていない限り）<i>最後の</i>グラフィックスだけが表示されます。<br></p>
+            <h2>マジックコマンド</h2>
+            <p>セルの先頭で特別な「マジック」コマンドを使って、動作を制御することもできます。「%」で始まるコマンドは1行のコマンドで、セルの残りの部分は無視されます。「%%」で始まるコマンドは複数行のコマンドです。</p>
+            <p>デフォルトでは、次のコマンドを使えます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col style="width: 232px;" class="TableStyle-Description-Column-Column1">
+                <col style="width: 537px;" class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>マジックコマンド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>%%html</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>セルの内容をHTMLのブロックとして描画します</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>%%python</p>
+                            <p>&gt;&gt;&gt;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>セルの内容をPythonのコードのブロックとして実行します。「&gt;&gt;&gt;」は短縮形です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>%config</p>
+                            <p>%config property</p>
+                            <p>%config property=value</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>いろいろな設定のプロパティを設定します。<code>%config</code>だけを使うと使えるプロパティの一覧を出力し、<code>%config property</code>を使うと現在の値を出力します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>%inline</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>IDLのグラフィックスをインライン（埋め込み）モードに切り替えます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>%lsmagic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>使えるマジックコマンドの一覧を出力します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>%window</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>IDLのグラフィックスを別のウィンドウに切り替えます</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>マジックコマンドは拡張できるように作られています。独自のマジックコマンドを追加するには、<code>&lt;IDL_DIR&gt;/lib/bridges</code>ディレクトリにある<code>idl_magic.py</code>ファイルを参照してください。</p>
+            <h2>例</h2>
+            <p class="Code">&nbsp;</p>
+            <p>IDLのノートブックで、次のコマンドを入力します。セルの中のコマンドを実行するには、必ず<code>&lt;Shift&gt;+&lt;Return&gt;</code>を押してください。</p>
+            <p class="Code" style="font-weight: bold;">In [0]:</p>
+            <p class="Code">; Create and use IDL variables</p>
+            <p class="Code">arr = Randomu(seed, 1000)</p>
+            <p class="Code">HELP, arr</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code" style="font-weight: bold;">Out [0]:</p>
+            <p class="Code">ARR             FLOAT     = Array[1000]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code" style="font-weight: bold;">In [1]:</p>
+            <p class="Code">PRINT, MAX(arr), MIN(arr), MEAN(arr)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code" style="font-weight: bold;">Out [1]:</p>
+            <p class="Code">0.999996   0.00185713     0.503354</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code" style="font-weight: bold;">In [2]:</p>
+            <p class="Code">theory = SIN(2.0*[0:199]*!PI/25.0)*EXP(-0.02*[0:199])</p>
+            <p class="Code">; You can use the $ continuation character.</p>
+            <p class="Code">p = PLOT(theory, "r4D-", YTITLE='Resistance ($\Omega$)', $ </p>
+            <p class="Code">TITLE="Circuit Resistance", DIM=[450,400], MARGIN=0.2)
+</p>
+            <p class="Code">p.SYM_INCREMENT = 5</p>
+            <p class="Code">p.SYM_COLOR = "blue"</p>
+            <p class="Code">p.SYM_FILLED = 1</p>
+            <p class="Code">p.SYM_FILL_COLOR = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code" style="font-weight: bold;">Out [2]:</p>
+            <p>
+                <img src="../../../img/302537b88978ac31.png" alt="">
+            </p>
+            <p>そのほかの例については、IDLのカーネルで<code>&lt;IDL_DIR&gt;/lib/bridges/IPythonTests.ipynb</code>ノートブックを開いてください。</p>
+            <h2>トラブルシューティング</h2>
+            <ul>
+                <li>「<code>jupyter notebook</code>」コマンドが失敗する場合は、インストールの手順に従って、最新バージョンのIPython（Jupyter）をインストールしたことを確認してください。</li>
+                <li>「New」のノートブックの一覧にIDLが表示されない場合は、上に示したインストール先のディレクトリのいずれかに<code>kernel.json</code>ファイルをコピーしたことを確認してください。JSONファイルが<code>kernels/IDL</code>という名前のディレクトリの中にあることを確認してください。</li>
+                <li>IPythonがIDLのカーネルを見つけてもIDLを起動できない場合は、Pythonブリッジに必要なシステム変数を設定したことを確認してください。詳しくは<a href="python.html">Pythonブリッジ</a>のページを参照してください。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>複数行のブロックのサポートを追加。<br>マジックコマンドのサポートを追加。<br></p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2>関連項目</h2>
+            <p><a href="python.html">Pythonブリッジ</a>、<a href="idltopython.html">IDL-Pythonブリッジの使い方</a>、<a href="pythontoidl.html">Python-IDLブリッジの使い方</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_Kernel.html">https://www.nv5geospatialsoftware.com/docs/IDL_Kernel.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_Kernel.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

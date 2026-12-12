@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python to IDL Bridge | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Python/PythonToIDL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PythonToIDL.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">Python to IDL Bridge</h1>
+            <p>Python-IDLブリッジは、PythonからIDLのコードを呼び出す仕組みを提供します。IDLモジュールには、IDLのインタープリタを初期化して操作するための一連のメソッドがあります。また、IDLから返される各オブジェクトはIDLクラスのインスタンスで包まれ、元のIDLのオブジェクトのメソッドを呼び出したり、オブジェクトの属性を設定・取得したりできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>インストールの手順については、<a href="python.html">Pythonブリッジ</a>を参照してください。</p>
+            <h3>メソッドとその他の情報</h3>
+            <ul>
+                <li><a href="#Import">IDLモジュールのインポート</a></li>
+                <li><a href="#RunMethod">IDL.run( )</a></li>
+                <li><a href="#CallingRoutines">IDLのルーチンの呼び出し</a></li>
+                <li><a href="#Objects">IDLのオブジェクトクラス</a></li>
+                <li><a href="#CaseSensitivity">大文字と小文字の区別</a></li>
+                <li><a href="#Passing">IDLとの変数の受け渡し</a></li>
+                <li><a href="#SystemVariables">IDLのシステム変数の取得</a></li>
+                <li><a href="#Errors">エラー処理と例外</a></li>
+            </ul>
+            <p>&nbsp;</p>
+            <p><a href="pythondataconvert.html">パラメータの受け渡しとデータの変換</a>も参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../../../img/da535f0bd560c103.png" style="width: 323;height: 162;" alt="">
+            </p>
+            <p>Pythonのオブジェクトであるかのように、PythonのコードからIDLの関数やメソッドを直接呼び出します。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; arr = IDL.findgen(100)/50*3.14159</p>
+            <p class="Code">&gt;&gt;&gt; x = 50*IDL.sin(arr)</p>
+            <p class="Code">&gt;&gt;&gt; y = 50*IDL.cos(arr)</p>
+            <p class="Code">&gt;&gt;&gt; m = IDL.map(test=1)</p>
+            <p class="Code">% Compiled module: MAP.</p>
+            <p class="Code">&gt;&gt;&gt; p = IDL.plot(x - 90, y, 'r-o2', overplot=1)</p>
+            <p class="Code">% Compiled module: PLOT.</p>
+            <p class="Code">&gt;&gt;&gt; p = IDL.plot(x + 90, y, 'b-o2', overplot=1)</p>
+            <p class="Code">&gt;&gt;&gt; m.save('map.png', resolution=96, border=0, transparent=1)</p>
+            <p>IDLからの出力は、Pythonのコンソールに出力されることに注意してください。</p>
+            <p>同じコマンドを、IDLのインタープリタの中で直接呼び出して実行します。</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("arr = findgen(100)/50*3.14159")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("help, arr", stdout=1)</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FLOAT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Array[100]</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("x = 50*sin(arr)")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("y = 50*cos(arr)")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("m = map(/test)")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("p = plot(x - 90, y, 'r-o2', /overplot)")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("p = plot(x + 90, y, 'b-o2', /overplot)")</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run("m.save, 'map.png', resolution=96, border=0, /transparent")</p>
+            <h1><a name="Import"></a>IDLモジュールのインポート</h1>
+            <p>PythonからIDLモジュールを使い始めるには、次のコマンドを使います。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p>これで、IDLクラスのすべてのメソッドにアクセスできます。</p>
+            <h1><a name="RunMethod"></a>IDL.run</h1>
+            <p>IDL.runメソッドは、IDLのインタープリタの中でIDLのコマンドを実行します。IDLが出力したものは、結果として返されるか、Pythonのコンソールにリダイレクトされます。</p>
+            <h2 class="API">例</h2>
+            <p>任意のIDLのコードを実行し、結果を出力します。</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run('arr = FINDGEN(100)')</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run('help, arr', stdout=1)</p>
+            <p class="Code">ARR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FLOAT&nbsp;&nbsp;&nbsp;&nbsp;= Array[100]</p>
+            <p>「&amp;」演算子を使って、複数のIDLのステートメントを実行します。</p>
+            <p class="Code">&gt;&gt;&gt; result = IDL.run('for i=0,9 do begin &amp; print, i &amp; endfor')</p>
+            <p class="Code">&gt;&gt;&gt; print(result)</p>
+            <p class="Code_Indented">0</p>
+            <p class="Code_Indented">1</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code_Indented">9</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = IDL.run( <i>command</i> [, <i>stdout</i>=False] [, <i>silent</i>=False] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>デフォルトでは、戻り値はIDLの出力をすべて含むPythonの文字列です。<code>stdout</code>を<code>True</code>に設定すると、IDLの出力はすべてPythonのコンソールにリダイレクトされ、戻り値は<code>None</code>になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Command</h3>
+            <p>IDLのインタープリタで実行するIDLのステートメントを含む文字列です。1つの文字列を使い、ステートメントをIDLの「&amp;」演算子で区切れば、複数のステートメントからなるコマンドを送れます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">stdout</h3>
+            <p>IDLの出力をすべてPythonのコンソールにリダイレクトするには、このキーワードを<code>True</code>に設定します。</p>
+            <h3 class="Keyword">silent</h3>
+            <p>コマンドをIDLのコマンド履歴に保存しないようにするには、このキーワードを<code>True</code>に設定します。</p>
+            <h1>idlpy.IDLクラスに関する追加の情報</h1>
+            <h2 class="API"><a name="CallingRoutines"></a>IDLのルーチンの呼び出し</h2>
+            <p>
+                <img src="../../../img/8cf5141193e0b1d5.png" style="width: 321;height: 238;" alt="">
+            </p>
+            <p>idlpyモジュールをインポートしたら、「ドット」表記を使って、IDLのパス上の任意の関数やプロシージャを呼び出せます。ルーチンには引数とキーワードを渡せます。たとえば、次のようにします。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; arr = IDL.randomu(None, 10000)</p>
+            <p class="Code">&gt;&gt;&gt; arr = IDL.smooth(arr, 50)</p>
+            <p class="Code">&gt;&gt;&gt; spec = IDL.fft_powerspectrum(arr, 0.1)</p>
+            <p class="Code">% Compiled module: FFT_POWERSPECTRUM.</p>
+            <p class="Code">&gt;&gt;&gt; import matplotlib.pyplot as plt</p>
+            <p class="Code">&gt;&gt;&gt; plt.semilogy(spec)
+</p>
+            <p class="Code">&gt;&gt;&gt; plt.show()</p>
+            <p>これで、上に示した図が作成されます。</p>
+            <h3>IDLの出力の引数とキーワード</h3>
+            <p>Pythonでは引数を変更できないので、名前付きの引数やキーワードで値を返すIDLのルーチンは呼び出せません。たとえば、TRIANGULATEルーチンは結果を3番目の引数で返すので、（IDL.triangulateを使って）直接呼び出すことはできません。このような場合は、IDL.runメソッドを使い、Pythonの属性の表記を使ってIDLから結果を取得します。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code">&gt;&gt;&gt; x = ran.rand(10)</p>
+            <p class="Code">&gt;&gt;&gt; y = ran.rand(10)</p>
+            <p class="Code">&gt;&gt;&gt; IDL.x = x</p>
+            <p class="Code">&gt;&gt;&gt; IDL.y = y</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run('Triangulate, x, y, triangles')</p>
+            <p class="Code">&gt;&gt;&gt; tri = IDL.triangles</p>
+            <p class="Code">&gt;&gt;&gt; tri</p>
+            <p class="Code">array([[1, 3, 4],</p>
+            <p class="Code">[1, 4, 9],</p>
+            <p class="Code">[1, 9, 8],</p>
+            <p class="Code">...</p>
+            <h2 class="API"><a name="Objects"></a>IDLのオブジェクトクラス</h2>
+            <p>IDLからオブジェクトを取得すると、そのオブジェクトはidlpy.IDLクラスで包まれます。「ドット」表記を使って、そのオブジェクトのメソッドを呼び出したり、プロパティを取得・設定したりできます。たとえば、IDLのグラフィックスのプロットを作成し、プロットのプロパティをいくつか変えてから、プロットをファイルに保存できます。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code">&gt;&gt;&gt; arr = ran.rand(100)</p>
+            <p class="Code">&gt;&gt;&gt; p = IDL.plot(arr, title='My Plot')</p>
+            <p class="Code">&gt;&gt;&gt; print(p)</p>
+            <p class="Code">idlpy.IDL &lt;92279472&gt;  IDL Class: PLOT &lt;HVID=9727&gt;</p>
+            <p class="Code">&gt;&gt;&gt; p.color = 'red'</p>
+            <p class="Code">&gt;&gt;&gt; p.save('myplot.pdf')</p>
+            <p class="Code">&gt;&gt;&gt; p.close()</p>
+            <h2 class="API"><a name="CaseSensitivity"></a>大文字と小文字の区別</h2>
+            <p>IDLの変数名とメソッド名は大文字と小文字を区別しませんが、Pythonの名前は大文字と小文字を区別します。IDLのPLOTクラスの<code>save</code>メソッドなど、IDLの関数やメソッドを呼び出すと、ブリッジはIDLにルーチンを問い合わせる前に、名前を自動的に大文字に変換します。</p>
+            <h2 class="API"><a name="Passing"></a>IDLとの変数の受け渡し</h2>
+            <p>通常は、Pythonの変数を入力の引数やキーワードとしてIDLの関数の呼び出しに渡し、結果をPythonの変数として受け取ります。ただし、<code>IDL.run</code>メソッドを使う場合は、IDLとのあいだで変数を直接やり取りしたいことがあります。それには、IDLクラスに対してPythonの標準の属性の表記を使います。たとえば、次のようにします。</p>
+            <h4>IDLの変数を設定します</h4>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; import numpy.random as ran</p>
+            <p class="Code">&gt;&gt;&gt; arr = ran.rand(5)</p>
+            <p class="Code">&gt;&gt;&gt; IDL.arr = arr&nbsp;&nbsp;&nbsp; # pass by value</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run('print, arr')</p>
+            <p class="Code">0.64949746      &nbsp;0.42264582&nbsp;      0.54525948&nbsp;      0.54869483&nbsp;      0.97396999</p>
+            <h4>IDLの変数を取得します</h4>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; IDL.run('arr2 = FINDGEN(10,20,30)')</p>
+            <p class="Code">&gt;&gt;&gt; arr2 = IDL.arr2&nbsp;&nbsp;&nbsp;&nbsp;# pass by value</p>
+            <p class="Code">&gt;&gt;&gt; arr2.shape</p>
+            <p class="Code">(30, 20, 10)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLからPythonに戻される変数には、すべて小文字の名前が付けられます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>変数の受け渡しについて詳しくは、<a href="pythondataconvert.html">パラメータの受け渡しとデータの変換</a>を参照してください。</p>
+            <h2 class="API"><a name="SystemVariables"></a>IDLのシステム変数の取得</h2>
+            <p><code>!DPI</code>や<code>!CONST</code>などのIDLのシステム変数を取得するには、Pythonの<code>getattr()</code>メソッドを使います。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt; getattr(IDL, "!dpi")</p>
+            <p class="Code">3.1415926535897931</p>
+            <p class="Code">&gt;&gt;&gt; const = getattr(IDL, "!const")</p>
+            <p class="Code">&gt;&gt;&gt; const.keys()</p>
+            <p class="Code">dict_keys(['ALPHA', 'AU', 'C', 'DTOR', 'E', 'EPS0', 'EULER', 'F', 'G', 'GN', 'H', 'HBAR', 'I', 'K', 'LY', 'M_EARTH', 'M_SUN', 'ME', 'MN', 'MP', 'MU0', 'N0', 'NA', 'P0', 'PARSEC', 'PHI', 'PI', 'R', 'R_EARTH', 'RTOD', 'RE', 'RYDBERG', 'SIGMA', 'T0', 'U', 'VM'])</p>
+            <p class="Code">&gt;&gt;&gt; const['PARSEC']</p>
+            <p class="Code">30856775814671912.0</p>
+            <h2 class="API"><a name="Errors"></a>エラー処理と例外</h2>
+            <p>コードの実行中にIDLが構文エラーや実行時エラーに遭遇すると、PythonブリッジはIDLError例外を発生させ、Pythonのスクリプトの実行を停止します。必要であれば、Pythonのコードの中で「try/except」を使って、これらのエラーを処理できます。</p>
+            <p>たとえば、IDLの構文エラーがある場合は、次のようになります。</p>
+            <p class="Code">&gt;&gt;&gt; from idlpy import *</p>
+            <p class="Code">&gt;&gt;&gt;IDL.run('print, 2+')</p>
+            <p class="Code">Traceback (most recent call last)</p>
+            <p class="Code">...</p>
+            <p class="Code">idlpy.IDLError:</p>
+            <p class="Code">print, 2+</p>
+            <p class="Code">         ^</p>
+            <p class="Code">% Syntax error.</p>
+            <p>スクリプトの中でIDLのエラーを捕捉するには、次のようにします。</p>
+            <p class="Code">try:</p>
+            <p class="Code_Indented">IDL.run(mycommand)</p>
+            <p class="Code">except IDLError as e:</p>
+            <p class="Code_Indented">print('Caught IDL error: ' + str(e))</p>
+            <p class="Code">else:</p>
+            <p class="Code_Indented">print('IDL command succeeded')</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col style="width: 64px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>エラー処理とIDLError例外を追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../../creating-idl-programs/components-of-the-idl-language/the_null_variable.html">!NULL</a>、<a href="../../../ref/hash.html">HASH</a>、<a href="../../../ref/list.html">LIST</a>、<a href="idltopython.html">IDL-Pythonブリッジの使い方</a>、<a href="pythondataconvert.html">パラメータの受け渡しとデータの変換</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PythonToIDL.html">https://www.nv5geospatialsoftware.com/docs/PythonToIDL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PythonToIDL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>等高線の動的な可視化 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/LongExamples/DynamicVisualizations/DynamicVis_Contour.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DynamicVis_Contour.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>等高線の動的な可視化</h1>
+            <p><a href="../../../../ref/contour.html">CONTOUR</a>関数の<i>Equation</i>引数（と<a href="../../../../ref/plot.html#EQUATION">EQUATION</a>プロパティ）を使うと、コンタプロットの作成がより柔軟になります。このトピックでは、EQUATIONプロパティを使って、動的で対話的な等高線の可視化を作成する方法を説明します。</p>
+            <p>CONTOUR関数の<i>Equation</i>引数には、<i>X</i>と<i>Y</i>の数式の文字列か、<i>X</i>と<i>Y</i>を引数として受け取るIDLの関数の名前を指定できます。数式（または関数）の結果は、等高線を描く<i>Z</i>座標の2次元の配列でなければなりません。</p>
+            <ul>
+                <li><i>Equation</i>が式の場合は、IDLは<i>X</i>と<i>Y</i>の配列を使って<a href="../../../../ref/execute.html">EXECUTE</a>関数を1回呼び出します。状況によっては（IDL Virtual Machineなど）、EXECUTE関数を使えないことに注意してください。</li>
+                <li><i>Equation</i>が関数名の場合は、<i>X</i>と<i>Y</i>の配列を入力の引数として、<a href="../../../../ref/call_function.html">CALL_FUNCTION</a>が1回呼び出されます。関数は、2次元の配列を結果として返す必要があります。</li>
+            </ul>
+            <p>IDLが等高線の可視化を作成した後で、コンタプロットの範囲を対話的に調整すると、IDLは新しい範囲に合わせて数式を自動的に計算し直します。</p>
+            <h2>数式の文字列の使用</h2>
+            <p>最初の例では、IDLに3つの点電荷の電位を計算させます。点電荷の電位は、ガウスの法則により<i>V = kQ/r</i>で与えられます。ここで、<i>Q</i>は電荷、<i>k</i>= 8.987x10<sup>9</sup> V m C<sup>-1</sup>はクーロン定数、<i>r</i>は電荷からの距離です。</p>
+            <p>ここでは、3つの点電荷を考えます。1つ目は位置(2, 4)にある9クーロン、2つ目は(5, 2)にある12クーロン、3つ目は(4, 5)にある25クーロンです。値が大きくなりすぎないように、電位の値を<i>k</i>で割ります。</p>
+            <p class="Code">; Construct our equation as a function of X and Y.</p>
+            <p class="Code">equation = '9/sqrt((x-2)^2 + (y-4)^2) + 12/sqrt((x-5)^2 + (y-2)^2)' + $</p>
+            <p class="Code_Indented">' + 25/sqrt((x-4)^2 + (y-5)^2)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make the graph with filled contours.</p>
+            <p class="Code">title = 'Electric potential (V/k) of three point charges'</p>
+            <p class="Code">cplot = CONTOUR(equation, XRANGE=[0,7], YRANGE=[0,7], $</p>
+            <p class="Code_Indented">RGB_TABLE=55, /FILL, $</p>
+            <p class="Code_Indented">C_VALUE=[0:50:5], $</p>
+            <p class="Code_Indented">TITLE=title, DIMENSIONS=[800, 800], ASPECT_RATIO=1)</p>
+            <p class="Code">cb = COLORBAR(TARGET=cplot, /BORDER)</p>
+            <p>次のグラフィックスができるはずです。</p>
+            <p>
+                <img src="../../../../img/2db2ad4f23a0107b.png" alt="">
+            </p>
+            <p>IDLが可視化を作成したら、その動的な機能を試してみます。</p>
+            <ul>
+                <li>マウスの中ボタンでグラフィックスをクリックして、パンしてみてください。</li>
+                <li>マウスホイールでズームインやズームアウトをしたり、&lt;<i>Shift</i>&gt;キーを押したままズームの枠を描いたりします。</li>
+                <li>プログラムからプロットの範囲を変えることもできます。</li>
+            </ul>
+            <p class="Code_Indented">cplot.XRANGE = [-10, 10]</p>
+            <p class="Code_Indented">cplot.YRANGE = [-10, 10]</p>
+            <p>どの場合も、コンタプロットの範囲が変わると、IDLはその範囲にわたる新しい<i>X</i>と<i>Y</i>の値で数式を計算し直します。</p>
+            <h2>数式の関数の使用</h2>
+            <p>数式の文字列を使う方法には、いくつかの制限があります。</p>
+            <ul>
+                <li>ステートメントは1つしか使えません。</li>
+                <li>新しい文字列を設定しない限り、数式を簡単には変えられません。</li>
+                <li>数式にパラメータを渡せません。</li>
+            </ul>
+            <p>別の方法として、数式を含むIDLの関数を作成し、その関数名を<i>Equation</i>引数に渡します。ここで、上の例を関数を使ってやり直します。</p>
+            <p>まず、<code>ex_contour_function</code>という新しいIDLのルーチンを作成し、IDLのパス上のファイル<code>ex_contour_function.pro</code>に保存します。</p>
+            <p class="Code">; This code displays the electric field,</p>
+            <p class="Code">; in terms of voltage, made from three point charges.</p>
+            <p class="Code">FUNCTION ex_contour_function, x, y, userdata</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">charge = USERDATA.charge</p>
+            <p class="Code_Indented">xcoord = USERDATA.xcoord</p>
+            <p class="Code_Indented">ycoord = USERDATA.ycoord</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Use Gauss's law to convert to an electric potential.</p>
+            <p class="Code_Indented">; Use &gt;1d-4 to avoid a divide-by-zero at each charge's center.</p>
+            <p class="Code_Indented">v1 = charge[0]/(((x-xcoord[0])^2 + (y-ycoord[0])^2) &gt; 1d-4)</p>
+            <p class="Code_Indented">v2 = charge[1]/(((x-xcoord[1])^2 + (y-ycoord[1])^2) &gt; 1d-4)</p>
+            <p class="Code_Indented">v3 = charge[2]/(((x-xcoord[2])^2 + (y-ycoord[2])^2) &gt; 1d-4)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Build the equation for electric field at any given point.</p>
+            <p class="Code_Indented">RETURN, v1 + v2 + v3</p>
+            <p class="Code">END</p>
+            <p>後でパラメータを簡単に変えられるように、電荷の値と位置を<code>USERDATA</code>で渡していることに注意してください。</p>
+            <p>次に、まずユーザデータを定義してから数式の名前を渡して、等高線の可視化を作成します。</p>
+            <p class="Code">; Experiment by changing the magnitudes and location of the charges.</p>
+            <p class="Code">userdata = {charge: [9, 12, 25], xcoord: [2d, 5, 4], ycoord: [4d, 2, 5]}</p>
+            <p class="Code">title = 'Electric potential (V/k) of three point charges'</p>
+            <p class="Code">cplot = CONTOUR('ex_contour_function', XRANGE=[0,7], YRANGE=[0,7], $</p>
+            <p class="Code_Indented">RGB_TABLE=55, /FILL, C_VALUE=[0:50:5], $</p>
+            <p class="Code_Indented">EQN_USERDATA=userdata, $</p>
+            <p class="Code_Indented">TITLE=title, DIMENSIONS=[800, 800], ASPECT_RATIO=1)</p>
+            <p class="Code">cb = COLORBAR(TARGET=cplot, /BORDER)</p>
+            <p>このプロットは、前の節のものと同じになるはずです。</p>
+            <p>ここでも、パン、ズーム、軸の範囲の変更ができ、コンタプロットは新しい範囲に合わせて自動的に更新されます。さらに、パラメータの値を変えて、数式を計算し直すこともできます。たとえば、次のようにします。</p>
+            <p class="Code">USERDATA.charge[2] = 15</p>
+            <p class="Code">USERDATA.ycoord[2] = 3.5</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Reset the user data property to force an update.</p>
+            <p class="Code">cPlot.eqn_userdata = userdata</p>
+            <p>次のグラフィックスになります。</p>
+            <p>
+                <img src="../../../../img/1f6c8e04ae0cbc40.png" alt="">
+            </p>
+            <h2>おまけ: 電荷と位置の対話的な変更</h2>
+            <p>前の2つの節では、<i>Equation</i>引数の使い方を示しました。この節では、<i>Equation</i>引数から一歩進んで、マウスとキーボードのイベントを有効にし、点電荷を操作する方法を説明します。</p>
+            <p>等高線を作成するコードは、上の例と基本的に変わりません。便宜上、次のコードをIDLのパス上のどこかの新しいファイル<code>ex_contour_equation.pro</code>に保存します。</p>
+            <p class="Code">; Experiment by changing the magnitudes and location of the charges.</p>
+            <p class="Code">userdata = {charge: [9, 12, 25], xcoord: [2d, 5, 4], ycoord: [4d, 2, 5]}</p>
+            <p class="Code">title = 'Electric potential (V/k) of three point charges'</p>
+            <p class="Code">cPlot = CONTOUR('ex_contour_function', XRANGE=[0,7], YRANGE=[0,7], $</p>
+            <p class="Code_Indented">RGB_TABLE=55, /FILL, C_VALUE=[0:50:5], $</p>
+            <p class="Code_Indented">EQN_USERDATA=userdata, $</p>
+            <p class="Code_Indented">TITLE=title, DIMENSIONS=[800, 800], ASPECT_RATIO=1)</p>
+            <p class="Code">cb = COLORBAR(TARGET=cPlot, /BORDER)</p>
+            <p class="Code">oText = TEXT(userdata.xcoord, userdata.ycoord, $</p>
+            <p class="Code_Indented">STRTRIM(userdata.charge, 2), $</p>
+            <p class="Code_Indented">/DATA, ALIGN=0.5, VERTICAL_ALIGN=0.5)</p>
+            <p class="Code">cPlot.WINDOW.EVENT_HANDLER = Ex_Contour_Handler(cPlot, oText)</p>
+            <p>ここでは、各点電荷に電荷の値を表示する3つのテキストオブジェクトを追加します。また、<a href="../../../../ref/window.html">WINDOW</a>のEVENT_HANDLERプロパティに、マウスとキーボードのイベントハンドラのオブジェクトを追加します。</p>
+            <p><code>Ex_Contour_Handler</code>オブジェクトを作成するには、次のコードをIDLのパス上のファイル<code>ex_contour_handler__define.pro</code>に保存します。ファイル名の「<code>define</code>」の前には、アンダースコアが2つあることに注意してください。</p>
+            <p class="Code">FUNCTION Ex_Contour_Handler::Init, cPlot, oText</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Cache our member data.</p>
+            <p class="Code_Indented">self.cPlot = cPlot</p>
+            <p class="Code_Indented">self.oText = oText</p>
+            <p class="Code_Indented">self.hitCharge = -1</p>
+            <p class="Code_Indented">RETURN, 1 ; success</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION Ex_Contour_Handler::MouseDown, oWin, x, y, button, keymods, clicks</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">self.hitCharge = -1</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; User must do a single click with the left button, otherwise return.</p>
+            <p class="Code_Indented">IF (button NE 1 || keymods NE 0 || clicks NE 1) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">RETURN, 1 ; default handling</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Did we hit one of our Text graphics? It will always be</p>
+            <p class="Code_Indented">; the last item in the array since it was added last.</p>
+            <p class="Code_Indented">oVis = (oWin-&gt;HitTest(x, y))[-1]</p>
+            <p class="Code_Indented">IF (~ISA(oVis)) THEN RETURN, 1</p>
+            <p class="Code_Indented">self.hitCharge = WHERE(self.oText eq oVis[0])</p>
+            <p class="Code_Indented">self.buttonDown = 1b</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION Ex_Contour_Handler::MouseMotion, oWin, x, y, keymods</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Return early if we don't have a charge selected</p>
+            <p class="Code_Indented">IF (self.hitCharge LT 0 || ~KEYWORD_SET(self.buttonDown)) THEN $</p>
+            <p class="Code_Indented2">RETURN, 1</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented">; Determine the new X/Y coordinates for the charge.</p>
+            <p class="Code_Indented">xy = self.cPlot.ConvertCoord(x, y, /DEVICE, /TO_DATA)</p>
+            <p class="Code_Indented">userdata = self.cPlot.eqn_userdata</p>
+            <p class="Code_Indented">userdata.xcoord[self.hitCharge] = xy[0]</p>
+            <p class="Code_Indented">userdata.ycoord[self.hitCharge] = xy[1]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Reset the user data property to force an update</p>
+            <p class="Code_Indented">self.cPlot.eqn_userdata = userdata</p>
+            <p class="Code_Indented">; Be sure to move the charge's text string.</p>
+            <p class="Code_Indented">xy = self.cPlot.ConvertCoord(x, y, /DEVICE, /TO_NORMAL)</p>
+            <p class="Code_Indented">self.oText[self.hitCharge].POSITION = xy[0:1]</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION Ex_Contour_Handler::MouseUp, oWin, x, y, button</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">IF (self.hitCharge ge 0) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented">void = self-&gt;MouseMotion(oWin, x, y, 0)</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">self.buttonDown = 0b</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION Ex_Contour_Handler::Keyhandler, $</p>
+            <p class="Code_Indented">Window, IsASCII, Character, KeyValue, X, Y, Press, Release, KeyMods</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Return early if no charge has been selected</p>
+            <p class="Code_Indented">IF (self.hitCharge LT 0 || ~Press) THEN&nbsp;RETURN, 1</p>
+            <p class="Code_Indented">ch = STRING(character)</p>
+            <p class="Code_Indented">IF (ch eq '=' || ch eq '+' || ch eq '-') THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">userdata = self.cPlot.eqn_userdata</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Press + key to increase charge, - key to decrease</p>
+            <p class="Code_Indented2">userdata.charge[self.hitCharge] += (ch eq '-' ? -1 : 1)</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Reset the user data property to force an update</p>
+            <p class="Code_Indented2">self.cPlot.eqn_userdata = userdata</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Be sure to update the charge's text string.</p>
+            <p class="Code_Indented2">self.oText[self.hitCharge].STRING = $</p>
+            <p class="Code_Indented2">STRTRIM(userdata.charge[self.hitCharge],2)</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO Ex_Contour_Handler__define</p>
+            <p class="Code_Indented">void = {Ex_Contour_Handler, inherits GraphicsEventAdapter, $</p>
+            <p class="Code_Indented2">cPlot: OBJ_NEW(), $</p>
+            <p class="Code_Indented2">oText: OBJARR(3), $</p>
+            <p class="Code_Indented2">hitCharge: 0, $</p>
+            <p class="Code_Indented2">buttonDown: 0b}</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p>次に、メインのプロシージャを実行します。</p>
+            <p class="Code">.run ex_contour_equation</p>
+            <p>コンタプロットが表示されると、3つの電荷が見え、それぞれの中心に電荷の値が表示されているはずです。電荷の1つをクリックして、新しい位置にドラッグしてみてください。電荷を動かしている間、コンタプロットは自動的に更新されるはずです。電荷を1つ選んだ状態で、キーボードの<code>"+"</code>（または<code>"="</code>）キーを押すと電荷の値が増え、<code>"-"</code>を押すと値が減ります。ここでも、コンタプロットは自動的に更新されるはずです。前と同じように、パンやズームもでき、等高線が更新されます。</p>
+            <p>コードが動くようになったら、ほかにどんな変更ができるか考えてみてください。たとえば、現在のコンタプロットは正の電荷しか扱いません。電荷を追加・削除するオプションを加えたり、電場の中を動く小さな試験電荷の動きを追跡したりすることもできるでしょう。</p>
+            <h2>このシリーズのほかのトピック</h2>
+            <ul>
+                <li><a href="dynamicvis_plot.html">PLOTの動的な可視化</a></li>
+                <li><a href="dynamicvis_surface.html">サーフェスの動的な可視化</a></li>
+            </ul>
+            <h2>関連項目</h2>
+            <p><a href="../../../../ref/colorbar.html">COLORBAR</a>、<a href="../../../../ref/contour.html">CONTOUR</a>、<a href="../../../../ref/window.html">WINDOW</a>、<a href="../../graphicseventhandler.html">イベントを制御するイベントハンドラクラスの作成</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DynamicVis_Contour.html">https://www.nv5geospatialsoftware.com/docs/DynamicVis_Contour.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DynamicVis_Contour.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

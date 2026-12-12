@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>デバイスフォントの使用 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Appendices/Using_Device_Fonts.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Using_Device_Fonts.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>デバイスフォントの使用</h1>
+            <p>デバイスフォント（ハードウェアフォント）は、システムのハードウェアや、IDL以外のソフトウェアが直接提供するフォントです。IDLの過去のリリースでは、この種類のフォントを説明するのに「<i>ハードウェアフォント</i>」という用語を広く使っていました。IDLの初期には、コンピュータのディスプレイは、テキストだけの端末か、プロッタやTektronixのグラフィックス端末のような専用のグラフィックス表示装置だったためです。これらのグラフィックス表示装置には、一般にフォントが組み込まれていました。IDLが組み込みのフォントで文字を表示するようデバイスに頼むときは、その文字を表示するようハードウェアに要求していたのです。</p>
+            <p>コンピュータのディスプレイが高度になるにつれて、「ハードウェアが」提供するフォントという概念は広がり、コンピュータのオペレーティングシステムやフォント管理ソフトウェアが提供するフォントも含むようになりました。たとえば、現在では多くのコンピュータが、Adobe Type Managerのようなフォント管理ソフトウェアを使って、オペレーティングシステムがすべてのアプリケーションに提供するフォントを管理しています。このヘルプでは、「デバイスフォント」という用語を、<i>IDL自体以外</i>の提供元から、IDLのグラフィックスデバイスのどれかで使えるフォントを指すのに使います（ここでの「グラフィックスデバイス」は、DEVICEルーチンで指定するダイレクトグラフィックスのデバイスを指します）。デバイスフォントには、特定のハードウェアがそのフォントの文字の描き方を知っているために使えるフォント（ペンプロッタは、今でも独自の特殊なフォントを持つことがあるデバイスの例です）も含まれますが、ほとんどの場合、デバイスフォントは、オペレーティングシステムが、それを使いたいアプリケーションに提供するフォントです。</p>
+            <h2 class="API">どのデバイスフォントを使えるか</h2>
+            <p>システムで使えるデバイスフォントと、それぞれに指定する正確なフォントの文字列を調べるには、<a href="../../../ref/device_procedure.html">DEVICE</a>プロシージャのGET_FONTNAMESキーワードを使います。使えるフォントを調べるには、オペレーティングシステムごとの次の方法を使います。</p>
+            <ul>
+                <li><b>UNIX</b>: ほとんどのシステムでは、<code>xlsfonts</code>ユーティリティで、オペレーティングシステムで使えるフォントの一覧を表示できます。</li>
+                <li><b>Microsoft Windows</b>: システムで使えるフォントは、Fontsのコントロールパネルに表示されます。Adobe Type Managerなどのフォント管理ソフトウェアを使っている場合は、ほかのフォントも使えることがあります。</li>
+            </ul>
+            <h2 class="API">デバイスフォントの使用</h2>
+            <p>IDLのダイレクトグラフィックスでデバイスフォントのシステムを使うには、IDLのシステム変数!P.FONTの値を0（ゼロ）に設定するか、ダイレクトグラフィックスのルーチンのFONTキーワードを0に設定します。</p>
+            <p>デバイスフォントのシステムを選んだら、DEVICEルーチンのSET_FONTキーワードを使って、使うフォントを選びます。デバイスフォントの指定方法はプラットフォームによって異なるので、<i>fontname</i>の文字列の構文は、使っているプラットフォームによって変わります。</p>
+            <h3>UNIX</h3>
+            <p>通常、ウィンドウシステムには、すべてのアプリケーションで使えるフォントファイルのディレクトリがあります。そのディレクトリの内容を一覧表示すると、システムで使えるフォントがわかります。選んだフォントのサイズは、ベクタで描くテキストのサイズにも影響します。マシンによっては、フォントは<code>/usr/lib/X11/fonts</code>のサブディレクトリにあります。<code>xlsfonts</code>コマンドを使うと、使えるX Windowsのフォントを一覧表示できます。</p>
+            <p>たとえば、フォント8X13を選択するには、次のようにします。</p>
+            <p class="Code">!P.FONT = 0</p>
+            <p class="Code">DEVICE, SET_FONT = '8X13'</p>
+            <h3>Microsoft Windows</h3>
+            <p>SET_FONTキーワードには、次の形式の文字列を設定します。</p>
+            <p class="Code">!P.FONT = 0</p>
+            <p class="Code">DEVICE, SET_FONT="<i>font*modifier1*modifier2*...modifiern</i>"</p>
+            <p>ここで、アスタリスク（*）は、フォントの名前（<i>font</i>）と修飾子の区切りとして働きます。文字列の大文字と小文字は区別<i>しません</i>。修飾子は、選んだフォントの性質を変える「キーワード」です。有効な修飾子は次のとおりです。</p>
+            <ul>
+                <li>フォントの太さ: THIN、LIGHT、BOLD、HEAVY</li>
+                <li>フォントの品質: DRAFT、PROOF</li>
+                <li>フォントのピッチ: FIXED、VARIABLE</li>
+                <li>フォントの傾き: ITALIC</li>
+                <li>取り消し線付きのテキスト: STRIKEOUT</li>
+                <li>下線付きのテキスト: UNDERLINE</li>
+                <li>フォントの大きさ: 数値はすべて、ピクセル単位のフォントの高さとして解釈されます。</li>
+            </ul>
+            <p>たとえば、WindowsのフォントとしてGaramondがインストールされている場合は、セルの高さが24ピクセルのGaramondのイタリックを、プロットに使用するフォントとして選択できます。次のコマンドは、IDLにハードウェアフォントを使用するように指示し、フォントを変更してから、簡単なプロットを描きます。</p>
+            <p class="Code">!P.FONT = 0</p>
+            <p class="Code">DEVICE, SET_FONT = "Garamond*ITALIC*24"</p>
+            <p class="Code">PLOT, FINDGEN(10), TITLE = "IDL Plot"</p>
+            <p>この機能は、TrueTypeやAdobe Type Manager（そして、おそらくWindows用のほかのフォントのスケーリングプログラム）と互換性があります。TrueTypeやATMがインストールされていれば、TrueTypeやPostScriptのアウトラインフォントが使われるので、テキストはどのサイズでもきれいに表示されます。詳細は、「SET_FONT」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>出力デバイスをPostScript（<code>SET_PLOT, 'PS')</code>に設定している場合、SET_FONTで（*）の区切りを使おうとするとエラーになります。次の節で説明するように、SET_FONTには特定のPostScriptのフォントの文字列を使う必要があります。</p>
+            <h2 class="API">フォントとPostScriptデバイス</h2>
+            <p>現在のダイレクトグラフィックスのデバイスが<code>PS</code>（PostScript）の場合は、特別なデバイスフォントの集まりを使えます。IDLには、35の標準的なPostScriptフォントのフォントメトリックの情報が含まれており、これらのフォントのテキストを含むPostScript言語のファイルを作成できます（IDLが知っている35のフォントを次の表に示します。これらは、最近のPostScriptプリンタの大多数でメモリに組み込まれている標準的なフォントです）。PostScriptのフォントメトリックのファイル（<code>*.afm</code>ファイル）は、IDLのディレクトリの<code>resource/fonts/ps</code>サブディレクトリにあります。</p>
+            <h3>PostScriptフォントの使用</h3>
+            <p>ダイレクトグラフィックスの出力でPostScriptフォントを使うには、まずIDLがデバイスフォントのシステムを使うように指定し、次に<code>PS</code>デバイスに切り替え、DEVICEプロシージャのSET_FONTキーワードを使ってフォントを選びます。</p>
+            <p>次のIDLのコマンドは、正しいフォントのシステムを選び（0はデバイスフォントのシステムを表します）、グラフィックスデバイスを設定し、フォントPalatino Romanを選び、出力先のPostScriptファイルを開き、簡単なデータセットをプロットして、PostScriptファイルを閉じます。</p>
+            <p class="Code">!P.FONT = 0</p>
+            <p class="Code">SET_PLOT, 'PS'</p>
+            <p class="Code">DEVICE, SET_FONT='Palatino-Roman', FILE='testfile.ps'</p>
+            <p class="Code">PLOT, INDGEN(10), TITLE = 'My Palatino Title'</p>
+            <p class="Code">DEVICE, /CLOSE</p>
+            <p>SET_FONTキーワードに指定できる値を、次の表に示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>以降のPostScriptの出力では、明示的にフォントを変えるか、IDLを終了するまで、フォントPalatino Romanが使われ続けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>WindowsでPostScriptデバイスとSET_FONTを使うときは、（*）の区切りでフォントの性質を指定することはできません。次の表に示す名前を、修飾子なしで使う必要があります。</p>
+            <p>DEVICEプロシージャのキーワードの組み合わせで、PostScriptフォントを指定することもできます。IDLに含まれるフォントのキーワードの組み合わせを、次の表に示します。たとえば、PostScriptフォントPalatino Bold Italicを使うには、次のどちらのDEVICEコマンドを使ってもかまいません。</p>
+            <p class="Code">DEVICE, SET_FONT = 'Bookman-LightItalic'</p>
+            <p class="Code">DEVICE, /BKMAN, /LIGHT, /ITALIC</p>
+            <p>35の標準的なPostScriptフォントは次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>PostScriptフォント<br>SET_FONTの値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>DEVICEのキーワード</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>AvantGarde-Book</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/AVANTGARDE, /BOOK</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>AvantGarde-BookOblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/AVANTGARDE, /BOOK, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>AvantGarde-Demi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/AVANTGARDE, /DEMI</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>AvantGarde-DemiOblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/AVANTGARDE, /DEMI, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Bookman-Demi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/BKMAN, /DEMI</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Bookman-DemiItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/BKMAN, /DEMI, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Bookman-Light</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/BKMAN, /LIGHT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Bookman-LightItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/BKMAN, /LIGHT, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Courier</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/COURIER</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Courier-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/COURIER, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Courier-BoldOblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/COURIER, /BOLD, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Courier-Oblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/COURIER, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Helvetica</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/HELVETICA</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Helvetica-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/HELVETICA, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Helvetica-BoldOblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/HELVETICA, /BOLD, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Helvetica-Narrow</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/HELVETICA, /NARROW</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Helvetica-Narrow-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/HELVETICA, /NARROW, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Helvetica-Narrow-BoldOblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/HELVETICA, /NARROW, /BOLD, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Helvetica-Narrow-Oblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/HELVETICA, /NARROW, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Helvetica-Oblique</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/HELVETICA, /OBLIQUE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>NewCenturySchlbk-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/SCHOOLBOOK, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>NewCenturySchlbk-BoldItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/SCHOOLBOOK, /BOLD, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>NewCenturySchlbk-Italic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/SCHOOLBOOK, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>NewCenturySchlbk-Roman</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/SCHOOLBOOK</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Palatino-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/PALATINO, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Palatino-BoldItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/PALATINO, /BOLD, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Palatino-Italic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/PALATINO, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Palatino-Roman</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/PALATINO</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Symbol</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/SYMBOL</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Times-Bold</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/TIMES, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Times-BoldItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/TIMES, /ITALIC, /BOLD</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Times-Italic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/TIMES, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Times-Roman</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>/TIMES</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ZapfChancery-MediumItalic</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>/ZAPFCHANCERY, /MEDIUM, /ITALIC</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>ZapfDingbats</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>/ZAPFDINGBATS</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="fonts_2203613354_1050156"></a>インデックスに割り当てるPostScriptフォントの変更</h3>
+            <p>フォントのインデックスに割り当てるPostScriptフォントは、<a href="../../../ref/device_procedure.html">DEVICE</a>プロシージャのFONT_INDEXキーワードで変更できます。フォントのインデックスとその使い方は、<a href="embedded_formatting_comm.html">埋め込み書式設定コマンド</a>で説明しています。ユーザ定義のフォント用の枠（インデックス番号20）が1つありますが、3〜20のどのインデックスにもユーザ定義のフォントを入れられます。詳細は、<a href="#fonts_2203613354_1050181">独自のPostScriptフォントの追加</a>を参照してください。</p>
+            <p><code> SET_PLOT, 'PS'</code>でPostScriptデバイスを選んだ後、コマンドラインで<code>HELP, /DEVICE</code>と入力すると、使えるインデックス番号にどのフォントが割り当てられているかがわかります。フォントの対応表には、既定のフォントやユーザ定義のフォントを追加できます。次の例では、既定ではフォントのインデックス番号に割り当てられていないフォント（ただし、標準的なPostScriptフォント）をインデックス番号20に割り当て、プロットのタイトルに使います。</p>
+            <p class="Code">SET_PLOT, 'PS'</p>
+            <p class="Code">!P.FONT=0</p>
+            <p class="Code">DEVICE, SET_FONT = 'ZapfChancery-MediumItalic', FONT_INDEX=20</p>
+            <p class="Code">PLOT, INDGEN(10), TITLE='!20Simple Plot Example'</p>
+            <p class="Code">DEVICE, /CLOSE</p>
+            <p>結果を見るには、既定の<code>idl.ps</code>ファイルを表示します。</p>
+            <p>フォントに割り当てるフォントのインデックスを変えると、テキストの文字列の途中でPostScriptフォントを変えるときに便利です。たとえば、次のステートメントでは、Palatino Bold Italicをフォントのインデックス4に割り当て、そのフォントとSymbolフォントを使ってテキストを出力します。</p>
+            <p class="Code">; Map the font selected by !4 to be PalatinoBoldItalic:</p>
+            <p class="Code">DEVICE, /PALATINO, /BOLD, /ITALIC, FONT_INDEX=4</p>
+            <p class="Code">; Output "Alpha :" in PalatinoBoldItalic followed by an </p>
+            <p class="Code">; Alpha character:</p>
+            <p class="Code">XYOUTS, .3, .5, /NORMAL, "!4Alpha: !9a", FONT=0, SIZE=5.0</p>
+            <h3><a name="fonts_2203613354_1050181"></a>独自のPostScriptフォントの追加</h3>
+            <p>IDLに含まれる35のPostScriptフォントはPostScriptプリンタのメモリに組み込まれているので、IDLの配布物には、位置の情報を提供するフォントメトリックのファイルしか含まれていません。また、IDLが使う<code>.afm</code>ファイルは、IDLが想定する形式で情報を提供するように特別に処理されています。</p>
+            <p>プリンタに読み込むPostScriptのフォントファイル（通常は<i>font</i><code>.pfb</code>という名前）と、Adobeが提供する<i>font</i><code>.afm</code>ファイルがあれば、IDLが知っているフォントの一覧に独自のPostScriptフォントを追加できます。標準の<code>.afm</code>ファイルは、IDLのルーチン<a href="../../../ref/psafm.html">PSAFM</a>を使って、IDLが理解できるファイルに変換できます。システムにPostScriptフォントを追加する方法の詳細は、IDLのディレクトリの<code>resource/fonts/ps</code>サブディレクトリにあるファイル<code>README.TXT</code>を参照してください。一般に、次のことを行う必要があります。</p>
+            <ol>
+                <li value="1"><a href="../../../ref/psafm.html">PSAFM</a>を使って、IDLのディレクトリの<code>resource/fonts/ps</code>サブディレクトリにフォントを追加します。</li>
+                <li value="2"><code>resource/fonts/ps</code>ディレクトリにある<code>fonts.map</code>ファイルに、フォントのエントリを追加します。必要なフォント名は、フォントファイルをテキストエディタで調べるとわかります。</li>
+                <li value="3">SET_FONTで呼び出してフォントを直接使うか、FONT_INDEXを使ってフォントの対応表に追加します。詳細は、<a href="#fonts_2203613354_1050156">インデックスに割り当てるPostScriptフォントの変更</a>を参照してください。</li>
+            </ol>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Using_Device_Fonts.html">https://www.nv5geospatialsoftware.com/docs/Using_Device_Fonts.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Using_Device_Fonts.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

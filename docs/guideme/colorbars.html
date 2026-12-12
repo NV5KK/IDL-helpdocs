@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カラーバー | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/Colorbars.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Colorbars.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>カラーバー</h1>
+            <p>グラフィックスにはカラーバーを追加できます。カラーバーは、ピクセルの値の最小値から最大値までをカラースケールで示します。</p>
+            <p>次の節を参照してください。</p>
+            <ul>
+                <li><a href="#Example:">例: DEM</a></li>
+                <li><a href="#Discrete">例: カラーバー付きの離散的な等高線のレベル</a></li>
+                <li><a href="#Example:2">例: 1つのカラーバーを持つ2つのコンタプロット</a></li>
+                <li><a href="#Properti">例で使っているプロパティ</a></li>
+                <li><a href="#Resource">関連情報</a></li>
+            </ul>
+            <h2 class="API"><a name="Example:"></a>例: DEM</h2>
+            <p>次の例は、カリフォルニア州のサンタモニカ山地の数値標高モデル（DEM）を示しています。グラフィックスの色はRGB_TABLEで決まり、COLORBAR関数はそれを使ってカラースケールを作成します。</p>
+            <p>
+                <img src="../../img/f50e1e7050aad588.png" alt="DEM graphic with colorbar">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Define the data</p>
+            <p class="Code_Indented">file = FILE_WHICH('elevbin.dat')</p>
+            <p class="Code_Indented">dem = READ_BINARY(file, data_dims=[64,64])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Display the data.</p>
+            <p class="Code_Indented">c1 = CONTOUR(dem, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;RGB_TABLE=30, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;/FILL, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;PLANAR=0, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;TITLE='Santa Monica Mountains')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Add the colorbar.</p>
+            <p class="Code_Indented">cbar = COLORBAR(TARGET = c1, ORIENTATION=1, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;POSITION=[0.90, 0.2, 0.95, 0.75])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Move the Z Axis to the back.</p>
+            <p class="Code_Indented">(c1['zaxis']).location = [0, (c1.yrange)[1], 0]</p>
+            <h2 class="API"><a name="Discrete"></a>例: カラーバー付きの離散的な等高線のレベル</h2>
+            <p>離散的な等高線のレベルに合わせたカラーバーを表示できます。</p>
+            <p>次の例は、DIST関数で生成した簡単な等高線の画像を示しています。グラフィックスの色はRGB_TABLEで決まり、COLORBAR関数はそれを使ってカラースケールを作成します。</p>
+            <p>
+                <img src="../../img/c47c590cc5c643ba.png" alt="Contour image with colorbar">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Example function to plot with </p>
+            <p class="Code">; a range of [0,100].</p>
+            <p class="Code">d = DIST(41)</p>
+            <p class="Code">fmax = 100.0</p>
+            <p class="Code">f = d / max(d) * fmax</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set 11 contour levels: </p>
+            <p class="Code">; [0, 10, 20, ... 100].</p>
+            <p class="Code">n_levels = 11</p>
+            <p class="Code">levels = FINDGEN(n_levels)/(n_levels-1)*fmax</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make a step color table for the </p>
+            <p class="Code">; contour plot. The color table </p>
+            <p class="Code">; 'step_ct' is a [256,3] array, but </p>
+            <p class="Code">; there are only 11 distinct colors. </p>
+            <p class="Code">; The indices into the color tables </p>
+            <p class="Code">; (both original and step) are contour </p>
+            <p class="Code">; levels interpolated to the range </p>
+            <p class="Code">; of color table indices (the byte</p>
+            <p class="Code">; range).</p>
+            <p class="Code">ct_number = 4</p>
+            <p class="Code">ct_indices = BYTSCL(levels)</p>
+            <p class="Code">LOADCT, ct_number, RGB_TABLE=ct, /SILENT</p>
+            <p class="Code">step_ct = CONGRID(ct[ct_indices, *], 256, 3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the example function using </p>
+            <p class="Code">; the step color table and the</p>
+            <p class="Code">; interpolated indices.</p>
+            <p class="Code">c1 = CONTOUR(f, $</p>
+            <p class="Code"> &nbsp;c_value = levels, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE = step_ct, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_INDICES = ct_indices, $</p>
+            <p class="Code">&nbsp;&nbsp;/FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;MARGIN = [0.15, 0.20, 0.15, 0.15], $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = 'Max = ' + strtrim(fmax,2), $</p>
+            <p class="Code">&nbsp;&nbsp;WINDOW_TITLE = 'Discrete Colorbar Example')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The colorbar needs n_levels+1 ticks to make </p>
+            <p class="Code">; labels line up correctly.</p>
+            <p class="Code">; Append empty string.</p>
+            <p class="Code">tick_labels = [STRTRIM(FIX(levels), 2), '']</p>
+            <p class="Code">cb = COLORBAR( $</p>
+            <p class="Code">&nbsp;&nbsp;TARGET = c1, $</p>
+            <p class="Code">&nbsp;&nbsp;TICKLEN = 0, $</p>
+            <p class="Code">&nbsp;&nbsp;MAJOR = n_levels+1, $</p>
+            <p class="Code">&nbsp;&nbsp;TICKNAME = tick_labels, $</p>
+            <p class="Code">&nbsp;&nbsp;FONT_SIZE = 10, $</p>
+            <p class="Code">&nbsp;&nbsp;POSITION = [0.2, 0.07, 0.8, 0.1])</p>
+            <h2 class="API"><a name="Example:2"></a>例: 1つのカラーバーを持つ2つのコンタプロット</h2>
+            <p>次の例は、DIST関数で生成した2つの簡単な等高線の画像に、1つのカラーバーで注釈を付けたものです。</p>
+            <p>
+                <img src="../../img/a43b6c39affff1d6.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。ブロック全体をコピーしてIDLのコマンドラインに貼り付けると、実行できます。</p>
+            <p class="Code">; Example functions to plot. The first (f1) has a </p>
+            <p class="Code">; range of [0,100], the second (f2) a range of [0,70].</p>
+            <p class="Code">d = DIST(41)</p>
+            <p class="Code">max1 = 100.0</p>
+            <p class="Code">max2 = 70.0</p>
+            <p class="Code">f1 = d / max(d) * max1</p>
+            <p class="Code">f2 = d / max(d) * max2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Explicitly set 11 contour levels: [0, 10, 20, ... 100].</p>
+            <p class="Code">n_levels = 11</p>
+            <p class="Code">levels = FINDGEN(n_levels)/(n_levels-1)*max1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make a step color table for the first contour plot. </p>
+            <p class="Code">; The color table STEP_CT is a [256,3] array, but there </p>
+            <p class="Code">; are only n_levels=11 distinct colors (to check, load </p>
+            <p class="Code">; and view the color table in XPALETTE). The indices into </p>
+            <p class="Code">; the color tables (both original and step) are contour </p>
+            <p class="Code">; levels interpolated to the range of color table indices </p>
+            <p class="Code">; (i.e., the byte range).</p>
+            <p class="Code">ct_number = 4</p>
+            <p class="Code">ct_indices = BYTSCL(levels)</p>
+            <p class="Code">LOADCT, ct_number, RGB_TABLE = ct, /SILENT</p>
+            <p class="Code">step_ct = CONGRID(ct[ct_indices, *], 256, 3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the first function using the step color </p>
+            <p class="Code">; table and the interpolated indices.</p>
+            <p class="Code">c1 = CONTOUR(f1, $</p>
+            <p class="Code">&nbsp;&nbsp;LAYOUT = [2,1,1], $</p>
+            <p class="Code">&nbsp;&nbsp;C_VALUE = levels, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE = step_ct, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_INDICES = ct_indices, $</p>
+            <p class="Code">&nbsp;&nbsp;/FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = 'Max = ' + strtrim(max1,2), $</p>
+            <p class="Code">&nbsp;&nbsp;WINDOW_TITLE = 'Discrete Colorbar Example')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the second function using the original color </p>
+            <p class="Code">; table and the interpolated indices.</p>
+            <p class="Code">c2 = CONTOUR(f2, $</p>
+            <p class="Code">&nbsp;&nbsp;LAYOUT = [2,1,2], $</p>
+            <p class="Code"> &nbsp;/CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;C_VALUE = levels, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE = ct_number, $ ; compare with c1</p>
+            <p class="Code">&nbsp;&nbsp;RGB_INDICES = ct_indices, $</p>
+            <p class="Code"> &nbsp;/FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;TITLE = 'Max = ' + strtrim(max2,2))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display colorbar with first contour plot as a </p>
+            <p class="Code">; target. It needs n_levels + 1 ticks to make labels </p>
+            <p class="Code">; line up correctly.</p>
+            <p class="Code">tick_labels = [STRTRIM(FIX(levels), 2), '']</p>
+            <p class="Code">cb = COLORBAR( $</p>
+            <p class="Code">&nbsp;&nbsp;TARGET = c1, $</p>
+            <p class="Code">&nbsp;&nbsp;TICKLEN = 0, $</p>
+            <p class="Code">&nbsp;&nbsp;MAJOR = n_levels+1, $</p>
+            <p class="Code">&nbsp;&nbsp;TICKNAME = tick_labels, $</p>
+            <p class="Code">&nbsp;&nbsp;FONT_SIZE = 8, $</p>
+            <p class="Code">&nbsp;&nbsp;POSITION = [0.2, 0.06, 0.8, 0.09])</p>
+            <h2 class="API"><a name="Properti"></a>例で使っているプロパティ</h2>
+            <h3>CONTOUR</h3>
+            <ul>
+                <li><code>RGB_TABLE </code>- 画像の表示に使うカラーテーブルを定義します。COLORBARは、このプロパティで定義した色を使います。</li>
+                <li><code>FILL</code> - 等高線を塗りつぶすことを指定します。このキーワードは、<code>RGB_TABLE.</code>で定義した色を使います。</li>
+                <li><code>PLANAR </code>- PLANAR = 0にすると、グラフィックスを平面ではなく3次元空間に表示します。既定はPLANAR=1で、グラフィックスを平面に表示します。</li>
+                <li><code>TITLE</code> - グラフィックスではなく、ビューのタイトルを定義します。</li>
+            </ul>
+            <h3>COLORBAR</h3>
+            <ul>
+                <li><code>ORIENTATION</code> - ORIENTATION =1にすると、カラーバーの向きを縦にします。既定の向きは0で、横向きです。</li>
+                <li><code>POSITION</code> - カラーバーの位置を4要素のベクタ[X1, Y1, X2, Y2]で定義します。カラーバーの画像の部分の左下と右上の角を定義します。</li>
+            </ul>
+            <h2 class="API"><a name="Resource"></a>関連情報</h2>
+            <ul>
+                <li><a href="../../ref/bytscl.html">BYTSCL</a></li>
+                <li><a href="../../ref/colorbar.html">COLORBAR</a></li>
+                <li><a href="../../ref/dist.html">DIST</a></li>
+                <li><a href="../../ref/findgen.html">FINDGEN</a></li>
+                <li><a href="../../ref/loadct_procedure.html">LOADCT</a></li>
+                <li><a href="../../ref/read_binary.html">READ_BINARY</a></li>
+                <li><a href="../guinavigation/visualize.html">IDLグラフィックスギャラリ</a></li>
+                <li><a href="../guinavigation/visualize.html">IDLグラフィックスギャラリ</a></li>
+                <li><a href="../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../idl-graphics/formattingsymsandlines.html">IDLの色、グラフィックスのシンボル、線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Colorbars.html">https://www.nv5geospatialsoftware.com/docs/Colorbars.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Colorbars.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

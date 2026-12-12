@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>軸 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/Axes.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Axes.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="top"></a>軸</h1>
+            <p>グラフィックスには、軸を追加したり、軸を変更したりできます。このページの例では、画像に軸を追加する方法と、3次元の等高線のグラフィックスに軸を追加してそのプロパティを変更する方法を示します。</p>
+            <h2>画像への軸の追加</h2>
+            <p>次の例のように、画像に軸を付けると、各方向の寸法（ピクセル数）がわかりやすくなります。</p>
+            <p>&nbsp;</p>
+            <img src="../../img/777e11cce33afaa4.png" alt="">
+            <p>&nbsp;</p>
+            <p class="Code">; Define the data by reading the image into IDL,</p>
+            <p class="Code">; creating the aerial_view variable to hold the data.</p>
+            <p class="Code">aerial_view =  FILEPATH('elev_t.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;SUBDIR=['examples','data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the image.</p>
+            <p class="Code">im = IMAGE(aerial_view, DIMENSIONS=[400, 400], MARGIN=0.2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the X and Y axes</p>
+            <p class="Code">xax = AXIS('X', LOCATION='bottom', TICKDIR=1, MINOR=0)</p>
+            <p class="Code">yax = AXIS('Y', LOCATION='left', TICKDIR=1, MINOR=0)</p>
+            <p class="Code">&nbsp;</p>
+            <h2><a name="Add"></a>3次元の等高線への軸の追加</h2>
+            <p>この例は、カリフォルニア州のサンタモニカ山地の数値標高モデル（DEM）を示しています。この3次元の例では、グラフィックスを作成した後でZ軸を追加する方法を示します。</p>
+            <p>
+                <img src="../../img/2be0d6453bbd66ea.png" alt="Graphic with axis defined">
+            </p>
+            <p class="Code">; Define the data.</p>
+            <p class="Code">file = file_which('elevbin.dat')</p>
+            <p class="Code">dem = read_binary(file, data_dims=[64, 64])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the data.</p>
+            <p class="Code">c = CONTOUR(dem, $</p>
+            <p class="Code">&nbsp;&nbsp;RGB_TABLE=5, $</p>
+            <p class="Code">&nbsp;&nbsp;/FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;PLANAR=0, $</p>
+            <p class="Code">&nbsp;&nbsp;AXIS_STYLE=0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create a z-axis using the AXIS&nbsp;function.</p>
+            <p class="Code">z = AXIS('Z', LOCATION=['left', 'bottom'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the AXIS properties.</p>
+            <p class="Code">z.MINOR = 0</p>
+            <p class="Code">z.TICKLEN = 0.10</p>
+            <p class="Code">z.COLOR = 'red'</p>
+            <p class="Code">z.TITLE = 'Elevation (m)'</p>
+            <h2>ユーザ定義の範囲を持つ独自の軸の追加</h2>
+            <p>軸は、任意の位置に、独自のオフセットと倍率で追加することもできます。たとえば、次のようにします。</p>
+            <p>
+                <img src="../../img/b0637e89c0817106.png" alt="">
+                
+            </p>
+            <p class="Code">; Define the image to display.</p>
+            <p class="Code">file = FILEPATH('marsglobe.jpg', $</p>
+            <p class="Code_Indented">SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the mars image.</p>
+            <p class="Code">mglobe = IMAGE(file, TITLE='Mars Study', $</p>
+            <p class="Code_Indented">XRANGE=[175, 325], YRANGE=[0, 150], $</p>
+            <p class="Code_Indented">TRANSPARENCY=20)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">marsDiameter = 6792 ; km</p>
+            <p class="Code">scaleFactor = marsDiameter/400 ; km/pixel</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Insert an X scale.</p>
+            <p class="Code">; Lock the axis to the DATA position.</p>
+            <p class="Code">; Restrict the AXIS_RANGE.</p>
+            <p class="Code">; Use COORD_TRANSFORM to convert coordinates.</p>
+            <p class="Code">ax1 = AXIS('x', LOCATION=70, $</p>
+            <p class="Code_Indented">TITLE='(km)', $</p>
+            <p class="Code_Indented">/DATA, $</p>
+            <p class="Code_Indented">AXIS_RANGE=[0, 600], $</p>
+            <p class="Code_Indented">COORD_TRANSFORM=[-195, 1] * scaleFactor, $</p>
+            <p class="Code_Indented">MINOR=0, MAJOR=3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Insert a Y scale.</p>
+            <p class="Code">; Lock the axis to the DATA position.</p>
+            <p class="Code">; Restrict the AXIS_RANGE.</p>
+            <p class="Code">; Use COORD_TRANSFORM to convert coordinates.</p>
+            <p class="Code">ax2 = AXIS('y', LOCATION=235, $</p>
+            <p class="Code_Indented">TITLE='(km)', TEXTPOS=1, $</p>
+            <p class="Code_Indented">/DATA, $</p>
+            <p class="Code_Indented">AXIS_RANGE=[0, 500], $</p>
+            <p class="Code_Indented">COORD_TRANSFORM=[-75, 1] * scaleFactor, $</p>
+            <p class="Code_Indented">MINOR=0, MAJOR=3)</p>
+            <p>x = findgen(100)/5</p>
+            <p>y = beselj(x)</p>
+            <p>myPlot = PLOT(x, y, COLOR='red', NAME='bessel_j0')</p>
+            <h2>軸とそのプロパティの変更</h2>
+            <p><a href="axesingraphics.html">IDLグラフィックスでの軸の参照</a>またはドット表記を使うと、グラフィックスを作成した後で軸のプロパティを変更できます。使える軸のプロパティの詳細は、<a href="../../ref/axis.html">AXIS()</a>を参照してください。グラフィックスのプロパティについての一般的な情報は、<a href="propchanges.html">グラフィックスのプロパティの変更</a>を参照してください。</p>
+            <h3>ドット表記の使用</h3>
+            <p>基本的なプロットを作成し、ドット構文を使って軸のプロパティを変更する方法を学びます。</p>
+            <p>
+                <img src="../../img/e8feb459d2d221db.png" alt="">
+            </p>
+            <p>上のプロットを作成するには、次のコードをコピーして、IDLのコマンドラインに貼り付けます。</p>
+            <p class="Code">x = findgen(100)/5</p>
+            <p class="Code">y = beselj(x)</p>
+            <p class="Code">myPlot = PLOT(x, y, COLOR='red', NAME='bessel_j0')</p>
+            <p>このプロットのプロパティの説明は、<a href="../../ref/plot.html">PLOT</a>関数のトピックを参照してください。作成した後でグラフィックスのプロパティを変更する一般的な構文は、次のとおりです。</p>
+            <p>&lt;<i>graphic_var_name</i>&gt;.<i>PROPERTYNAME</i> = <i>value</i></p>
+            <p>プロットの変数名と「ドット」構文を使うと、プロットのプロパティを変更できます。ここに示すプロットのグラフィックスは、対話的に変更できるプロパティのいくつかを示しています。コマンドラインで次のコマンドを試して、プロットの変化を確かめてください。</p>
+            <p class="Code">myPlot.TITLE = "Sample Plot for Changing Properties"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Label the axes</p>
+            <p class="Code">myPlot.XTITLE= "x-axis </p>
+            <p class="Code">myPlot.YTITLE = "y-axis"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the length of the tick marks</p>
+            <p class="Code">myPlot.XTICKLEN = .02</p>
+            <p class="Code">myPlot.YTICKLEN = .02</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the color of the x-axis text</p>
+            <p class="Code">myPlot.XTEXT_COLOR = 'red'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Experiment with the TRANSPARENCY property</p>
+            <p class="Code">myPlot.YTRANSPARENCY = 50</p>
+            <p class="Code">myPlot.YTRANSPARENCY = 25</p>
+            <p class="Code">myPlot.YTRANSPARENCY = 75</p>
+            <p class="Code">myPlot.XTRANSPARENCY = 0</p>
+            <p>グラフィックスは次のようになります。</p>
+            <p>
+                <img src="../../img/81e490c2faa1fa00.png" alt="">
+            </p>
+            <h3>軸の参照とハッシュ表記の使用</h3>
+            <p><a href="axesingraphics.html">IDLグラフィックスでの軸の参照</a>とハッシュ表記を使って、特定の軸のプロパティを変更することもできます。2次元のプロットでは、主となるx軸の番号は0（「0」）で、残りの軸には時計回りに順に番号が付くことを覚えておいてください。</p>
+            <p class="Code">myPlot['axis0'].TITLE = 'X-axis' &nbsp;&nbsp;;change the title of the primary x-axis</p>
+            <p class="Code">myPlot['axis1'].TITLE = 'Y-axis' &nbsp;&nbsp;;change the title of the primary y-axis</p>
+            <p class="Code">myPlot['axis1'].COLOR = 'forest green' &nbsp;&nbsp;;change the color of the primary y-axis</p>
+            <p class="Code">myPlot['axis1'].TRANSPARENCY = 0 &nbsp;&nbsp;;change the transparency of the primary y-axis</p>
+            <p class="Code">myPlot['axis3'].TITLE = 'Second y-axis' &nbsp;&nbsp;;add a title to the secondary y-axis</p>
+            <p class="Code">myPlot['axis3'].SHOWTEXT = 1 &nbsp;&nbsp;;display its title</p>
+            <p class="Code">myPlot['axis3'].TRANSPARENCY = 80 &nbsp;&nbsp;;change the transparency of the secondary axes</p>
+            <p class="Code">myPlot['axis3'].TRANSPARENCY = 90</p>
+            <p class="Code">myPlot['axis2'].TRANSPARENCY = 90</p>
+            <p>数値の軸の参照でハッシュ表記を使う利点の1つは、副となるx軸とy軸のプロパティを簡単に変更できることです。この表記は、3次元のグラフィックスでも使えます。詳細は、<a href="axesingraphics.html">IDLグラフィックスでの軸の参照</a>を参照してください。</p>
+            <h2 class="API">関連項目</h2>
+            <ul>
+                <li><a href="axesingraphics.html">IDLグラフィックスでの軸の参照</a></li>
+                <li><a href="propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="../guinavigation/visualize.html">IDLグラフィックスギャラリ</a></li>
+                <li><a href="../idl-graphics/rotate-method.html">Rotateメソッド</a></li>
+                <li><a href="../../ref/axis.html">AXIS</a></li>
+                <li><a href="../../ref/contour.html">CONTOUR</a></li>
+                <li><a href="../../ref/image.html">IMAGE</a></li>
+                <li><a href="../guinavigation/visualize.html">IDLグラフィックスギャラリ</a></li>
+                <li><a href="../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../idl-graphics/formattingsymsandlines.html">IDLの色、グラフィックスのシンボル、線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Axes.html">https://www.nv5geospatialsoftware.com/docs/Axes.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Axes.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

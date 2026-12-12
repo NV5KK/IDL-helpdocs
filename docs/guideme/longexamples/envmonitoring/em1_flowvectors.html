@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帯水層の相対的な流れのベクタのプロット | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/LongExamples/EnvMonitoring/EM1_FlowVectors.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EM1_FlowVectors.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>帯水層の相対的な流れのベクタのプロット</h1>
+            <p>調査地のもう1つの特徴として、調査地域全体での帯水層の相対的な流量を明らかにできます。この例では、<a href="../../../../ref/griddata.html">GRIDDATA</a>と<a href="../../../../ref/contour.html">CONTOUR</a>を使って基になる地形図を作成し、その上に帯水層の流量の<a href="../../../../ref/vector.html">VECTOR</a>のプロットを重ねます。最終的なプロットは、次のようになります。</p>
+            <p>
+                <img src="../../../../img/bb5146a6400521d9.png" alt="">
+            </p>
+            <h2>地形のデータのグリッド化</h2>
+            <p>ファイル「TankTerrainData.csv」のデータ（<a href="em1_gridding.html">調査地域と環境のモデル化</a>を参照）を使って、流れのベクタの土台にする地形のコンタプロットを作成します。</p>
+            <p>まず、以降の例で使う基本のデータを読み込みます。データは、IDLのインストール先の<code>\examples\data</code>ディレクトリにあるファイル<code>TankDataTerrain.csv</code>に入っています。このファイルには、調査地の地表の地形のデータが、X、Y、Zの座標（単位はすべてメートル）で入っています。このファイルの4列目のデータは、その下にある帯水層の面の標高です。</p>
+            <p>この例では、<a href="../../../../ref/ascii_template.html">ASCII_TEMPLATE</a>でテンプレートを作成し、<a href="../../../../ref/read_ascii.html">READ_ASCII</a>でデータを読み込みます。</p>
+            <p class="Code">; Create the base template and assign X, Y, Z, </p>
+            <p class="Code">; and AQ as the variable names.</p>
+            <p class="Code">; Make sure to start the data at row 2 </p>
+            <p class="Code">; (row 1 contains column headers).</p>
+            <p class="Code">myTemplate = ASCII_TEMPLATE()</p>
+            <p class="Code">site = READ_ASCII('TankDataTerrain.csv', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TEMPLATE=myTemplate)</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Grid the data using the Kriging method </p>
+            <p class="Code">; (set DIMENSION to 1000 </p>
+            <p class="Code">; to align with the size of the study area). </p>
+            <p class="Code">;  Choose another gridding method if you wish.</p>
+            <p class="Code">grid = GRIDDATA(site.X, site.Y, site.Z, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSION=1000, METHOD="Kriging")</p>
+            <p class="Code">&nbsp;</p>
+            <h2>土台の等高線図の作成</h2>
+            <p>流れのベクタの土台にするプロットを作成します。</p>
+            <p class="Code">; Create a variable for a refactored color table. Use the REVERSE</p>
+            <p class="Code">; keyword of the COLORTABLE function on colortable #74 </p>
+            <p class="Code">; to flip the colors so that the darker colors are </p>
+            <p class="Code">; in the lower areas of the terrain.</p>
+            <p class="Code">myCT = COLORTABLE(74, /REVERSE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up an index variable to hold the contour levels.</p>
+            <p class="Code">; Create the contour  plot from the gridded data. </p>
+            <p class="Code">index = [420,430,440,450,460,470,480,490,500,510, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;520,530,540,550,560,570,580]</p>
+            <p class="Code">myContour = CONTOUR(grid, RGB_TABLE=myCT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=index, ASPECT_RATIO=.75, /FILL, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE="Study Area Terrain with Tank Locations", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE="Meters (x10)", YTITLE="Meters (x10)")</p>
+            <p class="Code">myContour2 = CONTOUR(grid, COLOR='black', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;C_VALUE=index, ASPECT_RATIO=.75, /OVERPLOT)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the font size of the title.</p>
+            <p class="Code">myContour.TITLE.FONT_SIZE = 14</p>
+            <p class="Code">&nbsp;</p>
+            <h2>流れのデータの読み込みとグリッド化</h2>
+            <p>土台のCONTOURのプロットができたので、帯水層の流れのデータを読み込み、現在のウィンドウにVECTORのプロットを作成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>川の流量は、帯水層の流量より数桁大きくなっています。そのため、データセットには、川の流れについては方向のデータだけが含まれています。</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Create a template to populate variables U, V, AX, and AY.</p>
+            <p class="Code">myTemplateAQ = ASCII_TEMPLATE()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in the data.</p>
+            <p class="Code">gwFlow = READ_ASCII('GWFlowRates.csv', TEMPLATE=myTemplateAQ)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the VECTOR plot over the current CONTOUR plot using </p>
+            <p class="Code">; a separate RGB_TABLE, then hide the axes. Note that</p>
+            <p class="Code">; AUTO_COLOR must be set to 1 in order for the vectors to </p>
+            <p class="Code">; have a color assigned based on the RGB_TABLE.</p>
+            <p class="Code">myVectors = VECTOR(gwFlow.U, gwFlow.V, gwFlow.AX, gwFlow.AY, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XRANGE=[0,9], YRANGE=[0,10], rgb_table = 34, /CURRENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;AUTO_COLOR=1, background_transparency=100)</p>
+            <p class="Code">ax = myVectors.AXES</p>
+            <p class="Code">ax[0].HIDE= 1 ; hide bottom X axis</p>
+            <p class="Code">ax[1].HIDE= 1 ; hide left Y axis</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add a colorbar.</p>
+            <p class="Code">cb = COLORBAR(TARGET=myVectors, POSITION=[0.10,0.065,0.3,0.085], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Flow Rate (m/day)', FONT_SIZE=8)</p>
+            <p>&nbsp;</p>
+            <h2>このシリーズのほかのトピック</h2>
+            <ul>
+                <li><a href="em1_gridding.html">調査地域と環境のモデル化</a></li>
+                <li><a href="em1_surfaceplot.html">3次元の地形と地下水面のプロット</a></li>
+                <li><a href="em1_plotsupportinginformation.html">補足情報のプロット</a></li>
+                <li><a href="em1_plumecontours.html">汚染物質のプルームの等高線の作成</a></li>
+            </ul>
+            <h2>関連項目</h2>
+            <p><a href="../../../../ref/ascii_template.html">ASCII_TEMPLATE</a>、<a href="../../../../ref/colorbar.html">COLORBAR</a>、<a href="../../../../ref/colortable.html">COLORTABLE</a>、<a href="../../../../ref/contour.html">CONTOUR</a>、<a href="../../../idl-graphics/formattingsymsandlines.html">IDLの色、グラフィックスのシンボル、線の書式設定</a>、<a href="../../../../ref/griddata.html">GRIDDATA</a>、<a href="../../../../ref/read_ascii.html">READ_ASCII</a>、<a href="../../../../ref/read_csv.html">READ_CSV</a>、<a href="../../../../ref/vector.html">VECTOR</a> <!--[CDATA[ ]]--></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EM1_FlowVectors.html">https://www.nv5geospatialsoftware.com/docs/EM1_FlowVectors.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EM1_FlowVectors.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球の数値標高モデル | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/SurfaceGuideMe/surface_world.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/surface_world.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>全球の数値標高モデル</h1>
+            <p>次の例は、数値標高モデル（DEM）を画像に表示し、3次元の地球儀として表示する方法を示しています。</p>
+            <p>
+                <img src="../../../img/aa2a1d831b803435.png" alt="">
+            </p>
+            <p>下のコードで、上のグラフィックスを作成します。下のコードをコピーしてIDLのエディタの新しいファイルに貼り付け、コンパイルして実行します。</p>
+            <p class="Code">PRO WORLD_SURF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read the DEM data file.</p>
+            <p class="Code">OPENR, lun, FILEPATH('worldelv.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;SUBDIR = ['examples', 'data']), /GET_LUN</p>
+            <p class="Code">elev = BYTARR(360, 360)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read the unformatted binary file data into a variable.</p>
+            <p class="Code">READU, lun, elev</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Deallocate file units associated with GET_LUN.</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;&nbsp;elev = SHIFT(elev, 180)</p>
+            <p class="Code">&nbsp;&nbsp;zscale = 0.05</p>
+            <p class="Code">&nbsp;&nbsp;a = 360L</p>
+            <p class="Code">&nbsp;&nbsp;b = 360L</p>
+            <p class="Code">&nbsp;&nbsp;n = a  * b</p>
+            <p class="Code">&nbsp;&nbsp;spherical = MAKE_ARRAY(3, n, /DOUBLE)</p>
+            <p class="Code">&nbsp;&nbsp;FOR i = 0L, a - 1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;FOR j = 0L, b - 1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;k = ( i * b ) + j</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spherical[0, k] = j * 360.0 / (a - 1)            ; longitude [0.0, 360.0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spherical[1, k] = i * 180.0 / (b - 1) - 90.0     ; latitude [90.0, -90.0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spherical[2, k] = 1.0 + zscale * elev[k] / 255.0 ; radius</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert the spherical coordinates to rectangular coordinates.</p>
+            <p class="Code">rectangular = CV_COORD(FROM_SPHERE = spherical, /TO_RECT, /DEGREES)</p>
+            <p class="Code">z = REFORM( rectangular[2, *], a, b )</p>
+            <p class="Code">x = REFORM( rectangular[0, *], a, b )</p>
+            <p class="Code">y = REFORM( rectangular[1, *], a, b )</p>
+            <p class="Code">; Read the global map file data.</p>
+            <p class="Code">im = read_png(FILEPATH('avhrr.png', SUBDIR = ['examples', 'data']), r, g, b)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the array for use by the TEXTURE_IMAGE keyword for SURFACE.</p>
+            <p class="Code">image = BYTARR(3, 720, 360)</p>
+            <p class="Code">IMAGE[0, *, *] = r[im]</p>
+            <p class="Code">IMAGE[1, *, *] = g[im]</p>
+            <p class="Code">IMAGE[2, *, *] = b[im]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the surface.</p>
+            <p class="Code">s = SURFACE(z, x, y, TEXTURE_IMAGE = image, LOCATION = [0, 0], aspect_z=1.0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="../multiviz.html">1つのウィンドウでの複数のグラフィックス</a></li>
+                <li><a href="../imageguideme/saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="surfaces.html">サーフェス</a></li>
+                <li><a href="../../../ref/bytarr.html">BYTARR</a></li>
+                <li><a href="../../../ref/for.html">FOR</a></li>
+                <li><a href="../../../ref/free_lun.html">FREE_LUN</a></li>
+                <li><a href="../../../ref/image.html">IMAGE</a></li>
+                <li><a href="../../../ref/open.html">OPEN</a></li>
+                <li><a href="../../../ref/readu.html">READU</a></li>
+                <li><a href="../../../ref/reform.html">REFORM</a></li>
+                <li><a href="../../../ref/surface.html">SURFACE</a></li>
+                <li><a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="../../idl-graphics/formattingsymsandlines.html">IDLの色、グラフィックスのシンボル、線の書式設定</a></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/surface_world.html">https://www.nv5geospatialsoftware.com/docs/surface_world.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/surface_world.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

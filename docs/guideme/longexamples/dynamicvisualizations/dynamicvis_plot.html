@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLOTの動的な可視化 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/LongExamples/DynamicVisualizations/DynamicVis_Plot.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DynamicVis_Plot.html"};</script>
+<script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>PLOTの動的な可視化</h1>
+            <p><a href="../../../../ref/plot.html">PLOT</a>関数の<i>Equation</i>引数（と<a href="../../../../ref/plot.html#EQUATION">EQUATION</a>プロパティ）を使うと、プロットの作成がより柔軟になります。このトピックでは、<i>Equation</i>引数を使って、動的で対話的なプロットを作成する方法を説明します。</p>
+            <p>PLOT関数の<i>Equation</i>引数には、変数<i>X</i>を含む数式の文字列か、<i>X</i>を入力の引数として受け取るIDLの関数の名前を指定できます。数式（または関数）の結果は、プロットする<i>Y</i>座標の1次元の配列でなければなりません。</p>
+            <ul>
+                <li><i>Equation</i>が式の場合は、<i>X</i>の配列を使って<a href="../../../../ref/execute.html">EXECUTE</a>関数が1回呼び出されます。状況によっては（IDL Virtual Machineなど）、EXECUTE関数を使えないことに注意してください。</li>
+                <li><i>Equation</i>が関数名の場合は、<i>X</i>の配列を入力の引数として、<a href="../../../../ref/call_function.html">CALL_FUNCTION</a>が1回呼び出されます。関数は、1次元の配列を結果として返す必要があります。</li>
+            </ul>
+            <p>IDLがプロットを出力した後で、プロットの範囲を対話的に調整すると、IDLは新しい範囲に合わせて数式を自動的に計算し直します。</p>
+            <h2>数式の文字列の使用</h2>
+            <p>最初の例では、IDLに<a href="../../../../ref/lambertw.html">LAMBERTW</a>関数をプロットさせます。</p>
+            <p class="Code">p1 = PLOT('LambertW(x)', '2', DIMENSIONS=[400,400],$</p>
+            <p class="Code_Indented">NAME='Upper branch', $</p>
+            <p class="Code_Indented">TITLE='Lambert W Function', XRANGE=[-0.4, 1])</p>
+            <p class="Code">p2 = PLOT('LambertW(x, /LOWER_BRANCH)', '2r', /OVERPLOT, $</p>
+            <p class="Code_Indented">NAME='Lower branch')</p>
+            <p class="Code">lg = LEGEND(/DATA, POSITION=[0.95, -6], LINESTYLE=6, SHADOW=0)</p>
+            <p>次のグラフィックスができるはずです。</p>
+            <p>
+                <img src="../../../../img/ec5f433f1c82e303.png" alt="">
+            </p>
+            <p>IDLがプロットを作成したら、その動的な機能を試してみます。</p>
+            <ul>
+                <li>マウスの中ボタンでグラフィックスをクリックして、パンしてみてください。</li>
+                <li>マウスホイールでズームインやズームアウトをしたり、&lt;<i>Shift</i>&gt;キーを押したままズームの枠を描いたりすることもできます。</li>
+                <li>IDLのコマンドラインで、プログラムからプロットの範囲を変えてみてください。</li>
+            </ul>
+            <p class="Code_Indented">p1.XRANGE = [-0.5, 0.5]</p>
+            <p class="Code_Indented">p1.YRANGE = [-2, 1]</p>
+            <p>どの場合も、プロットの範囲を変えると、IDLは新しい範囲にわたる新しい<i>X</i>の値で数式を計算し直します。</p>
+            <h2>数式の関数の使用</h2>
+            <p>数式の文字列を使う方法には、いくつかの制限があります。</p>
+            <ul>
+                <li>ステートメントは1つしか使えません。</li>
+                <li>新しい文字列を設定しない限り、数式を簡単には変えられません。</li>
+                <li>数式にパラメータを渡せません。</li>
+            </ul>
+            <p>別の方法として、数式を含むIDLの関数を作成し、その関数名を<i>Equation</i>引数に渡します。この方法を使うと、入力する数式の柔軟性が少し高まります。</p>
+            <p>たとえば、上のコードの1行目は、次のように書くこともできます。</p>
+            <p class="Code">p1 = PLOT('LambertW', '2', DIMENSIONS=[400,400],$</p>
+            <p class="Code_Indented">NAME='Upper branch', $</p>
+            <p class="Code_Indented">TITLE='Lambert W Function', XRANGE=[-0.4, 2])</p>
+            <p>数式の中に変数<i>X</i>がなくなり、関数の名前だけになっていることに注意してください。</p>
+            <p><i>X</i>のベクタと、オプションのユーザデータを受け取る独自のルーチンを作成することもできます。</p>
+            <p>まず、<code>ex_plot_function</code>という新しいIDLのルーチンを作成し、IDLのパス上のファイル<code>ex_plot_function.pro</code>に保存します。</p>
+            <p class="Code">FUNCTION ex_plot_function, x, k</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2</p>
+            <p class="Code_Indented">RETURN, LAMBERTW(DCOMPLEX(x), k)</p>
+            <p class="Code">END</p>
+            <p>次に、数式の名前と、「分枝」のパラメータ<i>k</i>を含むユーザデータを渡して、プロットの可視化を作成します。</p>
+            <p class="Code">p1 = PLOT('ex_plot_function', '2', DIMENSIONS=[400,400],$</p>
+            <p class="Code_Indented">NAME='k = 0', EQN_USERDATA=0, $</p>
+            <p class="Code_Indented">TITLE='$\Re${LambertW}', XRANGE=[-1, 2])</p>
+            <p class="Code">p2r = PLOT('ex_plot_function', '2r', /OVERPLOT, $</p>
+            <p class="Code_Indented">NAME='k = -1', EQN_USERDATA=-1)</p>
+            <p class="Code">p3r = PLOT('ex_plot_function', '2g', /OVERPLOT, $</p>
+            <p class="Code_Indented">NAME='k = 1', EQN_USERDATA=1)</p>
+            <p class="Code">p4r = PLOT('ex_plot_function', '2b', /OVERPLOT, $</p>
+            <p class="Code_Indented">NAME='k = 2', EQN_USERDATA=2)</p>
+            <p class="Code">lg = LEGEND(/DATA, POSITION=[1.9, -4], LINESTYLE=6, SHADOW=0)</p>
+            <p>プロットは次のようになるはずです。</p>
+            <p>
+                <img src="../../../../img/03fa122826a77e00.png" alt="">
+            </p>
+            <p>ここでも、プロットをパンやズームでき、IDLは自動的に数式を更新します。</p>
+            <p>&nbsp;</p>
+            <h2>このシリーズのほかのトピック</h2>
+            <ul>
+                <li><a href="dynamicvis_contour.html">等高線の動的な可視化</a></li>
+                <li><a href="dynamicvis_surface.html">サーフェスの動的な可視化</a></li>
+            </ul>
+            <h2>関連項目</h2>
+            <p><a href="../../../../ref/call_function.html">CALL_FUNCTION</a>, <a href="../../../../ref/execute.html">EXECUTE</a>, <a href="../../../../ref/lambertw.html">LAMBERTW</a>, <a href="../../../../ref/legend.html">LEGEND</a>,&nbsp;<a href="../../../../ref/plot.html">PLOT</a> <!--[CDATA[ ]]--></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DynamicVis_Plot.html">https://www.nv5geospatialsoftware.com/docs/DynamicVis_Plot.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DynamicVis_Plot.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

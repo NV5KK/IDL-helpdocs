@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESTIMATOR_FILTER | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/E/ESTIMATOR_FILTER.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ESTIMATOR_FILTER.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="E_841667181_1035909"></a><a name="E_841667181_17913"></a>ESTIMATOR_FILTER</h1>
+            <p>ESTIMATOR_FILTER関数は、1チャンネルの画像に、順序統計量に基づくノイズ除去のフィルタを適用します。</p>
+            <p>推定量のフィルタは、画像の各ピクセルについて、その近傍のピクセルを解析します。この近傍について順序統計量の推定量を計算し、ピクセルをその結果に置き換えます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>estimator_filter.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = ESTIMATOR_FILTER( <i>ImageData</i>, <i>Width</i> [,&nbsp;<i>Height</i>] [,&nbsp;<a href="#E_841667181_1035945">INVALID</a>=<i>value</i>] [,&nbsp;/<a href="#E_841667181_1035950">MEDIAN</a>] [,&nbsp;/<a href="#E_841667181_1035960">MIDPOINT</a>] [,&nbsp;<a href="#E_841667181_1035970">MISSING</a>=<i>value</i>] [,&nbsp;/<a href="#E_841667181_1035979">NAN</a>] [,&nbsp;<a href="#E_841667181_1035983">TRUNCATE</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>フィルタを適用した画像を含む配列を返します。この配列は、<i>ImageData</i>と同じ次元とタイプです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">ImageData</h3>
+            <p>入力画像のピクセル値を含む2次元配列です。</p>
+            <h3 class="Argument">Width</h3>
+            <p>2次元の近傍の幅。近傍はピクセルを中心とするので、この値は正の奇数でなければなりません。</p>
+            <h3 class="Argument">Height</h3>
+            <p>2次元の近傍の高さ。近傍はピクセルを中心とするので、この値は正の奇数でなければなりません。この値を省略すると、<i>Height</i>は<i>Width</i>に設定され、正方形の近傍になります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="E_841667181_1035945"></a><a name="E_841667181_54396"></a>INVALID</h3>
+            <p>このキーワードには、<i>ImageData</i>の中の欠損データまたは無効なデータを示すのに使う、<i>ImageData</i>と同じタイプのスカラ値を設定します。要素の近傍の平均を計算するとき、欠損データは無視されます。<i>Result</i>では、欠損した要素は、その要素の近傍の中のほかのすべての有効な点の平均に置き換えられます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>INVALIDキーワードはNANキーワードと同じ効果がありますが、欠損値のあるバイト型や整数型のデータに役立ちます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>INVALIDキーワードは単純な比較で値を無視するので、NaNに設定しないでください。浮動小数点のデータでは、INVALIDキーワードとNANキーワードを同時に使って、ユーザ定義の値とNaNやInfinityの値の両方を除外できます。</p>
+            <h3 class="Keyword"><a name="E_841667181_1035950"></a><a name="E_841667181_43050"></a>MEDIAN</h3>
+            <p>このキーワードを設定すると、ピクセルを近傍の中央値に置き換えます。中央値を使うと、ぼかしを生じさせずに、単極性と双極性のインパルスノイズ（ごま塩ノイズとも呼ばれます）を減らせます。</p>
+            <p>ピクセルƒ(<i>x</i>,<i>y</i>)を囲む<i>m x n</i>の近傍を<i>S<sub>x,y</sub></i>とすると、中央値のピクセルは次の式で与えられます。</p>
+            <p>
+                <img src="../img/56189cc087191db0.jpg" alt="">
+            </p>
+            <h3 class="Keyword"><a name="E_841667181_1035960"></a><a name="E_841667181_25271"></a>MIDPOINT</h3>
+            <p>このキーワードを設定すると、ピクセルを近傍の中点の値に置き換えます。中点の推定量を使うと、ガウスノイズを減らせます。</p>
+            <p>ピクセルƒ(<i>x</i>,<i>y</i>)を囲む<i>m x n </i>の近傍を<i>S<sub>x,y</sub></i>とすると、中点のピクセルは次の式で与えられます。</p>
+            <p>
+                <img src="../img/f8636df6d8eb1ac0.jpg" alt="">
+            </p>
+            <h3 class="Keyword"><a name="E_841667181_1035970"></a><a name="E_841667181_87358"></a>MISSING</h3>
+            <p>このキーワードには、欠損データの代わりに使う値を設定します。このキーワードは、<a href="#E_841667181_1035945">INVALID</a>キーワードまたは<a href="#E_841667181_1035979">NAN</a>キーワードを設定した場合にだけ使われます。</p>
+            <h3 class="Keyword"><a name="E_841667181_1035979"></a><a name="E_841667181_85410"></a>NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEEの浮動小数点値<i>NaN</i>または<i>Infinity</i>があるかどうかを確認します。値が<i>NaN</i>または<i>Infinity</i>のピクセルは、欠損データとして扱われます。要素の近傍の平均を計算するとき、欠損データは無視されます。<i>Result</i>では、欠損した要素は、その要素の近傍の中のほかのすべての有効な点の平均に置き換えられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>入力の配列に<i>NaN</i>または<i>Infinity</i>の値が含まれる可能性がある場合は、ESTIMATOR_FILTERを必ずNANキーワードを付けて呼び出してください。</p>
+            <h3 class="Keyword"><a name="E_841667181_1035983"></a><a name="E_841667181_21695"></a>TRUNCATE</h3>
+            <p>このキーワードには、各近傍のトリム平均（アルファトリム平均）で、データ全体のうち取り除く割合を、0～100の値で設定します。</p>
+            <p>キーワードの値を<i>d</i>とすると、このフィルタは、大きいほうの<i>d/2</i>%の値と小さいほうの<i>d/2</i>%の値を取り除き、残りの近傍の値の平均を計算します。<i>d</i>=0の場合、このフィルタは算術平均のフィルタと同じになり、<i>d</i>=100の場合は、中央値の推定量のフィルタと同じになります。</p>
+            <p>ピクセルƒ(<i>x</i>,<i>y</i>)を囲む<i>m x n</i>の近傍<i>S<sub>x,y</sub></i>から、大きいほうと小さいほうの<i>d/2</i>%の値を取り除いたものをS′<sub class="italic">x,y</sub>とすると、トリム平均は次の式で与えられます。</p>
+            <p>
+                <img src="../img/4d1cb97f1c095ef1.jpg" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、画像に単極性のインパルス（ソルト）ノイズを加え、MEDIANキーワードを指定したESTIMATOR_FILTERでフィルタを適用します。</p>
+            <p>まず、ファイルを読み込み、画像にノイズを加えます。</p>
+            <p class="Code">; Read the PNG file<br>file = FILEPATH('moon_landing.png', SUBDIR=['examples','data'])<br>imageOriginal = READ_PNG(file)<br><br>; Generate some unipolar impulse (salt) noise<br>noise = RANDOMN(SYSTIME(/SECONDS), 300, 300, /UNIFORM)<br>noise[WHERE(noise LE .95)] = 0<br>noise[WHERE(noise GT .95)] = 255<br>imageNoise = imageOriginal+noise &lt; 255 &gt; 0<br><br>; Filter with 3x3 median filter<br>imageFiltered = ESTIMATOR_FILTER(imageNoise, 3, /MEDIAN)</p>
+            <p>次に、結果を表示します。</p>
+            <p class="Code">; Find the image dimensions so we can display three of them<br>; side by side in an iImage iTool<br>dims = [(SIZE(imageOriginal))[1]*3, $<br>&nbsp;&nbsp;&nbsp;(SIZE(imageOriginal))[2]*1+120]<br><br>; Display the original, noise-added, and filtered images<br>IIMAGE, imageOriginal, VIEW_GRID=[3,1], $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Original Image', $<br>&nbsp;&nbsp;&nbsp;DIMENSIONS=dims, WINDOW_TITLE='ESTIMATOR_FILTER Example', $<br>&nbsp;&nbsp;&nbsp;/NO_SAVEPROMPT<br>IIMAGE, imageNoise, /VIEW_NEXT, VIEW_TITLE='Added Noise'<br>IIMAGE, imageFiltered, /VIEW_NEXT, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Using ESTIMATOR_FILTER, /MEDIAN'<br>; Increase the text size<br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <p>&nbsp;</p>
+            <p>
+                <img src="../img/471826a4ee4afaf4.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>次の例では、画像に一様ノイズを加え、MIDPOINTキーワードを指定したESTIMATOR_FILTERでフィルタを適用します。</p>
+            <p class="Code">; Read the PNG file<br>file = FILEPATH('moon_landing.png', SUBDIR=['examples','data'])<br>imageOriginal = READ_PNG(file)<br><br>; Generate some uniform noise<br>noise = randomn(SYSTIME(/SECONDS), 512, 512, /UNIFORM)*150<br>noise = FIX(noise-75)<br>imageNoise = imageOriginal + noise &lt; 255 &gt; 0<br><br>; Filter with 3x3 midpoint filter<br>imageFiltered = ESTIMATOR_FILTER(imageNoise, 3, $<br>&nbsp;&nbsp;&nbsp;/MIDPOINT)<br><br>; Find the image dimensions so we can display three of them<br>; side by side in an iImage iTool<br>dims = [(SIZE(imageOriginal))[1]*3, $<br>&nbsp;&nbsp;&nbsp;(SIZE(imageOriginal))[2]*1+120]<br><br>; Display the original, noise-added, and filtered images<br>IIMAGE, imageOriginal, VIEW_GRID=[3,1], $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Original Image', $<br>&nbsp;&nbsp;&nbsp;DIMENSIONS=dims, WINDOW_TITLE='ESTIMATOR_FILTER Example', $<br>&nbsp;&nbsp;&nbsp;/NO_SAVEPROMPT<br>IIMAGE, imageNoise, /VIEW_NEXT, VIEW_TITLE='Added Noise'<br>IIMAGE, imageFiltered, /VIEW_NEXT, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Using ESTIMATOR_FILTER, /MIDPOINT'<br>; Increase the text size<br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <h3>例3</h3>
+            <p>次の例では、画像に一様ノイズと単極性のインパルスノイズを混ぜて加え、TRUNCATEキーワードを指定したESTIMATOR_FILTERでフィルタを適用します。</p>
+            <p>まず、ファイルを読み込み、画像にノイズを加えます。</p>
+            <p class="Code">; Read the PNG file<br>file = FILEPATH('moon_landing.png', SUBDIR=['examples','data'])<br>imageOriginal = READ_PNG(file)<br><br>; Generate a mixture of uniform noise and unipolar impulse noise<br>noise = randomn(SYSTIME(/seconds), 512, 512, /UNIFORM)<br>noise[WHERE(noise GT .98)] = 255<br>noise[WHERE(noise LE .98)] *= 75<br>imageNoise = imageOriginal + noise &lt; 255 &gt; 0<br><br>; Filter with a 50% 3x3 truncated mean filter<br>imageFiltered = ESTIMATOR_FILTER(imageNoise, 3, $<br>&nbsp;&nbsp;&nbsp;TRUNCATE=50)</p>
+            <p>次に、結果を表示します。</p>
+            <p class="Code">; Find the image dimensions so we can display three of them<br>; side by side in an iImage iTool<br>dims = [(SIZE(imageOriginal))[1]*3, $<br>&nbsp;&nbsp;&nbsp;(SIZE(imageOriginal))[2]*1+120]<br><br>; Display the original, noise-added, and filtered images<br>IIMAGE, imageOriginal, VIEW_GRID=[3,1], $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Original Image', $<br>&nbsp;&nbsp;&nbsp;DIMENSIONS=dims, WINDOW_TITLE='ESTIMATOR_FILTER Example', $<br>&nbsp;&nbsp;&nbsp;&nbsp;/NO_SAVEPROMPT<br>IIMAGE, imageNoise, /VIEW_NEXT, VIEW_TITLE='Added Noise'<br>IIMAGE, imageFiltered, /VIEW_NEXT, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Using ESTIMATOR_FILTER, /TRUNCATE'<br>; Increase the text size<br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p>IDLのインストール先の<code>help/pdf</code>ディレクトリにある「Overview of Image Processing」（<i>Image Processing in IDL</i>）, <a href="mean_filter.html">MEAN_FILTER</a>, <a href="bandpass_filter.html">BANDPASS_FILTER</a>, <a href="bandreject_filter.html">BANDREJECT_FILTER</a>, <a href="wiener_filter.html#W_811389549_1250099">WIENER_FILTER</a>, <a href="least_squares_filter.html#L_826528365_1072970">LEAST_SQUARES_FILTER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ESTIMATOR_FILTER.html">https://www.nv5geospatialsoftware.com/docs/ESTIMATOR_FILTER.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ESTIMATOR_FILTER.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

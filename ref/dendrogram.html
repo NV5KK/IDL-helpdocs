@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DENDROGRAM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DENDROGRAM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DENDROGRAM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="D_843829869_1032476"></a>DENDROGRAM</h1>
+            <p>DENDROGRAMプロシージャは、通常はCLUSTER_TREE関数で作成した、階層的な木構造のクラスタから樹状図を構成し、樹状図の可視化に使える頂点と連結性の組を返します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>dendro_plot.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Given a set of points in two-dimensional space.<br>m&nbsp;=&nbsp;20<br>DATA&nbsp;=&nbsp;7*RANDOMN(-1, 2, m)<br><br>; Compute the Euclidean distance between each point.<br>distance&nbsp;=&nbsp;DISTANCE_MEASURE(data)<br><br>; Compute the cluster analysis.<br>clusters&nbsp;=&nbsp;CLUSTER_TREE(distance, linkdistance, LINKAGE=2)<br><br>; Create the dendrogram.<br>DENDROGRAM, clusters, linkdistance, outverts, outconn, $<br>&nbsp;&nbsp;&nbsp;LEAFNODES&nbsp;=&nbsp;LEAFNODES<br><br>PRINT, STRTRIM(LEAFNODES, 2)<br><br>OPOLY&nbsp;=&nbsp;OBJ_NEW('IDLgrPolyline', outverts, $<br>&nbsp;&nbsp;&nbsp;POLYLINES&nbsp;=&nbsp;outconn)<br>LOC&nbsp;=&nbsp;FLTARR(2, m)<br>LOC[0, *]&nbsp;=&nbsp;FINDGEN(m)<br>OTEXT&nbsp;=&nbsp;OBJ_NEW('IDLgrText', STRTRIM(LEAFNODES,2), $<br>&nbsp;&nbsp;&nbsp;ALIGNMENT&nbsp;=&nbsp;1, VERTICAL_ALIGN&nbsp;=&nbsp;0.5, $<br>&nbsp;&nbsp;&nbsp;BASELINE&nbsp;=&nbsp;[0,1,0], UPDIR&nbsp;=&nbsp;[-1,0,0], $<br>&nbsp;&nbsp;&nbsp;CHAR_DIM&nbsp;=&nbsp;[1,1], LOCATIONS&nbsp;=&nbsp;loc)<br>OAXIS&nbsp;=&nbsp;OBJ_NEW('IDLgrAxis', 1, /EXACT, $<br>&nbsp;&nbsp;&nbsp;LOCATION&nbsp;=&nbsp;[-1,0,0], RANGE&nbsp;=&nbsp;[0, MAX(linkdistance)])<br>OAXIS&nbsp;-&gt;&nbsp;GetProperty, TICKTEXT&nbsp;=&nbsp;oTick<br>OTICK&nbsp;-&gt;&nbsp;SetProperty, CHAR_DIM&nbsp;=&nbsp;[1,1]<br>OMODEL&nbsp;=&nbsp;OBJ_NEW('IDLgrModel')<br>OMODEL&nbsp;-&gt;&nbsp;Add, oPoly<br>OMODEL&nbsp;-&gt;&nbsp;Add, oText<br>OMODEL&nbsp;-&gt;&nbsp;Add, oAxis<br>XOBJVIEW, oModel<br></p>
+            <p>このコードを実行すると、IDLは次のように出力します。</p>
+            <p class="Code">4 15 1 2 11 6 9 14 17 0 3 10 16 7 12 8 18 19 5 13</p>
+            <p>
+                <img src="../img/e4db94fc2f0df560.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 6.000484px;" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">DENDROGRAM, <i>Clusters</i>, <i>Linkdistance</i>, <i>Outverts</i>, <i>Outconn </i>[,&nbsp;<a href="#D_843829869_1032898">LEAFNODES</a>=<i>variable</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Clusters</h3>
+            <p>クラスタのインデックスを含む2×(<i>m</i>-1)の入力の配列です。ここで、mは元のデータセットの項目の数です。この配列は、通常、CLUSTER_TREE関数の結果です。</p>
+            <h3 class="Argument">Linkdistance</h3>
+            <p>CLUSTER_TREE関数のLinkdistance引数で返される、クラスタの項目間の距離を含む(<i>m</i>-1)要素の入力のベクトルです。</p>
+            <h3 class="Argument">Outverts</h3>
+            <p>この引数には、樹状図を構成する浮動小数点数の頂点の2次元配列が格納される名前付き変数を設定します。</p>
+            <h3 class="Argument">Outconn</h3>
+            <p>この引数には、連結性の値の出力の配列が格納される名前付き変数を設定します。<i>Outverts</i>と<i>Outconn</i>の引数は、IDLgrPolylineに直接渡して、樹状図を作成できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="D_843829869_1032898"></a>LEAFNODES</h3>
+            <p>このキーワードに名前付き変数を設定すると、樹状図の中の葉のノードの順序を示す整数のベクトルが返されます。LEAFNODESキーワードは、樹状図のノードにラベルを付けるのに便利です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cluster_tree.html">CLUSTER_TREE</a>, <a href="distance_measure.html">DISTANCE_MEASURE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DENDROGRAM.html">https://www.nv5geospatialsoftware.com/docs/DENDROGRAM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DENDROGRAM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

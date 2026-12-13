@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXTRAC | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/E/EXTRAC.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EXTRAC.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="E_841667181_36106"></a><a name="E_841667181_72615"></a>EXTRAC </h1>
+            <p>EXTRAC関数は、配列またはベクタの指定した部分を返します。EXTRACの主な利点は、指定した部分の一部が配列の範囲外にある場合に、範囲外の要素に対して0を返すことです。通常、このような操作には、配列の添字の範囲（「:」演算子。<a href="../docs/creating-idl-programs/components-of-the-idl-language/array_subscript_ranges.html#arrays_3727706888_762145">配列の添字の範囲</a>を参照）を使うほうが効率的です。</p>
+            <p>EXTRACは、もともとPDP-11版のIDLの組み込みのシステムプロシージャで、互換性のために、初期のVAX/VMS版のIDLでもその形のまま残されていました。EXTRAC関数の用途のほとんどは、添字の範囲（例: X(10:15)）を使うと、より簡潔に書けます。EXTRACは、以前のバージョンと同じインタフェースを提供するライブラリの関数として書き直されています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>部分配列が配列の端を越えないことがわかっている場合は、EXTRACではなく配列の添字の範囲（「:」演算子）を使ってデータを取り出すほうが効率的です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>extrac.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>ベクタから要素を取り出します。</p>
+            <p class="Code">; Create a 1000 element floating-point vector with each element set </p>
+            <p class="Code">; to the value of its subscript:</p>
+            <p class="Code">A = FINDGEN(1000)</p>
+            <p class="Code">; Extract 300 points starting at A[200] and extending to A[499]:</p>
+            <p class="Code">B = EXTRAC(A, 200, 300)</p>
+            <p>次の例では、取り出した最初の50個の要素（<code>B[0]</code>～<code>B[49]</code>）はベクタの範囲外にあるので、0に設定されます。<code>B[50]</code>の値は<code>A[0]</code>の値と同じで、<code>B[51]</code>の値は<code>A[1]</code>の値の1と同じです。次のように入力します。</p>
+            <p class="Code">; Create a 1000 element vector:</p>
+            <p class="Code">A = FINDGEN(1000)</p>
+            <p class="Code">; Extract 50 elements, 49 of which lie outside the bounds of A:</p>
+            <p class="Code">B = EXTRAC(A, -50, 100)</p>
+            <p>次のコマンドは、多次元の配列でのEXTRACの使い方を示しています。</p>
+            <p class="Code">; Make a 64 by 64 array:</p>
+            <p class="Code">A = INTARR(64,64)</p>
+            <p class="Code">; Extract a 32 by 32 portion starting at A(20,30):</p>
+            <p class="Code">B = EXTRAC(A, 20, 30, 32, 32)</p>
+            <p>上の説明のとおり、前の行と同じ操作をするには、次のようにするほうがよい方法です。</p>
+            <p class="Code">; Use the array subscript operator instead of EXTRAC:</p>
+            <p class="Code">B = A(20:51, 30:61)</p>
+            <p>Aの20番目の列と32番目の行を取り出します。</p>
+            <p class="Code">; Extract 20th column of A:</p>
+            <p class="Code">B = EXTRAC(A, 19, 0, 1, 64)</p>
+            <p class="Code">; Extract 32nd row of A:</p>
+            <p class="Code">B = EXTRAC(A, 0, 31, 64, 1)</p>
+            <p>A(40,50)から始まる32 x 32の行列をAから取り出します。</p>
+            <p class="Code">; Note that those points beyond the boundaries of A are set to 0:</p>
+            <p class="Code">B = EXTRAC(A, 40, 50, 32, 32)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = EXTRAC( <i>Array</i>, <i>C<sub>1</sub></i>, <i>C<sub>2</sub></i>, ..., <i>C<sub>n</sub></i>, <i>S<sub>1</sub></i>, <i>S<sub>2</sub></i>, ..., <i>S<sub>n </sub></i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>引数の配列の、任意の長方形の部分行列または一部を返します。</p>
+            <h2 class="API"><a name="E_841667181_758769"></a><a name="E_841667181_758769_PageTOC_EXTRAC_"></a>引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>部分配列をコピーする元の配列。</p>
+            <h3 class="Argument">C<sub><i>i</i></sub></h3>
+            <p>部分配列の、<i>Array</i>での開始の添字。<i>Array</i>の各次元について、<i>C<sub>i</sub></i>を1つずつ指定します。これらの引数は整数でなければなりません。</p>
+            <h3 class="Argument">S<sub><i>i</i></sub></h3>
+            <p>各次元のサイズ。結果の次元は(<i>S<sub>1</sub></i>, <i>S<sub>2</sub></i>, ..., <i>S<sub>n</sub></i>)になります。<i>Array</i>の各次元について、<i>S<sub>i</sub></i>を1つずつ指定します。これらの引数は負でない値でなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/array_subscript_ranges.html#arrays_3727706888_762145">配列の添字の範囲</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EXTRAC.html">https://www.nv5geospatialsoftware.com/docs/EXTRAC.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EXTRAC.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

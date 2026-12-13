@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERIVSIG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DERIVSIG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DERIVSIG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="D_843829869_757924"></a><a name="D_843829869_22668"></a>DERIVSIG </h1>
+            <p>DERIVSIG関数は、<i>X</i>と<i>Y</i>のパラメータの推定誤差の標準偏差を使って、DERIV関数で求めた導関数の不確かさの標準偏差を計算します。</p>
+            <p>標準偏差は、誤差の伝播の方法を使って計算します。それぞれが標準偏差σ<sub>u</sub>、σ<sub>v</sub>、σ<sub>w</sub>の不確かさを持つ複数の変数の関数F(u, v, w)について、Fの標準偏差σの近似は次のように与えられます。</p>
+            <p>σ<sup>2</sup> ≈ σ<sub>u</sub><sup>2</sup> (∂F/∂u)<sup>2</sup> + σ<sub>v</sub><sup>2</sup> (∂F/∂v)<sup>2</sup> + σ<sub>w</sub><sup>2</sup> (∂F/∂w)<sup>2</sup></p>
+            <p>ここでは、交差項はすべて0である（つまり、u、v、wの不確かさは無相関である）と仮定しています。</p>
+            <p>DERIV関数では、（最初と最後の点を除く）すべての点での導関数は次のように与えられます。</p>
+            <p>y' = F(x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub>,  y<sub>0</sub>,  y<sub>1</sub>,  y<sub>2</sub>) =  y<sub>0</sub>x<sub>12</sub>/(x<sub>01</sub>x<sub>02</sub>) + y<sub>1</sub>(1/x<sub>12</sub> – 1/x<sub>01</sub>) – y<sub>2</sub>x<sub>01</sub>/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>ここで、x<sub>01</sub> = x<sub>0</sub> – x<sub>1</sub>、x<sub>02</sub> = x<sub>0</sub> – x<sub>2</sub>、x<sub>12</sub> = x<sub>1</sub> – x<sub>2</sub>です。</p>
+            <p>誤差の推定値σ<sup>2</sup>は、Fの各変数について偏導関数を求め、その変数の誤差の推定値を掛けて、その2乗の和を求めて計算します。</p>
+            <p><i>Y</i>の値が等間隔で、<i>X</i>の位置に誤差がない場合、式は次のようになります。</p>
+            <p>σ<sup>2</sup> = (σ<sub>y0</sub><sup>2</sup> + σ<sub>y2</sub><sup>2</sup>)/4</p>
+            <p><i>Y</i>の値が等間隔ではない（<i>X</i>の位置の間隔が同じでない）が、Xの値には誤差がない場合、誤差の式は次のようになります。</p>
+            <p>σ<sup>2</sup> = σ<sub>y0</sub><sup>2</sup> [x<sub>12</sub>/(x<sub>01</sub>x<sub>02</sub>)]<sup>2</sup> + σ<sub>y1</sub><sup>2</sup> [1/x<sub>12</sub> – 1/x<sub>01</sub>]<sup>2</sup> + σ<sub>y2</sub><sup>2</sup> [x<sub>01</sub>/(x<sub>02</sub>x<sub>12</sub>)]<sup>2</sup></p>
+            <p>上の式は、最初と最後の点を除く、Yのすべての点で有効です。最初と最後の点の式については、<code>lib</code>サブディレクトリにある<code>derivsig.pro</code>のソースコードを参照してください。</p>
+            <p>最後に、<i>X</i>と<i>Y</i>の両方の値に誤差がある場合は、x<sub>0</sub>、x<sub>1</sub>、x<sub>2</sub>、y<sub>0</sub>、y<sub>1</sub>、y<sub>2</sub>の6つの変数すべてについて偏導関数を計算する必要があります。詳しくは、ソースコードを参照してください。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>derivsig.pro</code>にあります。</p>
+            <p>DERIVSIGを使った詳しい例については、<a href="deriv.html">DERIV</a>関数を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = DERIVSIG( [ <i>X</i>, <i>Y</i>, <i>Sigx</i> ] <i>Sigy</i> ) </p>
+            <h2 class="API">戻り値</h2>
+            <p>導関数の不確かさの標準偏差を含む1次元配列を返します。<i>Result</i>の各値は、DERIV関数の結果の対応する値の不確かさを示します。入力の引数のいずれかが倍精度の場合、結果は倍精度になります。それ以外の場合、結果は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>DERIVに渡した、Xの位置を含むデータの1次元配列です。<i>X</i>、<i>Y</i>、<i>Sigx</i>を省略すると、<i>Y</i>の点は等間隔で、<i>X</i>の位置に誤差がないとみなされます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>DERIVに渡した、Yの値を含むデータの1次元配列です。</p>
+            <h3 class="Argument">Sigx</h3>
+            <p><i>X</i>の値の標準偏差を含むスカラまたは1次元配列です。横座標が正確な場合は0.0を使います。</p>
+            <h3 class="Argument">Sigy</h3>
+            <p><i>Y</i>の標準偏差を含むスカラまたは1次元配列です。ほかの引数を省略する場合、<i>Sigy</i>はベクトルである必要があります。<i>X</i>、<i>Y</i>、<i>Sigx</i>を指定する場合は、ベクトルとスカラのどちらでもかまいません。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>不等間隔のデータに対するアルゴリズムの精度を改善</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>F. B. Hildebrand, <i>Introduction to Numerical Analysis</i>, <i>2nd ed.</i>, Dover Books, 1987, p. 85.</p>
+            <p>P.R. Bevington and D. K. Robinson, <i>Data Analysis and Reduction for the Physical Sciences, 3rd ed.</i>, McGraw-Hill, 2002, p. 39.</p>
+            <p><a name="D_843829869_997312"></a><a name="D_843829869_997312_PageTOC_DERIVSIG_"></a>
+            </p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="deriv.html">DERIV</a>, <a href="int_tabulated.html">INT_TABULATED</a>, <a href="qromb.html">QROMB</a>, <a href="qromo.html">QROMO</a>, <a href="qsimp.html">QSIMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DERIVSIG.html">https://www.nv5geospatialsoftware.com/docs/DERIVSIG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DERIVSIG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

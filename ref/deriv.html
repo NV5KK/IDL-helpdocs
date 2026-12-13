@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERIV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DERIV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DERIV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="D_843829869_1032874"></a><a name="D_843829869_75359"></a>DERIV </h1>
+            <p>DERIV関数は、3点（2次）のラグランジュ補間を使って、等間隔または不等間隔のデータの配列の導関数を計算します。</p>
+            <p>データの中の隣り合う3点のX座標を[x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub>]、Y座標を[y<sub>0</sub>, y<sub>1</sub>, y<sub>2</sub>]とすると、3点のラグランジュ補間多項式は次のように定義されます。</p>
+            <p>y = y<sub>0</sub>(x – x<sub>1</sub>)(x – x<sub>2</sub>)/[(x<sub>0</sub> – x<sub>1</sub>)(x<sub>0</sub> – x<sub>2</sub>)] +</p>
+            <p>&nbsp;&nbsp;&nbsp;y<sub>1</sub>(x – x<sub>0</sub>)(x – x<sub>2</sub>)/[(x<sub>1</sub> – x<sub>0</sub>)(x<sub>1</sub> – x<sub>2</sub>)] +</p>
+            <p>&nbsp;&nbsp;y<sub>2</sub>(x – x<sub>0</sub>)(x – x<sub>1</sub>)/[(x<sub>2</sub> – x<sub>0</sub>)(x<sub>2</sub> – x<sub>1</sub>)]</p>
+            <p>これは次のように書き直せます。</p>
+            <p>y = y<sub>0</sub>(x – x<sub>1</sub>)(x – x<sub>2</sub>)/(x<sub>01</sub>x<sub>02</sub>) – y<sub>1</sub>(x – x<sub>0</sub>)(x – x<sub>2</sub>)/(x<sub>01</sub>x<sub>12</sub>) + y<sub>2</sub>(x – x<sub>0</sub>)(x – x<sub>1</sub>)/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>ここで、x<sub>01</sub> = x<sub>0</sub> – x<sub>1</sub>、x<sub>02</sub> = x<sub>0</sub> – x<sub>2</sub>、x<sub>12</sub> = x<sub>1</sub> – x<sub>2</sub>です。</p>
+            <p>xについて微分すると、次のようになります。</p>
+            <p>y' = y<sub>0</sub>(2x – x<sub>1</sub> – x<sub>2</sub>)/(x<sub>01</sub>x<sub>02</sub>) – y<sub>1</sub>(2x – x<sub>0</sub> – x<sub>2</sub>)/(x<sub>01</sub>x<sub>12</sub>) + y<sub>2</sub>(2x – x<sub>0</sub> – x<sub>1</sub>)/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>&nbsp;</p>
+            <p>DERIV関数は、離散的な<i>X</i>の位置と<i>Y</i>の値の組から、すべての<i>X</i>の位置での導関数を計算します。たとえば、（最初と最後の点を除く）すべての<i>X</i>の位置について、導関数y'は、x = x<sub>1</sub>を代入して計算します。</p>
+            <p>y' = y<sub>0</sub>x<sub>12</sub>/(x<sub>01</sub>x<sub>02</sub>) + y<sub>1</sub>(1/x<sub>12</sub> – 1/x<sub>01</sub>) – y<sub>2</sub>x<sub>01</sub>/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>最初の点は、x = x<sub>0</sub>で計算します。</p>
+            <p>y' = y<sub>0</sub>(x<sub>01</sub> + x<sub>02</sub>)/(x<sub>01</sub>x<sub>02</sub>) – y<sub>1</sub>x<sub>02</sub>/(x<sub>01</sub>x<sub>12</sub>) + y<sub>2</sub>x<sub>01</sub>/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>最後の点は、x = x<sub>2</sub>で計算します。</p>
+            <p>y' = –y<sub>0</sub>x<sub>12</sub>/(x<sub>01</sub>x<sub>02</sub>) + y<sub>1</sub>x<sub>02</sub>/(x<sub>01</sub>x<sub>12</sub>) – y<sub>2</sub>(x<sub>02</sub> + x<sub>12</sub>)/(x<sub>02</sub>x<sub>12</sub>)</p>
+            <p>&nbsp;</p>
+            <p>等間隔の値の配列Y[0...N–1]では、3点のラグランジュ補間は次のようになります。</p>
+            <p>Y'[0] = (–3*Y[0] + 4*Y[1] – Y[2]) / 2</p>
+            <p>Y'[i] = (Y[i+1] – Y[i–1]) / 2    <i> ; i = 1...N–2</i></p>
+            <p>Y'[N–1] = (3*Y[N–1] – 4*Y[N–2] + Y[N–3]) / 2</p>
+            <p>このルーチンはIDL言語で書かれています。上記のすべての式について詳しくは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>deriv.pro</code>のソースコードを参照してください。</p>
+            <h2 class="API"><a name="D_843829869_1077982"></a><a name="D_843829869_757896_PageTOC_DERIV_"></a>例</h2>
+            <p><code>sin</code>関数の導関数を計算します。</p>
+            <p class="Code">x = [0:10:0.01]</p>
+            <p class="Code">y = sin(x)</p>
+            <p class="Code">dy = DERIV(x, y)</p>
+            <p class="Code">help, dy</p>
+            <p class="Code">print, max(abs(dy - cos(x)))</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">DY              FLOAT     = Array[1001]</p>
+            <p class="Code">3.33786e-005</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = DERIV([<i>X</i>,]<i> Y</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Y</i>の導関数を含む値の1次元配列を返します。<i>X</i>と<i>Y</i>のどちらかが倍精度の場合、結果は倍精度になります。それ以外の場合、結果は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>Xの位置を含むデータの1次元配列です。<i>X</i>を省略すると、<i>Y</i>の点は等間隔とみなされます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>Yの値を含むデータの1次元配列です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>理論と例を追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">もう1つの例</h2>
+            <p><img src="../img/df5d09c2929f3b7b.png" style="float: right;" alt="">ここでは、ガウス分布の乱数のノイズを加えた関数x<sup>3</sup> – x<sup>2</sup> + 1の導関数を計算します。次に、<a href="derivsig.html">DERIVSIG</a>を使って誤差の推定値を計算します。最後に、導関数のエラーバーのプロットを作成し、理論上の導関数3x<sup>2</sup> – 2xを重ねてプロットします。</p>
+            <p class="Code">x = [-1:2:0.1]</p>
+            <p class="Code">y = x^3 - x^2 + 1 + 0.1*randomn(2,n_elements(x))</p>
+            <p class="Code">dy = DERIV(x, y)</p>
+            <p class="Code">sigd = DERIVSIG(x, y, 0, 0.1)</p>
+            <p class="Code">p = ERRORPLOT(x, dy, sigd, 'o', /SYM_FILLED, $</p>
+            <p class="Code_Indented">AXIS_STYLE=1, DIM=[300,300], $</p>
+            <p class="Code_Indented">XRANGE=[-1.1,2.1], $</p>
+            <p class="Code_Indented">XTITLE='x', YTITLE='dy/dx', $</p>
+            <p class="Code_Indented">TITLE='Error bars are 1$\sigma$ uncertainty')</p>
+            <p class="Code">p = PLOT('3*x^2 - 2*x', /OVERPLOT)</p>
+            <p class="Code">print, CORRELATE(dy, 3*x^2 - 2*x)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.940621</p>
+            <h2 class="API">参考文献</h2>
+            <p>F. B. Hildebrand, <i>Introduction to Numerical Analysis</i>, <i>2nd ed.</i>, Dover Books, 1987, p. 85.</p>
+            <p>P.R. Bevington and D. K. Robinson, <i>Data Analysis and Reduction for the Physical Sciences, 3rd ed.</i>, McGraw-Hill, 2002, p. 39.</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="derivsig.html">DERIVSIG</a>, <a href="int_tabulated.html">INT_TABULATED</a>, <a href="qromb.html">QROMB</a>, <a href="qromo.html">QROMO</a>, <a href="qsimp.html">QSIMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DERIV.html">https://www.nv5geospatialsoftware.com/docs/DERIV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DERIV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

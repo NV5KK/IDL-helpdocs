@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFT_POWERSPECTRUM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FFT_PowerSpectrum.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FFT_PowerSpectrum.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">FFT_POWERSPECTRUM</h1>
+            <p>FFT_POWERSPECTRUM関数は、配列の片側パワースペクトル密度（フーリエパワースペクトル）を計算します。</p>
+            <p>パワースペクトルは、入力の信号の配列について、信号のパワー（単位時間あたりのエネルギー）のうち、指定した周波数のビンに入る部分を計算します。パワーは、信号の2乗の平均として計算されます。周波数領域では、これはFFTの大きさの2乗です。</p>
+            <h4>注</h4>
+            <ol>
+                <li value="1">正の周波数と負の周波数は同じ振幅を持つので、フーリエ振幅<i>A</i>は、フーリエ変換<i>F</i>の絶対値の2倍として計算されます。振幅1の正弦波では、フーリエ振幅のピークとして1が返されます。</li>
+                <li value="2">パワースペクトルは、<i>A</i><sup>2</sup>/2として計算されます。振幅1の正弦波では、パワーのピークとして0.5が返されます。</li>
+                <li value="3">このとき、（周波数0の項を除く）パワーの合計は、配列の分散に等しくなります（Nを点の数として、(N-1)/Nの係数の違いを除きます）。</li>
+                <li value="4">Nが偶数の場合、（ナイキスト周波数にある）最後の要素のフーリエ振幅は<i>A</i> = √2<i>F</i>となり、パワーは<i>A</i><sup>2</sup>/2 = <i>F</i><sup>2</sup>になります。これは、長さが偶数の信号では、ナイキスト周波数がフーリエ変換に1回しか現れないためです。</li>
+            </ol>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>fft_powerspectrum.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、2つの周波数成分を指定した、ノイズを含む正弦波の信号のパワースペクトルをプロットします。</p>
+            <p class="Code">; Specify the time interval </p>
+            <p class="Code">dt = 1/16000.</p>
+            <p class="Code">; Create an array of time indices</p>
+            <p class="Code">t = [0:3:dt]</p>
+            <p class="Code">; Create a signal with two frequencies</p>
+            <p class="Code">freq1 = 2100</p>
+            <p class="Code">freq2 = 6400</p>
+            <p class="Code">x = cos(2*!pi*t * freq1)+ sin(2*!pi*t * freq2)</p>
+            <p class="Code">; Add some random noise</p>
+            <p class="Code">x += randomn(seed, t.length)</p>
+            <p class="Code">; Compute the power spectrum of the signal</p>
+            <p class="Code">f = FFT_PowerSpectrum(x, dt, FREQ=freq, $</p>
+            <p class="Code_Indented">/TUKEY, WIDTH=0.01, SIGNIFICANCE=signif)</p>
+            <p class="Code">; Plot the results</p>
+            <p class="Code">p = PLOT(freq/1000, f, /YLOG, XTITLE='Frequency (kHz)')</p>
+            <p class="Code">p1 = PLOT(freq/1000, signif, '2r', /OVERPLOT)</p>
+            <p>IDLは次のプロットを作成します。</p>
+            <p>
+                <img src="../img/e5f2b4ea0bdb51c6.png" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FFT_POWERSPECTRUM(<i>Input</i> [, <i>dt</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Input</i>がN要素の配列の場合、<i>Result</i>は長さN/2 + 1のベクタです。</p>
+            <p><i>Input</i>が倍精度の場合、<i>Result</i>は計算した値を含む倍精度のベクタです。それ以外の場合、<i>Result</i>は単精度の浮動小数点のベクタです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Input</h3>
+            <p>長さNの時系列の値のベクタ。</p>
+            <h3 class="Argument">dt</h3>
+            <p>測定の時間間隔。指定しない場合は、デフォルト値の1.0を使います。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Argument">AMP</h3>
+            <p>名前付き変数を設定すると、このキーワードには、フーリエ振幅を含む長さN/2 + 1のベクタが入ります。</p>
+            <h3 class="Argument">BANDWIDTH</h3>
+            <p>名前付き変数を設定すると、このキーワードには、Tukeyの平滑化フィルタの幅が、周波数の単位で入ります。TUKEYを設定していない場合、このキーワードは効果がありません。</p>
+            <h3 class="Argument">DOF</h3>
+            <p>名前付き変数を設定すると、このキーワードには、有意性のためのカイ二乗分布の自由度が入ります。TUKEYの平滑化を使わない場合、この値は2.0です。TUKEYの平滑化を使う場合、値は2*N*BANDWIDTHです。</p>
+            <h3 class="Argument">FRACTION</h3>
+            <p>このキーワードを設定すると、Result/TOTAL(Result)として計算した、パワースペクトル密度の割合を返します。</p>
+            <h3 class="Argument">FREQ</h3>
+            <p>名前付き変数を設定すると、このキーワードには、パワースペクトル密度を評価した周波数のベクタが入ります。</p>
+            <h3 class="Argument">LAG</h3>
+            <p>有意性の値を計算するときに使う自己相関のラグの値。指定しない場合は、デフォルト値の0.0を使います。SIGNIFICANCEを使わない場合、このキーワードは効果がありません。</p>
+            <h3 class="Argument">PERIOD</h3>
+            <p>名前付き変数を設定すると、このキーワードには、パワースペクトル密度を評価した周期成分のベクタが入ります。Period[n] = 1/Freq[n]です。</p>
+            <h3 class="Argument">PHASE</h3>
+            <p>名前付き変数を設定すると、このキーワードには、フーリエ位相を含む長さN/2 + 1のベクタが入ります。</p>
+            <h3 class="Argument">SIG_LEVEL</h3>
+            <p>有意性の値を計算するときに使う有意水準。指定しない場合は、デフォルト値の0.05（5%）を使います。SIGNIFICANCEを使わない場合、このキーワードは効果がありません。</p>
+            <h3 class="Argument">SIGNIFICANCE</h3>
+            <p>名前付き変数を設定すると、このキーワードには、FREQの関数としての有意水準を含む、長さN/2 + 1のベクタが入ります。デフォルトの有意水準5%（信頼水準95%）は、ランダムな時系列では、5%の点が偶然にそのしきい値を超えることを意味します。</p>
+            <h3 class="Argument">TUKEY</h3>
+            <p>このキーワードを設定すると、Tukeyのフィルタを使って結果を平滑化します。デフォルトでは平滑化しません。</p>
+            <h3 class="Argument">WIDTH</h3>
+            <p>Tukeyのフィルタの実効的な幅。点の数Nに対する比で指定します。指定しない場合は、デフォルト値の0.02を使います。TUKEYを設定していない場合、このキーワードは効果がありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="fft.html">FFT</a>, <a href="a_correlate.html">A_CORRELATE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FFT_PowerSpectrum.html">https://www.nv5geospatialsoftware.com/docs/FFT_PowerSpectrum.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FFT_PowerSpectrum.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

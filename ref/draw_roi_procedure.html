@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRAW_ROI Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DRAW_ROI_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DRAW_ROI_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_882720"></a>DRAW_ROI Procedure</h1>
+            <p>DRAW_ROIプロシージャは、1つの領域または領域のグループを、現在のダイレクトグラフィックスのデバイスに描画します。各ROIの描画に使うプリミティブは、指定したIDLanROIオブジェクトのTYPEプロパティに基づいて決まります。TYPEプロパティでは、点、ポリライン、塗りつぶしたポリゴンのいずれかを選びます。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_882806"></a>例</h2>
+            <p>次の例では、画像を表示し、関心領域のデータを収集します。得られたROIは、塗りつぶしたポリゴンとして表示されます。</p>
+            <p class="Code">PRO roi_ex<br>; Load and display an image.<br>img=READ_DICOM(FILEPATH('mr_knee.dcm',SUBDIR=['examples','data'])) <br><br>WINDOW, 0, XSIZE = 256, YSIZE = 400<br>TV, img<br><br>XYOUTS, 20, 350, 'To create a region:', CHARSIZE=1.25, /DEVICE<br>XYOUTS, 20, 325, 'Left mouse: select points for a region', /DEVICE<br>XYOUTS, 20, 310, 'Right mouse: complete the region', /DEVICE<br>XYOUTS, 20, 285, '(Click right mouse before closing)', /DEVICE<br><br>; Create a polygon region object.<br>oROI = OBJ_NEW('IDLanROI', TYPE=2)<br><br>; Collect first vertex for the region.<br>CURSOR, xOrig, yOrig, /UP, /DEVICE<br>oROI-&gt;AppendData, xOrig, yOrig<br>PLOTS, xOrig, yOrig, PSYM=1, /DEVICE<br><br>;Continue to collect vertices for region until right mouse button.<br>x1 = xOrig<br>y1 = yOrig<br>while !MOUSE.BUTTON ne 4 do begin<br>   x0 = x1<br>   y0 = y1<br>   CURSOR, x1, y1, /UP, /DEVICE<br>   PLOTS, [x0,x1], [y0,y1], /DEVICE<br>   oROI-&gt;AppendData, x1, y1<br>endwhile<br>PLOTS, [x1,xOrig], [y1,yOrig], /DEVICE<br><br>; Draw the the region with a line fill.<br>DRAW_ROI, oROI, /LINE_FILL, SPACING=0.2, ORIENTATION=45, /DEVICE<br>END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">DRAW_ROI, <i>oROI</i> [, /<a href="#dg_routines_3604229493_882756">LINE_FILL</a>] [,&nbsp;<a href="#dg_routines_3604229493_882759">SPACING</a>=<i>value</i>]</p>
+            <p class="Syntax"><b>Graphics Keywords:</b>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315949">CLIP</a>=<i>[X<sub>0</sub></i>, <i>Y<sub>0</sub></i>, <i>X<sub>1</sub></i>, <i>Y<sub>1</sub></i><i>]</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_371352">COLOR</a>=<i>value</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315961">DATA</a>| , /<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_369990">DEVICE</a>| , /<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315963">NORMAL</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_331728">LINESTYLE</a>={0 | 1 | 2 | 3 | 4 | 5}] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_370050">NOCLIP</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_371352">COLOR</a>=<i>value</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315964">ORIENTATION</a>=<i>ccw_degrees_from_horiz</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_367154">PSYM</a>=<i>integer</i>{0 to 10}] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316061">SYMSIZE</a>=<i>value</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315956">T3D</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">oROI</h3>
+            <p>描画するIDLanROIオブジェクトへの参照。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_882756"></a>LINE_FILL</h3>
+            <p>このキーワードを設定すると、ポリゴンの領域を、デフォルトの単色の塗りつぶしではなく、平行線で塗りつぶします。線で塗りつぶす場合は、線の太さ、線種、向き、間隔をキーワードで指定できます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_882759"></a>SPACING</h3>
+            <p>ポリゴンの塗りつぶしに使う平行線の間隔（センチメートル単位）。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DRAW_ROI_Procedure.html">https://www.nv5geospatialsoftware.com/docs/DRAW_ROI_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DRAW_ROI_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

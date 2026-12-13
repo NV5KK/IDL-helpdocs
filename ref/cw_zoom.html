@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CW_ZOOM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CW_ZOOM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CW_ZOOM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CW_ZOOM </h1>
+            <p>CW_ZOOM関数は、2つの画像を表示する複合ウィジェットを作成します。一方のウィンドウには元の画像を、もう一方のウィンドウには元の画像の一部をズームしたものを表示します。ユーザは、ズームする領域の中心、ズームの倍率、補間の方式、ズームの中心を指示する方法を選べます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>cw_zoom.pro</code>にあります。</p>
+            <h3><a name="dg_routines_3604229493_881716"></a>CW_ZOOMの使い方</h3>
+            <p>CW_ZOOMウィジェットの値は、表示する、ズームしていない元の画像（2次元配列）です。CW_ZOOMウィジェットの内容を変更するには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, SET_VALUE = array</p>
+            <p>ここで、<code>id</code>はCW_ZOOMウィジェットのウィジェットID、<code>array</code>は画像の配列です。CW_ZOOMの値は、ウィジェットを表示するまで設定できません。CW_ZOOMのXSIZEとYSIZEのキーワードで設定する元のウィンドウのサイズは、入力の配列のサイズと同じである必要があることに注意してください。</p>
+            <p>CW_ZOOMが表示している現在のズームした画像を変数<code>array</code>に返すには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, GET_VALUE = array</p>
+            <h2 class="API">例</h2>
+            <p>次のコードの例は、CW_ZOOMウィジェットの使い方を示します。まず、イベントハンドラを作成します。ウィジェットの「Zoom」ボタンをクリックすると、IDLのhelpの出力がコンソールに表示されることに注意してください。</p>
+            <p class="Code">PRO widzoom_event, event</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.id, GET_UVALUE=uvalue</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CASE uvalue OF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'ZOOM': HELP, /STRUCT, event</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'DONE': WIDGET_CONTROL, event.top, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDCASE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>次に、ウィジェットのプログラムを作成します。</p>
+            <p class="Code">PRO widzoom</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;OPENR, lun, FILEPATH('people.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SUBDIR = ['examples','data']), /GET_LUN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;image=BYTARR(192,192, /NOZERO)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READU, lun, image</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FREE_LUN, lun</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;sz = SIZE(image)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;base=WIDGET_BASE(/COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;zoom=CW_ZOOM(base, XSIZE=sz[1], YSIZE=sz[2], UVALUE='ZOOM')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;done=WIDGET_BUTTON(base, VALUE='Done', UVALUE='DONE')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, zoom, SET_VALUE=image</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XMANAGER, 'widzoom', base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>これらのプログラムを入力したら、IDLのコマンドプロンプトで「widzoom」と入力して、ウィジェットアプリケーションを実行します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CW_ZOOM( <i>Parent</i> [,&nbsp;/<a href="#dg_routines_3604229493_881783">FRAME</a>] [,&nbsp;<a href="#dg_routines_3604229493_881786">MAX</a>=<i>scale</i>] [,&nbsp;<a href="#dg_routines_3604229493_881789">MIN</a>=<i>scale</i>] [,&nbsp;<a href="#dg_routines_3604229493_881792">RETAIN</a>={0 | 1 | 2}] [,&nbsp;<a href="#dg_routines_3604229493_881799">SAMPLE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_881802">SCALE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_881805">TAB_MODE</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_881842">TRACK</a>] [,&nbsp;<a href="#dg_routines_3604229493_881845">UNAME</a>=<i>string</i>] [,&nbsp;<a href="#dg_routines_3604229493_881852">UVALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_881855">XSIZE</a>=<i>width</i>] [,&nbsp;<a href="#dg_routines_3604229493_881858">X_SCROLL_SIZE</a>=<i>width</i>] [,&nbsp;<a href="#dg_routines_3604229493_881861">X_ZSIZE</a>=<i>zoom_width</i>] [,&nbsp;<a href="#dg_routines_3604229493_881864">YSIZE</a>=<i>height</i>] [,&nbsp;<a href="#dg_routines_3604229493_881867">Y_SCROLL_SIZE</a>=<i>height</i>] [,&nbsp;<a href="#dg_routines_3604229493_881870">Y_ZSIZE</a>=<i>zoom_height</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、新しく作成したズームのウィジェットのウィジェットIDを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Parent</h3>
+            <p>親ウィジェットのウィジェットIDです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881783"></a>FRAME</h3>
+            <p>これを設定すると、ウィジェットの周りに枠が描かれます。デフォルトはFRAME = 0です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881786"></a>MAX</h3>
+            <p>ズームの倍率の最大値で、1以上である必要があります。デフォルトは20です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881789"></a>MIN</h3>
+            <p>ズームの倍率の最小値で、1以上である必要があります。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881792"></a>RETAIN</h3>
+            <p>このキーワードに0、1、2のいずれかを設定して、両方のウィンドウのバッキングストアの扱い方を指定します。RETAIN=0は、バッキングストアを使わないことを指定します。RETAIN=1は、サーバまたはウィンドウシステムにバッキングストアを提供するよう要求します。RETAIN=2は、IDLが直接バッキングストアを提供することを指定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881799"></a>SAMPLE</h3>
+            <p>双一次補間を使うには0に、最近傍補間を使うには0以外の値に設定します。双一次補間のほうが品質の高い結果が得られますが、時間がかかります。デフォルトは0です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881802"></a>SCALE</h3>
+            <p>ズームした画像に使う、整数の倍率の初期値です。デフォルトはSCALE = 4です。倍率は1以上である必要があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881805"></a>TAB_MODE</h3>
+            <p>このキーワードには、下の表に示す値のいずれかを設定して、<b>Tab</b>キーでウィジェットの階層をどのように移動できるかを決めます。TAB_MODEの設定は、個々のウィジェットで明示的に設定しない限り、下位のベースと子ウィジェットに継承されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無効な（SENSITIVE=0）ウィジェットや、隠れている（MAP=0）ウィジェットには、タブで移動できません。</p>
+            <p>設定できる値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動も、ウィジェットからの移動も無効にします。これがデフォルトです。<a href="../docs/creating-idl-programs/creating-applications-in-idl/enhancing_widget_applica.html#Specifyi">TAB_MODEの値の継承</a>で説明しているように、子ウィジェットは親のベースのタブモードを自動的に継承します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>ウィジェットからの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのプラットフォームのウィジェットアプリケーションでは、タブ移動でどのウィジェットにフォーカスを移し、どのウィジェットからフォーカスを外すかは、Motifのライブラリが制御します。UNIXのプラットフォームでウィジェットアプリケーションを実行している場合、TAB_MODEキーワードの値は常に0で、変更しようとしても無視されます。タブ移動の動作はUNIXのプラットフォームによって大きく異なることがあるので、特定の動作がすべてのUNIXのシステムで同じになることを前提にしないでください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881842"></a>TRACK</h3>
+            <p>このキーワードを設定すると、元の画像の上でカーソルを動かしている間、イベントが連続して生成されます。設定しない場合、イベントはマウスのボタンを離したときにだけ生成されます。注: 遅いシステムでは、/TRACKの性能が不十分な場合があります。デフォルトは0です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881845"></a>UNAME </h3>
+            <p>このキーワードには、コードの中でウィジェットを識別するために使える文字列を設定します。特定の階層の各ウィジェットに名前を関連付けておくと、その名前を使ってウィジェットの階層を検索し、正しいウィジェットIDを取得できます。</p>
+            <p>ウィジェットの階層を検索するには、<a href="widget_info.html">WIDGET_INFO</a>関数をFIND_BY_UNAMEキーワードと一緒に使います。FIND_BY_UNAMEキーワードは指定した名前を持つ最初のウィジェットのIDを返すため、UNAMEはウィジェットの階層の中で一意にしてください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881852"></a>UVALUE</h3>
+            <p>ウィジェットに割り当てる「ユーザ値」です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881855"></a>XSIZE</h3>
+            <p>元の画像のウィンドウの幅（ピクセル単位）です。デフォルトはXSIZE = 500です。画像を正しく表示するには、XSIZEを元の画像の配列の幅に<i>必ず</i>設定してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881858"></a>X_SCROLL_SIZE</h3>
+            <p>元の画像の表示される部分の幅です。XSIZEキーワードで制御する実際の幅より小さくできます。デフォルトは0で、スクロールバーはありません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881861"></a>X_ZSIZE</h3>
+            <p>ズームした画像のウィンドウの幅です。デフォルトは250です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881864"></a>YSIZE</h3>
+            <p>元の画像のウィンドウの高さ（ピクセル単位）です。デフォルトは500です。画像を正しく表示するには、YSIZEを元の画像の配列の高さに<i>必ず</i>設定してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881867"></a>Y_SCROLL_SIZE</h3>
+            <p>元の画像の表示される部分の高さです。YSIZEキーワードで制御する実際の高さより小さくできます。デフォルトは0で、スクロールバーはありません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_881870"></a>Y_ZSIZE</h3>
+            <p>ズームした画像のウィンドウの高さです。デフォルトは250です。</p>
+            <h3><a name="dg_routines_3604229493_881873"></a>WIDGET_CONTROLとWIDGET_INFOのキーワード</h3>
+            <p>ほとんどの複合ウィジェットが返すウィジェットIDは、実際には複合ウィジェットのベースウィジェットのIDです。そのため、<a href="widget_control.html">WIDGET_CONTROL</a>と<a href="widget_info.html">WIDGET_INFO</a>のルーチンのキーワードのうち、ベースウィジェットに作用したりその情報を返したりするものの多くを、複合ウィジェットで使えます。</p>
+            <p>また、WIDGET_CONTROLのGET_VALUEとSET_VALUEのキーワードを使って、ズームのウィジェットの値を取得または設定できます。CW_ZOOMウィジェットの値は、表示する、ズームしていない元の画像（2次元配列）です。CW_ZOOMウィジェットの内容を変更するには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, SET_VALUE = array</p>
+            <p>ここで、<code>id</code>はCW_ZOOMウィジェットのウィジェットID、<code>array</code>は画像の配列です。CW_ZOOMの値は、ウィジェットを表示するまで設定できません。CW_ZOOMのXSIZEとYSIZEのキーワードで設定する元のウィンドウのサイズは、入力の配列のサイズと同じである必要があることに注意してください。</p>
+            <p>CW_ZOOMが表示している現在のズームした画像を変数<code>array</code>に返すには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, GET_VALUE = array</p>
+            <p>WIDGET_CONTROLとWIDGET_INFOを使った複合ウィジェットの制御について詳しくは、「Creating a Compound Widget」を参照してください。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_881891"></a>CW_ZOOMウィジェットが返すウィジェットイベント</h2>
+            <p>「Report Zoom to Parent」ボタンが押されると、このウィジェットは次の定義のイベント構造体を生成します。</p>
+            <p class="Code">event = {ZOOM_EVENT, ID:0L, TOP:0L, HANDLER:0L, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XSIZE:0L, YSIZE:0L, X0:0L, Y0:0L, X1:0L, Y1:0L }</p>
+            <p>これは、ズームした画像の大きさと、それに対応する元の画像の中の座標を示します。XSIZEとYSIZEのフィールドには、ズームした画像の大きさが入ります。X0とY0のフィールドには元の画像の左下隅の座標が、X1とY1のフィールドには元の画像の右上隅の座標が入ります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>TAB_MODEキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="zoom_procedure.html">ZOOM Procedure</a>, <a href="zoom_24_procedure.html">ZOOM_24 Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CW_ZOOM.html">https://www.nv5geospatialsoftware.com/docs/CW_ZOOM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CW_ZOOM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

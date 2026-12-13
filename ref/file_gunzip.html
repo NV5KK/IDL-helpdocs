@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_GUNZIP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_GUNZIP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_GUNZIP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">FILE_GUNZIP</h1>
+            <p>FILE_GUNZIPルーチンは、指定したGZIPの入力ファイルを展開し、展開したデータを新しいファイルまたはメモリに保存します。展開には、Jean-Loup GaillyとMark Adlerが作成したZLIBライブラリを使います。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションのlibサブディレクトリにあるファイル<code>file_gunzip.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードでは、IDLのexamplesディレクトリにある1つのASCIIテキストファイルを現在の作業ディレクトリに圧縮し、そのファイルをGUNZIPで展開して、元の.gzファイルを削除します。</p>
+            <p class="Code">file = FILEPATH('irreg_grid2.txt', SUBDIR=['examples','data'])</p>
+            <p class="Code">FILE_GZIP, file, 'irreg_grid2.txt.gz'</p>
+            <p class="Code">FILE_GUNZIP, 'irreg_grid2.txt.gz', /DELETE, /VERBOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Uncompress irreg_grid2.txt.gz  14213 bytes</p>
+            <p>別の例として、上のファイルをバッファに展開することもできます。</p>
+            <p class="Code">file = FILEPATH('irreg_grid2.txt', SUBDIR=['examples','data'])</p>
+            <p class="Code">FILE_GZIP, file, 'irreg_grid2.txt.gz'</p>
+            <p class="Code">FILE_GUNZIP, 'irreg_grid2.txt.gz', BUFFER=data</p>
+            <p class="Code">HELP, data</p>
+            <p>IDLの出力:</p>
+            <p class="Code">DATA            BYTE      = Array[14213]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">FILE_GUNZIP, <i>File</i> [, <i>FileOut</i>]
+			[,&nbsp;<a href="#BUFFER">BUFFER</a>=variable]
+		 [,&nbsp;/<a href="#CLOSE">CLOSE</a>] [,&nbsp;<a href="#COUNT">COUNT</a>=variable]
+			[,&nbsp;/<a href="#DELETE">DELETE</a>] [,&nbsp;<a href="#NBYTES">NBYTES</a>=value]
+			[,&nbsp;<a href="#OFFSET">OFFSET</a>=value] [,&nbsp;/<a href="#VERBOSE">VERBOSE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">File</h3>
+            <p>この引数には、展開するファイルを、文字列または文字列の配列で設定します。</p>
+            <h3 class="Argument">FileOut</h3>
+            <p>このオプションの引数には、出力のファイル名（完全なパスを含む）を、文字列または文字列の配列で設定します。<i>FileOut</i>は、<i>File</i>と同じ要素数でなければなりません。<i>FileOut</i>を指定しない場合、IDLは、各ファイル名から拡張子「.gz」を取り除いて出力のファイル名を作ります。また、<i>FileOut</i>を指定しない場合、FILE_GUNZIPは、各ファイルを元のファイルと同じディレクトリに展開します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BUFFER"></a>BUFFER</h3>
+            <p>このキーワードに名前付き変数を設定すると、IDLは展開したデータをファイルではなくその変数に格納します。このキーワードを指定する場合は、引数<i>FileOut</i>を指定しないでください。返すデータがない場合、BUFFERにはスカラの0が入り、それ以外の場合、BUFFERはバイト型の配列になります。</p>
+            <h3 class="Keyword"><a name="CLOSE"></a>CLOSE</h3>
+            <p>デフォルトでは、FILE_GUNZIPルーチンは、処理が終わると入力と出力のファイルを閉じます。ただし、NBYTESキーワードまたはOFFSETキーワードを使う場合は、CLOSE=0を設定してファイルを開いたままにできます。その後、同じファイル名でもう一度FILE_GUNZIPを呼び出すと、IDLはファイル内の現在のオフセットから読み書きを続けます。読み書きが終わったら、もう一度/CLOSEを付けてFILE_GUNZIPを呼び出す必要があります。</p>
+            <h3 class="Keyword"><a name="COUNT"></a>COUNT</h3>
+            <p>このキーワードには、展開したバイト数を受け取る名前付き変数を設定します。<i>File</i>が配列の場合、COUNTは整数の配列になります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>NBYTESキーワードを設定して入力ファイルの一部だけを読み込む場合、返されるCOUNTの値は、ファイルの終わりに達するまではNBYTESと等しくなります。終わりに達すると、返されるCOUNTの値はNBYTESより小さくなります。この動作を利用して、入力ファイルの終わりに達し、/CLOSEを付けてFILE_GUNZIPを呼び出すべきかどうかを判断できます。</p>
+            <h3 class="Keyword"><a name="DELETE"></a>DELETE</h3>
+            <p>デフォルトでは、FILE_GUNZIPルーチンは元のファイルを残します。元のファイルを削除するには、DELETEキーワードを設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>複数のファイルを展開する場合、IDLは展開したファイルから順に削除します。この処理の途中でエラーが発生した場合、展開済みの元のファイルはすでに削除されています。</p>
+            <h3 class="Keyword"><a name="NBYTES"></a>NBYTES</h3>
+            <p>NBYTESキーワードには、展開するバイト数を整数で設定します。デフォルトでは、FILE_GUNZIPはファイル内のすべてのデータを展開します。ファイルがすでに（前の呼び出しでCLOSE=0を指定して）開いている場合、NBYTESはデフォルトで、ファイル内の残りのデータをすべて読み込むように設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NBYTESキーワードは、複数のファイルでは使えません。</p>
+            <h3 class="Keyword"><a name="OFFSET"></a>OFFSET</h3>
+            <p>OFFSETキーワードには、<i>File</i>内でデータの読み込みと展開を始めるオフセットを整数で設定します。このオフセットは、展開後のデータのサイズで（データがすでに展開されているものとして）指定する必要があることに注意してください。デフォルトでは、FILE_GUNZIPはファイルの先頭から（または、前のFILE_GUNZIPの呼び出しでCLOSE=0を使ってファイルを開いたままにした場合は、ファイルの現在の位置から）始めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>OFFSETキーワードは、複数のファイルでは使えません。</p>
+            <h3 class="Keyword"><a name="VERBOSE"></a>VERBOSE</h3>
+            <p>このキーワードを設定すると、ルーチンの実行中に追加の情報を出力します。</p>
+            <h2 class="API">その他の例</h2>
+            <h4>巨大なファイルをチャンクに分けて展開する</h4>
+            <p>CLOSE、COUNT、NBYTESの各キーワードを使うと、巨大になる可能性のあるファイルを、小さなサイズのチャンクに分けて展開できます。次に例を示します。</p>
+            <p class="Code">; Create a gzip-compressed data file</p>
+            <p class="Code">data = BYTSCL(RANDOMU(1,20000), TOP=10)</p>
+            <p class="Code">OPENW, lun, 'test_data.dat.gz', /GET_LUN</p>
+            <p class="Code">WRITEU, lun, ZLIB_COMPRESS(data, /GZIP)</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nbuffer = 4096</p>
+            <p class="Code">count = nbuffer</p>
+            <p class="Code">while (count ne 0) do begin &amp; $</p>
+            <p class="Code_Indented">FILE_GUNZIP, 'test_data.dat.gz', 'test_data.dat', CLOSE=0, $</p>
+            <p class="Code_Indented">COUNT=count, NBYTES=nbuffer &amp; $</p>
+            <p class="Code_Indented">print, ' count =',count &amp; $</p>
+            <p class="Code">endwhile</p>
+            <p class="Code">FILE_GUNZIP, 'test_data.dat.gz', 'test_data.dat', /CLOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        3616</p>
+            <p class="Code">count =           0</p>
+            <h4>巨大なファイルをメモリのバッファに展開する</h4>
+            <p>この例では、チャンクを使ってファイルをメモリのバッファに展開します。</p>
+            <p class="Code">; Create a gzip-compressed data file</p>
+            <p class="Code">data = BYTSCL(RANDOMU(1,20000), TOP=10)</p>
+            <p class="Code">OPENW, lun, 'test_data.dat.gz', /GET_LUN</p>
+            <p class="Code">WRITEU, lun, ZLIB_COMPRESS(data, /GZIP)</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nbuffer = 4096</p>
+            <p class="Code">count = nbuffer</p>
+            <p class="Code">newdata = LIST()</p>
+            <p class="Code">while (count ne 0) do begin &amp; $</p>
+            <p class="Code_Indented">FILE_GUNZIP, 'test_data.dat.gz', BUFFER=buffer, CLOSE=0, $</p>
+            <p class="Code_Indented">COUNT=count, NBYTES=nbuffer &amp; $</p>
+            <p class="Code_Indented">  if (count gt 0) then newdata.Add, buffer &amp; $
+</p>
+            <p class="Code">endwhile</p>
+            <p class="Code">FILE_GUNZIP, 'test_data.dat.gz', /CLOSE</p>
+            <p class="Code">newdata = newdata.ToArray(DIMENSION=1)</p>
+            <p class="Code">print, 'new data equals original: ', ARRAY_EQUAL(newdata, data)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">new data equals original:    1</p>
+            <h4>ファイルの一部を展開する</h4>
+            <p>ここでは、ファイルの特定の部分だけをメモリのバッファに展開します。</p>
+            <p class="Code">; Create a gzip-compressed data file</p>
+            <p class="Code">data = BYTSCL(RANDOMU(1,20000), TOP=10)</p>
+            <p class="Code">OPENW, lun, 'test_data.dat', /GET_LUN</p>
+            <p class="Code">WRITEU, lun, ZLIB_COMPRESS(data, /GZIP)</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FILE_GUNZIP, 'test_data.dat', BUFFER=buffer, $</p>
+            <p class="Code_Indented">NBYTES=10, OFFSET=1000</p>
+            <p class="Code">PRINT, buffer</p>
+            <p class="Code">PRINT, data[1000:1009]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0   4   2   3   3   1   1   9   6   1</p>
+            <p class="Code">0   4   2   3   3   1   1   9   6   1</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 27px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_gzip.html">FILE_GZIP</a>, <a href="file_tar.html">FILE_TAR</a>, <a href="file_untar.html">FILE_UNTAR</a>, <a href="file_zip.html">FILE_ZIP</a>, <a href="file_unzip.html">FILE_UNZIP</a>, <a href="zlib_compress.html">ZLIB_COMPRESS</a>, <a href="zlib_uncompress.html">ZLIB_UNCOMPRESS</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_GUNZIP.html">https://www.nv5geospatialsoftware.com/docs/FILE_GUNZIP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_GUNZIP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

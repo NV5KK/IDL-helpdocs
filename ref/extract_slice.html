@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXTRACT_SLICE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/E/EXTRACT_SLICE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EXTRACT_SLICE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="E_841667181_758802"></a><a name="E_841667181_75003"></a>EXTRACT_SLICE </h1>
+            <p>EXTRACT_SLICE関数は、ボリュームデータから、指定した平面のスライスを取り出します。この関数では、スライスの式を回転の形式とベクトルの形式のどちらでも指定できます。ベクトルの形式では、スライスの平面は、平面の方程式（ax+by+cz+d = 0）と、x方向を定める1つのベクトルで決まります。この形式は、IDLのポリゴンのインタフェース全体でよく使われています。回転の形式では、スライスの平面を任意の角度に向け、ボリューム内の任意の位置を通るようにできます。</p>
+            <p>この関数では、データをサンプリングせずに頂点のグリッドを生成することもできます。この形式では、頂点を使って別のデータセットをサンプリングしたり、ポリゴンのメッシュを作ったりできます。この場合は、平面のメッシュの接続情報も返すと便利です。</p>
+            <p>ANISOTROPYキーワードで、異方性のデータボリュームに対応しています。これは、一般的な医用画像のデータを正しく補間するうえで重要な機能です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>extract_slice.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>ボリュームデータを斜めに切ったスライスを表示します。</p>
+            <p class="Code">; Create some data:<br><br>vol = RANDOMU(s, 40, 40, 40)<br><br><br><br>; Smooth the data:<br><br>FOR i=0, 10 DO vol = SMOOTH(vol, 3)<br><br><br><br>; Scale the smoothed part into the range of bytes:<br><br>vol = BYTSCL(vol[3:37, 3:37, 3:37])<br><br><br><br>; Extract a slice:<br><br>slice = EXTRACT_SLICE(vol, 40, 40, 17, 17, 17, 30.0, 30.0, 0.0, $<br><br>&nbsp;&nbsp;&nbsp;OUT_VAL=0B)<br><br><br><br>; Display the 2D slice as a magnified image:<br><br>TVSCL, REBIN(slice, 400, 400)<br><br></p>
+            <p>より詳しい例については、IDLのインストール先の<code>help/pdf</code>ディレクトリにある「Planar Slicing of Volumetric Data」（<i>Image Processing in IDL</i>の第2章）も参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = EXTRACT_SLICE( <i>Vol</i>, <i>Xsize</i>, <i>Ysize</i>, <i>Xcenter</i>, <i>Ycenter</i>, <i>Zcenter</i>, <i>Xrot</i>, <i>Yrot</i>, <i>Zrot</i> [,&nbsp;<a href="#E_841667181_985393">ANISOTROPY</a>=<i>[xspacing</i>, <i>yspacing</i>, <i>zspacing]</i>] [,&nbsp;<a href="#E_841667181_988206">OUT_VAL</a>=<i>value</i>] [,&nbsp;/<a href="#E_841667181_758834">RADIANS</a>] [,&nbsp;/<a href="#E_841667181_758840">SAMPLE</a>] [,&nbsp;<a href="#E_841667181_985402">VERTICES</a>=<i>variable</i>] )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = EXTRACT_SLICE( <i>Vol</i>, <i>Xsize</i>, <i>Ysize</i>, <i>Xcenter</i>, <i>Ycenter</i>, <i>Zcenter</i>, <i>PlaneNormal</i>, <i>Xvec</i> [,&nbsp;<a href="#E_841667181_985393">ANISOTROPY</a>=<i>[xspacing</i>, <i>yspacing</i>, <i>zspacing]</i>] [,&nbsp;<a href="#E_841667181_988206">OUT_VAL</a>=<i>value</i>] [,&nbsp;/<a href="#E_841667181_758840">SAMPLE</a>] [,&nbsp;<a href="#E_841667181_985402">VERTICES</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>3次元のボリュームデータから取り出した2次元の平面のスライスを返すか、頂点の[3,n]の配列の形式で頂点のグリッドを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">PlaneNormal</h3>
+            <p>この入力の引数には、3要素の配列を設定します。値は、スライスの平面の法線として解釈されます。</p>
+            <h3 class="Argument">Xvec</h3>
+            <p>この入力の引数には、3要素の配列を設定します。3つの値は、0番目の次元の方向ベクトルとして解釈されます。これは単位ベクトルにしてください。</p>
+            <h3 class="Argument">Vol</h3>
+            <p>スライスするデータのボリューム。この引数は、文字列と構造体を除く任意のタイプの3次元の配列です。EXTRACT_SLICEが返す平面のスライスは、<i>Vol</i>と同じデータタイプになります。</p>
+            <h3 class="Argument">Xsize</h3>
+            <p>返されるスライスの、目的のXのサイズ（0番目の次元）。データの正しいアスペクト比を保つには、XsizeをYsizeと等しくします。最適な結果を得るには、XsizeとYsizeを、<i>Vol</i>の3つの次元のうち最大のもの以上に設定します。</p>
+            <h3 class="Argument">Ysize</h3>
+            <p>返されるスライスの、目的のYのサイズ（1番目の次元）。データの正しいアスペクト比を保つには、YsizeをXsizeと等しくします。最適な結果を得るには、XsizeとYsizeを、<i>Vol</i>の3つの次元のうち最大のもの以上に設定します。</p>
+            <h3 class="Argument">Xcenter</h3>
+            <p>スライスの平面が通る、ボリューム内の点のX座標（インデックス）。スライスの平面の中心は、<i>Vol</i>の座標(<i>Xcenter, YCenter, Zcenter</i>)を通ります。</p>
+            <h3 class="Argument">Ycenter</h3>
+            <p>スライスの平面が通る、ボリューム内の点のY座標（インデックス）。スライスの平面の中心は、<i>Vol</i>の座標(<i>Xcenter, YCenter, Zcenter</i>)を通ります。</p>
+            <h3 class="Argument">Zcenter</h3>
+            <p>スライスの平面が通る、ボリューム内の点のZ座標（インデックス）。スライスの平面の中心は、<i>Vol</i>の座標(<i>Xcenter, YCenter, Zcenter</i>)を通ります。</p>
+            <h3 class="Argument">Xrot</h3>
+            <p>スライスの平面のX軸まわりの回転（度単位）。変換の前は、スライスの平面はX-Y平面に平行です。スライスの平面の変換は、次の順番で行われます。</p>
+            <ul>
+                <li>Z軸のまわりにZ_rot度回転します。</li>
+                <li>Y軸のまわりにY_rot度回転します。</li>
+                <li>X軸のまわりにX_rot度回転します。</li>
+                <li>平面の中心をXcenter、Ycenter、Zcenterに平行移動します。</li>
+            </ul>
+            <h3 class="Argument">Yrot</h3>
+            <p>スライスの平面のY軸まわりの回転（度単位）。</p>
+            <h3 class="Argument">Zrot</h3>
+            <p>スライスの平面の向きを表す、Z軸まわりの回転（度単位）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="E_841667181_985393"></a><a name="E_841667181_985393_Keywords_EXTRACT_SLICE__"></a>ANISOTROPY</h3>
+            <p>このキーワードには、3要素の配列を設定します。この配列は、入力のボリュームの平面の間隔を、（等方的な）出力画像のグリッドの単位で指定します。</p>
+            <h3 class="Keyword"><a name="E_841667181_988206"></a><a name="E_841667181_988206_Keywords_EXTRACT_SLICE__"></a>OUT_VAL</h3>
+            <p>このキーワードには、返されるスライスの要素のうち、元のボリュームの外にあるものに割り当てる値を設定します。</p>
+            <h3 class="Keyword"><a name="E_841667181_758834"></a><a name="E_841667181_758834_Keywords_EXTRACT_SLICE__"></a>RADIANS</h3>
+            <p>このキーワードを設定すると、Xrot、Yrot、Zrotをラジアン単位とみなします。デフォルトは度単位です。</p>
+            <h3 class="Keyword"><a name="E_841667181_758840"></a><a name="E_841667181_758840_Keywords_EXTRACT_SLICE__"></a>SAMPLE</h3>
+            <p>このキーワードを設定すると、返されるスライスを計算するときに最近傍のサンプリングを行います。デフォルトでは双線形補間を使います。SAMPLEを設定し、OUT_VALキーワードを使わ<i>ない</i>場合は、実行時間が少し短くなります。</p>
+            <h3 class="Keyword"><a name="E_841667181_985402"></a><a name="E_841667181_985402_Keywords_EXTRACT_SLICE__"></a>VERTICES</h3>
+            <p>この出力のキーワードには、[3,Xsize,Ysize]の浮動小数点の配列を受け取る名前付き変数を設定します。これは、通常の出力の各ピクセルについて、サンプリングした位置のx、y、zを格納した配列です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>CUBICキーワードを非推奨にしました</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EXTRACT_SLICE.html">https://www.nv5geospatialsoftware.com/docs/EXTRACT_SLICE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EXTRACT_SLICE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

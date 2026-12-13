@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FILE_GZIP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FILE_GZIP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FILE_GZIP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">FILE_GZIP</h1>
+            <p>FILE_GZIPプロシージャは、指定した入力ファイルをDEFLATE圧縮アルゴリズムで圧縮し、圧縮したデータをGZIPのファイル形式で新しいファイルまたはメモリに保存します。圧縮には、Jean-Loup GaillyとMark Adlerが作成したZLIBライブラリを使います。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションのlibサブディレクトリにあるファイル<code>file_gzip.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>ここでは、IDLのexamplesディレクトリにある1つのASCIIテキストファイルを現在の作業ディレクトリにコピーし、そのファイルをGZIPで圧縮して、コピーを削除します。</p>
+            <p class="Code">file = FILEPATH('irreg_grid2.txt', SUBDIR=['examples','data'])</p>
+            <p class="Code">FILE_COPY, file, 'irreg_grid2.txt'</p>
+            <p class="Code">FILE_GZIP, 'irreg_grid2.txt', /DELETE, /VERBOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% Compress ./irreg_grid2.txt  86.9%</p>
+            <p>別の例として、ファイルをバッファに圧縮し、そのバッファを別のIDLのプロセスに送り、<a href="zlib_uncompress.html">ZLIB_UNCOMPRESS</a>を使ってバッファを展開することもできます。</p>
+            <p class="Code">file = FILEPATH('irreg_grid2.txt', SUBDIR=['examples','data'])</p>
+            <p class="Code">FILE_GZIP, file, BUFFER=buffer</p>
+            <p class="Code">HELP, buffer</p>
+            <p class="Code">; ...send the buffer somewhere else, then uncompress it...</p>
+            <p class="Code">data = ZLIB_UNCOMPRESS(buffer, /GZIP)</p>
+            <p class="Code">HELP, data</p>
+            <p>IDLの出力:</p>
+            <p class="Code">BUFFER          BYTE      = Array[1870]</p>
+            <p class="Code">DATA            BYTE      = Array[14213]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">FILE_GZIP, <i>File</i> [, <i>FileOut</i>] [,&nbsp;<a href="#BUFFER">BUFFER</a>=variable]
+		 [,&nbsp;/<a href="#CLOSE">CLOSE</a>] [,&nbsp;<a href="#COUNT">COUNT</a>=variable] [,&nbsp;/<a href="#DELETE">DELETE</a>] [,&nbsp;<a href="#NBYTES">NBYTES</a>=value] [,&nbsp;<a href="#OFFSET">OFFSET</a>=value]
+			[,&nbsp;/<a href="#VERBOSE">VERBOSE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">File</h3>
+            <p>この引数には、圧縮するファイルを、文字列または文字列の配列で設定します。<i>File</i>が配列の場合、IDLは各ファイルを個別に圧縮し、別々のファイルに保存します。</p>
+            <h3 class="Argument">FileOut</h3>
+            <p>このオプションの引数には、出力のファイル名（完全なパスを含む）を、文字列または文字列の配列で設定します。<i>FileOut</i>は、<i>File</i>と同じ要素数でなければなりません。<i>FileOut</i>を指定しない場合、IDLは、各ファイル名に拡張子「.gz」を付けて出力のファイル名を作ります。また、<i>FileOut</i>を指定しない場合、FILE_GZIPは、各ファイルを元のファイルと同じディレクトリに保存します。</p>
+            <p>通常、圧縮したファイルを別のディレクトリに作る場合以外は、引数<i>FileOut</i>を指定する必要はありません。<i>FileOut</i>を指定する場合は、元のファイルの拡張子を含めた、元のファイルの完全な名前を使ってください。そうしないと、ファイルを展開したときに、間違った名前が付けられます。たとえば、<i>File</i>の名前が「myfile.txt」の場合は、<i>FileOut</i>を「myfile.txt.gz」と指定してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BUFFER"></a>BUFFER</h3>
+            <p>このキーワードに名前付き変数を設定すると、IDLは圧縮したデータをファイルではなくその変数に格納します。このキーワードを指定する場合は、引数<i>FileOut</i>を指定しないでください。BUFFERキーワードは、1つの入力ファイルでだけ使え、複数のファイルでは使えません。返すデータがない場合、BUFFERにはスカラの0が入り、それ以外の場合、BUFFERはバイト型の配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BUFFERキーワードは、CLOSEキーワードと一緒には使えません。つまり、圧縮したデータをファイルからメモリのバッファにストリーミングすることはできません。</p>
+            <h3 class="Keyword"><a name="CLOSE"></a>CLOSE</h3>
+            <p>デフォルトでは、FILE_GZIPルーチンは、処理が終わると入力と出力のファイルを閉じます。ただし、NBYTESキーワードまたはOFFSETキーワードを使う場合は、CLOSE=0を設定してファイルを開いたままにできます。その後、同じファイル名でもう一度FILE_GZIPを呼び出すと、IDLはファイル内の現在のオフセットから読み書きを続けます。読み書きが終わったら、もう一度/CLOSEを付けてFILE_GZIPを呼び出す必要があります。</p>
+            <h3 class="Keyword"><a name="COUNT"></a>COUNT</h3>
+            <p>このキーワードには、圧縮したバイト数を受け取る名前付き変数を設定します。<i>File</i>が配列の場合、COUNTは整数の配列になります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>NBYTESキーワードを設定して入力ファイルの一部だけを読み込む場合、返されるCOUNTの値は、IDLがファイルの終わりに達するまではNBYTESと等しくなります。終わりに達すると、返されるCOUNTの値はNBYTESより小さくなります。この動作を利用して、入力ファイルの終わりに達し、/CLOSEを付けてFILE_GZIPを呼び出すべきかどうかを判断できます。</p>
+            <h3 class="Keyword"><a name="DELETE"></a>DELETE</h3>
+            <p>デフォルトでは、FILE_GZIPルーチンは元のファイルを残します。元のファイルを削除するには、DELETEキーワードを設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>複数のファイルを圧縮する場合、IDLは圧縮したファイルから順に削除します。エラーが発生した場合、圧縮済みの元のファイルはすでに削除されています。</p>
+            <h3 class="Keyword"><a name="NBYTES"></a>NBYTES</h3>
+            <p>NBYTESキーワードには、圧縮するバイト数を整数で設定します。デフォルトでは、FILE_GZIPはファイル内のすべてのデータを圧縮します。ファイルがすでに（前の呼び出しでCLOSE=0を指定して）開いている場合、NBYTESはデフォルトで、ファイル内の残りのデータをすべて読み込むように設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NBYTESキーワードは、複数のファイルでは使えません。</p>
+            <h3 class="Keyword"><a name="OFFSET"></a>OFFSET</h3>
+            <p>OFFSETキーワードには、<i>File</i>内でデータの読み込みと圧縮を始めるオフセットを整数で設定します。デフォルトでは、FILE_GZIPはファイルの先頭から（または、前のFILE_GZIPの呼び出しでCLOSE=0を使ってファイルを開いたままにした場合は、ファイルの現在の位置から）始めます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>OFFSETキーワードは、複数のファイルでは使えません。</p>
+            <h3 class="Keyword"><a name="VERBOSE"></a>VERBOSE</h3>
+            <p>このキーワードを設定すると、ルーチンの実行中に追加の情報を出力します。</p>
+            <h2 class="API">その他の例</h2>
+            <h4>巨大なファイルをチャンクに分けて圧縮する</h4>
+            <p>CLOSE、COUNT、NBYTESの各キーワードを使うと、巨大なファイルを小さなサイズのチャンクに分けて圧縮できます。次に例を示します。</p>
+            <p class="Code">; Create a random data file</p>
+            <p class="Code">data = BYTSCL(RANDOMU(1,20000), TOP=10)</p>
+            <p class="Code">OPENW, lun, 'test_data.dat', /GET_LUN</p>
+            <p class="Code">WRITEU, lun, data</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nbuffer = 4096</p>
+            <p class="Code">count = nbuffer</p>
+            <p class="Code">while (count ne 0) do begin &amp; $</p>
+            <p class="Code_Indented">FILE_GZIP, 'test_data.dat', 'test_data.dat.gz', CLOSE=0, $</p>
+            <p class="Code_Indented">COUNT=count, NBYTES=nbuffer &amp; $</p>
+            <p class="Code_Indented">print, ' count =',count &amp; $</p>
+            <p class="Code">endwhile</p>
+            <p class="Code">FILE_GZIP, 'test_data.dat', 'test_data.dat.gz', /CLOSE</p>
+            <p>IDLの出力:</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        4096</p>
+            <p class="Code">count =        3616</p>
+            <p class="Code">count =           0</p>
+            <h4>ファイルの一部を圧縮する</h4>
+            <p>NBYTESキーワードとOFFSETキーワードを使うと、ファイルの特定の部分だけを圧縮できます。さらに、BUFFERキーワードを使うと、圧縮したその部分だけをメモリに返せます。</p>
+            <p class="Code">; Create a random data file</p>
+            <p class="Code">data = BYTSCL(RANDOMU(1,20000), TOP=10)</p>
+            <p class="Code">OPENW, lun, 'test_data.dat', /GET_LUN</p>
+            <p class="Code">WRITEU, lun, data</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FILE_GZIP, 'test_data.dat', BUFFER=buffer, $</p>
+            <p class="Code_Indented">NBYTES=10, OFFSET=1000</p>
+            <p class="Code">HELP, buffer</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Uncompress the buffer and verify the result</p>
+            <p class="Code">PRINT, ZLIB_UNCOMPRESS(buffer, /GZIP)</p>
+            <p class="Code">PRINT, data[1000:1009]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">BUFFER          BYTE      = Array[36]</p>
+            <p class="Code">0   4   2   3   3   1   1   9   6   1</p>
+            <p class="Code">0   4   2   3   3   1   1   9   6   1</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 27px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="file_gunzip.html">FILE_GUNZIP</a>, <a href="file_tar.html">FILE_TAR</a>, <a href="file_untar.html">FILE_UNTAR</a>, <a href="file_zip.html">FILE_ZIP</a>, <a href="file_unzip.html">FILE_UNZIP</a>, <a href="zlib_compress.html">ZLIB_COMPRESS</a>, <a href="zlib_uncompress.html">ZLIB_UNCOMPRESS</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FILE_GZIP.html">https://www.nv5geospatialsoftware.com/docs/FILE_GZIP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FILE_GZIP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

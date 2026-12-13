@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEFINE_MSGBLK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/D/DEFINE_MSGBLK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DEFINE_MSGBLK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="D_843829869_991824"></a><a name="D_843829869_59124"></a>DEFINE_MSGBLK</h1>
+            <p>DEFINE_MSGBLKプロシージャは、新しいメッセージブロックを定義し、現在実行中のIDLのセッションに読み込みます。メッセージブロックのメッセージは、MESSAGEプロシージャを使って発行します。MESSAGEプロシージャは、適切な書式設定、システム変数!ERROR_STATEの値の設定、実行が停止したときのトレースバックの情報の表示など、IDLのメッセージの表示の細かい処理を行います。詳しくは、<a href="message.html">MESSAGE</a>を参照してください。</p>
+            <p>メッセージブロックは、1つの単位としてIDLに読み込まれるメッセージの集まりです。各ブロックには、特定のアプリケーションに必要なメッセージが含まれます。起動時のIDLには、IDLのシステムに必要な標準のメッセージを含む、IDL_MBLK_COREという名前の内部のメッセージブロックが1つだけあります。動的にロード可能なモジュール（DLM）は、通常、読み込まれるときに、自身に必要なメッセージブロックを追加で定義します。IDLのプログラミングのレベルでは、DEFINE_MSGBLKとDEFINE_MSGBLK_FROM_FILEのプロシージャを使って、メッセージブロックを定義して読み込めます。現在定義されているメッセージブロックを確認するには、HELP, /MESSAGESコマンドを使います。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、2つのメッセージを含む、ROADRUNNERという名前のメッセージブロックを定義します。</p>
+            <p class="Code">name = ['BADPLAN', 'RRNOTCAUGHT']</p>
+            <p class="Code">fmt  = ['Bad plan detected: %s.', 'Road Runner not captured.']</p>
+            <p class="Code">DEFINE_MSGBLK, PREFIX = 'ACME_M_', 'ROADRUNNER', name, fmt</p>
+            <p>このメッセージブロックを読み込むと、次のステートメントでACME_M_BADPLANのメッセージを発行できます。</p>
+            <p class="Code">MESSAGE, NAME = 'acme_m_badplan', BLOCK = 'roadrunner', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'Exploding bridge while standing underneath'</p>
+            <p>このMESSAGEステートメントは、次のような出力を生成します。</p>
+            <p class="Code">% Bad plan detected: Exploding bridge while standing underneath.</p>
+            <p class="Code">% Execution halted at:  $MAIN$ </p>
+            <p>次のIDLのコマンドを使うと、</p>
+            <p class="Code">HELP, /STRUCTURES, !ERROR_STATE</p>
+            <p>このメッセージがIDLのエラーの状態に与える影響を調べられます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">DEFINE_MSGBLK, <i>BlockName</i>, <i>ErrorNames</i>, <i>ErrorFormats</i> [,&nbsp;/<a href="#D_843829869_991846">IGNORE_DUPLICATE</a>] [,&nbsp;<a href="#D_843829869_991848">PREFIX</a>&nbsp;=&nbsp;<i>PrefixStr</i>]</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、メッセージブロックをインストールする前に、メッセージブロックの名前、個々のメッセージの名前、メッセージの接頭辞の文字列の値を大文字に変換します。IDLは一般に大文字と小文字を区別しないため、これらの値をDEFINE_MSGBLKプロシージャやMESSAGEプロシージャに渡すときに大文字を使う必要はありません。ただし、システム変数!ERROR_STATEに格納される値は大文字の文字列になります。!ERROR_STATEの値と文字列を比較する場合は、この大文字への変換を考慮してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">BlockName</h3>
+            <p>定義するメッセージブロックの名前を示す文字列です。ブロックの名前は、IDLのシステムの中で一意である必要があります。一貫した命名規則にするため、PREFIXキーワードを使うこともおすすめします。</p>
+            <h3 class="Argument">ErrorNames</h3>
+            <p>メッセージブロックで定義するメッセージの名前を示す文字列の配列です。</p>
+            <h3 class="Argument">ErrorFormats</h3>
+            <p>メッセージブロックで定義するメッセージの書式を示す文字列の配列です。書式の文字列には、静的なテキスト（エラーを表示するたびに表示される）と、動的なテキスト（MESSAGEプロシージャの呼び出しでエラーを生成するときに指定する）の両方を含められることに注意してください。各書式は、<i>ErrorNames</i>の対応する名前と組になります。そのため、<i>ErrorFormats</i>の要素数は、<i>ErrorNames</i>と同じにしてください。メッセージに一貫した命名規則を適用するため、PREFIXキーワードを使うことをおすすめします。</p>
+            <p>エラーの書式は、簡略化した<a href="../docs/creating-idl-programs/components-of-the-idl-language/format_codes_cprintf.html">C <code>printf</code>形式の書式コード</a>です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="D_843829869_991846"></a><a name="D_843829869_991846_Keywords_DEFINE_MSGBLK__"></a>IGNORE_DUPLICATE</h3>
+            <p>同じIDLのセッションで同じ<i>BlockName</i>を2回以上定義しようとすると、通常、DEFINE_MSGBLKはエラーを発行し、IDLのプログラムの実行を停止します。IGNORE_DUPLICATEを指定すると、DEFINE_MSGBLKは、メッセージブロックを再定義しようとしても黙って無視します。この場合、エラーは発行されず、実行が続きます。元のメッセージブロックはインストールされたままで、引き続き使えます。</p>
+            <h3 class="Keyword"><a name="D_843829869_991848"></a><a name="D_843829869_991848_Keywords_DEFINE_MSGBLK__"></a>PREFIX</h3>
+            <p><i>ErrorNames</i>で定義する各メッセージの名前に、特定のメッセージブロックのエラーであることを示す共通の一意な接頭辞を付けるのは、一般的で推奨される方法です。ただし、<i>ErrorNames</i>の各エントリにこの接頭辞を指定するのは面倒で、誤りも起きやすくなります。PREFIXキーワードを使うと、<i>ErrorNames</i>の各要素に付ける接頭辞の文字列を指定できます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="define_msgblk_from_file.html">DEFINE_MSGBLK_FROM_FILE</a>, &nbsp;<a href="message.html">MESSAGE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DEFINE_MSGBLK.html">https://www.nv5geospatialsoftware.com/docs/DEFINE_MSGBLK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DEFINE_MSGBLK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

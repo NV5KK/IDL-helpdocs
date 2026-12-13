@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASDF_WRITE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/A/ASDF_WRITE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ASDF_WRITE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">ASDF_WRITE</h1>
+            <p>ASDF_WRITEプロシージャは、<a href="asdf_file.html">ASDF_File</a>オブジェクトを受け取り、ヘッダと、関連するすべてのデータを書き出します。ASDF（Advanced Scientific Data Format）のファイル形式は、YAMLのヘッダと、それに続く0個以上のバイナリのデータブロックで構成されます。バイナリのデータは、メインのASDFファイルにリンクした外部のファイルに、別に格納することもできます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/datatypes</code>サブディレクトリにあるファイル<code>asdf_write.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>変数を1つ含むASDFファイルを作成し、データをファイルに書き出します。</p>
+            <p class="Code">file = ASDF_File('mydata', findgen(100,50))</p>
+            <p class="Code">ASDF_Write, 'myfile.asdf', file</p>
+            <p>ファイルのYAMLのヘッダを出力します。</p>
+            <p class="Code">IDL&gt; print, ASDF_Parse('myfile.asdf')</p>
+            <p class="Code">#ASDF 1.0.0</p>
+            <p class="Code" style="font-style: italic;">... standard ASDF headers ...</p>
+            <p class="Code">mydata: !core/ndarray-1.0.0</p>
+            <p class="Code">&nbsp;&nbsp;shape: [50,100]</p>
+            <p class="Code">&nbsp;&nbsp;byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;datatype: float32</p>
+            <p class="Code">&nbsp;&nbsp;source: 0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">ASDF_WRITE, <i>Filename</i>, <i>Asdf</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p><i>Filename</i>は、書き出すASDFファイルのパスを含む文字列である必要があります。<a href="asdf_file.html">ASDF_File</a>の中の「external」のデータブロックは、同じディレクトリに、同じファイル名に接尾辞<code>nnnn.asdf</code>を付けて書き出されます。<code>nnnn </code>は、0から始まるデータブロックのインデックス番号です。たとえば、ファイル名が<code>myfilename.asdf</code>の場合、外部のブロックは、<code>myfilename0000.asdf</code>、<code>myfilename0001.asdf</code>、<code>myfilename0002.asdf</code>などのファイルに書き出されます。</p>
+            <h3 class="Argument">Asdf</h3>
+            <p>この引数には、データブロックの入れ子の階層を含む<a href="asdf_file.html">ASDF_File</a>オブジェクトを設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>書き出しの処理中に、IDLはASDF_Fileを再帰的にたどります。見つかった<a href="asdf_ndarray.html">ASDF_NDArray</a>オブジェクトごとに、まず外部のファイルからデータを読み込みます。次に、ASDF_NDArrayオブジェクトを新しい<code>source</code>プロパティの値（内部のデータブロックでは新しいインデックス、外部のデータブロックでは新しいファイル名）で更新し、データブロックをファイルに書き出します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>書き出しのときに、複素数型または倍精度複素数型のスカラは、<code>!core/complex-1.0.0</code>タグを持つ<a href="yaml_value.html">YAML_Value</a>オブジェクトに変換されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">変換の規則</h2>
+            <p>IDLの変数をASDFファイルに変換するときは、次の規則を使います。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1" style="text-align: left;">IDLの変数のタイプ</th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1" style="text-align: left;">ASDFの項目</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1" style="text-align: left;">注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="asdf_file.html">ASDF_File</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">メインのドキュメント</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="asdf_ndarray.html">ASDF_NDArray</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ASDF !core/ndarray-1.0.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">IDLの数値の配列</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ASDF !core/ndarray-1.0.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="yaml_map.html">YAML_Map</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">地図</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オプションのANCHOR、TAGプロパティ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">OrderedHash、Dictionary、またはHash</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">地図</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">YAML_Sequence</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">シーケンス</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オプションのANCHOR、TAGプロパティ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">リスト</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">シーケンス</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">バイト配列（ブール型ではないもの）</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">base64の!!binary</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">YAML_Value</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">スカラ値</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>オプションのANCHOR、TAGプロパティ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">YAML_Alias</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">エイリアス（参照）</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">ALIASプロパティ</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">文字列型</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">文字列型</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>数値やnullと一致する可能性のある文字列は、引用符で囲みます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">!NULL</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">null</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="boolean.html">Boolean</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>false or true</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">バイト型または整数型のスカラ値</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">整数型</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="biginteger.html">BigInteger</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">整数型</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">浮動小数点数のスカラ</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">浮動小数点数</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>複素数型または倍精度複素数型のスカラ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">!core/complex-1.0.0</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">&nbsp;</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">その他の例</h2>
+            <p>ASDFファイルは、通常のIDLの配列、スカラ、ハッシュ、リストから作成できます。ハッシュやリストを使うと、データの入れ子の階層を作成できます。ASDF_Writeは、入れ子の階層の中のIDLの配列を自動的に探し、ASDFのndarrayのブロックとして書き出します。次に例を示します。</p>
+            <p class="Code">cal = OrderedHash()</p>
+            <p class="Code">cal['title'] = 'Calibration Data'</p>
+            <p class="Code">cal['date'] = 2023</p>
+            <p class="Code">cal['telescope'] = 'JWST'</p>
+            <p class="Code">cal['calibration'] = findgen(10)</p>
+            <p class="Code">file = ASDF_File('Calibration', cal)</p>
+            <p>配列のインデックス指定を使って同じファイルに別のデータブロックを追加し、データをファイルに書き出します。</p>
+            <p class="Code">file['Image'] = bindgen(3, 100, 50)</p>
+            <p class="Code">ASDF_Write, 'calibration.asdf', file</p>
+            <p>ファイルのYAMLのヘッダを出力します。</p>
+            <p class="Code">print, ASDF_Parse('calibration.asdf')</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">#ASDF 1.0.0</p>
+            <p class="Code" style="font-style: italic;">... standard ASDF headers ...</p>
+            <p class="Code">Calibration:</p>
+            <p class="Code">&nbsp;&nbsp;title: Calibration Data</p>
+            <p class="Code">&nbsp;&nbsp;date: 2023</p>
+            <p class="Code">&nbsp;&nbsp;telescope: JWST</p>
+            <p class="Code">&nbsp;&nbsp;calibration: !core/ndarray-1.0.0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;data: [0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;shape: [10]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;datatype: float32</p>
+            <p class="Code">Image: !core/ndarray-1.0.0</p>
+            <p class="Code">&nbsp;&nbsp;shape: [50,100,3]</p>
+            <p class="Code">&nbsp;&nbsp;byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;datatype: uint8</p>
+            <p class="Code">&nbsp;&nbsp;source: 0</p>
+            <p>IDLの構造体の配列を使って、構造体の配列（Structured Arrays）を作成することもできます。</p>
+            <p class="Code">
+                </p><p>NormalStruct = create_struct("internal1", 4, "internal2", 5.5, /PRESERVE_CASE)<br>OuterStruct = create_struct("nestedStruct", NormalStruct, "internal", 11, /PRESERVE_CASE)<br></p>
+                <p>arrOfStructs = replicate(OuterStruct, 10000)<br>file = asdf_file('Struct', arrOfStructs)</p>
+                <p>tmpfile = qa_filepath(/supply_name, ext='.asdf', /tmp)<br>ASDF_WRITE, tmpfile, file<br>af = ASDF_PARSE(tmpfile)<br></p>
+                <p>print, af</p>
+            <p></p>
+            <p>IDLの出力:</p>
+            <p class="Code">#ASDF 1.0.0</p>
+            <p class="Code" style="font-style: italic;">... standard ASDF headers ...</p>
+            <p class="Code">Struct: !core/ndarray-1.1.0</p>
+            <p class="Code">&nbsp;&nbsp;shape: [10000]</p>
+            <p class="Code">&nbsp;&nbsp;byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;datatype:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;- byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;datatype:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;datatype: int16</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: internal1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;datatype: float32</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: internal2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: nestedStruct</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;- byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;datatype: int16</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;name: internal</p>
+            <p class="Code">&nbsp;&nbsp;source: 0</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col style="width: 56px;" class="TableStyle-VersionTable-Column-Column1">
+                <col style="width: 295px;" class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.9</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>ASCIIのデータタイプと配列、構造体の配列、エンディアンが混在するファイルのサポートを実装</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="asdf_file.html">ASDF_FILE</a>, <a href="asdf_ndarray.html">ASDF_NDARRAY</a>, <a href="asdf_parse.html">ASDF_PARSE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ASDF_WRITE.html">https://www.nv5geospatialsoftware.com/docs/ASDF_WRITE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ASDF_WRITE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

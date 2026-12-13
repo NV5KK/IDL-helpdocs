@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASDF_FILE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/A/ASDF_FILE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ASDF_FILE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">ASDF_FILE</h1>
+            <p>ASDF_FILE関数は、新しいASDF_Fileオブジェクトを作成します。このオブジェクトを使って、ASDFファイルを組み立てられます。このオブジェクトは、適切なASDFのヘッダと、変数の入れ子の階層を保持します。これらの変数には、<a href="asdf_ndarray.html">ASDF_NDArray</a>、<a href="yaml_map.html">YAML_Map</a>、<a href="#">YAML_Sequence</a>、<a href="hash.html">Hash</a>、<a href="list.html">List</a>のタイプのオブジェクトや、通常のIDLの配列やスカラを含められます。ASDF_Fileは<a href="yaml_stream_map.html">YAML_Stream_Map</a>のサブクラスで、そのクラスのすべてのメソッドとプロパティを継承します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/datatypes</code>サブディレクトリにあるファイル<code>asdf_file__define.pro</code>にあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="asdf_parse.html">ASDF_PARSE</a>を呼び出すと、ASDF_Fileオブジェクトが自動的に返されます。その後、配列のインデックス指定を使って、入れ子のすべての変数にアクセスできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ASDF_Fileオブジェクトを出力すると、自動的に<a href="yaml_serialize.html">YAML_SERIALIZE</a>が呼び出され、出力はYAMLの形式になります。完全なASDFファイルを出力するには、<a href="asdf_write.html">ASDF_WRITE</a>を呼び出します。</p>
+            <h2 class="API">例</h2>
+            <p>変数を1つ含むASDFファイルを作成します。</p>
+            <p class="Code">file = ASDF_File('mydata', findgen(100,50))</p>
+            <p class="Code">help, file['mydata']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    ASDF_NDARRAY  &lt;ID=32&gt;  float32 [50,100] internal</p>
+            <p>配列は、ASDF_Fileに追加したときに、自動的にASDF_NDArrayオブジェクトに変換されたことに注意してください。Pythonのndarrayは、IDLのような列優先ではなく行優先なので、次元も逆の順序で表示されます。</p>
+            <p>&nbsp;</p>
+            <p>配列のインデックス指定を使って同じファイルに別のデータブロックを追加し、データをファイルに書き出します。</p>
+            <p class="Code">file['moredata'] = bindgen(3, 100, 50)</p>
+            <p class="Code">ASDF_Write, 'myfile.asdf', file</p>
+            <p>&nbsp;</p>
+            <p>ASDFファイルを解析すると、データはASDF_Fileとして返されます。たとえば、上のファイルを使います。</p>
+            <p class="Code">a = ASDF_Parse('myfile.asdf')</p>
+            <p class="Code">help, a, a['mydata'], a['moredata']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">A               ASDF_FILE  &lt;ID=15  NELEMENTS=4&gt;  TAG='!core/asdf-1.1.0' GLOBAL_TAGS=1</p>
+            <p class="Code">&lt;Expression&gt;    ASDF_NDARRAY  &lt;ID=13&gt;  float32 [50,100] internal</p>
+            <p class="Code">&lt;Expression&gt;    ASDF_NDARRAY  &lt;ID=14&gt;  uint8 [50,100,3] internal</p>
+            <p>データには、配列のインデックス指定を使うか、<a href="asdf_ndarray.html">ASDF_NDArray</a>を取得してそのdataプロパティにアクセスするかのどちらかで、アクセスできます。</p>
+            <p class="Code">help, a['mydata','data']</p>
+            <p class="Code">arr = a['mydata']</p>
+            <p class="Code">help, arr.data</p>
+            <p>どちらの場合も、IDLは次のように出力します。</p>
+            <p class="Code">&lt;Expression&gt;    FLOAT     = Array[100, 50]</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLは、データにアクセスするまで、ファイルからデータを読み込みません。一度データにアクセスすると、配列は<a href="asdf_ndarray.html">ASDF_NDArray</a>の中にキャッシュされ、その後の操作ですぐに使えます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = ASDF_File(<i>Key<sub>1</sub></i>, <i>Value<sub>1</sub></i>, <i>Key<sub>2</sub></i>,
+		<i>Value<sub>2</sub></i>, ... <i>Key<sub>n</sub></i>, <i>Value<sub>n</sub></i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したオブジェクトへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Key<sub>n</sub></h3>
+            <p>各<i>Key</i>引数には、スカラの文字列または数値を指定できます。</p>
+            <h3 class="Argument">Value<sub>n</sub></h3>
+            <p>各<i>Value</i>引数には、<a href="asdf_ndarray.html">ASDF_NDArray</a>、<a href="yaml_map.html">YAML_Map</a>、<a href="#">YAML_Sequence</a>、<a href="yaml_value.html">YAML_Value</a>、<a href="yaml_alias.html">YAML_Alias</a>、<a href="hash.html">Hash</a>、<a href="list.html">List</a>のタイプの変数や式、または通常のIDLの配列やスカラを指定できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>通常のIDLの配列を渡した場合、その配列は、ASDF_Fileの中の新しいASDF_NDArrayオブジェクトに自動的に格納されます。元のデータは変更されません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コンテナ（YAML_Map/Sequence、Hash、Listなど）を渡した場合、コンテナの中のIDLの配列は、自動的にASDF_NDArrayオブジェクトに変換されます。これにより、元のコンテナが変更されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">プロパティ</h2>
+            <p>すべてのプロパティは、ドット演算子「.」を使って設定・取得できます。</p>
+            <h3 class="Property">COMMENTS</h3>
+            <p>このプロパティには、このストリームのグローバルなコメントを含む、文字列または文字列の配列を設定します。デフォルトでは、このプロパティには標準のASDFのヘッダのコメントが自動的に設定され、通常は変更しないでください。</p>
+            <p class="Code">IDL&gt; a = ASDF_File()</p>
+            <p class="Code">IDL&gt; a.comments</p>
+            <p class="Code">#ASDF 1.0.0</p>
+            <p class="Code">#ASDF_STANDARD 1.5.0</p>
+            <p class="Code">%YAML 1.1</p>
+            <h3 class="Property">GLOBAL_TAGS</h3>
+            <p>このプロパティには、このストリームのグローバルな<code>%TAG</code>の値を含む、文字列または文字列の配列を設定します。デフォルトでは、このプロパティには標準のASDFのタグが自動的に設定され、通常は変更しないでください。</p>
+            <p class="Code">IDL&gt; a = ASDF_File()</p>
+            <p class="Code">IDL&gt; print, a.global_tags</p>
+            <p class="Code">! tag:stsci.edu:asdf/</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>グローバルなタグは最大4つまで指定できます。</p>
+            <h3 class="Property">TAG</h3>
+            <p>このプロパティには、このストリームのローカルなタグの値を含む文字列を設定します。デフォルトでは、このプロパティには標準のASDFのタグが自動的に設定され、通常は変更しないでください。</p>
+            <p class="Code">IDL&gt; a = ASDF_File()</p>
+            <p class="Code">IDL&gt; print, a.tag</p>
+            <p class="Code">!core/asdf-1.1.0</p>
+            <h3>メソッドとその他の情報</h3>
+            <p><a href="yaml_multidoc.html">YAML_Stream</a>を参照してください。</p>
+            <h2 class="API">変数の情報</h2>
+            <h3>HELP</h3>
+            <p><a href="help.html">HELPプロシージャ</a>は、一般的な情報を表示します。</p>
+            <p class="Code">IDL&gt; stream = ASDF_File('mydata', findgen(100,50))</p>
+            <p class="Code">IDL&gt; help, stream</p>
+            <p class="Code">STREAM          ASDF_FILE  &lt;ID=3  NELEMENTS=3&gt;  TAG='!core/asdf-1.1.0' GLOBAL_TAGS=1</p>
+            <h3>PRINTと暗黙的な出力</h3>
+            <p><a href="print.html">PRINTプロシージャ</a>と<a href="../docs/creating-idl-programs/components-of-the-idl-language/impliedprint.html">暗黙的な出力（Implied Print）</a>は、出力をYAMLの形式でシリアル化します。上のストリームを使います。</p>
+            <p class="Code">IDL&gt; print, stream</p>
+            <p class="Code">IDL&gt; stream</p>
+            <p>どちらの場合も、IDLは次のように出力します。</p>
+            <p class="Code">#ASDF 1.0.0</p>
+            <p class="Code">#ASDF_STANDARD 1.5.0</p>
+            <p class="Code">%YAML 1.1</p>
+            <p class="Code">%TAG ! tag:stsci.edu:asdf/</p>
+            <p class="Code">--- !core/asdf-1.1.0</p>
+            <p class="Code">asdf_library: !core/software-1.0.0 {author: The ASDF Developers,homepage: 'http://github.com/asdf-format/asdf',name: asdf,version: 2.14.3}</p>
+            <p class="Code">history:</p>
+            <p class="Code">&nbsp;&nbsp;extensions:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;- !core/extension_metadata-1.0.0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;extension_class: asdf.extension.BuiltinExtension</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;software: !core/software-1.0.0 {name: asdf,version: 2.14.3}</p>
+            <p class="Code">mydata: !core/ndarray-1.0.0</p>
+            <p class="Code">&nbsp;&nbsp;shape: [50,100]</p>
+            <p class="Code">&nbsp;&nbsp;byteorder: little</p>
+            <p class="Code">&nbsp;&nbsp;datatype: float32</p>
+            <p class="Code">&nbsp;&nbsp;source: 0</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは有効なASDFのヘッダですが、実際のデータブロックがありません。完全なASDFファイルを出力するには、<a href="asdf_write.html">ASDF_WRITE</a>を使います。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.9</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="asdf_ndarray.html">ASDF_NDARRAY</a>, <a href="asdf_parse.html">ASDF_PARSE</a>, <a href="asdf_write.html">ASDF_WRITE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ASDF_FILE.html">https://www.nv5geospatialsoftware.com/docs/ASDF_FILE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ASDF_FILE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

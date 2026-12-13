@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMOEBA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/A/AMOEBA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/AMOEBA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="A_850317933_40822"></a>AMOEBA </h1>
+            <p>AMOEBA関数は、滑降シンプレックス法<sup><a href="#Resource">1</a></sup>を使って、関数<i>Func</i>(<i>x</i>)（<i>x</i>は<i>n</i>次元のベクタ）の多次元の最小化を行います。</p>
+            <p>滑降シンプレックス法はパウエル法ほど効率がよくなく、通常はより多くの関数の評価が必要です。ただし、シンプレックス法で必要なのは関数の評価だけで、導関数は必要ありません。また、パウエル法より信頼性が高いことがあります。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>amoeba.pro</code>にあります<sup><a href="#Resource">2</a></sup>。</p>
+            <h2 class="API">例</h2>
+            <p>AMOEBAを使って、与えられた点の集合にあてはまる直線の傾きと切片を、最大誤差が最小になるように求めます。最小化する関数（この例ではFUNC）は、p[0] = 切片、p[1] = 傾きとしたときの最大誤差を返します。</p>
+            <p class="Code">; First define the function FUNC:<br><br>FUNCTION FUNC, P<br><br>COMMON FUNC_XY, X, Y<br><br>RETURN, MAX(ABS(Y - (P[0] + P[1] * X)))<br><br>END<br><br><br><br>; Put the data points into a common block so they are accessible to<br><br>; the function: <br><br>COMMON FUNC_XY, X, Y<br><br><br><br>; Define the data points:<br><br>X = FINDGEN(17)*5<br><br>Y = [ 12.0,  24.3,  39.6,  51.0,  66.5,  78.4,  92.7, 107.8, $<br><br>&nbsp;&nbsp;&nbsp;&nbsp;120.0, 135.5, 147.5, 161.0, 175.4, 187.4, 202.5, 215.4, 229.9]<br><br><br><br>; Call the function. Set the fractional tolerance to 1 part in<br><br>; 10^5, the initial guess to [0,0], and specify that the minimum<br><br>; should be found within a distance of 100 of that point: <br><br>R = AMOEBA(1.0e-5, SCALE=1.0e2, P0 = [0, 0], FUNCTION_VALUE=fval)<br><br><br><br>; Check for convergence:<br><br>IF N_ELEMENTS(R) EQ 1 THEN MESSAGE, 'AMOEBA failed to converge'<br><br><br><br>; Print results:<br><br>PRINT, 'Intercept, Slope:', r, $<br><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Function value (max error): ', fval[0]<br><br>END</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Intercept, Slope:      11.4100      2.72800</p>
+            <p class="Code">Function value:       1.33000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = AMOEBA( <i>Ftol</i> [,&nbsp;<a href="#A_850317933_864079">FUNCTION_NAME</a>=<i>string</i>] [,&nbsp;<a href="#A_850317933_864085">FUNCTION_VALUE</a>=<i>variable</i>] [,&nbsp;<a href="#A_850317933_864089">NCALLS</a>=<i>value</i>] [,&nbsp;<a href="#A_850317933_864091">NMAX</a>=<i>value</i>] [,&nbsp;<a href="#A_850317933_864094">P0</a>=<i>vector</i>, <a href="#A_850317933_864103">SCALE</a>=<i>vector</i> | , <a href="#A_850317933_864424">SIMPLEX</a>=<i>array</i>] )</p>
+            <h2 class="API"><a name="A_850317933_992497"></a><a name="A_850317933_33946"></a>戻り値</h2>
+            <p>最小値が見つかった場合、AMOEBAは関数の最小値に対応する<i>n</i>個の要素のベクタを返します。指定した反復回数のうちに、指定した許容誤差の範囲の最小値が見つからなかった場合は、スカラ値-1を返します。結果は、ユーザが指定した最小化する関数が返すのと同じ精度（単精度または倍精度の浮動小数点数）で返されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Ftol</h3>
+            <p>関数の値で達成する相対許容誤差です。これは、シンプレックスの点での関数の最大値と最小値のあいだの相対的な範囲[2*abs(max-min)/[abs(max) + abs(min)]]です。指定した関数が単精度の結果を返す場合、<i>Ftol</i>は、使用しているマシンの浮動小数点の精度（MACHAR関数が返す構造体のEPSフィールドの値）より小さくしないでください。指定した関数が倍精度浮動小数点数の値を返す場合、Ftolは、使用しているマシンの倍精度浮動小数点の精度より小さくしないでください。詳しくは、<a href="machar.html">MACHAR</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="A_850317933_864079"></a><a name="A_850317933_864079_Keywords_AMOEBA__"></a>FUNCTION_NAME</h3>
+            <p>このキーワードには、最小化する関数の名前を含む文字列を設定します。このキーワードを省略すると、AMOEBAは「FUNC」という名前のIDLの関数を使うものとみなします。</p>
+            <p>最小化する関数は、IDLの関数として書き、AMOEBAを呼び出す前にコンパイルしておく必要があります。この関数は、<i>n</i>個の要素のベクタを唯一のパラメータとして受け取り、結果として単精度または倍精度の浮動小数点数のスカラ値を返す必要があります。</p>
+            <p>関数の例については、後述の<i>例</i>を参照してください。</p>
+            <h3 class="Keyword"><a name="A_850317933_864085"></a><a name="A_850317933_864085_Keywords_AMOEBA__"></a>FUNCTION_VALUE</h3>
+            <p>このキーワードに名前付き変数を設定すると、シンプレックスの点での関数の値の、(<i>n</i>+1)個の要素のベクタが格納されます。最初の要素には関数の最小値が入ります。</p>
+            <h3 class="Keyword"><a name="A_850317933_864089"></a><a name="A_850317933_864089_Keywords_AMOEBA__"></a>NCALLS</h3>
+            <p>このキーワードに名前付き変数を設定すると、関数を評価した回数が格納されます。</p>
+            <h3 class="Keyword"><a name="A_850317933_864091"></a><a name="A_850317933_864091_Keywords_AMOEBA__"></a>NMAX</h3>
+            <p>このキーワードには、終了する前に許可する関数の評価の最大回数を、スカラ値で設定します。デフォルトは5000です。</p>
+            <h3 class="Keyword"><a name="A_850317933_864094"></a><a name="A_850317933_864094_Keywords_AMOEBA__"></a>P0</h3>
+            <p>このキーワードには、初期の開始点を指定する、<i>n</i>個の要素の単精度または倍精度の浮動小数点数のベクタを設定します。P0を指定した場合は、SCALEも指定する必要があります。</p>
+            <p>たとえば、3次元の問題で、初期の推定値が点[0,0,0]で、関数の最小値が次の区間にあることがわかっているとします。</p>
+            <p class="Code">-10 &lt; X[0] &lt; 10, -100 &lt; X[1] &lt; 100, -200 &lt; X[(2] &lt; 200,</p>
+            <p>この場合、P0=[0,0,0]、SCALE=[10, 100, 200]と指定します。</p>
+            <p>P0とSCALEを省略して、SIMPLEXを指定することもできます。</p>
+            <h3 class="Keyword"><a name="A_850317933_864103"></a><a name="A_850317933_864103_Keywords_AMOEBA__"></a>SCALE</h3>
+            <p>このキーワードには、各次元についての問題の特性的な長さのスケールを含む、スカラまたは<i>n</i>個の要素のベクタを設定します。SCALEは、P0と組み合わせて、(<i>n</i>+1)個の点の初期のシンプレックスを作るのに使います。すべての次元のスケールが同じ場合は、SCALEにスカラを設定します。</p>
+            <p>SCALEをスカラで指定した場合、関数の最小値はP0からSCALEの距離の範囲内にあります。SCALEがN次元のベクタの場合、関数の最小値は、頂点がP0、P0 + [1,0,...,0] * SCALE、P0 + [0,1,0,...,0] * SCALE、...、P0+[0,0,...,1] * SCALEのNdim+1のシンプレックスの中にあります。</p>
+            <h3 class="Keyword"><a name="A_850317933_864424"></a><a name="A_850317933_864424_Keywords_AMOEBA__"></a>SIMPLEX</h3>
+            <p>このキーワードには、開始時のシンプレックスを含む、<i>n</i>×<i>n</i>+1の単精度または倍精度の浮動小数点数の配列を設定します。AMOEBAから戻った後、SIMPLEXの配列には、関数の最小値を囲むシンプレックスが入ります。配列の最初の点SIMPLEX[*,0]が、関数の最小値に対応します。P0とSCALEのキーワードを設定した場合、このキーワードは無視されます。<br></p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="Resource"></a>参考文献</h2>
+            <p>1. Nelder and Mead, 1965, <i>Computer Journal</i>, Vol 7, pp 308-313.</p>
+            <p>2. AMOEBAは、Cambridge University Pressが出版している<i>Numerical Recipes in C: The Art of Scientific Computing</i>（第2版）の10.4節で説明されているルーチン<code>amoeba</code>に基づいており、許可を得て使用しています。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="dfpmin.html">DFPMIN</a>, <a href="powell.html">POWELL</a>, <a href="simplex.html">SIMPLEX</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/AMOEBA.html">https://www.nv5geospatialsoftware.com/docs/AMOEBA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/AMOEBA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

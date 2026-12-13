@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADAPT_HIST_EQUAL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/A/ADAPT_HIST_EQUAL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ADAPT_HIST_EQUAL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">ADAPT_HIST_EQUAL </h1>
+            <p>ADAPT_HIST_EQUAL関数は、自動的に画像のコントラストを強調する手法の一つである、適応的ヒストグラム平坦化を行います。このアルゴリズムは、Pizer et. al., “Adaptive Histogram Equalization and its Variations.”, Computer Vision, Graphics and Image Processing, 39:355-368に記載されています。適応的ヒストグラム平坦化では、各ピクセルを囲む局所的な領域に基づいてコントラストを強調します。各ピクセルは、周囲の近傍の中での順位に比例した輝度に対応付けられます。この自動的なコントラスト強調の手法は、幅広い画像に適用でき、有効であることが示されています。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>adapt_hist_equal.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードは、IDLのディストリビューションの<code>examples/data</code>サブディレクトリにある、脳血管造影の画像を含むデータファイルを読み込み、元の画像と、適応的ヒストグラム平坦化を行った画像の両方を表示します。</p>
+            <p class="Code">OPENR, 1, FILEPATH('cereb.dat', $<br><br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples','data'])<br><br><br><br>;Image size = 512 x 512<br><br>a = BYTARR(512,512, /NOZERO)<br><br><br><br>;Read it<br><br>READU, 1, a<br><br>CLOSE, 1<br><br><br><br>; Reduce size of image for comparison<br><br>a = CONGRID(a, 256,256)<br><br><br><br>;Show original<br><br>TVSCL, a, 0<br><br><br><br>;Show processed<br><br>TV, ADAPT_HIST_EQUAL(a, TOP=!D.TABLE_SIZE-1), 1</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>「Working with Histograms」（IDLのインストール先の<code>help/pdf</code>ディレクトリにある<i>Image Processing in IDL</i>の第8章）も参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = ADAPT_HIST_EQUAL (<i>Image</i> [,&nbsp;<a href="#A_850317933_985045">CLIP</a>=<i>value</i>] [,&nbsp;<a href="#A_850317933_987804">FCN</a>=<i>vector</i>] [,&nbsp;<a href="#A_850317933_985047">NREGIONS</a>=<i>nregions</i>] [,&nbsp;<a href="#A_850317933_985049">TOP</a>=<i>value</i>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p>関数の結果は、入力した画像のパラメータと同じ次元を持つ、バイト型の画像です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>適応的ヒストグラム平坦化を行う画像を表す2次元配列です。このパラメータは符号なし8ビットのデータとして解釈されるため、入力の値が0～255の範囲に適切にスケーリングされていることを確認してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="A_850317933_985045"></a><a name="A_850317933_985045_Keywords_ADAPT_HIST_EQUAL__"></a>CLIP</h3>
+            <p>このキーワードにゼロ以外の値を設定すると、ヒストグラムの傾きを指定したCLIPの値に制限してヒストグラムをクリップし、コントラストを制限します。たとえば、CLIPを3に設定すると、ヒストグラムの傾きは3に制限されます。デフォルトでは、傾きやコントラストは制限されません。このパラメータを1.0より大きな値に設定すると、ほぼ均質な領域でノイズが過度に強調されるのを抑えられます。</p>
+            <h3 class="Keyword"><a name="A_850317933_987804"></a><a name="A_850317933_987804_Keywords_ADAPT_HIST_EQUAL__"></a>FCN</h3>
+            <p>このキーワードには、目的の累積確率分布関数を、256個の要素のベクタで設定します。省略すると、線形のランプ（各ビンの確率が等しくなる）を使います。この関数は後で正規化されるため、大きさは関係ありませんが、単調に増加する必要があります。</p>
+            <h3 class="Keyword"><a name="A_850317933_985047"></a><a name="A_850317933_985047_Keywords_ADAPT_HIST_EQUAL__"></a>NREGIONS</h3>
+            <p>このキーワードには、重なり合うタイルのサイズを、画像の最大の次元に対する比率で設定します。デフォルトは12で、各タイルのサイズは画像の最大の次元の1/12になります。</p>
+            <h3 class="Keyword"><a name="A_850317933_985049"></a><a name="A_850317933_985049_Keywords_ADAPT_HIST_EQUAL__"></a>TOP</h3>
+            <p>このキーワードには、スケーリングした出力の配列の最大値を設定します。デフォルトは255です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="h_eq_ct.html">H_EQ_CT</a>, <a href="h_eq_int.html">H_EQ_INT</a>, <a href="hist_2d.html">HIST_2D</a>, <a href="hist_equal.html">HIST_EQUAL</a>, <a href="histogram.html">HISTOGRAM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ADAPT_HIST_EQUAL.html">https://www.nv5geospatialsoftware.com/docs/ADAPT_HIST_EQUAL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ADAPT_HIST_EQUAL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

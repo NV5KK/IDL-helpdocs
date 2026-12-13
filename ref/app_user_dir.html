@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APP_USER_DIR | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/A/APP_USER_DIR.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/APP_USER_DIR.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">APP_USER_DIR</h1>
+            <p>APP_USER_DIR関数は、IDLの<i>アプリケーションのユーザディレクトリ</i>にアクセスできるようにします。アプリケーションのユーザディレクトリは、IDLや、IDLで書かれたアプリケーションが、IDLのセッションをまたいで保持するユーザ固有のデータを保存できる場所です。たとえば、IDLのiToolsは、ユーザが指定した設定、スタイル、マクロを、アプリケーションのユーザディレクトリに保存します。</p>
+            <p>アプリケーションのユーザディレクトリは、ユーザの<i>ホームディレクトリ</i>のサブディレクトリ（<code>.idl</code>という名前）として、IDLが自動的に作成します。</p>
+            <p>関係のないアプリケーションどうしが互いのファイルに干渉しないように、<code>.idl</code>ディレクトリは、アプリケーションの作成者が指定した名前のサブディレクトリに分けて整理されています。たとえば、IDLと一緒に配布されるアプリケーションが使うファイルは、<code>.idl</code>の<code>envi</code>と<code>idl</code>という名前のサブディレクトリに保存されます。各作成者のサブディレクトリの中では、ファイルはアプリケーションごとに、また（オプションで）そのディレクトリを作成したIDLのバージョンの属性の組み合わせごとに整理されます。</p>
+            <p><code>.idl</code>ディレクトリの構成は、IDLのアプリケーションのユーザにも作成者にも意識させないものです。アプリケーションの作成者は、このディレクトリをAPP_USER_DIR関数だけを使って管理することを想定しており、アプリケーションのユーザは、通常、そこに含まれるファイルを手で変更する必要はありません。</p>
+            <p>APP_USER_DIRは、プラットフォームやIDLのバージョンにかかわらず、IDLのアプリケーションがリソースファイルを保存する明確な場所を提供することで、クロスプラットフォームのアプリケーションの開発を簡単にします。このルーチンによって統一された構成は、IDLのユーザにとっても、<code>.idl</code>ディレクトリにあるファイルの意味や重要性がわかりやすくなるという利点があります。</p>
+            <p>APP_USER_DIRが作成するディレクトリには、次の特徴があります。</p>
+            <ul>
+                <li>IDLのアプリケーションの各作成者は、<code>.idl </code>ディレクトリの下に固有の領域を持ちます。異なる作成者が、互いに、またはIDLの配布ファイルと、領域を共有することはありません。</li>
+                <li>デフォルトでは、アプリケーションのディレクトリは、そのアプリケーションのすべてのインスタンスで共有されます。アプリケーションの作成者は、RESTRICTのキーワードを使って、そのディレクトリを、アプリケーションの特定のバージョンだけで使うように、またはリリース、オペレーティングシステム、ハードウェアのプラットフォーム<i>など</i>の属性を指定したIDLのバージョンで実行しているときだけ使うように指定できます。</li>
+                <li>作成者とアプリケーションのディレクトリごとに、標準の形式に従ったREADMEファイルが自動的に生成されます。アプリケーションの作成者は、アプリケーションのREADMEファイルの本文を指定する必要があります（作成者のREADMEファイルの本文は省略できますが、指定することを推奨します）。本文には、ディレクトリの目的を説明し、作成者の連絡先を記載することを想定しています。各READMEファイルにはバージョンが付いていて、APP_USER_DIRは必要に応じてファイルを自動的に更新できます。</li>
+            </ul>
+            <p>APP_USER_DIRは、次の処理を順に行います。</p>
+            <ol>
+                <li value="1">指定した作成者のディレクトリが存在しない場合は、作成します。</li>
+                <li value="2">指定した作成者のディレクトリに標準のREADMEファイルがない場合は、作成します。既存のREADMEファイルのバージョン番号が指定した番号より小さい場合は、ファイルを置き換えます。</li>
+                <li value="3">指定したアプリケーションのサブディレクトリが作成者のディレクトリの中に存在しない場合は、作成します。</li>
+                <li value="4">指定したアプリケーションのディレクトリに標準のREADMEファイルがない場合は、作成します。既存のREADMEファイルのバージョン番号が指定した番号より小さい場合は、ファイルを置き換えます。</li>
+                <li value="5">アプリケーションのディレクトリのパスを、APP_USER_DIR関数の値として返します。</li>
+            </ol>
+            <p>READMEファイル以外のアプリケーションのディレクトリの内容は、すべてアプリケーションの作成者に任されています。APP_USER_DIR関数は、内容は管理せず、場所だけを管理します。アプリケーションのディレクトリの中のファイル名を組み立てるにはFILEPATH関数を使えます。また、IDLの多くの入出力やファイル操作のルーチンを使って、その中にアプリケーション固有の内容を作成・管理できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = APP_USER_DIR(<i>AuthorDirname</i>, <i>AuthorDesc</i>, <i>AppDirname</i>, <i>AppDesc</i>, <i>AppReadmeText, AppReadmeVersion</i> [,&nbsp;<a href="#TEXT">AUTHOR_README_TEXT</a>=<i>string</i>]  [,&nbsp;<a href="#VERSION">AUTHOR_README_VERSION</a>=<i>integer</i>]  [,&nbsp;<a href="#APPVERSION">RESTRICT_APPVERSION</a>=<i>string</i>]  [,&nbsp;/<a href="#ARCH">RESTRICT_ARCH</a>]   [,&nbsp;/<a href="#FAMILY">RESTRICT_FAMILY</a>]   [,&nbsp;/<a href="#FILE_OFFSET_BITS">RESTRICT_FILE_OFFSET_BITS</a>]   [,&nbsp;/<a href="#IDL_RELEASE">RESTRICT_IDL_RELEASE</a>]   [,&nbsp;/<a href="#MEMORY_BITS">RESTRICT_MEMORY_BITS</a>]   [,&nbsp;/<a href="#OS">RESTRICT_OS</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>呼び出し元のアプリケーションが使うディレクトリのパスを含む文字列を返します。</p>
+            <p>ディレクトリと、関連するすべてのREADMEファイルは、存在しない場合に作成されます。READMEファイルが存在する場合は、<i>AppReadmeVersion</i>とAUTHOR_README_VERSIONキーワードの値が既存のREADMEファイルの値より大きいときに、更新されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">AuthorDirname</h3>
+            <p>呼び出し元のアプリケーションが使う<i>作成者のディレクトリ</i>の名前を指定する文字列です。ほかと重複しにくい固有の名前を慎重に選んでください。</p>
+            <p><i>AuthorDirname</i>を選ぶときは、次の点を考慮してください。</p>
+            <ol>
+                <li value="1"><i>AuthorDirname</i>は、オペレーティングシステムのプラットフォームにかかわらず、大文字と小文字を区別しません。APP_USER_DIRは、ディレクトリを作成する前やパスの文字列を返す前に、名前を小文字に変換します。</li>
+                <li value="2">完全なディレクトリ名が現在のプラットフォームで使える最大の長さを超えないように、名前は短くしてください。</li>
+                <li value="3">ディレクトリ名を作成するときに、次の文字と、<i>スペース</i>、<i>タブ</i>は、自動的にアンダースコア（<code>_</code>）に変換されます: <code>-&nbsp;)&nbsp;(&nbsp;.&nbsp;:&nbsp;&gt;&nbsp;&lt;</code></li>
+            </ol>
+            <p><i>AuthorDirname</i>が空の文字列の場合は、デフォルトの製品名を使います。<a href="../docs/creating-idl-programs/appendices/prefs_directory.html#IDL_PREF_DIR">IDL_PREF_DIR</a>の設定をしていない限り、デフォルトは"idl"です。</p>
+            <h3 class="Argument">AuthorDesc</h3>
+            <p>人が読める形式で書いた、作成者の1行の説明です。この文字列は、作成者のディレクトリにあるREADMEファイルの見出しに使われます。</p>
+            <h3 class="Argument">AppDirname</h3>
+            <p>呼び出し元のアプリケーションが使う、アプリケーションのディレクトリの名前です。たとえば、IDLのiToolsのアプリケーションは、アプリケーションのディレクトリの名前として「itools」を使います。</p>
+            <p>APP_USER_DIRは、指定した<i>AppDirname</i>の文字列を、<i>AuthorDirname</i>の文字列と同じ方法で変更します。上のAuthorDirnameを参照してください。</p>
+            <h3 class="Argument">AppDesc</h3>
+            <p>人が読める形式で書いた、アプリケーションの簡単な説明を指定する文字列です。この文字列は、アプリケーションのディレクトリにあるREADMEファイルの見出しに使われます。たとえば、IDLのiToolsのアプリケーションの<i>AppDesc</i>は「IDL Intelligent Tools (iTools)」です。</p>
+            <h3 class="Argument">AppReadmeText</h3>
+            <p>アプリケーションのディレクトリにあるREADMEファイルの本文として使うテキストを指定する、文字列または文字列の配列です。READMEのテキストは、そのディレクトリが何のためのものかを知りたいIDLのユーザのためのもので、次の情報を記載することを想定しています。</p>
+            <ul>
+                <li>作成者が誰かと、作成者の連絡先</li>
+                <li>アプリケーションが何で、何をするものかの簡単な説明</li>
+                <li>ユーザがディレクトリとその内容を削除してよいかどうかと、その時期についての特別な決まり</li>
+            </ul>
+            <h3 class="Argument">AppReadmeVersion</h3>
+            <p>READMEファイルのバージョン番号を指定する、0より大きい整数です。</p>
+            <p>最初は、<i>AppReadmeVersion</i>を1に設定します。<i>AppReadmeText</i>引数に指定するテキストを変更するたびに、<i>AppReadmeVersion</i>の値を1ずつ増やします。APP_USER_DIRは、この情報を使って、既存のREADMEファイルが自動的に最新のバージョンに更新されるようにします。</p>
+            <p>アプリケーションのREADMEファイルのバージョンは、（RESTRICT_APPVERSIONキーワードで指定する）アプリケーションのバージョンとは別のもので、関係はありません。READMEのバージョンは、READMEファイルの内容だけに適用されます。既存の情報をわかりやすくしたり、連絡先を更新したりするために、アプリケーションのバージョンを変えずにREADMEファイルのテキストを変更したい場合もあるでしょう。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="TEXT"></a>AUTHOR_README_TEXT</h3>
+            <p>作成者のディレクトリのREADMEのテキストを指定します。複数のIDLのアプリケーションを持つ作成者は、アプリケーションに依存しない連絡先をここに記載することを検討してください。</p>
+            <p>APP_USER_DIRでは、アプリケーションのディレクトリのREADMEファイルの本文のテキストを指定する必要があります。作成者のディレクトリのREADMEファイルのテキストは指定しなくてもかまいませんが、指定することを強く推奨します。</p>
+            <p>このキーワードを指定する場合は、AUTHOR_README_VERSIONキーワードを使って、READMEファイルのバージョン番号を指定してください。</p>
+            <h3 class="Keyword"><a name="VERSION"></a>AUTHOR_README_VERSION</h3>
+            <p>作成者のREADMEファイルのバージョン番号です。0より大きい値である必要があります。デフォルトは1です。</p>
+            <p>最初は、AUTHOR_README_VERSIONを明示的に指定し、1に設定します。AUTHOR_README_TEXTキーワードに指定するテキストを変更するたびに、AUTHOR_README_VERSIONの値を1ずつ増やします。APP_USER_DIRは、この情報を使って、作成者の既存のREADMEファイルが自動的に最新のバージョンに更新されるようにします。</p>
+            <p>作成者のREADMEファイルのバージョンは、（RESTRICT_APPVERSIONキーワードで指定する）アプリケーションのバージョンとは別のもので、関係はありません。READMEのバージョンは、READMEファイルの内容だけに適用されます。</p>
+            <h3><a name="APPVERSION"></a>RESTRICT_APPVERSION</h3>
+            <p>アプリケーションのバージョンを指定する、任意の文字列です。このキーワードの値ごとに、異なるアプリケーションのユーザディレクトリが作成されます。</p>
+            <p>バージョンの文字列を選ぶときは、<i>AppDirname</i>引数で説明したのと同じ点を、RESTRICT_APPVERSIONにも考慮してください。</p>
+            <h3><a name="ARCH"></a>RESTRICT_ARCH</h3>
+            <p>システム変数のフィールド!VERSION.ARCHが示すハードウェアのアーキテクチャが異なるシステムでアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <h3><a name="FAMILY"></a>RESTRICT_FAMILY</h3>
+            <p>システム変数のフィールド!VERSION.OS_FAMILYが示すオペレーティングシステムのファミリが異なるシステムでアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <p>RESTRICT_OSも指定した場合、RESTRICT_FAMILYは無視され、効果はありません。</p>
+            <h3><a name="FILE_OFFSET_BITS"></a>RESTRICT_FILE_OFFSET_BITS</h3>
+            <p>システム変数のフィールド!VERSION.FILE_OFFSET_BITSが示すファイルオフセットのビット数が異なるIDLのバージョンでアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <h3><a name="IDL_RELEASE"></a>RESTRICT_IDL_RELEASE</h3>
+            <p>システム変数のフィールド!VERSION.RELEASEが示すIDLのバージョンが異なる環境でアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <h3><a name="MEMORY_BITS"></a>RESTRICT_MEMORY_BITS</h3>
+            <p>システム変数のフィールド!VERSION.MEMORY_BITSが示すメモリアドレスのビット数が異なるIDLのバージョンでアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <h3><a name="OS"></a>RESTRICT_OS</h3>
+            <p>このキーワードを設定すると、システム変数のフィールド!VERSION.OSが示すオペレーティングシステムが異なるシステムでアプリケーションを実行したときに、異なるアプリケーションのユーザディレクトリを作成するように指定します。</p>
+            <p>RESTRICT_OSも指定した場合、RESTRICT_FAMILYは無視され、効果はありません。</p>
+            <h2 class="API">例</h2>
+            <p>次の関数は、架空の会社Acme Widgets, Inc.の製品である「Amazing」Grill System（AGS）をサポートするIDLのアプリケーションのために、APP_USER_DIRを使ってアプリケーションのユーザディレクトリを効率的に作成する方法を示します。ここでは、AGSの各アプリケーションのユーザディレクトリは、同じオペレーティングシステムのファミリで実行している、同じバージョンのアプリケーションのインスタンスのあいだだけで共有するものとします。RESTRICTのキーワードを使うことで、AGSのソフトウェアは、この2つの属性の固有の組み合わせごとに、異なるアプリケーションのユーザディレクトリを作成します。アプリケーションのほかの部分は、この関数を何度でも呼び出せます。この関数は、最初の呼び出しで必要なディレクトリが存在するようにし、それ以降の呼び出しではパスの文字列を返します。</p>
+            <p class="Code">FUNCTION acme_grill_config_dir</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COMMON acme_grill_common, config_dir</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IF (N_ELEMENTS(config_dir) NE 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Increment if author_readme_text is changed</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;author_readme_version = 1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;author_readme_text = $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['This is the user configuration directory for', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'IDL based products from Acme Widgets, Inc:', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'    Acme Widgets, Inc.', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'    1234 Amazing Way', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'    Grill Valley, NV, 12345', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'    USA', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Thank you for using products from Acme Widgets, Inc.' ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Increment if app_readme_text is changed</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;app_readme_version = 1      </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;app_readme_text = $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;['This is the configuration directory for the', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Acme "Amazing" Grill System. It is used to', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'remember grill settings in between grill', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'invocations.', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'It is safe to remove this directory, as it', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'will be recreated on demand. Note that all', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'settings (e.g. smoke injection depth, juicitron', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'angle, etc.) will revert to their default settings.', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Thank you for using the Acme "Amazing" Grill System.']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;config_dir = APP_USER_DIR('acme', 'Acme Widgets, Inc.', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'acme_grill', 'The Acme "Amazing" Grill System', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;app_readme_text, app_readme_version, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AUTHOR_README_TEXT=author_readme_text, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AUTHOR_README_VERSION=author_readme_version, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RESTRICT_APPVERSION='1.0', /RESTRICT_FAMILY)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, config_dir</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="app_user_dir_query.html">APP_USER_DIR_QUERY</a>, <a href="file_mkdir.html">FILE_MKDIR</a>, <a href="file_test.html">FILE_TEST</a>, <a href="filepath.html">FILEPATH</a>, <a href="open.html">OPENR/OPENU/OPENW</a>, システム変数<a href="../docs/creating-idl-programs/appendices/idl_environment_system_v.html#sysvars_272074529_997111">!VERSION</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/APP_USER_DIR.html">https://www.nv5geospatialsoftware.com/docs/APP_USER_DIR.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/APP_USER_DIR.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

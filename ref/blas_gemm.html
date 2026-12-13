@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLAS_GEMM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/B/BLAS_GEMM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BLAS_GEMM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">BLAS_GEMM</h1>
+            <p>BLAS_GEMMプロシージャは、次のベクトル演算に従って、ほかの2つの行列の積の定数倍を加えて、既存の行列を更新します。</p>
+            <p><i>M = alpha * op(A) * op(B) + beta * M</i></p>
+            <p>ここで、alphaとbetaはスケール係数、<i>A</i>、<i>B</i>、<i>M</i>は入力の行列、<i>op(X)</i>は<i>X</i>、<i>X<sup>T</sup></i>、<i>X<sup>H</sup></i>のいずれかです。ここでの*演算子は、数学での行列の積（1つ目の行列の行と2つ目の行列の列を掛ける）で、IDLの##演算子と同じです。</p>
+            <p>BLAS_GEMMは、次のBLASルーチンに基づいています。</p>
+            <table style="caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>出力のタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>BLASルーチン</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>sgemm</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>倍精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>dgemm</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単精度複素数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>cgemm</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>倍精度複素数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>zgemm</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>x86_64のマシンでは、BLAS_GEMMはMKLを使うため、出力はfloat、double、complex、dcomplexの型だけをサポートします。入力の引数には整数型を使えます。その場合、乗算の前に出力の引数Cの型に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>arm64のMacでは、BLAS_GEMMはAppleのAccelerateフレームワークを使います。</p>
+            <p>既存の配列を更新する場合、BLAS_GEMMは、IDLの通常の配列表記（<code>M += A ## B</code>など）より高速で、使うメモリも少なくて済むことがあります。</p>
+            <h3>#演算子、MATRIX_MULTIPLY、BLAS_GEMMの比較</h3>
+            <p>次の表は、さまざまな演算を、#演算子、<a href="matrix_multiply.html">MATRIX_MULTIPLY</a>関数、BLAS_GEMMプロシージャでそれぞれどのように行うかを示しています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>#演算子</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>MATRIX_MULTIPLY関数</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>BLAS_GEMMプロシージャ</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = A # B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = matrix_multiply(<i>A</i>, <i>B</i>)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = transpose(A) # B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = matrix_multiply(<i>A</i>, <i>B</i>, /atranspose)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, btranspose=1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = A # transpose(B)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = matrix_multiply(<i>A</i>, <i>B</i>, /btranspose)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atranspose=1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = transpose(A) # transpose(B)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = matrix_multiply(<i>A</i>, <i>B</i>, /atrans, /btrans)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atrans=1, btrans=1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = conj(transpose(A)) # B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = matrix_multiply(conj(<i>A</i>), <i>B</i>, /atranspose)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, btranspose=-1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = A # conj(transpose(B))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = matrix_multiply(<i>A</i>, conj(<i>B</i>), /btranspose)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atranspose=-1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = conj(transpose(A)) #transpose(B)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M = matrix_multiply(conj(<i>A</i>), <i>B</i>, /atrans, /btrans)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atrans=1, btrans=-1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = transpose(A) # conj(transpose(B))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M = matrix_multiply(<i>A</i>, conj(<i>B</i>), /atrans, /btrans)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atrans=-1, btrans=1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>M = conj(transpose(A)) # conj(transpose(B))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>M = matrix_multiply(conj(<i>A</i>), conj(<i>B</i>), /atrans, /btrans)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>blas_gemm, <i>M</i>, <i>B</i>, <i>A</i>, atrans=-1, btrans=-1</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BLAS_GEMMは、##演算子の代わりにも使えます。たとえば、M = A&nbsp;##&nbsp;BはBLAS_GEMM, <i>M</i>, <i>A</i>, <i>B</i>と同じで、M = A&nbsp;##&nbsp;TRANSPOSE(B)はBLAS_GEMM, <i>M</i>, <i>A</i>, <i>B</i>, /BTRANSPOSEと同じです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">BLAS_GEMM, <i>C</i>,<i> A</i>,<i> B </i>[,&nbsp;ALPHA=<i>value</i>] [,&nbsp;BETA=<i>value</i>] [,&nbsp;ATRANSPOSE=<i>value</i>] [,&nbsp;BTRANSPOSE=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">C</h3>
+            <p>更新する配列です。<i>C</i>は、float、double、complex、dcomplexのいずれかの型である必要があります。BLAS_GEMMは、<i>C</i>のサイズとタイプを変更しません。</p>
+            <h3 class="Argument">A</h3>
+            <p>行列の積の1つ目の行列のオペランドです。<i>A</i>には、IDLが<i>C</i>の型に変換できる任意の配列を指定できます。BLAS_GEMMは<i>A</i>を変更しませんが、乗算の前に<i>A</i>は内部で<i>C</i>の型に変換されます。</p>
+            <h3 class="Argument">B</h3>
+            <p>行列の積の2つ目の行列のオペランドです。<i>B</i>には、IDLが<i>C</i>の型に変換できる任意の配列を指定できます。BLAS_GEMMは<i>B</i>を変更しませんが、乗算の前に<i>B</i>は内部で<i>C</i>の型に変換されます。</p>
+            <p>注: <i>ATRANSPOSE</i>と<i>BTRANSPOSE</i>の値に応じて、引数<i>A</i>と<i>B</i>は、行列の積を計算できるように互いに整合している必要があり、出力の引数<i>C</i>とも整合している必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ALPHA</h3>
+            <p><i>A</i>と<i>B</i>に掛ける、オプションのスケール係数です。<i>ALPHA</i>には、IDLが<i>C</i>の型に変換できる任意のスカラを指定できます。BLAS_GEMMは<i>ALPHA</i>を変更しません。<i>ALPHA</i>を指定しない場合は、デフォルト値の1.0が使われます。</p>
+            <h3 class="Keyword">ATRANSPOSE</h3>
+            <p>このキーワードに正の値を設定すると、<i>A</i>の転置を使って乗算します。負の値を設定すると、<i>A</i>の共役転置を使って乗算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>C</i>がfloat型またはdouble型の場合、<i>ATRANSPOSE</i>にゼロ以外のどの値を設定しても、<i>A</i>の通常の転置と同じ効果になります。</p>
+            <h3 class="Keyword">BETA</h3>
+            <p><i>A</i>と<i>B</i>の行列の積を加える前に<i>C</i>に掛ける、オプションのスケール係数です。<i>BETA</i>には、IDLが<i>C</i>の型に変換できる任意のスカラを指定できます。BLAS_GEMMは<i>BETA</i>を変更しません。<i>BETA</i>を指定しない場合は、デフォルト値の0.0が使われます。</p>
+            <h3 class="Keyword">BTRANSPOSE</h3>
+            <p>このキーワードに正の値を設定すると、<i>B</i>の転置を使って乗算します。負の値を設定すると、<i>B</i>の共役転置を使って乗算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>C</i>がfloat型またはdouble型の場合、<i>BTRANSPOSE</i>にゼロ以外のどの値を設定しても、<i>B</i>の通常の転置と同じ効果になります。</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Macでは、スレッドプールのキーワードは効果がありません。MKLは常に複数のコアを使います。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、BLAS_GEMMプロシージャを使って、スケーリングを伴う行列の積を計算する方法を示します。</p>
+            <p>多次元配列を作成します。</p>
+            <p class="Code">A = RANDOMU(1, 4, 5)</p>
+            <p>Aを出力します。</p>
+            <p class="Code">PRINT, A</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.417022&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.997185&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.720325&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.932557</p>
+            <p class="Code">&nbsp;&nbsp;0.000114381&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.128124&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.302333&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.999041</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.146756&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.236089&nbsp;&nbsp;&nbsp;&nbsp;0.0923386&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.396581</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.186260&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.387911&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.345561&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.669746</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.396767&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.935539&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.538817&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.846311</p>
+            <p>もう1つ多次元配列を作成します。</p>
+            <p class="Code">B = RANDOMU(2, 4, 5)</p>
+            <p>Bを出力します。</p>
+            <p class="Code">PRINT, B</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.435995&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.185082&nbsp;&nbsp;&nbsp;&nbsp;0.0259262&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.931541</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.549662&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.947731&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.435322&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.484749</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.420368&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.320536&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.330335&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.154427</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.204649&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.698863&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.619271&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.119951</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.299655&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.485176&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.266827&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.632738</p>
+            <p>AとBの積を格納する配列を作成します。</p>
+            <p class="Code">C = FLTARR(4, 4)</p>
+            <p>Cを出力します。</p>
+            <p class="Code">PRINT, C</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.000000</p>
+            <p>CをAとBの積にします（つまり、C = TRANSPOSE(A) ## B）。</p>
+            <p class="Code">BLAS_GEMM, C, A, B, /ATRANSPOSE</p>
+            <p>Cを出力します。</p>
+            <p class="Code">PRINT, C</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.400585&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.447005&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.280554&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.684583</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.964161&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.10666&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.649466&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.66597</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.751232&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.952367&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.538557&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.21421</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.51310&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.12521&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.23066&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.03007</p>
+            <p>Cを一時的な変数にコピーします。</p>
+            <p class="Code">CPrime = C</p>
+            <p>CにAとBの積を加えます（つまり、C += TRANSPOSE(A) ## B）。</p>
+            <p class="Code">BLAS_GEMM, C, A, B, /ATRANSPOSE, BETA=1.0</p>
+            <p>Cを出力します。</p>
+            <p class="Code">PRINT, C</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.801170&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.894009&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.561108&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.36917</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.92832&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.21332&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.29893&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3.33193</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.50246&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.90473&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.07711&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.42841</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3.02620&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4.25042&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.46132&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4.06014</p>
+            <p>CがCPrimeの2倍になったことを確認します。</p>
+            <p class="Code">PRINT, C / CPrime</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.8</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="matrix_multiply.html">MATRIX_MULTIPLY</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BLAS_GEMM.html">https://www.nv5geospatialsoftware.com/docs/BLAS_GEMM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BLAS_GEMM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

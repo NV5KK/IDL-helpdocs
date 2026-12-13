@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BigFloat | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/B/BIGFLOAT.htm","versions":["9.3"],"exists":["9.3"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BIGFLOAT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">BigFloat</h1>
+            <p>BigFloatクラスを使うと、任意の大きさと精度の浮動小数点数を作成・操作できます。</p>
+            <p>BigFloatクラスは、1つの浮動小数点数を<i>x</i> = <i>M</i> · 10<sup style="font-style: italic;">exponent</sup>の形で格納します。ここで、<i>M</i>は<a href="biginteger.html">BigInteger</a>として格納される仮数部、<i>exponent</i>はロング整数の指数部です。仮数部の精度はデフォルトで最大30桁（符号を除く）ですが、最大1000桁まで増やすことができます。指数の範囲は<code>-1000000</code>から<code>+1000000</code>までです。</p>
+            <p>BigFloatの数値を含むすべての数学演算は、仮数部と指数部を別々に操作して行われます。BigIntegerの基本的な数学演算はすべてCのコードで書かれているため、非常に高速です。ただし、BigFloatクラスとその多くのメソッドはIDL言語で書かれています。ソースコードは、IDLのインストール先のファイル<code>lib/datatypes/bigfloat__define.pro</code>にあります。</p>
+            <h3>例</h3>
+            <h4>コンストラクタ</h4>
+            <p>BigFloatは、通常の数値または文字列から作成できます。たとえば、次のステートメントはどれも同じ値のBigFloatを作成します。</p>
+            <p class="Code">b = BigFloat(3.14d)</p>
+            <p class="Code">b = -BigFloat('3.14')</p>
+            <p class="Code">b = BigFloat(314, -2)</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IEEEの精度の制限があるため、浮動小数点数からBigFloatを作成するときは注意が必要です。たとえば、BigFloat(0.1)はBigFloat('0.1')と等しくありません。ほとんどの場合、文字列を使うか、仮数部と指数部を分けて指定するほうがよい結果になります。たとえば、BigFloat(0.1)の代わりに、BigFloat('0.1')またはBigFloat(1, -1)を使います。</p>
+            <p>キーワードを使用して、特殊な値を持つBigFloatを作成することもできます。次に例を示します。</p>
+            <p class="Code">b = BigFloat(/infinity)</p>
+            <p class="Code">c = BigFloat(/infinity, /negative)</p>
+            <p class="Code">d = BigFloat(/nan)</p>
+            <h4>数式</h4>
+            <p>BigFloatは、ほかのBigFloat、<a href="biginteger.html">BigIntegers</a>、通常の数値と組み合わせて、数式の中で使えます。たとえば、リュードベリ定数を計算してみます。</p>
+            <p>IDL&gt; fine_struct = 1 / BigFloat('137.035999177')</p>
+            <p>IDL&gt; bohr_radius = BigFloat('5.29177210544e-11')</p>
+            <p>IDL&gt; rydberg = fine_struct / (4 * BigFloat.pi * bohr_radius)</p>
+            <p>IDL&gt; rydberg</p>
+            <p>10973731.5681425741417208047492</p>
+            <h3>静的コンストラクタ</h3>
+            <ul>
+                <li><a href="#Syntax">BigFloat( <i>Value</i>, <i>Exponent</i> )</a></li>
+                <li>BigFloat.Pi</li>
+            </ul>
+            <h3>メソッド</h3>
+            <ul>
+                <li><a href="#Abs">BigFloat::Abs</a></li>
+                <li><a href="#Cosine">BigFloat::Cos</a></li>
+                <li><a href="#Log10"></a><a href="#Log10"></a><a href="#Exp">BigFloat::Exp</a></li>
+                <li><a href="#Log10"></a><a href="#Log">BigFloat::Log</a></li>
+                <li><a href="#Log2">BigFloat::Log2</a></li>
+                <li><a href="#Log10">BigFloat::Log10</a></li>
+                <li><a href="#Signum">BigFloat::Signum</a></li>
+                <li><a href="#Sine">BigFloat::Sin</a></li>
+                <li><a href="#Sqrt">BigFloat::Sqrt</a></li>
+                <li><a href="#Tan">BigFloat.Tan</a></li>
+                <li><a href="#ToDouble">BigFloat::ToDouble</a></li>
+                <li><a href="#ToInteger">BigFloat::ToInteger</a></li>
+                <li><a href="#ToString">BigFloat::ToString</a></li>
+            </ul>
+            <h3>補足情報</h3>
+            <ul>
+                <li><a href="#Operator">演算子</a></li>
+                <li><a href="#Logical">論理的な真と否定</a></li>
+                <li><a href="#Help">HELPとPRINT</a></li>
+                <li><a href="#ISA">ISAとTYPENAME</a></li>
+                <li><a href="#Copying">BigFloatのコピー</a></li>
+                <li><a href="#Precision">精度</a></li>
+            </ul>
+            <h1 class="ObjMethod">BigFloat Constructor</h1>
+            <h2 class="API"><a name="Syntax"></a>構文</h2>
+            <p class="Syntax"><i>Result</i> = BigFloat( <i>Value</i> )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = BigFloat( <i>Value</i>,  <i>Exponent</i> )</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = BigFloat( /INFINITY, /NEGATIVE, /NAN )</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したBigFloatへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>この引数には、BigFloatの仮数部（と、場合によっては指数部）を表す、整数、BigInteger、浮動小数点数、または文字列を設定します。浮動小数点数や文字列では、値を指数表記で書くこともできます。たとえば、BigFloat(1e23)やBigFloat('1e23')です。</p>
+            <h3 class="Argument">Exponent</h3>
+            <p>このオプションの引数には、指数部を含む正または負の整数を設定します。Exponentは、<code>-1000000</code>～<code>+1000000</code>の範囲で指定できます。Valueがすでに指数部を含む浮動小数点数の場合、この<i>Exponent</i>はそれと組み合わされます。<i>Value</i>が文字列の場合、この引数を指定するとエラーになります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">INFINITY</h3>
+            <p>このキーワードを設定すると、BigFloatの特別な無限大の値を返します。NEGATIVEキーワードと組み合わせると、負の無限大を返します。</p>
+            <h3 class="Keyword">NAN</h3>
+            <p>このキーワードを設定すると、BigFloatの特別な「非数」（not a number）の値を返します。</p>
+            <h3 class="Keyword">NEGATIVE</h3>
+            <p>INFINITYキーワードと組み合わせてこのキーワードを設定すると、BigFloatの特別な負の無限大の値を返します。</p>
+            <h2>プロパティ</h2>
+            <p>次のプロパティは、「ドット」表記を使って取得できます。次に例を示します。</p>
+            <p class="Code">IDL&gt; b = -BigFloat(2)^10000</p>
+            <p class="Code">IDL&gt; help, b.mantissa</p>
+            <p class="Code">IDL&gt; help, b.exponent</p>
+            <p class="Code">IDL&gt; help, b.negative</p>
+            <p class="Code">&lt;Expression&gt;    BIGINTEGER &lt;ID=542253 LENGTH=364 bits&gt; = 0.19950631168807584...x10^109</p>
+            <p class="Code">&lt;Expression&gt;    LONG      =         2901</p>
+            <p class="Code">&lt;Expression&gt;    BOOLEAN   = true (1)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BigFloatオブジェクトはイミュータブル（変更不可）です。MANTISSAやEXPONENTのプロパティは設定できません。</p>
+            <h3 class="Property">MANTISSA</h3>
+            <p>このプロパティには、仮数部を表すBigIntegerが入ります。</p>
+            <h3 class="Property">EXPONENT</h3>
+            <p>このプロパティには、指数部を表す整数が入ります。</p>
+            <h3 class="Property">INFINITY</h3>
+            <p>このプロパティは、BigFloatが無限大（正または負）かどうかを示すブール値です。</p>
+            <h3 class="Property">NAN</h3>
+            <p>このプロパティは、BigFloatが特別な「非数」（not a number）の値かどうかを示すブール値です。</p>
+            <h3 class="Property">NEGATIVE</h3>
+            <p>このプロパティは、BigFloatが負（負の無限大または負の値）かどうかを示すブール値です。</p>
+            <h3 class="Property">PRECISION</h3>
+            <p>このプロパティを取得すると、すべてのBigFloatの計算に使う現在の精度の値を取得できます。精度を変更するには、<a href="#SetPrecision">SetPrecision</a>メソッドを使います。</p>
+            <h3 class="Property">PI</h3>
+            <p>このプロパティは、円周率の値を含むBigFloatを取得します。計算の正確さを高めるため、返される値は、現在の精度より10桁多い精度を持ちます。</p>
+            <h1 class="ObjMethod"><a name="Abs"></a>BigFloat::Abs</h1>
+            <p>BigFloat::Absメソッドは、数値の絶対値を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat(-100)</p>
+            <p class="Code">IDL&gt; help, x.Abs()</p>
+            <p class="Code">&lt;Expression&gt;    BIGFLOAT &lt;ID=7516&gt; = 100</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Abs( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>絶対値を含むBigFloatを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Cosine"></a>BigFloat::Cos</h1>
+            <p>BigFloat::Cosメソッドは、テイラー級数展開を使って、数値の余弦を計算します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat(0.5)</p>
+            <p class="Code">IDL&gt; x.cos()</p>
+            <p class="Code">0.877582561890372716116281582604</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; x = BigFloat(45)</p>
+            <p class="Code">IDL&gt; x.cos(/degrees)</p>
+            <p class="Code">0.707106781186547524400844362105</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Cos( /DEGREES )</p>
+            <h2 class="API">戻り値</h2>
+            <p><code>bigfloat</code>の余弦を含むBigFloatを返します。DEGREESキーワードを設定しない限り、<code>bigfloat</code>の数値はラジアンとみなされます。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Exp"></a>BigFloat::Exp</h1>
+            <p>BigFloat::Expメソッドは、テイラー級数展開を使って、数値の指数関数を計算します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat(100)</p>
+            <p class="Code">IDL&gt; x.Exp()</p>
+            <p class="Code">2.68811714181613544841262555158e43</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; x = BigFloat('1e-10')</p>
+            <p class="Code">IDL&gt; x.Exp()</p>
+            <p class="Code">1.000000000100000000005</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Exp( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指数関数の値を含むBigFloatを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">DEGREES</h3>
+            <p>デフォルトでは、BigFloatの数値はラジアンとみなされます。BigFloatの数値が度であることを示すには、DEGREESキーワードを設定します。</p>
+            <h1 class="ObjMethod"><a name="Log"></a>BigFloat::Log</h1>
+            <p>BigFloat::Logメソッドは、arctanhの展開を使って、数値の自然対数を計算します。数値が負の場合は、BigFloat(NaN)を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat('1e1000')</p>
+            <p class="Code">IDL&gt; x.log()</p>
+            <p class="Code">2302.58509299404568401799145468</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= bigfloat.Log( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>自然対数と等しいBigFloatです。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Log2"></a>BigFloat::Log2</h1>
+            <p>BigFloat::Log2メソッドは、数値の2を底とする対数を返します。数値が負の場合は、BigFloat(NaN)を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat('1e1000')</p>
+            <p class="Code">IDL&gt; x.log2()</p>
+            <p class="Code">3321.92809488736234787031942949</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= bigfloat.Log2( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>2を底とする対数と等しいBigFloatです。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Log10"></a>BigFloat::Log10</h1>
+            <p>BigFloat::Log10メソッドは、数値の10を底とする対数を返します。数値が負の場合は、BigFloat(NaN)を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">pi = BigFloat.Pi</p>
+            <p class="Code">PRINT, pi.Log10()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.497149872694133854351268288291</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= bigfloat.Log10( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>10を底とする対数と等しいBigFloatです。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="SetPrecision"></a>BigFloat::SetPrecision</h1>
+            <p>BigFloat::SetPrecision静的メソッドは、すべてのBigFloatの計算の精度の桁数を設定します。デフォルトは30桁です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;">BigFloat.SetPrecision, value</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>この引数には、以降のすべての計算の精度の桁数を指定する整数を設定します。デフォルトは30で、有効な範囲は30～1000です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Signum"></a>BigFloat::Signum</h1>
+            <p>BigFloat::Signumメソッドは、数値が負の場合は–1、0の場合は0、正の場合は1を返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Signum(  )</p>
+            <h2 class="API">戻り値</h2>
+            <p>–1、0、+1のいずれかを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Sine"></a>BigFloat::Sin</h1>
+            <p>BigFloat::Sinメソッドは、テイラー級数展開を使って、数値の正弦を計算します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat(0.5)</p>
+            <p class="Code">IDL&gt; x.sin()</p>
+            <p class="Code">0.479425538604203000273287935216</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; x = BigFloat(45)</p>
+            <p class="Code">IDL&gt; x.sin(/degrees)</p>
+            <p class="Code">0.707106781186547524400844362105</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Sin( /DEGREES )</p>
+            <h2 class="API">戻り値</h2>
+            <p><code>bigfloat</code>の正弦を含むBigFloatを返します。DEGREESキーワードを設定しない限り、<code>bigfloat</code>の数値はラジアンとみなされます。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Sqrt"></a>BigFloat::Sqrt</h1>
+            <p>BigFloat::Sqrtメソッドは、ニュートン法の反復を使って、数値の平方根を計算します。数値が負の場合は、BigFloat(NaN)を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; BigFloat.SetPrecision, 100</p>
+            <p class="Code">IDL&gt; x = BigFloat(2)</p>
+            <p class="Code">IDL&gt; x.Sqrt()</p>
+            <p class="Code">1.414213562373095048801688724209698078569671875376948073176679737990732478462107038850387534327641573</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Sqrt( REMAINDER=<i>variable</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>平方根を含むBigFloatを返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Tan"></a>BigFloat::Tan</h1>
+            <p>BigFloat::Tanメソッドは、テイラー級数展開を使って、数値の正接を計算します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat(1)</p>
+            <p class="Code">IDL&gt; x.tan()</p>
+            <p class="Code">1.55740772465490223050697480746</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; x = BigFloat(45)</p>
+            <p class="Code">IDL&gt; x.tan(/degrees)</p>
+            <p class="Code">1</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.Tan( /DEGREES )</p>
+            <h2 class="API">戻り値</h2>
+            <p><code>bigfloat</code>の正接を含むBigFloatを返します。DEGREESキーワードを設定しない限り、<code>bigfloat</code>の数値はラジアンとみなされます。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="ToDouble"></a>BigFloat::ToDouble</h1>
+            <p>BigFloat::ToDoubleメソッドは、数値を倍精度の値に変換します。BigFloatが小さすぎるか大きすぎる場合、toDoubleは0または<code>Infinity</code>を返します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat('303117847695258070278031236')</p>
+            <p class="Code">IDL&gt; x.toDouble()</p>
+            <p class="Code">3.0311784769525807e+26</p>
+            <p class="Code">IDL&gt; y = BigFloat(x.toDouble()) ; we will lose precision</p>
+            <p class="Code">IDL&gt; y.toString(/EXPONENTIAL)</p>
+            <p class="Code">303117847695258080000000000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">DL&gt; x = BigFloat('3e500')</p>
+            <p class="Code">IDL&gt; x.toDouble()</p>
+            <p class="Code">Infinity</p>
+            <p class="Code">IDL&gt; x = BigFloat('3e-500')</p>
+            <p class="Code">IDL&gt; x.toDouble()</p>
+            <p class="Code">0.0000000000000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.ToDouble( EXPONENT=<i>variable</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>倍精度の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="ToInteger"></a>BigFloat::ToInteger</h1>
+            <p>BigFloat::ToIntegerメソッドは、BigFloatを符号付き64ビット整数の値に変換します。値が9223372036854775807より大きい（または+Infinityの）場合、IDLはその値を返します。同様に、値が–9223372036854775807より小さい（または–Infinityの）場合、IDLはその値を返します。値がNaNの場合、IDLは–9223372036854775808を返します。</p>
+            <h2 class="API">例</h2>
+            <p>オーバーフローせずに64ビット整数に収まる、2の最大のべき乗:</p>
+            <p class="Code">IDL&gt; x = BigFloat(2)^62</p>
+            <p class="Code">IDL&gt; x.toInteger()</p>
+            <p class="Code">4611686018427387904</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.ToInteger( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>符号付き64ビット整数の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="ToString"></a>BigFloat::ToString</h1>
+            <p>BigFloat::ToStringメソッドは、BigFloatを文字列の表現に変換します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IDL&gt; x = BigFloat('303117847695258070278031236')</p>
+            <p class="Code">IDL&gt; x.toString()</p>
+            <p class="Code">303117847695258070278031236</p>
+            <p class="Code">IDL&gt; x.toString(/EXPONENTIAL)</p>
+            <p class="Code">3.03117847695258070278031236000e26</p>
+            <p class="Code">IDL&gt; x = BigFloat(1)</p>
+            <p class="Code">IDL&gt; x.toString()</p>
+            <p class="Code">1</p>
+            <p class="Code">IDL&gt; x.toString(/EXPONENTIAL)</p>
+            <p class="Code">1.00000000000000000000000000000e0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = bigfloat.ToString( /EXPONENTIAL )</p>
+            <h2 class="API">戻り値</h2>
+            <p>数値の文字列の表現を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">EXPONENTIAL</h3>
+            <p>デフォルトでは、toStringメソッドは、必要な最小の桁数で数値を出力します。BigFloatの精度（デフォルトは30桁）より小さい数値には通常の表記を、それより大きい数値には指数表記を使います。末尾の0は削除されます。数値を文字列に変換するときに常に指数表記を使い、末尾の0を残すには、EXPONENTIALキーワードを設定します。</p>
+            <h1>補足情報</h1>
+            <h3><a name="Operator"></a>演算子</h3>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">名前</th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">演算子</th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">オペランド</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">結果</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="../docs/creating-idl-programs/components-of-the-idl-language/mathematical_operators.html">数学演算子</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">+ – * / ^ mod</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">BigFloat、BigInteger、または数値</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">新しいBigFloat</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>インクリメント、<br>デクリメント</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>++ ––</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">BigFloat</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>BigFloatがインクリメントまたはデクリメントされる</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="../docs/creating-idl-programs/components-of-the-idl-language/relational_operators.html">関係演算子</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">EQ, NE, GT, GE, LT, LE</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">BigFloat、BigInteger、または数値</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">ブール値の0または1</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="../docs/creating-idl-programs/components-of-the-idl-language/bitwise_operators.html">ビット演算子</a></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">AND</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">BigFloat、BigInteger、または数値</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">arg1がゼロでなければBigFloat(arg2)、それ以外はBigFloat(0)</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">OR</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">BigFloat、BigInteger、または数値</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">arg1がゼロでなければBigFloat(arg1)、それ以外はBigFloat(arg2)</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">NOT</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">BigFloat</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">BigFloat(0)またはBigFloat(1)</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">XOR</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">N/A</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">BigFloatでは使用不可</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2"><a href="../docs/creating-idl-programs/components-of-the-idl-language/minimum_and_maximum_oper.html">最小値演算子と最大値演算子</a></td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">&gt; &lt;</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">BigFloat、BigInteger、または数値</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">新しいBigFloat</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="Logical"></a>論理的な真と否定</h3>
+            <p>BigFloatは、値がゼロでなければ「真」、それ以外は偽とみなされます。否定の演算子「~」は、BigFloatがゼロでなければブール値の0を、ゼロであれば1を返します。</p>
+            <h3><a name="Help"></a>HELPとPRINT</h3>
+            <p><a href="print.html">PRINTプロシージャ</a>は、BigFloatの値を必要な桁数だけ出力します。</p>
+            <p><a href="help.html">HELPプロシージャ</a>は、BigFloatのヒープIDと、BigFloatの値を短くしたものを出力します。</p>
+            <h3><a name="ISA"></a>ISAとTYPENAME</h3>
+            <p><a href="isa.html">ISA</a>関数を使うと、変数がBigFloatかどうかを判定できます。</p>
+            <p class="Code">if ISA(value, "BigFloat") then ...</p>
+            <p>クラス名を取得するには、<a href="typename.html">TYPENAME</a>関数か、<a href="variable-attributes.html">TYPENAME</a>属性を使います。</p>
+            <p class="Code">if (TYPENAME(value) eq "BIGFLOAT") then ...</p>
+            <p class="Code">if (value.TYPENAME eq "BIGFLOAT") then ...</p>
+            <h3><a name="Copying"></a>BigFloatのコピー</h3>
+            <p>BigFloatの変数を新しい変数に代入すると、同じオブジェクトへの新しい参照が作成されます。BigFloatはイミュータブル（値を変更できない）なので、通常は問題になりません。何らかの理由で新しいオブジェクトが必要な場合は、DIGITSとSIGNのプロパティを使って、新しいBigFloatを作成できます。次に例を示します。</p>
+            <p class="Code">b = BigFloat(2)^1279 - 1</p>
+            <p class="Code">c = b</p>
+            <p class="Code">d = BigFloat(b.toString())</p>
+            <p class="Code">HELP, b, c, d</p>
+            <p>IDLの出力:</p>
+            <p class="Code">B               BIGFLOAT &lt;ID=356&gt; = 1.040793219466439908...e385</p>
+            <p class="Code">C               BIGFLOAT &lt;ID=356&gt; = 1.040793219466439908...e385</p>
+            <p class="Code">D               BIGFLOAT &lt;ID=362&gt; = 1.040793219466439908...e385</p>
+            <p><code>b</code>と<code>c</code>は同じヒープ変数のIDを持ち、<code>d</code>は新しいヒープIDを持つことに注意してください。</p>
+            <h2><a name="Precision"></a>精度</h2>
+            <p>BigFloatの数値を最初に作成したときは、指定したすべての桁が保持されます。数学演算を行うとすぐに、精度はBigFloatの精度の現在の値まで下がります。デフォルトの30桁より高い精度で計算したい場合は、計算を行う前に<a href="#SetPrecision">SetPrecision</a>メソッドを呼び出してください。精度は、すべてのBigFloatの計算に影響するグローバルな値です。</p>
+            <p>次に例を示します。</p>
+            <p class="Code">IDL&gt; pi = BigFloat.pi</p>
+            <p class="Code">IDL&gt; print, pi ; default precision is 30 digits + 10 digits for extra precision</p>
+            <p class="Code">3.141592653589793238462643383279502884197</p>
+            <p class="Code">IDL&gt; print, pi + 0 ; we did some math, so the precision is clamped down to 30 digits</p>
+            <p class="Code">3.14159265358979323846264338328</p>
+            <p>次に、精度を50に上げ、有効桁数が70桁の新しい数値を作成して、計算してみます。</p>
+            <p class="Code">IDL&gt; BigFloat.SetPrecision, 50</p>
+            <p class="Code">IDL&gt; x = BigFloat("1234567890123456789012345678901234567890123456789012345678901234567890")</p>
+            <p class="Code">IDL&gt; print, x</p>
+            <p class="Code">1.23456789012345678901234567890123456789012345678901234567890123456789e69</p>
+            <p class="Code">IDL&gt; print, strlen(x.toString()) ; note that we still have all 70 digits</p>
+            <p class="Code">73</p>
+            <p class="Code">IDL&gt; y = x + 1</p>
+            <p class="Code">IDL&gt; print, y</p>
+            <p class="Code">1.234567890123456789012345678901234567890123456789e69</p>
+            <p class="Code">IDL&gt; print, strlen(y.toString()) ; back down to 50 digits of precision</p>
+            <p class="Code">53</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="biginteger.html">BigInteger</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/idl_data_types.html">IDLのデータタイプ</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/mathematical_operators.html">数学演算子</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/operator_precedence.html">演算子の優先順位</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BIGFLOAT.html">https://www.nv5geospatialsoftware.com/docs/BIGFLOAT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BIGFLOAT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

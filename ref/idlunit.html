@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLUNIT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLUNIT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLUNIT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IDLUNIT</h1>
+            <p>IDLUNIT関数を使うと、単位を考慮しながら、基本的な次元解析、変換、数学的な演算を行えます。IDLUNITは柔軟に使えるように作られており、単純な数式を評価したり、単位を変換したりできます。結果は、IDLのほかの関数やプログラムで使えます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>銀河系の直径がおよそ100,000光年だとすると、銀河系の端から端までは約何マイルでしょうか。</p>
+            <p class="Code">milkyway = IDLUNIT('100000 ly -&gt; miles')</p>
+            <p class="Code">PRINT, milkyway</p>
+            <p>IDLの出力:</p>
+            <p class="Code">5.87861E+017 miles</p>
+            <h3>例2</h3>
+            <p>敵の戦闘機から逃げようとしている宇宙船は、ワープ3で10時間に何km進むでしょうか。機関長がその間エンジンを持たせられるものとし、宇宙船のワープは次のように定義されているとします。</p>
+            <p><i>v = w</i><sup>3</sup><i>c</i>
+            </p>
+            <p>ここで、<i>v</i>はm/s単位の速度、<i>w</i>はワープ係数、<i>c</i>はm/s単位の光速です。</p>
+            <p class="Code">velocity = IDLUNIT('3^3 * c')</p>
+            <p class="Code">time = IDLUNIT('10 hours')</p>
+            <p class="Code">distance = time * velocity</p>
+            <p class="Code">PRINT, distance</p>
+            <p>IDLの出力:</p>
+            <p class="Code">291.398 terameter</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;How far is that in kilometers?</p>
+            <p class="Code">PRINT, distance.to('kilometers')</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2.91398E+011 kilometers</p>
+            <p>したがって、宇宙船はワープ3で10時間に2.91x10<sup>11</sup>キロメートル進みます。</p>
+            <p>IDLUNITのそのほかの使用例については、このトピックの終わり近くにある<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLUNIT(<i>Expression</i> [, <a href="#SIMPLIFY">SIMPLIFY</a>=<i>value</i>] [, /<a href="#DECOMPOS">DECOMPOSE</a>])</p>
+            <h3>プロパティ</h3>
+            <p>&lt;<i><a href="#AnyUnit">ANY UNIT</a></i>&gt;, <a href="#QUANTITY">QUANTITY</a>, <a href="#UNIT">UNIT</a>, <a href="#TERMS">TERMS</a></p>
+            <h3>メソッド</h3>
+            <p><a href="#ADDUNIT">AddUnit</a></p>
+            <p><a href="#LISTUNIT">ListUnits</a></p>
+            <p><a href="#RemoveUnit">RemoveUnit</a></p>
+            <p><a href="#TO">To</a></p>
+            <h2 class="API">戻り値</h2>
+            <p>IDLUNITは、そのまま使うことも、変数に代入してさらに演算に使うこともできるオブジェクトを返します。</p>
+            <p>IDLUNITは、<i>戻り値</i>の単位を次の基準で決めます。</p>
+            <ul>
+                <li>明示的な変換: 入力の式に変換の演算子「 -&gt; 」または「 to 」が含まれる場合、IDLUNITは<i>Result</i>を指定した変換先の単位に自動的に変換します。</li>
+                <li>単位の順序: 入力の文字列<i><a href="#Argument">Unit Expression</a></i>で最初に現れる単位が、デフォルトの基本の出力単位として保持されます。つまり、IDLUNITで「3 feet + 7 meters」を評価すると、<a href="#UNIT">別途指定しない限り</a>、<i>Result</i>はフィート単位になります。</li>
+                <li>IDLUNITのオブジェクトは不変です。一度作成すると変更できず、新しい値で置き換えることしかできません。</li>
+            </ul>
+            <h2 class="API"><a name="Argument"></a>引数</h2>
+            <h3 class="Argument">Expression</h3>
+            <p>IDLUNITで評価する式を含む文字列。式は、数値、単位、数学の演算子を任意に組み合わせたものにできます。数値は、指数を表す「e」を使って科学的記数法で入力できます。入力の式には、オプションの変換の演算子と、その後に続く単位のない式を含めることもできます。入力の式は解析され、1つの量と単位の組に評価された後、必要に応じて変換または簡約されます。</p>
+            <p>IDLUNITは、次の演算子を認識します。</p>
+            <ul>
+                <li>加算: '+'</li>
+                <li>減算、符号反転: '-'</li>
+                <li>除算: '/'</li>
+                <li>乗算: '*'</li>
+                <li>グループ化: '('<i>と</i>')'</li>
+                <li>変換: '-&gt;'または'to'</li>
+            </ul>
+            <p>また、数値と単位のあいだの空白は乗算を意味します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TOメソッドを使って、IDLUNITのオブジェクトを別の単位に変換することもできます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="SIMPLIFY"></a>SIMPLIFY</h3>
+            <p>このキーワードには、IDLが入力の式を簡約する方法を指定します。</p>
+            <table cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>例</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単位を簡約しない</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1 ft s / s -&gt; 1 ft s / s</p>
+                            <p>1 m ft -&gt; 1 m ft</p>
+                            <p>1 volt / amp -&gt; 1 volt / amp</p>
+                            <p>1 furlong -&gt; 1 furlong</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>次元が同じ単位だけを約分する</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1 ft s / s -&gt; 1 ft</p>
+                            <p>1 m ft -&gt; 0.3048 m^2</p>
+                            <p>1 volt / amp -&gt; 1 volt / amp</p>
+                            <p>1 furlong -&gt; 1 furlong</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2（デフォルト）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>項を約分し、短くなる場合は新しい単位を選ぶ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1 ft s / s -&gt; 1 ft</p>
+                            <p>1 m ft -&gt; 0.3048 m^2</p>
+                            <p>1 volt / amp -&gt; 1 ohm</p>
+                            <p>1 furlong -&gt; 1 furlong</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>常に新しい単位を選ぶ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>1 ft s / s -&gt; 304.8 millimeter</p>
+                            <p>1 m ft -&gt; 304800 millimeter^2</p>
+                            <p>1 volt / amp -&gt; 1 ohm</p>
+                            <p>1 furlong -&gt; 201.168 meter</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="DECOMPOS"></a>DECOMPOSE</h3>
+            <p>このキーワードを設定すると、IDLは結果を、8つのSI基本単位（メートル、グラム、秒、アンペア、ケルビン、モル、カンデラ、ビット）のいずれかに分解します。</p>
+            <p>たとえば、1 joule = 1000 meter^2 gram / second^2</p>
+            <h2 class="API">プロパティ</h2>
+            <h3 class="Property"><a name="AnyUnit"></a><i>&lt;Any Unit&gt;</i> (static)</h3>
+            <p>静的に呼び出す場合は、次の例のように、プロパティの構文を使って任意の単位にアクセスできます。</p>
+            <p class="Code">four_weeks = 2 * IDLUNIT.fortnight</p>
+            <p class="Code">PRINT, four_weeks.TO('weeks')  ; IDL displays 4 weeks</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, IDLUNIT('1 gram') * IDLUNIT.c^2  </p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code"> 8.98755E+013 joule</p>
+            <h3 class="Property"><a name="QUANTITY"></a>QUANTITY (Get Only)</h3>
+            <p>IDLUNITの結果の値の数値の量を返します（たとえば、'3 gallons / min'の場合は3）</p>
+            <h3 class="Property"><a name="UNIT"></a>UNIT (Get Only)</h3>
+            <p>IDLUNITの結果の値の単位を表す文字列を返します（たとえば、'gallons / min'）</p>
+            <h3 class="Property"><a name="TERMS"></a>TERMS</h3>
+            <p>各単位の項を完全に記述する、IDLUNITTERM構造体のリスト。</p>
+            <h2 class="API">メソッド</h2>
+            <h1 class="ObjMethod"><a name="ADDUNIT"></a>AddUnit</h1>
+            <p>AddUnit静的メソッドは、IDLUNITが認識できる単位の一覧に新しい単位を追加します。</p>
+            <h4>構文</h4>
+            <p>IDLUNIT.AddUnit, <i>name</i>, <i>value</i> [, /<a href="#BINARY">BINARY</a>] [, <a href="#OFFSET">OFFSET</a>=<i>value</i>]</p>
+            <p>&nbsp;&nbsp;&nbsp;[, <a href="#PLURAL">PLURAL</a>=<i>string</i>] [, /<a href="#PREFER">PREFER</a>] [, /<a href="#PREFIXABLE">PREFIXABLE</a>] [, <a href="#SYMBOL">SYMBOL</a>=<i>string</i>]</p>
+            <h4>引数</h4>
+            <h5>name</h5>
+            <p>新しい単位の完全な単数形の名前。</p>
+            <h5>値</h5>
+            <p>新しい単位の値。IDLUNITの有効な任意の式の文字列にできます。</p>
+            <h4>キーワード</h4>
+            <h5><a name="BINARY"></a>BINARY</h5>
+            <p>このキーワードを設定すると、この単位では、キロなどの桁の倍率として1000ではなく1024を使うことをIDLに示します。</p>
+            <h5><a name="OFFSET"></a>OFFSET</h5>
+            <p>新しい単位の「絶対零度」からのオフセット。たとえば、セルシウス度のオフセットは273.15です。</p>
+            <h5><a name="PLURAL"></a>PLURAL</h5>
+            <p>単位の複数形の名前（ある場合）。IDLが式の中で認識できるようにします。</p>
+            <h5><a name="PREFER"></a>PREFER</h5>
+            <p>この単位を「優先」の単位の一覧に追加します。IDLは、式を簡約するときに、この一覧から単位を選ぶことがあります。</p>
+            <h5><a name="PREFIXABLE"></a>PREFIXABLE</h5>
+            <p>このキーワードを設定すると、必要に応じてこの単位の前にSI接頭辞（'milli'、'kilo'など）を付けてよいことをIDLに示します。</p>
+            <h5><a name="SYMBOL"></a>SYMBOL</h5>
+            <p>記号または略称（ある場合）。IDLが式の中で認識できるようにします。</p>
+            <h4>例</h4>
+            <p class="Code">PRINT, IDLUNIT('1 shake -&gt; nanoseconds')</p>
+            <p>"shake"は認識される単位ではないので、IDLは次のように返します。</p>
+            <p class="Code">% IDLUnit error: Unit "shake" not recognized.</p>
+            <p class="Code">% Execution halted at: $MAIN$</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add "shake" to the list of units.</p>
+            <p class="Code">IDLUNIT.AddUnit, 'shake', '10 nanoseconds', PLURAL='shakes', SYMBOL='sh'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now that we have added the unit, we can use it in IDLUNIT:</p>
+            <p class="Code">PRINT, IDLUNIT('2 shake -&gt; picoseconds')</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">20000 picoseconds</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Check to make sure the plural works:</p>
+            <p class="Code">PRINT, IDLUNIT('2 shakes -&gt; picoseconds')</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">20000 picoseconds</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Try it by using the symbol:</p>
+            <p class="Code">PRINT, IDLUNIT('2 sh -&gt; picoseconds')</p>
+            <p>動作することを確認できます。</p>
+            <p class="Code">20000 picoseconds</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Use the TO method to convert:</p>
+            <p class="Code">PRINT, (2 * IDLUNIT.shake).TO('picoseconds')</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">20000 picoseconds</p>
+            <h1 class="ObjMethod"><a name="LISTUNIT"></a>ListUnits</h1>
+            <p>ListUnits静的メソッドは、IDLが現在「知っている」すべての単位の名前の一覧を返します。</p>
+            <h4>構文</h4>
+            <p><i>Result</i> = IDLUnit.ListUnits()</p>
+            <h1 class="ObjMethod"><a name="RemoveUnit"></a>RemoveUnit</h1>
+            <p>このメソッドは、IDLUNITが認識できる単位の一覧から単位を削除します。</p>
+            <h4>構文</h4>
+            <p>IDLUNIT.RemoveUnit, <i>name</i></p>
+            <h4>引数</h4>
+            <h5>name</h5>
+            <p>削除する単位の名前。</p>
+            <h3><a name="TO"></a>To</h3>
+            <p>Toメソッドは、IDLUNITの値を指定した新しい単位に変換します。これは、IDLUNITの式の中で変換の演算子（'-&gt;'）を使うのと機能的に同じです。</p>
+            <p>たとえば、次の2つのコマンドは、</p>
+            <p class="Code">speed = IDLUNIT('100 feet / second')</p>
+            <p class="Code">PRINT, speed.To('miles / hour')</p>
+            <p>次のものと同じです。</p>
+            <p class="Code">PRINT, IDLUNIT('100 feet / second -&gt; miles / hour')</p>
+            <h1>IDLUNITの追加情報</h1>
+            <h3><a name="Fundamen"></a>基本単位</h3>
+            <p>IDLUNITの処理の基礎となる基本単位は次のとおりです。</p>
+            <ul>
+                <li>meter (m)</li>
+                <li>gram (g)</li>
+                <li>second (s)</li>
+                <li>ampere (A)</li>
+                <li>Kelvin (K)</li>
+                <li>mole (mol)</li>
+                <li>candela (cd)</li>
+                <li>bit (b)</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLUNITでの処理では、単位を最も基本的な形に分解する必要があります。キログラムは質量のSI標準単位ですが、<a href="#Availabl">接頭辞付きの単位</a>なので、IDLUNITでは代わりにグラムを使います。</p>
+            <h3><a name="Availabl"></a>使える単位の接頭辞</h3>
+            <p>IDLUNITは、次の単位の接頭辞と接頭辞の記号を認識します。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>桁（キロ）</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>10を底とする値</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Symbol</p>
+                            <p>（大文字と小文字を区別）</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>yotta</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>24</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Y</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>zetta</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>21</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Z</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>exa</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>18</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>E</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>peta</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>15</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>P</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>tera</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>12</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>T</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>giga</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>9</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>G</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>mega</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>6</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>M</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>kilo</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>3</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>k</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>hecto</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2/3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>2</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>h</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>deca</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1/3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>1</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>da</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>deci</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-1/3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>-1</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>centi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-2/3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>-2</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>c</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>milli</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>-3</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>m</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>micro</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>-6</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>u</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>nano</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>-9</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>n</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pico</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>-12</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>p</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>femto</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>-15</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>f</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>atto</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>10<sup>-18</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>a</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>zepto</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>10<sup>-21</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>z</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>yocto</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>-8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>10<sup>-24</sup></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>y</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>記号では大文字と小文字を区別します。接頭辞では区別しません。</p>
+            <p>ほとんどすべての単位では、キロなどの桁の倍率として1000を使います。ただし、一部の単位は「binary」として、代わりに1024を使うことができます。次に例を示します。</p>
+            <ul>
+                <li>1 kilogram = 1000 grams</li>
+                <li>1 megagram = 1000<sup>2</sup> grams = 1,000,000 grams</li>
+                <li>1 gigagram = 1000<sup>3</sup> grams = 1,000,000,000 grams</li>
+                <li>1 kilobyte = 1024 bytes</li>
+                <li>1 megabyte = 1024<sup>2</sup> bytes = 1,048,576 bytes</li>
+                <li>1 gigabyte = 1024<sup>3</sup> bytes = 1,073,741,824 bytes</li>
+            </ul>
+            <h3><a name="Pre-Defi"></a>定義済みの単位</h3>
+            <p>IDLには、次の定義済みの単位があります。IDLUNITの呼び出しで単位を参照するには、名前、複数形、記号のいずれかを使います。Prefixesの列の点は、この単位の前にSI接頭辞（'milli'、'kilo'など）を付けられることを示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>単位の記号では大文字と小文字を区別します。名前と複数形では区別しません。名前と複数形では、示したとおりにアンダースコアが必要です。</p>
+            <h4>長さ</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>meter</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>meters</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>m</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>micron</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>microns</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>inch</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>inches</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>in</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>point</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>points</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pt</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pica</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>picas</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>foot</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>feet</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ft</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>yard</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>yards</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>yd</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mile</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>miles</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>link</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>links</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>rod</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>rods</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>chain</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>chains</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>furlong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>furlongs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>league</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>leagues</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fathom</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fathoms</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cable</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cables</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>nautical_mile</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>nautical_miles</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">nmi</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">&nbsp;</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">&nbsp;</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>面積</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>acre</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>acres</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ac</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>hectare</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>hectares</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>ha</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>ボリューム</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>liter</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>liters</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>l</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fluid_ounce</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fluid_ounces</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>floz</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>minim</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>minims</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fluid_dram</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>fluid_drams</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>teaspoon</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>teaspoons</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>tsp</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>tablespoon</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>tablespoons</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>tbsp</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>jigger</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>jiggers</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gill</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gills</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cup</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cups</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pint</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pints</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>quart</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>quarts</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gallon</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gallons</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gal</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>barrel</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>barrels</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>oil_barrel</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>oil_barrels</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>hogshead</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>hogsheads</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>dash</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>dashes</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pinch</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pinches</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>smidgen</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>smidgens</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>質量</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>gram</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>grams</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>g</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pound</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pounds</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>lbs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>grain</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>grains</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>dram</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>drams</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ounce</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ounces</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>oz</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>hundredweight</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>hundredweights</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>ton</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>tons</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>時間</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>hertz</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Hz</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>second</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>seconds</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>s</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>minute</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>minutes</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>min</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>hour</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>hours</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>day</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>days</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>week</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>weeks</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>fortnight</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>fortnights</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>year</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>years</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>速度</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>mph</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>kph</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>fps</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>加速度</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>gravity</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>gravities</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>galileo</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>galileos</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Gal</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>力</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>newton</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>newtons</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>N</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pound_force</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>pounds_force</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>lbf</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>dyne</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>dyn</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>圧力</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pascal</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pascals</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Pa</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>psi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>psi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>bar</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>atmosphere</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>atmospheres</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>atm</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>torr</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>データ</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>bit</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>bits</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>b</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>バイト</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>bytes</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>B</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>電気</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ampere（ampとも）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>amperes</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>A</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>amp（ampereとも）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>amps</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>volt</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>volts</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>V</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ohm</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ohms</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>coulomb</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>coulombs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>C</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>farad</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>farads</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>watt</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>watts</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>W</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>エネルギ</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>joule</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>joules</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>J</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>erg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ergs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>calorie</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>calories</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cal</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>british_thermal_unit</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>BTU</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>温度</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>kelvin</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>K</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>celsius</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>deg_C</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>fahrenheit</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>deg_F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>その他</h4>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>candela</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>candelas</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>cd</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mole</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>moles</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mol</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>•</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>jansky</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>janskies</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Jy</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>定数</h4>
+            <p>これらの定数について詳しくは、<a href="../docs/creating-idl-programs/appendices/constant_system_variable.html#CONST">定数のシステム変数の!CONST</a>のトピックを参照してください。</p>
+            <table style="border-left-style: solid;border-left-width: 0px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 0px;border-bottom-style: solid;border-bottom-width: 2px;border-bottom-color: #d8dadb;margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>複数形</p>
+                        </td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Symbol</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>接頭辞</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>astronomical_unit</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>astronomical_units</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>au</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>speed_of_light</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>c</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>elementary_charge</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>e</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>electric_permittivity</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>eps0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>faraday</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>faradays</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gravitation_constant</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>G</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>planck_constant</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>h</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>lightyear</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>lightyears</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ly</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>earth_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>M_earth</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>sun_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>M_sun</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>electron_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>me</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>neutron_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mn</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>proton_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>mp</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>magnetic_permeability</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mu0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Loschmidt_number</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>n0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>avogadro</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Na</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>parsec</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>parsecs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>pc</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>gas_constant</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>earth_radius</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>R_earth</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>electron_radius</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>re</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>rydberg</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>standard_temperature</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>T0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>atomic_mass</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>molar_volume</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>sigma</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>演算子</h3>
+            <p>IDLUNITの呼び出しでは、IDLの数学の演算子の一部（加算、減算、乗算、除算、指数、単位の変換、かっこ、符号反転）を使えます。ただし、IDLUNITの呼び出しの<i>中では</i>、次の機能は使えません。</p>
+            <ul>
+                <li>より複雑な数学の演算（インクリメント、デクリメント、MODなど）</li>
+                <li>関係演算子と論理演算子</li>
+                <li>変数</li>
+                <li>行列</li>
+                <li>フロー制御</li>
+            </ul>
+            <p>IDLUNITの機能は限られていますが、その結果はオブジェクトなので、IDLの中でほかのデータと同じように使えます。IDLUNITの呼び出しの結果を変数に格納したり、出力したり、数学の演算に使ったりできます。IDLUNITの結果のそのほかの使い方については、例を参照してください。</p>
+            <h3>演算の順序</h3>
+            <p>IDLUNITの呼び出しでの演算の順序は、暗黙の乗算と単位の変換があるので、IDLの標準の演算の順序とは少し異なります。IDLUNITの演算の順序は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">順序</td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">演算子</td>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">Symbol</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">例</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">1</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">かっこ</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">()</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">  (2 m + 3 m) * 4 m </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">2</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">指数</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">^</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">2 m ^ 3</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">3</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">暗黙の乗算</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">数値と単位のあいだの空白</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">7 meters</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">4</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">符号反転</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">-</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">-7</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">5</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">乗算と除算</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">*, /</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">2 m * 3または3 m / 3</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">6</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">加算と減算</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">+, -</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">4 m + 5 mまたは5 m - 4 m</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">7</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">単位の変換</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>' -&gt; ',</p>
+                            <p>' to '</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">'7 meters to inches'または'7 meters -&gt; inches'</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="Unit"></a>単位の変換</h3>
+            <p>IDLUNITでは、結果を指定した「変換先」の単位に明示的に変換し、<i>Result</i>での単位のデフォルトの表示を上書きできます。単位を明示的に変換するには、IDLUNITの呼び出しの中で変換の演算子を使う方法と、IDLUNIT::Toメソッドを使う方法の2つがあります。</p>
+            <p><b style="font-style: italic; font-weight: normal;">変換の演算子:</b> IDLUNITの呼び出しの中で" -&gt; "または" to "を使います。たとえば、</p>
+            <p class="Code">'4 feet * 3 meters -&gt; inches^2' </p>
+            <p>また、</p>
+            <p class="Code">  '4 feet * 3 meters to inches^2'</p>
+            <p>これらはどちらも、IDLUNITに、4フィートに3メートルを掛け、結果をフィート（この場合のデフォルト。式の最初の単位が"feet"のため）ではなく平方インチで表示するように指示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>変換先の単位には指数を指定したり（たとえば、立方メートルには'meters^3'）、'meters/second'や'kg/m^3'のような、より複雑な単位を明示的に指定したりできます。このような複雑な変換先の単位を明示的に指定しない場合、IDLUNITは、入力の文字列と単位の因数分解の組み合わせに基づいて、「最適な」出力単位で表示しようとします。</p>
+            <p>関連項目: <b style="font-style: italic; font-weight: normal;">IDLUNIT::<a href="#TO">To</a></b></p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3>一般的な例</h3>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert one mile to feet</p>
+            <p class="Code">PRINT, IDLUNIT('1 mile') ;1 mile</p>
+            <p class="Code">PRINT, IDLUNIT('1 mile -&gt; feet') ;5280 feet</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert 2 square miles to acres</p>
+            <p class="Code">PRINT, IDLUNIT('2 miles^2 -&gt; acres') ;1280 acres</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert 2 miles, squared, to acres. Note the difference</p>
+            <p class="Code">; between this and the previous example.</p>
+            <p class="Code">PRINT, IDLUNIT('(2 miles)^2 -&gt; acres') ;2560 acres</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform basic arithmetic in the input expression</p>
+            <p class="Code">PRINT, IDLUNIT('(2 miles)^2 * 12 cm + 1000 gallons') ;1.2432 gigaliter</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, IDLUNIT('3^2 amp seconds') ;9 coulomb</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert bits to gigabytes</p>
+            <p class="Code">PRINT, IDLUNIT('1.234e12 b to GB') ;143.657 GB</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert grams to nanograms</p>
+            <p class="Code">PRINT, IDLUNIT('3.14e-7 g to nanograms') ;314 nanograms</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; How fast did the men's 100 m gold medalist run?</p>
+            <p class="Code">PRINT, IDLUNIT('100 m / 9.63s -&gt; mph') ;23.2288 mph</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; General example showing order of operations</p>
+            <p class="Code">PRINT, IDLUNIT('(2 m + 3 m) * 5 m') ;25 m^2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; About how many times does my heart beat in a year?</p>
+            <p class="Code">PRINT, IDLUNIT('(53 / 1 minute) * 1 year') ;2.78759E+007</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; How many cubic feet of air are in the 3 km of space </p>
+            <p class="Code">; above a 4 acre plot of land? Try it a couple of ways</p>
+            <p class="Code">; first without specifying the exponent on feet</p>
+            <p class="Code">PRINT, IDLUNIT('4 acres * 3 kilometers -&gt; feet')</p>
+            <p class="Code">PRINT, IDLUNIT('4 acres * 3 kilometers -&gt; feet^3')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Demonstrate the QUANTITY&nbsp;and UNIT properties</p>
+            <p class="Code">testVal = IDLUNIT('3 gallons')</p>
+            <p class="Code">PRINT, testVal.UNIT ;gallons</p>
+            <p class="Code">PRINT, testVal.quantity ;3.0000000</p>
+            <p class="Code">&nbsp;</p>
+            <h3>例3</h3>
+            <p>探査車キュリオシティは、どれくらいの速さで火星に接近したでしょうか。</p>
+            <p class="Code">init_speed = IDLUNIT('13000mph')</p>
+            <p class="Code">final_speed = IDLUNIT('0 mph')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">                ; How long it took to come to a stop (the "Seven Minutes of Terror")</p>
+            <p class="Code">time  = IDLUNIT('7 minutes')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">                   ; Arithmetic on IDLUNIT objects works, too</p>
+            <p class="Code">accel = (init_speed - final_speed) / time</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> ; How fast was the Curiosity rover's descent?</p>
+            <p class="Code">PRINT, accel </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">           ; How does that compare to standing on Earth?</p>
+            <p class="Code">PRINT, accel.TO('gravities')</p>
+            <h3>例4</h3>
+            <p>ある女性の大地主がモンタナ州の放牧地を10平方マイル所有していて、さらに15平方マイルを購入します。所有する土地は何平方マイルになるでしょうか。</p>
+            <p class="Code">; Try 2 different ways to demonstrate order of operations</p>
+            <p class="Code">PRINT, IDLUNIT('10 miles^2 + 15 miles^2') ;25 miles^2</p>
+            <p class="Code">PRINT, IDLUNIT('(10 miles ^ 2) + (15 miles ^ 2)') ;25 miles^2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; How many acres is that?</p>
+            <p class="Code">acres = IDLUNIT('(10 miles ^ 2) + (15 miles ^ 2) to acres')</p>
+            <p class="Code">PRINT, acres </p>
+            <p class="Code">&nbsp;</p>
+            <p>この大地主がさらに区画を購入しました。所有する土地は何エーカーになったでしょうか。</p>
+            <p class="Code">acres2 = IDLUNIT('(20 miles ^ 2) + (25 miles ^ 2) to acres')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; How many acres does she now have? Do some math on these</p>
+            <p class="Code">; IDLUNIT objects</p>
+            <p class="Code">total = acres + acres2</p>
+            <p class="Code">PRINT, total</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>nautical_mileを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/appendices/constant_system_variable.html#CONST">定数のシステム変数: !CONST</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLUNIT.html">https://www.nv5geospatialsoftware.com/docs/IDLUNIT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLUNIT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

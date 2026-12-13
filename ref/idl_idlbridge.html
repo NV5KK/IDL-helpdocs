@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_IDLBridge | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDL_IDLBridge.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/idl_idlbridge@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_IDLBridge.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="ObjClass">IDL_IDLBridge</h1>
+            <p>IDL_IDLBridgeオブジェクトクラスを使うと、IDLのセッションから、それぞれ別のプロセスとして動くほかのIDLのセッションを作成し、制御できます。IDL_IDLBridgeオブジェクトの各インスタンスが、そのような<i>子</i>プロセスの1つに対応します。子プロセスは、<i>親のIDLプロセス</i>（IDL_IDLBridgeオブジェクトを作成したIDLプロセス）によって制御されます。IDL_IDLBridgeオブジェクトは、次の操作をサポートしています。</p>
+            <ul>
+                <li>SetVarメソッドとGetVarメソッドを使ってIDLの変数をコピーし、親のIDLプロセスと子プロセスのあいだでデータを交換します。</li>
+                <li>子プロセスで任意のIDLのコマンドを実行します。同期の操作では、親のIDLのセッションは、子プロセスが指定したタスクを完了するのを待ってから続行します。非同期の操作では、親のIDLのセッションは待たずに、2つのプロセスが並行して動きます。</li>
+                <li>子プロセスがIDLのコマンドを非同期で実行しているあいだに、子プロセスの現在の状態を問い合わせます。</li>
+                <li>非同期のコマンドの実行が終わったときに呼び出されるコールバックを登録します。</li>
+                <li>子プロセスで現在実行中の非同期のコマンドを中止します。</li>
+            </ul>
+            <p>これらの機能を使うと、1つ以上のIDL_IDLBridgeの子プロセスを使って、子プロセスどうしで、また子プロセスを開始した親のIDLプロセスと並行して作業を行えます。</p>
+            <p>一般に、IDL_IDLBridgeの子プロセスは、親のIDLプロセスから状態の情報を継承しません。つまり、子プロセスは、親プロセスのデータ、コンパイル済みのルーチン、システム変数、現在の作業ディレクトリにアクセスできません。この規則の例外として、IDL_IDLBridgeの子プロセスは、ガベージコレクションの有効/無効の設定を親のセッションと同じにします。たとえば、親プロセスでガベージコレクションが無効の場合は、子プロセスでも無効になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL仮想マシンのモードでは、IDL_IDLBridgeオブジェクトのExecute、GetVar、SetVarの各メソッドは無効です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>環境設定でIDLのスタートアップファイルを指定している場合、デフォルトでは、子プロセスを作成したときにそのファイルが自動的に実行されます。ブリッジでIDLのスタートアップファイルを実行しないようにするには、ブリッジを開始する前に環境変数IDL_STARTUPを未定義にするだけです。次に例を示します。</p>
+            <p class="Code">SETENV,'IDL_STARTUP=""'</p>
+            <p class="Code">oBridge = IDL_IDLBridge()</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし</p>
+            <h2 class="API">作成</h2>
+            <p><a href="#IDL_IDLB2">IDL_IDLBridge::Init</a>を参照してください。</p>
+            <h2 class="API"><a name="Properti"></a>プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。</p>
+            <ul>
+                <li><a href="#CALLBACK">CALLBACK</a></li>
+                <li><a href="#OUTPUT">OUTPUT</a></li>
+                <li><a href="#USERDATA">USERDATA</a></li>
+            </ul>
+            <h2 class="API">メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="#IDL_IDLB2">IDL_IDLBridge::Init</a></li>
+                <li><a href="#IDL_IDLB3">IDL_IDLBridge::GetProperty</a></li>
+                <li><a href="#IDL_IDLB4">IDL_IDLBridge::SetProperty</a></li>
+                <li><a href="#IDL_IDLB5">IDL_IDLBridge::Cleanup</a></li>
+                <li><a href="#IDL_IDLB6">IDL_IDLBridge::Execute</a></li>
+                <li><a href="#IDL_IDLB7">IDL_IDLBridge::Abort</a></li>
+                <li><a href="#IDL_IDLB8">IDL_IDLBridge::GetVar</a></li>
+                <li><a href="#IDL_IDLB9">IDL_IDLBridge::SetVar</a></li>
+                <li><a href="#IDL_IDLB10">IDL_IDLBridge::Status</a></li>
+            </ul>
+            <h2>例</h2>
+            <h3>子プロセスのデバッグについて</h3>
+            <p>子のIDLプロセスで動くルーチンのデバッグには、メインのIDLプロセスで動くルーチンのデバッグにはない難しさがあります。子のIDLプロセスは、親のIDLプロセスと直接つながっていません。このため、次のような状況になります。</p>
+            <ul>
+                <li>IDLワークベンチのデバッグツールは使えません</li>
+                <li>ブレークポイントは無視されます</li>
+                <li>PRINTステートメントの出力は、出力ログに表示されません</li>
+            </ul>
+            <p>これらの問題を回避するには、ルーチンを子プロセスで実行する前に、対話型のIDLプロセスで開発とデバッグを行ってください。子プロセスでルーチンをテストする準備ができたら、次の方法を1つ以上使うことを検討してください。</p>
+            <ul>
+                <li>子プロセスのルーチンが生成する状態やエラーの情報を、テキストファイルに書き込むことを検討してください。これは、<a href="#OUTPUT">OUTPUT</a>プロパティを設定すれば簡単にできます。</li>
+                <li>デバッグの出力を、PRINTではなくDIALOG_MESSAGEで表示します</li>
+                <li>IDL_IDLBridge::Statusメソッドを使って、ルーチン全体の完了の状態を確認します</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>子プロセスのHELPの情報を返す方法については、<a href="#IDL_IDLB8">IDL_IDLBridge::GetVar</a>の「例」の節を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、<a href="../docs/getting-started.html#IDL_BRID">環境変数IDL_BRIDGE_DEBUG</a>によって生成されるデバッグの出力を、Windows Platform SDKに付属するDebug Monitor（<code>DBMON.exe</code>）で確認できます。デバッグの出力の詳しさのレベルは、環境変数IDL_BRIDGE_DEBUGの設定で制御します。</p>
+            <h3>複数の子プロセスの例</h3>
+            <p>この例では、いくつかの子プロセスを作成して操作できます。各プロセスはIDLのコマンドを非同期で実行します。つまり、メインのIDLプロセスが操作可能なままで、複数のIDLの子プロセスがタスクを実行できます。このIDL_IDLBridgeの機能のデモは、独自のコードでIDL_IDLBridgeオブジェクトを使うときの手引きとして使えます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>Executeメソッドの呼び出しのNOWAITキーワードをコメントアウトして、コマンドを同期で実行した場合の効果を調べることもできます。</p>
+            <p>この例<code>idlbridge_demo.pro</code>は、IDLのディストリビューションの<code>examples/doc/bridges </code>サブディレクトリにあります。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>idlbridge_demo</code>と入力します。ファイルをIDLのエディタのウィンドウで表示するには、<code>.EDIT idlbridge_demo.pro</code>と入力します。</p>
+            <p>プログラムを実行して<b>Execute</b>をクリックすると、別のウィンドウにサーフェスをプロットする非同期の子プロセスが起動します。<b>File</b>&nbsp;&gt;&nbsp;<b>New</b>を選ぶと、IDL_IDLBridgeオブジェクトを追加で作成できます。これらのプロセスはコマンドを非同期で実行するので、メインのIDLプロセスを操作しながら、1つ以上のプロセスを自由に開始したり中止したりできます。</p>
+            <p>プロセスを開始すると、<b>Execute</b>ボタンは無効になることに注意してください。ボタンが無効にならず、（最初の要求の処理中に）もう一度<b>Execute</b>をクリックすると、「The object’s associated IDL process is currently busy.」というエラーで実行が停止します。すべての子プロセスは、1つのコマンドの実行を終えてから、次のコマンドを受け付けます。ただし、子プロセスがコマンドを非同期で実行しているあいだも、親プロセスやほかの子プロセスは引き続き操作できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#BusyEx">実行中によるエラーの回避</a>で説明しているように、Executeメソッドを呼び出す前に状態を確認することもできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例の2つ目のバージョン<code>idlbridge_demo_object.pro</code>は、コールバックのプロシージャを使わずに同じ機能を提供します。そのためには、<i>タイマイベント</i>を使って、<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>の結果を継続的に確認する必要があります。ウィジェットのタイマについて詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/working_with_widget_even.html#widget_techniques_4218446668_96233">タイマイベント</a>を参照してください。</p>
+            <h3>タイル表示と子プロセスによる画像処理の例</h3>
+            <p>この例では、非常に大きなファイル（15 MB以上）を表示し、タイル表示した画像を拡大・縮小したりパンしたりして調べられます。また、画像のデータにRobertsのエッジ検出フィルタを適用し、22 MBの新しいファイルを作成する子プロセスも含まれています。フィルタの処理は子プロセスで非同期に行われるので、タイル表示のアプリケーションは、タイルのデータの要求に応答し続け、必要なタイルを表示できます。</p>
+            <p>この例<code>idlbridge_tilingjp2_doc.pro</code>は、IDLのディストリビューションの<code>examples/doc/bridges </code>サブディレクトリにあり、<code>idlbridge_img_processing.pro</code>を呼び出します。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>idlbridge_tilingjp2</code>と入力します。ファイルをIDLのエディタのウィンドウで表示するには、<code>.EDIT idlbridge_tilingjp2.pro</code>と入力します。</p>
+            <p>この例では、IDL_IDLBridgeオブジェクトのExecuteメソッドに、次のものを含む文字列を渡します。</p>
+            <ul>
+                <li>画像のフィルタ処理のコードを含むプロシージャの名前（<code>idlbridge_img_processing.pro</code>）</li>
+                <li>プロシージャの引数である、JP2のファイル名</li>
+            </ul>
+            <p>次の行では、SetVarを使って変数の値を転送し、子プロセス（<code>oBridge</code>）で<code>idlbridge_img_processing.pro </code>プロシージャを起動します。NOWAITキーワードがあるので、コマンドは非同期で実行されます。</p>
+            <p class="Code">oBridge.SetVar, 'filename', (*pState).jp2filename</p>
+            <p class="Code">oBridge.Execute, 'idlbridge_img_processing, filename', /NOWAIT</p>
+            <p>タイル表示のアプリケーション（<code>idlbridge_tilingjp2_doc.pro</code>）を実行したら、<b>Process Image </b>ボタンをクリックして、子プロセスでのデータのフィルタ処理を開始します。処理が完了すると、フィルタ処理した画像が自動的に表示されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例では、何をフィルタ処理するかを画像のファイル名で決めています。コマンドラインでの処理などの操作によって画像のデータを対話的に更新する場合は、ファイル名の代わりに実際の画像のデータを渡すこともできます。子プロセスには、数値型または文字列型のスカラまたは配列の変数を渡せます。</p>
+            <h3><a name="objects_misc_904195448_1080224"></a><a name="objects_misc_904195448_95340"></a>子プロセスによる処理の簡略化した例</h3>
+            <p>この簡単なウィジェットアプリケーション（<code>idlbridge_simple_doc.pro</code>）は、前のタイル表示のアプリケーションと同じように、子プロセスで<code>idlbridge_img_processing.pro</code>プロシージャを起動します。ただし、コードを整理し、インタフェースを簡単にしてあるので、IDL_IDLBridgeオブジェクトの実行と状態の取得の流れを追いやすくなっています。例を実行し、<b>Process Image</b>をクリックすると、子プロセスで<code>idlbridge_img_processing.pro </code>が起動します。</p>
+            <p>この例<code>idlbridge_simple_doc.pro</code>は、IDLのディストリビューションの<code>examples/doc/bridges </code>サブディレクトリにあり、<code>idlbridge_img_processing.pro</code>を呼び出します。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>idlbridge_img_processing</code>と入力します。ファイルをIDLのエディタのウィンドウで表示するには、<code>.EDIT idlbridge_img_processing.pro</code>と入力します。</p>
+            <p>この簡略化した例では、（子プロセスで作成した）進捗バーを親のIDLのセッションから制御する方法がわかりやすくなっています。通常、進捗バーのベースは、画像処理のプログラムが終わるときに破棄されます。しかし、ユーザがプロセスを中止した場合や、エラーで実行が停止した場合は、画像処理のプログラムの終わりに到達しません。</p>
+            <p>子プロセスのウィジェットを破棄するには、ウィジェットIDが必要です。子プロセスでウィジェットIDの変数を作成して更新し、親プロセスからの呼び出しで特定のウィジェットを破棄することもできます。しかし、そうすると2つのプログラムが結び付いてしまいます。親のプログラムが、子プロセスの内部の情報を知っている必要があります。</p>
+            <p>そのようなつながりを必要とする代わりに、共通ブロックを使えます。子プロセスでウィジェットIDの値を共通ブロックの変数に代入すれば、どこからも（親プロセスからも、子プロセスの<code>pState</code>変数からも）渡さずに、この値にアクセスできます。これにより、処理を区分できます。親プロセスは、子プロセスのルーチンを呼び出して、その操作がメインのプロセスによって途中で終了されたので、関連する状態をクリーンアップするように伝えます。子プロセスのルーチンは、共通ブロックから進捗バーのウィジェットIDを取得して、クリーンアップします。指定したプログラムで、次の関連する行に注目してください。</p>
+            <p class="Code">; In idlbridge_simple_doc.pro, call the child process routine if </p>
+            <p class="Code">; the user aborts execution or if it ends due to an error.</p>
+            <p class="Code">(*pState).oIDLBridge.Execute, 'idlbridge_img_processing_abort_cleanup'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;...</p>
+            <p class="Code">; In idlbridge_img_processing.pro, access the TLB ID,</p>
+            <p class="Code">; wChildBase, which is stored in the common block and cleanup.</p>
+            <p class="Code">PRO idlbridge_img_processing_abort_cleanup</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COMMON shareWidID, wChildBase</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, wChildBase, GET_UVALUE=pState</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, wChildBase, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PTR_FREE, pState</p>
+            <p class="Code">END</p>
+            <h3>画像処理の子プロシージャ</h3>
+            <p>画像処理のプロシージャ（<code>idlbridge_img_processing.pro</code>）は、タイル表示のアプリケーションと簡単なウィジェットのインタフェースから呼び出され、指定したファイルにRobertsフィルタを適用します。また、進捗バーを表示して、処理の進み具合を示します。IDL_IDLBridgeオブジェクトは、コマンドを非同期で実行している子プロセスについて、大まかな状態（中止、完了、エラーで停止、実行中、アイドル）を返せますが、子プロセスが何パーセント完了したかは示しません。</p>
+            <p>この画像処理のプログラムは、子プロセスの実行中に進捗バーの表示を更新して、より細かいフィードバックをユーザに提供します。このような表示は、状態の情報を得られない同期の子プロセスでも、フィードバックを提供するのに使えます。</p>
+            <p>この例<code>idlbridge_img_processing.pro</code>は、IDLのディストリビューションの<code>examples/doc/bridges </code>サブディレクトリにあります。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>idlbridge_img_processing</code>と入力します。ファイルをIDLのエディタのウィンドウで表示するには、<code>.EDIT idlbridge_img_processing.pro</code>と入力します。このプロシージャは、前述のタイル表示のアプリケーションや簡単なウィジェットのインタフェースから呼び出すように作られていますが、必要なJP2ファイルを作成した後であれば、単独で実行することもできます。</p>
+            <p>コマンドを非同期で実行する子プロセスは、バッチファイル（操作なしで処理のタスクを完了するもの）とほとんど同じように使えます。そのような場合は、進捗を伝えるユーザインタフェースは必要ありません。しかし、アプリケーションが行うバックグラウンドの処理が重要な場合は、状態の更新が役に立ちます。この例は、必要な場合にそのような情報を表示する方法の1つを示しています。</p>
+            <h2><a name="IDL_IDLB"></a>IDL_IDLBridgeのプロパティ</h2>
+            <p>IDL_IDLBridgeオブジェクトには、次のプロパティがあります。</p>
+            <h3 class="Property"><a name="CALLBACK"></a>CALLBACK</h3>
+            <p>非同期のコマンドが完了したときに自動的に呼び出される、ユーザ定義のコールバックのプロシージャの名前。非同期のコマンドが終わると（完了、中止、エラーによる停止のいずれでも）、CALLBACKプロパティで指定したプロシージャが呼び出されます。</p>
+            <p>このコールバックのプロシージャは、次のシグネチャでなければなりません。</p>
+            <p><code>PRO </code><code><i>BridgeCallbackName</i></code><code>, Status, Error, Objref [, Userdata] </code></p>
+            <p><code><i>BridgeCallbackName</i></code>プロシージャの各引数には、次の値が渡されます。</p>
+            <ul>
+                <li>
+                    <p><b>Status</b>: 次のいずれかの値を含む整数値。</p>
+                    <table style="caption-side: top;" class="TableStyle-Description" cellspacing="0">
+                        <colgroup><col class="TableStyle-Description-Column-Column1">
+                        <col class="TableStyle-Description-Column-Column1">
+                        <col class="TableStyle-Description-Column-Column1">
+                        </colgroup><thead>
+                            <tr class="TableStyle-Description-Head-Header1">
+                                <td class="TableStyle-Description-HeadE-Column1-Header1">
+                                    <p>値</p>
+                                </td>
+                                <td class="TableStyle-Description-HeadE-Column1-Header1">
+                                    <p>説明</p>
+                                </td>
+                                <td class="TableStyle-Description-HeadD-Column1-Header1">
+                                    <p>ERRORキーワードの内容</p>
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>2</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>コマンドが完了</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>空文字列</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                    <p>3</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                    <p>エラーで実行が停止</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                    <p>エラーを説明する文字列</p>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyB-Column1-Body1">
+                                    <p>4</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyB-Column1-Body1">
+                                    <p>実行を中止</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyA-Column1-Body1">
+                                    <p>中止のメッセージ</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コールバックはコマンドが終わったときにだけ呼び出されるので、Status=0（アイドル）やStatus=1（実行中）の値が返されることはありません（設定される可能性のある状態の値の一覧については、<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>を参照してください）。</p>
+                </li>
+                <li><b>Error</b>: 子プロセスでコマンドを実行しているあいだに起きたエラーに対応する文字列。上の表に示すように、<i>Status</i>がエラーの状態（3）の場合、引数<i>Error</i>はエラーを説明する文字列を返します。<i>Status</i>が中止の状態（4）を示す場合、<i>Error</i>は中止のメッセージを返します。それ以外の場合、引数<i>Error</i>は空文字列に設定されます。</li>
+                <li><b>Objref</b>: コールバックに関連付けられたIDL_IDLBridgeオブジェクトのオブジェクト参照。</li>
+                <li><b>Userdata</b>: <a href="#USERDATA">USERDATA</a>プロパティの値。USERDATAプロパティを設定した場合、この引数はコールバックのプロシージャに必須です。USERDATAプロパティを設定していない場合、引数Userdataはオプションで、指定した場合は未定義の変数に設定されます。</li>
+            </ul>
+            <p>非同期のコマンドが完了、中止、またはエラーで停止すると、子のIDLプロセスはメインのIDLプロセスにコールバックします。メインのIDLプロセスは、ブリッジオブジェクトのコールバックのイベントキューにコールバックのイベントを入れます。このブリッジオブジェクトのコールバックのキューは、次のいずれかが起きたときにフラッシュされます（そして、CALLBACKのプロシージャまたはOnCallbackメソッドが呼び出されます）。</p>
+            <ul>
+                <li>IDLのウィジェットのイベント処理によって、ウィジェットのイベントキューがフラッシュされたとき</li>
+                <li>ユーザがWIDGET_EVENTを呼び出したとき</li>
+                <li>ユーザがIDL_IDLBridgeのいずれかのメソッド（Abortを除く）を呼び出したとき</li>
+                <li>ユーザがOBJ_DESTROYを呼び出したとき</li>
+            </ul>
+            <h3 class="Property"><a name="OUTPUT"></a>OUTPUT</h3>
+            <p>子プロセスで生成されたメッセージを書き込むファイルのパスと名前を指定する文字列。デフォルトでは、子プロセスが書き込む出力は、IDL_IDLBridgeオブジェクトによって何も表示されずに破棄され、ユーザには見えません。これは、デバッグ済みの製品レベルのコードには便利ですが、子プロセスが実行しているコードでエラーが起きた場合は、エラーメッセージのテキストを見られないので不便なことがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXでは（Microsoft Windowsでは不可）、OUTPUTキーワードをNULLのファイル名の文字列（たとえば<code>OUTPUT=''</code>）に設定することもできます。この場合、子プロセスの出力はIDL_IDLBridgeオブジェクトによって振り向けられず、オペレーティングシステムによって直接stdoutとstderr（通常はユーザのtty）に書き込まれます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このプロパティは初期化のときにだけ設定でき、SetPropertyでは設定できません。</p>
+            <h3 class="Property"><a name="USERDATA"></a>USERDATA </h3>
+            <p>任意の情報を含む、任意のタイプの値。USERDATAを設定した場合、USERDATAプロパティに含まれる値は、非同期のコマンドが完了した後で<a href="#CALLBACK">CALLBACK</a>のプロシージャに渡されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>USERDATAプロパティに含まれるオブジェクトの参照やポインタは、IDL_IDLBridgeオブジェクトを破棄しても自動的にはクリーンアップされません。</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB2"></a>IDL_IDLBridge::Init</h1>
+            <p>IDL_IDLBridge::Initメソッドは、対応するIDLの子プロセスを制御する手段となるIDL_IDLBridgeオブジェクトを初期化します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Initメソッドはライフサイクルの特別なメソッドなので、オブジェクトの作成以外のコンテキストでは呼び出せません。つまり、ほとんどの場合、Initメソッドを直接呼び出すことはできません。この規則には例外が1つあります。このクラスのサブクラスを独自に作成する場合は、サブクラスのInitメソッドの中からInitメソッドを呼び出せます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i> = IDL_IDLBridge(&nbsp;<i>PROPERTY=value</i>]&nbsp;) </p>
+            <p><i>または</i></p>
+            <p class="Syntax"><i>Result = Obj.</i>[IDL_IDLBridge::]Init( [,&nbsp;<i>PROPERTY=value</i>]&nbsp;) <i>(In a subclass' Init method only) </i></p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <ul>
+                <li><a href="#CALLBACK">CALLBACK</a></li>
+                <li><a href="#OUTPUT">OUTPUT</a></li>
+                <li><a href="#USERDATA">USERDATA</a></li>
+            </ul>
+            <h1 class="ObjMethod"><a name="IDL_IDLB3"></a>IDL_IDLBridge::GetProperty </h1>
+            <p>IDL_IDLBridge::GetPropertyプロシージャメソッドは、このオブジェクトのプロパティまたはプロパティのグループを取得します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::] GetProperty [,&nbsp;<i>PROPERTY=variable</i>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <ul>
+                <li><a href="#CALLBACK">CALLBACK</a></li>
+                <li><a href="#OUTPUT">OUTPUT</a></li>
+                <li><a href="#USERDATA">USERDATA</a></li>
+            </ul>
+            <h1 class="ObjMethod"><a name="IDL_IDLB4"></a>IDL_IDLBridge::SetProperty </h1>
+            <p>IDL_IDLBridge::SetPropertyプロシージャメソッドは、IDL_IDLBridgeオブジェクトのプロパティを設定します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::]SetProperty [,&nbsp;<i>PROPERTY=variable</i>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <ul>
+                <li><a href="#CALLBACK">CALLBACK</a></li>
+                <li><a href="#USERDATA">USERDATA</a></li>
+            </ul>
+            <h1 class="ObjMethod"><a name="IDL_IDLB5"></a>IDL_IDLBridge::Cleanup</h1>
+            <p>IDL_IDLBridge::Cleanupプロシージャメソッドは、ブリッジオブジェクトを破棄するときに、すべてのクリーンアップを行います。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>自動ガベージコレクションがあるので、Cleanupメソッドを手動で呼び出す必要はないはずです。オブジェクトへの最後の参照がなくなると、Cleanupメソッドが自動的に呼び出されます。ただし、子プロセスを強制的に破棄するために、Cleanupメソッドを呼び出したい場合もあるでしょう。</p>
+            <p>Cleanupを呼び出すと、次の手順が実行されます。</p>
+            <ul>
+                <li>現在実行中の非同期のコマンドがある場合は、<a href="#IDL_IDLB7">IDL_IDLBridge::Abort</a>が呼び出されます</li>
+                <li>保留中のコールバックがある場合は、<a href="#CALLBACK">CALLBACK</a>のプロシージャが呼び出されます</li>
+                <li>子のIDLプロセスが破棄されます</li>
+            </ul>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj.</i>Cleanup</p>
+            <p>または</p>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::]Cleanup</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">例</h2>
+            <p>プログラムでは、関連するIDL_IDLBridgeオブジェクトを破棄する前に、コマンドを非同期で実行している子プロセスが完了または中止していることを確認してください。NOWAITキーワードを付けて<a href="#IDL_IDLB6">IDL_IDLBridge::Execute</a>メソッドを呼び出してプロセスを開始した場合は、現在のコマンドを中止するか、プロセスがアイドルになるまで待つとよいでしょう。たとえば、oIDLBridgeという名前のIDL_IDLBridgeオブジェクトの場合、実行中のプロセスを中止するには次のコードを使います。</p>
+            <p class="Code">IF (oIDLBridge.Status() EQ 1) THEN oIDLBridge.Abort</p>
+            <p class="Code">oIDLBridge.Cleanup</p>
+            <p>ブリッジオブジェクトを破棄する前に、プロセスがアイドルの状態になるまで待ちたい場合は、次のようなコードを使えます。</p>
+            <p class="Code">WHILE (oIDLBridge.Status() NE 0) DO WAIT, 0.5</p>
+            <p class="Code">oIDLBridge.Cleanup</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>メソッドは、コマンドを非同期で実行している子プロセスの状態の情報を返します。コマンドを同期で実行している子プロセスは、値0（アイドル）だけを返します。</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB6"></a>IDL_IDLBridge::Execute</h1>
+            <p>IDL_IDLBridge::Executeプロシージャメソッドは、子のIDLプロセスに、指定したIDLのコマンドを実行させます。実行には、次の2つのモードがあります。</p>
+            <ul>
+                <li><b>同期:</b> IDLは、子プロセスが指定した操作を完了するまで待ってから、IDL_IDLBridge::Executeから戻ります。これがデフォルトの操作です。</li>
+                <li><b>非同期:</b> IDL_IDLBridge::Executeの呼び出しはすぐに戻り、呼び出し元は<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>メソッドを使って進捗を追跡できます。また、コマンドが完了すると、<a href="#CALLBACK">CALLBACK</a>のプロシージャが自動的に呼び出されます。非同期の操作は、NOWAITキーワードで指定します。</li>
+            </ul>
+            <p>Executeがコマンドを開始すると、そのプロセスを操作できるのは<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>メソッドだけです。<a href="#IDL_IDLB10">IDL_IDLBridge::SetVar</a>や<a href="#IDL_IDLB8">IDL_IDLBridge::GetVar</a>は、コマンドの実行の前後には呼び出せますが、実行中には呼び出せません。コマンドの実行中に::Execute、::SetVar、::GetVarを呼び出そうとすると、エラーになります。このようなエラーを避ける方法の例については、下の「実行中によるエラーの回避」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL仮想マシンのモードでは無効です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::]Execute, <i>IDLStmt</i> [,&nbsp;/NOWAIT]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">IDLStmt</h3>
+            <p>子のIDLプロセスで実行するIDLのコマンドを含む文字列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="objects_misc_904195448_1077295"></a>NOWAIT</h3>
+            <p>このキーワードを設定すると、IDL_IDLBridge::Executeは、子プロセスの完了を待たずにすぐに戻ります。NOWAITを設定すると、親のIDLプロセスは子プロセスと並行して実行を続けます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、IDL_IDLBridgeオブジェクトを作成し、データを表示する簡単なコマンドを実行します。</p>
+            <p class="Code">oBridge = IDL_IDLBridge()</p>
+            <p class="Code">oBridge.Execute, 'WINDOW, XSIZE=300, YSIZE=300'</p>
+            <p class="Code">oBridge.Execute, 'TV, DIST(300)'</p>
+            <p>Executeメソッドの引数は、常にIDLのコマンドを含む文字列であることに注意してください。このコマンドは、子のIDLプロセスによって通常の方法で（対話型のユーザがIDLのコマンドラインで入力した場合とほとんど同じように）解析され、実行されます。</p>
+            <h3><a name="BusyEx"></a>実行中によるエラーの回避</h3>
+            <p>実行中の子プロセスでExecute、GetVar、SetVarのいずれかのメソッドを呼び出すと、親のIDLプロセスでエラーが発生します。この状況を避けるには、Executeメソッドを呼び出す前に、<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>メソッドを使って、子プロセスがアイドルの状態（0）であることを確認します。</p>
+            <p class="Code">if (oBridge.Status() eq 0) then&nbsp;oBridge.Execute, 'IDLStmt'</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB7"></a>IDL_IDLBridge::Abort</h1>
+            <p>IDL_IDLBridge::Abortプロシージャメソッドは、子のIDLプロセスが現在実行している非同期の操作を中止させ、子プロセスをアイドルの状態に戻します。この操作は、対話型のIDLでユーザがCtrl+Cを押したときに起きることと似ています。子プロセスが現在非同期のコマンドを実行していない場合、Abortの呼び出しは何も表示されずに無視されます。</p>
+            <p>Abortを呼び出すと、呼び出し元のIDLプロセスのレベルにフォーカスが戻りますが、IDL_IDLBridgeオブジェクトのクリーンアップや破棄は行われません。対応する子プロセスは、引き続き処理の要求に応答できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>実行中のプロセスは、対応するIDL_IDLBridgeオブジェクトを破棄する前に、必ず中止してください。詳しくは、<a href="#IDL_IDLB5">IDL_IDLBridge::Cleanup</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Abortメソッドの呼び出しは、戻るまでIDLの実行をブロックします。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::]Abort</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB8"></a>IDL_IDLBridge::GetVar</h1>
+            <p>IDL_IDLBridge::GetVar関数は、変数の値を子プロセスから親プロセスにコピーします。IDL_IDLBridge::GetVarには、次の制限があります。</p>
+            <ul>
+                <li>転送できるのは、数値型、文字列型、構造体型のスカラまたは配列の変数だけです。ポインタとオブジェクトの参照は転送できません。</li>
+                <li>::GetVarメソッドはデータのコピーを作るので、データの量が多いと性能に影響することがあります。そのような場合は、共有のデータファイルや共有メモリ（<a href="shmmap.html">SHMMAP</a>と<a href="shmvar.html">SHMVAR</a>）を使うほうが効率的なことがあります。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>子プロセスがコマンドを実行しているあいだは、GetVarやSetVarを呼び出せません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result = Obj</i>.[IDL_IDLBridge::]GetVar(<i>VarName</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>子プロセスから転送した変数の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">VarName</h3>
+            <p>転送する変数の名前を含む文字列。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Create a child process. </p>
+            <p class="Code">oBridge = IDL_IDLBridge()</p>
+            <p class="Code">mriFile= FILEPATH('pdthorax124.jpg', SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract the image data in the child process into a  variable named data.</p>
+            <p class="Code">oBridge.Execute, "READ_JPEG,'" + mrifile + "', data"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve a copy of the image data and display it.</p>
+            <p class="Code">imgData = oBridge.GetVar('data')</p>
+            <p class="Code">IIMAGE, imgData</p>
+            <p>HELPプロシージャを使って、子プロセスの情報にアクセスすることもできます。次に例を示します。</p>
+            <p class="Code">oBridge.Execute, 'HELP, /FULL, OUTPUT=output'</p>
+            <p class="Code">PRINT, oBridge.GetVar('output')</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB9"></a>IDL_IDLBridge::SetVar</h1>
+            <p>IDL_IDLBridge::SetVarプロシージャは、変数の値を親のIDLプロセスから子プロセスの$MAIN$レベルにコピーします。IDL_IDLBridge::SetVarには、次の制限があります。</p>
+            <ul>
+                <li>転送できるのは、数値型、文字列型、構造体型のスカラまたは配列の変数だけです。ポインタとオブジェクトの参照は転送できません。</li>
+                <li>::SetVarメソッドはデータのコピーを作るので、データの量が多いと性能に影響することがあります。そのような場合は、共有のデータファイルや共有メモリ（<a href="shmmap.html">SHMMAP</a>と<a href="shmvar.html">SHMVAR</a>）を使うほうが効率的なことがあります。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>子プロセスがコマンドを実行しているあいだ（<a href="#IDL_IDLB9">IDL_IDLBridge::Status</a>が1のとき）は、GetVarやSetVarを呼び出せません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDL_IDLBridge::]SetVar, <i>Name</i>, <i>Value</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>子プロセスで設定する変数の名前を含む文字列。</p>
+            <h3 class="Argument">Value</h3>
+            <p>子プロセスにコピーするデータを含む、文字列型または数値型のスカラまたは配列の変数。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、JPEGファイルの画像のデータにアクセスし、SetVarを使って子プロセスに渡します。</p>
+            <p class="Code">mriFile= FILEPATH('pdthorax124.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+            <p class="Code">READ_JPEG, mriFile, mriImg</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create an IDL_IDLBridge object. Pass the image data (mriImg) to</p>
+            <p class="Code">; the child process and display it.</p>
+            <p class="Code">oBridge = IDL_IDLBridge()</p>
+            <p class="Code">oBridge.SetVar, "image", mriImg</p>
+            <p class="Code">oBridge.Execute, "TVSCL, image"</p>
+            <h1 class="ObjMethod"><a name="IDL_IDLB10"></a>IDL_IDLBridge::Status</h1>
+            <p>IDL_IDLBridge::Status関数メソッドは、IDL_IDLBridgeオブジェクトの状態を問い合わせます。<a href="#IDL_IDLB6">IDL_IDLBridge::Execute</a>でNOWAITキーワードを使ってIDLのコマンドを非同期で実行する場合、::Statusメソッドで子プロセスの状態を追跡できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result = Obj</i>.[IDL_IDLBridge::]Status([ERROR=<i>ErrorString</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>ブリッジオブジェクトに対応する子プロセスの状態を示す整数値を返します。エラーを説明するメッセージは、ERRORキーワードで返されます。設定される可能性のある値は次のとおりです。</p>
+            <table style="caption-side: top;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>戻り値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>ERRORキーワードで返されるもの</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>アイドル</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>空文字列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>コマンドを実行中</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>空文字列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>コマンドが完了</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>空文字列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>エラーで実行が停止</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>エラーを説明する文字列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>実行を中止（<a href="#IDL_IDLB7">IDL_IDLBridge::Abort</a>）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>中止のメッセージ</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ERROR</h3>
+            <p>コマンドの実行中に起きたエラーがあれば、それに対応する文字列の値を格納する名前付き変数。上の戻り値の表に示すように、IDL_IDLBridge::Statusがエラーの状態（3）を返した場合、ERRORキーワードはエラーを説明する文字列を返します。このメソッドが中止の状態（4）を返した場合、ERRORには中止のメッセージが入ります。それ以外の状態を返した場合、ERRORキーワードはその変数を空文字列に設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>OPSプロパティを廃止</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>変数の転送でIDLの構造体をサポート</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_IDLBridge.html">https://www.nv5geospatialsoftware.com/docs/IDL_IDLBridge.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_IDLBridge.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

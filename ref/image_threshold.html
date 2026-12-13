@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMAGE_THRESHOLD | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMAGE_THRESHOLD.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/image_threshold@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IMAGE_THRESHOLD.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">IMAGE_THRESHOLD</h1>
+            <p>IMAGE_THRESHOLD関数は、8ビットまたは16ビットの画像のしきい値を生成します。</p>
+            <p>IMAGE_THRESHOLDは、各ピクセルが計算したしきい値より下（0）か上（1）かを表すバイナリマスクを返し、実質的に入力をバイナリ画像に変換します。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、IMAGE_THRESHOLDを画像に適用し、結果を表示する方法を示します。この例では、デフォルトのISODATAアルゴリズムを使います。次のコードをコピーしてIDLのコマンドラインに貼り付けます。</p>
+            <p class="Code">fire = READ_IMAGE(FILEPATH('image_threshold_fire_ex1.png', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">original = IMAGE(fire)</p>
+            <p>IDLはフルカラーの画像を表示します。</p>
+            <p>
+                <img src="../img/08fea85a7f9cc0f3.png" alt="">
+            </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Apply IMAGE_THRESHOLD to the image </p>
+            <p class="Code">; saving the threshold values ("tf") and computing separate</p>
+            <p class="Code">; thresholds for each layer using default ISODATA</p>
+            <p class="Code">result = IMAGE_THRESHOLD(fire, THRESHOLD=tf, /BYIMAGE)</p>
+            <p class="Code">; Display the threshold values for each layer</p>
+            <p class="Code">PRINT, tf</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">100&nbsp;&nbsp;          -1 &nbsp;&nbsp;         47</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Show each band of the original image </p>
+            <p class="Code">; separately in the same window</p>
+            <p class="Code">preImage1 = IMAGE(REFORM(fire[0,*,*]), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,1]) ;red</p>
+            <p class="Code">preImage2 = IMAGE(REFORM(fire[1,*,*]), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,2], /CURRENT) ;green</p>
+            <p class="Code">preImage3 = IMAGE(REFORM(fire[2,*,*]), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,3], /CURRENT) ;blue</p>
+            <p>上の3行を実行すると、IDLは画像のウィンドウに次のように表示します。REFORMを使って、赤、緑、青のバンドを別々の画像に分けていることに注意してください。</p>
+            <p>
+                <img src="../img/bd94ec606d556161.png" class="VertCenter" alt="">
+            </p>
+            <p class="Code">; Using the MAX_VALUE property, display each band separately</p>
+            <p class="Code">; considering only values 1 and below. This effectively displays</p>
+            <p class="Code">; the resulting mask.</p>
+            <p class="Code">mask1 = IMAGE(REFORM(result[0,*,*]), MAX_VALUE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,4], /CURRENT) ;red</p>
+            <p class="Code">mask2 = IMAGE(REFORM(result[1,*,*]), MAX_VALUE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,5], /CURRENT) ;green</p>
+            <p class="Code">mask3 = IMAGE(REFORM(result[2,*,*]), MAX_VALUE=1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LAYOUT=[3,2,6], /CURRENT) ;blue</p>
+            <p>次の3行を追加すると、IDLは次のように表示します。</p>
+            <p>
+                <img src="../img/ad4d5b592d1c9f90.png" class="VertCenter" alt="">
+            </p>
+            <p>IMAGE_THRESHOLDのそのほかの使用例については、<a href="#Addition">その他の例</a>と<a href="../docs/guideme/imageprocessing/imagethresholding.html">画像のしきい値処理</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result</i> = IMAGE_THRESHOLD(<i>Image</i>[,&nbsp;/<a href="#BYIMAGE">BYIMAGE</a>] [,&nbsp;<a href="#HISTMAX">HISTMAX</a>=<i>value</i>] [,&nbsp;<a href="#HISTMIN">HISTMIN</a>=<i>value</i>] [,&nbsp;<a href="#INTERLEA">INTERLEAVE</a>=<i>value</i>] [,&nbsp;/<a href="#INVERT">INVERT</a>] [,&nbsp;/<a href="#MASK_INV">MASK_INVERT</a>] [, <a href="#NBINS">NBINS</a>=<i>value</i>] [,&nbsp;<a href="#THRESHOL">THRESHOLD</a>=<i>variable</i>] [,&nbsp;/<a href="#ISODATA">ISODATA</a> | , /<a href="#MAXENTRO">MAXENTROPY</a> | , /<a href="#MEAN">MEAN</a> | , /<a href="#MINERROR">MINERROR</a> | , /<a href="#MOMENTS">MOMENTS</a> | , /<a href="#OTSU">OTSU</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>各ピクセルが計算したしきい値より下（0）か上（1）かを表すバイナリマスクを返します。返されるマスクの次元は、入力の画像と同じです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>処理する1つの画像、または単一チャンネルの画像の積み重ね。画像の積み重ねを渡す場合は、INTERLEAVEキーワードを設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>さまざまなしきい値処理のアルゴリズムを表すキーワード（ISODATA、OTSU、MOMENTS、MAXENTROPY、MINERROR、MEAN）は、互いに排他的です。1つのコマンドで複数のアルゴリズムのキーワードを適用しようとすると、エラーになります。たとえば、"/ISODATA"を適用した場合、同じコマンドで"/OTSU"を適用することはできません。</p>
+            <h3 class="Keyword"><a name="BYIMAGE"></a>BYIMAGE</h3>
+            <p>これを設定し、画像が（JPEGなどの）画像の積み重ねの場合は、積み重ねの各レイヤが全体としてではなく個別に処理されます。積み重ねの各レイヤについて、別々のしきい値が計算されます。</p>
+            <h3 class="Keyword"><a name="HISTMAX"></a>HISTMAX</h3>
+            <p>このキーワードには、アルゴリズムが処理中に考慮する最大値を設定します。露出不足や露出過多の画像を処理するのに便利です。</p>
+            <h3 class="Keyword"><a name="HISTMIN"></a>HISTMIN</h3>
+            <p>このキーワードには、アルゴリズムが処理中に考慮する最小値を設定します。露出不足や露出過多の画像を処理するのに便利です。</p>
+            <h3 class="Keyword"><a name="INTERLEA"></a>INTERLEAVE</h3>
+            <p>このキーワードには、画像の積み重ねのインタリーブの種類を設定します。デフォルト値は0です。入力の画像が2次元（グレースケール）の画像の場合、このキーワードは無視されます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Band interleaved by pixel（BIP）: <i>入力</i>と<i>出力</i>の画像の次元は[<i>Channels, Columns, Rows</i>]になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Band interleaved by line（BIL）: <i>入力</i>と<i>出力</i>の画像の次元は[<i>Columns, Channels, Rows</i>]になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>Band sequential（BSQ）: <i>入力</i>と<i>出力</i>の画像の次元は[<i>Columns, Rows, Channels</i>]になります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="INVERT"></a>INVERT</h3>
+            <p>このキーワードを設定すると、処理の前に画像を反転します。暗い画像を処理する場合や、アルゴリズムで明るい部分を定義したい場合に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BYTE&nbsp;のデータでだけ使えます。</p>
+            <h3 class="Keyword"><a name="MASK_INV"></a>MASK_INVERT</h3>
+            <p>このキーワードを設定すると、返すマスクを反転し、"1"がしきい値より下の値を、"0"がしきい値より上の値を表すようにします。</p>
+            <h3 class="Keyword"><a name="NBINS"></a>NBINS</h3>
+            <p>このキーワードには、データの<a href="histogram.html">HISTOGRAM</a>&nbsp;を計算するときに使うビンの数を設定します。</p>
+            <h3 class="Keyword"><a name="THRESHOL"></a>THRESHOLD</h3>
+            <p>このキーワードを設定すると、画像のしきい値処理のアルゴリズムが生成した最終的なしきい値を、スカラまたは配列で返します。1つの画像の場合、しきい値はスカラになります。画像の積み重ねの場合、IDLは画像のチャンネル数と同じサイズの配列（つまり、チャンネルごとに1つのしきい値）を返します。</p>
+            <h3 class="Keyword"><a name="ISODATA"></a>ISODATA</h3>
+            <p>このキーワードを設定すると、処理中に<a href="#Resource">Isodataのしきい値処理のアルゴリズム</a>を画像に適用します。ISODATAがデフォルトです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Isodataのアルゴリズムは反復的に動作します。まず、画像またはレイヤのダイナミックレンジの半分を初期のしきい値として計算し、画像を「前景」（初期のしきい値より上）と「背景」（初期のしきい値より下）のピクセルに分けます。次に、前景と背景のピクセルの標本平均をそれぞれ計算し、これらの新しい標本平均を使って新しいしきい値（標本平均の平均）を計算します。この処理を、新しいしきい値を順に使って、得られるしきい値が変化しなくなるまで繰り返します。</p>
+            <h3 class="Keyword"><a name="MAXENTRO"></a>MAXENTROPY</h3>
+            <p>このキーワードを設定すると、画像の処理中に<a href="#Resource">最大エントロピーのしきい値処理のアルゴリズム</a>を適用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは、J. N. Kapurらが開発した、エントロピーに基づくしきい値処理の方法です。しきい値処理する画像を2つの事象のクラスとみなし、各クラスを確率密度関数（PDF）で特徴付けます。そして、2つのPDFのエントロピーの和を最大化して、1つのしきい値に収束させます。</p>
+            <h3 class="Keyword"><a name="MEAN"></a>MEAN</h3>
+            <p>このキーワードを設定すると、画像の処理中に<a href="#Resource"></a><a href="#Resource">平均のしきい値処理のアルゴリズム</a><a href="#Resource">&nbsp;</a>を適用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この方法では、グレーレベルの平均値をしきい値とします</p>
+            <h3 class="Keyword"><a name="MINERROR"></a>MINERROR</h3>
+            <p>このキーワードを設定すると、画像の処理中に<a href="#Resource">最小誤差のしきい値処理のアルゴリズム</a>を適用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは、J. KittlerとJ. Illingworthが開発した、ヒストグラムの形状に基づく方法です。ヒストグラムを2峰性のガウス分布で近似し、分割点を求めます。コスト関数は、ベイズの分類規則に基づきます。</p>
+            <h3 class="Keyword"><a name="MOMENTS"></a>MOMENTS</h3>
+            <p>このキーワードを設定すると、画像の処理中に<a href="#Resource">モーメントのしきい値処理のアルゴリズム</a>を適用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは、W. Tsaiが開発した、モーメントに基づくしきい値処理の方法で、グレースケールの画像を理想的なバイナリ画像がぼけたものとみなします。この方法では、入力の画像の最初の3つのモーメントが出力の画像で保たれるようにしきい値を決めます。</p>
+            <h3 class="Keyword"><a name="OTSU"></a>OTSU</h3>
+            <p>このキーワードを設定すると、処理中に<a href="#Resource">大津のしきい値処理のアルゴリズム</a>を適用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは、大津展之が開発した、ヒストグラムの形状に基づく方法です。画像のヒストグラムがはっきりした2峰性で、照明が一様であることを前提とし、重み付きのクラス内分散を最小にするしきい値を求めます。この方法は、ヒストグラムの分布がはっきりした2峰性の画像で最もよく機能します。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <p>この例では、1つの画像に各しきい値処理の方法を適用して、出力の違いを確認します。次のコードをコピーしてIDLのコマンドラインに貼り付け、実行します。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read the image into IDL</p>
+            <p class="Code">data = READ_IMAGE(FILEPATH('lymp.png', SUBDIRECTORY=['examples', 'data']))</p>
+            <p class="Code">; Create thresholds using each of the available algorithms</p>
+            <p class="Code">; Note the different threshold values</p>
+            <p class="Code">iso     = IMAGE_THRESHOLD(data, /ISODATA)</p>
+            <p class="Code">otsu    = IMAGE_THRESHOLD(data, /OTSU)</p>
+            <p class="Code">moments = IMAGE_THRESHOLD(data, /MOMENTS)</p>
+            <p class="Code">me      = IMAGE_THRESHOLD(data, /MAXENTROPY)</p>
+            <p class="Code">minerr  = IMAGE_THRESHOLD(data, /MINERROR)</p>
+            <p class="Code">mean    = IMAGE_THRESHOLD(data, /MEAN)</p>
+            <p class="Code">orig_view = IMAGE(data, TITLE="Original Data", LAYOUT=[4,4,1])</p>
+            <p class="Code">iso_view = IMAGE(iso, MAX_VALUE=1, TITLE="Isodata", LAYOUT=[4,4,2], /CURRENT)</p>
+            <p class="Code">otsu_view = IMAGE(otsu, MAX_VALUE=1, TITLE="Otsu", LAYOUT=[4,4,3], /CURRENT)</p>
+            <p class="Code">mom_view = IMAGE(moments, MAX_VALUE=1, TITLE="Moments", LAYOUT=[4,4,4], /CURRENT)</p>
+            <p class="Code">entr_view = IMAGE(me, MAX_VALUE=1, TITLE="Max Entropy", LAYOUT=[4,4,5], /CURRENT)</p>
+            <p class="Code">err_view = IMAGE(minerr, MAX_VALUE=1, TITLE="Min Error", LAYOUT=[4,4,6], /CURRENT)</p>
+            <p class="Code">mean_view = IMAGE(mean, MAX_VALUE=1, TITLE="Mean", LAYOUT=[4,4,7], /CURRENT)</p>
+            <p>IDLは次のように表示します。</p>
+            <p>
+                <img src="../img/81d963d1e4ceb5c9.png" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="Resource"></a>参考文献</h2>
+            <ol>
+                <li value="1">MAXENTROPY: J. Kapur, P. Sahoo, and A. Wong, "A New Method for Gray-Level Picture Thresholding Using the Entropy of the Histogram", <i>Graphical Models and Image Processing</i> 29(3): 273-285 (1985).</li>
+                <li value="2">ISODATA: T. Ridler and S. Calvard, "Picture thresholding using an iterative selection method", <i>IEEE Transactions on Systems, Man and Cybernetics 8</i>: pp. 630 - 632 (1978).</li>
+                <li value="3">
+                    <p>MINERROR: J. Kittler, and J. Illingworth, "Minimum error thresholding", <i>Pattern Recognition</i> 19: 41-47 (1986).</p>
+                </li>
+                <li value="4">OTSU: N. Otsu, "A threshold selection method from gray-level histograms", <i>IEEE Trans. Sys., Man., Cyber.</i> 9: 62-66 (1979).</li>
+                <li value="5">MOMENTS: W. Tsai, "Moment-preserving thresholding: a new approach", <i>Computer Vision, Graphics, and Image Processing</i> 29: 377-393 (1985).</li>
+                <li value="6">MEAN: C. Glasbey, "An analysis of histogram-based thresholding algorithms", <i>CVGIP: Graphical Models and Image Processing</i> 55: 532-537 (1993).</li>
+            </ol>
+            <h2 class="API">関連項目</h2>
+            <p><a href="image.html">IMAGE</a>, <a href="read_image.html">READ_IMAGE</a>, <a href="reform.html">REFORM</a>, <a href="../docs/guideme/imageprocessing/imagethresholding.html">画像のしきい値処理</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMAGE_THRESHOLD.html">https://www.nv5geospatialsoftware.com/docs/IMAGE_THRESHOLD.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMAGE_THRESHOLD.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

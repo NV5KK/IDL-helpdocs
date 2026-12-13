@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_BASE64 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDL_BASE64.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_BASE64.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IDL_BASE64</h1>
+            <p>IDL_BASE64関数は、MIMEのBase64エンコーディングを使って、バイト型の配列をBase64でエンコードした文字列のスカラに変換するか、Base64でエンコードした文字列のスカラをバイト型の配列に変換します。</p>
+            <p>MIMEのBase64エンコーディングは、「A-Z」、「a-z」、「0-9」、「+」、「/」からなる64文字を使います。元の配列の3バイトごとに4文字に変換されます。エンコードした最終的な文字列の長さが4の倍数でない場合は、「=」の文字で埋められます。Base64エンコーディングで使う64文字は、ほとんどの文字エンコーディングに共通で、印字可能で、電子メールなどのシステムを経由する途中で変更されにくいという理由で選ばれています。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>idl_base64.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、JPEG画像をバイト型の配列に読み込み、その配列をMIMEのBase64でエンコードした文字列に変換します。次に、その文字列をバイト型の配列に戻し、2つの画像を並べて表示します。</p>
+            <p class="Code">; Read an image into a byte array</p>
+            <p class="Code">READ_JPEG, FILEPATH('rose.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples', 'data']), rose</p>
+            <p class="Code">; View the size of the byte array</p>
+            <p class="Code">HELP, rose<br><br>; Save the dimensions of the byte array</p>
+            <p class="Code">rs = SIZE(rose)</p>
+            <p class="Code">rose_dims = [rs[1], rs[2], rs[3]]</p>
+            <p class="Code">; Encode the byte array as a scalar string</p>
+            <p class="Code">rose_encoded = IDL_BASE64(rose)</p>
+            <p class="Code">; View information about the scalar string</p>
+            <p class="Code">HELP, rose_encoded</p>
+            <p class="Code">PRINT, 'rose_encoded is ' + STRING(STRLEN(rose_encoded)) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;+' characters long'<br><br>;Decode the scalar string</p>
+            <p class="Code">rose2 = IDL_BASE64(rose_encoded)</p>
+            <p class="Code">; Note that the returned value is a byte vector </p>
+            <p class="Code">HELP, rose2<br></p>
+            <p class="Code">; Reform the byte vector into an array of the</p>
+            <p class="Code">; same size as the original array</p>
+            <p class="Code">rose3 = REFORM(rose2, rose_dims)</p>
+            <p class="Code">HELP, rose3<br><br>; Display the original and reconstituted images</p>
+            <p class="Code">WINDOW, XSIZE=rose_dims[1]*2, YSIZE=rose_dims[2], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Original and Reconstituted images', /FREE</p>
+            <p class="Code">TV, rose, 0, /TRUE</p>
+            <p class="Code">TV, rose3, 1,  /TRUE</p>
+            <p>この例では、「普通の」文字列をBase64でエンコードした文字列に変換します。</p>
+            <p class="Code">; Use any ordinary string, which can contain 'unsafe'</p>
+            <p class="Code">; characters like spaces or exclamation marks:</p>
+            <p class="Code">orig_string = 'IDL is fun!'</p>
+            <p class="Code">; Convert the string to a byte array</p>
+            <p class="Code">orig_bytes = BYTE(orig_string)<br><br>; Note that the original string and byte array are the same size</p>
+            <p class="Code">HELP, orig_string</p>
+            <p class="Code">PRINT, STRLEN(orig_string)</p>
+            <p class="Code">HELP, orig_bytes</p>
+            <p class="Code">; Convert the byte array into an encoded string</p>
+            <p class="Code">new_string = IDL_BASE64(orig_bytes)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Notice that the encoded string is larger than</p>
+            <p class="Code">; the original, and contains only 'safe' characters</p>
+            <p class="Code">PRINT, new_string</p>
+            <p class="Code">; To recover the original string:</p>
+            <p class="Code">PRINT, STRING(IDL_BASE64(new_string))</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDL_BASE64(<i>Input</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Input</i>がバイト型の配列の場合、<i>Result</i>は、Base64でエンコードしたデータを含む文字列のスカラです。</p>
+            <p><i>Input</i>がBase64でエンコードした文字列の場合、<i>Result</i>は、デコードしたデータを含むバイト型のベクタです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Input</h3>
+            <p>入力は、バイト型の配列か、Base64でエンコードした文字列のスカラのいずれかでなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_BASE64.html">https://www.nv5geospatialsoftware.com/docs/IDL_BASE64.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_BASE64.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

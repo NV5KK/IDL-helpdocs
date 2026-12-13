@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IPM.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/ipm@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IPM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">IPM</h1>
+            <p>IPM（IDL Package Manager）クラスを使うと、ファイルとフォルダの集まりをZIPファイルに圧縮したIDLのパッケージを、作成、アップロード、インストール、更新、アンインストールできます。パッケージには、IDLのproコード、IDLのSAVEファイル、Pythonのコード、DLM、データファイルなど、任意の種類のファイルを含められます。また、パッケージを説明する<code>idlpackage.json</code>ファイルと<code>manifest.json</code>ファイルも含まれます。</p>
+            <p>パッケージは、新しい環境設定<a href="../docs/creating-idl-programs/appendices/prefs_directory.html#PACKPATH">IDL_PACKAGE_PATH</a>で定義したディレクトリにインストールされ、IDLのパスは新しいファイルを含むように自動的に更新されます。</p>
+            <h2 class="API">操作</h2>
+            <p><a href="#Create">IPM.Create</a></p>
+            <p class="Syntax"><a href="#INSTALL">IPM.Install</a>
+            </p>
+            <p class="Syntax"><a href="#LIST">IPM.List</a>
+            </p>
+            <p><a href="#UPLOAD">IPM.Publish</a></p>
+            <p><a href="#QUERY">IPM.Query</a></p>
+            <p class="Syntax"><a href="#REMOVE">IPM.Uninstall</a>
+            </p>
+            <p><a href="#UPDATE">IPM.Update</a></p>
+            <h2 class="API">パッケージファイル</h2>
+            <p>有効なIDL&nbsp;のパッケージには、最上位に<code>idlpackage.json</code>ファイルが含まれている必要があります。<i>この.jsonファイルの名前を変えないでください。</i>ファイルの構造は有効なJSONでなければならず、次のような構造にします。</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"name": "ExtractAttributes",</p>
+            <p class="Code_Indented">"version": "1.0.0",</p>
+            <p class="Code_Indented">"author": "David Stern",</p>
+            <p class="Code_Indented">"url": "http://myrepository.com:8000/",</p>
+            <p class="Code_Indented">"dependencies": [</p>
+            <p class="Code_Indented2">{</p>
+            <p class="Code_Indented3">"name": "DumpVectorTable",</p>
+            <p class="Code_Indented3">"version": "&gt;=1.0.0"</p>
+            <p class="Code_Indented2">},</p>
+            <p class="Code_Indented2">{</p>
+            <p class="Code_Indented3">"name": "ReadShapefile",</p>
+            <p class="Code_Indented3">"version": "&lt;2.0"</p>
+            <p class="Code_Indented2">},</p>
+            <p class="Code_Indented2">{</p>
+            <p class="Code_Indented3">"name": "WriteShape_Windows",</p>
+            <p class="Code_Indented3">"version": "1.0"</p>
+            <p class="Code_Indented2">},</p>
+            <p class="Code_Indented2">{</p>
+            <p class="Code_Indented3">"name": "WriteShape_Linux",</p>
+            <p class="Code_Indented3">"version": "1.0"</p>
+            <p class="Code_Indented2">}</p>
+            <p class="Code_Indented">]</p>
+            <p class="Code">}</p>
+            <p>注意事項:</p>
+            <ul>
+                <li>
+                    <p>必須のフィールドは"Name"フィールドだけで、ほかはすべてオプションです。</p>
+                </li>
+                <li>
+                    <p>キーはすべて大文字と小文字を区別しません。</p>
+                </li>
+                <li>
+                    <p>パッケージをGitHubでホストする場合は、<code>idlpackage.json</code>に記載する"Version"を、GitHubのリポジトリのバージョンのタグと一致させる必要があります。また、パッケージをGitHubでホストする場合は、GitHubの「リリース」を作成する必要があります。これについては、GitHubのヘルプ<a href="https://docs.github.com/en/github/administering-a-repository/managing-releases-in-a-repository" target="_blank">https://docs.github.com/en/github/administering-a-repository/managing-releases-in-a-repository</a>で説明されています。</p>
+                </li>
+                <li>
+                    <p>依存関係が複数ある場合は、JSONのリストまたは配列にする必要があります。依存関係が1つだけの場合は、1つのJSON&nbsp;オブジェクトにできます。バージョンを指定するときは、<a href="#Semantic_Versioning">セマンティックバージョニング</a>を使うことをお勧めします。依存関係のURLの値は、完全修飾の場所でなければなりません。</p>
+                </li>
+                <li>
+                    <p><a href="#Create">IPM.Create</a>メソッドは、<code>idlpackage.json</code>ファイルを自動的に作成します。</p>
+                </li>
+                <li>
+                    <p>依存関係の名前が特定のオペレーティングシステム（OS）の名前またはアーキテクチャの名前で終わる場合、その依存関係は、一致するプラットフォームを使っている場合にだけインストールされます。上の<code>idlpackage.json</code>の、<code>WriteShape_Windows</code>と<code>WriteShape_Linux</code>というパッケージ名を見てください。Windowsでは<code>WriteShape_Windows</code>パッケージだけが、Linuxでは<code>WriteShape_Linux</code>パッケージだけがインストールされます。これらのパッケージの接尾辞は大文字と小文字を区別せず、次のいずれかを指定できます。</p>
+                    <p class="Code">_Windows</p>
+                    <p class="Code">_Linux</p>
+                    <p class="Code">_Darwin (either ARM or Intel)</p>
+                    <p class="Code">_Darwin_x86_64 (only Intel)</p>
+                    <p class="Code">_Darwin_arm64 (only ARM)</p>
+                </li>
+            </ul>
+            <h2 class="API">マニフェストファイル</h2>
+            <p>パッケージをIDLまたはENVIのリポジトリポータルにアップロードする場合は、パッケージを説明する<code>manifest.json</code>ファイルも含める必要があります。ファイルは次のような構造にします。</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"type": "IPM",</p>
+            <p class="Code_Indented">"name": "ExtractAttributes",</p>
+            <p class="Code_Indented">"version": "1.0.0",</p>
+            <p class="Code_Indented">"author": "David Stern",</p>
+            <p class="Code_Indented">"uid": "40f14c38732fd7786683681199e3a3c1",</p>
+            <p class="Code_Indented">"description": "Extracts the attributes table of a shapefile.",</p>
+            <p class="Code_Indented">"tags": ["Vector"]</p>
+            <p class="Code">}</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="#Create">IPM.Create</a>メソッドは、<code>manifest.json</code>ファイルを自動的に作成します。</p>
+            <h2 class="API"><a name="Create"></a>例: 作成してIDLまたはENVIのリポジトリポータルにアップロードする</h2>
+            <p>ENVIのパッケージは、ENVIのリポジトリからインストールできます。これらのパッケージには通常、ENVIのワークフローとタスクが含まれますが、ほかのIDLのコード、Pythonのコード、DLMを含めることもできます。ENVIのリポジトリサーバでは、これらのパッケージにURLで直接アクセスすることはできず、サーバ側のAPIを使ってダウンロードまたはアップロードします。</p>
+            <p>この例では、既存の2つのパッケージ<code>DumpVectorTable</code>と<code>ReadShapefile</code>に依存する新しいパッケージを作成します。新しいパッケージを作成するには、次のようにします。</p>
+            <p class="Code">url = 'http://myrepository.com:8000/'</p>
+            <p class="Code">packagename = 'ExtractAttributes'</p>
+            <p class="Code">dir = getenv('HOME') + '/' + packagename</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IPM.Create, dir, $</p>
+            <p class="Code_Indented">name = packagename, $</p>
+            <p class="Code_Indented">description = "Extracts the attributes table of a shapefile.", $</p>
+            <p class="Code_Indented">tags = ["Vector"], $</p>
+            <p class="Code_Indented">version = '1.0.0', $</p>
+            <p class="Code_Indented">author = "David Stern", $</p>
+            <p class="Code_Indented">dependencies = [{ $</p>
+            <p class="Code_Indented2">name: "DumpVectorTable", $</p>
+            <p class="Code_Indented2">version: "&gt;=1.0.0"}, $</p>
+            <p class="Code_Indented2">{ $</p>
+            <p class="Code_Indented2">name: "ReadShapefile", $</p>
+            <p class="Code_Indented2">version: "&lt;2.0"} $</p>
+            <p class="Code_Indented2">], $</p>
+            <p class="Code_Indented">url = url</p>
+            <p>依存関係ごとに別のURLを指定できることに注意してください。この例では、<code>DumpVectorTable</code>は同じサーバにあり、<code>ReadShapefile</code>は別のリポジトリサーバにあります。</p>
+            <p><code>idlpackage.json</code>ファイルと<code>manifest.json</code>ファイルとともにパッケージのフォルダを作成したので、必要なファイルやサブフォルダをパッケージのディレクトリに追加できます。</p>
+            <p>これで、新しく作成したパッケージをサーバに公開できます。</p>
+            <p class="Code">IPM.Publish, dir, destination = 'http://myrepository.com:8000/'</p>
+            <p>パッケージをテストするには、次のようにインストールします。</p>
+            <p class="Code">IPM.Install, 'http://myrepository.com:8000/', name='ExtractAttributes', version='1.0.0'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Package: ExtractAttributes, Version: 1.0.0 installed</p>
+            <p class="Code">Package: DumpVectorTable, Version: 1.2.0 installed</p>
+            <p class="Code">Package: ReadShapefile, Version: 1.9.0 installed</p>
+            <p>ここでは、ローカルのシステムに3つのパッケージがインストールされたことがわかります。これらのパッケージは、.<code>idl/idl/packages</code>フォルダにあります。また、<code>DumpVectorTable</code>については1.0.0以上のバージョンを要求し、おそらく最新のバージョンである1.2.0を受け取ったこともわかります。<code>ReadShapefile</code>については2.0未満のバージョンを要求し、1.9.0を受け取りました。</p>
+            <h2 class="API"><a name="Example:"></a>例: Publish/Installの進捗のコールバック</h2>
+            <p>デフォルトでは、IPM::PublishとIPM::Installは、大きなパッケージを公開またはインストールするときに、コマンドラインの進捗バーを使います。ただし、独自の進捗のコールバック関数を定義することもできます。たとえば、次のコールバック関数を定義します。</p>
+            <p class="Code">function mycallback, totalBytes, currentBytes, callbackData</p>
+            <p class="Code_Indented">prog = fix(100 * (currentBytes / (totalBytes &gt; 1.0)))</p>
+            <p class="Code_Indented">output = `\rProgress: `, prog, '%', newline = (prog eq 100)</p>
+            <p class="Code_Indented">if (prog ne callbackData) then print, output</p>
+            <p class="Code_Indented">callbackData = prog</p>
+            <p class="Code_Indented">return, 1</p>
+            <p class="Code">end</p>
+            <p>同じコールバック関数を、公開とインストールの両方に使えます。::Publishの場合、<code>totalBytes</code>と<code>currentBytes</code>は、アップロードする合計のバイト数と、すでにアップロードしたバイト数を表します。::Installの場合、<code>totalBytes</code>と<code>currentBytes</code>は、ダウンロードする合計のバイト数と、すでにダウンロードしたバイト数を表します。</p>
+            <p class="Code">packagename = 'ExtractAttributes'</p>
+            <p class="Code">dir = getenv('HOME') + '/' + packagename</p>
+            <p>では、コールバックのプロパティを使って、パッケージをサーバに公開します。</p>
+            <p class="Code">IPM.Publish, dir, destination = 'http://myrepository.com:8000/', $</p>
+            <p class="Code_Indented">callback_func = 'mycallback', callback_data = -1</p>
+            <p>IDLのコマンドラインに次の出力が表示されます。進捗は0%から始まり、100%まで上がります。</p>
+            <p class="Code">Progress:      100%</p>
+            <p class="Code">% Package "ExtractAttributes" uploaded to: http://myrepository.com:8000/</p>
+            <p>同じキーワードを指定して、パッケージをインストールします。</p>
+            <p class="Code">IPM.Install, 'http://myrepository.com:8000/', name='ExtractAttributes', $</p>
+            <p class="Code_Indented">callback_func = 'mycallback', callback_data = -1</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Progress:      100%</p>
+            <p class="Code">% Package: ExtractAttributes, Version: 1.0.0 installed</p>
+            <h2 class="API"><a name="Semantic_Versioning"></a>セマンティックバージョニング</h2>
+            <p>依存関係の指定とパッケージのインストールでは、セマンティックバージョニングを使います。</p>
+            <h3>基本の範囲</h3>
+            <p>基本の範囲は&gt;1.2.3の形式です。これは、バージョン1.2.3より後の最新のバージョンを使うようにIDL&nbsp;に指示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>演算子とバージョン番号の間にスペースを入れることはできません。また、バージョンの文字列そのものにもスペースは使えません。</p>
+            <p>IPMは次の演算子をサポートしています。</p>
+            <p>= : 等しい（演算子を指定しない場合のデフォルト）</p>
+            <p>&gt; : より大きい</p>
+            <p>&lt; : より小さい</p>
+            <p>&gt;= : 以上</p>
+            <p>&lt;= : 以下</p>
+            <h3>組み合わせた範囲</h3>
+            <p>2つの基本の範囲の間にスペースを入れると、両方の範囲を満たす必要があることを意味します。範囲1または範囲2（OR&nbsp;）を使うには、2つの範囲の間に" || "を入れます。</p>
+            <p>"&gt;=1.2 &lt;1.6"は、1.2以上で、かつ1.6未満の任意のバージョンを意味します。</p>
+            <p>"&gt;=1.5 || 1.3"は、1.5以上の任意のバージョンを意味しますが、バージョン1.3も許可します</p>
+            <h3>メジャーの範囲</h3>
+            <p>キャレット（^）の比較演算子は、メジャーレベルの変更のためのもので、メジャーバージョンが同じでなければならないことを表します。メジャーな変更で互換性がなくなる場合に、バージョンを比較するのに便利です。</p>
+            <p>^1.2.3は、1.2.3以上で、2.0.0未満の任意のバージョンを意味します（&gt;=1.2.3 &lt;2.0.0）</p>
+            <h3>マイナーの範囲</h3>
+            <p>チルダ（~）の比較演算子は、パッチレベルの範囲のためのもので、メジャーバージョンとマイナーバージョンの両方が同じでなければならないことを表します。</p>
+            <p>~1.2.3は、1.2.3以上で、1.3.0未満の任意のバージョンを意味します（&gt;=1.2.3 &lt;1.3.0）</p>
+            <h1 class="RoutineClassObject"><a name="CREATE"></a>IPM::Create</h1>
+            <p>IPM::Create静的メソッドを使うと、IDLのパッケージを作成または更新し、必要に応じて<code>.zip</code>ファイルを作成できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>有効なIDL&nbsp;のパッケージを作成するには、NAMEを指定する必要があります。NAMEキーワードで指定するか、ZIPに圧縮するフォルダの中に有効な<code>idlpackage.json</code>ファイルを置いて指定します。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、MathLibという新しいパッケージを作成します。</p>
+            <p class="Code">IPM.Create, 'C:\MyIDL\MyMathLib', NAME='MathLib', VERSION='1.0'</p>
+            <p>次の例では、既存のフォルダから新しいパッケージを作成し、すべてのファイルをZIPファイルに追加します。</p>
+            <p class="Code">IPM.Create, 'C:\MyIDL\MyStatsLib', NAME='MyStatsLib', VERSION='1.2', ZIP_FILE=zipFile</p>
+            <h2 class="API">構文</h2>
+            <p>IPM.Create, <i>PackageFolder</i>, AUTHOR=<i>string</i>, DATE=<i>string</i>, DEPENDENCIES=<i>value</i>, DESCRIPTION=<i>string</i>, NAME=<i>string</i>, PACKAGE_INFO=<i>hash</i>, TAGS=<i>array</i>, URL=<i>string</i>, UID=<i>string</i>, VERSION=<i>string</i>, ZIP_FILE=<i>variable</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">PackageFolder</h3>
+            <p>この引数には、ローカルのフォルダのフルパスを表すスカラの文字列を設定します。フォルダが存在しない場合は作成されます。フォルダには、<code>idlpackage.json</code>と<code>manifest.json</code>の2つのファイルが作成されます。これらのファイルがすでに存在する場合は、キーワードで指定した新しい情報で内容が更新されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">AUTHOR</h3>
+            <p>これには、パッケージの作成者の名前を設定します。この値は<code>idlpackage.json</code>ファイルと<code>manifest.json</code>ファイルに格納され、ファイルに作成者の値がすでにある場合は上書きされます。</p>
+            <h3 class="Keyword">DATE</h3>
+            <p>これには、パッケージの現在のバージョンの作成日を表す文字列を設定します。この値は<code>idlpackage.json</code>ファイルと<code>manifest.json</code>ファイルに格納され、ファイルに日付の値がすでにある場合は上書きされます。</p>
+            <h3 class="Keyword">DEPENDENCIES</h3>
+            <p>このキーワードには、パッケージが必要とする依存関係を記述する、構造体の配列か、<a href="hash.html">HASH</a>の<a href="list.html">LIST</a>を設定します。リストの各要素は次の形式にします。</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">name: "mydependency",</p>
+            <p class="Code_Indented">version: "&gt;1.2.3",</p>
+            <p class="Code">}</p>
+            <p>バージョンは<a href="#Semantic_Versioning">セマンティックバージョニング</a>で指定します。</p>
+            <p>各要素には、正確な場所を指定する"<code>url</code>"フィールドを追加することもできます。これは、GitHubのように、パッケージごとに別のリポジトリにあるリポジトリのパッケージで必要です。依存関係にURLがない場合は、親と同じリポジトリにあるものとみなされます。</p>
+            <h3 class="Keyword">DESCRIPTION</h3>
+            <p>このオプションのキーワードには、パッケージの説明を表す文字列を設定します。この値は<code>manifest.json</code>ファイルに書き出されます。</p>
+            <h3 class="Keyword">NAME</h3>
+            <p>これには、作成するパッケージの名前を設定します。パッケージを作成するフォルダに<code>idlpackage.json</code>ファイルがある場合は、そのJSONファイルで指定されているNAMEが使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><code>idlpackage.json</code>ファイルがまだ存在しない場合は、NAMEを指定する必要があります。</p>
+            <h3 class="Keyword">PACKAGE_INFO</h3>
+            <p>ハッシュまたは順序付きハッシュを設定すると、そこに含まれるすべてのキーと値のペアが、パッケージの作成時に<code>idlpackage.json</code>ファイルに追加されます。</p>
+            <h3 class="Keyword">TAGS</h3>
+            <p>このオプションのキーワードには、検索用のタグを含む文字列の配列を設定します。この値は<code>manifest.json</code>ファイルに書き出されます。</p>
+            <h3 class="Keyword">UID</h3>
+            <p>このオプションのキーワードには、UIDの番号を表す文字列を設定します。この値は<code>manifest.json</code>ファイルに書き出されます。UIDを指定しない場合、IDLは32桁の16進数のUIDをランダムに生成します。</p>
+            <h3 class="Keyword">URL</h3>
+            <p>このオプションのキーワードには、このパッケージを見つけるのに使える完全なURLを設定します。たとえば、<code>https://github.com/envi-idl/mgunit.zip</code>です。この値は<code>idlpackage.json</code>ファイルに格納され、ファイルに値がすでにある場合は上書きされます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>検索機能を持つリポジトリサーバにパッケージを公開する場合は、通常、パッケージや依存関係のURLを指定する必要はありません。ただし、GitHubのような場所にパッケージを公開する場合は、完全なURLを指定する必要があるでしょう。</p>
+            <h3 class="Keyword">VERSION</h3>
+            <p>これには、パッケージの現在のバージョンを表す文字列を設定します。この値は<code>idlpackage.json</code>ファイルと<code>manifest.json</code>ファイルに格納され、ファイルにバージョンの値がすでにある場合は上書きされます。</p>
+            <h3 class="Keyword">ZIP_FILE</h3>
+            <p>このキーワードには、次のいずれかを設定します。</p>
+            <ul>
+                <li>
+                    <p>このキーワードを指定しない場合、ZIPファイルは作成されません。</p>
+                </li>
+                <li>
+                    <p>このキーワードに名前付き変数を設定すると、パッケージの内容をすべて含む新しいZIPファイルが、システムの一時ディレクトリに作成されます。戻ったときに、ZIP_FILE変数にはこのファイルのフルパスが設定されます。</p>
+                </li>
+                <li>
+                    <p>このキーワードにフルパス名を含む文字列を設定すると、パッケージの内容をすべて含む新しいZIPファイルが作成されます。</p>
+                </li>
+            </ul>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>通常、ZIP_FILEキーワードを使う必要はありません。<a href="#UPLOAD">IPM.Publish</a>メソッドは、パッケージのフォルダの内容を自動的にZIPに圧縮します。ZIP_FILEキーワードを使う必要があるのは、パッケージを手動で配布したい場合だけです。</p>
+            <h1 class="RoutineClassObject"><a name="INSTALL"></a>IPM::Install</h1>
+            <p>IPM::Install静的メソッドを使うと、IDLのパッケージをダウンロードしてインストールできます。パッケージは、!PACKAGE_PATH&nbsp;ディレクトリの下のフォルダに展開されます。新しいディレクトリの名前は、インストールするパッケージの名前から取られます。デフォルトでは、パッケージの依存関係もダウンロードしてインストールされます。IDL&nbsp;のパスは、新しくインストールしたファイルを含むように更新されます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、パッケージのZIPファイルをダウンロードし、依存するパッケージとともにすべてのファイルをインストールします。その後、IDLのパスが更新されます。</p>
+            <p class="Code">IDL&gt; IPM.Install, 'https://github.com/chris-torrence/idl-adventure'</p>
+            <p class="Code">Package: idl-adventure, Version: 0.9.1 installed</p>
+            <p class="Code">IDL&gt; IPM.List</p>
+            <p class="Code">Number of installed packages: 1</p>
+            <p class="Code">Name: idl-adventure, Version: 0.9.1</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IPM.Install, <i>Package</i>, CALLBACK_FUNCTION=<i>string</i>, CALLBACK_DATA=<i>value</i>, FILE=<i>variable</i>, /GET_ONLY, /KEEP_ZIP, NAME=<i>string</i>, PACKAGE_FOLDER=<i>string</i>, /PROGRESS, /SKIP_DEPENDENCIES, TYPE=<i>string</i>, VERSION=<i>string</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Package</h3>
+            <p>この引数には、IDLのパッケージの場所と名前を表すスカラの文字列を設定します。ローカルのファイルシステム上の場所を表す完全なURL、Web上の場所を表すURL、またはGitHubなどのリポジトリでパッケージを見つけるのに十分なパッケージの情報を指定できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CALLBACK_FUNCTION</h3>
+            <p>このキーワードには、IDLの関数の名前を含む文字列を設定します。この関数は、IPMがリポジトリからパッケージをダウンロードするときに自動的に呼び出されます。関数は次の形式にします。</p>
+            <p class="Code">function mycallback, downTotal, downNow [, callbackData]</p>
+            <p>コールバックの引数は次のとおりです。</p>
+            <ul>
+                <li>
+                    <p>downTotal - IPMがダウンロードする予定の合計のバイト数を表す整数。</p>
+                </li>
+                <li>
+                    <p>downNow - IPMがこれまでにダウンロードしたバイト数を表す整数。</p>
+                </li>
+                <li>
+                    <p>callbackData - CALLBACK_DATAの値を含む引数。CALLBACK_DATAを指定しなかった場合は未定義です。</p>
+                </li>
+            </ul>
+            <p>コールバック関数は、リクエストを続ける場合は1を、リクエストを取り消す場合は0を返してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLがコールバック関数を呼び出すのは、HttpRequestを使うリポジトリ（IDL/ENVI Repositoryなど）の場合で、かつ1000バイトより大きいパッケージの場合だけです。</p>
+            <p><a href="#Example:">例</a>については上記を参照してください。</p>
+            <h3 class="Keyword">CALLBACK_DATA</h3>
+            <p>このキーワードには、任意のタイプのIDLの変数を設定します。この値は3番目の引数としてコールバック関数に渡されますが、それ以外では無視されます。このキーワードを設定しない場合、引数callbackDataには未定義の変数が渡されます。</p>
+            <h3 class="Keyword">FILE</h3>
+            <p>これにIDLの変数を設定すると、依存関係を含む、ダウンロードしたZIPファイルのフルパスを含む配列が返されます。</p>
+            <h3 class="Keyword">GET_ONLY</h3>
+            <p>このキーワードを設定すると、パッケージのZIPファイルをダウンロードしますが、インストールは実際には行いません。ダウンロードしたファイルの場所は、FILEキーワードで取得できます。</p>
+            <h3 class="Keyword">KEEP_ZIP</h3>
+            <p>このキーワードを設定すると、パッケージをインストールした後もZIPファイルを残します。デフォルトでは、ダウンロードしたZIPファイルは、展開してインストールした後に削除されます。</p>
+            <h3 class="Keyword">NAME</h3>
+            <p>このキーワードには、インストールするパッケージの名前を設定します。<i>Package</i>が特定のパッケージを指す完全なURLの場合、NAMEは無視されます。ただし、<i style="text-decoration: underline;">Package</i>が複数のパッケージを持つリポジトリサーバの場合は、NAMEにインストールするパッケージを設定する必要があります。</p>
+            <h3 class="Keyword">PACKAGE_FOLDER</h3>
+            <p>デフォルトでは、IPMは新しいパッケージを!PACKAGE_PATHディレクトリにインストールします。PACKAGE_FOLDERに既存のフォルダのフルパスを設定すると、パッケージは代わりにこのフォルダに置かれます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PACKAGE_FOLDERを指定した場合、IDLのパスは新しいディレクトリを含むように自動的には更新されないので、手動で更新する必要があります。</p>
+            <h3 class="Keyword">PROGRESS</h3>
+            <p>デフォルトでは、Installメソッドはダウンロード中にコマンドラインに進捗バーを表示します。進捗バーを無効にするには、このキーワードを0に設定します。CALLBACK_FUNCTIONを指定した場合、進捗バーは自動的に無効になります。</p>
+            <h3 class="Keyword">SKIP_DEPENDENCIES</h3>
+            <p>このキーワードを設定すると、指定したパッケージに記載されている依存関係を無視し、ダウンロードしません。デフォルトでは、すべての依存関係をダウンロードしてインストールします。</p>
+            <h3 class="Keyword">TYPE</h3>
+            <p>このキーワードには、インストールするパッケージの種類を設定します。設定しない場合、IPMはパッケージのURLの内容を調べて種類を判断しようとします。次のいずれかを指定できます。</p>
+            <ul>
+                <li><code>localfile</code></li>
+                <li><code>remotefile</code></li>
+                <li><code>github</code></li>
+                <li><code>artifactory</code></li>
+                <li><code>idlenvirepository</code></li>
+            </ul>
+            <h3 class="Keyword">VERSION</h3>
+            <p>このキーワードには、取得するバージョンを設定します。IDL Package Managerで使うバージョニングについて詳しくは、<a href="#Semantic_Versioning">セマンティックバージョニング</a>を参照してください。</p>
+            <h1 class="RoutineClassObject"><a name="LIST"></a>IPM::List</h1>
+            <p>IPM::List静的メソッドを使うと、現在インストールされているパッケージの基本的な一覧を取得できます。NAMEを指定しない場合、LIST&nbsp;は現在インストールされているすべてのパッケージを一覧表示します。NAME&nbsp;を指定した場合、LIST&nbsp;は指定したパッケージの情報だけを表示します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IPM.List</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">Number of installed packages: 2</p>
+            <p class="Code">Name: MyMathLib, Version: 3.14</p>
+            <p class="Code">Name: MyStatsLib, Version: 5.10</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IPM.List, <i>Name</i>, OUTPUT=<i>variable</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>この引数には、インストールされているパッケージの名前を表すスカラの文字列を設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">OUTPUT</h3>
+            <p>このキーワードには、すべての出力を含む文字列の配列を格納するIDLの変数を設定します。OUTPUTを設定すると、メッセージはコンソールに出力されません。</p>
+            <h1 class="RoutineClassObject"><a name="UPLOAD"></a>IPM::Publish</h1>
+            <p>IPM::Publish静的メソッドを使うと、パッケージをリモートのサーバにアップロードできます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、パッケージをENVIのリポジトリにアップロードします。</p>
+            <p class="Code">IPM.Publish, 'c:\Users\chris\MyPackage', 'https://myrepository.com:8000/'</p>
+            <h2 class="API">構文</h2>
+            <p>IPM.Publish, <i>Package</i>, <i>Server</i>, CALLBACK_FUNCTION=<i>string</i>, CALLBACK_DATA=<i>value</i>, /INCLUDE_DOTFILES, /PROGRESS, TYPE=<i>string</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Package</h3>
+            <p>この引数には、パッケージのファイルを含むフォルダか、ZIPファイルのフルパスを表すスカラの文字列を設定します。<i>Package</i>がZIPファイルの場合は、そのままアップロードされます。<i>Package</i>がフォルダの場合は、<i>Package</i>の中のすべてのファイルとサブフォルダが一時的なZIPファイルに追加され、それがアップロードされます。ドット"."で始まるファイルとフォルダはスキップされます。</p>
+            <h3 class="Argument">Server</h3>
+            <p>この引数には、送り先を含むIDL&nbsp;の文字列を設定します。通常は、リポジトリサーバのURLです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CALLBACK_FUNCTION</h3>
+            <p>このキーワードには、IDLの関数の名前を含む文字列を設定します。この関数は、IPMがパッケージをリポジトリにアップロードするときに自動的に呼び出されます。関数は次の形式にします。</p>
+            <p class="Code">function mycallback, upTotal, upNow [, callbackData]</p>
+            <p>コールバックの引数は次のとおりです。</p>
+            <ul>
+                <li>
+                    <p>upTotal - IPMがアップロードする予定の合計のバイト数を表す整数。</p>
+                </li>
+                <li>
+                    <p>upNow - IPMがこれまでにアップロードしたバイト数を表す整数。</p>
+                </li>
+                <li>
+                    <p>callbackData - CALLBACK_DATAの値を含む引数。CALLBACK_DATAを指定しなかった場合は未定義です。</p>
+                </li>
+            </ul>
+            <p>コールバック関数は、リクエストを続ける場合は1を、リクエストを取り消す場合は0を返してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLがコールバック関数を呼び出すのは、HttpRequestを使うリポジトリ（IDL/ENVI Repositoryなど）の場合で、かつ1000バイトより大きいパッケージの場合だけです。</p>
+            <p><a href="#Example:">例</a>については上記を参照してください。</p>
+            <h3 class="Keyword">CALLBACK_DATA</h3>
+            <p>このキーワードには、任意のタイプのIDLの変数を設定します。この値は3番目の引数としてコールバック関数に渡されますが、それ以外では無視されます。このキーワードを設定しない場合、引数callbackDataには未定義の変数が渡されます。</p>
+            <h3 class="Keyword">INCLUDE_DOTFILES</h3>
+            <p>デフォルトでは、公開するパッケージには、ドット（"."）の文字で始まるファイルやフォルダは含まれません。このキーワードを設定すると、これらのファイルとフォルダを含めます。</p>
+            <h3 class="Keyword">PROGRESS</h3>
+            <p>デフォルトでは、Publishメソッドはアップロード中にコマンドラインに進捗バーを表示します。進捗バーを無効にするには、このキーワードを0に設定します。CALLBACK_FUNCTIONを指定した場合、進捗バーは自動的に無効になります。</p>
+            <h3 class="Keyword">TYPE</h3>
+            <p>このオプションのキーワードには、アップロードするパッケージの種類を設定します。設定しない場合、IPMはパッケージの内容とサーバのURLを調べて種類を判断しようとします。次のいずれかを指定できます。</p>
+            <ul>
+                <li><code>localfile</code></li>
+                <li><code>remotefile</code></li>
+                <li><code>github</code></li>
+                <li><code>artifactory</code></li>
+                <li><code>idlenvirepository</code></li>
+            </ul>
+            <h1 class="RoutineClassObject"><a name="QUERY"></a>IPM::Query</h1>
+            <p>IPM::Query静的メソッドを使うと、指定したパッケージの詳細をすべて確認できます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">IPM.Query, 'MyMathLib'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"Name": "MyMathLib",</p>
+            <p class="Code_Indented">"Version": "3.14",</p>
+            <p class="Code_Indented">"Author": "Boris",</p>
+            <p class="Code_Indented">"Dependencies": [</p>
+            <p class="Code_Indented2">{</p>
+            <p class="Code_Indented3">"Name": "IDL",</p>
+            <p class="Code_Indented3">"Version": "^8.7"</p>
+            <p class="Code_Indented2">}</p>
+            <p class="Code_Indented">]</p>
+            <p class="Code">}</p>
+            <h2 class="API">構文</h2>
+            <p>IPM.QUERY, <i>Package</i>, INFO=<i>variable</i>, PATH=<i>variable</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Package</h3>
+            <p>この引数には、インストールされているパッケージの名前を表すスカラの文字列を設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">INFO</h3>
+            <p>これにIDLの変数を設定すると、このキーワードは、パッケージについてわかっているすべての情報を含む順序付きハッシュを返します。<i>Package</i>がインストールされていない場合、INFOには空の順序付きハッシュが設定されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>INFOを指定した場合、IDLのコンソールには情報が出力されません。</p>
+            <h3 class="Keyword">PATH</h3>
+            <p>これにIDLの変数を設定すると、このキーワードには、システム上のパッケージのフルパスを表す文字列が入ります。<i>Package</i>がインストールされていない場合、PATHには空の文字列が設定されます。</p>
+            <h1 class="RoutineClassObject"><a name="REMOVE"></a>IPM::Uninstall</h1>
+            <p>IPM::Uninstall静的メソッドを使うと、パッケージを削除できます。パッケージを削除すると、パッケージがあるフォルダが削除され、IDLのパスがそのフォルダを参照しないように更新されます。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、2つのパッケージを含むフォルダを削除し、IDLのパスを更新します。</p>
+            <p class="Code">IPM.Uninstall, ['MyMathLib', 'MyStatsLib']</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IPM.Uninstall, <i>Name</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>これには、削除したいパッケージの名前を表す、文字列または文字列の配列を設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="RoutineClassObject"><a name="UPDATE"></a>IPM::Update</h1>
+            <p>IPM::Update静的メソッドを使うと、指定したパッケージの内容を更新できます。適切な更新が見つかった場合、現在のパッケージが削除され、新しいパッケージがインストールされます。UPDATE&nbsp;を呼び出すと、依存関係のツリーが検索されます。競合が見つかった場合は、メッセージが出力され、更新は行われません。この場合は、必要に応じて、依存する各ライブラリを手動で更新する必要があります。指定したパッケージのバージョンの情報が見つからない場合は、メッセージが出力され、更新は行われません。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、MyMathLibを現在のバージョンからバージョン3.2に更新しようとします</p>
+            <p class="Code">IPM.Update, 'MyMathLib', VERSION='3.2'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Package "MyMathLib" was removed</p>
+            <p class="Code">Package: MyMathLib, Version: 3.2 installed</p>
+            <p>&nbsp;</p>
+            <p>次の例では、MyStatsLibを最新のバージョンに更新しようとします。ただし、この場合は依存関係の競合が起こります。</p>
+            <p class="Code">IPM.Update, 'MyStatsLib'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Cannot update. Conflicts exist with dependencies:</p>
+            <p class="Code">Conflict in package "StatsHelper", Version: 1.2 is currently installed but "MyStatsLib" requires version: ^1.4.1</p>
+            <p>StatsHelperを必要なバージョンに更新しても安全かどうかは、ユーザが判断します。</p>
+            <h2 class="API">構文</h2>
+            <p>IPM.Update, <i>Name</i>, CALLBACK_FUNCTION=<i>string</i>, CALLBACK_DATA=<i>value</i>, /PROGRESS, VERSION=<i>string</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>この引数には、インストールされているパッケージの名前を表すスカラの文字列を設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>CALLBACK_FUNCTION、CALLBACK_DATA、PROGRESSの説明については、<a href="#INSTALL">IPM::Install</a>を参照してください。</p>
+            <h3 class="Keyword">VERSION</h3>
+            <p>このキーワードには、取得するバージョンを設定します。バージョンを指定しない場合、IDL&nbsp;は見つかった最新のバージョンに更新しようとします。セマンティックバージョニングの一部の指定を受け付けます。IDL Package Managerで使うバージョニングについて詳しくは、<a href="#Semantic_Versioning">セマンティックバージョニング</a>を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>Create、Install、List、Query、Uninstall、Update、Publishの静的メソッドを追加。同じ機能のIPMのキーワードを非推奨に。ほとんどのルーチンでOUTPUTキーワードとQUIETキーワードを削除。IDL/ENVIのリポジトリポータルとmanifest.jsonファイルのサポートを追加。::Createに、DESCRIPTION、TAGS、UIDの各キーワードを追加。::Queryに、PATHキーワードを追加。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">Install、Publish、Updateの各メソッドに、CALLBACK_FUNCTION、CALLBACK_DATA、PROGRESSの各キーワードを追加。PublishメソッドにINCLUDE_DOTFILESを追加。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/appendices/prefs_directory.html#PACKPATH">IDL_PACKAGE_PATH</a>, <a href="../docs/creating-idl-programs/appendices/idl_environment_system_v.html#!PACKAGEPATH">!PACKAGE_PATH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IPM.html">https://www.nv5geospatialsoftware.com/docs/IPM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IPM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

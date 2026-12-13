@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISOSURFACE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/ISOSURFACE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ISOSURFACE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">ISOSURFACE </h1>
+            <p>ISOSURFACEプロシージャのアルゴリズムは、SHADE_VOLUMEのアルゴリズムを拡張したものです。内部で向きの付いた四面体への分解を使い、位相的に一貫した三角形を返します。これにより、このアルゴリズムは、任意の四面体メッシュの等値面を求めることもできます。ユーザがオプションの補助の配列を指定した場合、この配列のデータも出力の頂点に補間されて返されます。この補助のデータの配列は、各頂点で複数の値を持てます。後続の次元の値の数が入力のData配列の要素数と一致すれば、先頭の次元のサイズは任意です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">ISOSURFACE, <i>Data</i>, <i>Value</i>, <i>Outverts</i>, <i>Outconn</i> [,&nbsp;<a href="#I_833016429_873756">GEOM_XYZ</a>=<i>array</i>,&nbsp;<a href="#I_833016429_904793">TETRAHEDRA</a>=<i>array</i>] [,&nbsp;<a href="#I_833016429_873750">AUXDATA_IN</a>=<i>array</i>,&nbsp;<a href="#I_833016429_873753">AUXDATA_OUT</a>=<i>variable</i>] [,&nbsp;<a href="#I_833016429_873759">PROGRESS_CALLBACK</a>=<i>string</i>] [,&nbsp;<a href="#I_833016429_904740">PROGRESS_METHOD</a>=<i>string</i>] [,&nbsp;<a href="#I_833016429_904767">PROGRESS_OBJECT</a>=<i>objref</i>] [,&nbsp;<a href="#I_833016429_904780">PROGRESS_PERCENT</a>=<i>percent</i>{0 to 100}] [,&nbsp;<a href="#I_833016429_904786">PROGRESS_USERDATA</a>=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>コンタを作成するスカラの入力の3次元配列。</p>
+            <h3 class="Argument">Value</h3>
+            <p>入力のスカラのコンタの値。この値は、抽出する一定密度の面（等値面とも呼ばれる）を指定します。</p>
+            <h3 class="Argument">Outverts</h3>
+            <p>三角形の面を構成する浮動小数点の頂点の、出力の[3, <i>n</i>]の配列を格納する名前付き変数。</p>
+            <h3 class="Argument">Outconn</h3>
+            <p>ポリゴンの接続の値の出力の配列を格納する名前付き変数（IDLgrPolygonのPOLYGONSキーワードを参照）。ポリゴンが1つも抽出されなかった場合、この引数は配列[–1]を返します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="I_833016429_873750"></a><a name="I_833016429_873750_Keywords_ISOSURFACE__"></a>AUXDATA_IN</h3>
+            <p>補助のデータの入力の配列。後続の次元はDataの値の数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>AUXDATA_INを指定する場合は、AUXDATA_OUTも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_873753"></a><a name="I_833016429_873753_Keywords_ISOSURFACE__"></a>AUXDATA_OUT</h3>
+            <p>このキーワードには、Outvertsの位置でサンプリングした補助のデータの出力の配列を格納する名前付き変数を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>AUXDATA_OUTを指定する場合は、AUXDATA_INも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_873756"></a><a name="I_833016429_873756_Keywords_ISOSURFACE__"></a>GEOM_XYZ</h3>
+            <p>頂点の座標の[3,n]の入力の配列（Data配列の値ごとに1つ）。この配列は、各スカラの空間的な位置を定義するのに使います。このキーワードを省略した場合、Dataは3次元配列でなければならず、スカラの位置は一様なグリッド上にあるものとみなされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GEOM_XYZとTETRAHEDRAは、どちらかを指定する場合は両方とも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_873759"></a><a name="I_833016429_873759_Keywords_ISOSURFACE__"></a>PROGRESS_CALLBACK</h3>
+            <p>このキーワードには、ISOSURFACEが等値面を生成する間にPROGRESS_PERCENTの間隔で呼び出す、IDLの関数の名前を含むスカラの文字列を設定します。</p>
+            <p>PROGRESS_CALLBACK関数が0を返すと、ISOSURFACEは等値面の生成を中止します。この場合、ISOSURFACEは1つの頂点と、空のポリゴンを表す接続の配列[-1]を返します。コールバック関数が0以外の値を返すと、ISOSURFACEは等値面の生成を続けます。</p>
+            <p>PROGRESS_CALLBACK関数には、引数<i>Percent</i>を1つ指定する必要があります。ISOSURFACEはこの引数に0～100（両端を含む）の整数を設定します。</p>
+            <p>PROGRESS_CALLBACK関数には、オプションのキーワードパラメータUSERDATAを指定できます。ISOSURFACEは、これにPROGRESS_USERDATAキーワードで指定した変数を設定します。</p>
+            <p>次のコードは、進捗のコールバック関数の例です。</p>
+            <p class="Code">FUNCTION myProgressCallback, percent,$ </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;USERDATA = myStruct</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">oProgressBar = myStruct.oProgressBar</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; This method updates the progress bar</p>
+            <p class="Code">; graphic and returns TRUE if the user has</p>
+            <p class="Code">; NOT pressed the cancel button.</p>
+            <p class="Code">keepGoing = oProgressBar-&gt; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UpdateProgressValue(percent)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">RETURN, keepGoing</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h3 class="Keyword"><a name="I_833016429_904740"></a><a name="I_833016429_904740_Keywords_ISOSURFACE__"></a>PROGRESS_METHOD</h3>
+            <p>このキーワードには、ISOSURFACEが等値面を生成する間にPROGRESS_PERCENTの間隔で呼び出す、関数メソッドの名前を含むスカラの文字列を設定します。このキーワードを設定した場合は、PROGRESS_OBJECTキーワードに、指定したメソッドを定義しているクラスのインスタンスであるオブジェクト参照を設定する必要があります。</p>
+            <p>PROGRESS_METHODの関数メソッドのコールバックの仕様は、PROGRESS_CALLBACKキーワードで説明したコールバックと同じですが、オブジェクトクラスのメソッドとして定義される点が違います。</p>
+            <p class="Code">FUNCTION myClass::myProgressCallback, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;percent, USERDATA = myStruct</p>
+            <h3 class="Keyword"><a name="I_833016429_904767"></a><a name="I_833016429_904767_Keywords_ISOSURFACE__"></a>PROGRESS_OBJECT</h3>
+            <p>このキーワードには、PROGRESS_METHODキーワードで指定したメソッドを定義しているクラスのインスタンスであるオブジェクト参照を設定します。このキーワードを設定した場合は、PROGRESS_METHODキーワードも設定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_904780"></a><a name="I_833016429_904780_Keywords_ISOSURFACE__"></a>PROGRESS_PERCENT</h3>
+            <p>このキーワードには、コールバック関数を呼び出す間隔を指定する、[1, 100]の範囲のスカラを設定します。デフォルト値は5で、IDLはそれ以外の値を何も通知せずに[1, 100]の範囲に収めます。</p>
+            <p>たとえば、値が5（デフォルト）の場合、ISOSURFACEは、等値面の処理が0%、5%、10%、...、95%、100%完了したときにコールバック関数を呼び出します。</p>
+            <h3 class="Keyword"><a name="I_833016429_904786"></a><a name="I_833016429_904786_Keywords_ISOSURFACE__"></a>PROGRESS_USERDATA</h3>
+            <p>このプロパティには、ISOSURFACEがコールバック関数のキーワードパラメータUSERDATAでコールバック関数に渡す、任意のIDLの変数を設定します。このキーワードを指定した場合、コールバック関数はキーワードパラメータを受け取れる必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_904793"></a><a name="I_833016429_904793_Keywords_ISOSURFACE__"></a>TETRAHEDRA</h3>
+            <p>四面体の接続の値の入力の配列。この配列を指定しない場合、接続は、入力の3次元配列上の直交グリッドとみなされます。このキーワードを指定した場合、入力のデータの配列は3次元配列でなくてもかまいません。各四面体は、接続の配列の4つの値で表されます。配列の4つずつの値が、1つの四面体の頂点に対応します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PROGRESS_CALLBACK、PROGRESS_METHOD、PROGRESS_OBJECT、PROGRESS_PERCENT、PROGRESS_USERDATAの各キーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="interval_volume.html">INTERVAL_VOLUME</a>, <a href="xvolume.html#X_800576109_977077">XVOLUME</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ISOSURFACE.html">https://www.nv5geospatialsoftware.com/docs/ISOSURFACE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ISOSURFACE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

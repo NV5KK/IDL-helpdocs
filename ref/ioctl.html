@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IOCTL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IOCTL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IOCTL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IOCTL </h1>
+            <p>IOCTL関数は、UNIXの<code>ioctl(2)</code>システムコールを薄くラップしたものです。IOCTLは、指定したファイルに対して特殊な機能を実行します。実際に使える機能は、UNIXのバージョンと、対象のファイルの種類（tty、テープ、ディスクファイルなど）によって異なります。</p>
+            <p>IOCTLを使うには、目的のデバイスについて<code>ioctl(2)</code>関数を説明しているCプログラマ向けのドキュメントを読み、すべての定数とデータをIDLでの同等のものに変換します。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、現在のIDLのセッションが使っている端末のサイズを出力します。SunOS 4.1.2で動作することが確認されています。ほかのオペレーティングシステムや、SunOSのほかのバージョンでは、変更が必要な場合があります。</p>
+            <p class="Code">; Variable to receive result. This structure is described in</p>
+            <p class="Code">; Section 4 of the SunOS manual pages under termios(4):</p>
+            <p class="Code">winsize = {row:0u, col:0u, xpixel:0u, ypixel:0u}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The request code for obtaining the tty size, as determined by </p>
+            <p class="Code">; reading the termios(4) documentation, and reading the system </p>
+            <p class="Code">; include files in the /usr/include/sys directory:</p>
+            <p class="Code">TIOCGWINSZ = 21608L</p>
+            <p class="Code">; Make the information request. -1 is the IDL logical file unit for </p>
+            <p class="Code">; the standard output:</p>
+            <p class="Code">ret = IOCTL(-1, TIOCGWINSZ, winsize)<br><br>; Output the results:</p>
+            <p class="Code">PRINT,winsize.row, winsize.col, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;format='("TTY has ", I0," rows and ", I0," columns.")'</p>
+            <p>この例では、次の点に注意してください。</p>
+            <ul>
+                <li>必要なのは行数と列数だけですが、winsize変数には、TIOCGWINSIZの<code>ioctl</code>が必要とするすべてのフィールドを含める必要があります（<code>termio(4)</code>のマニュアルページに記載されています）。十分な大きさの結果のバッファを用意しないと、IDLのメモリが破壊されます。</li>
+                <li>TIOCGWINSZの値は、<code>/usr/include/sys</code>ディレクトリにあるシステムのヘッダファイルを調べて決めました。このような値は、オペレーティングシステムのメジャーリリース間で移植できるとは限りません。</li>
+            </ul>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IOCTL( <i>File_Unit</i> [,&nbsp;<i>Request</i>, <i>Arg</i>] [,&nbsp;/<a href="#I_833016429_677325">BY_VALUE</a>] [,&nbsp;/<a href="#I_833016429_677327">MT_OFFLINE</a>] [,&nbsp;/<a href="#I_833016429_677329">MT_REWIND</a>] [,&nbsp;<a href="#I_833016429_677331">MT_SKIP_FILE</a>=[-]<i>number_of_files</i>] [,&nbsp;<a href="#I_833016429_677333">MT_SKIP_RECORD</a>=[-]<i>number_of_records</i>] [,&nbsp;/<a href="#I_833016429_677335">MT_WEOF</a>] [,&nbsp;/<a href="#I_833016429_677337">SUPPRESS_ERROR</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>システムの<code>ioctl</code>関数が返した値が、IDLのIOCTL関数の値として返されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">File_Unit</h3>
+            <p><code>ioctl</code>の要求を行う、開いているファイルのIDLの論理ユニット番号（LUN）。</p>
+            <h3 class="Argument">Request</h3>
+            <p>ioctlの要求コードを指定するロング整数。これらのコードは通常、オペレーティングシステムが提供するC言語のヘッダファイルに含まれており、一般にUNIXのバージョン間で移植できません。「MT」で始まるキーワードのいずれかを使う場合、この引数は省略できます。</p>
+            <h3 class="Argument">Arg</h3>
+            <p>ioctlとの間でデータを受け渡す名前付き変数。IOCTLの要求は通常、システムからデータを要求するか、システムに情報を提供します。ユーザは、<i>Arg</i>を正しいタイプとサイズにする必要があります。<i>Arg</i>のタイプやサイズを誤ると、IDLのアドレス空間が破壊されたり、IDLがクラッシュしたりすることがあります。MTで始まるキーワードのいずれかを使う場合、この引数は省略できます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>以下のキーワードのうち「MT」で始まるものは、よく使われる磁気テープのioctl()呼び出しを行うのに使えます。これらのキーワードを使うと、引数<i>Request</i>と<i>Arg</i>は無視され、省略できます。これらのキーワードで行えない磁気テープの操作も、適切な<i>Request</i>と<i>Arg</i>の値を指定すれば実行できます。磁気テープのIOCTL呼び出しを行う場合、どのioctl呼び出しをいつ行えるかについての規則はデバイスによって異なります。その規則は、お使いのコンピュータシステムのドキュメントで説明されています。</p>
+            <h3 class="Keyword"><a name="I_833016429_677325"></a><a name="I_833016429_677325_Keywords_IOCTL__"></a>BY_VALUE</h3>
+            <p>このキーワードを設定すると、<i>Arg</i>はスカラのロング整数に変換され、このロング整数が値渡しされます。通常、<i>Arg</i>はioctlに参照渡し（つまり、アドレス渡し）されます。</p>
+            <h3 class="Keyword"><a name="I_833016429_677327"></a><a name="I_833016429_677327_Keywords_IOCTL__"></a>MT_OFFLINE</h3>
+            <p>このキーワードを設定すると、テープを巻き戻してアンロードします。</p>
+            <h3 class="Keyword"><a name="I_833016429_677329"></a><a name="I_833016429_677329_Keywords_IOCTL__"></a>MT_REWIND</h3>
+            <p>このキーワードを設定すると、テープを巻き戻します。</p>
+            <h3 class="Keyword"><a name="I_833016429_677331"></a><a name="I_833016429_677331_Keywords_IOCTL__"></a>MT_SKIP_FILE</h3>
+            <p>このキーワードは、テープ上のファイルをスキップするのに使います。正の値を指定すると、その数のファイルだけ前方にスキップします。負の値を指定すると、後方にスキップします。</p>
+            <h3 class="Keyword"><a name="I_833016429_677333"></a><a name="I_833016429_677333_Keywords_IOCTL__"></a>MT_SKIP_RECORD</h3>
+            <p>このキーワードは、テープ上のレコードをスキップするのに使います。正の値を指定すると、その数のレコードだけ前方にスキップします。負の値を指定すると、後方にスキップします。</p>
+            <h3 class="Keyword"><a name="I_833016429_677335"></a><a name="I_833016429_677335_Keywords_IOCTL__"></a>MT_WEOF</h3>
+            <p>このキーワードを設定すると、テープの現在の位置にEOF（「テープマーク」）を書き込みます。</p>
+            <h3 class="Keyword"><a name="I_833016429_677337"></a><a name="I_833016429_677337_Keywords_IOCTL__"></a>SUPPRESS_ERROR</h3>
+            <p>このキーワードを設定すると、エラーを何も表示せずに記録し、-1を返します。デフォルトでは、IDLは<code>ioctl </code>の使用に関する失敗を検出すると、適切なIDLのエラーを発生させて実行を停止します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="open.html#O_828691053_932624">OPENR/OPENU/OPENW</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IOCTL.html">https://www.nv5geospatialsoftware.com/docs/IOCTL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IOCTL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

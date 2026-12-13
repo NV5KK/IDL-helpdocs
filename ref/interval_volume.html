@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTERVAL_VOLUME | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/INTERVAL_VOLUME.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/INTERVAL_VOLUME.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">INTERVAL_VOLUME </h1>
+            <p>INTERVAL_VOLUMEプロシージャは、ボリュームデータから四面体メッシュを生成します。生成されるメッシュは、ボリュームデータのサンプルが2つの定数のデータ値の間に入る部分にわたります。これは、指定した2つの定数のデータ値に従って描かれる2つの等値面の間のボリュームを埋めるように構築されたメッシュ、と考えることもできます。このアルゴリズムはISOSURFACEのアルゴリズムとよく似ており、SHADE_VOLUMEのアルゴリズムを拡張したものです。ボリュームを向きの付いた四面体に分解することで、位相的に一貫した四面体メッシュが返されます。これにより、このアルゴリズムは、任意の四面体メッシュのインターバルボリュームを求めることもできます。</p>
+            <p>補助の配列を指定した場合、そのデータは出力の頂点に補間されて返されます。この補助のデータの配列は、各頂点で複数の値を持てます。後続の次元の値の数が入力のデータの配列の要素数と一致すれば、先頭の次元のサイズは任意です。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、既存のデータセットからインターバルボリュームを生成し、ボリュームのサーフェスを表示します。</p>
+            <p class="Code">RESTORE, FILEPATH('clouds3d.dat', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples','data'])</p>
+            <p class="Code">INTERVAL_VOLUME, rain, 0.1, 0.6, verts, conn</p>
+            <p class="Code">conn = TETRA_SURFACE(verts, conn)</p>
+            <p class="Code">oRain = OBJ_NEW('IDLgrPolygon', verts, POLYGONS=conn, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COLOR=[255,255,255], SHADING=1)</p>
+            <p class="Code">XOBJVIEW, oRain, BACKGROUND=[150,200,255]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">INTERVAL_VOLUME, <i>Data</i>, <i>Value0</i>, <i>Value1</i>, <i>Outverts</i>, <i>Outconn</i> [,&nbsp;<a href="#I_833016429_877934">AUXDATA_IN</a>=<i>array</i>, <a href="#I_833016429_877937">AUXDATA_OUT</a>=<i>variable</i>] <br>[,&nbsp;<a href="#I_833016429_877940">GEOM_XYZ</a>=<i>array</i>, <a href="#I_833016429_904724">TETRAHEDRA</a>=<i>array</i>] [,&nbsp;<a href="#I_833016429_904666">PROGRESS_CALLBACK</a>=<i>string</i>] [,&nbsp;<a href="#I_833016429_904664">PROGRESS_METHOD</a>=<i>string</i>] [,&nbsp;<a href="#I_833016429_904694">PROGRESS_OBJECT</a>=<i>objref</i>] [,&nbsp;<a href="#I_833016429_904705">PROGRESS_PERCENT</a>=<i>percent</i>{0 to 100}] [,&nbsp;<a href="#I_833016429_904717">PROGRESS_USERDATA</a>=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>ボリュームデータを定義するスカラの入力の3次元配列。</p>
+            <h3 class="Argument">Value0</h3>
+            <p>入力のスカラの等値。この値は、インターバルボリュームの範囲の一方を指定します。生成されるインターバルボリュームは、<i>Value0</i>と<i>Value1</i>の間（両端を含む）にあるすべてのボリュームのサンプルを囲みます。<i>Value0</i>は<i>Value1</i>より大きくても小さくてもかまいませんが、2つの値がまったく同じであってはなりません。この値はNaNにはできませんが、+/- INFにはできます。</p>
+            <h3 class="Argument">Value1</h3>
+            <p>入力のスカラの等値。この値は、インターバルボリュームの範囲のもう一方を指定します。生成されるインターバルボリュームは、<i>Value0</i>と<i>Value1</i>の間（両端を含む）にあるすべてのボリュームのサンプルを囲みます。<i>Value1</i>は<i>Value0</i>より大きくても小さくてもかまいませんが、2つの値がまったく同じであってはなりません。この値はNaNにはできませんが、+/- INFにはできます。</p>
+            <h3 class="Argument">Outverts</h3>
+            <p>四面体メッシュを構成する浮動小数点の頂点の、出力の[3, n]の配列を格納する名前付き変数。</p>
+            <h3 class="Argument">Outconn</h3>
+            <p>四面体メッシュの接続の値の出力の配列を格納する名前付き変数。この配列は1次元で、4つの頂点のインデックスの並びからなり、4つのインデックスのグループがそれぞれ1つの四面体を表します。接続の値は、<i>Outverts</i>で返される頂点の配列へのインデックスです。四面体が1つも抽出されない場合、この引数は配列[-1]を返します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="I_833016429_877934"></a><a name="I_833016429_877934_Keywords_INTERVAL_VOLUME__"></a>AUXDATA_IN</h3>
+            <p>このキーワードには、補助のデータの入力の配列を設定します。後続の次元はDataの値の数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>AUXDATA_INを指定する場合は、AUXDATA_OUTも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_877937"></a><a name="I_833016429_877937_Keywords_INTERVAL_VOLUME__"></a>AUXDATA_OUT</h3>
+            <p>このキーワードには、<i>Outverts</i>の位置でサンプリングした補助のデータの出力の配列を格納する名前付き変数を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>AUXDATA_OUTを指定する場合は、AUXDATA_INも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_877940"></a><a name="I_833016429_877940_Keywords_INTERVAL_VOLUME__"></a>GEOM_XYZ</h3>
+            <p>このキーワードには、頂点の座標の[3, n]の入力の配列（<i>Data</i>の配列の値ごとに1つ）を設定します。この配列は、各スカラの空間的な位置を定義するのに使います。このキーワードを省略した場合、<i>Data</i>は3次元配列でなければならず、スカラの位置は一様なグリッド上にあるものとみなされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GEOM_XYZを指定する場合は、TETRAHEDRAも指定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_904666"></a><a name="I_833016429_904666_Keywords_INTERVAL_VOLUME__"></a>PROGRESS_CALLBACK</h3>
+            <p>このキーワードには、INTERVAL_VOLUMEプロシージャがインターバルボリュームを生成する間にPROGRESS_PERCENTの間隔で呼び出す、IDLの関数の名前を含むスカラの文字列を設定します。</p>
+            <p>PROGRESS_CALLBACK関数が0を返すと、INTERVAL_VOLUMEはインターバルボリュームの生成を中止します。この場合、INTERVAL_VOLUMEは1つの頂点と、空のメッシュを表す接続の配列[-1]を返します。コールバック関数が0以外の値を返すと、INTERVAL_VOLUMEはインターバルボリュームの生成を続けます。</p>
+            <p>PROGRESS_CALLBACK関数には、引数<i>Percent</i>を1つ指定する必要があります。INTERVAL_VOLUMEはこの引数に0～100（両端を含む）の整数を設定します。</p>
+            <p>PROGRESS_CALLBACK関数には、オプションのキーワードパラメータUSERDATAを指定できます。INTERVAL_VOLUMEは、これにPROGRESS_USERDATAキーワードで指定した変数を設定します。</p>
+            <p>次のコードは、進捗のコールバック関数の例です。</p>
+            <p class="Code">FUNCTION myProgressCallback, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;percent, USERDATA = myStruct</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">oProgressBar = myStruct.oProgressBar</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; This method updates the progress bar</p>
+            <p class="Code">; graphic and returns TRUE if the user</p>
+            <p class="Code">; has NOT pressed the cancel button.</p>
+            <p class="Code">keepGoing = oProgressBar-&gt;$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UpdateProgressValue(percent)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">RETURN, keepGoing</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h3 class="Keyword"><a name="I_833016429_904664"></a><a name="I_833016429_904664_Keywords_INTERVAL_VOLUME__"></a>PROGRESS_METHOD</h3>
+            <p>このキーワードには、INTERVAL_VOLUMEプロシージャがインターバルを生成する間にPROGRESS_PERCENTの間隔で呼び出す、関数メソッドの名前を含むスカラの文字列を設定します。このキーワードを設定した場合は、PROGRESS_OBJECTキーワードに、指定したメソッドを定義しているクラスのインスタンスであるオブジェクト参照を設定する必要があります。</p>
+            <p>PROGRESS_METHODの関数メソッドのコールバックの仕様は、PROGRESS_CALLBACKキーワードで説明したコールバックと同じですが、オブジェクトクラスのメソッドとして定義される点が違います。</p>
+            <p class="Code">FUNCTION myClass::myProgressCallback, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;percent, USERDATA = myStruct</p>
+            <h3 class="Keyword"><a name="I_833016429_904694"></a><a name="I_833016429_904694_Keywords_INTERVAL_VOLUME__"></a>PROGRESS_OBJECT</h3>
+            <p>このキーワードには、PROGRESS_METHODキーワードで指定したメソッドを定義しているクラスのインスタンスであるオブジェクト参照を設定します。このキーワードを設定した場合は、PROGRESS_METHODキーワードも設定する必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_904705"></a><a name="I_833016429_904705_Keywords_INTERVAL_VOLUME__"></a>PROGRESS_PERCENT</h3>
+            <p>このキーワードには、コールバック関数を呼び出す間隔を指定する、[1, 100]の範囲のスカラを設定します。デフォルト値は5で、IDLはそれ以外の値を何も通知せずに[1, 100]の範囲に収めます。</p>
+            <p>たとえば、値が5（デフォルト）の場合、INTERVAL_VOLUMEは、インターバルボリュームの処理が0%、5%、10%、...、95%、100%完了したときにコールバック関数を呼び出します。</p>
+            <h3 class="Keyword"><a name="I_833016429_904717"></a><a name="I_833016429_904717_Keywords_INTERVAL_VOLUME__"></a>PROGRESS_USERDATA</h3>
+            <p>このプロパティには、INTERVAL_VOLUMEがコールバック関数のキーワードパラメータUSERDATAでコールバック関数に渡す、任意のIDLの変数を設定します。このキーワードを指定した場合、コールバック関数はキーワードパラメータを受け取れる必要があります。</p>
+            <h3 class="Keyword"><a name="I_833016429_904724"></a><a name="I_833016429_904724_Keywords_INTERVAL_VOLUME__"></a>TETRAHEDRA</h3>
+            <p>このキーワードには、四面体の接続の値の入力の配列を設定します。この配列を指定しない場合、接続は、入力の3次元配列上の直交グリッドとみなされます。このキーワードを指定した場合、入力のデータの配列は3次元配列でなくてもかまいません。各四面体は、接続の配列の4つの値で表されます。配列の4つずつの値が、1つの四面体の頂点に対応します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TETRAHEDRAを指定する場合は、GEOM_XYZも指定する必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PROGRESS_CALLBACK、PROGRESS_METHOD、PROGRESS_OBJECT、PROGRESS_PERCENT、PROGRESS_USERDATAの各キーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>INTERVAL_VOLUMEのアルゴリズムについて詳しくは、論文「Interval Volume Tetrahedrization」（Nielson and Sung, <i>Proceedings: IEEE Visualization</i>, 1997）を参照してください。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="isosurface.html">ISOSURFACE</a>, <a href="xvolume.html#X_800576109_977077">XVOLUME</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/INTERVAL_VOLUME.html">https://www.nv5geospatialsoftware.com/docs/INTERVAL_VOLUME.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/INTERVAL_VOLUME.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

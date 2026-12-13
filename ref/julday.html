@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JULDAY | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/J/JULDAY.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/JULDAY.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">JULDAY </h1>
+            <p>JULDAY関数は、指定した日付のユリウス日（正午に始まる）を計算します。これはCALDATプロシージャの逆の処理です。</p>
+            <p><b>注</b></p>
+            <ul>
+                <li>紀元前45年にユリウス・カエサルが制定したユリウス暦は、1582年に教皇グレゴリウス13世によって修正され、暦から10日が削除されました。1582年10月4日より後の日付については、4年ごとにうるう年になりますが、年の末尾が「00」の場合はうるう年ではなく、ただし400で割り切れる場合はうるう年になると定められています。</li>
+                <li>IDLが定義する暦には、0年はありません。紀元1年の直前は紀元前1年です。そのため、うるう年は1つずれます。たとえば、-1、-5、-9、-13などはすべてうるう年です。</li>
+                <li>ユリウス日は、主に天文学者が使います。ほかの研究分野では、特に1582年より前の日付について、先発グレゴリオ暦の暦法を使う必要があるかもしれません。その場合は、代わりに<a href="greg2jul.html">GREG2JUL</a>ルーチンと<a href="jul2greg.html">JUL2GREG</a>ルーチンを使います。</li>
+                <li><a href="#" class="selected">JULDAY</a>関数は、<a href="caldat.html">CALDAT</a>とだけ組み合わせて使ってください。同様に、<a href="greg2jul.html">GREG2JUL</a>関数は、<a href="jul2greg.html">JUL2GREG</a>プロシージャとだけ組み合わせて使ってください。紀元1年1月1日から1582年10月15日までの日付では、2つの暦法の違いは最大10日です。1582年10月15日以降の日付では、2つの暦法は同じです。</li>
+                <li>暦の日付は、紀元前4800年1月1日から5000000年12月31日までの範囲でなければなりません。これらはそれぞれ、ユリウス日の値の-31776と1827933925に対応します。</li>
+                <li>時、分、秒から日の端数を計算するときの丸め誤差をなくすため、返されるユリウス日には小さなオフセットが加えられます。このオフセットは、EPSとEPS*Julianのうち大きいほうです。ここで、Julianはユリウス日の整数部分、EPSはMACHARのEPSフィールド（倍精度を使用）です。一般的なユリウス日では、このオフセットはおよそ6x10<sup>–10 </sup>（5x10<sup>–5 </sup>秒に相当）です。このオフセットにより、ユリウス日を時、分、秒に戻したときに、元の入力と同じ整数値の時、分、秒が得られます。より高い精度が必要な場合は、<a href="#MODIFIED">MODIFIED</a>キーワードを使ってください。</li>
+                <li>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>julday.pro</code>にあります。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>1582年、教皇グレゴリウス13世は、1年あたり11分強の誤差を補正するためにユリウス暦を調整しました。その結果、1582年10月4日の翌日は1582年10月15日になりました。次のコマンドで示すように、JULDAYはこの規則に従います。</p>
+            <p class="Code">PRINT, JULDAY(10,4,1582), JULDAY(10,5,1582), JULDAY(10,15,1582)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">2299160&nbsp;&nbsp;&nbsp;&nbsp;2299161&nbsp;&nbsp;&nbsp;&nbsp;2299161</p>
+            <p>配列を使って、次のように計算することもできます。</p>
+            <p class="Code">PRINT, JULDAY(10, [4, 5, 15], 1582)</p>
+            <p>JULDAYを使って経過した日数の絶対値を計算する場合は、グレゴリオ暦への調整を考慮してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = JULDAY(<i>Month, Day, Year, Hour, Minute, Second</i> [, /<a href="#MODIFIED">MODIFIED</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>Hour、Minute、Secondのいずれかを指定した場合、<i>Result</i>は倍精度型です。それ以外の場合、<i>Result</i>はロング整数型です。すべての引数がスカラの場合、関数はスカラを返します。すべての引数が配列の場合、関数は配列の対応する要素どうしを組み合わせ、最も小さい配列と同じ次元の配列を返します。入力にスカラと配列の両方が含まれる場合、関数はスカラの値を配列の各要素と組み合わせ、最も小さい入力の配列と同じ次元の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>引数を指定しない場合は、現在のシステム時刻に対応するユリウス日を返します。</p>
+            <h3 class="Argument">Month</h3>
+            <p>目的の月の番号（1 = 1月、...、12 = 12月）。<i>Month</i>には、スカラまたは配列を指定できます。</p>
+            <h3 class="Argument">Day</h3>
+            <p>月の日の番号（1～31）。<i>Day</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Year</h3>
+            <p>目的の年の番号（たとえば、1994）。<i>Year</i>には、スカラまたは配列を指定できます。</p>
+            <h3 class="Argument">Hour</h3>
+            <p>1日のうちの時の番号（0～23）。<i>Hour</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Minute</h3>
+            <p>1時間のうちの分の番号（0～59）。<i>Minute</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Second</h3>
+            <p>1分のうちの秒の番号（0～59）。<i>Second</i>はスカラでも配列でもかまいません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="MODIFIED"></a>MODIFIED</h3>
+            <p>このキーワードを設定すると、修正ユリウス日を返します。修正ユリウス日は、通常のユリウス日から2400000.5を引いたものです。修正ユリウス日の精度は約1.2x10<sup>–11 </sup>（1x10<sup>–6 </sup>秒に相当）です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>修正ユリウス日と日付/時刻を相互に変換するときは、JULDAYと<a href="caldat.html">CALDAT</a>のすべての呼び出しでMODIFIEDキーワードを指定してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col style="width: 232px;" class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">MODIFIEDキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="bin_date.html">BIN_DATE</a>, <a href="caldat.html">CALDAT</a>, <a href="greg2jul.html">GREG2JUL</a>, <a href="jul2greg.html">JUL2GREG</a>, <a href="systime.html">SYSTIME</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/date_time_data.html">日付/時刻のデータ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/JULDAY.html">https://www.nv5geospatialsoftware.com/docs/JULDAY.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/JULDAY.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

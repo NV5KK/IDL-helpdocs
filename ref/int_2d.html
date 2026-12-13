@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INT_2D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/INT_2D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/INT_2D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">INT_2D </h1>
+            <p>INT_2D関数は、反復ガウス求積法を使って、2変数関数の二重積分を計算します。アルゴリズムの変換データは、15桁の精度の表の形で用意されています。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>int_2d.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>INT_2Dの使い方について詳しくは、<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h3><a name="I_833016429_750216_Keywords_INT_2D__"></a>例1</h3>
+            <p>2変数関数の二重積分を計算します。</p>
+            <p>
+                <img src="../img/63ed8c360e910db2.jpg" alt="">
+                
+            </p>
+            <p class="Code">FUNCTION Fxy, x, y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, y*COS(x^5)</p>
+            <p class="Code">END<br><br>; Define the limits of integration for y as a function of x:</p>
+            <p class="Code">FUNCTION PQ_Limits, x</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [0.0, x^2]</p>
+            <p class="Code">END<br><br>; Define limits of integration for x:</p>
+            <p class="Code">AB_Limits = [0.0, 2.0]<br><br>; Using the function and limits defined above, integrate with 48</p>
+            <p class="Code">; and 96 point formulas using a dy-dx order of integration and</p>
+            <p class="Code">; double-precision arithmetic:</p>
+            <p class="Code">PRINT, INT_2D('Fxy', AB_Limits, 'PQ_Limits', 48, /DOUBLE)</p>
+            <p class="Code">PRINT, INT_2D('Fxy', AB_Limits, 'PQ_Limits', 96, /DOUBLE)</p>
+            <p>48個の変換点を使ったINT_2Dの結果: 0.055142668</p>
+            <p>96個の変換点を使ったINT_2Dの結果: 0.055142668</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = INT_2D( <i>Fxy</i>, <i>AB_Limits</i>, <i>PQ_Limits</i>, <i>Pts</i> [,&nbsp;/<a href="#I_833016429_832191">DOUBLE</a>] [,&nbsp;/<a href="#I_833016429_813280">ORDER</a>] )</p>
+            <h2 class="API"><a name="I_833016429_884742"></a><a name="I_833016429_88492"></a>戻り値</h2>
+            <p>積分値を含む倍精度の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Fxy</h3>
+            <p>積分する2変数関数を定義する、ユーザが用意したIDLの関数の名前を指定するスカラの文字列。dy/dxの順の積分（デフォルト、またはORDERキーワードを明示的に0に設定した場合）では、Fxy関数は、Xにスカラ値、Yにベクタを受け取れる必要があり、Yと同じ長さのベクタを返す必要があります。dx/dyの順の積分（ORDERキーワードを設定した場合）では、Fxy関数は、Xにベクタ、Yにスカラ値を受け取れる必要があり、Xと同じ長さのベクタを返す必要があります。</p>
+            <p>たとえば、次の関数を積分したいとします。</p>
+            <p>
+                <img src="../img/edfe88afbd9e6bf6.jpg" alt="">
+            </p>
+            <p>この関係をIDL言語で表す関数FXYを定義します。</p>
+            <p class="Code">FUNCTION fxy, X, Y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, EXP(-X^2. -Y^2.)</p>
+            <p class="Code">END</p>
+            <h3 class="Argument">AB_Limits</h3>
+            <p>外側の変数（ORDERによって決まる）に関する積分の下限（A）と上限（B）を含む2要素のベクタ。ORDER=0の場合はdydxで、<i>AB_Limits</i>はx変数に関するものです。ORDER=1の場合はdxdyで、<i>AB_Limits</i>はy変数に関するものです。</p>
+            <h3 class="Argument">PQ_Limits</h3>
+            <p>内側の変数（ORDERによって決まる）に関する積分の下限（P(<i>x</i>)）と上限（Q(<i>x</i>)）を定義する、ユーザが用意したIDLの関数の名前を指定するスカラの文字列。</p>
+            <p>ORDER=0の場合はdydxで、<i>PQ_Limits</i>はy変数に関するものです。たとえば、<i>y</i>に関する積分の範囲を表すために、次のIDLの関数を書けます。</p>
+            <p class="Code">FUNCTION PQ_limits, X</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [-SQRT(16.0 - X^2), SQRT(16.0 - X^2)]</p>
+            <p class="Code">END</p>
+            <p>ORDER=1の場合はdxdyで、<i>PQ_Limits</i>はx変数に関するものです。関数は<i>x</i>を受け取り、2要素のベクタの結果を返す必要があります。たとえば、<i>x</i>に関する積分の範囲を表すために、次のIDLの関数を書けます。</p>
+            <p class="Code">FUNCTION PQ_limits, Y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [-SQRT(16.0 - Y^2), SQRT(16.0 - Y^2)]</p>
+            <p class="Code">END</p>
+            <h3 class="Argument">Pts</h3>
+            <p>計算に使う変換点の数。指定できる値は、6、10、20、48、96です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="I_833016429_832191"></a><a name="I_833016429_832191_Keywords_INT_2D__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="I_833016429_813280"></a><a name="I_833016429_813280_Keywords_INT_2D__"></a>ORDER</h3>
+            <p>0または1のスカラ値。0に設定すると、dy-dxの順で積分を計算します。1に設定すると、dx-dyの順で積分を計算します。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="I_833016429_832257_Keywords_INT_2D__"></a>例2</h3>
+            <p>2変数関数の二重積分を計算します。</p>
+            <p>
+                <img src="../img/bea27d832ef08c27.jpg" alt="">
+            </p>
+            <p class="Code">FUNCTION Fxy, x, y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, y*COS(x^5)</p>
+            <p class="Code">END<br><br>; Define the limits of integration for y as a function of x:</p>
+            <p class="Code">FUNCTION PQ_Limits, y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [sqrt(y), 2.0]</p>
+            <p class="Code">END<br><br>; Define limits of integration for x:</p>
+            <p class="Code">AB_Limits = [0.0, 4.0]<br><br>; Using the function and limits defined above, integrate with 48</p>
+            <p class="Code">; and 96 point formulas using a dy-dx order of integration and </p>
+            <p class="Code">; double-precision arithmetic:</p>
+            <p class="Code">PRINT, INT_2D('Fxy', AB_Limits, 'PQ_Limits', 48, /DOUBLE, /ORDER)</p>
+            <p class="Code">PRINT, INT_2D('Fxy', AB_Limits, 'PQ_Limits', 96, /DOUBLE, /ORDER)</p>
+            <p>48個の変換点を使ったINT_2Dの結果: 0.055142678</p>
+            <p>96個の変換点を使ったINT_2Dの結果: 0.055142668</p>
+            <p>厳密解（7桁の精度）: 0.055142668</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="int_3d.html">INT_3D</a>, <a href="int_tabulated.html">INT_TABULATED</a>, <a href="qromb.html">QROMB</a>, <a href="qromo.html">QROMO</a>, <a href="qsimp.html">QSIMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/INT_2D.html">https://www.nv5geospatialsoftware.com/docs/INT_2D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/INT_2D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

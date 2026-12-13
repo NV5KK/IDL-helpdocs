@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMYK_CONVERT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CMYK_CONVERT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CMYK_CONVERT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CMYK_CONVERT</h1>
+            <p>CMYK_CONVERTプロシージャは、CMYK（シアン、マゼンタ、イエロー、ブラック）のカラーモデルからRGB（レッド、グリーン、ブルー）へ、またはその逆に変換します。</p>
+            <p>このプロシージャは、CMYKからRGBへの変換に次の方法を使います。</p>
+            <p>&nbsp;&nbsp;&nbsp;R = (255 - C) (1 - K/255)</p>
+            <p>&nbsp;&nbsp;&nbsp;G = (255 - M) (1 - K/255)</p>
+            <p>&nbsp;&nbsp;&nbsp;B = (255 - Y) (1 - K/255)</p>
+            <p>RGBからCMYKへの変換には、次の方法を使います。</p>
+            <p>&nbsp;&nbsp;&nbsp;K = (R, G, B)の最小値</p>
+            <p>&nbsp;&nbsp;&nbsp;C = 255 [1 - R/(255 - K)]（K=255の場合はC=0）</p>
+            <p>&nbsp;&nbsp;&nbsp;M = 255 [1 - G/(255 - K)]（K=255の場合はM=0）</p>
+            <p>&nbsp;&nbsp;&nbsp;Y = 255 [1 - B/(255 - K)]（K=255の場合はY=0）</p>
+            <p>どちらの場合も、CMYKとRGBの値は0～255の範囲であるとみなします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CMYK/RGBの変換に使う方法は、1つに決まっているわけではありません。CMYK_CONVERTが使う方法は最も単純なもので、印刷のインクや画面の色によっては、すべての状況で最適とは限りません。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>cmyk_convert.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、画像ファイルのRGBのデータをCMYKに変換し、異なるカラーテーブルを使って画像を表示した後、CMYKをRGBに戻して、画像を再び表示します。</p>
+            <p class="Code">file = FILEPATH( 'rose.jpg', SUBDIRECTORY=['examples','data'] )<br>READ_JPEG, file, image<br>red = REFORM( image[0,*,*] )<br>green = REFORM( image[1,*,*] )<br>blue = REFORM( image[2,*,*] )<br><br>; Convert from RGB to CMYK<br>CMYK_CONVERT, c, m, y, k, red, green, blue, /TO_CMYK<br><br>; Display using cyan (green + blue) color table<br>IIMAGE, GREEN=c, BLUE=c, VIEW_GRID=[2,3], DIM=[600,800]<br>; Display using magenta (red + blue) color table<br>IIMAGE, RED=m, BLUE=m, /VIEW_NEXT<br>; Display using yellow (red + green) color table<br>IIMAGE, RED=y, GREEN=y, /VIEW_NEXT<br>; Display using inverted grayscale (like ink)<br>IIMAGE, 255b-k, /VIEW_NEXT<br><br>; Convert from CMYK back to RGB<br>CMYK_CONVERT, c, m, y, k, r, g, b<br>IIMAGE, image, /VIEW_NEXT<br>IIMAGE, RED=r, GREEN=g, BLUE=b, /VIEW_NEXT</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CMYK_CONVERT, C, M, Y, K, R, G, B [,&nbsp;/<a href="#C_854643309_1304327">TO_CMYK</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">C, M, Y, K</h3>
+            <p>CMYKからRGBに変換するには、これらの引数に、0～255の範囲のCMYKの値を含むスカラまたは配列を設定します。RGBからCMYKに変換するには（<a href="#C_854643309_1304327">TO_CMYK</a>キーワードを設定します）、これらの引数に、変換した値が格納される名前付き変数を設定します。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p>CMYKからRGBに変換するには、これらの引数に、変換した値が格納される名前付き変数を設定します。RGBからCMYKに変換するには（<a href="#C_854643309_1304327">TO_CMYK</a>キーワードを設定します）、これらの引数に、RGBの値を含むスカラまたは配列を設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_1304327"></a><a name="C_854643309_64345"></a>TO_CMYK</h3>
+            <p>このキーワードを設定すると、RGBの引数に含まれる値をCMYKに変換します。デフォルトでは、CMYKからRGBに変換します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="color_quan.html">COLOR_QUAN</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CMYK_CONVERT.html">https://www.nv5geospatialsoftware.com/docs/CMYK_CONVERT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CMYK_CONVERT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

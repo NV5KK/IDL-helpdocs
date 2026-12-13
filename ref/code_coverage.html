@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CODE_COVERAGE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CODE_COVERAGE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CODE_COVERAGE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CODE_COVERAGE</h1>
+            <p>CODE_COVERAGE関数は、ルーチン内のどのコード行が実行されなかったかの情報を返します。CODE_COVERAGE関数を使うと、IDLのコード内の不要なコードパスを見つけたり、ユニットテストがすべてのコードを実行しているかを確認したりできます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLは、コンパイルしたすべてのルーチンについて、コードカバレッジを自動的に記録します。これによる追加のオーバヘッドはありません。コードカバレッジを「有効」にする必要はありません。CODE_COVERAGE関数はいつでも呼び出せ、ルーチンの実行済みの行と未実行の行の最新の状態を取得できます。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードをファイルに保存して、コンパイルします（実行はしません）。</p>
+            <p class="Code">function ex_codecover</p>
+            <p class="Code_Indented">PRINT, 2+2</p>
+            <p class="Code_Indented">; not reached</p>
+            <p class="Code_Indented">if (0) then begin</p>
+            <p class="Code_Indented2">PRINT, "never reached"</p>
+            <p class="Code_Indented">endif else begin</p>
+            <p class="Code_Indented2">PRINT, "reached"</p>
+            <p class="Code_Indented">endelse</p>
+            <p class="Code_Indented">return, 1</p>
+            <p class="Code">end</p>
+            <p>CODE_COVERAGEルーチンを呼び出して、結果を表示します。</p>
+            <p class="Code">r = CODE_COVERAGE('ex_codecover', EXECUTED=e)</p>
+            <p class="Code">PRINT, 'Lines not executed: ', r.ToString()</p>
+            <p class="Code">PRINT, 'Lines executed: ', e.ToString()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Lines not executed:            1           2           4           5           7           9</p>
+            <p class="Code">Lines executed:            0</p>
+            <p>今度は関数を呼び出してから、CODE_COVERAGEを呼び出します。</p>
+            <p class="Code">void = EX_CODECOVER()</p>
+            <p class="Code">r = CODE_COVERAGE('ex_codecover', EXECUTED=e)</p>
+            <p class="Code">PRINT, 'Lines not executed: ', r.ToString()</p>
+            <p class="Code">PRINT, 'Lines executed: ', e.ToString()</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Lines not executed:            5</p>
+            <p class="Code">Lines executed:            1           2           4           7           9</p>
+            <p>何を「コード行」とみなすかの規則については、このトピックの最後を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CODE_COVERAGE(&nbsp;<i>Routine</i>,&nbsp;/<a href="#CLEAR">CLEAR</a>, <a href="#EXECUTED">EXECUTED</a>=<i>variable</i>, /<a href="#FUNCTION">FUNCTION</a>, /<a href="#INCLUDE_END">INCLUDE_END</a>, <a href="#NLINES">NLINES</a>=<i>variable</i>, /<a href="#QUIET">QUIET</a> )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Result</i>は、<i>Routine</i>のうち実行<i>されなかった</i>行の行番号を含む整数の配列です。すべての行が実行された場合、<i>Result</i>はスカラの0です。<i>Result</i>の行番号は、ルーチンを含む<code>.pro</code>ファイルでの行番号で、1行目から数えます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Routine</h3>
+            <p>分析する、ユーザが書いたプロシージャまたは関数の名前を示す文字列です。ルーチンは、すでにコンパイルされている必要があります。IDLは、まず指定した名前のプロシージャを探し、見つからない場合は関数を探します。FUNCTIONキーワードを使うと、IDLに関数だけを探させることができます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>メインプログラムを分析する場合は、名前に"$MAIN$"を使います。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CLEAR"></a>CLEAR </h3>
+            <p>このキーワードを設定すると、<i>Routine</i>のコードカバレッジの結果を消去します。<br></p>
+            <h3 class="Keyword"><a name="EXECUTED"></a>EXECUTED</h3>
+            <p>このキーワードには、名前付き変数を設定します。戻ったときに、この変数には、<i>Routine</i>のうち実行<i>された</i>行の行番号を含む整数の配列が設定されます。どの行も実行されなかった場合は、スカラの0が設定されます。</p>
+            <h3 class="Keyword"><a name="FUNCTION"></a>FUNCTION</h3>
+            <p>デフォルトでは、CODE_COVERAGEは、まず指定した<i>Routine</i>の名前のプロシージャを探します。プロシージャが見つからない場合は、自動的に関数を探します。これは、同じ名前のプロシージャと関数がある場合を除き、すべての場合でうまく機能します。同じ名前の場合は、FUNCTIONキーワードを設定すると、CODE_COVERAGEに関数だけを探させることができます。</p>
+            <h3 class="Keyword"><a name="INCLUDE_END"></a>INCLUDE_END</h3>
+            <p>デフォルトでは、CODE_COVERAGEは、実行済みの行や未実行の行を計算するときに、ENDステートメントを含めません。ほとんどの関数では、RETURNステートメントを使って関数から抜けるため、ENDステートメントには到達しないからです。プロシージャでも、RETURNを使ってプロシージャから抜けることができ、やはりENDには到達しません。これらのいずれの場合も、ENDステートメントを含めると、ほとんど常にその行番号が<i>Result</i>に入ることになり、紛らわしくなります。</p>
+            <p>ただし、ルーチンがRETURNを通らずに最後まで到達したかを知りたい場合もあります。その場合は、INCLUDE_ENDを設定すると、実行済みの行や未実行の行の一覧にENDステートメントを含めることができます。</p>
+            <h3 class="Keyword"><a name="NLINES"></a>NLINES</h3>
+            <p>このキーワードには、名前付き変数を設定します。戻ったときに、この変数には、ルーチン内のコード行の総数が格納されます。これは常に<i>Result</i>とEXECUTEDの要素数の合計と等しく、便宜のために用意されています。</p>
+            <h3 class="Keyword"><a name="QUIET"></a>QUIET</h3>
+            <p>通常、IDLがコンパイル済みのルーチンの一覧で<i style="text-decoration: none;">Routine</i>を見つけられない場合、CODE_COVERAGEはエラーを出します。QUIETキーワードを設定すると、CODE_COVERAGEはエラーを出さずに、結果として–1を返します（EXECUTEDも–1に、NLINESは0に設定されます）。</p>
+            <h2 class="API">コード行の定義</h2>
+            <p>実行された「コード行」を計算するとき、IDLは特定の行だけを調べ、ほかの行は無視します。次のものは「コード行」とみなされます。</p>
+            <ul>
+                <li>すべての式と代入</li>
+                <li><code>if</code>、<code>case</code>、<code>for</code>、<code>foreach</code>、<code>repeat</code>、<code>switch</code>、<code>until</code>、<code>while</code>などの「開始」のステートメント</li>
+            </ul>
+            <p>次のものは「コード行」とみなされず、無視されます。</p>
+            <ul>
+                <li>コメント行</li>
+                <li>空のcaseやswitchのセレクタ</li>
+                <li><code>endif</code>、<code>endcase</code>、<code>endelse</code>、<code>endfor</code>、<code>endforeach</code>、<code>endwhile</code>などの「終了」のステートメント</li>
+                <li>ルーチンの最後のENDステートメント（INCLUDE_ENDを設定した場合を除く）</li>
+            </ul>
+            <p>1行に、「&amp;」の文字で区切った複数のステートメントがある場合は、それぞれのステートメントが別々の「行」とみなされます。この場合、結果（またはEXECUTED）で同じ行番号が複数回返されます。たとえば、関数の最後に次の行があるとします。</p>
+            <p class="Code">18: PRINT,"getting close..."</p>
+            <p class="Code">19: PRINT,"returning..."<br></p>
+            <p class="Code">20: a=3 &amp; return,a &amp; PRINT,2+2</p>
+            <p class="Code">21: PRINT,"I already returned..."</p>
+            <p class="Code">22: end</p>
+            <p>このコードを実行した後でCODE_COVERAGEを呼び出すと、"print,2+2"とその次の行は実行されなかったため、[20, 21]が返されます（22行目の"end"は含まれないことに注意してください）。"a=3"と"return,a"の両方のステートメントが実行されたため、EXECUTED変数には[18, 19, 20, 20]が入ります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="profiler.html">PROFILER</a>, <a href="tic.html">TIC</a>, <a href="toc.html">TOC</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CODE_COVERAGE.html">https://www.nv5geospatialsoftware.com/docs/CODE_COVERAGE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CODE_COVERAGE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

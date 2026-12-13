@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CALL_EXTERNAL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CALL_EXTERNAL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CALL_EXTERNAL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CALL_EXTERNAL </h1>
+            <p>CALL_EXTERNAL関数は、外部の共有オブジェクトにある関数を呼び出し、スカラ値を返します。パラメータは、参照渡し（デフォルト）または値渡しで渡せます。</p>
+            <p>CALL_EXTERNALは、IDLがサポートするすべてのオペレーティングシステムでサポートされていますが、システムに固有の注意点があります。この関数はインターフェイスのルーチンを必要とせず、LINKIMAGEプロシージャよりはるかに簡単に使えます。ただし、CALL_EXTERNALは、パラメータのタイプや数を一切チェックしません。プログラミングの誤りがあると、IDLがクラッシュしたり、データが壊れたりするおそれがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>入出力は、IDLの組み込みの入出力機能を使ってIDLのコードの中で行うか、内部関数IDL_Message()を使って行ってください。外部のコードから入出力を行うと、特にユーザのコンソールやttyへの入出力（<code>printf()</code>やほかの言語の同等の機能を使ってstdoutにテキストを送るなど）では、エラーや予期しない結果が生じることがあります。</p>
+            <p>CALL_EXTERNALは、すべてのプラットフォームで動作する移植性のある呼び出し規約、IDL Portable Conventionをサポートしています。この規約では、呼び出すルーチンに、引数の数（<code>argc</code>）と引数の配列（<code>argv</code>）の2つの引数を渡します。</p>
+            <p>CALL_EXTERNALには<a href="#C_854643309_1012529">Auto Glue</a>の機能があり、システムに適切なCコンパイラがインストールされていれば、CALL_EXTERNALの移植性のある呼び出し規約を簡単に使えます。Auto Glueは、(argc, argv)の引数を実際の関数呼び出しに変換するのに必要なグルー関数を自動的に書き、そのグルー関数を意識させずにコンパイルしてロードします。Auto Glueにグルー関数を書かせるだけで、コンパイルはさせない場合は、WRITE_WRAPPERキーワードを使います。</p>
+            <p>CALL_EXTERNAL関数の結果は、外部の関数が返したスカラ値です。デフォルトでは、スカラのロング（32ビット）整数です。このデフォルトは、後で説明する、結果の型を変えるキーワードのいずれかを指定して変更できます。</p>
+            <h2 class="API">例</h2>
+            <p>例については、<a href="../docs/external-development/using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>の節を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CALL_EXTERNAL(<i>Image</i>, <i>Entry</i> [,&nbsp;<i>P<sub>0</sub></i>, ..., <i>P<sub>N-1</sub></i>] [,&nbsp;/<a href="#C_854643309_905908">ALL_VALUE</a>] [,&nbsp;/<a href="#C_854643309_951311">B_VALUE</a> | ,&nbsp;/<a href="#C_854643309_905920">D_VALUE</a> | ,&nbsp;/<a href="#C_854643309_905923">F_VALUE</a> | ,&nbsp;/<a href="#C_854643309_905926">I_VALUE</a> | ,&nbsp;/<a href="#C_854643309_951332">L64_VALUE</a> | ,&nbsp;/<a href="#C_854643309_951354">S_VALUE</a> | ,&nbsp;/<a href="#C_854643309_951320">UI_VALUE</a> | ,&nbsp;/<a href="#C_854643309_965879">UL_VALUE</a> | ,&nbsp;/<a href="#C_854643309_965882">UL64_VALUE</a>] [,&nbsp;/<a href="#C_854643309_905911">CDECL</a>] [,&nbsp;<a href="#C_854643309_1029187">RETURN_TYPE</a>=<i>value</i>] [,&nbsp;/<a href="#C_854643309_993357">UNLOAD</a>] [,&nbsp;<a href="#C_854643309_905936">VALUE</a>=<i>byte_array</i>] [,&nbsp;<a href="#C_854643309_1029198">WRITE_WRAPPER</a>=<i>wrapper_file</i>] [, /<a href="#C_854643309_1025677">AUTO_GLUE</a>] [, <a href="#C_854643309_1012394">CC</a>=<i>string</i>] [,&nbsp;<a href="#C_854643309_1012398">COMPILE_DIRECTORY</a>=<i>string</i>] [, <a href="#C_854643309_1012436">EXTRA_CFLAGS</a>=<i>string</i>] [,&nbsp;<a href="#C_854643309_1012440">EXTRA_LFLAGS</a>=<i>string</i>] [, /<a href="#C_854643309_1012444">IGNORE_EXISTING_GLUE</a>] [, <a href="#C_854643309_1012449">LD</a>=<i>string</i>] [,&nbsp;/<a href="#C_854643309_1012453">NOCLEANUP</a>] [, /<a href="#C_854643309_1012458">SHOW_ALL_OUTPUT</a>] [, /<a href="#C_854643309_1012497">VERBOSE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、外部の共有オブジェクトにある関数を呼び出し、スカラ値を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>呼び出すルーチンを含むファイルの名前です。このファイルは、共有ライブラリ（UNIX）またはDLL（Windows）である必要があります。</p>
+            <h3 class="Argument">Entry</h3>
+            <p>呼び出すルーチンのエントリポイントである、ライブラリ内のシンボルの名前を含む文字列です。</p>
+            <h3 class="Argument">P<sub>0</sub>, ..., P<sub>N-1</sub></h3>
+            <p>外部のルーチンに渡すパラメータです。配列と構造体の引数は、すべて参照（アドレス）で渡されます。デフォルトではスカラも参照で渡しますが、ALL_VALUEまたはVALUEのキーワードを使うと値で渡せます。外部のルーチンに渡すパラメータのタイプ、構造、渡し方が、そのルーチンが想定しているものと一致するように注意する必要があります。値で渡せるデータタイプと、IDLの文字列の渡し方には制限があります。どちらも後で詳しく説明します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_905908"></a>ALL_VALUE</h3>
+            <p>このキーワードを設定すると、すべてのパラメータを値で渡します。後で説明するように、このキーワードを使うときは、データタイプの制限を考慮する必要があります。</p>
+            <h3 class="Keyword"><a name="C_854643309_951311"></a>B_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数がバイト型の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_905911"></a>CDECL</h3>
+            <p>Microsoft Windowsのオペレーティングシステムには、ルーチンが引数を渡す方法を定める、システムが定義した2つの規約があります。オペレーティングシステムの多くの部分やVisual Basicなどの言語で使われる<code>stdcall</code>と、C言語のプログラミングで広く使われる<code>cdecl</code>です。これらの規約は、引数をシステムのスタックに積む方法とタイミング、スタックから取り除く方法とタイミングが異なります。ある関数が使う規約は、その関数のコンパイル時に決まり、通常はプログラマが制御できます。誤った規約で関数を呼び出すと（<code>stdcall</code>の関数を<code>cdecl</code>であるかのように呼び出す、またはその逆）、正しくない結果が得られたり、メモリが壊れたり、IDLがクラッシュしたりするおそれがあります。残念ながら、ある関数がどちらの規約を使うかをIDLが知る方法はなく、この情報はCALL_EXTERNALのユーザが指定する必要があります。CDECLキーワードを指定すると、IDLは<code>cdecl</code>の規約で関数を呼び出します。それ以外の場合は<code>stdcall</code>が使われます。</p>
+            <h3 class="Keyword"><a name="C_854643309_905920"></a>D_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が倍精度の浮動小数点数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_905923"></a>F_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が単精度の浮動小数点数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_905926"></a>I_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が整数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_951332"></a>L64_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が64ビット整数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1029187"></a>RETURN_TYPE</h3>
+            <p>結果の型を設定する型コードです。IDLの型コードの一覧は、<a href="size.html">SIZE </a>関数の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_951354"></a>S_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数がヌル終端文字列へのポインタを返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_951320"></a>UI_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が符号なし整数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_965879"></a>UL_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が符号なしロング整数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_965882"></a>UL64_VALUE</h3>
+            <p>このキーワードを設定すると、呼び出す関数が符号なし64ビット整数の値を返すことを示します。</p>
+            <h3 class="Keyword"><a name="C_854643309_993357"></a>UNLOAD</h3>
+            <p>通常、IDLは、CALL_EXTERNALの呼び出しが完了した後も、<i>Image</i>をメモリにロードしたままにします。共有オブジェクトのロードには時間がかかることがあるため、効率を考えてこのようにしています。UNLOADキーワードを設定すると、IDLは呼び出しが完了した後に<i>Image</i>をアンロードします。これは、<i>Image</i>のコードをデバッグしているときに便利です。テストのたびにIDLを終了せずに、コードの修正を繰り返せます。また、<i>Image</i>内のルーチンをその後呼び出す予定がない場合にも有効です。</p>
+            <p>IDLが共有オブジェクトをアンロードできない場合は、その旨のエラーを出します。オペレーティングシステムが報告する問題のほかに、共有ライブラリがCALL_EXTERNAL以外の目的（LINKIMAGEなど）にも使われている場合は、IDLはUNLOADの操作を行えません。</p>
+            <h3 class="Keyword"><a name="C_854643309_905936"></a>VALUE</h3>
+            <p>パラメータの渡し方を示す、オプションのパラメータと同じ数の要素を持つバイト型配列です。配列は常に参照で渡されます。パラメータP<sub class="italic">i </sub>がスカラの場合、VALUE[<i>i</i>]が0なら参照で、0以外なら値で渡されます。後で説明するように、このキーワードを使うときは、データタイプの制限を考慮する必要があります。</p>
+            <h3 class="Keyword"><a name="C_854643309_1029198"></a>WRITE_WRAPPER</h3>
+            <p>WRITE_WRAPPERを設定すると、CALL_EXTERNALの移植性のある呼び出し規約で使う(<code>argc</code>, <code>argv</code>)のインターフェイスを、対象の関数のインターフェイスに変換するのに必要なC関数を含むファイルの名前を指定します。CALL_EXTERNALはこのファイルを作成します。WRITE_WRAPPERを指定した場合、CALL_EXTERNALは指定したファイルを書きますが、Entryで指定した関数を実際に呼び出そうとはしません。この場合、CALL_EXTERNALの結果は整数の0で、特別な意味はありません。WRITE_WRAPPERを使うと、PORTABLEキーワードを指定したものとみなされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これがAuto Glueと似ているのは、CALL_EXTERNALが代わりに関数を書くという点だけです。Auto Glueと異なり、WRITE_WRAPPERは、できた関数をコンパイルしたり使ったりはしません。外部のライブラリのIDLのインターフェイスを生成し、IDLで使う前にほかのコードと組み合わせたり修正したりしたい場合に、WRITE_WRAPPERを使うとよいでしょう。</p>
+            <h3><a name="C_854643309_1012385_Keywords_CALL_EXTERNAL__"></a>Auto Glueのキーワード</h3>
+            <p><a href="#C_854643309_1012529">Auto Glue</a>の節で説明するAuto Glueを使うと、CALL_EXTERNALの移植性のある呼び出し規約を簡単に使えます。次のキーワードで、その使い方を制御します。これらのキーワードの多くは、MAKE_DLLプロシージャの同じ名前のキーワードに対応しており、そのルーチンのドキュメントで詳しく説明しています。</p>
+            <h3 class="Keyword"><a name="C_854643309_1025677"></a>AUTO_GLUE </h3>
+            <p>このキーワードを設定すると、CALL_EXTERNALのAuto Glueの機能を有効にします。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012394"></a>CC</h3>
+            <p>自動的に生成したグルー関数をコンパイルするCコンパイラのコマンドを生成するときに使う、テンプレートの文字列です。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012398"></a>COMPILE_DIRECTORY</h3>
+            <p>必要な中間ファイルと、最終的なグルー関数の共有ライブラリを作成するのに使うディレクトリを指定します。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012436"></a>EXTRA_CFLAGS</h3>
+            <p>Cコンパイラを実行するコマンドに追加のオプションを指定する文字列です。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012440"></a>EXTRA_LFLAGS</h3>
+            <p>リンカを実行するコマンドに追加のオプションを指定する文字列です。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012444"></a>IGNORE_EXISTING_GLUE </h3>
+            <p>通常、Auto Glueは、既存のグルー関数が見つかると、再びビルドせずにそれを使います。このキャッシュの動作を無効にし、CALL_EXTERNALにグルー関数の共有ライブラリを強制的に再ビルドさせるには、IGNORE_EXISTING_GLUEを設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012449"></a>LD</h3>
+            <p>グルー関数の共有ライブラリをビルドするリンカのコマンドを生成するときに使う、テンプレートの文字列です。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012453"></a>NOCLEANUP</h3>
+            <p>これを設定すると、CALL_EXTERNALは、グルー関数の共有ライブラリをビルドした後で、ビルドのために生成した中間ファイルを削除しません。このキーワードは、エラーのときのデバッグ用の情報や、Auto Glueのしくみについての追加の情報を残すのに使えます。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012458"></a>SHOW_ALL_OUTPUT</h3>
+            <p>Auto Glueは、エラーでグルー関数の共有ライブラリのビルドに失敗しない限り、通常は何も出力しません。ライブラリのビルドの処理で生成されるすべての出力を見るには、SHOW_ALL_OUTPUTを設定します。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1012497"></a>VERBOSE</h3>
+            <p>VERBOSEを設定すると、CALL_EXTERNALは、グルー関数を探し、ビルドし、実行する過程で、情報メッセージを出します。詳しくは、<a href="make_dll.html">MAKE_DLL</a>を参照してください。</p>
+            <h2 class="API"><a name="C_854643309_905938_PageTOC_CALL_EXTERNAL_"></a>文字列のパラメータ</h2>
+            <p>IDLは、文字列を内部でIDL_STRINGディスクリプタとして表します。これは、C言語で次のように定義されています。</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code">  unsigned short slen;</p>
+            <p class="Code">  unsigned short stype;</p>
+            <p class="Code">  char *s;</p>
+            <p class="Code">} IDL_STRING;</p>
+            <p>文字列を参照で渡す場合、IDLはそのIDL_STRINGディスクリプタのアドレスを渡します。文字列を値で渡す場合は、文字列のポインタ（ディスクリプタの<code>s</code>フィールド）を渡します。IDLの文字列を操作するときは、次の点に注意してください。</p>
+            <ul>
+                <li>呼び出されたコードは、渡されたIDL_STRINGディスクリプタの情報と文字列そのものを読み取り専用として扱い、これらの値を変更しないでください。</li>
+                <li><code>slen</code>フィールドには、すべてのCの文字列の末尾に必要なNULL終端を含まない、文字列の長さが入ります。</li>
+                <li><code>stype</code>フィールドは、文字列のメモリをどのように確保したかを把握するためにIDLが内部で使うもので、CALL_EXTERNALのユーザは無視してください。</li>
+                <li><code>s</code>は、ディスクリプタが表す実際のCの文字列へのポインタです。文字列がNULLの場合、IDLはそれを、空のヌル終端文字列へのポインタではなく、NULL（0）ポインタとして表します。そのため、文字列のポインタを受け取るコードは、参照外しの前にNULLポインタかどうかを確認する必要があります。</li>
+            </ul>
+            <p>これらの点について詳しくは、<a href="../docs/external-development/using-call_external/callextfn.html">CALL_EXTERNAL関数</a>を参照してください。</p>
+            <h2 class="API"><a name="C_854643309_905952_PageTOC_CALL_EXTERNAL_"></a>呼び出し規約</h2>
+            <p>CALL_EXTERNALは、ユーザが用意したルーチンを呼び出すのに、IDL Portableの規約を使います。IDL Portableの呼び出し規約は、後で説明するAuto Glueの拡張機能を使うと簡単になります。</p>
+            <p>移植性のあるインターフェイスの規約では、すべての引数をCのvoidポインタ（void *）の配列の要素として渡します。この方法で呼び出すユーザ関数のC言語のプロトタイプは、次のいずれかのようになります。</p>
+            <p class="Code">RET_TYPE xxx(int argc, void *argv[])</p>
+            <p>ここで、RET_TYPEは、<code>UCHAR</code>、<code>short</code>、<code>IDL_UINT</code>、<code>IDL_LONG</code>、<code>IDL_ULONG</code>、<code>IDL_LONG64</code>、<code>IDL_ULONG64</code>、<code>float</code>、<code>double</code>、<code>char *</code>のいずれかです。使う戻り値の型は、上で説明したキーワードで指定した、CALL_EXTERNALが想定する型と一致している必要があります。</p>
+            <p><code>Argc</code>は引数の数で、ベクトル<code>argv</code>には、1要素に1つずつ引数そのものが入ります。参照で渡された引数は、これらの（<code>void *</code>）ポインタに直接対応し、呼び出された関数で適切な型にキャストして直接参照外しできます。引数を値で渡すこともできますが、値は（<code>void *</code>）ポインタで渡されるため、次のような制限があります。</p>
+            <ul>
+                <li>ポインタより大きい型は値で渡せず、渡そうとするとCALL_EXTERNALはエラーを出します。この制限は、標準の移植性のある呼び出し規約にだけ当てはまります。Auto Glueにはこの制限がなく、そのような変数も値で渡せます。</li>
+                <li>整数の値は、簡単に値で渡せます。IDLは、どの整数型もCのint型に拡張し、Cのキャスト演算で(void *)ポインタに変換します。</li>
+                <li>C言語には、ポインタと浮動小数点型の間の変換が定義されていないため、IDLは値のデータをポインタの要素に直接コピーします。そのような値は、呼び出されたルーチンで正しいCのキャスト演算を使えば取り出せますが、不便で誤りやすい方法です。整数以外のデータは、参照で渡すのが最善です。</li>
+            </ul>
+            <h2 class="API"><a name="C_854643309_1012529"></a>Auto Glue</h2>
+            <p>Auto Glueは、IDL Portable Calling Conventionを使いやすくする拡張機能です。</p>
+            <p>移植性のある呼び出し規約では、関数が、IDLが定義する(<code>argc</code>, <code>argv</code>)のインターフェイスで引数を受け取る必要があります。しかし、CALL_EXTERNALで使うことを前提に書かれていない関数には、このインターフェイスがないことがあります。移植性のある規約を使う一般的な解決策は、IDLと呼び出す関数の間のインターフェイスとなる<i>グルー</i>関数を、IDLのユーザが書くことです。このグルー関数は通常とても簡単で、その目的は、IDLの(argc, argv)によるパラメータの渡し方を、呼び出す関数が受け付ける形に変換することだけです。C言語、システムのCコンパイラとリンカ、対象のオペレーティングシステムでの共有ライブラリのしくみを理解しているプログラマにとっては、このラッパー関数を書くのは簡単です。しかし、面倒で誤りやすく、これらの知識がないユーザには難しいこともあります。</p>
+            <p>Auto Glueは、MAKE_DLLプロシージャを使って、CALL_EXTERNALの移植性のある呼び出し規約でグルーコードを使って関数を呼び出す処理を自動化します。MAKE_DLLに密接に依存しているため、Auto Glueを十分に理解するには、MAKE_DLLのしくみを理解する必要があります。MAKE_DLLと同様に、Auto Glueには、システムに適切なCコンパイラがインストールされている必要があります。MAKE_DLLのドキュメントを参照してください。</p>
+            <p>Auto Glueは、以前にビルドしたグルー関数のキャッシュを保持し、その後の要求では、IDLのセッションをまたいでもそれを再利用します。グルー関数のライブラリは名前で見分けられます。名前は接頭辞<code>idl_ce</code>で始まり、対象のシステムでの共有ライブラリの適切な拡張子（ほとんどのUNIXでは<code>.so</code>、Windowsでは<code>.dll</code>）で終わります。CALL_EXTERNALは、次の手順を順に行って適切なグルー関数を探し、最初にうまくいった手順で止まります。</p>
+            <ol>
+                <li value="1">
+                    <p>IDLのディストリビューションの、現在のプラットフォーム用の<code>bin</code>サブディレクトリの中に、<code>ce_glue</code>サブディレクトリがあるかを探します（たとえば、Windowsのシステムでは、このサブディレクトリは<code>&lt;IDL_DEFAULT&gt;\bin\bin.x86</code>に置かれます）。このディレクトリがあれば、その中で、適切なグルー関数を含む共有ライブラリを探します。</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>お客様のセキュリティのため、IDLとともに出荷されるディストリビューションには<code>ce_glue</code>サブディレクトリがなく、IDLはグルー関数を作成するのにこのディレクトリを使いません。ただし、各サイトでこのディレクトリを作成し、その中にグルーのライブラリファイルを置くと、IDLはそれを使います。マルチユーザのシステムで異なるユーザが実行する場合でも、あるシステム上の複数のIDLのセッションで、同じグルーファイルを共有できます。IDLのディストリビューションを複数のクライアントが共有するネットワーク上のファイルサーバに置き、十分な種類のグルーファイルを用意しておけば、ユーザはローカルにCコンパイラをインストールしなくてもAuto Glueを使えるようになります。</p>
+                    <p>マルチユーザのシステムで<code>ce_glue</code>サブディレクトリを作成する場合は、そのディレクトリと中のすべてのファイルの所有者をIDLのディストリビューションの所有者にし、特権のないユーザがディレクトリにファイルを作成したりファイルを変更したりできないように、ファイルの保護を設定することをおすすめします。</p>
+                </li>
+                <li value="2">COMPILE_DIRECTORYキーワードで指定したディレクトリか、COMPILE_DIRECTORYを指定していない場合は、システム変数!MAKE_DLL.COMPILE_DIRECTORYで指定したディレクトリで、適切なグルー関数を探します。</li>
+                <li value="3">この手順に達した場合は、使える既存のグルー関数がありません。CALL_EXTERNALは、前の手順で探したのと同じディレクトリに、必要なグルー関数を含むC言語のファイルを生成し、MAKE_DLLプロシージャの機能を使ってそれをコンパイル・リンクして、共有ライブラリを作成します。</li>
+                <ul>
+                    <li>IDLは、前の手順で見つけたグルー関数を含む共有ライブラリと、Image引数で指定したライブラリをロードします。</li>
+                    <li>CALL_EXTERNALはグルー関数を呼び出し、それによって、正しいパラメータで関数が呼び出されます。</li>
+                </ul>
+            </ol>
+            <p>まだ存在しないグルー関数が必要になると、CALL_EXTERNALは最初にそれを自動的にビルドし、それが行われたことを外部に示さずに使います。この処理を待つ間、IDLの実行が少し止まることがあります。グルー関数がいったんできると、IDLはその後の呼び出しで（後の無関係なIDLのセッションでも）すぐにそれをロードでき、遅れは生じません。</p>
+            <h2 class="API"><a name="C_854643309_905976_PageTOC_CALL_EXTERNAL_"></a>IDL 5.0からの重要な変更</h2>
+            <p>現在のバージョンのCALL_EXTERNALは、IDL 5.0までのバージョンと、いくつかの点で異なります。コードを現在のバージョンに移すユーザにとって重要な点は次のとおりです。</p>
+            <ul>
+                <li>Windowsでは、以前のCALL_EXTERNALは、ALL_VALUEやVALUEのキーワードの設定にかかわらず、IDLの文字列を値で渡していました。これはほかのすべてのプラットフォームと一貫せず、不要な混乱を招いていました。現在のIDLは、すべてのプラットフォームで、これらのキーワードに基づいて文字列の渡し方を決めます。これらのキーワードで指定せずに文字列が値で渡されることを前提とする既存のコードを持つWindowsのユーザは、CALL_EXTERNALの使い方かコードを調整する必要があります。</li>
+                <li>以前のバージョンのIDLは、移植性のある呼び出し規約を使うとき、ポインタより大きい引数を、エラーを出さずに黙って値で渡していました。これは一部のハードウェアでは動作するかもしれませんが、誤りやすく、IDLがクラッシュする原因にもなります。現在のIDLは、この場合にエラーを出します。既存のコードを現在のバージョンのIDLに移すプログラマは、そのようなデータを参照で渡すようにコードを変更してください。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>DEFAULT、PORTABLE、VAX_FLOATのキーワードを非推奨に</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="linkimage.html">LINKIMAGE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CALL_EXTERNAL.html">https://www.nv5geospatialsoftware.com/docs/CALL_EXTERNAL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CALL_EXTERNAL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

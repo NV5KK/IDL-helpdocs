@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CW_FILESEL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CW_FILESEL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CW_FILESEL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CW_FILESEL </h1>
+            <p>CW_FILESEL関数は、ファイルを選択するための複合ウィジェットです。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>cw_filesel.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、表示する画像ファイルを選ぶのに使うCW_FILESELウィジェットを作成します。CW_FILESELが返すイベント構造体のDONEタグを使ってどのボタンが押されたかを判断する方法と、VALUEタグを使って選択されたファイルを取得する方法に注目してください。</p>
+            <p class="Code">PRO image_opener_event, event</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.top, GET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CASE event.DONE OF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0: BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state.file = event.VALUE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.top, SET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1: BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (state.file NE '') THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_IMAGE(state.file)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV, img</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, event.top, SET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2: WIDGET_CONTROL, event.top, /DESTROY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDCASE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO image_opener</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DEVICE, DECOMPOSED=0, RETAIN=2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;base = WIDGET_BASE(TITLE ='Open Image', /COLUMN)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;filesel = CW_FILESEL(base, /IMAGE_FILTER, FILTER='All Files')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;file=''</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;state = {file:file}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, base, /REALIZE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WIDGET_CONTROL, base, SET_UVALUE=state, /NO_COPY</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XMANAGER, 'image_opener', base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>このコードは、次のダイアログを開きます。</p>
+            <p>
+                <img src="../img/2e590746a4340063.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CW_FILESEL ( <i>Parent </i>[,&nbsp;/<a href="#C_854643309_1001063">FILENAME</a>] [,&nbsp;<a href="#C_854643309_1001065">FILTER</a>=<i>string array</i>] [,&nbsp;/<a href="#C_854643309_1001072">FIX_FILTER</a>] [,&nbsp;/<a href="#C_854643309_1001074">FRAME</a>] [,&nbsp;/<a href="#C_854643309_1001076">IMAGE_FILTER</a>] [,&nbsp;/<a href="#C_854643309_1001078">MULTIPLE</a> | ,&nbsp;/<a href="#C_854643309_1024908">SAVE</a>] [,&nbsp;<a href="#C_854643309_1001080">PATH</a>=<i>string</i>] [,&nbsp;<a href="#C_854643309_1189963">TAB_MODE</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_1001082">UNAME</a>=<i>string</i>] [,&nbsp;<a href="#C_854643309_1001085">UVALUE</a>=<i>value</i>] [,&nbsp;/<a href="#C_854643309_1024611">WARN_EXIST</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、新しく作成したファイル選択のウィジェットのウィジェットIDを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Parent</h3>
+            <p>親のウィジェットIDです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_1001063"></a>FILENAME</h3>
+            <p>このキーワードを設定すると、ファイル名のテキスト領域に、ファイル名の初期値が入ります。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001065"></a>FILTER</h3>
+            <p>このキーワードには、フィルタの種類を決める文字列の配列を設定します。設定しない場合、デフォルトは「All Files」です。選んだフィルタの文字列を含むファイルがすべて、選択の候補として表示されます。「All Files」は、現在のディレクトリのすべてのファイルを返す特別なフィルタです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>言語カタログを使うと、この値を特定の言語の文字列で国際化できます。</p>
+            <p>例:</p>
+            <p class="Code">FILTER=["All Files", ".txt"]</p>
+            <p>フィルタの1つのエントリで、カンマで区切って複数のフィルタの種類を使えます。</p>
+            <p>例:</p>
+            <p class="Code">FILTER=[".jpg, .jpeg", ".txt, .text"]</p>
+            <h3 class="Keyword"><a name="C_854643309_1001072"></a>FIX_FILTER</h3>
+            <p>これを設定すると、ユーザはファイルのフィルタを変更できません。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001074"></a>FRAME</h3>
+            <p>これを設定すると、ウィジェットの周りに枠が描かれます。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001076"></a>IMAGE_FILTER</h3>
+            <p>これを設定すると、フィルタの一覧の最後に「Image Files」のフィルタが追加されます。これを設定し、FILTERを設定しない場合は、「Image Files」だけがフィルタとして表示されます。有効な画像ファイルは、QUERY_IMAGEで判定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001078"></a>MULTIPLE</h3>
+            <p>これを設定すると、ファイル選択の一覧で複数のファイル名を選べるようになります。この場合、ファイル名のテキスト領域は編集できません。/SAVEと/MULTIPLEの両方を指定することはできません。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001080"></a>PATH</h3>
+            <p>このキーワードには、ウィジェットの開始時のパスを設定します。デフォルトは現在のディレクトリです。</p>
+            <h3 class="Keyword"><a name="C_854643309_1024908"></a>SAVE</h3>
+            <p>このキーワードを設定すると、「Open」ボタンの代わりに「Save」ボタンを持つウィジェットを作成します。/SAVEと/MULTIPLEの両方を指定することはできません。</p>
+            <h3 class="Keyword"><a name="C_854643309_1189963"></a>TAB_MODE</h3>
+            <p>このキーワードには、下の表に示す値のいずれかを設定して、<b>Tab</b>キーでウィジェットの階層をどのように移動できるかを決めます。TAB_MODEの設定は、個々のウィジェットで明示的に設定しない限り、下位のベースと子ウィジェットに継承されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無効な（SENSITIVE=0）ウィジェットや、隠れている（MAP=0）ウィジェットには、タブで移動できません。</p>
+            <p>設定できる値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を無効にします。これがデフォルトです。<a href="../docs/creating-idl-programs/creating-applications-in-idl/enhancing_widget_applica.html#widget_techniques_4218446668_142828">TAB_MODEの値の継承</a>で説明しているように、子ウィジェットは親のベースのタブモードを自動的に継承します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>ウィジェットからの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのプラットフォームのウィジェットアプリケーションでは、タブ移動でどのウィジェットにフォーカスを移し、どのウィジェットからフォーカスを外すかは、Motifのライブラリが制御します。UNIXのプラットフォームでウィジェットアプリケーションを実行している場合、TAB_MODEキーワードの値は常に0で、変更しようとしても無視されます。タブ移動の動作はUNIXのプラットフォームによって大きく異なることがあるので、特定の動作がすべてのUNIXのシステムで同じになることを前提にしないでください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001082"></a>UNAME</h3>
+            <p>このキーワードには、コードの中でウィジェットを識別するために使える文字列を設定します。特定の階層の各ウィジェットに名前を関連付けておくと、その名前を使ってウィジェットの階層を検索し、正しいウィジェットIDを取得できます。</p>
+            <p>ウィジェットの階層を照会するには、WIDGET_INFO関数をFIND_BY_UNAMEキーワードとともに使います。FIND_BY_UNAMEキーワードは指定した名前を持つ最初のウィジェットのIDを返すため、UNAMEはウィジェットの階層の中で一意にしてください。</p>
+            <h3 class="Keyword"><a name="C_854643309_1001085"></a>UVALUE</h3>
+            <p>ウィジェットに割り当てる「ユーザ値」です。</p>
+            <h3 class="Keyword"><a name="C_854643309_1024611"></a>WARN_EXIST</h3>
+            <p>このキーワードを設定すると、ユーザが既存のファイルを選んだときに、確認のダイアログを表示します。このキーワードは、「書き込み」のダイアログを作成するときに便利です。デフォルトでは、ファイルが存在するかどうかにかかわらず、どのファイル名も確認なしで受け付けます。</p>
+            <h3><a name="C_854643309_1020221_Keywords_CW_FILESEL__"></a>WIDGET_CONTROLのキーワード</h3>
+            <p>WIDGET_CONTROLの<a href="widget_control.html#W_811389549_680117">GET_UVALUE</a>と<a href="widget_control.html#W_811389549_949285">SET_UVALUE</a>のキーワードを使って、このウィジェットのユーザ値を取得または設定できます。現在選択しているファイル名（MULTIPLEを設定している場合は複数のファイル名）をフルパスで読み込むには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, GET_VALUE=filenames</p>
+            <p>ファイル名の値を設定するには、次のコマンドを使います。</p>
+            <p class="Code">WIDGET_CONTROL, id, SET_VALUE=<i>value</i></p>
+            <p>ここで、<i>value</i>は、ファイル名をフルパスで含むスカラの文字列（または文字列の配列）です。</p>
+            <p>WIDGET_CONTROLとWIDGET_INFOを使った複合ウィジェットの制御について詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/creating_a_compound_widg.html#widget_apps_4063420628_1042476">複合ウィジェットの作成</a>を参照してください。</p>
+            <h2 class="API"><a name="C_854643309_1299043"></a>CW_FILESELが返すウィジェットイベント</h2>
+            <p>CW_FILESELは、選択したファイルの名前、ユーザがファイルの選択の操作を完了したかどうか、使ったファイル名のフィルタを示すイベントを生成します。このウィジェットは、次の定義のイベント構造体を生成します。</p>
+            <p class="Code">Event = {FILESEL_EVENT, ID:0L, TOP:0L, HANDLER:0L,VALUE:'',</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DONE:0L, FILTER:''}</p>
+            <p>IDフィールドは、CW_FILESELウィジェットのウィジェットIDです。TOPフィールドには、トップレベルのウィジェットのウィジェットIDが入ります。HANDLERフィールドは常に0です。VALUEフィールドは、最後に選択したファイル名があれば、それを含む文字列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MULTIPLEを設定していても、VALUEには最後に選択したファイル名だけが入ります。現在選択しているすべてのファイル名を取得するには、WIDGET_CONTROLのGET_VALUEキーワードを使います。</p>
+            <p>DONEフィールドは、次のいずれかです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ユーザがファイルを選んだがダブルクリックしなかった、またはユーザがフィルタを変更した（この場合、VALUEフィールドは空の文字列になります）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ユーザが「Open」/「Save」を押した、またはファイルをダブルクリックした</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>ユーザが「Cancel」を押した</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>FILTERフィールドは、現在のフィルタを含む文字列です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>TAB_MODEキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="dialog_pickfile.html">DIALOG_PICKFILE</a>, <a href="filepath.html">FILEPATH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CW_FILESEL.html">https://www.nv5geospatialsoftware.com/docs/CW_FILESEL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CW_FILESEL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

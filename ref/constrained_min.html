@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONSTRAINED_MIN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CONSTRAINED_MIN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CONSTRAINED_MIN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CONSTRAINED_MIN</h1>
+            <p>CONSTRAINED_MINプロシージャは、次の形の非線形の最適化問題を解きます。</p>
+            <p>次の制約のもとで、gp(X)を最小化または最大化します。</p>
+            <p class="indent">glb<sub><i>i</i></sub> ≤ g<sub><i>i</i></sub>(X) ≤ gub<sub><i>i</i></sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（i = 0,...,nfuns-1、i ≠ p）</p>
+            <p class="indent">xlb<sub class="italic">j</sub> ≤ x<sub class="italic">j</sub> ≤ xub<sub class="italic">j</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;（j = 0,...,nvars-1）</p>
+            <p><i>X</i>は<i>nvars</i>個の変数<i>x</i><sub>0</sub><i>&nbsp;,...,x</i><sub>nvars</sub>-1のベクトルで、<i>G</i>は、すべて<i>X</i>に依存する<i>nfuns</i>個の関数<i>g</i><sub>0&nbsp;</sub><i>,...,g</i><sub>nfuns</sub>-1のベクトルです。これらの関数は、どれも非線形でかまいません。どの境界も無限大でかまわず、どの制約もなくてかまいません。制約がない場合、問題は制約なしの最適化問題として解かれます。このプログラムは、一般化簡約勾配法（Generalized Reduced Gradient Method）でこの形の問題を解きます。参考文献の1～4を参照してください。</p>
+            <p>CONSTRAINED_MINは、各関数<i>g<sub>i</sub></i>の、各変数<i>x<sub>j</sub></i>についての1階偏導関数を使います。これらは、有限差分近似（前進差分または中心差分）で自動的に計算されます。</p>
+            <p>CONSTRAINED_MINは、Windward Technologies, Inc.が提供するGRGアルゴリズムの実装に基づいています。参考文献の11を参照してください。</p>
+            <h2 class="API"><a name="C_854643309_910548"></a>例</h2>
+            <p>この例には、上下に境界のある5つの変数{X0, X1, ..., X4}、2次の目的関数{G3}、上下の境界の両方を持つ3つの2次の制約{G0, G1, G2}があります。Himmelblauの教科書[7]の問題11を参照してください。</p>
+            <p>最小化する関数:</p>
+            <p class="Code">G3 = 5.3578547X2X2 + 0.8356891X0X4 + 37.293239X0 - 40792.141 </p>
+            <p>制約:</p>
+            <p>0 &lt; G0 = 85.334407 + 0.0056858X1X4 + 0.0006262X0X3 - 0.0022053X2X4 &lt; 92</p>
+            <p>90 &lt; G1 = 80.51249 + 0.0071317X1X4 + 0.0029955X0X1 + 0.0021813X2X2 &lt;110</p>
+            <p>20 &lt; G2 = 9.300961 + 0.0047026X2X4 + 0.0012547X0X2 + 0.0019085X2X3 &lt; 25</p>
+            <p>および</p>
+            <p class="Code">78 &lt; X0 &lt; 102 </p>
+            <p class="Code">33 &lt; X1 &lt; 45</p>
+            <p class="Code">27 &lt; X2 &lt; 45 </p>
+            <p class="Code">27 &lt; X3 &lt; 45</p>
+            <p class="Code">27 &lt; X4 &lt; 45</p>
+            <p>この問題は、X = {78, 33, 27, 27, 27}から始めて解きます。この点では制約G2が満たされないため、これは実行不可能な点です。</p>
+            <p>制約関数と目的関数は、HMBL11で評価します。</p>
+            <p class="Code">; Himmelblau Problem 11</p>
+            <p class="Code">; 5 variables and 4 functions</p>
+            <p class="Code">FUNCTION HMBL11, x</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">g = DBLARR(4)</p>
+            <p class="Code">g[0] = 85.334407 + 0.0056858*x[1]*x[4] + 0.0006262*x[0] $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;*x[3] - 0.0022053*x[2]*x[4]</p>
+            <p class="Code">g[1] = 80.51249 + 0.0071317*x[1]*x[4] + 0.0029955*x[0] $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;*x[1] + 0.0021813*x[2]*x[2]</p>
+            <p class="Code">g[2] = 9.300961 + 0.0047026*x[2]*x[4] + 0.0012547*x[0]* $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;x[2] + 0.0019085*x[2]*x[3]</p>
+            <p class="Code">g[3] = 5.3578547*x[2]*x[2] + 0.8356891*x[0]*x[4] $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;+ 37.293239*x[0] - 40792.141</p>
+            <p class="Code">RETURN, g</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Example problem for CONSTRAINED_MIN</p>
+            <p class="Code">; Himmelblau Problem 11</p>
+            <p class="Code">; 5 variables and 3 constraints</p>
+            <p class="Code">; Constraints and objective defined in HMBL11</p>
+            <p class="Code">xbnd   = [[78, 33, 27, 27, 27], [102, 45, 45, 45, 45]]</p>
+            <p class="Code">gbnd   = [[0, 90, 20, 0], [92, 110, 25, 0 ]]</p>
+            <p class="Code">nobj   = 3</p>
+            <p class="Code">gcomp  = 'HMBL11'</p>
+            <p class="Code">title  = 'IDL:  Himmelblau 11'</p>
+            <p class="Code">report = 'hmbl11.txt'</p>
+            <p class="Code">x      = [78, 33, 27, 27, 27]</p>
+            <p class="Code">CONSTRAINED_MIN, x, xbnd, gbnd, nobj, gcomp, inform, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;REPORT = report, TITLE = title</p>
+            <p class="Code">g = HMBL11(x)</p>
+            <p class="Code">; Print minimized objective function for HMBL11 problem:</p>
+            <p class="Code">PRINT, g[nobj]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CONSTRAINED_MIN, <i>X</i>, <i>Xbnd</i>, <i>Gbnd</i>, <i>Nobj</i>, <i>Gcomp</i>, <i>Inform</i> [,&nbsp;<a href="#C_854643309_908210">EPSTOP</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_927415">LIMSER</a>=<i>value</i>] [,&nbsp;/<a href="#C_854643309_927406">MAXIMIZE</a>] [,&nbsp;<a href="#C_854643309_975889">NSTOP</a>=<i>value</i>] [,&nbsp;<a href="#C_854643309_942066">REPORT</a>=<i>filename</i>] [,&nbsp;<a href="#C_854643309_927408">TITLE</a>=<i>string</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X </h3>
+            <p><i>nvars</i>要素のベクトルです。入力では、<i>X</i>には変数の初期値が入ります。出力では、<i>X</i>には、CONSTRAINED_MINが決めた変数の最終的な値が入ります。</p>
+            <h3 class="Argument">Xbnd </h3>
+            <p>変数の境界です。<i>Xbnd</i>は<i>nvars x 2</i>要素の配列です。</p>
+            <ul>
+                <li><i>Xbnd[j,0]</i>は、変数<i>x[j]</i>の下限です。</li>
+                <li><i>Xbnd[j,1]</i>は、変数<i>x[j]</i>の上限です。</li>
+                <li>下限がないことを示すには-1.0e30を、上限がないことを示すには1.0e30を使います。</li>
+            </ul>
+            <h3 class="Argument">Gbnd</h3>
+            <p>制約関数の境界です。<i>Gbnd</i>は<i>nfuns x 2</i>要素の配列です。</p>
+            <ul>
+                <li><i>Gbnd[i,0]</i>は、関数<i>g[i]</i>の下限です。</li>
+                <li><i>Gbnd[i,1]</i>は、関数<i>g[i]</i>の上限です。</li>
+                <li>下限がないことを示すには-1.0e30を、上限がないことを示すには1.0e30を使います。</li>
+            </ul>
+            <p>目的関数の境界は無視されます。0に設定してください。</p>
+            <h3 class="Argument">Nobj</h3>
+            <p>目的関数のインデックスです。</p>
+            <h3 class="Argument">Gcomp</h3>
+            <p>ユーザが用意するIDLの関数の名前を指定するスカラの文字列です。この関数は、変数の値の<i>nvars</i>要素のベクトルの引数<i>x</i>を受け取り、関数の値の<i>nfuns</i>要素のベクトル<i>G</i>を返す必要があります。</p>
+            <h3 class="Argument">Inform </h3>
+            <p>CONSTRAINED_MINが返す終了の状態です。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Informの値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>メッセージ</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>キューン・タッカー条件を満たしました。<br>これは、最適な点が見つかったことを示す最もよい指標です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>NSTOP回連続の反復で、目的関数の変化率がEPSTOPより小さくなりました。下の「キーワード」を参照してください。<br>これは<i>Inform</i>=0ほどよくはありませんが、最適な点が見つかった可能性が高いことを示します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>どの対処法でも、よりよい点が見つかりませんでした。<br>ユーザは、関数と境界の整合性を確認し、場合によってはほかの初期値を試してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>完了した1次元の探索の回数がLIMSERを超えました。下の「キーワード」を参照してください。<br>ユーザは、関数と境界の整合性を確認し、場合によってはほかの初期値を試してください。LIMSERを大きくすると改善することがあります。それには、LIMSER=<i>larger_value</i>を使います。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>目的関数が有界ではありません。</p>
+                            <p>CONSTRAINED_MINは、いくつかのステップにわたって目的関数の劇的な変化を検出しました。これは、目的関数が有界でないことを示すよい指標です。そうでない場合、ユーザは関数と境界の整合性を確認してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>実行可能な点が見つかりません。<br>CONSTRAINED_MINは、実行可能な点を見つけられませんでした。問題が実行可能だと考えられる場合、ユーザは、関数と境界の整合性を確認し、場合によってはほかの初期値を試してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>退化が生じました。<br>返された点は最適に近い可能性があります。ユーザは、関数と境界の整合性を確認し、場合によってはほかの初期値を試してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>関数の値にノイズがあり、滑らかではありません。関数の評価に特異点や誤りがある可能性があります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ユーザの要求により、最適化の処理を終了しました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>9</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>関数の評価の最大回数を超えました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>–1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>致命的なエラーです。<i>nvar</i>s &lt; 0などの条件が生じました。CONSTRAINED_MINは、その条件をレポートに記録して終了しました。この場合、ユーザは入力を修正して、CONSTRAINED_MINを再実行する必要があります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>–2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>致命的なエラーです。レポートファイルを開けませんでした。REPORTキーワードで指定したファイル名を確認し、指定したパスへの書き込み権限があることを確認してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>–3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>致命的なエラーです。<i>Inform</i> = –1と同じですが、この場合はREPORTキーワードが指定されていません。REPORTキーワードを指定してCONSTRAINED_MINを再実行し、レポートファイルでエラーの詳細を確認してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="C_854643309_908210"></a>EPSTOP </h3>
+            <p>このキーワードには、CONSTRAINED_MINの収束の基準を指定します。NSTOP回連続の反復で目的関数の変化率がEPSTOPより小さい場合、プログラムは現在の点を最適とみなします。また、キューン・タッカーの最適性条件がEPSTOPの精度で満たされた場合も、CONSTRAINED_MINは現在の点を最適とみなします。デフォルトはEPSTOP = 1.0e-4です。</p>
+            <h3 class="Keyword"><a name="C_854643309_927415"></a>LIMSER</h3>
+            <p>完了した1次元の探索の回数がLIMSERを超えると、CONSTRAINED_MINは終了してinform = 3を返します。デフォルトはLIMSER = 10000です。</p>
+            <h3 class="Keyword"><a name="C_854643309_927406"></a>MAXIMIZE</h3>
+            <p>デフォルトでは、CONSTRAINED_MINプロシージャは最小化を行います。代わりに最大化を行うには、MAXIMIZEキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="C_854643309_975889"></a>NSTOP </h3>
+            <p>このキーワードには、CONSTRAINED_MINの収束の基準を指定します。NSTOP回連続の反復で目的関数の変化率がEPSTOPより小さい場合、CONSTRAINED_MINは現在の点を最適とみなします。デフォルトはNSTOP = 3です。</p>
+            <h3 class="Keyword"><a name="C_854643309_942066"></a>REPORT </h3>
+            <p>このキーワードには、CONSTRAINED_MINのレポートファイルの名前を指定します。指定したファイルが存在しない場合は作成されます。ファイルを作成できなくても、エラーメッセージは出ないことに注意してください。指定したファイルがすでに存在する場合は上書きされます。デフォルトでは、CONSTRAINED_MINはレポートファイルを作成しません。</p>
+            <h3 class="Keyword"><a name="C_854643309_927408"></a>TITLE </h3>
+            <p>このキーワードには、CONSTRAINED_MINのレポートでの問題のタイトルを指定します。</p>
+            <h2 class="API">参考文献</h2>
+            <p>1. Lasdon, L.S., Waren, A.D., Jain, A., and Ratner, M., “Design and Testing of a Generalized Reduced Gradient Code for Nonlinear Programming”, ACM Transactions on Mathematical Software, Vol. 4, No. 1, March 1978, pp. 34-50.</p>
+            <p>2. Lasdon, L.S. and Waren, A.D., “Generalized Reduced Gradient Software for Linearly and Nonlinearly Constrained Problems”, in “Design and Implementation of Optimization Software”, H. Greenberg, ed., Sijthoff and Noordhoff, pubs, 1979.</p>
+            <p>3. Abadie, J. and Carpentier, J. “Generalization of the Wolfe Reduced Gradient Method to the Case of Nonlinear Constraints”, in Optimization, R. Fletcher (ed.), Academic Press London; 1969, pp. 37-47.</p>
+            <p>4. Murtagh, B.A. and Saunders, M.A. “Large-scale Linearly Constrained Optimization”, Mathematical Programming, Vol. 14, No. 1, January 1978, pp. 41-72.</p>
+            <p>5. Powell, M.J.D., “Restart Procedures for the Conjugate Gradient Method,” Mathematical Programming, Vol. 12, No. 2, April 1977, pp. 241-255.</p>
+            <p>6. Colville, A.R., “A Comparative Study of Nonlinear Programming Codes,” I.B.M. T.R. no. 320-2949 (1968).</p>
+            <p>7. Himmelblau, D.M., Applied Nonlinear Programming, McGraw-Hill Book Co., New York, 1972.</p>
+            <p>8. Fletcher, R., “A New Approach to Variable Metric Algorithms”, Computer Journal, Vol. 13, 1970, pp. 317-322.</p>
+            <p>9. Smith, S. and Lasdon, L.S., Solving Large Sparse Nonlinear Programs Using GRG, ORSA Journal on Computing, Vol. 4, No. 1,Winter 1992, pp. 1-15.</p>
+            <p>10. Luenbuerger, David G., Linear and Nonlinear Programming, Second Edition, Addison-Wesley, Reading Massachusetts, 1984.</p>
+            <p>11. Windward Technologies, GRG2 Users’s Guide, 1997.</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CONSTRAINED_MIN.html">https://www.nv5geospatialsoftware.com/docs/CONSTRAINED_MIN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CONSTRAINED_MIN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

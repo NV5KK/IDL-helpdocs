@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CW_ANIMATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CW_ANIMATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CW_ANIMATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CW_ANIMATE </h1>
+            <p>CW_ANIMATE関数は、関連するルーチンとともに、<i>ピックスマップ</i>と呼ばれる画面外のウィンドウを使って、画像の並びをアニメーションで表示する複合ウィジェットを作成します。表示の速度と方向は、ウィジェットのインターフェイスで調整できます。</p>
+            <p>CW_ANIMATEは、XINTERANIMATEプロシージャが使うグラフィカルなインターフェイスを提供します。ほとんどの場合、アニメーションの表示にはXINTERANIMATEを使うのがよいでしょう。アニメーションウィジェットの複数のインスタンスを同時に実行する必要がある場合は、XINTERANIMATEの代わりにこのウィジェットを使います。複数のアニメーションウィジェットを実行すると、リソースを共有する必要があるため、ウィジェットのインスタンスが1つの場合より画像の表示が遅くなることに注意してください。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>cw_animate.pro</code>にあります。</p>
+            <h3><a name="dg_routines_3604229493_880654"></a>CW_ANIMATEの使い方</h3>
+            <p>XINTERANIMATEと異なり、CW_ANIMATEウィジェットを使うには、アニメーションにする画像を読み込むCW_ANIMATE_LOADと、アニメーションを実行するCW_ANIMATE_RUNの、2つの別々のプロシージャを呼び出す必要があります。代わりに、既存のピックスマップウィンドウのIDのベクトルを指定すると、CW_ANIMATE_LOADを使う必要がなくなります。ピックスマップのベクトルは、通常、前のアニメーションウィジェットに対してCW_ANIMATE_GETPを呼び出して取得します。画像を読み込むと、ピックスマップやバッファから表示中のドローウィジェットに画像をコピーして表示します。</p>
+            <p>詳しくは、<a href="cw_animate_load.html">CW_ANIMATE_LOAD</a>、<a href="cw_animate_run.html">CW_ANIMATE_RUN</a>、<a href="cw_animate_getp.html">CW_ANIMATE_GETP</a>のドキュメントを参照してください。</p>
+            <p>CW_ANIMATEが返すイベントは、ユーザが「End Animation」ボタンをクリックしたことを示すものだけです。親のアプリケーションは、これを合図として、WIDGET_CONTROLでアニメーションウィジェットを破棄してください。ウィジェットを破棄すると、CW_ANIMATE_GETPの呼び出しで保存していない限り、アニメーションで使ったピックスマップも破棄されます。</p>
+            <p>ウィジェットの操作について詳しくは、アニメーションウィジェットのヘルプファイル（ウィジェットの「Help」ボタンをクリックすると表示されます）を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CW_ANIMATE複合ウィジェットに関連するCW_ANIMATE_GETP、CW_ANIMATE_LOAD、CW_ANIMATE_RUNの各ルーチンは、それ自体は複合ウィジェットを作成せず、既存のCW_ANIMATEウィジェットに作用します。</p>
+            <h2 class="API">例</h2>
+            <p>次のイベントハンドラのプロシージャがあるとします。</p>
+            <p class="Code">PRO EHANDLER, EV</p>
+            <p class="Code">WIDGET_CONTROL, /DESTROY, EV.TOP</p>
+            <p class="Code">END</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLのコマンドプロンプトからこのイベントハンドラを作成するときは、<code>.RUN</code>コマンドから始めることを忘れないでください。</p>
+            <p>次のコマンドを入力して、ファイル<code>ABNORM.DAT</code>（人間の心臓の一連の画像）を開き、そこに含まれる画像を配列Hに読み込みます。</p>
+            <p class="Code">OPENR, 1, FILEPATH('abnorm.dat', SUBDIR = ['examples','data'])</p>
+            <p class="Code">H = BYTARR(64, 64, 16, /NOZERO)</p>
+            <p class="Code">READU, 1, H</p>
+            <p class="Code">CLOSE, 1</p>
+            <p class="Code">H = REBIN(H, 128, 128, 16)</p>
+            <p>アニメーションウィジェットのインスタンスを作成し、フレームを読み込みます。CW_ANIMATE_LOADの呼び出しの前にアニメーションウィジェットを表示しているため、フレームは読み込まれるそばから表示されることに注意してください。これにより、ユーザは処理の進み具合がわかります。</p>
+            <p class="Code">base = WIDGET_BASE(TITLE = 'Animation Widget')</p>
+            <p class="Code">animate = CW_ANIMATE(base, 128, 128, 16)</p>
+            <p class="Code">WIDGET_CONTROL, /REALIZE, base</p>
+            <p class="Code">FOR I=0,15 DO CW_ANIMATE_LOAD, animate, FRAME=I, IMAGE=H[*,*,I]</p>
+            <p>後で使うために、ピックスマップウィンドウのIDを保存します。</p>
+            <p class="Code">CW_ANIMATE_GETP, animate, pixmap_vect</p>
+            <p>アニメーションを開始します。</p>
+            <p class="Code">CW_ANIMATE_RUN, animate</p>
+            <p class="Code">XMANAGER, 'CW_ANIMATE Demo', base, EVENT_HANDLER = 'EHANDLER'</p>
+            <p>「End Animation」ボタンを押すと、アプリケーションが終了します。</p>
+            <p>
+                <img src="../img/f8cb9b50f214204e.gif" style="margin-left: 5.99976px;margin-top: 1.12464px;margin-right: 6.000469px;margin-bottom: 1.12536px;" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CW_ANIMATE( <i>Parent</i>, <i>Sizex</i>, <i>Sizey</i>,<i> Nframes</i> [,&nbsp;<a href="#dg_routines_3604229493_880709">MPEG_BITRATE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_880731">MPEG_FORMAT</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_880736">MPEG_QUALITY</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_880740">NO_KILL</a>] [,&nbsp;<a href="#dg_routines_3604229493_880743">OPEN_FUNC</a>=<i>string</i>] [,&nbsp;<a href="#dg_routines_3604229493_880746">PIXMAPS</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_880749">TAB_MODE</a>=value] [,&nbsp;/<a href="#dg_routines_3604229493_880783">TRACK</a>] [,&nbsp;<a href="#dg_routines_3604229493_880786">UNAME</a>=<i>string</i>] [,&nbsp;<a href="#dg_routines_3604229493_880793">UVALUE</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、新しく作成したアニメーションウィジェットのウィジェットIDを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Parent</h3>
+            <p>親ウィジェットのウィジェットIDです。</p>
+            <h3 class="Argument">Sizex</h3>
+            <p>表示する画像の幅（ピクセル単位）です。</p>
+            <h3 class="Argument">Sizey</h3>
+            <p>表示する画像の高さ（ピクセル単位）です。</p>
+            <h3 class="Argument">Nframes</h3>
+            <p>アニメーションのフレーム数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880709"></a>MPEG_BITRATE</h3>
+            <p>このキーワードには、MPEGの動画のビットレートを指定する倍精度浮動小数点数の値を設定します。ビットレートが高いほどMPEGの品質は高くなりますが、ファイルのサイズは大きくなります。有効な値を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>MPEGのバージョン</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>範囲</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>MPEG 1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0.1～104857200.0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>MPEG 2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>0.1～429496729200.0</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このキーワードを0.0（デフォルト）に設定すると、MPEG_QUALITYキーワードに指定した値に基づいて、IDLがBITRATEの値を計算します。返されるMPEG_BITRATEの値は、IDLがMPEG_QUALITYの値から計算した値か、このプロパティに最後に格納されたゼロ以外の有効な値です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEG_BITRATEは、MPEG_QUALITYの値を変えても望む結果が得られない場合にだけ使ってください。使えないMPEGファイルやファイル生成のエラーを避けるため、MPEG_BITRATEの値は、フレームレートの少なくとも数倍に設定することを強くおすすめします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880731"></a>MPEG_FORMAT</h3>
+            <p>このキーワードには、使うMPEGのエンコードの種類を指定するブール値を設定します。</p>
+            <ul>
+                <li>0 = MPEG1（デフォルト）</li>
+                <li>1 = MPEG2</li>
+            </ul>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880736"></a>MPEG_QUALITY</h3>
+            <p>このキーワードには、MPEGのストリームを保存する品質を指定する、0（低品質）～100（高品質）の整数値を設定します。品質の値が高いほど、時間方向の圧縮率が低くなり、動き予測も少なくなるため、MPEGの品質は高くなりますが、ファイルのサイズはかなり大きくなります。品質の値が低いと、MPEGの生成に時間がかかることがあります。デフォルトは50です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEGはJPEG（非可逆）圧縮を使うため、MPEG_QUALITYを最高に設定しても、元の画質は再現できません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880740"></a>NO_KILL</h3>
+            <p>このキーワードを設定すると、アニメーションウィジェットから「End Animation」ボタンを省きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880743"></a>OPEN_FUNC</h3>
+            <p>このキーワードには、アニメーションのデータを読み込む、ユーザが書いた関数の名前を指定するスカラの文字列を設定します。関数を指定すると、アニメーションウィジェットに「Open ...」ボタンが追加されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880746"></a>PIXMAPS</h3>
+            <p>このキーワードを使うと、既存のピックスマップ（画面外のウィンドウ）のIDのベクトルを、アニメーションウィジェットに渡せます。このベクトルは、通常、前のアニメーションウィジェットに対してCW_ANIMATE_GETPを呼び出して取得します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880749"></a>TAB_MODE</h3>
+            <p>このキーワードには、下の表に示す値のいずれかを設定して、<b>Tab</b>キーでウィジェットの階層をどのように移動できるかを決めます。TAB_MODEの設定は、個々のウィジェットで明示的に設定しない限り、下位のベースと子ウィジェットに継承されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>無効な（SENSITIVE=0）ウィジェットや、隠れている（MAP=0）ウィジェットには、タブで移動できません。</p>
+            <p>設定できる値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動も、ウィジェットからの移動も無効にします。これがデフォルトです。<a href="../docs/creating-idl-programs/creating-applications-in-idl/enhancing_widget_applica.html#Specifyi">TAB_MODEの値の継承</a>で説明しているように、子ウィジェットは親のベースのタブモードを自動的に継承します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ウィジェットへの移動と、ウィジェットからの移動を有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ウィジェットへの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>ウィジェットからの移動だけを有効にします。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのプラットフォームのウィジェットアプリケーションでは、タブ移動でどのウィジェットにフォーカスを移し、どのウィジェットからフォーカスを外すかは、Motifのライブラリが制御します。UNIXのプラットフォームでウィジェットアプリケーションを実行している場合、TAB_MODEキーワードの値は常に0で、変更しようとしても無視されます。タブ移動の動作はUNIXのプラットフォームによって大きく異なることがあるので、特定の動作がすべてのUNIXのシステムで同じになることを前提にしないでください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880783"></a>TRACK</h3>
+            <p>このキーワードを設定すると、フレームのスライダが、現在表示しているフレームの番号に追従します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880786"></a>UNAME </h3>
+            <p>このキーワードには、コードの中でウィジェットを識別するために使える文字列を設定します。特定の階層の各ウィジェットに名前を関連付けておくと、その名前を使ってウィジェットの階層を検索し、正しいウィジェットIDを取得できます。</p>
+            <p>ウィジェットの階層を照会するには、WIDGET_INFO関数をFIND_BY_UNAMEキーワードとともに使います。FIND_BY_UNAMEキーワードは指定した名前を持つ最初のウィジェットのIDを返すため、UNAMEはウィジェットの階層の中で一意にしてください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_880793"></a>UVALUE</h3>
+            <p>ウィジェットに割り当てる「ユーザ値」です。</p>
+            <h3><a name="dg_routines_3604229493_880797"></a>WIDGET_CONTROLとWIDGET_INFOのキーワード</h3>
+            <p>ほとんどの複合ウィジェットが返すウィジェットIDは、実際には複合ウィジェットのベースウィジェットのIDです。そのため、WIDGET_CONTROLルーチンとWIDGET_INFOルーチンのキーワードのうち、ベースウィジェットに影響するものやベースウィジェットの情報を返すものの多くは、複合ウィジェットでも使えます。</p>
+            <p><a href="widget_control.html">WIDGET_CONTROL</a>と<a href="widget_info.html">WIDGET_INFO</a>を使った複合ウィジェットの制御について詳しくは、<a href="../docs/creating-idl-programs/creating-applications-in-idl/creating_a_compound_widg.html">複合ウィジェットの作成</a>を参照してください。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_880810"></a>CW_ANIMATEウィジェットが返すウィジェットイベント</h2>
+            <p>このウィジェットが返すイベントは、ユーザがDONEボタンを押したことを示すものだけです。親のアプリケーションは、これを合図として、<a href="widget_control.html">WIDGET_CONTROL</a>でアニメーションウィジェットを破棄してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>TAB_MODEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MPEG_BITRATE、MPEG_FORMAT、MPEG_QUALITYのキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cw_animate_load.html">CW_ANIMATE_LOAD</a>, <a href="cw_animate_run.html">CW_ANIMATE_RUN</a>, <a href="cw_animate_getp.html">CW_ANIMATE_GETP</a>, <a href="xinteranimate.html">XINTERANIMATE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CW_ANIMATE.html">https://www.nv5geospatialsoftware.com/docs/CW_ANIMATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CW_ANIMATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

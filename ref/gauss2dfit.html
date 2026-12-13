@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAUSS2DFIT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GAUSS2DFIT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GAUSS2DFIT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_197913"></a><a name="G_845992557_23241"></a>GAUSS2DFIT </h1>
+            <p>GAUSS2DFIT関数は、直線的なグリッド上のデータに、2次元の楕円のガウス関数の式を当てはめます。グリッド上のデータの集合<i>Z</i> = <i>F</i>(<i>x, y</i>)が与えられたとき、</p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/3b607d67d6d5cb83.jpg" alt="">
+            </p>
+            <p>楕円の関数は次のとおりです。</p>
+            <p>
+                <img src="../img/7f6d5d7ce569b8ff.jpg" alt="">
+            </p>
+            <p>回転した座標系は、次のように定義されます。</p>
+            <p>
+                <img src="../img/8401ab444b1e6e6a.jpg" style="mc-float: center;" alt="">
+                
+            </p>
+            <p>
+                <img src="../img/9d54e12cf2e1504e.jpg" alt="">
+            </p>
+            <p>楕円<i>U</i>のパラメータは次のとおりです。</p>
+            <ul>
+                <li>軸の長さは、回転前のX軸とY軸の方向にそれぞれ2<i>a</i>と2<i>b</i>です。</li>
+                <li>中心は(<i>h, k</i>)です。</li>
+                <li>X軸から<i>時計回り</i>に<i>T</i>ラジアン回転しています。</li>
+            </ul>
+            <p>回転はオプションで、強制的に0にすることもできます。その場合、楕円の長軸と短軸はX軸とY軸に平行になります。</p>
+            <h3><a name="G_845992557_199847_PageTOC_GAUSS2DFIT_"></a>使用する手順とその他の注意</h3>
+            <p>まず<i>Z</i>を平滑化し、それぞれ最大値または最小値を求めることで、山または谷を見つけます。次に、山または谷を通る行と列にGAUSSFITを適用して、XとYの方向のガウス関数のパラメータを推定します。最後に、CURVEFITを使って、2次元のガウス関数をデータに当てはめます。</p>
+            <p>当てはめる2次元の配列には、山または谷全体が、少なくとも半値幅の5～8倍の範囲まで含まれるようにしてください。そうしないと、曲線の当てはめが収束しないことがあります。</p>
+            <p>これは計算量の多いルーチンです。必要な時間は、<i>Z</i>の要素数にほぼ比例します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>gauss2dfit.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GAUSS2DFIT( <i>Z</i>, <i>A</i> [,&nbsp;<i>X</i>, <i>Y</i>]
+			[,&nbsp;<a href="#FITA">FITA</a>=<i>vector</i>]
+			[,&nbsp;<a href="#MASK">MASK</a>=<i>array</i>]
+			[,&nbsp;/<a href="#G_845992557_199709">NEGATIVE</a>]
+			[,&nbsp;/<a href="#G_845992557_199711">TILT</a>]
+			)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、<i>Z</i>と同じ次元の2次元の配列で、<i>X</i>と<i>Y</i>の各値で評価した関数<i>F(x, y)</i>を含みます。当てはめの係数は、引数<i>A</i>で返されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Z</h3>
+            <p>従属変数。<i>Z</i>は、次元が(<i>N<sub>x</sub></i><i>, N<sub>y</sub></i>)の2次元の配列にしてください。配列のグリッドは直線的でなければなりません。</p>
+            <h3 class="Argument">A</h3>
+            <p>当てはめの係数を受け取る名前付き変数。<i>A</i>は、当てはめた関数の係数を含む7要素のベクタとして返されます。上の説明との関係では、7つの要素の意味は次のとおりです。</p>
+            <ul>
+                <li><i>A</i>[0] = <i>A</i><sub>0</sub> = 定数項</li>
+                <li><i>A</i>[1] = <i>A</i><sub>1</sub> = スケール係数</li>
+                <li><i>A</i>[2] = <i>a</i> = X方向のガウス関数の幅</li>
+                <li><i>A</i>[3] = <i>b</i> = Y方向のガウス関数の幅</li>
+                <li><i>A</i>[4] = <i>h</i> = 中心のXの位置</li>
+                <li><i>A</i>[5] = <i>k</i> = 中心のYの位置</li>
+                <li><i>A</i>[6] = <i>T</i> = <i>Theta</i>。X軸からの楕円の<i>反時計回り</i>の回転（ラジアン単位）</li>
+            </ul>
+            <h3 class="Argument">X</h3>
+            <p><i>Z </i>のXの値を含む、<i>N<sub>x</sub></i>個の要素のオプションのベクタ（つまり、<i>X<sub>i</sub></i>は<i>Z<sub>i,j</sub></i>のXの値です）。この引数を省略すると、Xについて規則的なグリッドとみなし、<i>Z<sub>i,j </sub></i>のXの位置は<i>i</i>になります。</p>
+            <h3 class="Argument">Y</h3>
+            <p>ZのYの値を含む、<i>N<sub>y</sub></i>個の要素のオプションのベクタ（つまり、<i>Y<sub>j </sub></i>は<i>Z<sub>i,j</sub></i>のYの値です）。この引数を省略すると、Yについて規則的なグリッドとみなし、<i>Z<sub>i,j </sub></i>のYの位置は<i>j</i>になります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">FITA<a name="FITA"></a></h3>
+            <p>このキーワードには、<i>A</i>と同じ要素数のベクタを設定します。固定するパラメータには0を、当てはめる<i>A</i>の要素には0以外の値を入れます。FITAを指定しない場合は、すべてのパラメータを固定しないものとみなします。</p>
+            <h3 class="Keyword">MASK<a name="MASK"></a></h3>
+            <p>このキーワードには、<i>N<sub>x</sub></i> x <i>N<sub>y</sub></i>の次元の2次元の配列を設定します。有効なデータ点には1を、欠損したデータ点には0を入れます。デフォルトでは、すべてのデータ点を当てはめに使います。</p>
+            <h3 class="Keyword"><a name="G_845992557_199709"></a><a name="G_845992557_199709_Keywords_GAUSS2DFIT__"></a>NEGATIVE</h3>
+            <p>このキーワードを設定すると、当てはめるガウス関数を（吸収線のような）谷とみなします。デフォルトでは、山を当てはめます。</p>
+            <h3 class="Keyword"><a name="G_845992557_199711"></a><a name="G_845992557_199711_Keywords_GAUSS2DFIT__"></a>TILT</h3>
+            <p>このキーワードを設定すると、楕円の長軸と短軸の向きを制限しません。デフォルトでは、楕円の軸はX軸とY軸に平行でなければなりません。そのため、デフォルトの場合、<i>A</i>[6]は常に0として返されます。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、2次元のガウス関数を作成し、ランダムなノイズと、いくつかの不良なデータ点を加えてから、GAUSS2DFITを適用します。</p>
+            <p>
+                <img src="../img/cca3eb067dd976e2.png" style="float: right;" alt="">
+            </p>
+            <p class="Code">; Create X and Y arrays:</p>
+            <p class="Code">nx = 128L</p>
+            <p class="Code">ny = 100L</p>
+            <p class="Code">X = FINDGEN(nx) # REPLICATE(1.0, ny)</p>
+            <p class="Code">Y = REPLICATE(1.0, nx) # FINDGEN(ny)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define input function parameters:</p>
+            <p class="Code">aAxis = nx/6.</p>
+            <p class="Code">bAxis = ny/10.</p>
+            <p class="Code">h = 0.5*nx</p>
+            <p class="Code">k = 0.6*ny</p>
+            <p class="Code">tilt = 30*!PI/180</p>
+            <p class="Code">A = [ 5., 10., aAxis, bAxis, h, k, tilt]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create an ellipse:</p>
+            <p class="Code">xprime = (X - h)*cos(tilt) - (Y - k)*sin(tilt)</p>
+            <p class="Code">yprime = (X - h)*sin(tilt) + (Y - k)*cos(tilt)</p>
+            <p class="Code">U = (xprime/aAxis)^2 + (yprime/bAxis)^2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create gaussian Z with random noise:</p>
+            <p class="Code">Zideal = A[0] + A[1] * EXP(-U/2)</p>
+            <p class="Code">Z = Zideal + RANDOMN(seed, nx, ny)</p>
+            <p class="Code">B = []  ; clear out the variable</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make about 20% of the points be "bad" data.</p>
+            <p class="Code">bad = WHERE(RANDOMU(1, nx, ny) gt 0.8)</p>
+            <p class="Code">Z[bad] = 999</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the mask of the bad data points.</p>
+            <p class="Code">mask = REPLICATE(1, nx, ny)</p>
+            <p class="Code">mask[bad] = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;***** Fit the function *****</p>
+            <p class="Code">yfit = GAUSS2DFIT(Z, B, /TILT, MASK=mask)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Report results:</p>
+            <p class="Code">PRINT, 'Should be: ', STRING(A, FORMAT='(6f10.4)')</p>
+            <p class="Code">PRINT, 'Is: ', STRING(B, FORMAT='(6f10.4)')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create an array with our fitted results</p>
+            <p class="Code">xprime = (X - B[4])*cos(B[6]) - (Y - B[5])*sin(B[6])</p>
+            <p class="Code">yprime = (X - B[4])*sin(B[6]) + (Y - B[5])*cos(B[6])</p>
+            <p class="Code">Ufit = (xprime/B[2])^2 + (yprime/B[3])^2</p>
+            <p class="Code">Zfit = B[0] + B[1] * EXP(-Ufit/2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results. The black dots are missing data.</p>
+            <p class="Code">im = IMAGE(BYTSCL(Z, MAX=20), RGB_TABLE=40, LAYOUT=[1,1,1])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Contour plot of the fit.</p>
+            <p class="Code">c = CONTOUR(Zfit, /OVERPLOT, C_THICK=[4], COLOR='red')</p>
+            <p class="Code">
+                <br>
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>FITAキーワードとMASKキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="comfit.html">COMFIT</a>, <a href="gaussfit.html">GAUSSFIT</a>, <a href="poly_fit.html#P_817877613_753815">POLY_FIT</a>, <a href="regress.html#R_822202989_1102676">REGRESS</a>, <a href="sfit.html#S_820040301_36073">SFIT</a>, <a href="svdfit.html#S_820040301_154010">SVDFIT</a>, IDLのインストール先の<code>help/pdf</code>ディレクトリにある「Curve and Surface Fitting」（Using IDLの第7章）</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GAUSS2DFIT.html">https://www.nv5geospatialsoftware.com/docs/GAUSS2DFIT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GAUSS2DFIT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

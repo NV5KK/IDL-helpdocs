@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAUSS_SMOOTH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GAUSS_SMOOTH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GAUSS_SMOOTH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">GAUSS_SMOOTH</h1>
+            <p>GAUSS_SMOOTH関数は、ガウスカーネルを使って平滑化を行います。ガウスぼかしとも呼ばれ、一般に画像のノイズや細部を減らすのに使われます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Create test grid</p>
+            <p class="Code">x = 200 &amp; y = 200</p>
+            <p class="Code">img = FLTARR(x,y)</p>
+            <p class="Code">index = LINDGEN(LONG(x)*LONG(y))</p>
+            <p class="Code">img[WHERE(index MOD 20 LT 9)] += 125</p>
+            <p class="Code">img[WHERE(index/y MOD 10 LT 9)] += 125</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display image</p>
+            <p class="Code">im1 = IMAGE(img, LAYOUT=[3,1,1], MIN_VALUE=0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Smooth image and display</p>
+            <p class="Code">img2 = GAUSS_SMOOTH(img ,2)</p>
+            <p class="Code">im2 = IMAGE(img2, /CURRENT, LAYOUT=[3,1,2], MIN_VALUE=0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Smooth image using an edge keyword and display</p>
+            <p class="Code">img3 = GAUSS_SMOOTH(IMG, 2, /EDGE_TRUNCATE)</p>
+            <p class="Code">im3 = IMAGE(img3, /CURRENT, LAYOUT=[3,1,3], MIN_VALUE=0)</p>
+            <p>&nbsp;</p>
+            <p>
+                <img src="../img/bc8fe20f46eca11e.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= GAUSS_SMOOTH (<i>Data</i> [, <i>Sigma</i>] [, /<a href="#EDGE_MIR">EDGE_MIRROR</a> | /<a href="#EDGE_TRU">EDGE_TRUNCATE</a> | /<a href="#EDGE_WRA">EDGE_WRAP</a> | /<a href="#EDGE_ZER">EDGE_ZERO</a>]  [, <a href="#KERNEL">KERNEL</a>=<i>value</i>] [, /<a href="#NAN">NAN</a>[, <a href="#MISSING">MISSING</a>=<i>value</i>]] [, <a href="#SIGMA">WIDTH</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>入力データと同じサイズとタイプの、平滑化したデータの配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>入力データ。データは1次元または2次元の配列でなければなりません。</p>
+            <h3 class="Argument">Sigma</h3>
+            <p>ガウスカーネルの計算に使う標準偏差の値。<i>Sigma </i>はスカラでも2要素のベクタでもかまいません。<i>Sigma </i>がスカラの場合は、長さが1より大きい各次元に同じsigmaの値を適用します（長さ1の次元は飛ばします）。<i>Sigma </i>がベクタの場合は、<i>Sigma </i>の各要素で、<i>Data</i>の各次元のsigmaの値を指定します。WIDTHキーワードを設定しない限り、カーネルの幅は<i>Sigma </i>によって、各次元でカーネルがおよそ標準偏差の3倍を含むように決まります。<i>Sigma </i>を指定しない場合は、デフォルト値の1.0を使います。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="EDGE_MIR"></a>EDGE_MIRROR</h3>
+            <p>このキーワードを設定すると、端で<i>Data </i>の添字を鏡像のように反転させて、<i>Data </i>の端にある要素の値を計算します。EDGE_*キーワードをどれも設定しない場合、カーネルが端からはみ出す位置では、<i>Result </i>の値は0に設定されます。</p>
+            <h3 class="Keyword"><a name="EDGE_TRU"></a>EDGE_TRUNCATE</h3>
+            <p>このキーワードを設定すると、端で<i>Data </i>の添字を繰り返して、<i>Data </i>の端にある要素の値を計算します。EDGE_*キーワードをどれも設定しない場合、カーネルが端からはみ出す位置では、<i>Result </i>の値は0に設定されます。</p>
+            <h3 class="Keyword"><a name="EDGE_WRA"></a>EDGE_WRAP</h3>
+            <p>このキーワードを設定すると、端で<i>Data </i>の添字を折り返して、<i>Data </i>の端にある要素の値を計算します。EDGE_*キーワードをどれも設定しない場合、カーネルが端からはみ出す位置では、<i>Result </i>の値は0に設定されます。</p>
+            <h3 class="Keyword"><a name="EDGE_ZER"></a>EDGE_ZERO</h3>
+            <p>このキーワードを設定すると、端の外側の<i>Data </i>の値を0とみなして、<i>Data </i>の端にある要素の値を計算します。EDGE_*キーワードをどれも設定しない場合、カーネルが端からはみ出す位置では、<i>Result </i>の値は0に設定されます。</p>
+            <h3 class="Keyword"><a name="KERNEL"></a>KERNEL</h3>
+            <p>このキーワードに名前付き変数を設定すると、使用したガウスカーネルが返されます。このカーネルとカーネルの合計をスケール係数としてCONVOLを呼び出すと、GAUSS_SMOOTHを呼び出したのと同じ結果が得られます。</p>
+            <h3 class="Keyword"><a name="MISSING"></a>MISSING</h3>
+            <p>このキーワードには、カーネルの中に有効な点がない要素に返す数値を設定します。デフォルト値は、バイト型または整数型の入力では0、浮動小数点の入力ではNaNです。このキーワードは、NANキーワードを設定した場合にだけ使われます。</p>
+            <h3 class="Keyword"><a name="NAN"></a>NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEEの浮動小数点値<i>NaN</i>または<i>Infinity </i>があるかどうかを確認します。値が<i>NaN</i>または<i>Infinity </i>の要素は、欠損データとして扱われます。隣接する要素を計算するとき、欠損データは無視されます。<i>Result</i>では、欠損した要素は、カーネルの中のほかのすべての有効な点から計算した値に置き換えられます。カーネルの中のすべての点が欠損している場合、その点の結果はMISSINGキーワードで決まります。</p>
+            <h3 class="Keyword"><a name="SIGMA"></a>WIDTH</h3>
+            <p>平滑化のウィンドウの幅。この値を使うと、<i>Sigma</i>から計算した値を上書きできます。<i>Width </i>はスカラでも2要素のベクタでもかまいません。<i>Width </i>がスカラの場合は、長さが1より大きい各次元に同じ幅を適用します（長さ1の次元は飛ばします）。<i>Width </i>がベクタの場合は、<i>Width </i>の各要素で、<i>Data</i>の各次元の平滑化の幅を指定します。<i>Width </i>の値は、対応する<i>Data </i>の次元より小さくなければなりません。<i>Width </i>の値が偶数の場合は、代わりに<i>Width</i>+1が使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Width </i>の値が0または1の場合は、平滑化しません。ただし、NANキーワードを設定した場合は、<i>Data </i>の中のNaNの値は欠損データとして扱われ、置き換えられます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>多次元の配列の場合、平滑化したくない次元については、Widthのベクタで幅を1に設定してください。</p>
+            <h2 class="API">バージョン履歴&nbsp;</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="gauss2dfit.html">GAUSS2DFIT,</a><a href="gaussfit.html">GAUSSFIT</a>, <a href="gaussint.html">GAUSSINT,</a><a href="gauss_cvf.html">GAUSS_CVF,</a><a href="gauss_pdf.html">GAUSS_PDF</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GAUSS_SMOOTH.html">https://www.nv5geospatialsoftware.com/docs/GAUSS_SMOOTH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GAUSS_SMOOTH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

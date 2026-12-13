@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOLDERWATCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FOLDERWATCH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FOLDERWATCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">FOLDERWATCH</h1>
+            <p>IDLのフォルダ監視の仕組みは、フォルダの変更を監視し、変更が起きるたびにユーザ定義のコールバックを呼び出します。これにより、IDLのプログラマは、指定した「ホットフォルダ」を監視し、特定の条件（フォルダへのファイルの追加、ファイルの変更、フォルダからのファイルの削除など）が満たされたときに処理を行う「バッチ」クライアントを作成できます。</p>
+            <ul>
+                <li>FolderWatchがディレクトリを確認するあいだにファイルが追加されてから削除された場合、IDLは「イベント」に気付かず、内容の変更を報告しません。</li>
+                <li>非常に大きなディレクトリでは、確認に数秒かかることがあります。確認のあいだ、IDLの実行は中断されます。</li>
+                <li>フォルダの監視は、PROのコードの実行に割り込みます。</li>
+                <li>ディレクトリを監視する場合、FOLDERWATCHは「追加」と「削除」の通知だけを発行します。フォルダが変更されたと報告されることはありません。</li>
+            </ul>
+            <h3>メソッドとその他の情報</h3>
+            <ul>
+                <li><a href="#FolderWa">FolderWatch::Init</a>（監視するフォルダを初期化します）</li>
+                <li><a href="#FolderWa4">FolderWatch::Check</a>（フォルダを強制的に確認します）</li>
+                <li><a href="#FolderWa2">FolderWatch::Start</a>（フォルダの監視を開始します）</li>
+                <li><a href="#FolderWa3">FolderWatch::Stop</a>（フォルダの監視を停止します）</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>この例では、現在の作業ディレクトリとそのサブディレクトリにあるファイルを監視し、どのファイルがどのように変更されたかを出力します。</p>
+            <p class="Code">;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;</p>
+            <p class="Code">;;</p>
+            <p class="Code">;; Callback</p>
+            <p class="Code">;;</p>
+            <p class="Code">;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">pro MyCallback, obj, data</p>
+            <p class="Code">COMPILE_OPT IDL2</p>
+            <p class="Code">ret = "The file "</p>
+            <p class="Code">ret += data.file</p>
+            <p class="Code">ret += " has been "</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">if data.added then ret += "added to"</p>
+            <p class="Code">if data.modified then ret += "modified in"</p>
+            <p class="Code">if data.removed then ret += "removed from"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">ret += " the working directory. "</p>
+            <p class="Code">ret += strtrim(obj.user_data,2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, ret</p>
+            <p class="Code">end</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;</p>
+            <p class="Code">;;</p>
+            <p class="Code">;; MAIN</p>
+            <p class="Code">;;</p>
+            <p class="Code">;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">COMPILE_OPT IDL2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get working directory</p>
+            <p class="Code">CD, current=c</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">f = FOLDERWATCH( c, 'MyCallback', user_data="HURRAY!", /RECURSIVE )</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">end</p>
+            <p>この例では、現在の作業ディレクトリ（とサブディレクトリ）のすべてのファイルを監視し、どのファイルがどのように変更されたかを出力します。</p>
+            <h1 class="ObjMethod"><a name="FolderWa"></a>FolderWatch::Init</h1>
+            <p>FolderWatch::Initメソッドは、FolderWatchオブジェクトを初期化します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FolderWatchオブジェクトを作成すると、自動的に監視が始まります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj </i>= FolderWatch.Init( <i>Folder</i>, <i>Callback</i> [, /<a href="#ADDED">ADDED</a>] [, /<a href="#MODIFIED">MODIFIED</a>] [, /<a href="#REMOVED">REMOVED</a>] [, <a href="#FREQUENC">FREQUENCY</a>=<i>value</i>] [/<a href="#RECURSIV">RECURSIVE</a>] [, <a href="#USER_DAT">USER_DATA</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>FolderWatchタイプのオブジェクトを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Folder</h3>
+            <p>監視するフォルダのパスを示す文字列。必須です。</p>
+            <h3 class="Argument">Callback</h3>
+            <p>指定したイベントが起きたときにIDLが呼び出すプロシージャの名前を指定する文字列の値。必須です。Callbackは、ファイルが変更されるたびに呼び出されます（つまり、一定の時間内に起きたすべての変更を配列で受け取るCallbackが1回だけ呼び出されるのではなく、ファイルの変更ごとに1回ずつ呼び出されます）。</p>
+            <p>コールバックは、次のシグネチャを持つ必要があります。</p>
+            <p>PRO <i>Name</i> <i>, Obj</i> [, <i>data</i>]</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>タイプコード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>Name</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ルーチンの名前。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><i>Obj</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>FolderWatchオブジェクトへの参照。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>data</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>Structure</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>次のフィールドを持つIDLFolderWatchInfo構造体。必須です。</p>
+                            <ul>
+                                <li>file: 変更されたファイルの完全修飾パス</li>
+                                <li>added: ブール値。ファイルが追加された場合は1に設定されます。</li>
+                                <li>removed: ブール値。ファイルが削除された場合は1に設定されます。</li>
+                                <li>modified: ブール値。ファイルが変更された場合は1に設定されます。</li>
+                            </ul>
+                            <p>どのファイルがどのように変更されたかを判断するのに使います。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ADDED"></a>ADDED</h3>
+            <p>このオプションのキーワードを設定すると、監視するフォルダにファイルが追加されたときにCallbackを呼び出します。ADDED、MODIFIED、REMOVEDのどれも指定しない場合は、すべてが設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ADDEDを指定すると、MODIFIEDとREMOVEDは設定されません。</p>
+            <h3 class="Keyword"><a name="MODIFIED"></a>MODIFIED</h3>
+            <p>このオプションのキーワードを設定すると、監視するフォルダのファイルが変更されたときにCallbackを呼び出します。ADDED、MODIFIED、REMOVEDのどれも指定しない場合は、すべてが設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MODIFIEDを指定すると、ADDEDとREMOVEDは設定されません。</p>
+            <h3 class="Keyword"><a name="REMOVED"></a>REMOVED</h3>
+            <p>このオプションのキーワードを設定すると、監視するフォルダからファイルが削除されたときにCallbackを呼び出します。ADDED、MODIFIED、REMOVEDのどれも指定しない場合は、すべてが設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>REMOVEDを指定すると、ADDEDとMODIFIEDは設定されません。</p>
+            <h3 class="Keyword"><a name="FREQUENC"></a>FREQUENCY</h3>
+            <p>このオプションのキーワードには、ファイルのその後の変更についてフォルダを確認するまでの待ち時間を秒数で設定します。デフォルトは1で、倍精度の数です。</p>
+            <h3 class="Keyword"><a name="RECURSIV"></a>RECURSIVE</h3>
+            <p>このオプションのキーワードを設定すると、ディレクトリとサブディレクトリのすべてのファイルを監視します。デフォルトでは再帰的には監視しません。</p>
+            <h3 class="Keyword"><a name="USER_DAT"></a>USER_DATA</h3>
+            <p>Callback関数に渡すオプションのデータ。渡されるデータは、元のデータのコピーです。USER_DATAを指定しない場合、コールバックは<code>!NULL</code>を受け取ります。USER_DATAには、IDLの有効な任意の値を指定できます。有効なIDLの値の例には、定数、変数、式、配列などがあります。</p>
+            <h1 class="ObjMethod"><a name="FolderWa4"></a>FolderWatch::Check</h1>
+            <p>このメソッドを使うと、指定したディレクトリの変更をIDLに強制的に確認させます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、フォルダの監視の処理を開始も停止もしません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Obj</i>.Check</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="FolderWa2"></a>FolderWatch::Start</h1>
+            <p>このメソッドを使うと、フォルダの監視を開始します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FolderWatchオブジェクトを作成すると、自動的に監視が始まります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Obj</i>.Start</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="FolderWa3"></a>FolderWatch::Stop</h1>
+            <p>このメソッドを使うと、指定したフォルダの監視を停止します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.Stop</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2>バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 47px;" class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FOLDERWATCH.html">https://www.nv5geospatialsoftware.com/docs/FOLDERWATCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FOLDERWATCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

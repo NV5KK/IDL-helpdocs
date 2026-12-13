@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOR | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FOR.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FOR.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="F_848155245_852430"></a><a name="F_848155245_37952"></a>FOR </h1>
+            <p>FORステートメントは、変数を繰り返しのたびに増加または減少させながら、条件が満たされるまで、1つ以上のステートメントを繰り返し実行します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">FOR <i>variable</i> = <i>init</i>, <i>limit</i> [,&nbsp;<i>Increment</i>] DO <i>statement</i></p>
+            <p>または</p>
+            <p class="Syntax">FOR <i>variable</i> = <i>init</i>, <i>limit </i>[,&nbsp;<i>Increment</i>] DO BEGIN</p>
+            <p class="Syntax">&nbsp;&nbsp;&nbsp;<i>statements</i></p>
+            <p class="Syntax">ENDFOR</p>
+            <h2 class="API">ループ変数のデータタイプ</h2>
+            <p>デフォルトでは、インデックス変数のデータタイプは初期値のタイプで決まります。ただし、2つ目の式（ループの上限）の値が、初期値のタイプの整数の最大値より大きい場合は、インデックス変数は自動的により大きなタイプに格上げされます。次に例を示します。</p>
+            <p class="Code">FOR I=0,32000 DO J = I</p>
+            <p class="Code">HELP, I</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FOR I=0,33000 DO J = I</p>
+            <p class="Code">HELP, I</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FOR I=0,33000.0 DO J = I</p>
+            <p class="Code">HELP, I</p>
+            <p>IDLの出力:</p>
+            <p class="Code">I&nbsp;&nbsp;             INT       &nbsp;&nbsp;&nbsp;=    32001</p>
+            <p class="Code">I&nbsp;&nbsp;              LONG      &nbsp;=        33001</p>
+            <p class="Code">I               &nbsp;&nbsp;FLOAT     =       33001.0</p>
+            <p>1つ目のケースでは、ループの上限が短整数型の範囲-32768～32767に収まっているので、ループ変数のタイプはINTになります。2つ目と3つ目のケースでは、ループの上限が32767より大きいので、ループ変数は自動的にLONG型またはFLOAT型に格上げされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ループの中でインデックス変数のデータタイプを変更することはできず、エラーになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>初期値が符号なし整数型（BYTE、UINT、ULONG、ULONG64など）の場合、インデックス変数は自動的には格上げされません。代わりに、ループの上限がその符号なし整数型に変換されます。ループの上限がその符号なし整数型の最大値より大きい場合は、変換したときに上限の値が折り返されるため、ループが早く終わってしまうことがあるので注意してください。次に例を示します。</p>
+            <p class="Code">FOR i=0b,257 DO PRINT, i </p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">0</p>
+            <p class="Code">1</p>
+            <p class="Code">&nbsp;</p>
+            <p>整数257はバイト型に変換されて値1bになるので、ループは2回実行されます。</p>
+            <p class="Code">&nbsp;</p>
+            <h2 class="API">不変式を避ける</h2>
+            <p>FORループを使うときは、不変式を避けることで、プログラムの効率を上げられます。ループの中で値が変わらない式は、ループの外に移すべきです。たとえば、次のループでは、</p>
+            <p class="Code">FOR I = 0, N - 1 DO arr[I, 2*J-1] = ...,</p>
+            <p>式(2*J-1)は不変なので、ループに入る前に1回だけ評価するべきです。</p>
+            <p class="Code">temp = 2*J-1</p>
+            <p class="Code">FOR I = 0, N-1 DO arr[I, temp] = ....</p>
+            <h2 class="API"><a name="prog_control_2688138422_710114"></a><a name="prog_control_2688138422_77572"></a>増分が1のFORステートメント</h2>
+            <p>暗黙の増分が1のFORステートメントは、次のように書きます。</p>
+            <p class="Code">FOR <i>Variable</i> = <i>Expression</i>, <i>Expression</i> DO <i>Statement</i></p>
+            <p>FORの後の変数をインデックス変数と呼び、1つ目の式の値に設定されます。対象のステートメントが実行され、インデックス変数が2つ目の式より大きくなるまで、インデックス変数が1ずつ増やされます。この2つ目の式を上限の式と呼びます。複素数の上限の式と増分の式は、浮動小数点型に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>Note: </i></span></span>&nbsp;</p>
+            <h3>例: 増分が1のFORステートメント</h3>
+            <p>単純なFORステートメント:</p>
+            <p class="Code">FOR I = 1, 4 DO PRINT, I, I^2</p>
+            <p>このステートメントは、次のように出力します。</p>
+            <p class="Code">1 &nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">2 &nbsp;&nbsp;&nbsp;4</p>
+            <p class="Code">3 &nbsp;&nbsp;&nbsp;9</p>
+            <p class="Code">4 &nbsp;&nbsp;16</p>
+            <p>インデックス変数Iは、まず値が1の整数の変数に設定されます。PRINTプロシージャの呼び出しが実行され、インデックスが1増やされます。これを、Iの値が4より大きくなるまで繰り返し、その時点で、FORステートメントの次のステートメントから実行が続きます。</p>
+            <p>次の例では、FORステートメントの対象として、（単一のステートメントではなく）ブロック構造を使っています。この例は、度数密度のヒストグラムを計算する一般的な処理です（なお、IDLには<a href="histogram.html">HISTOGRAM</a>関数があります）。</p>
+            <p class="Code">FOR K = 0, N - 1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;C = A[K]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;HIST(C) = HIST(C)+1</p>
+            <p class="Code">ENDFOR</p>
+            <p>次の例は、インデックスと上限の式が浮動小数点のFORステートメントです。Xは浮動小数点の変数に設定され、値(1.5, 2.5, ..., 10.5)を順にとります。</p>
+            <p class="Code">FOR X = 1.5, 10.5 DO S = S + SQRT(X)</p>
+            <p>インデックスの変数と式には、整数、ロング整数、浮動小数点、倍精度を使えます。インデックス変数のタイプは、「=」の後の1つ目の式のタイプで決まります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IEEEの浮動小数点数は厳密ではないので、浮動小数点のインデックスを使うと、「無限ループ」などの問題が起きることがあります。この問題は、CとFORTRANのプログラミング言語でも起こります。浮動小数点数について詳しくは、<a href="../docs/creating-idl-programs/components-of-the-idl-language/accuracy_and_floating_po.html#constants_818058343_705345">精度と浮動小数点演算</a>を参照してください。</p>
+            <h2 class="API"><a name="prog_control_2688138422_710143"></a><a name="prog_control_2688138422_77744"></a>増分を指定するFORステートメント</h2>
+            <p>2つ目の種類のFORステートメントの形式は次のとおりです。</p>
+            <p class="Code">FOR <i>Variable</i> = <i>Expression</i><sub>1</sub>, <i>Expression</i><sub>2</sub>, <i>Increment</i> DO <i>Statement</i></p>
+            <p>この形式は、1以外の増分を使いたい場合に使います。</p>
+            <p>最初の2つの式は、インデックス変数の数の範囲を表します。Incrementは、インデックス変数の増分を指定します。負の増分を指定すると、インデックス変数を減らしていけます。</p>
+            <h3>例: 増分を指定するFORステートメント</h3>
+            <p>次の例は、2つ目の種類のFORステートメントを示しています。</p>
+            <p class="Code">;Decrement, K has the values 100., 99., ..., 1.</p>
+            <p class="Code">FOR K = 100.0, 1.0, -1 DO ...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Increment by 2., loop has the values 0., 2., 4., ..., 1022.</p>
+            <p class="Code">FOR loop = 0, 1023, 2 DO ...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Divide range from bottom to top by 4.</p>
+            <p class="Code">FOR mid = bottom, top, (top - bottom)/4.0 DO ...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>増分の式の値が0の場合は、無限ループになります。無限ループになるよくある誤りは、次のようなステートメントです。</p>
+            <p><code>FOR X = 0, 1, .1 DO ....</code></p>
+            <p>初期値の式が整数の定数0なので、変数Xはまず整数の変数として定義されます。次に、上限の式と増分の式がXのタイプである整数に変換されます。.1を整数型に変換すると0になるので、増分の値は0になります。正しいステートメントは次のとおりです。</p>
+            <p><code>FOR X = 0.0, 1, .1 DO ....</code></p>
+            <p>これにより、Xは浮動小数点の変数として定義されます。</p>
+            <h2 class="API"><a name="prog_control_2688138422_710159"></a><a name="prog_control_2688138422_62675"></a>FORステートメントの処理の順序</h2>
+            <p>FORステートメントは、次の手順を実行します。</p>
+            <ol>
+                <li value="1">1つ目の式の値が評価され、指定した変数（インデックス変数と呼びます）に格納されます。インデックス変数は、この式のタイプに設定されます（上限の値が、そのデータタイプの整数の最大値より大きい場合を除きます）。</li>
+                <li value="2">2つ目の式の値が評価され、インデックス変数のタイプに変換されて、一時的な場所に保存されます。この値を上限値と呼びます。</li>
+                <li value="3">3つ目の式（ステップ値と呼びます）の値が評価され、必要に応じてタイプが変換されて、保存されます。省略した場合は、値1とみなされます。</li>
+                <li value="4">（ステップ値が正の場合に）インデックス変数が上限値より大きい場合、FORステートメントは終了し、次のステートメントに制御が戻ります。同様に、ステップ値が負の場合は、インデックス変数が上限値より小さければ、FORステートメントの後に制御が戻ります。</li>
+                <li value="5">DOの後のステートメントまたはブロックが実行されます。</li>
+                <li value="6">ステップ値がインデックス変数に加えられます。</li>
+                <li value="7">手順4のテストが成り立たなくなるまで、手順4、5、6を繰り返します。</li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="begin___end.html">BEGIN...END</a>, <a href="break.html">BREAK</a>, <a href="case.html">CASE</a>, <a href="continue.html">CONTINUE</a>, <a href="foreach.html">FOREACH</a>, <a href="goto.html">GOTO</a>, <a href="if___then___else.html">IF...THEN...ELSE</a>, <a href="repeat___until.html">REPEAT...UNTIL</a>, <a href="switch.html">SWITCH</a>, <a href="while___do.html">WHILE...DO</a>, <a href="../docs/idl-programming.html">IDLプログラミング</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FOR.html">https://www.nv5geospatialsoftware.com/docs/FOR.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FOR.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

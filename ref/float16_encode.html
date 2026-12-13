@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOAT16_ENCODE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/F/FLOAT16_ENCODE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FLOAT16_ENCODE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">FLOAT16_ENCODE</h1>
+            <p>&nbsp;</p>
+            <p>FLOAT16_ENCODE関数は、32ビットの浮動小数点数のスカラまたは配列を、16ビットの「半精度」浮動小数点の値に変換します。IDLにはネイティブの16ビットの浮動小数点のデータタイプがないので、結果は、IEEE 754のbinary16（float16）形式を使って、16ビットの符号なし整数としてエンコードされます。ビットの並びは次のとおりです。</p>
+            <p><code>seeeeeffffffffff</code></p>
+            <p>ここで、「<code>s</code>」は符号ビット、「<code>eeeee</code>」は5ビットの指数部（オフセットは15）、<code>f</code>は仮数部の10ビットです。仮数部には、暗黙の先頭ビット1があるので（指数部のビットがすべて0の場合を除く）、実際には11ビットの精度があります。</p>
+            <p>IDLにはネイティブの16ビットの浮動小数点のデータタイプがないので、入力データはByte、Int、Uintのいずれかのタイプでなければなりません。Byteの入力では、2バイトずつの組が、16ビットのbinary16の1つの数を表すものとみなします。IntまたはUintでは、各値が16ビットのbinary16の数のビットを表すものとみなします。いずれの場合も、ビットはbinary16形式でデコードされ、32ビットの単精度浮動小数点数に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>binary16の数は、範囲と精度が限られているので、特定の用途にしか適していません。表現できる最小の数は±5.96e-08で、最大の数は±65504です。±5.96e-08より小さい数は0としてエンコードされ、±65504より大きい数は±Infinity（0x7c00と0xfc00）としてエンコードされます。非数（NaN）の値は、quiet NaNの0x7fffとしてエンコードされます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">a = [0.00000, 5.96046e-8, -5.96046e-8,&nbsp;6.09756e-5,&nbsp;1,&nbsp;-1,&nbsp;65504,&nbsp;!values.f_infinity,&nbsp;-!values.f_infinity,&nbsp;!values.f_nan]</p>
+            <p class="Code">b = float16_encode(a)</p>
+            <p class="Code">help, b</p>
+            <p class="Code">print, b, format='(10z)'</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">B &nbsp;&nbsp;&nbsp;UINT&nbsp;&nbsp;=&nbsp; Array[10]</p>
+            <p class="Code">0 &nbsp;&nbsp;1&nbsp;&nbsp; 8001&nbsp;&nbsp; 3ff&nbsp;&nbsp; 3c00&nbsp;&nbsp; bc00&nbsp;&nbsp; 7bff&nbsp;&nbsp; 7c00&nbsp;&nbsp; fc00&nbsp;&nbsp; 7fff</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = FLOAT16_ENCODE( <i>Value</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Value</i>と同じ次元の、16ビットの符号なし整数のスカラ値または配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>この引数には、浮動小数点数のスカラまたは配列を設定します。引数がFloatタイプでない場合は、まずFloatタイプに変換されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="float16_decode.html">FLOAT16_DECODE</a>, <a href="read_binary.html">READ_BINARY</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FLOAT16_ENCODE.html">https://www.nv5geospatialsoftware.com/docs/FLOAT16_ENCODE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FLOAT16_ENCODE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

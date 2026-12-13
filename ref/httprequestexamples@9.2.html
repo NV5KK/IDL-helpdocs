@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HttpRequestの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HttpRequestExamples.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"ref/httprequestexamples.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/HttpRequestExamples.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">HttpRequestの例</h1>
+            <p>次の例では、<a href="httprequest@9.2.html">HttpRequest</a>クラスを使ってHTTPのリクエストを送る方法を示します。</p>
+            <h2 class="API">単純なGetリクエスト</h2>
+            <p>サーバにGetリクエストを送り、ステータスコード、レスポンスのヘッダ、レスポンスのテキストの本文を取得します。</p>
+            <p class="Code">response = HttpRequest.Get('https://httpbin.org/')</p>
+            <p class="Code">print, response.status_code</p>
+            <p class="Code">print, response.headers</p>
+            <p class="Code">print, response.text</p>
+            <h2 class="API">Getリクエストとファイルへの保存</h2>
+            <p>サーバにGetリクエストを送り、レスポンスをファイルに保存します。</p>
+            <p class="Code">response = HttpRequest.Get('https://httpbin.org/', FILENAME='c:/temp/result.txt')</p>
+            <p class="Code">print, response.status_code</p>
+            <p class="Code">print, file_lines('c:/temp/result.txt')</p>
+            <h2 class="API">パラメータ付きのGetリクエスト</h2>
+            <p>ここでは、サーバにいくつかのパラメータを送ります。パラメータに使えない文字（空白など）が含まれるので、ESCAPEキーワードを使います。</p>
+            <p class="Code">params = hash('param1', 'my value', 'param2', -123.4)</p>
+            <p class="Code">response = HttpRequest.Get('https://httpbin.org/', params=params, /escape)</p>
+            <p class="Code">print, response.url</p>
+            <p>IDLの出力:</p>
+            <p class="Code">http://myserver.com/?param1=my%20value&amp;param2=-123.400</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="httprequest@9.2.html#HttpRequ5">HttpRequest.Escape</a>メソッドと<a href="httprequest@9.2.html#HttpRequ6">Unescape</a>メソッドを使って、使えない文字や特殊文字を含む文字列を変換することもできます。</p>
+            <h2 class="API">基本認証を使うGetリクエスト</h2>
+            <p>基本認証を使ってリクエストを送ります。</p>
+            <p class="Code">basic = 'Basic ' + idl_base64(byte('myname:mypass'))</p>
+            <p class="Code">response = HTTPRequest.Get('myserver.org', headers=hash('Authorization', basic))</p>
+            <p class="Code">print, `status_code = ${response.status_code}`</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは架空のURLなので、この例は実際には動きません。自分のURLと、正しいユーザ名とパスワードを使う必要があります。</p>
+            <h2 class="API">エラーの処理</h2>
+            <p>存在しないサーバにリクエストを送ります。この場合は、CURLの内部エラー（レスポンスのコードが100未満）になり、エラーメッセージがresponse.textフィールドに入ります。</p>
+            <p class="Code">response = HTTPRequest.Get('http://myfancyserver.org')</p>
+            <p class="Code">print, `status_code = ${response.status_code}`</p>
+            <p class="Code">print, response.text</p>
+            <p>IDLの出力:</p>
+            <p class="Code">status_code = 6</p>
+            <p class="Code">Could not resolve host: myfancyserver.org</p>
+            <p>次に、実在するサーバの存在しないパスにリクエストを送ります。この場合は、レスポンスのコードが404になり、サーバのレスポンスがresponse.textフィールドに入ります。</p>
+            <p class="Code">response = HTTPRequest.Get('http://google.com/mybadpath')</p>
+            <p class="Code">print, `status_code = ${response.status_code}`</p>
+            <p class="Code">print, response.text</p>
+            <p>IDLの出力:</p>
+            <p class="Code">status_code = 404</p>
+            <p class="Code">&lt;!DOCTYPE html&gt;</p>
+            <p class="Code">&lt;html lang=en&gt;</p>
+            <p class="Code">...</p>
+            <p class="Code">&lt;a href=//www.google.com/&gt;&lt;span id=logo aria-label=Google&gt;&lt;/span&gt;&lt;/a&gt;</p>
+            <p class="Code">&lt;p&gt;&lt;b&gt;404.&lt;/b&gt; &lt;ins&gt;That's an error.&lt;/ins&gt;</p>
+            <p class="Code">&lt;p&gt;The requested URL &lt;code&gt;/mybadpath&lt;/code&gt; was not found on this server.  &lt;ins&gt;That's all we know.&lt;/ins&gt;</p>
+            <h2 class="API">キーと値のペアを使うPostリクエスト</h2>
+            <p>パラメータとして2つのキーと値のペアを渡して、Postリクエストを送ります。</p>
+            <p class="Code">params = dictionary('key1', 'value1', 'key2', 'value2')</p>
+            <p class="Code">response = HTTPRequest.Post('https://httpbin.org/post', params=params)</p>
+            <p class="Code">print, `status_code = ${response.status_code}`</p>
+            <p class="Code">print, response.text</p>
+            <p>IDLの出力:</p>
+            <p class="Code">status_code = 200</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code_Indented">"form": {</p>
+            <p class="Code_Indented2">"key1": "value1",</p>
+            <p class="Code_Indented2">"key2": "value2"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"headers": {</p>
+            <p class="Code_Indented2">"Accept": "*/*",</p>
+            <p class="Code_Indented2">"Content-Length": "23",</p>
+            <p class="Code_Indented2">"Content-Type": "application/x-www-form-urlencoded",</p>
+            <p class="Code_Indented2">...</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+            <h2 class="API">JSONのデータを使うPostリクエスト</h2>
+            <p>JSONのデータとして2つのキーと値のペアを渡して、Postリクエストを送ります。レスポンスの本文はJSON形式なので、<a href="httprequest@9.2.html#HttpRequ7">HttpRequest.Json</a>メソッドを使います。</p>
+            <p class="Code">formdata = dictionary('key1', 'value1', 'key2', 'value2')</p>
+            <p class="Code">response = HTTPRequest.Post('https://httpbin.org/post', json=formdata)</p>
+            <p class="Code">print, response.json(), /implied</p>
+            <p>IDLの出力:</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"data": "{\"key2\":\"value2\",\"key1\":\"value1\"}",</p>
+            <p class="Code_Indented">"headers": {</p>
+            <p class="Code_Indented2">"Accept": "*/*",</p>
+            <p class="Code_Indented2">"Content-Length": "33",</p>
+            <p class="Code_Indented2">"Content-Type": "application/json",</p>
+            <p class="Code_Indented2">...</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"json": {</p>
+            <p class="Code_Indented2">"key1": "value1",</p>
+            <p class="Code_Indented2">"key2": "value2"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+            <h2 class="API">マルチパートのフォームとファイルを使うPostリクエスト</h2>
+            <p>1つのファイルを含むマルチパートのフォームで、Postリクエストを送ります。</p>
+            <p class="Code">multipart= hash('myawesomedata', '@c:\users\chris\mytextfile.txt')</p>
+            <p class="Code">response = HTTPRequest.Post('https://myserver.org/', multipart=multipart)</p>
+            <p>ここでは、より複雑なマルチパートの例として、JPEGファイルのMIMEタイプと、バイトデータの別のMIMEタイプを指定する必要がある場合を示します。</p>
+            <p class="Code">myfile = filepath('md1107g8a.jpg', subdir=['examples', 'data'])</p>
+            <p class="Code">multipart = dictionary('name', 'Dave Stern', $</p>
+            <p class="Code_Indented">'mydata1', bindgen(10), $</p>
+            <p class="Code_Indented">'mydata2', {value: bindgen(10), mimetype: 'application/octet-stream'}, $</p>
+            <p class="Code_Indented">'myimage', {file: myfile, mimetype: 'image/jpeg'})</p>
+            <p class="Code">response = HTTPRequest.Post('https://myserver.org/', multipart=multipart)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これは架空のURLなので、この例は実際には動きません。マルチパートのデータの渡し方を示すためだけのものです。::Postメソッドを使うには、Webサーバのドキュメントを調べて、適切なフォームのフィールドと、データやファイルの形式を確認する必要があります。</p>
+            <h2 class="API">コールバックを使うGetリクエスト</h2>
+            <p>まず、進捗の状態を出力するコールバック関数を定義します。このコールバックは、キーの入力も確認します。「q」を押すと、関数は0を返し、リクエストは取り消されます。</p>
+            <p class="Code">function mycallback, downTotal, downNow, upTotal, upNow, callbackData</p>
+            <p class="Code_Indented">compile_opt idl2</p>
+            <p class="Code_Indented">if (get_kbrd(0) eq 'q') then return, 0</p>
+            <p class="Code_Indented">percent = round(100 * float(downNow) / (downTotal &gt; 1))</p>
+            <p class="Code_Indented">if (callbackData eq percent) then return, 1</p>
+            <p class="Code_Indented">callbackData = percent</p>
+            <p class="Code_Indented">if (percent gt 0) then print, `${percent}% ${('*').dup(percent)}`</p>
+            <p class="Code_Indented">return, 1</p>
+            <p class="Code">end</p>
+            <p>次に、コールバック関数と初期のパーセント値を渡して、大きなファイルをダウンロードします。</p>
+            <p class="Code">response = HTTPRequest.Get('http://mattmahoney.net/dc/enwik8.zip', $</p>
+            <p class="Code_Indented">CALLBACK_FUNCTION='mycallback', CALLBACK_DATA=0)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1% *</p>
+            <p class="Code">...</p>
+            <p class="Code">50% **************************************************</p>
+            <p class="Code">...</p>
+            <p class="Code">100% ****************************************************************************************************</p>
+            <h2 class="API">Patchリクエスト</h2>
+            <p>POSTやPUTとは異なり、PATCHリクエストを使うと、サーバ上の既存のリソースを更新できます。たとえば、テキスト「Hello World」を含むファイル<code>helloworld.txt</code>をアップロードするには、次のようにします。</p>
+            <p class="Code">IDL&gt; data = hash("name", "patched file", "file", "@helloworld.txt")</p>
+            <p class="Code">IDL&gt; response = HttpRequest.Patch('https://httpbin.org/patch', multipart = data)</p>
+            <p class="Code">IDL&gt; response.status</p>
+            <p class="Code">200</p>
+            <p class="Code">IDL&gt; response.json()</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">"args": {</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"data": "",</p>
+            <p class="Code_Indented">"files": {</p>
+            <p class="Code_Indented2">"file": "Hello World\r\n"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">"form": {</p>
+            <p class="Code_Indented2">"name": "patched file"</p>
+            <p class="Code_Indented">},</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例では、サーバが、「name」というフィールドと、それに対応するファイルを含むフォームのデータを受け付けるものとしています。::Patchメソッドを使うには、Webサーバのドキュメントを調べて、適切なフォームのフィールドと、データやファイルの形式を確認する必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>9.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>::GetのFILENAMEキーワードの例と、@を使ってファイルをアップロードする例を追加。PATCHの例を追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="httprequest@9.2.html">HttpRequest</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HttpRequestExamples.html">https://www.nv5geospatialsoftware.com/docs/HttpRequestExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HttpRequestExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

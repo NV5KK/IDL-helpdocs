@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEAP_SAVE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HEAP_SAVE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HEAP_SAVE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="H_835179117_924792"></a><a name="H_835179117_34823"></a>HEAP_SAVE</h1>
+            <p>HEAP_SAVE関数は、ポインタまたはオブジェクトのヒープ変数が保存可能かどうかを問い合わせるのに使います。ヒープ変数の保存属性を変更するのにも使えます。</p>
+            <p>ポインタとオブジェクトのヒープ変数にはすべて<i>保存属性</i>があり、設定されている（True）か、設定されていない（False）かのどちらかです。この属性によって、SAVEプロシージャがヒープ変数の内容を保存ファイルに書き込むかどうかが決まります。SAVEは、ポインタまたはオブジェクト参照を見つけると、参照先のヒープ変数の保存属性を確認し、次のいずれかを行います。</p>
+            <ol>
+                <li value="1">保存属性がTrue（デフォルト）の場合は、参照先のヒープ変数を保存し、さらにそのヒープ変数に含まれるポインタやオブジェクト参照を再帰的にたどって、ほかにも保存すべきヒープ変数を探します。</li>
+                <li value="2">保存属性がFalseの場合は、参照先のヒープ変数を保存せず、そのヒープ変数に含まれるポインタやオブジェクト参照もたどりません。</li>
+            </ol>
+            <p>後で、RESTOREまたはIDL_SAVEFILEオブジェクトを使って保存ファイルからポインタまたはオブジェクト参照を復元すると、次のいずれかになります。</p>
+            <ol>
+                <li value="1">ヒープ変数の保存属性が設定されている場合、RESTOREは、保存したヒープ変数のデータを含む新しいヒープ変数を作成し、ポインタまたはオブジェクト参照がその新しいヒープ変数を参照するように設定します。</li>
+                <li value="2">ヒープ変数の保存属性が設定されていない場合、保存ファイルにはそのヒープ変数のデータが含まれていません。そのため、ヒープ変数は復元されず、ポインタまたはオブジェクト参照はNULLに設定されます。</li>
+            </ol>
+            <p>IDLは、デフォルトで保存属性をTrueにしてヒープ変数を作成します。これは、ほとんどのIDLのアプリケーションに適しています。保存属性をクリアすることはあまりありませんが、それが役立つ場面もあります。たとえば、オブジェクトが、実行時に計算するデータをポインタで保持している場合です。そのようなデータは大きいかもしれず、オブジェクトの状態の変化に伴って頻繁に変わるかもしれず、あるいは簡単に計算し直せるかもしれません。そのようなデータを保存するのではなく、保存属性をクリアしてデータが保存されないようにすることもできます。ポインタまたはオブジェクトを復元するとNULLに設定されるので、アプリケーションは必要に応じてデータを計算し直せます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = HEAP_SAVE(<i>HeapVar</i> [,&nbsp;<i>Set</i>]) </p>
+            <h2 class="API">戻り値</h2>
+            <p><i>HeapVar</i>が参照するヒープ変数の保存属性の値を、HEAP_SAVEを呼び出した時点での値、つまり（<i>Set</i>パラメータがある場合は）それを適用する前の値で返します。結果はバイト型で、<i>HeapVar</i>と同じ構造です。各要素は、対応するヒープ変数の保存属性が設定されている場合は1（True）、それ以外の場合は0（False）になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">HeapVar</h3>
+            <p>処理する、ポインタ、オブジェクト参照、またはポインタかオブジェクト参照の配列。</p>
+            <h3 class="Argument">Set</h3>
+            <p><i>HeapVar</i>が参照するヒープ変数の保存属性を変更するのに使うスカラ値。保存属性をクリアするには0を、設定するには0以外の値を設定します。引数<i>Set</i>を指定しない場合、HEAP_SAVEは保存属性を変更しません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="heap_nosave.html#H_835179117_933553">HEAP_NOSAVE</a>プロシージャを使うと、ヒープ変数の保存属性を簡単にクリアできます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="heap_nosave.html#H_835179117_933553">HEAP_NOSAVE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HEAP_SAVE.html">https://www.nv5geospatialsoftware.com/docs/HEAP_SAVE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HEAP_SAVE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

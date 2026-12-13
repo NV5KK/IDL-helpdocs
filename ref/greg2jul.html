@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GREG2JUL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GREG2JUL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GREG2JUL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">GREG2JUL </h1>
+            <p>GREG2JUL関数は、指定したグレゴリオ暦の日付について、ユリウス日（正午に始まる）を計算します。これは<a href="jul2greg.html">JUL2GREG</a>プロシージャの逆の処理です。</p>
+            <p><b>注</b></p>
+            <ul>
+                <li>GREG2JUL関数は、先発グレゴリオ暦の日付を使います。先発グレゴリオ暦は、グレゴリオ暦を、導入された1582年より前の日付にさかのぼって適用したものです。先発グレゴリオ暦では、1582年10月に欠けた日はなく、4年ごとにうるう年になりますが、年の末尾が「00」の場合はうるう年ではなく、ただし400で割り切れる場合はうるう年になります。</li>
+                <li>IDLが定義する暦には、0年はありません。紀元1年の直前は紀元前1年です。そのため、うるう年は1つずれます。たとえば、-1、-5、-9、-13などはすべてうるう年です。-101は（「00」の年の規則に従って）うるう年ではありませんが、-401はうるう年です。</li>
+                <li>国際的な相手との情報交換では、ISO 8601:2004（3.2.1項）の定めにより、通常は先発グレゴリオ暦が必要です。天文学者は先発グレゴリオ暦を使わず、代わりに<a href="julday.html">JULDAY</a>関数で得られるユリウス日を使います。</li>
+                <li>GREG2JUL関数は、<a href="jul2greg.html">JUL2GREG</a>プロシージャとだけ組み合わせて使ってください。同様に、<a href="julday.html">JULDAY</a>関数は、<a href="caldat.html">CALDAT</a>とだけ組み合わせて使ってください。紀元1年1月1日から1582年10月15日までの日付では、2つの暦法の違いは最大10日です。1582年10月15日以降の日付では、2つの暦法は同じです。</li>
+                <li>時、分、秒から日の端数を計算するときの丸め誤差をなくすため、返されるユリウス日には小さなオフセットが加えられます。このオフセットは、EPSとEPS*Julianのうち大きいほうです。ここで、Julianはユリウス日の整数部分、EPSはMACHARのEPSフィールド（倍精度を使用）です。一般的なユリウス日では、このオフセットはおよそ6x10<sup>–10 </sup>（5x10<sup>–5 </sup>秒に相当）です。このオフセットにより、ユリウス日を時、分、秒に戻したときに、元の入力と同じ整数値の時、分、秒が得られます。より高い精度が必要な場合は、<a href="#MODIFIED">MODIFIED</a>キーワードを使ってください。</li>
+                <li>暦の日付は、紀元前4801年10月24日から5000000年12月31日までの範囲でなければなりません。これらはそれぞれ、ユリウス日の値の-31776と1827933925に対応します。</li>
+                <li>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>greg2jul.pro</code>にあります。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>紀元1年から現在までの、「特別な」うるう日をすべて出力します。</p>
+            <p class="Code">PRINT, GREG2JUL(2,29,400), GREG2JUL(2,29,800), GREG2JUL(2,29,1200), $</p>
+            <p class="Code"> &nbsp;&nbsp;GREG2JUL(2,29,1600), GREG2JUL(2,29,2000)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1867216&nbsp;&nbsp;2013313&nbsp;&nbsp;  2159410&nbsp;&nbsp;    2305507&nbsp;&nbsp;    2451604</p>
+            <p>配列を使って、次のように計算することもできます。</p>
+            <p class="Code">PRINT, GREG2JUL(2,29,[400,800,1200,1600,2000])</p>
+            <p>別の例として、1850年1月17日と850年1月1日のあいだの日数を出力します。</p>
+            <p class="Code">PRINT, GREG2JUL(1,17,1850) - GREG2JUL(1,1,850)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">365258</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GREG2JUL(<i>Month, Day, Year, Hour, Minute, Second</i> [, /<a href="#MODIFIED">MODIFIED</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>Hour、Minute、Secondのいずれかを指定した場合、<i>Result</i>は倍精度型になり、それ以外の場合、<i>Result</i>はロング整数型になります。引数がすべてスカラの場合、この関数はスカラを返します。引数がすべて配列の場合は、配列の対応する要素どうしを組み合わせ、最も小さい配列と同じ次元の配列を返します。入力にスカラと配列の両方が含まれる場合は、スカラの値を配列の各要素と組み合わせ、最も小さい入力の配列と同じ次元の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>引数を指定しない場合は、現在のシステム時刻に対応するユリウス日を返します。</p>
+            <h3 class="Argument">Month</h3>
+            <p>月の番号（1 = 1月、...、12 = 12月）。<i>Month</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Day</h3>
+            <p>月の日の番号（1～31）。<i>Day</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Year</h3>
+            <p>年の番号（例: 1994）。<i>Year</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Hour</h3>
+            <p>1日のうちの時の番号（0～23）。<i>Hour</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Minute</h3>
+            <p>1時間のうちの分の番号（0～59）。<i>Minute</i>はスカラでも配列でもかまいません。</p>
+            <h3 class="Argument">Second</h3>
+            <p>1分のうちの秒の番号（0～59）。<i>Second</i>はスカラでも配列でもかまいません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="MODIFIED"></a>MODIFIED</h3>
+            <p>このキーワードを設定すると、修正ユリウス日（通常のユリウス日から2400000.5を引いたもの）を返します。修正ユリウス日の精度は、およそ1.2x10<sup>–11 </sup>（1x10<sup>–6 </sup>秒に相当）です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>修正ユリウス日と日付・時刻の間で変換する場合は、GREG2JULと<a href="jul2greg.html">JUL2GREG</a>のすべての呼び出しでMODIFIEDキーワードを必ず指定してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">MODIFIEDキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="caldat.html">CALDAT</a>, <a href="jul2greg.html">JUL2GREG</a>, <a href="julday.html">JULDAY</a>, <a href="systime.html">SYSTIME</a>, <a href="../docs/creating-idl-programs/components-of-the-idl-language/date_time_data.html">日付/時刻のデータ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GREG2JUL.html">https://www.nv5geospatialsoftware.com/docs/GREG2JUL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GREG2JUL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

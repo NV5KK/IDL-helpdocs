@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRID_TPS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GRID_TPS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GRID_TPS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_870369"></a><a name="G_845992557_48705"></a>GRID_TPS </h1>
+            <p>GRID_TPS関数は、薄板スプラインを使って、不規則にサンプリングしたデータの値から、規則的な2次元のグリッド上の値を補間します。薄板スプラインは、ワーピング関数のように、多項式では当てはめられないほど複雑な局所的なゆがみを持つ関数のモデル化に最適です。</p>
+            <p>平面上の<i>n</i>個の点(<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>)について、薄板スプラインは次のように定義できます。</p>
+            <p>
+                <img src="../img/838b0205e82794ab.jpg" alt="">
+            </p>
+            <p>制約条件は次のとおりです。</p>
+            <p>
+                <img src="../img/55a7eac3a56ffb01.jpg" alt="">
+            </p>
+            <p>ここで、<i>r<sub>i</sub></i><sup>2 </sup>= (<i>x</i>-<i>x<sub>i</sub></i>)<sup>2</sup> + (<i>y</i>-<i>y<sub>i</sub></i>)<sup>2</sup>です。薄板スプライン（TPS）は滑らかな関数で、1階の偏導関数が連続です。また、点(<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>)から遠く離れると、ほぼ線形に増加します。TPSの曲面は元の点を通ります: <i>f</i>(<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>) = <i>z<sub>i</sub></i>。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GRID_TPSには、同一直線上にない点が少なくとも7つ必要です。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、原点から始まる1辺100単位の正方形上の曲面を定義する、25個のランダムな値の集合を作ります。次に、GRID_TPSを使って、この正方形上に101 x 101の次元の規則的なグリッドの曲面を作って表示します。さらに、同じデータセットをTRIGRIDで補間し、2つの結果を表示して比較します。</p>
+            <p class="Code">;X values<br>x = RANDOMU(seed, 25) * 100<br><br>;Y values<br>y = RANDOMU(seed, 25) * 100<br><br>;Z values<br>z = RANDOMU(seed, 25) * 10<br><br>z1 = GRID_TPS(x, y, z, NGRID=[101, 101], START=[0,0], DELTA=[1,1])<br><br>;Show the result<br>SHADE_SURF, z1, TITLE='TPS'<br><br>;Grid using TRIGRID<br>TRIANGULATE, x, y, tr, bounds<br><br>z2 = TRIGRID(x, y, z, tr, [1,1], [0,0,100, 100], $<br>&nbsp;&nbsp;&nbsp;EXTRAPOLATE=bounds)<br><br>;Show triangulated surface<br>SHADE_SURF, z2, TITLE='TRIGRID - Quintic'</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GRID_TPS (<i>Xp</i>, <i>Yp</i>, <i>Values</i> [,&nbsp;<a href="#G_845992557_871830">COEFFICIENTS</a>=<i>variable</i>] [,&nbsp;<a href="#G_845992557_871834">NGRID</a>=<i>[</i><i>nx</i><i>,&nbsp;</i><i>ny</i><i>]</i>] [,&nbsp;<a href="#G_845992557_871836">START</a>=<i>[</i><i>x0</i><i>,&nbsp;</i><i>y0</i><i>]</i>] [,&nbsp;<a href="#G_845992557_871832">DELTA</a>=<i>[</i><i>dx</i><i>,&nbsp;</i><i>dy</i><i>]</i>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p>補間した値の、次元(<i>nx</i>, <i>ny</i>)の配列。引数の値が2次元の配列の場合、出力の配列の次元は(<i>nz</i>, <i>nx</i>, <i>ny</i>)になります。ここで、<i>nz</i>は値の配列の先頭の次元で、これにより任意のサイズのベクタを1回の呼び出しで補間できます。キーワードを使って、グリッドの次元、サイズ、位置を指定できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GRID_TPSの中で使うコレスキー分解が失敗した場合、<i>Result</i>はスカラの0になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xp</h3>
+            <p><i>x</i>の点のベクタ。</p>
+            <h3 class="Argument">Yp</h3>
+            <p><i>y</i>の点のベクタ。<i>Xp</i>引数と同じ要素数です。</p>
+            <h3 class="Argument">Values</h3>
+            <p>補間する値のベクタまたは2次元の配列。値が2次元の配列の場合、先頭の次元は補間を行う値の数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="G_845992557_871830"></a><a name="G_845992557_871830_Keywords_GRID_TPS__"></a>COEFFICIENTS</h3>
+            <p>最後のValuesの集合について、薄板スプライン関数の係数を受け取る名前付き変数。入力の点の数を<i>N</i>とすると、最初の<i>N</i>個の要素には、前の式の係数<i>b<sub>i</sub></i>が入ります。添字が<i>n</i>、<i>n</i>+1、<i>n</i>+2の係数には、上の式の<i>a</i><sub>0</sub>、<i>a</i><sub>1</sub>、<i>a</i><sub>2</sub>の値が入ります。</p>
+            <h3 class="Keyword"><a name="G_845992557_871832"></a><a name="G_845992557_871832_Keywords_GRID_TPS__"></a>DELTA</h3>
+            <p>XとYのグリッドの間隔を指定する2要素の配列。このキーワードを指定しない場合、または要素のどちらかを0に設定した場合、グリッドの間隔は、NGRIDキーワードとSTARTキーワードの値から、次の規則に従って決まります。</p>
+            <p>DELTA<sub>0</sub> = (MAX(<i>Xp</i>) - START<sub>0</sub>)/(NGRID<sub>0</sub> - 1)</p>
+            <p>DELTA<sub>1</sub> = (MAX(<i>Yp</i>) - START<sub>1</sub>)/(NGRID<sub>1</sub> - 1)</p>
+            <p>DELTAには、XとYの両方のグリッドのサイズに使うスカラ値を設定することもできます。</p>
+            <h3 class="Keyword"><a name="G_845992557_871834"></a><a name="G_845992557_871834_Keywords_GRID_TPS__"></a>NGRID</h3>
+            <p>補間するグリッドのサイズ(<i>n<sub>x</sub></i>, <i>n<sub>y</sub></i>)を表す2要素の配列。スカラを渡すと、その値を<i>n<sub>x</sub></i>と<i>n<sub>y</sub></i>の両方に使います。デフォルト値は[25, 25]です。</p>
+            <h3 class="Keyword"><a name="G_845992557_871836"></a><a name="G_845992557_871836_Keywords_GRID_TPS__"></a>START</h3>
+            <p>グリッドの点(<i>x</i><sub>0</sub>, <i>y</i><sub>0</sub>)の位置を表す2要素の配列。スカラを渡すと、その値を<i>x</i><sub>0</sub>と<i>y</i><sub>0</sub>の両方に使います。デフォルトは、<i>xp</i>と<i>yp</i>の配列の最小値です。</p>
+            <h2 class="API"><a name="G_845992557_871838_PageTOC_GRID_TPS_"></a>参考文献</h2>
+            <p>I. Barrodale, et al, “Note: Warping digital images using thin plate splines”, Pattern Recognition, Vol 26, No. 2, pp 375-376, 1993.</p>
+            <p>M. J. D. Powell, “Tabulation of thin plate splines on a very fine two-dimensional grid”, Report No. DAMTP 1992/NA2, University of Cambridge, Cambridge, U.K. (1992).</p>
+            <p class="Code">
+                <br>
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="min_curve_surf.html">MIN_CURVE_SURF</a>, IDLのインストール先の<code>help/pdf</code>ディレクトリにある「Curve and Surface Fitting」（<i>Using IDL</i>の第7章）</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GRID_TPS.html">https://www.nv5geospatialsoftware.com/docs/GRID_TPS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GRID_TPS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOUGH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HOUGH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HOUGH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="H_835179117_875881"></a>HOUGH </h1>
+            <p>HOUGH関数は、2次元の画像の中の直線を検出するのに使うハフ変換を実装します。この関数では、画像の0でない各点をハフ領域の正弦曲線に変換するハフ変換か、ハフ領域の各点を画像の直線に変換するハフ逆投影のどちらかを返せます。</p>
+            <h3><a name="H_835179117_875896_PageTOC_HOUGH_"></a>ハフ変換の理論</h3>
+            <p>関数<i>A</i>(<i>x</i>, <i>y</i>)に対するハフ変換は、次のように定義されます。</p>
+            <p>
+                <img src="../img/c088545a1783ce2e.jpg" alt="">
+            </p>
+            <p>ここで、δはディラックのデルタ関数です。<i>A</i>(<i>x</i>,&nbsp;<i>y</i>)では、元の画像<i>A</i>の各点(<i>x</i>,&nbsp;<i>y</i>)は、正弦曲線ρ = <i>x</i>cosθ – <i>y</i>sinθに変換されます。ここで、ρは、角度θの直線の、原点からの垂直距離です（角度θは0 &lt;= θ &lt; πに制限されるので、ρは負の値になることがあります）。</p>
+            <p>
+                <img src="../img/14eb4b14ccee35f6.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 3.228481px;margin-bottom: 3.242161px;" alt=""><!--[CDATA[  ]]--></p>
+            <p>画像の中で同じ直線上にある点は、ハフ変換ですべて1点で交わる正弦曲線を生じます。逆変換（逆投影）では、ハフ領域の各点が画像の直線に変換されます。</p>
+            <p>通常、ハフ関数は2値画像で使います。その場合、<i>H</i>(θ,&nbsp;ρ)は点(θ,&nbsp;ρ)で交わる正弦曲線の総数、つまり元の画像でその直線を構成する点の総数になります。<i>H</i>(θ,&nbsp;ρ)に対するしきい値<i>T</i>を選んで逆ハフ関数を使うと、元の画像から、少なくとも<i>T</i>個の点を含む直線だけを残すようにフィルタ処理できます。</p>
+            <h4>IDLでのハフ変換の実装</h4>
+            <p>次元が<i>M</i> x <i>N</i>で、配列のインデックスが<i>m&nbsp;</i>=&nbsp;0,...,&nbsp;<i>M</i>–1、<i>n&nbsp;</i>=&nbsp;0,...,&nbsp;<i>N</i>–1の画像<i>A<sub>mn</sub></i>を考えます。</p>
+            <p><i>A<sub>mn</sub></i>に対するHOUGH関数の離散的な式は次のとおりです。</p>
+            <p>
+                <img src="../img/919bf0860ba1ccb1.jpg" alt="">
+            </p>
+            <p>ここで、角かっこ[ ]は最も近い整数への丸めを表します。また、</p>
+            <p>
+                <img src="../img/d9a7fa54da4016b2.jpg" alt="">
+            </p>
+            <p>ピクセルの間隔は、x方向とy方向にそれぞれΔ<i>x</i>とΔ<i>y</i>であるとします。デルタ関数は次のように定義されます。</p>
+            <p>
+                <img src="../img/563e9dcc430506d1.jpg" alt="">
+            </p>
+            <h4>IDLでのハフ逆投影の実装</h4>
+            <p>逆投影<i> B<sub>mn</sub></i>には、<i>H</i>(θ,&nbsp;ρ)で与えられる点(θ,&nbsp;ρ)によって決まるすべての直線が含まれます。離散的な式は次のとおりです。</p>
+            <p>
+                <img src="../img/f2471c9034b2bf57.jpg" alt="">
+            </p>
+            <p>ここで、傾きとオフセットは次の式で与えられます。</p>
+            <p>
+                <img src="../img/6b25e386cffd2562.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/b511c78bf82e3602.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/5660cf5679e83886.gif" style="margin-left: 5.99976px;margin-right: 6.000484px;" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p><b>ハフ変換:</b></p>
+            <p class="Syntax"><i>Result</i> = HOUGH( <i>Array </i>[,&nbsp;/<a href="#H_835179117_875960">DOUBLE</a>] [,&nbsp;<a href="#H_835179117_875962">DRHO</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875964">DX</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875966">DY</a>=<i>scalar</i>] [,&nbsp;/<a href="#H_835179117_875968">GRAY</a>] [,&nbsp;<a href="#H_835179117_875970">NRHO</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875972">NTHETA</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875978">RHO</a>=<i>variable</i>] [,&nbsp;<a href="#H_835179117_875980">RMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875982">THETA</a>=<i>variable</i>] [,&nbsp;<a href="#H_835179117_875984">XMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875986">YMIN</a>=<i>scalar</i>] )</p>
+            <p><b>ハフ逆投影:</b></p>
+            <p class="Syntax"><i>Result</i> = HOUGH( <i>Array</i>, /<a href="#H_835179117_875957">BACKPROJECT</a>, <a href="#H_835179117_875978">RHO</a>=<i>variable</i>, <a href="#H_835179117_875982">THETA</a>=<i>variable </i>[,&nbsp;/<a href="#H_835179117_875960">DOUBLE</a>] [,&nbsp;<a href="#H_835179117_875964">DX</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875966">DY</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875974">NX</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875976">NY</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875984">XMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#H_835179117_875986">YMIN</a>=<i>scalar</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数の結果は、2次元の浮動小数点の配列、または入力の画像が複素数の場合は複素数の配列です。<i>Array</i>が倍精度の場合、またはDOUBLEキーワードを設定した場合、結果は倍精度になり、それ以外の場合は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>変換する、サイズ<i>M</i> x <i>N</i>の2次元の配列。GRAYキーワードを設定しない場合、順変換では、<i>Array</i>は2値画像として扱われ、0でないピクセルはすべて1とみなされます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="H_835179117_875957"></a>BACKPROJECT</h3>
+            <p>設定すると逆投影を計算し、設定しないと順変換を計算します。BACKPROJECTを設定すると、<i>Result</i>は次元<i>NX</i> x <i>NY</i>の配列になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ハフ変換は1対1ではありません。各点(<i>x</i>,&nbsp;<i>y</i>)は1つの(θ, ρ)に対応するわけではありません。そのため、逆投影（逆変換）は、元の画像ではなく、点(θ, ρ)で決まるすべての直線の集合を含む画像を返します。</p>
+            <h3 class="Keyword"><a name="H_835179117_875960"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を強制的に倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="H_835179117_875962"></a>DRHO</h3>
+            <p>このキーワードには、ρ座標の間隔Δρを指定するスカラを、<i>Array</i>と同じ単位で設定します。デフォルトは[(DX<sup>2</sup>&nbsp; +&nbsp;DY<sup>2</sup>)/2]<sup>1/2</sup>で、これはピクセル間の対角距離の1/SQRT(2)倍です。値を大きくすると、複数のピクセルが1つのρに対応付けられて解像度が粗くなります。これは、完全な直線を含まない画像に役立ちます。値を小さくすると、ピクセルの一部をρに対応付けようとしてアンダーサンプリングが起きることがあるので、お勧めしません。BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875964"></a>DX</h3>
+            <p>このキーワードには、水平（X）座標の間隔を指定するスカラを設定します。デフォルトは1.0です。</p>
+            <h3 class="Keyword"><a name="H_835179117_875966"></a>DY</h3>
+            <p>このキーワードには、垂直（Y）座標の間隔を指定するスカラを設定します。デフォルトは1.0です。</p>
+            <h3 class="Keyword"><a name="H_835179117_875968"></a>GRAY</h3>
+            <p>このキーワードを設定すると、ピクセル値で重み付けした、重み付きのハフ変換を行います。GRAYを設定しない場合、画像は2値画像として扱われ、0でないピクセルはすべて1とみなされます。BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875970"></a>NRHO</h3>
+            <p>このキーワードには、使用するρ座標の数を指定するスカラを設定します。デフォルトは2 CEIL([MAX(X<sup>2</sup>&nbsp;+&nbsp;Y<sup>2</sup>)]<sup>1/2</sup>&nbsp;/&nbsp;DRHO) + 1です。</p>
+            <p>BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875972"></a>NTHETA</h3>
+            <p>このキーワードには、区間[0,π]で使用するθ座標の数を指定するスカラを設定します。デフォルトはCEIL(π&nbsp;[MAX(X<sup>2</sup> +&nbsp;Y<sup>2</sup>)]<sup>1/2</sup> /&nbsp;DRHO)です。値を大きくすると結果が滑らかになり、逆投影の前のフィルタ処理に役立ちます。値を小さくすると、変換で直線がとぎれるので、お勧めしません。</p>
+            <p>順変換では、THETAを指定した場合、このキーワードは無視されます。</p>
+            <p>BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875974"></a>NX</h3>
+            <p>BACKPROJECTを指定した場合、このキーワードには、出力の配列の水平方向の座標の数を指定するスカラを設定します。デフォルトはFLOOR(2&nbsp;MAX(|RHO|)(DX<sup>2</sup>&nbsp;+&nbsp;DY<sup>2</sup>)<sup>–1/2</sup> + 1)です。順変換では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875976"></a>NY</h3>
+            <p>BACKPROJECTを指定した場合、このキーワードには、出力の配列の垂直方向の座標の数を指定するスカラを設定します。デフォルトはFLOOR(2&nbsp;MAX(|RHO|)(DX<sup>2</sup>&nbsp;+&nbsp;DY<sup>2</sup>)<sup>–1/2 </sup>+ 1)です。順変換では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875978"></a>RHO</h3>
+            <p>順変換では、このキーワードには、終了時に動径（ρ）座標を受け取る名前付き変数を設定します。単位は、DXキーワードとDYキーワードで定義されます（デフォルトはピクセル）。BACKPROJECTを指定した場合、このキーワードには入力の<i>Array</i>のρ座標を入れておく必要があります。</p>
+            <h3 class="Keyword"><a name="H_835179117_875980"></a>RMIN</h3>
+            <p>このキーワードには、順変換で使うρ座標の最小値を指定するスカラを設定します。デフォルトは–0.5(NRHO – 1) DRHOです。BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="H_835179117_875982"></a>THETA</h3>
+            <p>順変換では、このキーワードには、変換に使う角度（θ）座標（ラジアン単位）のベクタを含む名前付き変数を設定します。代わりにNTHETAを指定し、THETAに<i>未定義の</i>名前付き変数を設定した場合、終了時にTHETAには範囲[0, <span style="font-family: serif;">π</span>]のθ座標が入ります。BACKPROJECTを指定した場合、このキーワードには入力の<i>Array</i>のθ座標を入れておく必要があります。</p>
+            <h3 class="Keyword"><a name="H_835179117_875984"></a>XMIN</h3>
+            <p>このキーワードには、入力の<i>Array</i>の左下隅のX座標を指定するスカラを設定します。<i>Array</i>を<i>M</i> x <i>N</i>の配列とすると、デフォルトは–(<i>M–</i>1)/2です。BACKPROJECTを指定した場合は、このキーワードには、<i>Result</i>の左下隅のX座標を指定するスカラを設定します。この場合のデフォルトは–DX&nbsp;(NX–1)/2です。</p>
+            <h3 class="Keyword"><a name="H_835179117_875986"></a>YMIN</h3>
+            <p>このキーワードには、入力の<i>Array</i>の左下隅のY座標を指定するスカラを設定します。<i>Array</i>を<i>M</i> x <i>N</i>の配列とすると、デフォルトは–(<i>N–</i>1)/2です。BACKPROJECTを指定した場合は、このキーワードには、<i>Result</i>の左下隅のY座標を指定するスカラを設定します。この場合のデフォルトは<br>–DY&nbsp;(NY–1)/2です。</p>
+            <h2 class="API"><a name="H_835179117_876044_PageTOC_HOUGH_"></a>参考文献</h2>
+            <ol>
+                <li value="1">Gonzalez, R.C., and R.E. Woods. <i>Digital Image Processing</i>. Reading, MA: Addison Wesley, 1992.</li>
+                <li value="2">Jain, Anil K. <i>Fundamentals of Digital Image Processing</i>. Englewood Cliffs, NJ: Prentice-Hall, 1989.</li>
+                <li value="3">Toft, Peter. <i>The Radon Transform: Theory and Implementation</i>. Denmark: Technical University; 1996. Ph.D. Thesis.</li>
+                <li value="4">Weeks, Arthur. R. <i>Fundamentals of Electronic Image Processing</i>. New York: SPIE Optical Engineering Press, 1996.</li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="radon.html#R_822202989_1081840">RADON</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HOUGH.html">https://www.nv5geospatialsoftware.com/docs/HOUGH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HOUGH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

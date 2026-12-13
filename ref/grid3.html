@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRID3 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/G/GRID3.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GRID3.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="G_845992557_871095"></a><a name="G_845992557_17743"></a>GRID3 </h1>
+            <p>GRID3関数は、データ値(<i>f<sub>i</sub></i>)が対応付けられた3次元の散在する節点(<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>, <i>z<sub>i</sub></i>)の集合に、滑らかな関数を当てはめます。この関数は、ユーザが指定した点の集合でサンプリングすることも、任意の3次元のグリッドでサンプリングしてSLICER3プロシージャで表示することもできます。</p>
+            <p>GRID3は、Renka, R. J., “Multivariate Interpolation of Large Sets of Scattered Data,” <i>ACM Transactions on Mathematical Software</i>, Vol. 14, No. 2, June 1988, Pages 139-148で説明されている、修正シェパード法と呼ばれる方法を使います。この方法で得られる関数には、各(<i>x<sub>i</sub></i>, <i>y<sub>i</sub></i>, <i>z<sub>i</sub></i>)で<i>f<sub>i</sub></i>の値と等しく、滑らか（1階の偏導関数が連続）であるという利点があります。</p>
+            <h2 class="API">例</h2>
+            <p>(0,1)の単位立方体の中にランダムな点の集合を作り、関数をシミュレートします。</p>
+            <p class="Code">; Number of irregular samples:<br><br>N = 300<br><br><br><br>; Generate random values between 0 and 1:<br><br>X = RANDOMU(SEED, N)<br><br>Y = RANDOMU(SEED, N)<br><br>Z = RANDOMU(SEED, N)<br><br><br><br>; The function to simulate:<br><br>F = (X-.5)^2 + (Y-.5)^2 + Z<br><br><br><br>; Return a cube with 25 equal-interval samples along each axis:<br><br>Result = GRID3(X, Y, Z, F)<br><br><br><br>; Return a cube with 11 elements along each dimension, which<br><br>; samples each axis at (0, 0.1, ..., 1.0):<br><br>Result = GRID3(X, Y, Z, F, START=[0., 0., 0], $<br><br>&nbsp;&nbsp;&nbsp;DELTA=0.1, NGRID=10)<br><br>print, result</p>
+            <p>次のステートメントでも同じ結果が得られます。</p>
+            <p class="Code">; Create sample values:</p>
+            <p class="Code">S = FINDGEN(11) / 10.</p>
+            <p class="Code">Result = GRID3(X, Y, Z, F, S, S, S, /GRID)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = GRID3( <i>X</i>, <i>Y</i>, <i>Z</i>, <i>F</i>, <i>Gx</i>, <i>Gy</i>, <i>Gz</i> [,&nbsp;<a href="#G_845992557_677098">DELTA</a>=<i>scalar/vector</i>] [,&nbsp;<a href="#G_845992557_168207">DTOL</a>=<i>value</i>] [,&nbsp;<a href="#G_845992557_677100">GRID</a>=<i>value</i>] [,&nbsp;<a href="#G_845992557_677102">NGRID</a>=<i>value</i>] [,&nbsp;<a href="#G_845992557_677104">START</a>=<i>[x, y, z]</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>オプションのパラメータやキーワードを指定しない場合、GRID3は、元のデータ点を囲む、次元(25, 25, 25)の単精度浮動小数点の値からなる、規則的にサンプリングしたボリュームを作ります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X, Y, Z, F</h3>
+            <p>データ点の位置と、その点で補間する変数の値を含む配列。<i>X</i>、<i>Y</i>、<i>Z</i>、<i>F</i>は同じ要素数（各配列で最低10要素）でなければならず、必要に応じて浮動小数点に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>精度をできるだけ高くするには、配列<i>X</i>、<i>Y</i>、<i>Z</i>を範囲[0,1]に収まるようにスケーリングしてください。</p>
+            <h3 class="Argument">G<sub class="italic">x</sub>, G<sub class="italic">y</sub>, G<sub class="italic">z</sub></h3>
+            <p>ボリューム内でサンプリングする位置（GRIDキーワードを設定しない場合）、またはサンプリングのグリッドの各軸に沿った位置（GRIDキーワードを設定した場合）を含むオプションの配列。これらのパラメータを指定すると、キーワードDELTA、NGRID、STARTは無視されます。</p>
+            <p>GRIDキーワードを設定<i>しない</i>場合、結果の要素数は<i>G<sub>x</sub></i>、<i>G<sub>y</sub></i>、<i>G<sub>z</sub></i>と同じになります。結果の<i>i</i>番目の要素には、(<i>G<sub>xi</sub></i>, <i>G<sub>yi</sub></i>, <i>G<sub>zi</sub></i>)での補間値が入ります。結果は<i>G<sub>x</sub></i>と同じ次元になります。</p>
+            <p>GRIDキーワードを設定した場合、GRID3の結果は、次元(<i>N<sub>x</sub></i>, <i>N<sub>y</sub></i>, <i>N<sub>z</sub></i>)の3次元の単精度浮動小数点の配列になります。ここで、<i>N<sub>x</sub></i>、<i>N<sub>y</sub></i>、<i>N<sub>z</sub></i>は、それぞれ<i>G<sub>x</sub></i>、<i>G<sub>y</sub></i>、<i>G<sub>z</sub></i>の要素数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="G_845992557_677098"></a><a name="G_845992557_677098_Keywords_GRID3__"></a>DELTA</h3>
+            <p>このキーワードには、X、Y、Zの次元のグリッドの間隔を指定する、3要素のベクタまたはスカラを設定します。デフォルトの間隔では、各軸の範囲内にNGRID個のサンプルが作られます。</p>
+            <h3 class="Keyword"><a name="G_845992557_168207"></a><a name="G_845992557_168207_Keywords_GRID3__"></a>DTOL</h3>
+            <p>悪条件の連立方程式を検出するための許容誤差。デフォルト値は0.01で、<i>X</i>、<i>Y</i>、<i>Z</i>の範囲が小さい場合に適しています。<i>X</i>、<i>Y</i>、<i>Z</i>の範囲が大きい場合は、DTOLの値を小さくする必要があるかもしれません。エラーメッセージ「GRID3: Ill-conditioned matrix or all nodes co-planar」が表示された場合は、DTOLの値を小さくしてみてください。</p>
+            <h3 class="Keyword"><a name="G_845992557_677100"></a><a name="G_845992557_677100_Keywords_GRID3__"></a>GRID</h3>
+            <p>このキーワードは、<i>G<sub>x</sub></i>、<i>G<sub>y</sub></i>、<i>G<sub>z</sub></i>の解釈を指定します。<i>G<sub>x</sub></i>、<i>G<sub>y</sub></i>、<i>G<sub>z</sub></i>を指定した場合、GRIDのデフォルト値は0です。それ以外の場合は、規則的なグリッドのボリュームが作られます。</p>
+            <h3 class="Keyword"><a name="G_845992557_677102"></a><a name="G_845992557_677102_Keywords_GRID3__"></a>NGRID</h3>
+            <p>各軸に沿ったサンプルの数。NGRIDには、スカラ（各軸のサンプルの数が同じになります）、または各軸のサンプルの数を含む3要素の配列を設定できます。NGRIDのデフォルト値は25です。</p>
+            <h3 class="Keyword"><a name="G_845992557_677104"></a><a name="G_845992557_677104_Keywords_GRID3__"></a>START</h3>
+            <p>各グリッドの開始値を指定する3要素の配列。STARTのデフォルト値は、X、Y、Zの各配列の最小値です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="qgrid3.html#Q_815714925_1118542">QGRID3</a>, <a href="qhull.html#Q_815714925_1073444">QHULL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GRID3.html">https://www.nv5geospatialsoftware.com/docs/GRID3.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GRID3.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

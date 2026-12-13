@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIST_2D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HIST_2D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HIST_2D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="H_835179117_758132"></a><a name="H_835179117_87584"></a>HIST_2D </h1>
+            <p>HIST_2D関数は、2つの変数の2次元の密度関数（ヒストグラム）を返します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>hist_2d.pro</code>にあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BIN1、BIN2、MAX1、MAX2、MIN1、MIN2に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。これらのキーワードの値は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。たとえば、入力が2つのバイト型の画像で、ビンのサイズに小数を使いたい場合は、HIST_2Dを呼び出す前に入力の配列を浮動小数点に変換してください。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/50bb1c0a82403cf1.png" alt="">
+            </p>
+            <p class="Code">; Read an RGB image of a rose.</p>
+            <p class="Code">file = FILE_WHICH('rose.jpg')</p>
+            <p class="Code">rose = READ_IMAGE(file)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compare the red versus green bands of the image, </p>
+            <p class="Code">; in 5 x 5 bins.</p>
+            <p class="Code">red_band = rose[0,*,*]</p>
+            <p class="Code">green_band = rose[1,*,*]</p>
+            <p class="Code">h2d = HIST_2D(red_band, green_band, bin1=5, bin2=5)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Resize (with nearest-neighbor sampling) the </p>
+            <p class="Code">; output array of bins to the original range of </p>
+            <p class="Code">; intensities in the red and green bands, [0-255].</p>
+            <p class="Code">h2d = CONGRID(h2d, MAX(red_band), MAX(green_band))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Squash peaks by displaying logs of bins.</p>
+            <p class="Code">h2d = BYTSCL(ALOG10(h2d &gt; 1))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the 2D histogram.</p>
+            <p class="Code">ct = COLORTABLE(0, /REVERSE)</p>
+            <p class="Code">g0 = IMAGE(h2d, RGB_TABLE=ct, AXIS_STYLE=2, MARGIN=0.1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XTITLE='Red band pixel intensity', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;YTITLE='Green band pixel intensity', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Density plot of red vs green intensities in $\bf rose.jpg$')</p>
+            <p class="Code">g1 = IMAGE(rose, POSITION=[0.20, 0.65, 0.40, 0.85], /CURRENT)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = HIST_2D( <i>V<sub>1</sub></i>, <i>V<sub>2</sub></i> [,&nbsp;<a href="#H_835179117_832830">BIN1</a>=<i>width</i>] [,&nbsp;<a href="#H_835179117_832832">BIN2</a>=<i>height</i>] [,&nbsp;<a href="#H_835179117_832284">MAX1</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_832345">MAX2</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_832837">MIN1</a>=<i>value</i>] [,&nbsp;<a href="#H_835179117_832839">MIN2</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>次元が(MAX(<i>V1</i>)+1, MAX(<i>V2</i>)+1)のロング整数の配列を返します。<i>Result</i>(<i>i,j</i>)は、同じ位置の要素で<i>V1</i> = <i>i</i>かつ<i>V2</i> = <i>j</i>となる回数に等しくなります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">V1, V2</h3>
+            <p>引数は、変数を含む配列です。<i>V1</i>と<i>V2</i>には、複素数を除く任意の数値型を使えます。<i>V1</i>と<i>V2</i>の要素数が異なる場合、長いほうの配列の余分な要素は無視されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="H_835179117_832830"></a><a name="H_835179117_832830_Keywords_HIST_2D__"></a>BIN1</h3>
+            <p>このキーワードには、<i>V1</i>の方向の各ビンのサイズ（列の幅）を設定します。このキーワードを指定しない場合、サイズは1に設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BIN1に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。BIN1は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_832832"></a><a name="H_835179117_832832_Keywords_HIST_2D__"></a>BIN2 </h3>
+            <p>このキーワードには、<i>V2</i>の方向の各ビンのサイズ（行の高さ）を設定します。このキーワードを指定しない場合、サイズは1に設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BIN2に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。BIN2は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_832284"></a><a name="H_835179117_832284_Keywords_HIST_2D__"></a>MAX1</h3>
+            <p>このキーワードには、考慮する<i>V1</i>の最大値を設定します。このキーワードを指定しない場合は、<i>V1</i>から最大値を探します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MAX1に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。MAX1は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_832345"></a><a name="H_835179117_832345_Keywords_HIST_2D__"></a>MAX2</h3>
+            <p>このキーワードには、考慮する<i>V2</i>の最大値を設定します。このキーワードを指定しない場合は、<i>V2</i>から最大値を探します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MAX2に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。MAX2は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_832837"></a><a name="H_835179117_832837_Keywords_HIST_2D__"></a>MIN1</h3>
+            <p>このキーワードには、考慮する<i>V1</i>の最小値を設定します。このキーワードを指定せず、<i>V1</i>の最小値が0より大きい場合はMIN1=0を使い、それ以外の場合は<i>V1</i>の最小値を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MIN1に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。MIN1は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h3 class="Keyword"><a name="H_835179117_832839"></a><a name="H_835179117_832839_Keywords_HIST_2D__"></a>MIN2</h3>
+            <p>このキーワードには、考慮する<i>V2</i>の最小値を設定します。このキーワードを指定せず、<i>V2</i>の最小値が0より大きい場合はMIN2=0を使い、それ以外の場合は<i>V2</i>の最小値を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MIN2に指定する値のデータタイプは、引数<i>V1</i>と<i>V2</i>のデータタイプと一致させてください。MIN2は<i>V1</i>と<i>V2</i>のデータタイプに変換されるので、データタイプが一致していないと、望まない結果になることがあります。</p>
+            <h2 class="API">その他の例</h2>
+            <p>2つのバイト型の画像の2次元のヒストグラムを返します。</p>
+            <p class="Code">R = HIST_2D(image1, image2)</p>
+            <p>範囲を-1～+1に制限し、ビンの数を101にして、2つの浮動小数点の画像から作った2次元のヒストグラムを表示します。</p>
+            <p class="Code">F1 = RANDOMN(seed, 256, 256)<br>F2 = RANDOMN(seed, 256, 256)<br>Result = HIST_2D(F1, F2, MIN1=-1, MAX1=1, $<br>&nbsp;&nbsp;&nbsp;MIN2=-1, MAX2=1, BIN1=0.02, BIN2=0.02)<br>TVSCL, Result</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="h_eq_ct.html">H_EQ_CT</a>, <a href="h_eq_int.html">H_EQ_INT</a>, <a href="hist_equal.html">HIST_EQUAL</a>, <a href="histogram.html">HISTOGRAM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HIST_2D.html">https://www.nv5geospatialsoftware.com/docs/HIST_2D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HIST_2D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

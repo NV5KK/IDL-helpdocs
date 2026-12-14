@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIANGULATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/TRIANGULATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TRIANGULATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="T_809226861_679530"></a><a name="T_809226861_55512"></a>TRIANGULATE </h1>
+            <p>TRIANGULATEプロシージャは、平面上の点の集まりのドロネー三角形分割を作ります。ドロネー三角形分割は、不規則なグリッドのデータの補間、解析、可視化に非常に役立ちます。ほとんどのアプリケーションでは、不規則なグリッドのデータ点を三角形分割した後で、TRIGRID関数を呼び出して、曲面の値を規則的なグリッドに補間します。TRIANGULATEは、すべての計算で倍精度を使います。</p>
+            <p>ドロネー三角形分割には、分割内のどの三角形の外接円も、その内部にほかの頂点を含まないという性質があるので、補間値は近くの点だけから計算されます。</p>
+            <p>TRIANGULATEは、各ノードについて、ドロネー三角形分割で隣接するノードを表す隣接リストを返すこともできます。このリストを使うと、各ノードのボロノイ多角形（ほかのどのノードよりもそのノードに近い点の集まりが表す多角形）を計算できます。この多角形には、対応するノードが影響を及ぼす領域が含まれます。この方法で領域をタイル状に分割することは、ディリクレ、ウィグナー・ザイツ、またはティーセンのテッセレーションとも呼ばれます。</p>
+            <p>TRIGRID関数が返すグリッドは、SURFACE、TV、CONTOURなどのさまざまなルーチンに入力できます。例については、TRIGRIDの説明を参照してください。</p>
+            <p>TRIANGULATEとTRIGRIDを使って、球の表面でグリッド化と補間を行うこともできます。補間は<i>C</i><sub>1</sub>連続です。つまり、結果は関数の値とその1次導関数の両方について連続です。この機能は、地球（またはその他の（球形の）天体）の表面の一部または全体で、不規則にサンプリングしたデータセットを補間するのに最適です。サンプル点の凸包の外側への外挿もサポートしています。球面上のグリッド化を行うには、下で説明するFVALUEキーワードとSPHEREキーワードを指定する必要があります。</p>
+            <p>
+                <img src="../img/f0da6ea320d2fef3.png" style="float: right;" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <p>ここでは、データセットの三角形分割を行い、結果を表示します。</p>
+            <p class="Code">x = [96,171,107,153,150,51,194,92]</p>
+            <p class="Code">y = [183,185,253,306,232,267,272,395]</p>
+            <p class="Code">triangulate, x, y, triang</p>
+            <p class="Code">p = plot(x, y, 'or', sym_size=1.5, /sym_filled)</p>
+            <p class="Code">for i=0,triang.dim[1]-1 do $</p>
+            <p class="Code_Indented">o = polyline(x[triang[*,i]], y[triang[*,i]], /data, conn=[4,0,1,2,0])</p>
+            <p class="Code">t = text(x, y, '  '+([0:x.length]).toString(), /data, clip=0, font_size=14)</p>
+            <p>TRIANGULATEルーチンを使ったその他の例については、<a href="trigrid.html#T_809226861_1095045">TRIGRID</a>関数を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">TRIANGULATE, <i>X</i>, <i>Y</i>, <i>Triangles</i> [,&nbsp;<i>B</i>] [,&nbsp;<a href="#T_809226861_679547">CONNECTIVITY</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_126681">SPHERE</a>=<i>variable</i>&nbsp;[,&nbsp;/<a href="#T_809226861_126686">DEGREES</a>]] [,&nbsp;<a href="#T_809226861_126695">FVALUE</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_679555">REPEATS</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_1145212">TOLERANCE</a>=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>三角形分割する点のX座標を含む配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>三角形分割する点のY座標を含む配列。パラメータ<i>X</i>と<i>Y</i>の要素の数は同じでなければなりません。</p>
+            <h3 class="Argument">Triangles</h3>
+            <p>終了時に、X引数とY引数で指定した点のドロネー三角形分割における三角形のリストが格納される名前付き変数。Trianglesは、次元が(3, <i>三角形の数</i>)のロングワードの配列で、<code>Triangles[0,&nbsp;i]</code>、<code>Triangles[1,&nbsp;i]</code>、<code>Triangles[2,&nbsp;i] </code>には、<i>i</i>番目の三角形の頂点のインデックスが入ります（つまり、<code>X[Tr[*,&nbsp;i]]</code>と<code>Y[Triangles[*,&nbsp;i]]</code>が、<i>i-</i>番目の三角形の頂点のX座標とY座標です）。</p>
+            <h3 class="Argument">B</h3>
+            <p>戻り時に、境界の点のインデックスのリストが反時計回りの順で格納される名前付き変数（省略可能）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="T_809226861_679547"></a><a name="T_809226861_679547_Keywords_TRIANGULATE__"></a>CONNECTIVITY</h3>
+            <p>このキーワードには、<i>N</i>個のノード（xyの点）それぞれの隣接リストを返す名前付き変数を設定します。リストの形式は次のとおりです。</p>
+            <p>各要素<i>i, </i>0 ≤<i>i </i>&lt; <i>N</i>には、リストの配列内での、ノード<i>i</i>の接続性のリストの開始インデックスが入ります。ノード<i>i</i>の隣接リストを得るには、LIST[<i>i</i>]からLIST[<i>i</i>+1]-1までのリストの要素を取り出します。</p>
+            <p>隣接リストは、反時計回りの順に並んでいます。境界のノードのリストの最初の項目は、そのノード自身の添字です。内部のノードの場合、リストには隣接するノードの添字が反時計回りの順に入ります。</p>
+            <p>たとえば、次の呼び出しは、</p>
+            <p class="Code">TRIANGULATE, X, Y, CONNECTIVITY = LIST</p>
+            <p>変数LISTに隣接リストを返します。</p>
+            <p>X[<i>i</i>]とY[<i>i</i>]に隣接するノードの添字は、次の配列に入っています。</p>
+            <p class="Code">LIST[LIST[i] : LIST[i+1]-1]</p>
+            <h3 class="Keyword"><a name="T_809226861_126686"></a><a name="T_809226861_126686_Keywords_TRIANGULATE__"></a>DEGREES</h3>
+            <p>このキーワードを設定すると、<i>X</i>引数と<i>Y</i>引数が、度単位で指定した経度と緯度の座標であることを示します。このキーワードは、SPHEREキーワードを指定した場合にだけ有効です。DEGREESを設定しない場合、球面上の三角形分割を行うときに、<i>X</i>と<i>Y</i>はラジアン単位で指定されたものと見なされます。</p>
+            <h3 class="Keyword"><a name="T_809226861_126695"></a><a name="T_809226861_126695_Keywords_TRIANGULATE__"></a>FVALUE</h3>
+            <p>このキーワードには、球面上の三角形分割での各経度・緯度の点のサンプル値を含む名前付き変数を設定します。出力時には、FVALUEの要素は、<i>X</i>と<i>Y</i>の新しい順序（下のSPHEREキーワードの説明を参照）に対応するように並べ替えられます。並べ替えた配列をTRIGRIDに渡して、補間を完了できます。</p>
+            <h3 class="Keyword"><a name="T_809226861_679555"></a><a name="T_809226861_679555_Keywords_TRIANGULATE__"></a>REPEATS</h3>
+            <p>このキーワードには、重複した点のインデックスの(2, <i>n</i>)のリストを返す名前付き変数を設定します。つまり、各<i>i</i>について、</p>
+            <p class="Code">X[REPEATS[0,<i>i</i>]] = X[REPEATS[1,<i>i</i>]]</p>
+            <p>また、</p>
+            <p class="Code">Y[REPEATS[0,<i>i</i>]] = Y[REPEATS[1,<i>i</i>]]</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>繰り返し現れる点（位置の重複）を処理するには、<a href="grid_input.html">GRID_INPUT </a>プロシージャを使います。</p>
+            <h3 class="Keyword"><a name="T_809226861_126681"></a><a name="T_809226861_126681_Keywords_TRIANGULATE__"></a>SPHERE</h3>
+            <p>このキーワードに名前付き変数を設定すると、球面上のグリッド化を行うことを示します。この場合、<i>X</i>と<i>Y</i>は、ラジアン単位（/DEGREESを設定した場合は度単位）の経度と緯度として解釈されます。</p>
+            <p>球面上の三角形分割の結果は、次のフィールドを含む構造体として、SPHEREの変数に返されます。</p>
+            <ul>
+                <li>XYZ - 経度・緯度の値を球面上のxyz座標に変換した値を含む、長さ<i>N</i>のdouble型の配列。</li>
+                <li>IEND - 変更した各隣接リストの終わりの、IADJ内でのインデックスを含む、長さ<i>N</i>の配列。</li>
+                <li>IADJ - 隣接集合の近傍のインデックスを含む配列。たとえば、ノード<i>k</i>=0の場合、近傍のインデックスはIADJ[0]...IADJ[IEND[0]]に格納されます。ノード<i>k</i> &gt; 0の場合、近傍のインデックスはIADJ[IEND[<i>k</i>–1]+1]...IADJ[IEND[<i>k</i>]]に格納されます。なお、ノード<i>k</i>が境界のノードであるのは、IADJ[IEND[<i>k</i>]] = 0の場合に限ります。</li>
+            </ul>
+            <p>この構造体をTRIGRIDに渡して、球面上のグリッド化を行うことができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>X</i>パラメータと<i>Y</i>パラメータは倍精度に変換され、球面上の三角形分割に合わせて並べ替えられます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1145212"></a><a name="T_809226861_31281"></a>TOLERANCE</h3>
+            <p>このキーワードには、点が同一直線上にあるかどうかを判定するときに使う許容誤差を設定します。デフォルトは0で、同一直線上にある点はないものと見なします。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>TRIANGULATEは通常、どの点も同一直線上にない不規則なグリッドに使います。規則的または半規則的なグリッドの場合は、TOLERANCEの値を使うと、境界に沿って人為的な三角形が作られるのを避け、グリッド内の適切な点を三角形分割できます。この場合、適切な許容誤差の値は、10<sup>-6</sup> * <i>Max(X,Y)</i>（倍精度の場合は10<sup>-12</sup>）程度です。ここで、<i>Max(X,Y)</i>は、<i>X</i>と<i>Y</i>の配列の絶対値の最大値です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <ul>
+                <li>IDLで使われている球面上のグリッド化の手法は、論文“Interpolation of Data on the Surface of a Sphere”, R. Renka, <i>Oak Ridge National Laboratory Report ORNL/CSD-108</i>, 1982に基づいています。</li>
+                <li>TRIANGULATEプロシージャは、“Two Algorithms for Constructing a Delaunay Triangulation,” D.T. Lee and B.J. Schachter, <i>Int. J. of Computer and Information Sci.</i>, Vol. 9, 1980, pp. 219-242で説明されている分割統治法を使います。</li>
+                <li>SPHEREキーワードの格納の仕組みは、Cline, A.K.; Renka, R.L. "A storage-efficient method for construction of a Thiessen triangulation." <i>Rocky Mountain J. Math.</i> 14 (1984), no. 1, 119-140で説明されています。</li>
+            </ul>
+            <h2 class="API">関連項目</h2>
+            <p><a href="sph_scat.html#S_820040301_126787">SPH_SCAT</a>、<a href="trigrid.html#T_809226861_1095045">TRIGRID</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TRIANGULATE.html">https://www.nv5geospatialsoftware.com/docs/TRIANGULATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TRIANGULATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

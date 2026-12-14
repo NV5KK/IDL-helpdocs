@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOXEL_PROJ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/V/VOXEL_PROJ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/VOXEL_PROJ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_889793"></a><a name="dg_routines_3604229493_99427"></a>VOXEL_PROJ </h1>
+            <p>VOXEL_PROJ関数は、色付きの半透明の体積の2次元の投影を計算して、ボリュームデータの可視化を生成します。任意の方向からの平行な光線を、ボリュームを通して表示面に投射します。任意のデータの範囲に、ユーザが選んだ色と不透明度を割り当てて、ボリュームに含まれる物質の見え方を再現できます。</p>
+            <p>VOXEL_PROJ関数とZバッファを組み合わせると、オブジェクトの上にボリュームデータをレンダリングできます。切断面を指定して、ボリュームの選択した部分を表示することもできます。その他のオプションには、すばやく「プレビュー」するためのレンダリングの解像度の選択や、平均投影と最大値投影などがあります。</p>
+            <p>ボクセルのレンダリングには、かなり時間がかかることがあります。ボリュームのレンダリングにかかる時間は、表示領域のサイズ（ピクセル）に表示方向のボリュームの立方体の厚さを掛け、ユーザが指定したX、Y、Zのステップの積で割った値に比例します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>「例」の節で示すように、VOXEL_PROJを呼び出す前に、SCALE3を使って表示を初期化する必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = VOXEL_PROJ( <i>V</i> [,&nbsp;<i>RGBO</i>] [,&nbsp;<a href="#dg_routines_3604229493_889871">BACKGROUND</a>=<i>array</i>] [,&nbsp;<a href="#dg_routines_3604229493_889874">CUTTING_PLANE</a>=<i>array</i>] [,&nbsp;/<a href="#dg_routines_3604229493_889880">INTERPOLATE</a>] [,&nbsp;/<a href="#dg_routines_3604229493_889883">MAXIMUM_INTENSITY</a>] [,&nbsp;<a href="#dg_routines_3604229493_889886">STEP</a>=<i>[Sx</i>, <i>Sy</i>, <i>Sz]</i>] [,&nbsp;<a href="#dg_routines_3604229493_889889">XSIZE</a>=<i>pixels</i>] [,&nbsp;<a href="#dg_routines_3604229493_889892">YSIZE</a>=<i>pixels</i>] [,&nbsp;<a href="#dg_routines_3604229493_889895">ZBUFFER</a>=<i>int_array</i>] [,&nbsp;<a href="#dg_routines_3604229493_889898">ZPIXELS</a>=<i>byte_array</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したボクセルの投影の結果を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">V</h3>
+            <p>レンダリングするボリュームを含む3次元の配列。必要に応じて、この配列はバイト型に変換されます。</p>
+            <h3 class="Argument">RGBO</h3>
+            <p>この省略可能なパラメータで、各ボクセルの値の色と不透明度を示すルックアップテーブルを指定します。この引数には、次のいずれかのタイプを指定できます。</p>
+            <ul>
+                <li>TrueColorのレンダリング用の(256, 4)のバイト型の配列。この配列は、各ボクセルの値に対する、赤、緑、青、不透明度（RGBO）の成分の256組を、バイトの範囲（0～255）にスケーリングしたものです。R、G、Bの成分は、あらかじめ不透明度でスケーリングしておく必要があります。たとえば、ボクセルの値100に、赤色で不透明度35%の物質が含まれる場合、255 * 0.35 = 89なので、RGBOの値はそれぞれ[89, 0, 0, 89]になります。複数の物質がある場合、RGBOの配列には、個々のRGBOの配列の合計が入ります。RGBOの曲線の内容と形状は、ボリュームデータに大きく依存するので、最適な表示を得るには、試行錯誤が必要になることがよくあります。</li>
+                <li>物質が1つだけのボリュームや、モノクロのレンダリング用の(256, 2)のバイト型の配列。この配列は、各ボクセルの値に対する、ピクセル値とそれに対応する不透明度の256組を表します。</li>
+                <li>この引数を省略した場合は、平均投影法、または（MAXIMUM_INTENSITYキーワードを設定した場合は）最大値投影法が使われます。</li>
+            </ul>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889871"></a><a name="dg_routines_3604229493_677308_Keywords_VOXEL_PROJ__"></a>BACKGROUND</h3>
+            <p>背景の色インデックスを含む、1要素または3要素の配列。デフォルトは(0,0,0)で、ほとんどのカラーテーブルで黒い背景になります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889874"></a><a name="dg_routines_3604229493_680823_Keywords_VOXEL_PROJ__"></a>CUTTING_PLANE</h3>
+            <p>追加の切断面の係数を指定する浮動小数点型の配列。配列の次元は(4, N)で、Nは追加の切断面の数（1～6）です。切断面は、次の形の制約です。</p>
+            <p class="indent">C[0] * X + C[1] * Y + C[2] * Z + D &gt; 0</p>
+            <p>X、Y、Zの座標は、ボクセルの座標で指定します。たとえば、Xの値が10より大きいボクセルをすべて除外する切断面を指定するには、次のようにします。</p>
+            <p class="indent">CUTTING_PLANE = [-1.0, 0, 0, 10.]。制約は-X + 10 &gt; 0です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889880"></a><a name="dg_routines_3604229493_680824_Keywords_VOXEL_PROJ__"></a>INTERPOLATE</h3>
+            <p>このキーワードを設定すると、3重線形補間を使って、光線上の各ステップのデータ値を決めます。設定しない場合は、最近傍法を使います。このキーワードを設定すると、計算時間は長くなりますが、特に表示面のサイズに比べてボリュームの解像度が低い場合に、生成される画像の品質が向上します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889883"></a><a name="dg_routines_3604229493_680825_Keywords_VOXEL_PROJ__"></a>MAXIMUM_INTENSITY</h3>
+            <p>このキーワードを設定すると、表示面の各ピクセルの値を、対応する光線に沿ったデータの最大値にします。<i>RGBO</i>引数を指定しても無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889886"></a><a name="dg_routines_3604229493_680826_Keywords_VOXEL_PROJ__"></a>STEP</h3>
+            <p>このキーワードには、結果の投影の解像度を制御する3要素のベクトル[<i>Sx</i>, <i>Sy</i>, <i>Sz</i>]を設定します。最初の2つの要素には、表示面のXとYのステップサイズをピクセル単位で指定します。3番目の要素は、Z方向のサンプリングのステップサイズで、ボクセル単位で指定します。<i>Sx</i>と<i>Sy</i>は1以上の整数でなければなりませんが、<i>Sz</i>は小数部を含んでもかまいません。<i>Sx</i>または<i>Sy</i>が1より大きい場合、出力画像の中間のピクセルの値は線形補間されます。ステップサイズを大きくすると、投射する光線が少なくなるので時間は短くなりますが、出力画像の解像度は低くなります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889889"></a><a name="dg_routines_3604229493_680827_Keywords_VOXEL_PROJ__"></a>XSIZE</h3>
+            <p>出力画像の幅（ピクセル）。このキーワードを省略すると、出力画像の幅は、現在選択されている出力デバイスの幅と同じになります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889892"></a><a name="dg_routines_3604229493_680828_Keywords_VOXEL_PROJ__"></a>YSIZE</h3>
+            <p>出力画像の高さ（ピクセル）。このキーワードを省略すると、出力画像の高さは、現在選択されている出力デバイスの高さと同じになります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889895"></a><a name="dg_routines_3604229493_680829_Keywords_VOXEL_PROJ__"></a>ZBUFFER</h3>
+            <p>出力画像と同じ幅と高さを持つ、Zバッファの深度の部分を含む整数型の配列。前に読み取ったZバッファの内容をボクセルのレンダリングと組み合わせるときに、このパラメータを指定します。詳しくは、下の2番目の例を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_889898"></a><a name="dg_routines_3604229493_680830_Keywords_VOXEL_PROJ__"></a>ZPIXELS</h3>
+            <p>出力画像と同じ幅と高さを持つ、Zバッファの画像の部分を含むバイト型の配列。Zバッファの内容をボクセルのレンダリングと組み合わせるときに、このパラメータを指定します。詳しくは、下の2番目の例を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、人間の頭部を表すボリュームデータセットを使います。下の例を実行する<i>前に</i>、次のステートメントを実行して、データを読み込み、適切なパラメータを設定してください。</p>
+            <p class="Code">; Read some volume data<br>file = FILEPATH('head.dat', SUBDIRECTORY = ['examples', 'data']) <br>V = READ_BINARY(file, DATA_DIMS = [80, 100, 57])<br>Vx=80 &amp; Vy=100 &amp; Vz=57<br><br>; Get device parameters<br>DEVICE, GET_DECOMPOSED=old_decomposed<br>old_device=!D.name<br>resolution=[!D.x_size, !D.y_size]<br><br>; Set up the axis scaling and default rotation:<br>SCALE3, XRANGE=[0, Vx-1], YRANGE=[0, Vy-1], ZRANGE=[0, Vz-1]</p>
+            <h3><a name="dg_routines_3604229493_889905"></a><a name="dg_routines_3604229493_680876_Keywords_VOXEL_PROJ__"></a>例1</h3>
+            <p>次の例では、変数<code>V</code>に、次元が<code>Vx</code>×<code>Vy</code>×<code>Vz</code>のボリュームデータが入っているものとします（これらの変数は上のコードで作られます）。ボリュームには2つの物質が含まれています。1つは、ボクセルの範囲50～70で表される筋肉組織で、赤色、不透明度20でレンダリングします。もう1つは、ボクセルの範囲190～232で表される骨組織で、白色、不透明度50でレンダリングします。</p>
+            <p class="Code">; Use a color table<br>DEVICE, DECOMPOSED=0<br><br>; Create the opacity vector:<br>rgbo = BYTARR(256,4)<br><br>; Red and opacity for muscle:<br>rgbo[50:70, [0,3]] = 20<br><br>; White and opacity for bone:<br>rgbo[190:232, *] = 50<br><br>; Compute projected image:<br>img = VOXEL_PROJ(V, rgbo)<br><br>; Convert from 24-bit to 8-bit image and display:<br>img = COLOR_QUAN(img, 3, R, G, B)<br><br>; Load quantized color tables:<br>TVLCT, R, G, B <br><br>; Display the image<br>TV, img<br><br>; Restore device settings<br>DEVICE, DECOMPOSED=old_decomposed</p>
+            <h3><a name="dg_routines_3604229493_889909"></a><a name="dg_routines_3604229493_680853_Keywords_VOXEL_PROJ__"></a>例2</h3>
+            <p>この例では、ボリュームとZバッファの内容を組み合わせます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例を実行する前に、例1を実行しておく必要があります。</p>
+            <p class="Code">; Use a color table<br>DEVICE, DECOMPOSED=0<br><br>; Set plotting to Z-buffer and set resolution<br>SET_PLOT, 'Z'<br>DEVICE, SET_RESOLUTION=resolution<br><br>; Draw a polygon at z equal to half the depth:<br>POLYFILL, [0, Vx-1, Vx-1, 0], [0, 0, Vy-1, Vy-1], Vz/2., /T3D<br><br>; Read pixel values from the Z-buffer:<br>zpix = TVRD()<br><br>; Read depth values from the Z-buffer:<br>zbuff = TVRD(CHANNEL=1)<br><br>; Restore plotting to original device:<br>SET_PLOT, old_device<br><br>; Compute the voxel projection and use the ZPIXELS and ZBUFFER <br>; keywords to combine the volume with the previously-read contents <br>; of the Z-buffer:<br>img = VOXEL_PROJ(V, rgbo, ZPIXELS=zpix, ZBUFFER=zbuff)<br><br>; Convert from 24-bit to 8-bit image.<br>img = COLOR_QUAN(img, 3, R, G, B)<br><br>; Load the quantized color tables:<br>TVLCT, R, G, B<br><br>; Display the image<br>TV, img<br><br>; Restore device settings<br>DEVICE, DECOMPOSED=old_decomposed</p>
+            <h3><a name="dg_routines_3604229493_889913"></a>例3</h3>
+            <p>構成要素が1つだけのボリュームを表示する場合、RGBOの配列には、強度と不透明度の値の組だけを入れます。たとえば、上の例1で筋肉だけに関心がある場合は、RGBOの配列を次のように作ります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例を実行する前に、例1を実行しておく必要があります。</p>
+            <p class="Code">; Use a color table<br>DEVICE, DECOMPOSED=0<br><br>; Create an empty 256 x 2 array:<br>rgbo2 = BYTARR(256,2)<br><br>; Intensity and opacity for muscle:<br>rgbo2[50:70, *] = 20<br><br>; Compute and display the projected image:<br>img = VOXEL_PROJ(V, rgbo2)<br><br>; Create color table array for red:<br>RGB = (FINDGEN(256)/255.) # [255., 0., 0]<br><br>; Load colors:<br>TVLCT, RGB[*,0], RGB[*,1], RGB[*,2]<br><br>; Display the image<br>TV, img<br><br>; Restore device settings<br>DEVICE, DECOMPOSED=old_decomposed</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>VOXEL_PROJは、Drebin、Carpenter、Hanrahanが“Volume Rendering”（<i>Computer Graphics</i>, Volume 22, Number 4, August 1988, pp. 125-134）で説明しているものと似たアルゴリズムを使ってボリュームをレンダリングしますが、表面の抽出と強調の手順は行いません。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="polyshade_procedure.html">POLYSHADE Procedure</a>、<a href="project_vol_procedure.html">PROJECT_VOL Procedure</a>、<a href="recon3.html">RECON3</a>、<a href="shade_volume_procedure.html">SHADE_VOLUME Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/VOXEL_PROJ.html">https://www.nv5geospatialsoftware.com/docs/VOXEL_PROJ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/VOXEL_PROJ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

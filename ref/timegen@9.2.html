@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIMEGEN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/TIMEGEN.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"ref/timegen.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/TIMEGEN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="T_809226861_1077128"></a><a name="T_809226861_20189"></a>TIMEGEN </h1>
+            <p>TIMEGEN関数は、時刻をユリウス日で表した倍精度浮動小数点数の配列を、指定した次元で返します。</p>
+            <p>ユリウス日は、紀元前4713年1月1日からの経過日数に、時刻を日の端数で表したものを加えた値です。天文学の慣例に従い、1日は午後12時（正午）に始まると定義されています。したがって、ユリウス日0.0dは、紀元前4713年1月1日の12:00:00です。</p>
+            <p>返される配列の最初の値はユリウス日の開始時刻に対応し、以降の各値は、数列の次のユリウス日に対応します。数列は、時間の単位（月や秒など）と、単位のあいだのステップサイズ（間隔）を指定して決めます。主な時間の間隔の中に、より小さな時間の単位を含めて、より複雑な配列を作ることもできます。</p>
+            <p>時、分、秒から日の端数を計算するときの丸め誤差をなくすために、各ユリウス日には小さなオフセットが加えられます。このオフセットは、EPSとEPS*Julianのうち大きいほうです。ここで、Julianはユリウス日の整数部分、EPSは<a href="machar@9.2.html">MACHAR</a>から得られる倍精度浮動小数点数の精度のパラメータです。一般的なユリウス日では、オフセットは約6x10<sup>-10</sup>（5x10<sup>-5</sup>秒に相当）です。このオフセットにより、ユリウス日を時、分、秒に戻したときに、時、分、秒が同じ整数値になることが保証されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ユリウス日は値が大きい（2000年1月1日はユリウス日2451545）ため、ほとんどのユリウス日の精度は1ミリ秒（0.001秒）に制限されます。日付そのものが必要でない場合は、大きなオフセットを引くか、STARTキーワードを0に設定すると、精度を上げることができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ユリウス日の値は、-1095から1827933925までの範囲でなければなりません。これらはそれぞれ、暦の日付の紀元前4716年1月1日と5000000年12月31日に対応します。</p>
+            <h2 class="API">例</h2>
+            <p>2000年1月1日から始まる、1日間隔の366個の時刻の値の配列を生成します。</p>
+            <p class="Code">MyDates = TIMEGEN(366, START=JULDAY(1,1,2000))</p>
+            <p>現在の時刻から始まる、12時間間隔の20個の時刻の値の配列を生成します。</p>
+            <p class="Code">MyTimes = TIMEGEN(20, UNITS='Hours', STEP_SIZE=12, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;START=SYSTIME(/JULIAN))</p>
+            <p>2000年1月1日から現在の時刻までの、1時間間隔の時刻の値の配列を生成します。</p>
+            <p class="Code">MyTimes = TIMEGEN(START=JULDAY(1,1,2000), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FINAL=SYSTIME(/JULIAN), UNITS='Hours')</p>
+            <p>現在の時から始まる、秒、分、時で構成される時刻の値の配列を生成します。</p>
+            <p class="Code">MyTimes = TIMEGEN(60, 60, 24, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;START=FLOOR(SYSTIME(/JULIAN)*24)/24d, UNITS='S')</p>
+            <p>1か月間隔で、各月の1日と15日の午後5時に副間隔を持つ、24個の時刻の値の配列を生成します。</p>
+            <p class="Code">MyTimes = TIMEGEN(24, START=FLOOR(SYSTIME(/JULIAN)), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DAYS=[1,15], HOURS=17)</p>
+            <p>修正ユリウス日を使って、高精度の時刻の値の配列を生成します。</p>
+            <p class="Code">MyDates = TIMEGEN(86400, START=JULDAY(1,1,2000,0,0,0, /MODIFIED), /MODIFIED, UNITS="seconds")</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = TIMEGEN( [<i>D<sub>1</sub></i><i>,...,D<sub>8</sub></i>] [,&nbsp;<a href="#T_809226861_1077151">FINAL</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_1077148">DAYS</a>=<i>vector</i>] [,&nbsp;<a href="#T_809226861_1077154">HOURS</a>=<i>vector</i>] [,&nbsp;<a href="#T_809226861_1077156">MINUTES</a>=<i>vector</i>] [, /<a href="#MODIFIED">MODIFIED</a>] [,&nbsp;<a href="#T_809226861_1077158">MONTHS</a>=<i>vector</i>] [,&nbsp;<a href="#T_809226861_1077160">SECONDS</a>=<i>vector</i>] [,&nbsp;<a href="#T_809226861_1077162">START</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_1077166">STEP_SIZE</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_1077168">UNITS</a>=<i>string</i>] [,&nbsp;<a href="#T_809226861_1077211">YEAR</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定した時刻の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">D<sub><i>i</i></sub></h3>
+            <p>結果の次元。次元のパラメータには、任意のスカラの式を指定できます。最大で8個の次元を指定できます。次元の引数が整数値でない場合、IDLは新しい配列を作る前に、小数部を切り捨てて整数値にします。次元の引数は、FINALキーワードを設定した場合を除いて必須です。FINALキーワードを設定した場合、次元の引数は無視されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="T_809226861_1077148"></a><a name="T_809226861_1077148_Keywords_TIMEGEN__"></a>DAYS</h3>
+            <p>このキーワードには、各月に含める日の値を表すスカラまたはベクトルを設定します。UNITSキーワードを“Days”、“Hours”、“Minutes”、“Seconds”のいずれかに設定した場合、このキーワードは無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>月末を超える日の値は、その月の最終日になります。たとえば、<code>DAY=[31]</code>を設定すると、自動的に各月の最終日が返されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077151"></a><a name="T_809226861_1077151_Keywords_TIMEGEN__"></a>FINAL</h3>
+            <p>このキーワードには、返される配列の最後の値として使うユリウス日を表す、倍精度の値を設定します。この場合、次元の引数は無視され、<i>Result</i>は1次元の配列になります。要素の数はステップサイズによって決まります。FINALの時刻はSTARTの時刻より前でもかまいません。その場合は、STEP_SIZEを負にしてください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ステップサイズが整数でない場合、最後の要素はFINALの時刻と等しくならないことがあります。この場合、TIMEGENは、最後の要素がFINAL以下になるだけの数の要素を返します。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077154"></a><a name="T_809226861_1077154_Keywords_TIMEGEN__"></a>HOURS</h3>
+            <p>このキーワードには、各日に含める時の値を表すスカラまたはベクトルを設定します。UNITSを“Hours”、“Minutes”、“Seconds”のいずれかに設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077156"></a><a name="T_809226861_1077156_Keywords_TIMEGEN__"></a>MINUTES</h3>
+            <p>このキーワードには、各時に含める分の値を表すスカラまたはベクトルを設定します。UNITSを“Minutes”または“Seconds”に設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="MODIFIED"></a>MODIFIED</h3>
+            <p>このキーワードを設定すると、修正ユリウス日を返します。修正ユリウス日は、通常のユリウス日から2400000.5を引いたものです。修正ユリウス日は精度が高く、約1.2x10<sup>–11 </sup>（1x10<sup>–6 </sup>秒に相当）です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>STARTキーワードまたはFINALキーワードを使う場合は、それらの日付も必ず修正ユリウス日で指定してください。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077158"></a><a name="T_809226861_1077158_Keywords_TIMEGEN__"></a>MONTHS</h3>
+            <p>このキーワードには、各年に含める月の値を表すスカラまたはベクトルを設定します。UNITSを“Months”、“Days”、“Hours”、“Minutes”、“Seconds”のいずれかに設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077160"></a><a name="T_809226861_1077160_Keywords_TIMEGEN__"></a>SECONDS</h3>
+            <p>このキーワードには、各分に含める秒の値を表すスカラまたはベクトルを設定します。UNITSを“Seconds”に設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077162"></a><a name="T_809226861_1077162_Keywords_TIMEGEN__"></a>START</h3>
+            <p>このキーワードには、返される配列の最初の値として使うユリウス日を表す、倍精度の値を設定します。デフォルトは0.0d［紀元前4713年1月1日の午後12時（正午）に対応］です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MONTHS、DAYS、HOURS、MINUTES、SECONDSで副間隔を指定した場合、最初の要素はSTARTの時刻と等しくならないことがあります。この場合、返される配列の最初の要素はSTART以上になります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>FINDGENなど、IDLのほかの配列を生成するルーチンでは、開始値を表すスカラをいつでも加えられるので、開始値を指定する必要はありません。TIMEGENでも、単位が日、時、分、秒、1秒未満の場合は、配列にスカラを加えるのが正しい方法です。次に例を示します。<br><code>MyTimes = TIMEGEN(365, UNITS="Days") + SYSTIME(/JULIAN)</code><br><br>ただし、単位が月または年の場合は、開始値が必要です。月や年の日数は、それが含まれる年によって変わることがある（うるう年など）ためです。次に例を示します。<br><code>MyTimes = TIMEGEN(12, UNITS="Months", START=JULDAY(1,1,2000))</code><br></p>
+            <h3 class="Keyword"><a name="T_809226861_1077166"></a><a name="T_809226861_1077166_Keywords_TIMEGEN__"></a>STEP_SIZE</h3>
+            <p>このキーワードには、返される配列の主な間隔のあいだのステップサイズを表すスカラの値を設定します。ステップサイズは負でもかまいません。デフォルトのステップサイズは1です。UNITSキーワードを“Years”または“Months”に設定した場合、STEP_SIZEの値は最も近い整数に丸められます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077168"></a><a name="T_809226861_1077168_Keywords_TIMEGEN__"></a>UNITS</h3>
+            <p>このキーワードには、生成する配列の主な間隔に使う時間の単位を表すスカラの文字列を設定します。有効な値は次のとおりです。</p>
+            <ul>
+                <li>“Years”または“Y”</li>
+                <li>“Months”または“M”</li>
+                <li>“Days”または“D”</li>
+                <li>“Hours”または“H”</li>
+                <li>“Minutes”または“I”</li>
+                <li>“Seconds”または“S”</li>
+            </ul>
+            <p>大文字と小文字は区別されません。このキーワードを指定しない場合、UNITSのデフォルトは、指定したキーワードのうち最も大きいものより、1つ大きい時間の単位になります。</p>
+            <table style="caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>指定した最も大きいキーワード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>UNITSのデフォルト</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>SECONDS=<i>vector</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>“Minutes”</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MINUTES=<i>vector</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>“Hours”</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>HOURS=<i>vector</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>“Days”</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>DAYS=<i>vector</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>“Months”</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>MONTHS=<i>vector</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>“Years”</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>YEAR=<i>value</i></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>“Years”</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>上のキーワードをどれも指定しない場合、デフォルトはUNITS=“Days”です。</p>
+            <h3 class="Keyword"><a name="T_809226861_1077211"></a><a name="T_809226861_1077211_Keywords_TIMEGEN__"></a>YEAR</h3>
+            <p>このキーワードには、開始年を表すスカラを設定します。YEARを指定した場合、STARTの開始年は無視されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">MODIFIEDキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/components-of-the-idl-language/format_codes_fortran@9.2.html">FORTRAN形式の書式コード</a>、<a href="caldat.html">CALDAT</a>、<a href="greg2jul.html">GREG2JUL</a>、<a href="jul2greg.html">JUL2GREG</a>、<a href="julday.html">JULDAY</a>、<a href="systime.html">SYSTIME</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TIMEGEN.html">https://www.nv5geospatialsoftware.com/docs/TIMEGEN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TIMEGEN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

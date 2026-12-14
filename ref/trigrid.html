@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIGRID | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/TRIGRID.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TRIGRID.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="T_809226861_1095045"></a><a name="T_809226861_16540"></a>TRIGRID </h1>
+            <p>球面でないデータの場合、TRIGRID関数は、パラメータ<i>X, Y,</i>と<i>Z</i>で定義されたデータ点と、<i>X</i>と<i>Y</i>で決まる平面上の点の集まりの三角形分割から、補間した<i>Z</i>の値の規則的なグリッドを返します。線形補間と、滑らかな5次多項式による補間を選択できます。三角形分割の領域の外側にあるグリッド点への外挿を行うこともできます。入力の三角形分割は、<a href="triangulate.html#T_809226861_679530">TRIANGULATE</a>プロシージャで作ることができます。TRIGRIDは、すべての計算で倍精度を使います。</p>
+            <p>球面のデータの場合、TRIGRID関数は、データ値<i>F</i>と球面上の三角形分割から、2次多項式による補間を使って、補間した<i>F</i>の値の規則的なグリッドを返します。</p>
+            <h2 class="API">例</h2>
+            <p>TRIGRIDの使い方について詳しくは、<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h3><a name="T_809226861_679629_Keywords_TRIGRID__"></a>例1</h3>
+            <p>この例では、50点の正規分布の乱数を作成して表示します。次に、乱数の点を三角形分割し、その三角形分割を表示します。続いて、線形補間と5次の補間を使って補間した曲面を計算し、表示します。最後に、滑らかに外挿した曲面を生成して表示します。</p>
+            <p class="Code">; Make 50 normal x, y points:<br>x = RANDOMN(seed, 50)<br>y = RANDOMN(seed, 50)<br><br>; Make the Gaussian:<br>z = EXP(-(x^2 + y^2))<br><br>; Show points:<br>IPLOT, x, y, SYM_INDEX=1, LINESTYLE=6, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Random Points', VIEW_GRID=[3,2], $<br>&nbsp;&nbsp;&nbsp;DIMENSIONS=[1000,800]<br><br>; Obtain triangulation:<br>TRIANGULATE, x, y, tr, b<br><br>; Show linear surface:<br>ISURFACE, TRIGRID(x, y, z, tr), VIEW_TITLE='Linear Surface', $<br>&nbsp;&nbsp;&nbsp;STYLE=1, /VIEW_NEXT<br><br>; Show smooth quintic surface:<br>ISURFACE, TRIGRID(x, y, z, tr, /QUINTIC), $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Quintic Surface', STYLE=1, /VIEW_NEXT<br><br>; Show smooth extrapolated surface:<br>ISURFACE, TRIGRID(x, y, z, tr, EXTRA = b), $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Extrapolated Surface', STYLE=1, /VIEW_NEXT<br><br>; Set output grid size to 12 x 24:<br>ISURFACE, TRIGRID(X, Y, Z, Tr, NX=12, NY=24), $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='12x24 Grid', STYLE=1, /VIEW_NEXT<br><br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = TRIGRID( <i>X</i>, <i>Y</i>, <i>Z</i>, <i>Triangles</i> [,&nbsp;<i>GS</i>, <i>Limits</i>] ) </p>
+            <p>球面上のグリッド化の場合:</p>
+            <p class="Syntax"><i>Result</i> = TRIGRID( <i>F</i> , <i>GS</i>, <i>Limits</i>, <a href="#T_809226861_126737">SPHERE</a>=<i>S </i>)</p>
+            <p class="Syntax"><b>Keywords:</b> [,&nbsp;/<a href="#T_809226861_679620">DEGREES</a>] [,&nbsp;<a href="#T_809226861_126730">EXTRAPOLATE</a>=<i>array</i>] [,&nbsp;<a href="#T_809226861_128106">INPUT</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_128088">MAX_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_128089">MIN_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_679622">MISSING</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_1076987">NX</a>=<i>value</i>] [,&nbsp;<a href="#T_809226861_1076989">NY</a>=<i>value</i>] [,&nbsp;/<a href="#T_809226861_679624">QUINTIC</a>] [,&nbsp;<a href="#T_809226861_126737">SPHERE</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_837019">XGRID</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_1075935">XOUT</a>=<i>vector</i>] [,&nbsp;<a href="#T_809226861_837021">YGRID</a>=<i>variable</i>] [,&nbsp;<a href="#T_809226861_1139904">YOUT</a>=<i>vector</i>]</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>X</i>、<i>Y</i>、<i>Z</i>のいずれかが倍精度の場合、<i>Result</i>は倍精度になります。それ以外の場合、<i>Result</i>は単精度になります。<a href="#T_809226861_126737">SPHERE</a>を指定した場合、<i>Result</i>は常に倍精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X, Y, Z</h3>
+            <p>データ点の<i>X</i>座標、<i>Y</i>座標、<i>Z</i>座標の入力配列。整数型、ロング整数型、倍精度、浮動小数点型の値を指定できます。また、<i>Z</i>は複素数の配列でもかまいません。3つの配列の要素の数は、すべて同じでなければなりません。</p>
+            <h3 class="Argument">F</h3>
+            <p>球面上のグリッド化を行う場合、この引数には、TRIANGULATEのFVALUEキーワードで返された、並べ替え済みのサンプル値を含む名前付き変数を指定します。</p>
+            <h3 class="Argument">Triangles</h3>
+            <p>TRIANGULATEが出力する形式のロングワードの配列。つまり、<i>Triangles</i>の次元は(3, <i>三角形の数</i>)で、各<i>i</i>について、<code>Triangles[0,i]</code>、<code>Triangles[1,i]</code>、<code>Triangles[2,i]</code>が<i>i-</i>番目の三角形の頂点のインデックスです。</p>
+            <h3 class="Argument">GS</h3>
+            <p>指定する場合、<i>GS</i>は2要素のベクトル[<i>XS, YS</i>]にします。<i>XS</i>はグリッド点の水平方向の間隔、<i>YS</i>は垂直方向の間隔です。デフォルトは、<i>X</i>と<i>Y</i>の範囲に基づいて決まります。グリッドが<i>X</i>の値<i>x</i><sub>0</sub>で始まり<i>x</i><sub>1</sub>で終わる場合、水平方向の間隔は次のとおりです。</p>
+            <p>(<i>x</i><sub>1</sub>- <i>x</i><sub>0</sub>)/50</p>
+            <p><i>YS</i>のデフォルトも同じ方法で計算されます。デフォルトのグリッドの間隔では、各軸を50区間に分けて51個のサンプルを作るので、TRIGRIDは次元が(51, 51)のグリッドを返します。</p>
+            <p>NXキーワードまたはNYキーワードで出力グリッドの次元を指定した場合は、<i>GS</i>の値の一方または両方を0にしてもかまいません。この場合、グリッドの間隔は、それぞれの範囲を次元から1を引いた値で割って計算されます。</p>
+            <p>(<i>x</i><sub>1</sub>- <i>x</i><sub>0</sub>)/(NX-1)と(<i>y</i><sub>1</sub>- <i>y</i><sub>0</sub>)/(NY-1)</p>
+            <p>球面上のグリッド化の場合、DEGREESキーワードを設定しない限り、<i>GS</i>はラジアン単位で指定されたものと見なされます。</p>
+            <h3 class="Argument">Limits</h3>
+            <p>指定する場合、<i>Limits</i>は、グリッド化するデータの範囲を指定する4要素のベクトル[<i>x</i><sub>0</sub><i>, y</i><sub>0</sub><i>, x</i><sub>1</sub><i>, y</i><sub>1</sub>]にします（<i>x</i><sub>0</sub>と<i>y</i><sub>0</sub>はXとYのデータの下限、<i>x</i><sub>1</sub>と<i>y</i><sub>1</sub>は上限です）。<i>Limits</i>のデフォルトは次のとおりです。</p>
+            <p class="Code">[MIN(X), MIN(Y), MAX(X), MAX(Y)]</p>
+            <p>NXキーワードまたはNYキーワードを指定しない場合、生成されるグリッドのサイズは<i>Limits</i>の値で決まります。NXキーワードまたはNYキーワードで出力グリッドの次元を指定した場合は、<i>Limits</i>の値にかかわらず、指定したサイズのグリッドが使われます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="T_809226861_679620"></a><a name="T_809226861_679620_Keywords_TRIGRID__"></a>DEGREES</h3>
+            <p>球面上のグリッド化で、グリッドの間隔（<i>GS</i>引数）をラジアンではなく度単位で指定することを示すには、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="T_809226861_126730"></a><a name="T_809226861_126730_Keywords_TRIGRID__"></a>EXTRAPOLATE</h3>
+            <p>このキーワードに、境界のノードのインデックスの配列（<a href="triangulate.html#T_809226861_679530">TRIANGULATE</a>プロシージャの省略可能なパラメータBで返されたもの）を設定すると、三角形分割の外側のグリッド点に外挿します。外挿は滑らかではありませんが、ほとんどの場合、許容できる結果が得られます。</p>
+            <p>このキーワードを設定すると、QUINTICキーワードを指定した場合と同様に、5次の補間のモードになります。</p>
+            <p>球面上のグリッド化では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_128106"></a><a name="T_809226861_128106_Keywords_TRIGRID__"></a>INPUT</h3>
+            <p>このキーワードには、グリッド化の結果を返す名前付き変数（TRIGRIDの出力を格納できる適切なサイズの配列でなければなりません）を設定します。このキーワードを使うと、TRIGRIDを何度も呼び出す処理を、簡単に、メモリ効率よく行えます。各三角形内の補間値で配列が上書きされ、配列は初期化されません。</p>
+            <h3 class="Keyword"><a name="T_809226861_128088"></a><a name="T_809226861_128088_Keywords_TRIGRID__"></a>MAX_VALUE</h3>
+            <p>このキーワードには、グリッド化する<i>Z</i>の最大値を表す値を設定します。この値より大きいデータは、欠損データとして扱われ、グリッド化されません。</p>
+            <p>球面上のグリッド化では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_128089"></a><a name="T_809226861_128089_Keywords_TRIGRID__"></a>MIN_VALUE</h3>
+            <p>このキーワードには、グリッド化する<i>Z</i>の最小値を表す値を設定します。この値より小さいデータは、欠損データとして扱われ、グリッド化されません。</p>
+            <p>球面上のグリッド化では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="T_809226861_679622"></a><a name="T_809226861_679622_Keywords_TRIGRID__"></a>MISSING</h3>
+            <p><i>Triangles</i>の三角形の外側にあるグリッド点に使う<i>Z</i>の値。デフォルトは0です。このキーワードは、MIN_VALUEとMAX_VALUEで指定した範囲の外側にあるデータ点にも適用されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MISSINGをデフォルトの0のままにした場合と、明示的に0に設定した場合とで、結果が同じになるとは限りません。たとえば、INPUTを指定し、EXTRAPOLATEを指定しない場合、MISSINGをデフォルトの0のままにすると、Trianglesの外側のデータにはINPUTの値が使われます。MISSINGを明示的に0に設定すると、Trianglesの外側のデータには0が使われます。</p>
+            <h3 class="Keyword"><a name="T_809226861_1076987"></a><a name="T_809226861_1076987_Keywords_TRIGRID__"></a>NX</h3>
+            <p><i>x</i>方向の出力グリッドのサイズ。デフォルト値は51です。</p>
+            <h3 class="Keyword"><a name="T_809226861_1076989"></a><a name="T_809226861_1076989_Keywords_TRIGRID__"></a>NY</h3>
+            <p><i>y </i>方向の出力グリッドのサイズ。デフォルト値は51です。</p>
+            <h3 class="Keyword"><a name="T_809226861_679624"></a><a name="T_809226861_679624_Keywords_TRIGRID__"></a>QUINTIC</h3>
+            <p>QUINTICを設定すると、“A Method of Bivariate Interpolation and Smooth Surface Fitting for Irregularly Distributed Data Points”（<i>ACM Transactions on Mathematical Software</i>, 4, 148-159）のAkimaの5次多項式を使って、滑らかな補間を行います。球面でないデータの場合、デフォルトの方法は線形補間です。球面のデータの場合、デフォルトの方法は2次の補間で、QUINTICキーワードは無視されます。</p>
+            <p>導関数は、“A Triangle-Based C1 Interpolation Method”（<i>Rocky Mountain Journal of Mathematics</i>, vol. 14, no. 1, 1984）のRenkaの大域的な方法で推定されます。</p>
+            <p>QUINTICは、複素数のデータ値には使えません。EXTRAPOLATEキーワードを設定すると5次の補間を使うことになるので、両方を指定する必要はありません。</p>
+            <h3 class="Keyword"><a name="T_809226861_126737"></a><a name="T_809226861_126737_Keywords_TRIGRID__"></a>SPHERE</h3>
+            <p>球面上のグリッド化を行う場合、このキーワードには、TRIANGULATEのSPHEREキーワードで返された、球面上の三角形分割の結果を含む名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="T_809226861_837019"></a><a name="T_809226861_837019_Keywords_TRIGRID__"></a>XGRID</h3>
+            <p>このキーワードには、出力グリッドの<i>X</i>の値のベクトルを格納する名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="T_809226861_1075935"></a><a name="T_809226861_1075935_Keywords_TRIGRID__"></a>XOUT</h3>
+            <p>このキーワードには、出力グリッドの<i>X</i>の値を指定するベクトルを設定します。このキーワードを指定した場合、<i>GS</i>引数と<i>Limits</i>引数は無視されます。間隔が不規則な長方形の出力グリッドを指定するときに使います。XOUTを指定した場合は、YOUTも指定する必要があります。NXキーワードも指定した場合は、XOUTの最初のNX個の点だけが使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>XOUTキーワードは、SPHEREキーワードと一緒には使えません。</p>
+            <h3 class="Keyword"><a name="T_809226861_837021"></a><a name="T_809226861_837021_Keywords_TRIGRID__"></a>YGRID</h3>
+            <p>このキーワードには、出力グリッドの<i>Y</i>の値のベクトルを格納する名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="T_809226861_1139904"></a><a name="T_809226861_1075879_Keywords_TRIGRID__"></a>YOUT</h3>
+            <p>このキーワードには、出力グリッドの<i>Y</i>の値を指定するベクトルを設定します。このキーワードを指定した場合、<i>GS</i>引数と<i>Limits</i>引数は無視されます。間隔が不規則な長方形の出力グリッドを指定するときに使います。NYキーワードも指定した場合は、YOUTの最初のNY個の点だけが使われます。</p>
+            <p>次の表に、EXTRAPOLATE、INPUT、MAX_VALUE、MIN_VALUE、MISSINGの各キーワードの相互関係を示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>YOUTキーワードは、SPHEREキーワードと一緒には使えません。</p>
+            <table cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>INPUT</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>EXTRAPOLATE</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>MISSING</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Trianglesの<br>外側</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>MIN_VALUE、<br>MAX_VALUEの範囲外</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0を使う</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0を使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>EXTRAPOLATEで外挿</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0を使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>EXTRAPOLATEで外挿</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>INPUTを使う</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INPUTを使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>EXTRAPOLATEで外挿</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>INPUTを使う</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>EXTRAPOLATEで外挿</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>MISSINGを使う</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="T_809226861_899782_Keywords_TRIGRID__"></a>例2</h3>
+            <p>この例では、球面上のグリッド化を行う方法を示します。</p>
+            <p class="Code">; Create some random longitude points:<br>lon = RANDOMU(seed, 50) * 360. - 180.<br><br>; Create some random latitude points:<br>lat = RANDOMU(seed, 50) * 180. - 90.<br><br>; Make a fake function value to be passed to FVALUE. The system <br>; variable !DTOR contains the conversion value for degrees to <br>; radians.<br>f = SIN(lon * !DTOR)^2 * COS(lat * !DTOR)<br><br>; Perform a spherical triangulation:<br>TRIANGULATE, lon, lat, tr, $<br>&nbsp;&nbsp;&nbsp;&nbsp;SPHERE=s, FVALUE=f, /DEGREES<br><br>; Perform a spherical triangulation using the values returned from <br>; TRIANGULATE. The result, r, is a 180 by 91 element array:<br>r=TRIGRID(f, SPHERE=s, [2.,2.],$<br>&nbsp;&nbsp;&nbsp;[-180.,-90.,178.,90.], /DEGREES)<br><br>; Display the surface<br>SURFACE, r</p>
+            <h3><a name="T_809226861_1084139_Keywords_TRIGRID__"></a>例3</h3>
+            <p>この例では、INPUTキーワードの使い方を示します。</p>
+            <p class="Code">; Make 50 normal x, y points:<br>x = RANDOMN(seed, 50)<br>y = RANDOMN(seed, 50)<br><br>; Make the Gaussian:<br>z = EXP(-(x^2 + y^2))<br><br>; Show points:<br>IPLOT, x, y, SYM_INDEX=1, LINESTYLE=6, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Random Points', VIEW_GRID=[2,2], $<br>&nbsp;&nbsp;&nbsp;DIMENSIONS=[800,600]<br><br>; Obtain triangulation:<br>TRIANGULATE, x, y, tr, b<br><br>; xtemp provides temporary space for trigrid and should be <br>; the same type as Z.<br>xtemp=FLTARR(51,51)<br><br>; Show linear surface:<br>xtemp = TRIGRID(x, y, z, INPUT = xtemp, tr)<br>ISURFACE, xtemp, VIEW_TITLE='Linear surface', STYLE=1, /VIEW_NEXT<br><br>; Show smooth quintic surface:<br>xtemp = TRIGRID(x, y, z, tr, INPUT = xtemp, /QUINTIC)<br>ISURFACE, xtemp, VIEW_TITLE='Smooth Quintic surface', $<br>&nbsp;&nbsp;&nbsp;STYLE=1, /VIEW_NEXT<br><br>; Show smooth extrapolated surface:<br>xtemp = TRIGRID(x, y, z, tr, INPUT = xtemp, EXTRA = b)<br>ISURFACE, xtemp, VIEW_TITLE='Smooth Extrapolated surface', $<br>&nbsp;&nbsp;&nbsp;STYLE=1, /VIEW_NEXT<br><br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <h3><a name="T_809226861_1083989_Keywords_TRIGRID__"></a>例4</h3>
+            <p>XOUTキーワードとYOUTキーワードを使うと、TRIGRIDルーチンから不規則な間隔のグリッドを得ることができます。この例では、ガウス曲面の不規則なグリッドのデータセットを作ります。これらの点から、TRIANGULATEルーチンとTRIGRIDルーチンでグリッドを作ります。XOUTキーワードとYOUTキーワードへの入力は、不規則な間隔になるようにランダムに決めます。これらのキーワードには単調に増加または減少する値が必要なので、入力はXOUTとYOUTに設定する前に並べ替えます。結果の曲面の線は、XOUTキーワードとYOUTキーワードの設定で指定した不規則な間隔で並びます。</p>
+            <p class="Code">; Make 100 normal x, y points:<br>x = RANDOMN(seed, 100)<br>y = RANDOMN(seed, 100)<br><br>; Make a Gaussian surface:<br>z = EXP(-(x^2 + y^2))<br><br>; Obtain triangulation:<br>TRIANGULATE, x, y, triangles, boundary<br><br>; Create random x and y values for the grid.<br>gridX = RANDOMN(seed, 30)<br>gridY = RANDOMN(seed, 30)<br>; Sorted values are required for the XOUT and YOUT keywords.<br>sortX = UNIQ(gridX, SORT(gridX))<br>gridX = gridX[sortX]<br>sortY = UNIQ(gridY, SORT(gridY))<br>gridY = gridY[sortY]<br><br>; Derive the grid.<br>grid = TRIGRID(x, y, z, triangles, XOUT = gridX, $<br>&nbsp;&nbsp;&nbsp;YOUT = gridY, EXTRAPOLATE = boundary)<br><br>; Display the grid.  The grid lines are not<br>; at regular intervals because of the randomness of the<br>; inputs to the XOUT and YOUT keywords.<br>SURFACE, grid, gridX, gridY, /XSTYLE, /YSTYLE</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="sph_scat.html#S_820040301_126787">SPH_SCAT</a>、<a href="triangulate.html#T_809226861_679530">TRIANGULATE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TRIGRID.html">https://www.nv5geospatialsoftware.com/docs/TRIGRID.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TRIGRID.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

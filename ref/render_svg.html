@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RENDER_SVG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RENDER_SVG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RENDER_SVG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">RENDER_SVG</h1>
+            <p>RENDER_SVG関数は、SVG（Scalable Vector Graphics）形式のファイルを読み込み、グラフィックスを内部のバッファに描画して、描画した画像を含むバイト型配列を返します。</p>
+            <h2 class="API">例</h2>
+            <img src="../img/1b06edc8de1478b0.png" style="float: right;width: 181;height: 142;" alt="">
+            <p>IDLのディストリビューションにあるSVGファイルを読み込んで表示します。</p>
+            <p class="Code">file = filepath('folder-open.svg', subdir=['resource', 'bitmaps', 'svg', 'regular'])</p>
+            <p class="Code">img = RENDER_SVG(file)</p>
+            <p class="Code">help, img</p>
+            <p class="Code">i = image(img)</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">IMG BYTE = Array[576, 512, 4]</p>
+            <p><img src="../img/8773b667b02c5ec6.png" style="float: right;width: 91;height: 91;" alt="">次に、画像をずっと小さなアイコンに描画します。また、灰色の背景色を加え、前景色を赤に変えます。</p>
+            <p class="Code">img = RENDER_SVG(file, width=128, height=128, background=0xCCCCCC, foreground=0xFF0000)</p>
+            <p class="Code">help, img</p>
+            <p class="Code">i = image(img)</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">IMG BYTE = Array[128, 128, 3]</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>画像の幅と高さが元のSVGの縦横比と一致しない場合、結果は背景色で埋められます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = RENDER_SVG( <i>Filename</i>, BACKGROUND_COLOR=<i>value</i>, FOREGROUND_COLOR=<i>value</i>, HEIGHT=<i>value</i>, WIDTH=<i>value</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>RENDER_SVGは、描画したSVGのデータを含むバイト型配列を返します。<i>Result</i>の寸法は、BACKGROUND_COLORキーワードを指定したかどうかによって、<i>M</i> x <i>N</i> x 3または<i>M</i> x <i>N</i> x 4になります。デフォルトでは、幅<i>M</i>と高さ<i>N</i>はSVGファイルの境界ボックスから求めます。ただし、SVGを別のサイズで描画したい場合は、幅と高さの一方または両方を変更できます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>画像の幅と高さが元のSVGの縦横比と一致しない場合、結果は背景色で埋められます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>描画するSVGファイルの完全なパス名を指定するスカラーの文字列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">BACKGROUND_COLOR</h3>
+            <p>結果の画像の背景色を含むスカラーの整数または3要素のバイト型配列を、このキーワードに設定します。この色は、0xRRGGBBの形式（RRは赤の値、GGは緑、BBは青）の16進数か、3要素のバイト型配列[Red, Green, Blue]で指定します。</p>
+            <p>BACKGROUND_COLORを指定した場合、結果は寸法がM x N x 3のRGB画像になります。背景色は、各ピクセルの透明度の値（アルファチャンネル）を使って画像に混合されます。式は次のとおりです。</p>
+            <p class="Code">redResult = ( backgroundRed * (255 - alpha) + redScaled * alpha ) / 255</p>
+            <p class="Code">greenResult = ( backgroundGreen * (255 - alpha) + greenScaled * alpha ) / 255</p>
+            <p class="Code">blueResult = ( backgroundBlue * (255 - alpha) + blueScaled * alpha ) / 255</p>
+            <p>ここで、<code>redScaled</code>、<code>greenScaled</code>、<code>blueScaled </code>は、FOREGROUND_COLORから求めます。</p>
+            <p>BACKGROUND_COLORを指定しない場合、結果は寸法がM x N x 4のRGBA画像になります。この場合、SVG画像のアルファチャンネルはそのまま返されます。</p>
+            <h3 class="Keyword">FOREGROUND_COLOR</h3>
+            <p>結果の画像の前景色を含むスカラーの整数または3要素のバイト型配列を、このキーワードに設定します。この色は、0xRRGGBBの形式（RRは赤の値、GGは緑、BBは青）の16進数か、3要素のバイト型配列[Red, Green, Blue]で指定します。デフォルトの前景色は黒（0x000000）で、効果はありません。</p>
+            <p>あるチャンネルの前景色が0の場合、そのチャンネルには効果がありません。一方、あるチャンネルの前景色が0xFF（255）の場合、そのチャンネル全体が255になります。これによって、画像をその色で「着色」する効果が得られます。具体的には、各ピクセルの出力値は次のようになります。</p>
+            <p class="Code">redScaled = pixelRed + (255 - pixelRed) * foregroundRed / 255</p>
+            <p class="Code">greenScaled = pixelGreen + (255 - pixelGreen) * foregroundGreen / 255</p>
+            <p class="Code">blueScaled = pixelBlue + (255 - pixelBlue) * foregroundBlue / 255</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>FOREGROUND_COLORは、白黒の「アイコン」を、黒ではなく特定の色で表示したい場合に特に便利です。すでに色が付いているSVG画像では、前景色は既存の色と線形に混合されるため、予期しない結果になることがあります。<br></p>
+            <h3 class="Keyword">HEIGHT</h3>
+            <p>結果の高さを表す整数を、このキーワードに設定します。このキーワードを指定しない場合、高さは、元のSVGファイルの境界ボックス（WIDTHを指定しない場合）か縦横比（WIDTHを指定した場合）から自動的に計算されます。</p>
+            <h3 class="Keyword">WIDTH</h3>
+            <p>結果の幅を表す整数を、このキーワードに設定します。このキーワードを指定しない場合、幅は、元のSVGファイルの境界ボックス（HEIGHTを指定しない場合）か縦横比（HEIGHTを指定した場合）から自動的に計算されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="image.html" class="MCXref xref">IMAGE</a>、<a href="render_icon.html">RENDER_ICON</a>、<a href="svg_icon_browser.html">SVG_ICON_BROWSER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RENDER_SVG.html">https://www.nv5geospatialsoftware.com/docs/RENDER_SVG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RENDER_SVG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

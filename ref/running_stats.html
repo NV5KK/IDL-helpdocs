@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNNING_STATS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RUNNING_STATS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RUNNING_STATS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">RUNNING_STATS</h1>
+            <p>RUNNING_STATS関数は、配列の平均と不偏標本分散を、オーバーフローを起こさずに計算します。この関数は、以前に計算した値と新しいデータを組み合わせることもできるため、大きすぎてメモリに収まらないデータセットでも平均と分散を計算できます。</p>
+            <p>RUNNING_STATSは、Welfordの「オンライン」アルゴリズムを使い、データを1回走査するだけで移動平均と分散を計算します。このルーチンは、平均と分散を計算するときにより安定していて、VARIANCE関数より大幅に速く、VARIANCEとは異なり、追加のメモリを必要としません。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Define a vector of sample data:</p>
+            <p class="Code">IDL&gt; A = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</p>
+            <p class="Code">; Compute the [mean, variance, count]:</p>
+            <p class="Code">IDL&gt; result = RUNNING_STATS(A)</p>
+            <p class="Code">IDL&gt; result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">5.5000000000000000       9.1666666666666661       10.000000000000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = RUNNING_STATS( <i>X</i>&nbsp;	[, /NAN] [,&nbsp;PREVIOUS=<i>value</i>]
+)</p>
+            <h2 class="API">戻り値</h2>
+            <p>配列<i>X</i>の統計量を、倍精度の[<i>mean</i>, <i>variance</i>, <i>count</i>]の形で返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>処理する配列です。この配列は、複素数型と倍精度複素数型以外の任意の数値型にできます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEE浮動小数点数の値<i>NaN</i>または<i>Infinity</i>が含まれていないかを確認します。値が<i>NaN</i>または<i>Infinity</i>の要素は、欠損データとして扱われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NaNの値は欠損データとして扱われるため、/NANを設定し、<i>Array</i>がNaNの値だけを含む場合、このルーチンは<i>mean</i>と<i>variance</i>にNaNを、<i>count</i>に0を返します。</p>
+            <h3 class="Keyword">PREVIOUS</h3>
+            <p>前回の計算の[<i>mean</i>, <i>variance</i>, <i>count</i>]を含む3要素の配列を、このキーワードに設定します。これら3つの値は、入力の配列から計算した新しい統計量と組み合わされます。このキーワードを省略するか、[0, 0, 0]に設定すると、新しい計算が始まります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>PREVIOUSキーワードを使ってRUNNING_STATSの複数の呼び出しをつなげる例は、下記を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>前回の計算の<i>count</i>が0の場合は、<i>mean</i>や<i>variance</i>の値に関係なく、新しい計算が始まります。</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <p>多数の値の統計量を計算する場合、結果は、数値を組み合わせる順序によって異なります。スレッドプールは異なる順序で値を組み合わせるため、スレッドを使わない標準の実装で得られる結果とは異なる（しかし同じように正しい）結果になることがあります。この影響は、RUNNING_STATSが浮動小数点演算を使い、浮動小数点値の仮数部の有効桁数が決まっているために生じます。浮動小数点数について詳しくは、<a href="../docs/creating-idl-programs/components-of-the-idl-language/accuracy_and_floating_po.html#constants_818058343_705345">精度と浮動小数点演算</a>を参照してください。</p>
+            <h3>その他の例</h3>
+            <p class="Code">IDL&gt; A = [1, 2, 3, 4, 5]</p>
+            <p class="Code">IDL&gt; B = [6, 7, 8, 9, 10]</p>
+            <p class="Code">; First compute the stats for the combined array:</p>
+            <p class="Code">IDL&gt; RUNNING_STATS([A, B])</p>
+            <p class="Code">;       5.5000000000000000       9.1666666666666661       10.000000000000000</p>
+            <p class="Code">
+                <br>
+            </p>
+            <p class="Code">; Now compute the stats of just A and then combine with B using PREVIOUS keyword</p>
+            <p class="Code">IDL&gt; Stats_of_A = RUNNING_STATS(A)</p>
+            <p class="Code">IDL&gt; Stats_of_A</p>
+            <p class="Code">       ; 3.000000000000000      2.500000000000000      5.000000000000000</p>
+            <p class="Code">IDL&gt; RUNNING_STATS(B, PREVIOUS = Stats_of_A)</p>
+            <p class="Code">; 5.5000000000000000       9.1666666666666661       10.000000000000000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; use PREVIOUS keyword to efficiently calculate stats on a huge array</p>
+            <p class="Code">IDL&gt; stats = [0, 0, 0]</p>
+            <p class="Code">IDL&gt; for i=0,99 do stats = RUNNING_STATS(randomu(seed, 1e7), PREVIOUS=stats)</p>
+            <p class="Code">IDL&gt; stats</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.50000184809149439     0.083333037727096743       1000000000.0000000</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="mean.html">MEAN</a>、<a href="moment.html">MOMENT</a>、<a href="running_covariance.html">RUNNING_COVARIANCE</a>、<a href="stddev.html#S_820040301_901877">STDDEV</a>、<a href="variance.html#V_813552237_938725">VARIANCE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RUNNING_STATS.html">https://www.nv5geospatialsoftware.com/docs/RUNNING_STATS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RUNNING_STATS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

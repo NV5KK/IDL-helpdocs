@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAVGOL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SAVGOL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SAVGOL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_1098021"></a><a name="S_820040301_59679"></a>SAVGOL </h1>
+            <p>SAVGOL関数は、サビツキー・ゴーレイ平滑化フィルタの係数を返します。この係数は、CONVOL関数を使って適用できます。サビツキー・ゴーレイ平滑化フィルタは、最小二乗フィルタやDISPO（digital smoothing polynomial）とも呼ばれ、ノイズの多い信号を平滑化するのに使えます。</p>
+            <p>このフィルタは、ある次数の多項式で重みを与えた加重移動平均として定義されます。返される係数を信号に適用すると、フィルタの窓の中で多項式の最小二乗当てはめを行います。この多項式は、データの中の高次のモーメントを保ち、フィルタによって生じる偏りを減らすように設計されています。このフィルタでは、加重平均に任意の数の点を使えます。</p>
+            <p>このフィルタは、信号の典型的なピークが狭い場合に特にうまく機能します。曲線の高さと幅は、おおむね保たれます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>この関数をCONVOL関数と組み合わせて使うと、平滑化と、必要に応じて数値微分を行えます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>savgol.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SAVGOL( <i>Nleft</i>, <i>Nright</i>, <i>Order</i>, <i>Degree </i>[, /<a href="#S_820040301_1098051">DOUBLE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、平滑化フィルタの係数である浮動小数点数の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Nleft</h3>
+            <p>フィルタに含める、各点の左側のデータ点の数を指定する整数です。</p>
+            <h3 class="Argument">Nright</h3>
+            <p>フィルタに含める、各点の右側のデータ点の数を指定する整数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Nleft</i>と<i>Nright</i>の値を大きくすると、結果はなめらかになりますが、鋭いピークが平らになります。</p>
+            <h3 class="Argument">Order</h3>
+            <p>求める導関数の階数を指定する整数です。平滑化には0を使います。信号の平滑化した1次導関数を求めるには1を、2次導関数には2を使います（以下同様）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Order</i>は、<i>Degree</i>に指定した値以下である必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ORDER &gt; 0の場合、SAVGOLは正規化されていない係数を返します。SAVGOLの係数をCONVOLで使うには、返された係数にFACTORIAL(ORDER)/(<i>dx</i><sup>ORDER</sup>)を掛ける必要があります。ここで、<i>dx</i>はデータ点のサンプリング間隔です。下記の例を参照してください。</p>
+            <h3 class="Argument">Degree</h3>
+            <p>平滑化の多項式の次数を指定する整数です。典型的な値は2～4です。<i>Degree</i>の値を小さくすると結果はなめらかになりますが、偏りが生じることがあります。<i>Degree</i>の値を大きくするとフィルタの偏りは減りますが、データに「過剰に当てはまり」、ノイズの多い結果になることがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Degreeは、フィルタの幅（<i>Nleft</i> + <i>Nright</i> + 1）より小さい必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="S_820040301_1098051"></a><a name="S_820040301_1098051_Keywords_SAVGOL__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><i>Degree</i>が9より大きい場合は、DOUBLEキーワードを使うことをお勧めします。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、幅がだんだん狭くなる4つのガウス型のピークを持つ、ノイズの多い400点のベクトルを作ります。次に、元のベクトル、33点のボックスカー平滑化（SMOOTH関数）で平滑化したベクトル、幅33点の4次のサビツキー・ゴーレイフィルタで平滑化したベクトルをプロットします。下のプロットは、信号（ノイズなし）の2次導関数と、4次のサビツキー・ゴーレイフィルタを使ったノイズの多いデータの2次導関数です。</p>
+            <p>この例のコードは、IDLのディストリビューションの<code>examples/doc/language</code>サブディレクトリにあるファイル<code>savgol_doc.pro</code>に含まれています。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>savgol_doc</code>と入力します。ファイルをIDLエディタのウィンドウで表示するには、<code>.EDIT savgol_doc.pro</code>と入力します。</p>
+            <p class="Code">PRO Savgol_doc</p>
+            <p class="Code_Indented">n = 401 ; number of points</p>
+            <p class="Code_Indented">np = 4  ; number of peaks</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Form the baseline:</p>
+            <p class="Code_Indented">y = REPLICATE(0.5, n)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Sampling interval:</p>
+            <p class="Code_Indented">dt = 0.1</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Index the array:</p>
+            <p class="Code_Indented">x = dt*FINDGEN(n)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Add each Gaussian peak:</p>
+            <p class="Code_Indented">FOR i=0, np-1 DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;c = dt*(i + 0.5) * FLOAT(n)/np; Center of peak</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;peak = 3 * (x-c) / (dt*(75. / 1.5 ^ i))</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;; Add Gaussian. Cutoff of -50 avoids underflow errors for</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;; tiny exponentials:</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;y = y + EXP((-peak^2)&gt;(-50))</p>
+            <p class="Code_Indented">ENDFOR</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Add noise:</p>
+            <p class="Code_Indented">y1 = y + 0.10 * RANDOMN(-121147, n, /RAN1)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Display the first plots and define the layout</p>
+            <p class="Code_Indented">p1 = PLOT(x, y1, NAME='Signal Noise', LAYOUT=[1,2,1], DIMENSIONS=[500,800])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">p2 = PLOT(x, SMOOTH(y1, 33, /EDGE_TRUNCATE), /OVERPLOT, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;COLOR=[255, 0, 0], NAME='Smooth (width 33)')</p>
+            <p class="Code_Indented">savgolFilter = SAVGOL(16, 16, 0, 4)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">p3 = PLOT(x, CONVOL(y1, savgolFilter, /EDGE_TRUNCATE), /OVERPLOT, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;COLOR=[0, 0, 255], THICK=2, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;NAME='Savitzky-Golay (width 33, 4th degree)')</p>
+            <p class="Code_Indented">l1 = LEGEND(TARGET=[p1, p2, p3], POSITION=[387,784], $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;/DEVICE, /AUTO_TEXT_COLOR)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">p4 = PLOT(x, DERIV(x, DERIV(x, y)), YRANGE=[-4, 2], /CURRENT, LAYOUT=[1,2,2], $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;NAME='Second derivative')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">order = 2</p>
+            <p class="Code_Indented">; Don't forget to normalize the coefficients.</p>
+            <p class="Code_Indented">savgolFilter = SAVGOL(16, 16, order, 4)*(FACTORIAL(order)/ $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;(dt^order))</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">p5 = PLOT(x, CONVOL(y1, savgolFilter, /EDGE_TRUNCATE), /OVERPLOT, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;COLOR=[0, 0, 255], THICK=2, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;NAME='Savitzky-Golay(width 33, 4th degree, order 2)')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">l2 = LEGEND(TARGET=[p4, p5], POSITION=[426,384],$</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;/DEVICE, /AUTO_TEXT_COLOR)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>
+                <img src="../img/ce06b634eab358ed.gif" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2>参考文献</h2>
+            <p>SAVGOLは、Cambridge University Pressが発行する『<i>Numerical Recipes in C: The Art of Scientific Computing</i>』（第2版）の14.8節で説明されているサビツキー・ゴーレイ平滑化フィルタに基づいており、許可を得て使用しています。</p>
+            <h2><a name="S_820040301_1110242"></a><a name="S_820040301_1110242_PageTOC_SAVGOL_"></a>関連項目</h2>
+            <p><a href="convol.html">CONVOL</a>、<a href="digital_filter.html">DIGITAL_FILTER</a>、<a href="smooth.html">SMOOTH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SAVGOL.html">https://www.nv5geospatialsoftware.com/docs/SAVGOL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SAVGOL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

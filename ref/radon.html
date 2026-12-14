@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADON | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RADON.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RADON.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_1081840"></a><a name="R_822202989_76614"></a>RADON </h1>
+            <p>RADON関数は、2次元の画像の中の特徴を検出するのに使うラドン変換を実装します。この関数は、画像を通る直線をラドン領域の点に変換するラドン変換と、ラドン領域の各点を画像の中の直線に変換するラドン逆投影の、どちらかを返します。</p>
+            <h3><a name="R_822202989_1081855_PageTOC_RADON_"></a>ラドン変換の理論</h3>
+            <p>ラドン変換は、画像の中の特徴を検出するのに使います。関数<i>A</i>(<i>x</i>,&nbsp;<i>y</i>)に対して、ラドン変換は次のように定義されます。</p>
+            <p>
+                <img src="../img/6afb789763d3f209.jpg" alt="">
+            </p>
+            <p>この式は、画像を通る直線<i>s</i>に沿った積分を表します。ここで、ρは原点から直線までの距離、θは水平方向からの角度です。</p>
+            <p>
+                <img src="../img/e1c73ff6fedceba6.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000515px;margin-bottom: 5.999752px;" alt="">
+            </p>
+            <p>医用画像処理では、各点<i>R</i>(θ,&nbsp;ρ)をレイサム（ray-sum）と呼び、得られる画像をシャドウグラム（shadowgram）と呼びます。逆投影の演算子を使うと、レイサムから画像を再構成できます。</p>
+            <p>
+                <img src="../img/66a42f2b9c154041.jpg" alt="">
+            </p>
+            <p>ここで、出力<i>B</i>(<i>x</i>,&nbsp;<i>y</i>)は、<i>A</i>(<i>x</i>,&nbsp;<i>y</i>)をラドン変換によってぼかした画像です。</p>
+            <h3>IDLでのラドン変換の実装</h3>
+            <p>2次元の補間を使わずに補間の誤差を減らすため、ラドン変換の式をθだけ回転し、直線<i>s</i>に沿って補間します。変換は2つの領域に分けられます。1つはほぼ水平な直線（θ ≤ 45°、135° ≤ θ ≤ 180°）の領域、もう1つは傾きの大きい直線（45° &lt; θ &lt; 135°）の領域です。θは区間[0°, 180°]にあるものとします。</p>
+            <p>最近傍補間（デフォルト）の場合、画像<i>A</i>(<i>m</i>,&nbsp;<i>n</i>) [<i>m</i> = 0, ...,<i> M</i>–1, <i>n</i> = 0, ..., <i>N</i>–1]に対する離散変換の式は次のとおりです。</p>
+            <p>
+                <img src="../img/7a26945deb3bcbf3.jpg" alt="">
+            </p>
+            <p>ここで、角かっこ[ ]は最も近い整数への丸めを表し、傾きとオフセットは次の式で与えられます。</p>
+            <p>
+                <img src="../img/c86397cab9909197.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/c743b32d2f38cd9c.jpg" alt="">
+            </p>
+            <p>線形補間の場合、変換は次のとおりです。</p>
+            <p>
+                <img src="../img/3ef870b4756a20eb.jpg" alt="">
+            </p>
+            <p>ここで、傾きとオフセットは上と同じで、&nbsp;下半分の角かっこは、それより小さい最も近い整数への切り捨てを表します。重み<i>w</i>は、<i>a'n + b'</i>とその切り捨てた値との差、または<i>a’n + b’</i>とその切り捨てた値との差で与えられます。</p>
+            <h3>IDLでのラドン逆投影の実装</h3>
+            <p>逆投影の変換では、最近傍補間の離散式は次のとおりです。</p>
+            <p>
+                <img src="../img/0e7da52725e6628f.jpg" alt="">
+            </p>
+            <p>ここで、ρの最近傍は次の式で与えられます。</p>
+            <p>
+                <img src="../img/dd060f67b893c787.jpg" alt="">
+            </p>
+            <p>線形補間による逆投影の場合:</p>
+            <p>
+                <img src="../img/b3ee7da51b72ebd3.jpg" alt="">
+            </p>
+            <p>ρは最近傍の場合と同じです。</p>
+            <h2 class="API">構文</h2>
+            <p><b>ラドン変換:</b></p>
+            <p class="Syntax"><i>Result</i> = RADON( <i>Array </i>[,&nbsp;/<a href="#R_822202989_1081932">DOUBLE</a>] [,&nbsp;<a href="#R_822202989_1081934">DRHO</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081936">DX</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081938">DY</a>=<i>scalar</i>] [, /<a href="#R_822202989_1081940">GRAY</a>] [, /<a href="#R_822202989_1081942">LINEAR</a>] [,&nbsp; <a href="#R_822202989_1081944">NRHO</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081946">NTHETA</a>=<i>scalar</i>]    [,&nbsp;<a href="#R_822202989_1081952">RHO</a>=<i>variable</i>] [,&nbsp;<a href="#R_822202989_1081954">RMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081956">THETA</a>=<i>variable</i>] [,&nbsp;<a href="#R_822202989_1081958">XMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081960">YMIN</a>=<i>scalar</i>] )</p>
+            <p><b>ラドン逆投影:</b></p>
+            <p class="Syntax"><i>Result</i> = RADON( <i>Array,</i> /<a href="#R_822202989_1081929">BACKPROJECT</a>, <a href="#R_822202989_1081952">RHO</a>=<i>variable</i>, <a href="#R_822202989_1081956">THETA</a>=<i>variable</i>   [,&nbsp;/<a href="#R_822202989_1081932">DOUBLE</a>] [,&nbsp;<a href="#R_822202989_1081936">DX</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081938">DY</a>=<i>scalar</i>] [,&nbsp;/<a href="#R_822202989_1081942">LINEAR</a>] [,&nbsp;<a href="#R_822202989_1081948">NX</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081950">NY</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081958">XMIN</a>=<i>scalar</i>] [,&nbsp;<a href="#R_822202989_1081960">YMIN</a>=<i>scalar</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数の結果は、2次元の浮動小数点の配列、または入力の画像が複素数の場合は複素数の配列です。<i>Array</i>が倍精度の場合、またはDOUBLEキーワードを設定した場合、結果は倍精度になり、それ以外の場合は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>変換する<i>M</i> x <i>N</i>の2次元の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1081929"></a><a name="R_822202989_1081929_Keywords_RADON__"></a>BACKPROJECT</h3>
+            <p>設定すると、逆投影を計算します。設定しない場合は、順変換を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ラドン逆投影では、元の画像は返されません。代わりに、ラドン変換によってぼかされた画像を返します。ラドン変換は1対1ではないため、複数の点(<i>x</i>,&nbsp;<i>y</i>)が1つの(θ,&nbsp;ρ)に写されるためです。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081932"></a><a name="R_822202989_1081932_Keywords_RADON__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を強制的に倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081934"></a><a name="R_822202989_1081934_Keywords_RADON__"></a>DRHO</h3>
+            <p>ρ座標の間隔を<i>Array</i>と同じ単位で指定するスカラーを、このキーワードに設定します。デフォルトはピクセル間の対角距離の半分、0.5[(DX<sup>2</sup>&nbsp;+&nbsp;DY<sup>2</sup>)]<sup>1/2</sup>です。小さい値にすると分解能が細かくなり、注目する特徴を拡大するのに便利です。大きい値にするとアンダーサンプリングになることがあるため、推奨しません。BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081936"></a><a name="R_822202989_1081936_Keywords_RADON__"></a>DX</h3>
+            <p>水平（<i>x</i>）座標の間隔を指定するスカラーを、このキーワードに設定します。デフォルトは1.0です。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081938"></a><a name="R_822202989_1081938_Keywords_RADON__"></a>DY</h3>
+            <p>垂直（<i>y</i>）座標の間隔を指定するスカラーを、このキーワードに設定します。デフォルトは1.0です。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081940"></a><a name="R_822202989_1081940_Keywords_RADON__"></a>GRAY</h3>
+            <p>このキーワードを設定するか省略すると、ピクセル値を重みとする重み付きのラドン変換を行います。GRAYを明示的に0に設定すると、画像を2値画像として扱い、0以外のピクセルをすべて1とみなします。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081942"></a><a name="R_822202989_1081942_Keywords_RADON__"></a>LINEAR</h3>
+            <p>このキーワードを設定すると、デフォルトの最近傍サンプリングではなく、線形補間を使います。線形補間を使うと、結果はより正確になりますが、処理は遅くなります。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081944"></a><a name="R_822202989_1081944_Keywords_RADON__"></a>NRHO</h3>
+            <p>使用するρ座標の数を指定するスカラーを、このキーワードに設定します。デフォルトは2&nbsp;CEIL([MAX(x<sup>2</sup>&nbsp;+&nbsp;y<sup>2</sup>)]<sup>1/2</sup>/&nbsp;DRHO)&nbsp;+&nbsp;1です。</p>
+            <p>BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081946"></a><a name="R_822202989_1081946_Keywords_RADON__"></a>NTHETA</h3>
+            <p>区間[0,&nbsp;π]で使用するθ座標の数を指定するスカラーを、このキーワードに設定します。デフォルトはCEIL(π[(M<sup>2</sup>+&nbsp;N<sup>2</sup>)/2]<sup>1/2</sup>)です。大きい値にすると結果がなめらかになり、逆投影の前のフィルタリングに便利です。小さい値にすると変換の中の直線がとぎれるため、推奨しません。</p>
+            <p>順変換では、THETAを指定した場合、このキーワードは無視されます。</p>
+            <p>BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081948"></a><a name="R_822202989_1081948_Keywords_RADON__"></a>NX</h3>
+            <p>BACKPROJECTを指定した場合、出力<i>Result</i>の水平座標の数を指定するスカラーを、このキーワードに設定します。デフォルトはFLOOR(2&nbsp;MAX(|RHO|)(DX<sup>2</sup>&nbsp;+&nbsp;DY<sup>2</sup>)<sup>-1/2</sup>&nbsp;+&nbsp;1)です。順変換では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081950"></a><a name="R_822202989_1081950_Keywords_RADON__"></a>NY</h3>
+            <p>BACKPROJECTを指定した場合、出力<i>Result</i>の垂直座標の数を指定するスカラーを、このキーワードに設定します。デフォルトはFLOOR(2&nbsp;MAX(|RHO|)(DX<sup>2</sup> +&nbsp;DY<sup>2</sup>)<sup>-1/2</sup> + 1)です。順変換では、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081952"></a><a name="R_822202989_1081952_Keywords_RADON__"></a>RHO</h3>
+            <p>順変換では、動径（ρ）座標を、DXキーワードとDYキーワードで定義される単位（デフォルトはピクセル）で格納する名前付き変数を、このキーワードに設定します。BACKPROJECTを指定した場合、このキーワードには入力<i>Array</i>のρ座標を指定する必要があります。ρ座標は等間隔で、昇順でなければなりません。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081954"></a><a name="R_822202989_1081954_Keywords_RADON__"></a>RMIN</h3>
+            <p>順変換で使用するρ座標の最小値を指定するスカラーを、このキーワードに設定します。デフォルトは–0.5(NRHO&nbsp;–&nbsp;1)&nbsp;DRHOです。</p>
+            <p>BACKPROJECTを指定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081956"></a><a name="R_822202989_1081956_Keywords_RADON__"></a>THETA</h3>
+            <p>順変換では、変換に使う角度（θ）座標（ラジアン単位）のベクトルを含む名前付き変数を、このキーワードに設定します。NTHETAを指定し、THETAに<i>未定義の</i>名前付き変数を設定した場合、終了時にTHETAにはθ座標が格納されます。BACKPROJECTを指定した場合、このキーワードには入力<i>Array</i>のθ座標を指定する必要があります。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081958"></a><a name="R_822202989_1081958_Keywords_RADON__"></a>XMIN</h3>
+            <p>入力<i>Array</i>の左下隅の<i>x</i>座標を指定するスカラーを、このキーワードに設定します。デフォルトは–&nbsp;(<i>M–</i>1)/2です（<i>Array</i>は<i>M</i> x <i>N</i>の配列）。BACKPROJECTを指定した場合は、<i>Result</i>の左下隅の<i>x</i>座標を指定するスカラーを、このキーワードに設定します。この場合のデフォルトは-DX&nbsp;(NX-1)/2です。</p>
+            <h3 class="Keyword"><a name="R_822202989_1081960"></a><a name="R_822202989_1081960_Keywords_RADON__"></a>YMIN</h3>
+            <p>入力<i>Array</i>の左下隅の<i>y</i>座標を指定するスカラーを、このキーワードに設定します。デフォルトは–&nbsp;(<i>N–</i>1)/2です（<i>Array</i>は<i>M</i> x <i>N</i>の配列）。BACKPROJECTを指定した場合は、<i>Result</i>の左下隅の<i>y</i>座標を指定するスカラーを、このキーワードに設定します。この場合のデフォルトは-DY&nbsp;(NY-1)/2です。</p>
+            <h2 class="API">例</h2>
+            <p>この例のコードは、IDLのディストリビューションの<code>examples/doc/language</code>サブディレクトリにあるファイル<code>radon_doc.pro</code>に含まれています。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>radon_doc</code>と入力します。ファイルをIDLエディタのウィンドウで表示するには、<code>.EDIT radon_doc.pro</code>と入力します。</p>
+            <p>この例では、ラドン変換とラドン逆投影を表示します。</p>
+            <p class="Code">PRO radon_doc</p>
+            <p class="Code"> </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DEVICE, DECOMPOSED=0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Create an image with a ring plus random noise:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;x = (LINDGEN(128,128) MOD 128) - 63.5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;y = (LINDGEN(128,128)/128) - 63.5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;radius = SQRT(x^2 + y^2)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;array = (radius GT 40) AND (radius LT 50)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;array = array + RANDOMU(seed,128,128)</p>
+            <p class="Code"> </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Create display window, set graphics properties:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;WINDOW, XSIZE=440,YSIZE=700, TITLE='Radon Example'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!P.BACKGROUND = 255  ; white</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!P.COLOR = 0 ; black</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!P.FONT=2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ERASE</p>
+            <p class="Code"> </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, .05, .94, 'Ring and Random Pixels', /NORMAL   </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Display the image. 255b changes black values to white:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TVSCL, 255b - array, .05, .75, /NORMAL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Calculate and display the Radon transform:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, .05, .70, 'Radon Transform', /NORMAL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;result = RADON(array, RHO=rho, THETA=theta)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TVSCL, 255b - result, .08, .32, /NORMAL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PLOT, theta, rho, /NODATA, /NOERASE, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;POSITION=[0.08,0.32, 1, 0.68], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XSTYLE=9,YSTYLE=9,XTITLE='Theta', YTITLE='R'</p>
+            <p class="Code"> </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;For simplicity in this example, remove everything but</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;the two stripes. </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;result[*,0:55] = 0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;result[*,73:181] = 0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;result[*,199:*] = 0</p>
+            <p class="Code"> </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Find the Radon backprojection and display the output:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, .05, .26, 'Radon Backprojection', /NORMAL</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;backproject = RADON(result, /BACKPROJECT, RHO=rho, THETA=theta)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TVSCL, 255b - backproject, .05, .07, /NORMAL</p>
+            <p class="Code">END</p>
+            <p>次の図は、プログラムの出力です。上の画像は、リングとランダムなピクセル（ノイズ）の画像です。中央の画像はラドン変換で、画像を通る線積分を表示しています。下の画像はラドン逆投影で、中央の画像の2本の強い水平の縞以外のノイズをすべて取り除いた後のものです。</p>
+            <p>
+                <img src="../img/3d514e382ad467c9.gif" style="margin-left: 4.5px;margin-top: 2.25px;margin-right: 3.450974px;" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>2本の縞以外をすべて取り除くよりもよい（そしてより複雑な）方法は、thetaの各値で結果のしきい値を選ぶことです。たとえば、thetaの次元にわたる結果の平均に基づいて選びます。</p>
+            <h2 class="API"><a name="R_822202989_1082029_PageTOC_RADON_"></a>参考文献</h2>
+            <ol>
+                <li value="1">Herman, Gabor T. <i>Image Reconstruction from Projections</i>. New York: Academic Press, 1980.</li>
+                <li value="2">Hiriyannaiah, H. P. X-ray computed tomography for medical imaging. IEEE Signal Processing Magazine, March 1997: 42-58.</li>
+                <li value="3">Jain, Anil K. <i>Fundamentals of Digital Image Processing</i>. Englewood Cliffs, NJ: Prentice-Hall, 1989.</li>
+                <li value="4">Toft, Peter. <i>The Radon Transform: Theory and Implementation</i>. Denmark: Technical University; 1996. Ph.D. Thesis.</li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="hough.html#H_835179117_875881">HOUGH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RADON.html">https://www.nv5geospatialsoftware.com/docs/RADON.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RADON.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

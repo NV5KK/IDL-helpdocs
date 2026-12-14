@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUERY_VIDEO | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/Q/QUERY_VIDEO.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/query_video@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/QUERY_VIDEO.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1>QUERY_VIDEO</h1>
+            <p>QUERY_VIDEOは、ビデオファイルを開いて読み込まずに、そのファイルについての情報を得ます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>フレーム数は、数え方によってわずかに異なることがあります。タイムスタンプやビデオ規格のばらつき、ビデオ自体の不連続、フレームの種類の違いによって、見かけのフレーム数が変わることがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>アニメーションGIFファイルのヘッダーには、フレームレート、長さ、フレーム数の情報が含まれていません。これらの値はほかのヘッダー情報から推定するため、正しくないことがあります。</p>
+            <h2 class="API">例</h2>
+            <h3>例1 - ビデオファイルについての情報を得る</h3>
+            <p>次の例では、2012年8月のコロナ質量放出（CME）を写したNASAのビデオを使います。このビデオは、IDLのインストール先の\examples\dataディレクトリにあります。</p>
+            <p><i>CME.mp4のビデオは、NASAの太陽観測衛星SDO（Solar Dynamics Observatory）とSOHO（Solar Heliospheric Observatory）の提供によるものです。</i></p>
+            <p>CME.mp4ファイルについての情報を得るには、次の内容をIDLのコマンドラインにコピーします。</p>
+            <p class="Code">; Define the file to query.</p>
+            <p class="Code">file = FILEPATH('CME.mp4', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples','data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">myVideoQuery = QUERY_VIDEO(file, info, STREAMS=vidStreams)</p>
+            <p class="Code">PRINT, info</p>
+            <p class="Code">HELP, info</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/3219528cfb2d2765.png" alt="">
+            </p>
+            <p class="Code">&nbsp;</p>
+            <p>このことから、寸法は512x288で、574フレームのビデオであり、長さは19.1525秒、H.264/MPEG-4コーデックで書かれ、再生レートは毎秒29.97フレームであることがわかります。次に、vidStreams変数の内容を確認します。</p>
+            <p>&nbsp;</p>
+            <p class="Code">HELP, vidStreams</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは、vidStreams変数に格納されている同様の情報を表示します。</p>
+            <p class="Code">&nbsp;</p>
+            <p>
+                <img src="../img/834724dc66f9f71b.png" alt="">
+            </p>
+            <h3>例2: コーデックと形式の情報を得る</h3>
+            <p>IDLで現在サポートされているコーデックと形式についての一般的な情報を得るには、次のコードをIDLのコマンドラインにコピーします。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">result = QUERY_VIDEO(CODECS_READ=cRead, CODECS_WRITE=cWrite, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FORMATS_READ=fRead, FORMATS_WRITE=fWrite)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, cRead</p>
+            <p class="Code">PRINT, cWrite</p>
+            <p class="Code">PRINT, fRead</p>
+            <p class="Code">PRINT, fWrite</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは、現在のコーデックと形式の情報をすべて表示します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = QUERY_VIDEO( <i>Filename </i>[,&nbsp;<i>Info</i>] [,&nbsp;/<a href="#AUDIO">AUDIO</a>] [, <a href="#CODECS_R">CODECS_READ</a>=<i>variable</i>] [, <a href="#CODECS_W">CODECS_WRITE</a>=<i>variable</i>] [, <a href="#FORMATS_">FORMATS_READ</a>=<i>variable</i>] [, <a href="#FORMATS_2">FORMATS_WRITE</a>=<i>variable</i>] [, <a href="#METADATA">METADATA</a>=<i>variable</i>] [, <a href="#STREAMS">STREAMS</a>=<i>variable</i>] [,&nbsp;/<a href="#VIDEO">VIDEO</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>このルーチンは、照会に成功し、ファイルの種類が正しかった場合は値1、失敗した場合は0のロング整数を返し、あわせてファイルについてのほかの情報を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>照会するビデオファイルの完全なパスを含むスカラーの文字列をFilenameに設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コーデックや形式についての情報を取得するときは、この引数は必要ありません。</p>
+            <h3 class="Argument">Info</h3>
+            <p>ファイルについての情報を含む名前なし構造体を返します。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>次元</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2次元のロング整数型配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ファイル内の最初のビデオストリームの [width, height]。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>タイプコード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>文字列型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ファイルの形式を表す文字列: "VIDEO"。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Num_Frames</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最初のビデオストリームのフレーム数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>長さ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>最初のビデオストリームの長さ（秒単位）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Codec</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>文字列型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最初のビデオストリームのエンコードに使われたコーデック。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Rate</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>最初のビデオストリームの希望の再生レート。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="AUDIO"></a>AUDIO</h3>
+            <p>このキーワードをCODECS_READまたはCODECS_WRITEと一緒に設定すると、オーディオのコーデックを返します。デフォルトでは、ビデオとオーディオの両方のコーデックを返します。</p>
+            <h3 class="Keyword"><a name="CODECS_R"></a>CODECS_READ</h3>
+            <p>現在サポートされている、読み込み可能なすべてのコーデックを列挙した文字列の配列を返す名前付き変数を、CODECS_READに指定します。</p>
+            <h3 class="Keyword"><a name="CODECS_W"></a>CODECS_WRITE</h3>
+            <p>現在サポートされている、書き込み可能なすべてのコーデックを列挙した文字列の配列を返す名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="FORMATS_"></a>FORMATS_READ</h3>
+            <p>現在サポートされている、読み込み可能なすべての形式を列挙した文字列の配列を返す名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="FORMATS_2"></a>FORMATS_WRITE</h3>
+            <p>現在サポートされている、書き込み可能なすべての形式を列挙した文字列の配列を返す名前付き変数を、FORMATS_WRITEに指定します。</p>
+            <h3 class="Keyword"><a name="METADATA"></a>METADATA</h3>
+            <p>ファイル内のすべてのメタデータを含む2次元の文字列の配列を返す名前付き変数を、このキーワードに設定します。文字列の各組が、メタデータの [key, value] の組を表します。</p>
+            <h3 class="Keyword"><a name="STREAMS"></a>STREAMS</h3>
+            <p>現在開いているファイルで利用できるストリームを記述した構造体の配列を返す名前付き変数を、STREAMSに指定します。ストリームが見つからない場合、IDLは!NULLを返します。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>IDLのデータタイプ</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PID</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ストリームの内部ID。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>タイプコード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Ulong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>0=不明、1=ビデオ、2=オーディオ、3=データ。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Rate</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ビデオの場合: 毎秒のフレーム数。オーディオの場合: ヘルツ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>幅</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Ulong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ビデオの場合: フレームの幅（ピクセル単位）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>高さ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Ulong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ビデオの場合: フレームの高さ（ピクセル単位）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Channels</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Ulong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ストリームのオーディオチャンネルの数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Codec</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>文字列型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ストリームのエンコードに使われたコーデック。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>長さ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ストリームの時間（秒単位）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Count</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Ulong</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>ストリームのフレームまたはデータパケットの数。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、ファイルに書き込まれたメタデータから、返す情報を得ます。ファイルのエンコードによっては、実際の長さや数が、ここで返される値と異なることがあります。実際のフレーム数と各フレームのタイムスタンプを得るには、<a href="read_video.html">READ_VIDEO</a>のTIME_OUTキーワードとNODATAキーワードを使います。</p>
+            <h3 class="Keyword"><a name="VIDEO"></a>VIDEO</h3>
+            <p>このキーワードを<a href="#CODECS_R">CODECS_READ</a>または<a href="#CODECS_W">CODECS_WRITE</a>と一緒に設定すると、ビデオのコーデックを返します。デフォルトでは、ビデオとオーディオの両方のコーデックを返します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/application-programming/creatingvideo.html">ビデオの作成</a>、<a href="../class/idlffvideoread.html">IDLffVideoRead</a>、<a href="../class/idlffvideowrite.html">IDLffVideoWrite</a>、<a href="read_video.html">READ_VIDEO</a>、<a href="write_video.html">WRITE_VIDEO</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/QUERY_VIDEO.html">https://www.nv5geospatialsoftware.com/docs/QUERY_VIDEO.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/QUERY_VIDEO.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

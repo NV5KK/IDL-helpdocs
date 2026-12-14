@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECON3 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RECON3.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RECON3.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_786968"></a><a name="R_822202989_52389"></a>RECON3 </h1>
+            <p>RECON3関数は、物体の2つ以上の画像（投影）から、3次元のデータ配列を再構成します。たとえば、白い背景の前に暗い物体を置き、（毎回、物体を既知の量だけ回転させて）3回撮影すると、その3枚の画像をRECON3で使って、物体の3次元のボリューム表現を近似できます。RECON3は、物体の半透明の投影でも機能します。RECON3は3次元のバイト型配列を返します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>recon3.pro</code>にあります。</p>
+            <h3><a name="R_822202989_786976_PageTOC_RECON3_"></a>RECON3の使い方</h3>
+            <p>再構成に使う画像では、物体と背景の明暗のコントラストがはっきりしている必要があります。画像の物体がある部分の値が低く（暗く）、物体がない部分の値が高い（明るい）場合は、MODEキーワードを+1に設定します。返されるボリュームでは、物体がある部分の値が低く、物体がない部分の値が高くなります。画像の物体がある部分の値が高く（明るく）、物体がない部分の値が低い（暗い）場合は、MODEキーワードを-1に設定します。返されるボリュームでは、物体がある部分の値が高く、物体がない部分の値が低くなります。</p>
+            <p>一般に、うまく再構成するには、物体が凸（CONVEX）である必要があります。凹んだ領域は簡単には再構成できません。たとえば、空のコーヒーカップは、中身が入っているかのように再構成されます。</p>
+            <p>画像は多いほどよい結果になります。さまざまな角度からの画像を使うと、再構成の品質が上がります。また、対称軸に平行な画像と垂直な画像を用意することも重要です。コーヒーカップの例では、少なくとも1枚は、取っ手の穴を通して見た画像にする必要があります。また、再構成には、広角の画像より望遠の画像のほうが適しています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = RECON3( <i>Images</i>, <i>Obj_Rot</i>, <i>Obj_Pos</i>, <i>Focal</i>,<i> Dist</i>,<i>Vol_Pos</i>, <i>Img_Ref</i>, <i>Img_Mag</i>, <i>Vol_Size</i> [,&nbsp;/<a href="#R_822202989_1079063">CUBIC</a>] [,&nbsp;<a href="#R_822202989_787003">MISSING</a>=<i>value</i>] [,&nbsp;<a href="#R_822202989_787006">MODE</a>=<i>value</i>] [,&nbsp;/<a href="#R_822202989_1086709">QUIET</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>3次元のデータ配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Images</h3>
+            <p>ボリュームの再構成に使う画像を含む3次元の配列です。実行時間は画像の数に比例して増えます。<i>Images</i>は、寸法が(<i>x</i>, <i>y</i>, <i>n</i>)の8ビット（バイト型）配列である必要があります。ここで、<i>x</i>は画像の水平方向の寸法、<i>y</i>は垂直方向の寸法、<i>n</i>は画像の数です。<i>n</i>は2以上である必要があります。</p>
+            <h3 class="Argument">Obj_Rot</h3>
+            <p>各画像に写っている状態にするために物体を回転させた量を指定する3 x <i>n</i>の浮動小数点型配列です。物体は、まずX軸、次にY軸、最後にZ軸のまわりに回転させます（物体の基準点は原点にあります）。<i>Obj_Rot</i>[0, *]は各画像のXの回転、<i>Obj_Rot</i>[1, *]はYの回転、<i>Obj_Rot</i>[2, *]はZの回転です。</p>
+            <h3 class="Argument">Obj_Pos</h3>
+            <p>カメラのレンズに対する物体の基準点の位置を指定する3 x <i>n</i>の浮動小数点型配列です。カメラのレンズは座標の原点にあり、Zの負の方向を向いています（ビューアップベクトルはYの正の方向を向いています）。<i>Obj_Pos</i>はこの座標系で表します。<i>Obj_Pos</i>[0, *]は各画像のXの位置、<i>Obj_Pos</i>[1, *]はYの位置、<i>Obj_Pos</i>[2, *]はZの位置です。<i>Obj_Pos</i>[2, *]の値はすべて0より小さい必要があります。<i>Obj_Pos</i>、<i>Focal</i>、<i>Dist</i>、<i>Vol_Pos</i>の値は、すべて同じ単位（mm、cm、m、in、ftなど）で表す必要があります。</p>
+            <h3 class="Argument">Focal</h3>
+            <p>各画像のレンズの焦点距離を指定する<i>n</i>要素の浮動小数点型配列です。Focalを0に設定すると、平行投影（焦点距離が無限大）を表します。</p>
+            <h3 class="Argument">Dist</h3>
+            <p>各画像の、カメラのレンズから像面（フィルム）までの距離を指定する<i>n</i>要素の浮動小数点型配列です。<i>Dist</i>は<i>Focal</i>より大きい必要があります。</p>
+            <h3 class="Argument">Vol_Pos</h3>
+            <p>物体を囲む立方体の、向かい合う2つの角を指定する3 x 2の浮動小数点型配列です。<i>Vol_Pos</i>は、物体の基準点を基準とした物体の座標系で表します。<i>Vol_Pos</i>[*, 0]は1つの角、<i>Vol_Pos</i>[*, 1]は向かい合う角を指定します。</p>
+            <h3 class="Argument">Img_Ref</h3>
+            <p>各画像で物体の基準点が写っているピクセルの位置を指定する2 x <i>n</i>の整数型または浮動小数点型配列です。<i>Img_Ref</i>[0, *]は各画像のX座標、<i>Img_Ref</i>[1, *]はY座標です。</p>
+            <h3 class="Argument">Img_Mag</h3>
+            <p>各画像の倍率を指定する2 x <i>n</i>の整数型または浮動小数点型配列です。この数値は、長さ<i>n</i>単位のテスト用の物体をカメラのレンズから<i>n</i>単位の距離に置いたときに、画像に写る長さ（ピクセル単位）です。<i>Img_Mag</i>[0, *]は各画像のテスト用の物体のXの寸法（ピクセル単位）、<i>Img_Mag</i>[1, *]はYの寸法です。<i>Img_Mag</i>の要素はすべて1以上である必要があります。</p>
+            <h3 class="Argument">Vol_Size</h3>
+            <p>返す3次元のバイト型配列のサイズを指定する3要素の整数型または浮動小数点型配列です。<i>Vol_Size</i>の値を大きくすると、実行時間（と分解能）は指数関数的に増えます。<i>Vol_Size</i>[0]はボリュームのXの寸法、<i>Vol_Size</i>[1]はYの寸法、<i>Vol_Size</i>[2]はZの寸法を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1079063"></a><a name="R_822202989_1079063_Keywords_RECON3__"></a>CUBIC</h3>
+            <p>このキーワードを設定すると、3次補間を使います。デフォルトでは、わずかに速いトライリニア補間を使います。</p>
+            <h3 class="Keyword"><a name="R_822202989_787003"></a><a name="R_822202989_787003_Keywords_RECON3__"></a>MISSING</h3>
+            <p>与えられたどの画像にも対応しない3次元のボリュームのセルの値を、バイト値で、このキーワードに設定します。MISSINGの値はINTERPOLATE関数に渡されます。デフォルト値は0です。</p>
+            <h3 class="Keyword"><a name="R_822202989_787006"></a><a name="R_822202989_787006_Keywords_RECON3__"></a>MODE</h3>
+            <p>このキーワードを0より小さい値に設定すると、3次元のボリュームの各セルを、画像の対応するピクセルの<i>最小値</i>として定義します。MODEを0より大きい値に設定すると、3次元のボリュームの各セルを、画像の対応するピクセルの<i>最大値</i>として定義します。MODEを0に設定すると、3次元のボリュームの各セルを、画像の対応するピクセルの<i>平均値</i>として定義します。</p>
+            <p>通常、画像が暗い背景の前の明るい物体である場合はMODEを-1に、明るい背景の前の暗い物体である場合は+1に設定します。MODE=0（デフォルト）に設定すると、ボリュームの配列を一時的にバイト型配列ではなく整数型配列として保持する必要があるため、より多くのメモリが必要になります。</p>
+            <h3 class="Keyword"><a name="R_822202989_1086709"></a><a name="R_822202989_1086709_Keywords_RECON3__"></a>QUIET</h3>
+            <p>このキーワードを設定すると、各画像の処理が終わったときの情報メッセージを出力しません。</p>
+            <h2 class="API">例</h2>
+            <p>この例での前提:</p>
+            <ul>
+                <li>物体の長軸はZ軸に平行です。</li>
+                <li>物体の基準点はその中心にあります。</li>
+                <li>カメラのレンズは、この基準点にまっすぐ向いています。</li>
+                <li>基準点は、カメラのレンズの5000 mm前方にあります。</li>
+                <li>カメラのレンズの焦点距離は200 mmです。</li>
+            </ul>
+            <p>カメラの焦点が基準点に合っている場合、レンズからカメラの像面までの距離は次のようになります。</p>
+            <p>dist = (d * f) / (d - f) = (5000 * 200) / (5000 - 200) = (1000000 / 4800) = 208.333 mm</p>
+            <p>物体の幅はおよそ600 mm、高さはおよそ600 mmです。基準点は、各画像のちょうど中心に写っています。</p>
+            <p>物体の高さが600 mmで、カメラのレンズから5000 mm離れている場合、物体の像の高さは次のようになります。</p>
+            <p>hi = (h * f) / (d - f) = (600 * 200) / (5000 - 200) = (120000 / 4800) = 25.0 mm</p>
+            <p>物体の像は高さ200ピクセルで写っているため、最終的な倍率は次のようになります。</p>
+            <p>img_mag = (200 / 25) = 8.0</p>
+            <p>これらの前提から、次のように再構成を設定できます。</p>
+            <p class="Code">; First, define the variables:<br>imgx = 256<br>imgy = 256<br>frames = 3<br>images = BYTARR(imgx, imgy, frames)<br>obj_rot = Fltarr(3, frames)<br>obj_pos = Fltarr(3, frames)<br>focal = Fltarr(frames)<br>dist = Fltarr(frames)<br>vol_pos = Fltarr(3, 2)<br>img_ref = Fltarr(2, frames)<br>img_mag = Fltarr(2, frames)<br>vol_size = [40, 40, 40]</p>
+            <p>次に、画像の位置、焦点距離、レンズからの距離を決めます。</p>
+            <p class="Code">; The object is 5000 mm directly in front of the camera:<br>obj_pos[0, *] = 0.0<br>obj_pos[1, *] = 0.0<br>obj_pos[2, *] = -5000.0<br><br>; The focal length of the lens is constant for all the images:<br>focal[*] = 200.0<br><br>; The distance from the lens to the image plane is also constant:<br>dist[*] = 208.333</p>
+            <p>物体についての残りの必要な情報を決めます。</p>
+            <p class="Code">; The cube surrounding the object is 600 mm x 600 mm:<br>vol_pos[*, 0] = [-300.0, -300.0, -300.0]<br>vol_pos[*, 1] = [ 300.0, 300.0, 300.0]<br><br>; The image reference point appears at the center of all the<br>; images:<br>img_ref[0, *] = imgx / 2<br>img_ref[1, *] = imgy / 2<br><br>; The image magnification factor is constant for all images. <br>; (The images have not been cropped or resized):<br>img_mag[*,*] = 8.0<br><br>; Only the object rotation changes from one image to the next. <br>; Note that the object is rotated about the X axis first, then Y,<br>; and then Z. Create some fake images for this example: <br>images[30:160, 20:230, 0] = 255<br>images[110:180, 160:180, 0] = 180<br>obj_rot[*, 0] = [-90.0, 0.0, 0.0]<br>images[70:140, 100:130, 1] = 255<br>obj_rot[*, 1] = [-70.0, 75.0, 0.0]<br>images[10:140, 70:170, 2] = 255<br>images[80:90, 170:240, 2] = 150<br>obj_rot[*, 2] = [-130.0, 215.0, 0.0]<br><br>; Reconstruct the volume:<br>vol = RECON3(images, obj_rot, obj_pos, focal, dist, $<br>&nbsp;&nbsp;&nbsp;vol_pos, img_ref, img_mag, vol_size, Missing=255B, Mode=(-1))</p>
+            <p>最後に、TVSCLを使ってボリュームをウィンドウに表示します。</p>
+            <p class="Code">; Display the volume:<br>shade_volume, vol, 8, v, p<br>scale3, xrange=[0,40], yrange=[0,40], zrange=[0,40]<br>image = polyshade(v, p, /t3d, xs=400, ys=400)<br>tvscl, image</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RECON3.html">https://www.nv5geospatialsoftware.com/docs/RECON3.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RECON3.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>READ_VIDEO | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/READ_VIDEO.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/read_video@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/READ_VIDEO.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1>READ_VIDEO</h1>
+            <p>READ_VIDEO関数は<a href="../class/idlffvideoread.html">IDLffVideoRead</a>のラッパーで、ビデオファイルからビデオ、オーディオ、データのストリームを読み込む方法を提供します。</p>
+            <p>READ_VIDEOについての注意点:</p>
+            <ul>
+                <li>フレーム数は、数え方によってわずかに異なることがあります。タイムスタンプやビデオ規格のばらつき、ビデオ自体の不連続、フレームの種類の違いによって、見かけのフレーム数が変わることがあります。</li>
+                <li>アニメーションGIFファイルのヘッダーには、フレームレート、長さ、フレーム数の情報が含まれていません。タイムスタンプを使ってフレームを取得するのではなく、フレームのキーワードを使って個々のフレームを取得してください。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>次の例では、2012年8月のコロナ質量放出（CME）を写したNASAのビデオを使います。このビデオは、IDLのインストール先の\examples\dataディレクトリにあります。</p>
+            <p><i>CME.mp4のビデオは、NASAの太陽観測衛星SDO（Solar Dynamics Observatory）とSOHO（Solar Heliospheric Observatory）の提供によるものです。</i></p>
+            <p>この例で使うビデオファイルについての情報を得る例は、<a href="query_video.html">QUERY_VIDEO</a>の例を参照してください。</p>
+            <p>CME.mp4ファイルを読み込むには、次の内容をIDLのコマンドラインにコピーします。</p>
+            <p class="Code">; Define the file to read.</p>
+            <p class="Code">file = FILEPATH('CME.mp4', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY=['examples','data'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read a subset of the original video file.</p>
+            <p class="Code">myVid = READ_VIDEO(file, TIME_START=5, TIME_END=15)</p>
+            <p class="Code">&nbsp;</p>
+            <p>このビデオの一部を別のファイルに書き込む例は、<a href="write_video.html">WRITE_VIDEO</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>data</i> = READ_VIDEO(<i><a href="#Filename">Filename</a></i> [,&nbsp;<a href="#Stream_I" style="font-style: italic;">Stream_Index</a>] [, /<a href="#ALL">ALL</a>] [, /<a href="#CLOSE">CLOSE</a>] [, <a href="#HANDLE">HANDLE</a>=<i>variable</i>] [, <a href="#FRAME_EN">FRAME_END</a>=<i>value</i>] [, <a href="#FRAME_OU">FRAME_OUT</a>=<i>variable</i>] [, <a href="#FRAME_ST">FRAME_START</a>=<i>value</i>] [, /<a href="#NODATA">NODATA</a>] [, <a href="#SUB_RECT">SUB_RECT</a>=[<i>x</i><sub style="font-style: italic;">0</sub><i>, y</i><sub style="font-style: italic;">0</sub><i>, x</i><sup style="vertical-align: sub;font-style: italic;">1</sup><i>, y</i><sub style="font-style: italic;">1</sub>] [, <a href="#TIME_END">TIME_END</a>=<i>integer</i>]   [, <a href="#TIME_OUT">TIME_OUT</a>=<i>variable</i>] [, <a href="#TIME_STA">TIME_START</a>=<i>integer</i>]   )</p>
+            <h2 class="API">戻り値</h2>
+            <p>返されるデータの種類は、読み込むストリームの種類によって異なります。</p>
+            <ul>
+                <li>ビデオストリームの場合、返されるデータは、寸法が[<i>3, width, height, nFrames</i>]の配列です。</li>
+                <li>オーディオストリームの場合、返されるデータは、寸法が[<i>nChannels, packetLength</i>]の配列です。</li>
+                <li>データストリームの場合、返されるデータは、バイトデータのベクタです。</li>
+            </ul>
+            <h3>引数</h3>
+            <h3 class="Argument"><a name="Filename"></a>Filename</h3>
+            <p>開くビデオファイルの完全なパスを表す文字列を、この必須の引数に設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HANDLEを指定した場合、IDLはFilename引数を無視します（ただし、指定は必要です）。</p>
+            <h3 class="Argument"><a name="Stream_I"></a>Stream_Index</h3>
+            <p>データを読み込むストリームのインデックスを表すスカラーの整数を、Stream_Index引数に設定します。指定しない場合、IDLはファイル内の最初のビデオストリームを読み込みます。ファイルで利用できるストリームについては、<a href="query_video.html">QUERY_VIDEO</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ALL"></a>ALL</h3>
+            <p>このキーワードを設定すると、IDLはストリームのすべてのデータを読み込みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ビデオデータの内容をすべて読み込むと、非常に大きな配列になることがあり、コンピュータで使用できるメモリによっては読み込めないことがあります。</p>
+            <h3 class="Keyword"><a name="CLOSE"></a>CLOSE</h3>
+            <p>このキーワードを設定すると、HANDLEで現在使っているファイルを閉じます。</p>
+            <h3 class="Keyword"><a name="FRAME_EN"></a>FRAME_END (video only)</h3>
+            <p>読み込みを終えるフレームのインデックスの値を、このキーワードに設定します。FRAME_ENDだけを指定した場合、IDLは先頭からFRAME_ENDまでのすべてのフレームを返します。</p>
+            <h3 class="Keyword"><a name="FRAME_OU"></a>FRAME_OUT (video only)</h3>
+            <p>名前付き変数を設定すると、このキーワードは、READ_VIDEOが返したフレームのフレームインデックスを含むロング整数型配列を返します。</p>
+            <h3 class="Keyword"><a name="FRAME_ST"></a>FRAME_START (video only)</h3>
+            <p>読み込みを始めるフレームのインデックスの値を、このキーワードに設定します。TIME_STARTもFRAME_STARTも設定しない場合、IDLは指定したストリームの最初のフレームを返します。TIME_STARTを指定した場合、FRAME_STARTは無視されます。</p>
+            <h3 class="Keyword"><a name="HANDLE"></a>HANDLE</h3>
+            <p>名前付き変数を設定すると、ビデオへの参照を作り、複数のフレームをより効率よく読み込めるようになります。ファイルから何度も読み込む場合（たとえば、ループの構造でフレーム0～74を読み込む場合）、デフォルトでは、IDLはフレームごとにファイルを開き、読み込み、閉じます。ハンドルを使うと、IDLはビデオを開き、75フレームをそれぞれ読み込んでから、ファイルを閉じます。</p>
+            <p>以前のREAD_VIDEOの呼び出しで返されたハンドルを設定すると、そのハンドルで使われているファイルを使い、Filename引数は無視されます。</p>
+            <p>ハンドルとして現在使われていない名前付き変数を設定すると、現在のファイルのハンドルがその変数に返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HANDLEを使った場合は、CLOSEキーワードとハンドルを指定して、必ず閉じてください。</p>
+            <h3 class="Keyword"><a name="NODATA"></a>NODATA</h3>
+            <p>設定すると、IDLはデータを返しません。このキーワードを使うと、データストリーム全体を読み込むためのメモリを確保せずに、ストリームのすべてのタイムスタンプを得られます。</p>
+            <h3 class="Keyword"><a name="SUB_RECT"></a>SUB_RECT (video only)</h3>
+            <p>このキーワードを使うと、返すビデオのフレームの領域を指定できます。取り出す部分の長方形の2つの角を表す4要素のベクタ[x<sub>0</sub>, y<sub>0</sub>, x<sub>1</sub>, y<sub>1</sub>]を、SUB_RECTに設定します。</p>
+            <h3 class="Keyword"><a name="TIME_END"></a>TIME_END</h3>
+            <p>読み込みを終える時刻（秒単位）を、このキーワードに設定します。TIME_ENDだけを指定した場合、IDLは先頭からTIME_ENDまでのすべてのビデオ、オーディオ、データを返します。</p>
+            <h3 class="Keyword"><a name="TIME_OUT"></a>TIME_OUT</h3>
+            <p>名前付き変数を設定すると、このキーワードは、返されたデータのフレームまたはパケットの、ファイル内のタイムスタンプを含む浮動小数点型配列を返します。</p>
+            <h3 class="Keyword"><a name="TIME_STA"></a>TIME_START</h3>
+            <p>読み込みを始める時刻（秒単位）を設定します。TIME_STARTもFRAME_STARTも設定しない場合、IDLは指定したストリームの最初のフレームまたはデータパケットを返します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/application-programming/creatingvideo.html">ビデオの作成</a>、<a href="../class/idlffvideoread.html">IDLffVideoRead</a>、<a href="../class/idlffvideowrite.html">IDLffVideoWrite</a>、<a href="query_video.html">QUERY_VIDEO</a>、<a href="write_video.html">WRITE_VIDEO</a> <a href="obj_new.html"> </a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/READ_VIDEO.html">https://www.nv5geospatialsoftware.com/docs/READ_VIDEO.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/READ_VIDEO.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

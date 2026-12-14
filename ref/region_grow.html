@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REGION_GROW | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/REGION_GROW.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/REGION_GROW.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="R_822202989_1086451"></a><a name="R_822202989_18676"></a>REGION_GROW </h1>
+            <p>REGION_GROW関数は、N次元の配列の中の指定した領域について、領域拡張を行います。配列の中で、領域のピクセルに連結した隣接ピクセルのうち、指定した制約の範囲に入るピクセルをすべて探します。制約は、しきい値の範囲（ピクセル値の最小値と最大値）か、領域のピクセル値の標準偏差の倍数で指定します。しきい値を使う場合（デフォルト）、領域は、指定したしきい値の範囲に入る、連結した隣接ピクセルをすべて含むように拡張されます。標準偏差の乗数を使う場合、領域は、（領域のピクセル値の）平均から、指定した乗数と標本標準偏差の積を足し引きした範囲に入る、連結した隣接ピクセルをすべて含むように拡張されます。</p>
+            <h2 class="API">例</h2>
+            <p>
+                <img src="../img/5da99ab8683746d4.gif" alt="">
+            </p>
+            <p>次のコードで、このトピックの冒頭に示した地図を作成します。</p>
+            <p class="Code">; Load an image.</p>
+            <p class="Code">fname = FILEPATH('muscle.jpg', SUBDIR=['examples','data'])</p>
+            <p class="Code">READ_JPEG, fname, img</p>
+            <p class="Code">imgDims = SIZE(img, /DIMENSIONS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define original region pixels.</p>
+            <p class="Code">x0 = 550</p>
+            <p class="Code">y0 = 300</p>
+            <p class="Code">x = INDGEN(16*16) MOD 16 + x0</p>
+            <p class="Code">y = INDGEN(16*16) / 16 + y0</p>
+            <p class="Code">roiPixels = x + y * imgDims[0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Grow the region.</p>
+            <p class="Code">newROIPixels = REGION_GROW(img, roiPixels, $</p>
+            <p class="Code">&nbsp;&nbsp;STDDEV_MULTIPLIER=4)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Draw the original image</p>
+            <p class="Code">im1 = IMAGE(img, LAYOUT=[1,2,1], DIM=[700, 900])</p>
+            <p class="Code">p = POLYGON(x0+[0,15,15,0], y0+[0,0,15,15], $</p>
+            <p class="Code">&nbsp;&nbsp;COLOR='Lime', FILL_COLOR='Lime', /DATA)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Color the grown region, and draw the new image.</p>
+            <p class="Code">img1 = img</p>
+            <p class="Code">img1[newROIPixels] = 255b</p>
+            <p class="Code">imgTrue = REBIN(img, imgDims[0], imgDims[1], 3)</p>
+            <p class="Code">imgTrue[*,*,1] = img1</p>
+            <p class="Code">im2 = IMAGE(imgTrue, LAYOUT=[1,2,2], /CURRENT)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= REGION_GROW(<i>Array</i>, <i>ROIPixels</i> [,&nbsp;/<a href="#R_822202989_1086463">ALL_NEIGHBORS</a>] [,&nbsp;/<a href="#R_822202989_1168470">NAN</a>] [,&nbsp;<a href="#R_822202989_1086465">STDDEV_MULTIPLIER</a>=<i>value</i> | <a href="#R_822202989_1086469">THRESHOLD</a>=[<i>min</i>,<i>max</i>]] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>REGION_GROWは、拡張した領域の中のピクセルを表す配列のインデックスのベクタを返します。拡張した領域には、入力の配列の端のピクセルは含まれません。拡張した領域に入るピクセルがない場合、この関数は値-1を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>データ値のN次元の配列です。領域は、この配列の中のデータ値に従って拡張されます。</p>
+            <h3 class="Argument">ROIPixels</h3>
+            <p>拡張する最初の領域を表す、<i>Array</i>へのインデックスのベクタです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="R_822202989_1086463"></a><a name="R_822202989_1086463_Keywords_REGION_GROW__"></a>ALL_NEIGHBORS</h3>
+            <p>このキーワードを設定すると、領域拡張のときに、あるピクセルに隣接するすべてのピクセルを考慮します（配列が2次元の場合は、8近傍探索と呼ばれることがあります）。デフォルトでは、現在のピクセルからちょうど1単位の距離にある隣接ピクセルだけを探索します（配列が2次元の場合は、4近傍探索と呼ばれることがあります）。</p>
+            <h3 class="Keyword"><a name="R_822202989_1168470"></a><a name="R_822202989_1168470_Keywords_REGION_GROW__"></a>NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEE浮動小数点数の値<i>NaN</i>または<i>Infinity</i>が含まれていないかを確認します。値が<i>NaN</i>または<i>Infinity</i>の要素は、欠損データとして扱われます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1086465"></a><a name="R_822202989_1086465_Keywords_REGION_GROW__"></a>STDDEV_MULTIPLIER</h3>
+            <p>元の領域のピクセル値の標本標準偏差の乗数となるスカラー値を、このキーワードに設定します。拡張した領域には、次のように、領域のピクセル値の平均から、指定した乗数と標本標準偏差の積を足し引きした範囲に入る隣接ピクセルが含まれます。</p>
+            <p>Mean +/- StdDevMultiplier * StdDev</p>
+            <p>このキーワードはTHRESHOLDと同時には指定できません。両方のキーワードを指定すると、警告メッセージが出力され、THRESHOLDの値が使われます。</p>
+            <h3 class="Keyword"><a name="R_822202989_1086469"></a><a name="R_822202989_1086469_Keywords_REGION_GROW__"></a>THRESHOLD</h3>
+            <p>拡張した領域のピクセル値が入る必要がある範囲（両端を含む）を表す2要素のベクタ[<i>min</i>,<i>max</i>]を、このキーワードに設定します。デフォルトは、最初の領域の中のピクセル値の範囲です。このキーワードはSTDDEV_MULTIPLIERと同時には指定できません。両方のキーワードを指定すると、警告メッセージが出力され、THRESHOLDの値が使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>どちらのキーワードも指定しない場合は、デフォルトでTHRESHOLDが使われます。しきい値の範囲は元の領域の中のピクセル値に基づくため、指定する必要はありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>NANキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/REGION_GROW.html">https://www.nv5geospatialsoftware.com/docs/REGION_GROW.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/REGION_GROW.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

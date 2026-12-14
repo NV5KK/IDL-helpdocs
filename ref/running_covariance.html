@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUNNING_COVARIANCE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/R/RUNNING_COVARIANCE.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/running_covariance@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/RUNNING_COVARIANCE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">RUNNING_COVARIANCE</h1>
+            <p>RUNNING_COVARIANCE関数は、2つのベクトルの間、または2次元の配列のすべての列について、不偏標本共分散と相関を計算します。この関数は、以前に計算した値と新しいデータを組み合わせることもできるため、大きすぎてメモリに収まらないデータセットでも共分散と相関を計算できます。</p>
+            <p>RUNNING_COVARIANCEは、Welfordの「オンライン」アルゴリズムを使い、データを1回走査するだけで共分散を計算します。このルーチンはCORRELATE関数より速く、CORRELATEとは異なり、追加のメモリを必要としません。</p>
+            <h2 class="API">例</h2>
+            <p>データをベクトルとして定義します。</p>
+            <p class="Code">IDL&gt; A = [1 ,2 ,3 ,4 ,5 ,6 ,7 ,8 ,9 ,10]</p>
+            <p class="Code">IDL&gt; B = [-11 ,12 ,13 ,14 ,15 ,16 ,17 ,18 ,19 ,20]</p>
+            <p>[covariance, mean1, mean2, count]を計算します。</p>
+            <p class="Code">IDL&gt; result = RUNNING_COVARIANCE(A, B)</p>
+            <p class="Code">IDL&gt; ['covariance','correlation','meanX','varianceX','meanY','varianceY','count'], format='(7a12)'</p>
+            <p class="Code">IDL&gt; result, format='(7f12.5)'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">covariance correlation &nbsp;&nbsp;meanX &nbsp;varianceX&nbsp;       &nbsp;meanY &nbsp; varianceY&nbsp;&nbsp;      &nbsp;count</p>
+            <p class="Code">&nbsp;&nbsp;20.16667 &nbsp;&nbsp;&nbsp;0.74673  &nbsp;&nbsp; 5.50000&nbsp;     9.16667&nbsp;&nbsp;  13.30000    &nbsp;79.56667 &nbsp;   10.00000</p>
+            <p>AとBを列とする配列を定義します。</p>
+            <p class="Code">IDL&gt; X = TRANSPOSE([[A],[B]])</p>
+            <p>行列を計算します。</p>
+            <p class="Code">IDL&gt; Z = running_covariance(X)</p>
+            <p>必要なデータを取り出します。</p>
+            <p class="Code">IDL&gt; print, Z.covariance</p>
+            <p>IDLの出力:</p>
+            <p class="Code">9.1666667       20.166667</p>
+            <p class="Code">20.166667       79.566667</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = RUNNING_COVARIANCE( <i>X</i>,&nbsp;<i>Y</i>,	[, /NAN] [,&nbsp;PREVIOUS=<i>value</i>]
+)</p>
+            <h2 class="API">戻り値</h2>
+            <p>配列<i>X</i>と<i>Y</i>の共分散を、倍精度の7要素の配列[<i>covariance</i>, <i>correlation</i>, <i>meanX</i>, <i>varianceX</i>, <i>meanY</i>, <i>varianceY</i>, <i>count</i>]の形で返します。</p>
+            <p>OR</p>
+            <p><i>X</i>が、<i>N</i>個の標本を持つ<i>M</i>個の変数からなる<i>M</i> x <i>N</i>の配列の場合、結果は共分散行列になります。共分散行列は、次のフィールドを含むIDLの構造体の<i>M</i>&nbsp;x&nbsp;<i>M</i>の配列です: {<i>covariance</i>, <i>correlation</i>, <i>meanX</i>, <i>varianceX</i>, <i>meanY</i>, <i>varianceY</i>, <i>count</i>}。この場合、結果の要素<i>i</i>,<i>j</i>は、入力の配列の<i>i</i>番目の列と<i>j</i>番目の列の計算に対応します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>複素数型と倍精度複素数型以外の任意の数値型のベクトルまたは<i>m</i> x <i>n</i>の配列です。</p>
+            <h3 class="Argument">Y</h3>
+            <p>複素数型と倍精度複素数型以外の任意の数値型のベクトルです。</p>
+            <p><i>X</i>が、<i>N</i>個の標本を持つ<i>M</i>個の変数からなる<i>M</i> x <i>N</i>の配列の場合は、<i>Y</i>を指定しないでください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">NAN</h3>
+            <p>このキーワードを設定すると、入力データにIEEE浮動小数点数の値<i>NaN</i>または<i>Infinity</i>が含まれていないかを確認します。値が<i>NaN</i>または<i>Infinity</i>の要素は、欠損データとして扱われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>NaNの値は欠損データとして扱われるため、/NANを設定し、<i>X</i>と<i>Y</i>がNaNの値だけを含む場合、このルーチンは、返す値のうち<i>count</i>以外のすべてにNaNを返します。countは0になります。</p>
+            <h3 class="Keyword">PREVIOUS</h3>
+            <p>前回の計算の結果をPREVIOUSキーワードに設定すると、その値から計算を続けます。</p>
+            <ul>
+                <li>
+                    <p>ベクトルモード（<i>X</i>と<i>Y</i>の両方がベクトル）の場合は、[<i>covariance</i>, <i>correlation</i>, <i>meanX</i>, <i>varianceX</i>, <i>meanY</i>, <i>varianceY</i>, <i>count</i>]を含む7要素の配列を、このキーワードに設定します。</p>
+                </li>
+                <li>
+                    <p>行列モード（<i>X</i>が2次元の配列）の場合は、構造体の<i>M</i> x <i>M</i>の配列を、このキーワードに設定します。ここで、<i>M</i>は入力の配列の列数です。各構造体は7つのフィールド{<i>covariance</i>, <i>correlation</i>, <i>meanX</i>, <i>varianceX</i>, <i>meanY</i>, <i>varianceY</i>, <i>count</i>}を含みます。</p>
+                </li>
+            </ul>
+            <p>PREVIOUSキーワードを使ってRUNNING_COVARIANCEの複数の呼び出しをつなげる例は、<a href="#Addition">下記</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>前回の計算の<i>count</i>が0の場合は、ほかの値に関係なく、新しい計算が始まります。</p>
+            <h3>スレッドプールキーワード</h3>
+            <p>このルーチンはIDLの<i>スレッドプール</i>を利用するように作られているため、複数のCPUを搭載したシステムでは実行速度が向上する場合があります。ある計算でIDLがスレッドプールを使用するかどうかは、システム変数!CPUに格納された値によって決まります。また、スレッドプールキーワードTPOOL_MAX_ELTS、TPOOL_MIN_ELTS、TPOOL_NOTHREADを使用すると、このルーチンの1回の呼び出しに限り、!CPUで設定されたデフォルト値を上書きできます。詳細については、<a href="../docs/creating-idl-programs/appendices/tpoolkeyw.html#tpoolkeyw_2501860834_317209">スレッドプールキーワード</a>を参照してください。</p>
+            <p>多数の値の共分散を計算する場合、結果は、数値を組み合わせる順序によって異なります。スレッドプールは異なる順序で値を組み合わせるため、スレッドを使わない標準の実装で得られる結果とは異なる（しかし同じように正しい）結果になることがあります。この影響は、RUNNING_COVARIANCEが浮動小数点演算を使い、浮動小数点値の仮数部の有効桁数が決まっているために生じます。浮動小数点数について詳しくは、<a href="../docs/creating-idl-programs/components-of-the-idl-language/accuracy_and_floating_po.html#constants_818058343_705345">精度と浮動小数点演算</a>を参照してください。</p>
+            <h1 class="ObjMethod"><a name="Addition"></a>Additional Examples</h1>
+            <h2>PREVIOUSキーワードの使用</h2>
+            <p class="Code">; Define two arrays and compute the covariance in a single call:</p>
+            <p class="Code">IDL&gt; x = [1:10]</p>
+            <p class="Code">IDL&gt; y = [11:20]</p>
+            <p class="Code">IDL&gt; RUNNING_COVARIANCE(x,y)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">9.1666667       1.0000000       5.5000000       9.1666667       15.500000       9.1666667       10.000000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the covariance of just the first half of each array:</p>
+            <p class="Code">IDL&gt; cov1 = RUNNING_COVARIANCE(x[0:4], y[0:4])</p>
+            <p class="Code">IDL&gt; print, cov1</p>
+            <p class="Code">       2.5000000       1.0000000       3.0000000       2.5000000       13.000000       2.5000000       5.0000000
+</p>
+            <p class="Code">; Now combine that covariance with the covariance of the second half of each array:</p>
+            <p class="Code">IDL&gt; RUNNING_COVARIANCE(x[5:*], y[5:*], PREVIOUS=cov1)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">          9.1666667       1.0000000       5.5000000       9.1666667       15.500000       9.1666667       10.000000
+</p>
+            <p>2番目の方法はPREVIOUSキーワードを使って2段階で行っていますが、どちらの方法も同じ結果になることに注目してください。</p>
+            <h2>行列モードの使用</h2>
+            <p class="Code">IDL&gt; seed = 1</p>
+            <p class="Code">IDL&gt; X = randomu(seed,2,100) ; two variables with 100 samples each</p>
+            <p class="Code">IDL&gt; cov = running_covariance(X)</p>
+            <p class="Code">IDL&gt; help, cov</p>
+            <p class="Code_Indented">COV             STRUCT    = -&gt; &lt;Anonymous&gt; Array[2, 2]</p>
+            <p class="Code">IDL&gt; help, cov[0]</p>
+            <p class="Code_Indented">** Structure &lt;439538d0&gt;, 7 tags, length=56, data length=56, refs=2:</p>
+            <p class="Code_Indented">covariance&nbsp;&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;&nbsp;0.087547755</p>
+            <p class="Code_Indented">correlation&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;&nbsp;1.0000000</p>
+            <p class="Code_Indented">meanX&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;&nbsp;0.48587793</p>
+            <p class="Code_Indented">varianceX&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;&nbsp;0.087547755</p>
+            <p class="Code_Indented">meanY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;  0.48587793</p>
+            <p class="Code_Indented">varianceY&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE&nbsp;&nbsp;&nbsp;0.087547755</p>
+            <p class="Code_Indented">count&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LONG64&nbsp;&nbsp;             100</p>
+            <p class="Code">IDL&gt; cov.covariance</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.087547754879168979   -0.0044967843113049967</p>
+            <p class="Code">-0.0044967843113049967     0.082687655455897777</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>行列モードを追加しました</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="mean.html">MEAN</a>、<a href="moment.html">MOMENT</a>、<a href="running_stats.html">RUNNING_STATS</a>、<a href="stddev.html#S_820040301_901877">STDDEV</a>、<a href="variance.html#V_813552237_938725">VARIANCE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RUNNING_COVARIANCE.html">https://www.nv5geospatialsoftware.com/docs/RUNNING_COVARIANCE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RUNNING_COVARIANCE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

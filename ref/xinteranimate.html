@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XINTERANIMATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/X/XINTERANIMATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/XINTERANIMATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="X_800576109_894318"></a><a name="X_800576109_64099"></a>XINTERANIMATE </h1>
+            <p>XINTERANIMATEプロシージャは、画面外のピックスマップまたはメモリバッファを使って、画像のアニメーションを表示するためのユーティリティです。表示の速度と方向は、ウィジェットのインタフェースで調整できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Microsoft Windowsのシステムでは、作成できるピックスマップウィンドウの数（つまり、アニメーションの画像の数）は、システムのGDIリソースによって制限されます。IDLが作成できるピックスマップウィンドウの数は、GDIメモリの総量、ほかのアプリケーションが使っているGDIメモリの量、IDLのピックスマップウィンドウのサイズによって制約されます。</p>
+            <p>XINTERANIMATEは、一度に1つしか実行できません。アニメーションのウィジェットを同時に複数実行する必要がある場合は、CW_ANIMATE複合ウィジェットを使ってください。</p>
+            <h3>MPEGのサポート</h3>
+            <p>MPEGのアニメーションファイルは、ファイルを開いて保存するキーワードを使ってプログラムで作成することも、ウィジェットのインタフェースを使って対話的に作成することもできます。MPEGの規格では、ピクセル数が奇数の動画は作成できないことに注意してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLでMPEGをサポートするには、特別なライセンスが必要です。詳しくは、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>の営業担当者またはテクニカルサポートにお問い合わせください。<br><br><a href="../class/idlffmjpeg2000.html#objects_ff_3755668711_1324160">IDLffMJPEG2000</a>オブジェクトは、Motion JPEG2000（MJ2）ファイルを作成・読み込みし、MPEG_*ルーチンより多くの機能を提供します。特別なライセンスは不要で、アニメーションは、個々の成分、タイル、領域を表示する、モノクロ、RGB、または複数成分のフレームで構成できます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/utilities</code>サブディレクトリにあるファイル<code>xinteranimate.pro</code>にあります。</p>
+            <h3><a name="X_800576109_894326_PageTOC_XINTERANIMATE_"></a>XINTERANIMATEの使い方</h3>
+            <p>XINTERANIMATEを使って画像のアニメーションを表示するには、少なくとも3回このルーチンを呼び出す必要があります。1回目はアニメーションのウィジェットの初期化、2回目は画像の読み込み、3回目は画像の表示です。SETキーワードを使って初期化すると、XINTERANIMATEは、要求したサイズのフレームを要求した数だけ格納できる大きさの、ほぼ正方形のピックスマップまたはメモリバッファを作成します。画像は、IMAGEキーワードとFRAMEキーワードを使って読み込みます。最後に、画像をピックスマップまたはメモリバッファから表示されているドローウィジェットにコピーして表示します。</p>
+            <h2 class="API">例</h2>
+            <p>次のコマンドを入力して、ファイル<code>ABNORM.DAT</code>（人間の心臓の一連の画像）を開き、そこに含まれる画像をXINTERANIMATEでアニメーション表示します。</p>
+            <p class="Code">OPENR, unit, FILEPATH('abnorm.dat', $<br>&nbsp;&nbsp;&nbsp;SUBDIR=['examples','data']), /GET_LUN<br>H = BYTARR(64, 64, 16, /NOZERO) <br>READU, unit, H <br>CLOSE, unit <br><br>; Read the images into variable H:<br>H = REBIN(H, 128, 128, 16)<br><br>; Initialize XINTERANIMATE:<br>XINTERANIMATE, SET=[128, 128, 16], /SHOWLOAD<br><br>; Load the images into XINTERANIMATE:<br>FOR I=0,15 DO XINTERANIMATE, FRAME = I, IMAGE = H[*,*,I]<br><br>; Play the animation:<br>XINTERANIMATE, /KEEP_PIXMAPS</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>KEEP_PIXMAPSキーワードを指定したので、（アニメーションのウィジェットを破棄した後で）コマンド<code> XINTERANIMATE</code>だけで同じアニメーションを再生できます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">XINTERANIMATE [,&nbsp;<i>Rate</i>] </p>
+            <p class="Syntax"><b>Keywords for initialization:</b> [,&nbsp;<a href="#X_800576109_894336">SET</a>=<i>[sizex</i>, <i>sizey</i>, <i>nframes]</i>] [,&nbsp;/<a href="#X_800576109_964691">BLOCK</a>] [,&nbsp;/<a href="#X_800576109_894339">CYCLE</a>] [,&nbsp;<a href="#X_800576109_964285">GROUP</a>=<i>widget_id</i>] [,&nbsp;/<a href="#X_800576109_964292">MODAL</a>] [, <a href="#X_800576109_964699">MPEG_BITRATE</a>=<i>value</i>] [,&nbsp;<a href="#X_800576109_1045976">MPEG_FORMAT</a>=<i>value</i>] [,&nbsp;<a href="#X_800576109_964723">MPEG_IFRAME_GAP</a>=<i>integer value</i>] [,&nbsp;<a href="#X_800576109_964730">MPEG_MOTION_VEC_LENGTH</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3}] [,&nbsp;/<a href="#X_800576109_934051">MPEG_OPEN</a>,&nbsp;<a href="#X_800576109_934000">MPEG_FILENAME</a>=<i>string</i>] [&nbsp;<a href="#X_800576109_964762">MPEG_QUALITY</a>=<i>value</i>{0&nbsp;to&nbsp;100}] [,&nbsp;/<a href="#X_800576109_894342">SHOWLOAD</a>] [,&nbsp;/<a href="#X_800576109_894345">TRACK</a>] [,&nbsp;<a href="#X_800576109_894348">TITLE</a>=<i>string</i>]</p>
+            <p class="Syntax"><b>Keywords for loading images:</b> [,&nbsp;<a href="#X_800576109_894353">FRAME</a>=<i>value</i>{0 to (<i>nframes</i>‑1)} [,&nbsp;<a href="#X_800576109_894356">IMAGE</a>=<i>value</i>]] [,&nbsp;/<a href="#X_800576109_894359">ORDER</a>] [,&nbsp;<a href="#X_800576109_894362">WINDOW</a>=<i>[window_num</i> [,&nbsp;<i>x0</i>, <i>y0</i>, <i>sx</i>, <i>sy</i>]<i>]</i>] </p>
+            <p class="Syntax"><b>Keywords for running animations:</b> [,&nbsp;/<a href="#X_800576109_894369">CLOSE</a>] [,&nbsp;/<a href="#X_800576109_894375">KEEP_PIXMAPS</a>] [,&nbsp;/<a href="#X_800576109_941497">MPEG_CLOSE</a>] [,&nbsp;<a href="#X_800576109_894378">XOFFSET</a>=<i>pixels</i>] [,&nbsp;<a href="#X_800576109_894381">YOFFSET</a>=<i>pixels</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Rate</h3>
+            <p>アニメーションの速度を最大の表示速度に対するパーセントで表す、0～100の値。値が100のときに最も速く、0のときに最も遅くなります。デフォルトのアニメーションの速度は100です。速度の値を指定してXINTERANIMATEを呼び出す前に、SETキーワードを使ってアニメーションを初期化する必要があります。</p>
+            <h2 class="API"><a name="X_800576109_1063055"></a><a name="X_800576109_894333_PageTOC_XINTERANIMATE_"></a>キーワード</h2>
+            <p>次のキーワードは、3つの種類に分かれています。</p>
+            <ul>
+                <li><a href="#X_800576109_996664">キーワード: 初期化</a></li>
+                <li><a href="#X_800576109_894350">キーワード: 画像の読み込み</a></li>
+                <li><a href="#X_800576109_894366">キーワード: アニメーションの実行</a></li>
+            </ul>
+            <h2 class="API"><a name="X_800576109_996664"></a><a name="X_800576109_95240"></a>キーワード: 初期化</h2>
+            <p>次のキーワードは、アニメーションの表示を初期化するのに使います。SETキーワードは<i>必ず</i>指定する必要があります。この節で説明するほかのキーワードは省略可能ですが、SETを指定した場合にだけ機能することに注意してください。</p>
+            <h3><a name="X_800576109_894336"></a><a name="X_800576109_894336_Keywords_XINTERANIMATE__"></a>SET</h3>
+            <p>このキーワードを3要素のベクタ[<i>Sizex</i>, <i>Sizey</i>, <i>Nframes</i>]に設定すると、XINTERANIMATEを初期化します。<i>Sizex</i>と<i>Sizey</i>は、表示する画像の幅と高さ（ピクセル）を表します。<i>Nframes</i>は、アニメーションのフレーム数です。<i>Nframes</i>は少なくとも2フレームでなければならないことに注意してください。</p>
+            <h3><a name="X_800576109_964691"></a><a name="X_800576109_964691_Keywords_XINTERANIMATE__"></a><a name="X_800576109_17358"></a>BLOCK</h3>
+            <p>このキーワードを設定すると、このアプリケーションを登録したときにXMANAGERが<i>ブロック</i>します。デフォルトではBLOCKは0に設定されており、アクティブなコマンドラインの処理が使える場合は、コマンドラインにアクセスできます。BLOCK=1を設定すると、このアプリケーションだけでなく、<i>すべての</i>ウィジェットアプリケーションがブロックすることに注意してください。詳しくは、XMANAGERの<a href="xmanager.html#X_800576109_921241">NO_BLOCK</a>キーワードの説明を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ブロックできるのは、XMANAGERのいちばん外側の呼び出しだけです。そのため、XINTERANIMATEをブロックさせるには、それより前のXMANAGERの呼び出しをすべてNO_BLOCKキーワードを付けて行っておく必要があります。例については、XMANAGERの<a href="xmanager.html#X_800576109_921241">NO_BLOCK</a>キーワードの説明を参照してください。</p>
+            <h3><a name="X_800576109_894339"></a><a name="X_800576109_894339_Keywords_XINTERANIMATE__"></a>CYCLE</h3>
+            <p>通常、フレームは順方向または逆方向のどちらかに表示されます。CYCLEキーワードを設定すると、どちらかの方向で最後のフレームを表示した後に、アニメーションの方向が反転します。</p>
+            <h3><a name="X_800576109_964285"></a><a name="X_800576109_964285_Keywords_XINTERANIMATE__"></a>GROUP</h3>
+            <p>このキーワードには、XINTERANIMATEを呼び出すウィジェットのウィジェットIDを設定します。GROUPを指定すると、呼び出し元のウィジェットが破棄されたときにXINTERANIMATEも破棄されます。</p>
+            <h3><a name="X_800576109_964292"></a><a name="X_800576109_964292_Keywords_XINTERANIMATE__"></a>MODAL</h3>
+            <p>このキーワードを設定すると、ユーザがXINTERANIMATEを終了するまで、ほかのウィジェットからのイベントの処理をブロックします。MODALキーワードを有効にするには、（GROUPキーワードで）グループリーダを指定する必要があります。デフォルトでは、XINTERANIMATEはイベントの処理をブロックしません。</p>
+            <h3><a name="X_800576109_964699"></a><a name="X_800576109_964699_Keywords_XINTERANIMATE__"></a>MPEG_BITRATE</h3>
+            <p>このキーワードには、MPEGの動画のビットレートを指定する倍精度の値を設定します。ビットレートが高いほどMPEGの品質は高くなりますが、ファイルのサイズは大きくなります。有効な値を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;mc-caption-repeat: false;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>MPEGのバージョン</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>範囲</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>MPEG 1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0.1～104857200.0</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>MPEG 2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>0.1～429496729200.0</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このキーワードを設定しない場合、IDLは、MPEG_QUALITYキーワードに指定した値に基づいてMPEG_BITRATEの値を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEG_BITRATEキーワードは、MPEG_QUALITYキーワードの値を変えても望む結果が得られない場合にだけ使ってください。使えないMPEGファイルやファイル生成のエラーを避けるため、MPEG_BITRATEは、フレームレートの少なくとも数倍に設定することを強くおすすめします。</p>
+            <h3><a name="X_800576109_934000"></a><a name="X_800576109_934000_Keywords_XINTERANIMATE__"></a>MPEG_FILENAME</h3>
+            <p>このキーワードには、MPEGファイルの名前を指定する文字列を設定します。ファイル名を指定しない場合は、デフォルト値（<code>idl.mpg</code>）が使われます。</p>
+            <h3><a name="X_800576109_1045976"></a><a name="X_800576109_26090"></a>MPEG_FORMAT</h3>
+            <p>このキーワードには、使うMPEGのエンコードの種類を指定するブール値を設定します。</p>
+            <ul>
+                <li>0 = MPEG1（デフォルト）</li>
+                <li>1 = MPEG2</li>
+            </ul>
+            <h3><a name="X_800576109_964723"></a><a name="X_800576109_964723_Keywords_XINTERANIMATE__"></a>MPEG_IFRAME_GAP</h3>
+            <p>このキーワードには、MPEGファイルで作成するIフレームの間のフレーム数を指定する正の整数値を設定します。Iフレームは完全な品質の画像のフレームで、その間にいくつかの予測フレームや補間フレームが入ることがあります。</p>
+            <p>このキーワードを指定しない場合、IDLは、MPEG_QUALITYキーワードに指定した値に基づいてMPEG_IFRAME_GAPの値を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEG_IFRAME_GAPキーワードは、MPEG_QUALITYキーワードの値を変えても望む結果が得られない場合にだけ使ってください。</p>
+            <h3><a name="X_800576109_964730"></a><a name="X_800576109_964730_Keywords_XINTERANIMATE__"></a>MPEG_MOTION_VEC_LENGTH</h3>
+            <p>このキーワードには、予測フレームの生成に使う動きベクトルの長さを指定する整数値を設定します。有効な値は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>小さい動きベクトル</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>中くらいの動きベクトル</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>大きい動きベクトル</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このキーワードを設定しない場合、IDLは、MPEG_QUALITYキーワードに指定した値に基づいてMPEG_MOTION_VEC_LENGTHの値を計算します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEG_MOTION_VEC_LENGTHキーワードは、MPEG_QUALITYの値を変えても望む結果が得られない場合にだけ使ってください。</p>
+            <h3><a name="X_800576109_934051"></a><a name="X_800576109_934051_Keywords_XINTERANIMATE__"></a>MPEG_OPEN</h3>
+            <p>このキーワードを設定すると、MPEGファイルを開きます。</p>
+            <h3><a name="X_800576109_964762"></a><a name="X_800576109_964762_Keywords_XINTERANIMATE__"></a>MPEG_QUALITY</h3>
+            <p>このキーワードには、MPEGのストリームを保存する品質を指定する、0（低品質）～100（高品質）の整数値を設定します。品質の値が高いほど、時間方向の圧縮率が低くなり、動き予測も少なくなるため、MPEGの品質は高くなりますが、ファイルのサイズはかなり大きくなります。品質の値が低いと、MPEGの生成に時間がかかることがあります。デフォルトは50です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MPEGはJPEG（非可逆）圧縮を使うため、QUALITYを最高に設定しても、元の画質は再現できません。</p>
+            <h3><a name="X_800576109_894342"></a><a name="X_800576109_894342_Keywords_XINTERANIMATE__"></a>SHOWLOAD</h3>
+            <p>このキーワードを設定すると、フレームを読み込むときに各フレームを表示し、フレームのスライダを更新します。</p>
+            <h3><a name="X_800576109_894345"></a><a name="X_800576109_894345_Keywords_XINTERANIMATE__"></a>TRACK</h3>
+            <p>このキーワードを設定すると、アニメーションの実行中に、フレームのスライダが現在のフレームに追従します。デフォルトでは追従しません。</p>
+            <h3><a name="X_800576109_894348"></a><a name="X_800576109_894348_Keywords_XINTERANIMATE__"></a>TITLE</h3>
+            <p>このキーワードで、アニメーションのウィジェットのタイトルとして使う文字列を指定します。TITLEを指定しない場合、タイトルは「XInterAnimate」に設定されます。</p>
+            <h2 class="API"><a name="X_800576109_894350"></a><a name="X_800576109_894350_PageTOC_XINTERANIMATE_"></a>キーワード: 画像の読み込み</h2>
+            <p>次のキーワードは、アニメーションの表示に画像を読み込むのに使います。アニメーションの初期化や実行のときには効果がありません。</p>
+            <h3><a name="X_800576109_894353"></a><a name="X_800576109_894353_Keywords_XINTERANIMATE__"></a>FRAME</h3>
+            <p>このキーワードで、フレームを読み込むときのフレーム番号を指定します。FRAMEは、0～<i>Nframes</i>-1の範囲の数値に設定する必要があります。</p>
+            <h3><a name="X_800576109_894356"></a><a name="X_800576109_894356_Keywords_XINTERANIMATE__"></a>IMAGE</h3>
+            <p>このキーワードで、FRAMEキーワードで指定したアニメーションの位置に読み込む1つの画像を指定します（FRAMEも<i>必ず</i>指定する必要があります）。</p>
+            <h3><a name="X_800576109_894359"></a><a name="X_800576109_894359_Keywords_XINTERANIMATE__"></a>ORDER</h3>
+            <p>このキーワードを設定すると、画像をデフォルトの下から上ではなく、上から下に表示します。</p>
+            <h3><a name="X_800576109_894362"></a><a name="X_800576109_894362_Keywords_XINTERANIMATE__"></a>WINDOW</h3>
+            <p>このキーワードを指定すると、既存のウィンドウからアニメーションのピックスマップまたはメモリバッファに画像をコピーします（一部のウィンドウシステムでは、このキーワードを使うほうが、ディスプレイから読み込んでから2次元配列を指定してXINTERANIMATEを呼び出すよりもずっと速くなります）。</p>
+            <p>このパラメータの値は、IDLのウィンドウ番号（この場合はウィンドウ全体がコピーされます）か、ウィンドウのインデックスとコピーする領域の矩形の境界を含むベクトルです。次に例を示します。</p>
+            <p class="Code">WINDOW = [Window_Number, X0, Y0, Sx, Sy]</p>
+            <h2 class="API"><a name="X_800576109_894366"></a><a name="X_800576109_894366_PageTOC_XINTERANIMATE_"></a>キーワード: アニメーションの実行</h2>
+            <p>次のキーワードは、アニメーションを実行するときに使います。アニメーションの初期化や画像の読み込みのときには効果がありません。</p>
+            <h3><a name="X_800576109_894369"></a><a name="X_800576109_894369_Keywords_XINTERANIMATE__"></a>CLOSE</h3>
+            <p>このキーワードを設定すると、画面外のピックスマップまたはバッファと、アニメーションのウィジェットそのものを削除します。これは、ユーザが「Done With Animation」ボタンを押したとき、またはウィンドウマネージャでウィンドウを閉じたときにも自動的に行われます。</p>
+            <h3><a name="X_800576109_894375"></a><a name="X_800576109_894375_Keywords_XINTERANIMATE__"></a>KEEP_PIXMAPS</h3>
+            <p>このキーワードを設定すると、XINTERANIMATEは、破棄されるときにアニメーションのピックスマップまたはバッファを破棄しません。SETとLOADの手順を経ずにXINTERANIMATEを再び呼び出すと、ピックスマップを作成するオーバヘッドなしに同じアニメーションを再生できます。</p>
+            <h3><a name="X_800576109_941497"></a><a name="X_800576109_941497_Keywords_XINTERANIMATE__"></a>MPEG_CLOSE</h3>
+            <p>このキーワードを設定すると、MPEGファイルを閉じて保存します。初期化のときにMPEG_OPENを使わなかった場合、このキーワードは効果がありません。</p>
+            <h3><a name="X_800576109_894378"></a><a name="X_800576109_894378_Keywords_XINTERANIMATE__"></a>XOFFSET</h3>
+            <p>このキーワードで、コピー先のウィンドウでの画像の水平方向のオフセットを、フレームの左からのピクセル数で指定します。</p>
+            <h3><a name="X_800576109_894381"></a><a name="X_800576109_894381_Keywords_XINTERANIMATE__"></a>YOFFSET</h3>
+            <p>このキーワードで、コピー先のウィンドウでの画像の垂直方向のオフセットを、フレームの下からのピクセル数で指定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MPEG_FORMATキーワードを追加。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/XINTERANIMATE.html">https://www.nv5geospatialsoftware.com/docs/XINTERANIMATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/XINTERANIMATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XROI | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/X/XROI.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/XROI.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="X_800576109_976751"></a><a name="X_800576109_11188"></a>XROI </h1>
+            <p>XROIプロシージャは、関心領域（ROI）を対話的に定義し、ROIについてのジオメトリや統計のデータを取得するためのユーティリティです。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/utilities</code>サブディレクトリにあるファイル<code>xroi.pro</code>にあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>画像の読み込み、画像とROIの色の変更、ROIの情報の取得、領域の拡張について詳しくは、<a href="#X_800576109_984620">「XROIの使い方」</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">XROI [,&nbsp;<i>ImageData</i>] [,&nbsp;<i>R</i>] [,&nbsp;<i>G</i>] [,&nbsp;<i>B</i>] [,&nbsp;/<a href="#X_800576109_984509">BLOCK</a>] [[,&nbsp;/<a href="#X_800576109_984515">FLOATING</a>]&nbsp;,&nbsp;<a href="#X_800576109_984518">GROUP</a>=<i>widget_ID</i>] [,&nbsp;/<a href="#X_800576109_984520">MODAL</a>] [,&nbsp;<a href="#X_800576109_984522">REGIONS_IN</a>=<i>value</i>] [,&nbsp;<a href="#X_800576109_984530">REGIONS_OUT</a>=<i>value</i>] [,&nbsp;<a href="#X_800576109_984535">REJECTED</a>=<i>variable</i>] [,&nbsp;<a href="#X_800576109_984540">RENDERER</a>={0 | 1}] [,&nbsp;<a href="#X_800576109_984544">ROI_COLOR</a>=<i>[r</i>,&nbsp;<i>g</i>,&nbsp;<i>b]</i><i>or variable</i>] [,&nbsp;<a href="#X_800576109_984546">ROI_GEOMETRY</a>=<i>variable</i>] [,&nbsp;<a href="#X_800576109_984572">ROI_SELECT_COLOR</a>=<i>[r</i>,&nbsp;<i>g</i>,&nbsp;<i>b]</i><i>or variable</i>] [,&nbsp;<a href="#X_800576109_984574">STATISTICS</a>=<i>variable</i>] [,&nbsp;<a href="#X_800576109_984608">TITLE</a>=<i>string</i>] [,&nbsp;<a href="#X_800576109_984610">TOOLS</a>=<i>string/string array </i>{valid values are 'Translate Scale', 'Rectangle', 'Ellipse', 'Freehand Draw', 'Polygon Draw', and 'Selection'}] [,&nbsp;<a href="#X_800576109_999474">X_SCROLL_SIZE</a>=<i>value</i>] [,&nbsp;<a href="#X_800576109_999479">Y_SCROLL_SIZE</a>=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">ImageData</h3>
+            <p><i>ImageData</i>は、入力と出力の両方の引数です。表示する8ビットまたは24ビットの画像を表す配列です。<i>ImageData </i>は、次のいずれかです。</p>
+            <ul>
+                <li>[<i>m</i>,&nbsp;<i>n</i>]:&nbsp;&nbsp;8ビットの画像</li>
+                <li>[3,&nbsp;<i>m</i>,&nbsp;<i>n</i>]: 24ビットの画像</li>
+                <li>[<i>m</i>,&nbsp;3,&nbsp;<i>n</i>]: 24ビットの画像</li>
+                <li>[<i>m</i>,&nbsp;<i>n</i>,&nbsp;3]: 24ビットの画像</li>
+            </ul>
+            <p><i>ImageData</i>を指定しない場合は、DIALOG_PICKFILEでファイルの指定を求められます。出力時に、<i>ImageData</i>には現在の画像のデータが設定されます（ユーザが<b>File</b> &gt; <b>Import Image</b>メニュー項目で画像を読み込んだ場合、現在の画像のデータは入力した画像のデータと異なることがあります）。</p>
+            <h3 class="Argument">R, G, B</h3>
+            <p><i>R</i>、<i>G</i>、<i>B</i>は、それぞれ赤、緑、青のカラーテーブルの値を表すバイトの配列です。<i>R</i>、<i>G</i>、<i>B</i>は、入力と出力の両方の引数です。入力時に、画像が8ビットの場合は、これらの値が画像に適用されます。XROIから出力時に画像の赤、緑、青のカラーテーブルの値を取得するには、該当する引数に名前付き変数を指定します（画像が24ビットの場合、この引数は、入力時に指定した値、または入力時に引数が未定義だった場合はBINDGEN(256)を含む、256要素のバイト配列を出力します）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="X_800576109_984509"></a><a name="X_800576109_984509_Keywords_XROI__"></a>BLOCK</h3>
+            <p>このキーワードを設定すると、このアプリケーションを登録したときにXMANAGERがブロックします。デフォルトではBLOCKは0に設定され、アクティブなコマンドラインの処理が使える場合は、コマンドラインにアクセスできます。BLOCKキーワードを設定すると、このアプリケーションだけでなく、すべてのウィジェットアプリケーションがブロックすることに注意してください。詳しくは、XMANAGERの<a href="xmanager.html#X_800576109_921241">NO_BLOCK</a>キーワードの説明を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ブロックできるのは、XMANAGERのいちばん外側の呼び出しだけです。そのため、XROIをブロックさせるには、それより前のXMANAGERの呼び出しをすべてNO_BLOCKキーワードを付けて行っておく必要があります。例については、XMANAGERのNO_BLOCKキーワードの説明を参照してください。</p>
+            <h3 class="Keyword"><a name="X_800576109_984515"></a><a name="X_800576109_984515_Keywords_XROI__"></a>FLOATING</h3>
+            <p>このキーワードをGROUPキーワードと一緒に設定すると、フローティングのトップレベルのベースウィジェットを作成します。ウィンドウシステムがZオーダーの制御を提供している場合、フローティングのベースウィジェットは、グループリーダとして指定したベースの上に表示されます。ウィンドウシステムがZオーダーの制御を提供していない場合、FLOATINGキーワードは効果がありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>フローティングのウィジェットには、グループリーダが必要です。GROUPキーワードを設定せずにこのキーワードを設定すると、エラーになります。</p>
+            <h3 class="Keyword"><a name="X_800576109_984518"></a><a name="X_800576109_984518_Keywords_XROI__"></a>GROUP</h3>
+            <p>このキーワードには、XROIを呼び出すウィジェットのウィジェットIDを設定します。このキーワードを指定すると、呼び出し元が破棄されたときにXROIも破棄されます。</p>
+            <h3 class="Keyword"><a name="X_800576109_984520"></a><a name="X_800576109_984520_Keywords_XROI__"></a>MODAL</h3>
+            <p>このキーワードを設定すると、XROIがアクティブな間、ほかのIDLのウィジェットがイベントを受け取らないようにします。</p>
+            <h3 class="Keyword"><a name="X_800576109_984522"></a><a name="X_800576109_984522_Keywords_XROI__"></a>REGIONS_IN</h3>
+            <p>このキーワードには、IDLgrROIの参照の配列を設定します。これにより、前に定義した関心領域を使ってXROIを開くことができます（<a href="#X_800576109_984959">例: ROIのデータの保存</a>を参照）。これは、ループを使って複数の画像をXROIで開く場合にも便利です。REGIONS_INキーワードとREGIONS_OUTキーワードの両方に同じ名前付き変数を使うと、同じROIを複数の画像で再利用できます（<a href="#X_800576109_984939">例: 画像の間でのROIの維持</a>を参照）。このキーワードには、読み込むROIがないことを示す-1またはOBJ_NEW()（NULLオブジェクト）も指定できます。これにより、前のREGIONS_OUTが未定義の場合を気にせずに、前のREGIONS_OUTの結果をREGIONS_INに代入できます。</p>
+            <h3 class="Keyword"><a name="X_800576109_984530"></a><a name="X_800576109_984530_Keywords_XROI__"></a>REGIONS_OUT</h3>
+            <p>このキーワードには、IDLgrROIの参照の配列を格納する名前付き変数を設定します。ROIが定義されていない場合、このキーワードにはNULLのオブジェクト参照が代入されます。REGIONS_INキーワードとREGIONS_OUTキーワードの両方に同じ名前付き変数を使うと、同じROIを複数の画像で再利用できます（<a href="#X_800576109_984939">例: 画像の間でのROIの維持</a>を参照）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、BLOCKキーワードと組み合わせて使う必要があります。</p>
+            <h3 class="Keyword"><a name="X_800576109_984535"></a><a name="X_800576109_984535_Keywords_XROI__"></a>REJECTED</h3>
+            <p>このキーワードには、REGIONS_INのうちREGIONS_OUTにないものを格納する名前付き変数を設定します。REJECTEDに指定した変数で定義されたオブジェクトは、OBJ_DESTROYを呼び出して破棄できるので、不要なオブジェクトの後始末ができます（<a href="#X_800576109_984939">例: 画像の間でのROIの維持</a>を参照）。ユーザが拒否したREGIONS_INがない場合、このキーワードにはNULLのオブジェクト参照が代入されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、BLOCKキーワードと組み合わせて使う必要があります。</p>
+            <h3 class="Keyword"><a name="X_800576109_984540"></a><a name="X_800576109_984540_Keywords_XROI__"></a>RENDERER</h3>
+            <p>このキーワードには、ウィンドウ内にオブジェクトを描画するときに使うグラフィックスレンダラを示す整数値を設定します。有効な値は次のとおりです。</p>
+            <ul>
+                <li>0 = プラットフォームのネイティブのOpenGL</li>
+                <li>1 = IDLのソフトウェアの実装（デフォルト）</li>
+            </ul>
+            <h3 class="Keyword"><a name="X_800576109_984544"></a><a name="X_800576109_984544_Keywords_XROI__"></a>ROI_COLOR</h3>
+            <p>このキーワードは、入力と出力の両方のパラメータです。このキーワードには、選択していないときのROIの輪郭の色を示す、<br>3要素のバイト配列[<i>r</i>,&nbsp;<i>g</i>,&nbsp;<i>b</i>]を設定します。この色は、ユーザが「ROI Outline Colors」ダイアログ（<b>Edit</b> &gt; <b>ROI Outline Colors</b>を選択して開く）の「Unselected Outline Color」の部分で色を変更するまで、XROIで使われます。このキーワードに名前付き変数を代入した場合、その変数には、XROIが戻る時点での現在の[<i>r</i>,&nbsp;<i>g</i>,&nbsp;<i>b</i>]の値が設定されます。</p>
+            <h3 class="Keyword"><a name="X_800576109_984546"></a><a name="X_800576109_984546_Keywords_XROI__"></a>ROI_GEOMETRY</h3>
+            <p>このキーワードには、名前なし構造体の配列を格納する名前付き変数を設定します。このルーチンが戻るときに有効なROIごとに1つの構造体があります。構造体には、次のフィールドがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>area</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>関心領域の面積（平方ピクセル単位）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>centroid</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>関心領域の重心の座標（<i>x</i>, <i>y</i>, <i>z</i>）（ピクセル単位）。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>perimeter</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>関心領域の周囲長（ピクセル単位）。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このルーチンが戻るときに有効な関心領域がない場合、ROI_GEOMETRYは未定義になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>REGIONS_INがない場合、XROIの終了時にROI_GEOMETRYが定義されるようにするには、XROIがモーダルであるか、制御の流れをブロックする必要があります。そうでないと、ROIを定義する前にXROIが戻るので、ROI_GEOMETRYは未定義になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードは、BLOCKキーワードと組み合わせて使う必要があります。</p>
+            <h3 class="Keyword"><a name="X_800576109_984572"></a><a name="X_800576109_984572_Keywords_XROI__"></a>ROI_SELECT_COLOR</h3>
+            <p>このキーワードは、入力と出力の両方のパラメータです。このキーワードには、選択しているときのROIの輪郭の色を示す、<br>3要素のバイト配列[<i>r</i>,&nbsp;<i>g</i>,&nbsp;<i>b</i>]を設定します。この色は、ユーザが「ROI Outline Colors」ダイアログ（<b>Edit</b> &gt; <b>ROI Outline Colors</b>を選択して開く）の「Selected Outline Color」の部分で色を変更するまで、XROIで使われます。このキーワードに名前付き変数を代入した場合、その変数には、XROIが戻る時点での現在の[<i>r</i>,&nbsp;<i>g</i>,&nbsp;<i>b</i>]の値が設定されます。</p>
+            <h3 class="Keyword"><a name="X_800576109_984574"></a><a name="X_800576109_984574_Keywords_XROI__"></a>STATISTICS</h3>
+            <p>このキーワードには、名前なし構造体の配列を受け取る名前付き変数を設定します。このルーチンが戻るときに有効なROIごとに1つの構造体があります。構造体には、次のフィールドがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>count</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>領域の中のピクセル数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>minimum</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ピクセル値の最小値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>maximum</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ピクセル値の最大値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>mean</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ピクセル値の平均。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>stddev</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>ピクセル値の標準偏差。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><i>ImageData</i>が24ビットの場合、またはルーチンの終了時に有効な関心領域がない場合、STATISTICSは未定義になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>REGIONS_INがない場合、XROIの終了時にSTATISTICSが定義されるようにするには、XROIがモーダルであるか、制御の流れをブロックする必要があります。そうでないと、ROIを定義する前にXROIが戻るので、STATISTICSは未定義になります。</p>
+            <h3 class="Keyword"><a name="X_800576109_984608"></a><a name="X_800576109_984608_Keywords_XROI__"></a>TITLE</h3>
+            <p>このキーワードには、XROIのタイトルバーに表示する文字列を設定します。</p>
+            <h3 class="Keyword"><a name="X_800576109_984610"></a><a name="X_800576109_984610_Keywords_XROI__"></a>TOOLS</h3>
+            <p>このキーワードには、XROIの実行時にサポートするROIの操作ツールを示す、次の一覧の文字列または文字列のベクタを設定します。</p>
+            <ul>
+                <li>'Translate‑Scale': ROIの移動と拡大縮小。境界ボックスの中でマウスボタンを押すと領域が選択され、マウスを動かすと領域が移動（位置変更）します。境界ボックスの拡大縮小ハンドルの上でマウスボタンを押すと、マウスの動きに応じて領域を拡大縮小（引き伸ばし、拡大、縮小）できます。マウスボタンを離すと、移動または拡大縮小が終わります。</li>
+                <li>'Rectangle': 長方形のROIの描画。マウスボタンを押すと長方形の1つの角の位置が決まり、マウスを動かすと長方形が作成されて反対側の角の位置が決まり、マウスボタンを離すと長方形の領域が完成します。</li>
+                <li>'Ellipse': 楕円のROIの描画。マウスボタンを押すと楕円の中心の位置が決まり、マウスを動かすと楕円の仮想的な境界ボックスの角の位置が決まり、マウスボタンを離すと楕円の領域が完成します。</li>
+                <li>'Freehand Draw': フリーハンドのROIの描画。マウスボタンを押すと領域が始まり、マウスを動かすと（マウスの経路に沿って）領域に頂点が追加され、マウスボタンを離すと領域が完成します。</li>
+                <li>'Polygon Draw': 多角形のROIの描画。マウスボタンを押すと領域が始まり、続けてマウスをクリックすると頂点が追加され、ダブルクリックすると領域が完成します。</li>
+                <li>'Selection': ROIの選択。マウスボタンを押して離すと、最も近い領域が選択されます。その領域の中の最も近い頂点が、十字線のシンボルで示されます。</li>
+            </ul>
+            <p>複数の文字列を指定した場合は、XROIウィジェットの上部に、指定した順に一連のビットマップボタンが表示されます（領域の保存、領域の情報の表示、クリップボードへのコピー、画像の反転に使う固定のビットマップボタンの右側）。文字列を1つだけ指定した場合は、追加のビットマップボタンは表示されず、操作モードは指定した文字列で決まります。このキーワードを指定しない場合は、すべての操作ツールのビットマップボタンがXROIのツールバーに含まれます。</p>
+            <h3 class="Keyword"><a name="X_800576109_999474"></a><a name="X_800576109_999474_Keywords_XROI__"></a>X_SCROLL_SIZE</h3>
+            <p>このキーワードには、スクロールウィンドウの幅を設定します。このキーワードが画像の幅より大きい場合は、画像の幅に設定されます。デフォルトでは、画像の幅と画面の幅のうち小さいほうを使います。</p>
+            <h3 class="Keyword"><a name="X_800576109_999479"></a><a name="X_800576109_999479_Keywords_XROI__"></a>Y_SCROLL_SIZE</h3>
+            <p>このキーワードには、スクロールウィンドウの高さを設定します。このキーワードが画像の高さより大きい場合は、画像の高さに設定されます。デフォルトでは、画像の高さと画面の高さのうち小さいほうを使います。</p>
+            <h2 class="API"><a name="X_800576109_984620"></a><a name="X_800576109_984620_PageTOC_XROI_"></a>XROIの使い方</h2>
+            <p>XROIは、メニュー、ツールバー、ドローウィジェットを持つトップレベルのベースを表示します。ROIを定義すると、次の図のように<b>ROI Information</b>ウィンドウが表示されます。</p>
+            <p>
+                <img src="../img/eae497b9ca1a5ee0.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 6.000484px;" alt=""> </p>
+            <p>画像の上でマウスを動かすと、XROIのウィンドウの下部にあるステータス行に、xとyのピクセルの位置が表示されます。8ビットの画像の場合は、データの値（z）も表示されます。ROIが定義されている場合、ステータス行には、ROIに対するマウスの位置も、テキスト「Inside」、「Outside」、「On Edge」、「On Vertex」で示されます。</p>
+            <h3><a name="X_800576109_984632_Keywords_XROI__"></a>XROIのツールバー</h3>
+            <p>XROIのツールバーには、次のボタンがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_NoLines">
+                <colgroup><col>
+                <col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/a2ef36f7869354cc.gif" style="margin-left: 4.04064px;margin-top: 4.08096px;margin-right: 4.0716px;margin-bottom: 4.103279px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Save:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>現在定義されているROIをSAVEファイルに保存するためのファイル選択ダイアログを開きます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/1681ddd46ca4585e.gif" style="margin-left: 4.04064px;margin-top: 1.08072px;margin-right: 4.0716px;margin-bottom: 1.127519px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Info:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><b>ROI Information</b>ウィンドウを開きます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/1a62d4981093ad4b.gif" style="margin-left: 4.04064px;margin-top: 1.08072px;margin-right: 4.0716px;margin-bottom: 0.3355178px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Copy:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>表示領域の内容をクリップボードにコピーします。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>
+                                <img src="../img/668d5dd444a0b913.gif" style="margin-left: 4.04064px;margin-top: 1.08072px;margin-right: 4.0716px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><b>Flip:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>画像を上下に反転します。反転するのは画像だけで、定義したROIは動かないことに注意してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>TOOLSキーワードの値によっては、XROIのツールバーに次のボタンもあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_NoLines">
+                <colgroup><col>
+                <col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/006502a99b439725.gif" style="margin-left: 3.41352px;margin-top: 1.66536px;margin-right: 4.698719px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Translate/ Scale:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>このボタンをクリックすると、ROIを移動または拡大縮小します。境界ボックスの中でマウスボタンを押すと領域が選択され、マウスを動かすと領域が移動（位置変更）します。境界ボックスの拡大縮小ハンドルの上でマウスボタンを押すと、マウスの動きに応じて領域を拡大縮小（引き伸ばし、拡大、縮小）できます。マウスボタンを離すと、移動または拡大縮小が終わります。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/b8d76d9e69d5e201.gif" style="margin-left: 4.33584px;margin-top: 1.37664px;margin-right: 3.7764px;margin-bottom: 0.0395987px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Draw Rectangle:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>このボタンをクリックすると、長方形のROIを描きます。マウスボタンを押すと長方形の1つの角の位置が決まり、マウスを動かすと長方形が作成されて反対側の角の位置が決まり、マウスボタンを離すと長方形の領域が完成します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/b71008a1c0481d2c.gif" style="margin-left: 3.41352px;margin-top: 1.66536px;margin-right: 4.698719px;margin-bottom: 0.47088px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Draw Ellipse:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>このボタンをクリックすると、楕円のROIを描きます。マウスボタンを押すと楕円の中心の位置が決まり、マウスを動かすと楕円の仮想的な境界ボックスの角の位置が決まり、マウスボタンを離すと楕円の領域が完成します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/ecaf3cbb25054a55.gif" style="margin-left: 4.04064px;margin-top: 1.08072px;margin-right: 4.0716px;margin-bottom: 0.3355178px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Draw Freehand:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>このボタンをクリックすると、フリーハンドのROIを描きます。マウスボタンを押すと領域が始まり、マウスを動かすと（マウスの経路に沿って）領域に頂点が追加され、マウスボタンを離すと領域が完成します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>
+                                <img src="../img/10fd34158de022c8.gif" style="margin-left: 4.04064px;margin-top: 1.83096px;margin-right: 4.0716px;margin-bottom: 0.305281px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><b>Draw Polygon:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>このボタンをクリックすると、多角形のROIを描きます。マウスボタンを押すと領域が始まり、続けてマウスをクリックすると頂点が追加され、ダブルクリックすると領域が完成します。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>
+                                <img src="../img/c61e801130d4088f.gif" style="margin-left: 4.04064px;margin-top: 1.83096px;margin-right: 4.0716px;" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><b>Select:</b></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>このボタンをクリックすると、ROIの領域を選択します。画像をクリックすると、選択したROIの最も近い頂点に十字線のシンボルが描かれます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="X_800576109_984815_Keywords_XROI__"></a>XROIへの画像の読み込み</h3>
+            <p>XROIに画像を読み込むには、<b>File</b> &gt; <b>Import Image</b>を選択します。DIALOG_READ_IMAGEのダイアログが開き、画像をプレビューして選択できます。</p>
+            <h3><a name="X_800576109_984818_Keywords_XROI__"></a>画像のカラーテーブルの変更</h3>
+            <p>現在の画像のカラーテーブルのプロパティを変更するには、<b>Edit</b> &gt; <b>Image Color Table</b>を選択します。カラーパレットを編集するのに使う複合ウィジェットであるCW_PALETTE_EDITORのダイアログが開きます。詳しくは、<a href="cw_palette_editor.html">CW_PALETTE_EDITOR</a>を参照してください。画像にカラーパレットがない場合、このメニュー項目は灰色表示になります。</p>
+            <h3><a name="X_800576109_984823_Keywords_XROI__"></a>ROIの輪郭の色の変更</h3>
+            <p>選択したROIと選択していないROIの輪郭の色を変更するには、<b>Edit</b> &gt; <b>ROI Outline Colors</b>を選択します。<b>ROI Outline Colors</b>ダイアログが開きます。このダイアログには、ROIの輪郭の色を対話的に調整するための2つのCW_RGBSLIDERウィジェットがあります。左のウィジェットは選択したROIの色の定義に、右のウィジェットは選択していないROIの色の定義に使います。<b>Color System</b>ドロップダウンリストから、RGB、CMY、HSV、HLSの表色系を選択できます。</p>
+            <h3><a name="X_800576109_984825_Keywords_XROI__"></a>ROIの情報の表示</h3>
+            <p>現在選択しているROIのジオメトリと統計のデータを表示するには、<b>Info</b>ボタンをクリックするか、<b>Edit</b> &gt; <b>ROI Information</b>を選択します。<b>ROI Information</b>ダイアログが開き、面積、周囲長、ピクセル数、ピクセル値の最小値と最大値、平均、標準偏差が表示されます。24ビットの画像では、統計情報（最小値、最大値、平均、標準偏差）の値は「N/A」と表示されます。</p>
+            <h3><a name="X_800576109_984827_Keywords_XROI__"></a>ROIのヒストグラムのプロットの表示</h3>
+            <p>ROIのヒストグラムを表示するには、ショートカットメニューかROI Informationダイアログを使います。</p>
+            <p>ショートカットメニューを使ってROIのヒストグラムのプロットを表示するには、次のようにします。</p>
+            <ol>
+                <li value="1">描画ウィンドウの中でROIの境界を定義する線の上にカーソルを置き、マウスの右ボタンをクリックします。領域が選択され、そのショートカットメニューが表示されます。</li>
+                <li value="2">ショートカットメニューから<b>Plot Histogram</b>メニューオプションを選択します。</li>
+            </ol>
+            <p>ROI Informationダイアログを使ってROIのヒストグラムのプロットを表示するには、次のようにします。</p>
+            <ol>
+                <li value="1"><b>Info</b>ボタンをクリックするか、<b>Edit</b> &gt; <b>ROI Information</b>を選択して、ROI Informationダイアログを開きます。</li>
+                <li value="2">一覧から領域を選択し、ROI Informationダイアログの<b>Histogram</b>ボタンをクリックします。</li>
+            </ol>
+            <p>どちらの方法でも、ROIのヒストグラムを示すiToolが開き、プロットのプロパティを対話的に制御できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>XROIのヒストグラムのプロットの機能は、RGB画像に対応しました。</p>
+            <h3><a name="X_800576109_984841"></a><a name="X_800576109_984841_Keywords_XROI__"></a><a name="X_800576109_25047"></a>ROIの拡張</h3>
+            <p>領域を作成したら、それを領域拡張の元のROIとして使えます。領域拡張とは、元のROIの中にある画像のピクセル値と、その近傍のピクセルの値に基づいて、1つ以上の新しいROIを生成する処理です。画像のピクセル値が指定したしきい値の範囲内にある場合、そのピクセルが新しく拡張した領域に追加されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このオプションは、REGION_GROW関数を対話的に実装したものです。</p>
+            <p>新しい拡張した領域を作成するには、次のようにします。</p>
+            <ol>
+                <li value="1">描画領域の中で、拡張するROIの上でマウスの右ボタンをクリックします。領域が選択され、そのショートカットメニューが表示されます。</li>
+                <li value="2">領域の拡張の方法を制御するには、ショートカットメニューから<b>Grow Region</b> &gt; <b>By threshold </b>または<b>Grow Region </b>&gt; <b>By std. dev. multiple </b>を選択します。</li>
+            </ol>
+            <p class="indent"><b>By threshold</b>オプションは、指定したしきい値の範囲内にある近傍のピクセルをすべて含むように領域を拡張します。デフォルトでは、範囲は元の領域の中のピクセル値の最小値と最大値で定義されます。別のしきい値の範囲を指定するには、<a href="#X_800576109_984857">Region Grow Propertiesダイアログの使い方</a>を参照してください。</p>
+            <p class="indent"><b>By std. dev. multiple</b>オプションは、次の範囲内にある近傍のピクセルをすべて含むように領域を拡張します。</p>
+            <p class="indent"><code>Mean +/- StdDevMultiplier * StdDev</code></p>
+            <p class="indent">ここで、<code> Mean </code>は元のROIの中のピクセル値の平均、<code>StdDevMultiplier</code>はRegion Grow Propertiesダイアログ（下で説明）で設定する乗数、<code>StdDev </code>は元の領域の中のピクセル値の標本標準偏差です。</p>
+            <h3><a name="X_800576109_984857"></a><a name="X_800576109_984857_Keywords_XROI__"></a><a name="X_800576109_61393"></a>Region Grow Propertiesダイアログの使い方</h3>
+            <p>Region Grow Propertiesダイアログでは、領域拡張の処理に関連付けられたプロパティを表示・編集できます。Region Grow Propertiesダイアログを表示するには、次のいずれかを行います。</p>
+            <ul>
+                <li>描画ウィンドウの中のROIの上でマウスの右ボタンをクリックし、ショートカットメニューの<b>Grow</b><b>Region</b> &gt; <b>Properties...</b>オプションを選択します。</li>
+                <li>XROIのメニューバーから<b> Edit</b> &gt; <b>Region Grow Properties</b>...を選択します。</li>
+            </ul>
+            <p>次の図に示すRegion Grow Propertiesダイアログが表示されます。</p>
+            <p>
+                <img src="../img/dc232ba747e9ea7f.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999767px;margin-bottom: 5.999767px;" alt="">
+            </p>
+            <p>Region Grow Propertiesダイアログには、次のオプションがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>オプション</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Pixel search method:</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>元のROIを拡張するときに、どのピクセルを探索するかを指定します。オプションは次のとおりです。</p>
+                            <p><b>4-neighbor</b>: 現在のピクセルと共通の辺を持つ4つの近傍のピクセルだけを探索します。これがデフォルトです。</p>
+                            <p><b>8-neighbor</b>: 元のピクセルに対して斜めに位置し、共通の角を持つピクセルを含め、8つの近傍のピクセルをすべて探索します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Threshold range:</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><b>Grow Region</b> &gt; <b>By threshold</b>オプション（<a href="#X_800576109_984841">ROIの拡張</a>で説明）を使うときに、拡張した領域に含める画像のピクセル値の最小値と最大値を表します。デフォルトでは、拡張するROIの中にあるピクセル値の範囲が使われます。</p>
+                            <p>しきい値を変更するには、<b>Use</b><b>source ROI threshold </b>のチェックを外し、用意されている<b>Min:</b>フィールドと<b>Max:</b>フィールドにしきい値の最小値と最大値を入力します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Standard deviation multiplier:</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>元のROIのピクセル値の標本標準偏差に掛ける係数を表します。この係数は、<b>Grow Region</b> &gt; <b>By std. dev. multiple </b>オプション（<a href="#X_800576109_984841">ROIの拡張</a>で説明）を使う場合にだけ適用されます。</p>
+                            <p>乗数の値を変更するには、用意されている<b>Standard deviation multiplier</b>フィールドに値を入力します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>For RGB image, use:</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>（インデックス画像ではなく）RGB画像の領域拡張の基準を決めます。RGBの領域を拡張するときに使う画像のデータの値は、次のいずれかです。</p>
+                            <p><b>Luminosity</b>: RGB画像に関連付けられた輝度の値を使います。これがデフォルトの方法です。輝度は次のように計算されます。</p>
+                            <p>Luminosity = (0.3 * Red) + (0.59 * Green) + (0.11 * Blue)</p>
+                            <p><b>Red Channel</b>、<b>Green Channel</b>、<b>Blue Channel</b>: ROIの赤、緑、青のチャンネルを領域拡張の基準として使います。使うチャンネルを指定するには、そのチャンネルに対応するボタンをクリックします。</p>
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>インデックス画像では、常に画像のデータそのものが領域拡張に使われます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Acceptance criteria:</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>拡張した領域のどの輪郭を新しい領域として受け入れるか（受け入れた領域は、描画領域とROI Informationダイアログの領域の一覧にも表示されます）を決めます。領域拡張の処理では多数の輪郭ができることがあり、その一部は重要でないとみなせる場合があります。デフォルトでは、受け入れる領域は最大2つ（幾何学的な面積が最も大きいもの）です。受け入れの基準を変更するには、次の値を変更します。</p>
+                            <p><b>Maximum number of regions</b>: ROIを拡張するときに作成する領域の数の上限を指定します。</p>
+                            <p><b>Minimum area per region</b>: （デバイス座標で計算した）幾何学的な面積が指定した値以上の輪郭だけを受け入れて表示するように指定します。</p>
+                            <p><b>Accept all regions</b>: このオプションを選択すると、数や面積に関係なく、生成されたすべての輪郭を受け入れます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="X_800576109_984920_Keywords_XROI__"></a>ROIの削除</h3>
+            <p>ROIは、ショートカットメニューかROI Informationダイアログを使って削除できます。</p>
+            <p>ショートカットメニューを使ってROIを削除するには、次のようにします。</p>
+            <ol>
+                <li value="1">描画領域の中で、削除するROIの境界を定義する線の上でマウスの右ボタンをクリックします。領域が選択され、ショートカットメニューが表示されます。</li>
+                <li value="2">ショートカットメニューから<b>Delete</b>メニューオプションを選択します。</li>
+            </ol>
+            <p>ROI Informationダイアログを使ってROIを削除するには、次のようにします。</p>
+            <ol>
+                <li value="1"><b>Info</b>ボタンをクリックするか、<b>Edit</b> &gt; <b>ROI Information</b>を選択します。<b>ROI Information</b>ダイアログが開きます。</li>
+                <li value="2"><b>ROI Information</b>ダイアログで、ROIの一覧から削除するROIを選択します。XROIのツールバーの<b>Select</b>ボタンをクリックしてから、画像の上のROIをクリックして選択することもできます。</li>
+                <li value="3"><b>Delete ROI</b>ボタンをクリックします。</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>次の例を参照してください。</p>
+            <ul>
+                <li><a href="#X_800576109_984933">例: XROIで画像ファイルを開く</a></li>
+                <li><a href="#X_800576109_984939">例: 画像の間でのROIの維持</a></li>
+                <li><a href="#X_800576109_984959">例: ROIのデータの保存</a></li>
+                <li><a href="#X_800576109_1031731">例: ROIのデータとともにXROIユーティリティを保存する</a></li>
+            </ul>
+            <h3><a name="X_800576109_984933"></a><a name="X_800576109_984933_Keywords_XROI__"></a>例: XROIで画像ファイルを開く</h3>
+            <p>この例では、1つの画像をXROIで開きます。</p>
+            <p class="Code">image = READ_PNG(FILEPATH('mineral.png', $<br>&nbsp;&nbsp;&nbsp;SUBDIR=['examples', 'data']))<br>XROI, image</p>
+            <h3><a name="X_800576109_984939"></a><a name="X_800576109_984939_Keywords_XROI__"></a><a name="X_800576109_22507"></a>例: 画像の間でのROIの維持</h3>
+            <p>この例では、ファイル<code>mr_abdomen.dcm</code>から3つの画像を読み込み、各画像についてXROIを呼び出します。領域のリストを1つだけ保持するので、ユーザは各画像で領域を定義し直す必要がありません。</p>
+            <p>例を試すには、次のコードを<code>docs_xroi_maintain_rois.pro</code>という名前のファイルに保存し、プロシージャをコンパイルして実行します（このトピックをIDLワークベンチのヘルプで表示している場合は、下のコードブロックをクリックしてルーチンをコンパイルしてから、IDLのコマンドラインで<code>docs_xroi_maintain_rois</code>と入力できます）。</p>
+            <p class="Code">PRO docs_xroi_maintain_rois<br><br>; Read 3 images from mr_abdomen.dcm and open each one in XROI:<br>FOR i=0,2 DO BEGIN<br>   image = READ_DICOM(FILEPATH('mr_abdomen.dcm',$<br>      SUBDIR=['examples', 'data']), IMAGE_INDEX=i)<br>   XROI, image, r, g, b, REGIONS_IN = regions, $<br>      REGIONS_OUT = regions, $<br>      ROI_SELECT_COLOR = roi_select_color, $<br>      ROI_COLOR = roi_color, REJECTED = rejected, /BLOCK<br>   OBJ_DESTROY, rejected<br>ENDFOR<br><br>OBJ_DESTROY, regions<br><br>END</p>
+            <p>次の手順を実行します。</p>
+            <ol>
+                <li value="1">例のコードを実行し、最初の画像にROIを描いてから、そのXROIのウィンドウを閉じます。次の画像には、最初の画像で定義したROIが含まれていることに注意してください。これは、上のコードのFORループで、REGIONS_INとREGIONS_OUTを同じ名前付き変数に設定することで実現しています。</li>
+                <li value="2">2番目の画像に別のROIを描きます。</li>
+                <li value="3"><b>Select</b>ボタンをクリックし、最初のROIを選択します。次に<b>Info</b>ボタンをクリックして<b>ROI Information</b>ウィンドウを開き、<b>Delete ROI</b>ボタンをクリックします。</li>
+                <li value="4">2番目のXROIのウィンドウを閉じます。3番目の画像には、2番目の画像で定義したROIが含まれますが、2番目の画像で削除したROIは含まれないことに注意してください。この例では、REJECTEDキーワードを名前付き変数に設定し、その変数に対してOBJ_DESTROYを呼び出しています。削除したROIがそれ以降の画像に表示されないようにするのにREJECTEDキーワードは必要ありませんが、REJECTEDキーワードを使うと、不要になったオブジェクトの後始末ができます。</li>
+            </ol>
+            <h3><a name="X_800576109_984959"></a><a name="X_800576109_984959_Keywords_XROI__"></a><a name="X_800576109_51427"></a>例: ROIのデータの保存</h3>
+            <p>XROIの<b>File</b> &gt; <b>Save ROIs</b>オプションを使うと、選択した関心領域を保存できます。この例では、そのようなSAVEファイルを復元する方法を示します。画像ファイル<code>mineral.png</code>で選択した関心領域を含む、<code>mineralRoi.sav</code>という名前のファイルがあるとします。ファイルを復元するには、次の手順を実行する必要があります。</p>
+            <ol>
+                <li value="1">
+                    <p>まず、ファイル<code>mineralRoi.sav</code>を復元します。RESTOREプロシージャのRESTORED_OBJECTSキーワードに値を指定します。上の状況では、次のように入力します。</p>
+                    <p class="Code">RESTORE, 'mineralRoi.sav', RESTORED_OBJECTS = myRoi</p>
+                </li>
+                <li value="2">
+                    <p>次のように、REGIONS_INの値として<code>myRoi</code>を指定して、関心領域を含む復元したオブジェクトのデータをXROIに渡します。</p>
+                    <p class="Code">XROI, READ_PNG(FILEPATH('mineral.png', SUBDIRECTORY = $<br>&nbsp;&nbsp;&nbsp;&nbsp;['examples', 'data'])), REGIONS_IN = myRoi</p>
+                    <p>これで、前に選択した関心領域がXROIユーティリティで開かれます。</p>
+                </li>
+            </ol>
+            <h3><a name="X_800576109_1031731"></a><a name="X_800576109_30313"></a>例: ROIのデータとともにXROIユーティリティを保存する</h3>
+            <p>SAVEルーチンを使ってコンパイルしたコードのバイナリファイルを作成すると、独自のIDLのルーチンやユーティリティをほかのIDLのユーザと簡単に共有できます。次の例では、XROIユーティリティ（<code>.pro </code>ファイル）の<code></code>SAVEファイルを作成し、このファイルの中から、選択した関心領域を含む2つ目のSAVEファイルを復元します。</p>
+            <ol>
+                <li value="1">コマンドラインで<code>XROI</code>と入力して、XROIユーティリティを開きます。</li>
+                <li value="2">ファイル選択ダイアログで、IDLのディストリビューションの<code>examples/data </code>サブディレクトリから<code>mineral.png</code>を選択します。</li>
+                <li value="3"><b>Draw Polygon</b>ツールバーボタンを選択し、画像の3つの大きな角張った領域の輪郭をおおまかに描きます。</li>
+                <li value="4"><b>File &gt; Save ROIs</b>を選択し、ファイルに<code>mineralROI.sav</code>という名前を付けます。これにより、画像の中で選択した関心領域を含むSAVEファイルが作成されます。&nbsp;</li>
+                <li value="5">
+                    <p>IDL Editorまたは任意のテキストエディタで、次のルーチンを入力します。</p>
+                    <p class="Code">PRO myXRoi<br><br>; Restore ROI object data by specifying a value for the <br>; RESTORED_OBJECTS keyword.<br>RESTORE, 'mineralROI.sav', RESTORED_OBJECTS = myROI<br><br>; Open XROI, specifying the previously defined value for the<br>; restored object data as the value for "REGIONS_IN".<br>XROI, READ_PNG(FILEPATH('mineral.png', $<br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])), $<br>&nbsp;&nbsp;&nbsp;REGIONS_IN = myROI, /BLOCK<br><br>END</p>
+                    <p>ルーチンを<code>myXRoi.pro</code>として保存します。</p>
+                </li>
+                <li value="6">
+                    <p>作成したプログラムをコンパイルします。</p>
+                    <p class="Code">.COMPILE myXRoi.pro</p>
+                </li>
+                <li value="7">
+                    <p>RESOLVE_ALLを使って、すでにコンパイルされたプロシージャや関数から呼び出されている、まだコンパイルされていないユーザが書いたプロシージャや関数、またはライブラリのプロシージャや関数を繰り返しコンパイルします。</p>
+                    <p class="Code">RESOLVE_ALL</p>
+                    <p class="NoteIndent"><span class="autonumber"><span><i>注: </i></span></span>RESOLVE_ALLは、CALL_PROCEDURE、CALL_FUNCTION、EXECUTEなどで引用符で囲んだ文字列を使って呼び出されるプロシージャや関数と、TICKFORMATやEVENT_PROなど、プロシージャの名前を含むことができるキーワードで指定されたプロシージャや関数は解決しません。これらのルーチンは手動でコンパイルする必要があります。</p>
+                </li>
+                <li value="8">
+                    <p>XROIユーティリティのすべてのルーチンを含む、<code>myXRoi.sav</code>という名前のSAVEファイルを作成します。ROUTINESキーワードを付け、引数を付けずにSAVEプロシージャを呼び出すと、現在コンパイルされているすべてのルーチンを含むSAVEファイルが作成されます。このIDLのセッションで現在コンパイルされているのはXROIユーティリティに関連するルーチンだけなので、次のようにしてSAVEファイルを作成できます。</p>
+                    <p class="Code">SAVE, /ROUTINES, FILENAME='myXRoi.sav'</p>
+                </li>
+                <li value="9">
+                    <p><code>myXRoi.sav</code>を開くのにRESTOREを使う必要はありません。SAVEファイルの拡張子が<code>.sav</code>で、ベース名がメインレベルのルーチンと同じであり、必要なファイル（この場合は<code>mineralROI.sav</code>と<code>myXRoi.sav</code>）がすべて現在の作業ディレクトリにある場合は、コマンドラインで<code>.sav</code>拡張子を除いたファイル名を入力します。</p>
+                    <p class="Code">myXRoi</p>
+                </li>
+            </ol>
+            <p>選択した関心領域を示す次の図が表示されます。</p>
+            <p>
+                <img src="../img/a404b7e0255113e5.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000469px;margin-bottom: 6.000477px;" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>X_SCROLL_SIZEキーワードとY_SCROLL_SIZEキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/XROI.html">https://www.nv5geospatialsoftware.com/docs/XROI.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/XROI.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

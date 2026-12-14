@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XVOLUME_ROTATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/X/XVOLUME_ROTATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/XVOLUME_ROTATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="X_800576109_1033823"></a><a name="X_800576109_32450"></a>XVOLUME_ROTATE </h1>
+            <p>XVOLUME_ROTATEプロシージャは、XVOLUMEに現在表示されているボリュームをプログラムで回転するのに使います。XVOLUME_ROTATEを呼び出す前に、XVOLUMEを呼び出す必要があります。このプロシージャを使って、ボリュームや等値面のアニメーションを作成できます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/utilities</code>サブディレクトリにあるファイル<code>xvolume_rotate.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、XVOLUMEに現在表示されているボリュームのアニメーションを作成します。XVOLUME_ROTATEを使ってボリュームを10度ずつ360度回転させ、回転するたびにXVOLUME_WRITE_IMAGEを使ってボリュームをBMPファイルに書き込みます。次に、画像を順に処理し、TVを使って各画像を表示します。</p>
+            <p>まず、次のようにしてボリュームを表示します。</p>
+            <p class="Code">; Create a volume:<br><br>vol = BYTSCL(RANDOMU((SEED=0),5,5,5))<br><br>vol = CONGRID(vol, 30,30,30)<br><br><br><br>; Display volume:<br><br>XVOLUME, vol</p>
+            <p>次に、XVOLUMEのインタフェースを使って、ボリュームまたは等値面の向きと外観を好みに合わせて変更します。ボリュームまたは等値面を思いどおりに表示できたら、次のプログラムを実行します。例を試すには、次のコードを<code>spin_volume.pro</code>という名前のファイルに保存し、プロシージャをコンパイルして実行します（このトピックをIDLワークベンチのヘルプで表示している場合は、下のコードブロックをクリックしてルーチンをコンパイルしてから、IDLのコマンドラインで<code>spin_volume</code>と入力できます）。</p>
+            <p class="Code">PRO spin_volume<br><br>&nbsp;&nbsp;&nbsp;inc = 10. ; degrees.<br>&nbsp;&nbsp;&nbsp;; Create images<br>&nbsp;&nbsp;&nbsp;FOR i=0,(360./inc)-2 DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XVOLUME_WRITE_IMAGE, $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'spin' + STRCOMPRESS(i, /REMOVE_ALL) + '.bmp', 'bmp'<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XVOLUME_ROTATE, [0,0,1], inc, /PREMULTIPLY<br>&nbsp;&nbsp;&nbsp;ENDFOR<br>&nbsp;&nbsp;&nbsp;XVOLUME_ROTATE, [0,0,1], inc, /PREMULTIPLY<br><br>&nbsp;&nbsp;&nbsp;; Read images<br>&nbsp;&nbsp;&nbsp;img = READ_BMP('spin0.bmp')<br>&nbsp;&nbsp;&nbsp;siz = SIZE(img, /DIM)<br>&nbsp;&nbsp;&nbsp;arr = BYTARR(3, siz[1], siz[2], 360./inc-1)<br>&nbsp;&nbsp;&nbsp;FOR i=0,360./inc-2 DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;img = READ_BMP( $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'spin' + STRCOMPRESS(i, /REMOVE_ALL) + '.bmp', /RGB)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;arr[0,0,0, i] = img<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT, i<br>&nbsp;&nbsp;&nbsp;ENDFOR<br><br>&nbsp;&nbsp;&nbsp;; Display animation<br>&nbsp;&nbsp;&nbsp;FOR i=0,2 DO BEGIN ; num rotations<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FOR j=0,(360./inc)-2 DO BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TV, arr[*,*,*,j], /TRUE<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDFOR<br>&nbsp;&nbsp;&nbsp;ENDFOR<br><br>&nbsp;&nbsp;&nbsp;TV, arr[*,*,*,0], /TRUE<br><br>END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">XVOLUME_ROTATE, <i>Axis</i>, <i>Angle</i> [,&nbsp;/<a href="#X_800576109_977322">PREMULTIPLY</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Axis</h3>
+            <p>モデルを回転させる軸を表す、[<i>x</i>, <i>y</i>, <i>z</i>]の形式の3要素のベクタ。</p>
+            <h3 class="Argument">Angle</h3>
+            <p>回転の量（度単位）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="X_800576109_977322"></a><a name="X_800576109_977322_Keywords_XVOLUME_ROTATE__"></a>PREMULTIPLY</h3>
+            <p>このキーワードを設定すると、<i>Axis</i>と<i>Angle</i>で指定した回転行列を、モデルの変換行列の前から掛けます。デフォルトでは、回転行列を後ろから掛けます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="xvolume.html#X_800576109_977077">XVOLUME</a>、<a href="xvolume_write_image.html#X_800576109_977386">XVOLUME_WRITE_IMAGE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/XVOLUME_ROTATE.html">https://www.nv5geospatialsoftware.com/docs/XVOLUME_ROTATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/XVOLUME_ROTATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

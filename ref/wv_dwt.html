@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WV_DWT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WV_DWT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WV_DWT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="ref_3320460235_1010303"></a><a name="ref_3320460235_63367"></a><a name="ref_3320460235_83545"></a>WV_DWT</h1>
+            <p>WV_DWT関数は、入力の<i>Array</i>の多次元の離散ウェーブレット変換を返します。変換は、ユーザが指定したウェーブレットフィルタを使って、<a href="wv_pwt.html#ref_3320460235_1003503">WV_PWT</a>で行います。</p>
+            <p><i>Array</i>の各次元の長さは、2のべき乗か、4未満でなければなりません。長さが4未満の次元では変換は計算されませんが、ほかのすべての次元では計算されます（たとえば、サイズ[3,&nbsp;256]の配列のウェーブレット変換は、[1,&nbsp;256]の各列ベクタについて計算されます）。</p>
+            <h2 class="API">例</h2>
+            <p>次の例は、N_LEVELSキーワードまたはWV_PWTを使って、ピラミッドアルゴリズムの最初の3つのレベルを計算する方法を示しています。</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Construct a random vector.</p>
+            <p class="Code">n = 1024</p>
+            <p class="Code">x = randomn(s,n)</p>
+            <p class="Code">info = WV_FN_DAUBECHIES(2, wavelet, scaling, ioff, joff)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Take the wavelet transform but stop at level 3.</p>
+            <p class="Code">wv_dwtpartial = WV_DWT(x, wavelet, scaling, ioff, joff, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;N_LEVELS=3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; First level of the pyramid algorithm.</p>
+            <p class="Code">wv_level1 = WV_PWT(x, wavelet, scaling, ioff, joff)</p>
+            <p class="Code">w_scaling1 = wv_level1[0:n/2-1]  ; Left (scaling) half</p>
+            <p class="Code">w_wavelet1 = wv_level1[n/2:*]    ; Right (wavelet) half</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Second level of the pyramid algorithm.</p>
+            <p class="Code">wv_level2 = WV_PWT(w_scaling1, wavelet, scaling, ioff, joff)</p>
+            <p class="Code">w_scaling2 = wv_level2[0:n/4-1]  ; Left (scaling) half</p>
+            <p class="Code">w_wavelet2 = wv_level2[n/4:*]    ; Right (wavelet) half</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Third level of the pyramid algorithm.</p>
+            <p class="Code">wv_level3 = WV_PWT(w_scaling2, wavelet, scaling, ioff, joff)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Verify that using WV_DWT with N_LEVELS=3</p>
+            <p class="Code">; is the same as calling WV_PWT three times.</p>
+            <p class="Code">wv_partial123 = [wv_level3, w_wavelet2, w_wavelet1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">print, MAX(ABS(wv_dwtpartial - wv_partial123))</p>
+            <p>IDLの出力:</p>
+            <p class="Code">    0.000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WV_DWT(<i>Array</i>, <i>Scaling</i>, <i>Wavelet</i>, <i>Ioff</i>, <i>Joff</i> [,&nbsp;/<a href="#ref_3320460235_1003349">DOUBLE</a>] [,&nbsp;/<a href="#ref_3320460235_1003353">INVERSE</a>] [,&nbsp;<a href="#ref_3320460235_1043639">N_LEVELS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、<i>Array</i>と同じ次元で、各次元についての離散ウェーブレット変換を含む出力の配列です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>入力のベクタまたは配列。各次元の長さは、4未満か2のべき乗でなければなりません。</p>
+            <h3 class="Argument">Scaling</h3>
+            <p>長さNの、スケーリング（父）係数のベクタ。</p>
+            <h3 class="Argument">Wavelet</h3>
+            <p>長さNの、ウェーブレット（母）係数のベクタ。</p>
+            <h3 class="Argument">Ioff</h3>
+            <p><i>Scaling</i>のサポートのオフセットを指定する整数。スケーリング関数を<i>Array</i>の各点の中心に置くには、<i>Ioff</i>を-N/2+2に設定します。</p>
+            <h3 class="Argument">Joff</h3>
+            <p><i>Wavelet</i>のサポートのオフセットを指定する整数。ウェーブレット関数を<i>Array</i>の各点の中心に置くには、<i>Joff</i>を-N/2+2に設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ref_3320460235_1003349"></a><a name="ref_3320460235_1003349_Keywords_WV_DWT_"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1003353"></a><a name="ref_3320460235_1003353_Keywords_WV_DWT_"></a>INVERSE</h3>
+            <p>設定すると、逆変換を計算します。デフォルトでは、順変換を計算します。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1043639"></a><a name="ref_3320460235_23916"></a>N_LEVELS</h3>
+            <p>このキーワードには、ピラミッドアルゴリズムで計算するウェーブレットのレベルの数を設定します。計算は、最も小さいウェーブレットのスケールから始まり、大きいスケールへ進みます。このキーワードを設定しない場合、または0に設定した場合は、ピラミッドアルゴリズムのすべてのウェーブレットのレベルが計算されます。</p>
+            <h2 class="API"><a name="ref_3320460235_1011532_PageTOC_WV_DWT_"></a>手法と結果の形式</h2>
+            <p>WV_DWT関数は、ピラミッドアルゴリズム（Mallat 1989）を使ってウェーブレット係数を計算します。</p>
+            <h3><a name="ref_3320460235_1014172_Keywords_WV_DWT_"></a>1次元のベクタ</h3>
+            <p>1次元のベクタの場合、ピラミッドは次のようになります。</p>
+            <p class="Code">Array elements</p>
+            <p class="Code">[&nbsp;0,&nbsp;&nbsp;1,&nbsp;&nbsp;2,&nbsp;&nbsp;3,&nbsp;&nbsp;4,&nbsp;&nbsp;5,&nbsp;&nbsp;6,&nbsp;&nbsp;7,&nbsp;&nbsp;8,&nbsp;&nbsp;9,&nbsp;10,&nbsp;11,&nbsp;12,&nbsp;13,&nbsp;14,&nbsp;15]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;s0,d0&nbsp;&nbsp;&nbsp;s1,d1&nbsp;&nbsp;&nbsp;s2,d2&nbsp;&nbsp;&nbsp;s3,d3&nbsp;&nbsp;&nbsp;s4,d4&nbsp;&nbsp;&nbsp;s5,d5&nbsp;&nbsp;&nbsp;s6,d6&nbsp;&nbsp;&nbsp;s7,d7</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S0,D0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S1,D1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S2,D2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S3,D3</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;\&nbsp;/</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>&nbsp;&nbsp;</i><b>S</b>0,<b>D</b>0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>S</b>1,<b>D</b>1</p>
+            <p>階層の各レベルで、WV_PWT関数を使って、スケーリング係数<code>Si</code>とウェーブレット係数<code>Di</code>（<code>i</code>は位置を表す）を計算します。文字<code>s</code>、<code>S</code>、<b>S</b>と<code>d</code>、<code>D</code>、<b>D</b>は、スケールが大きくなっていくことを表します。ウェーブレット係数は、大きいスケールから小さいスケールの順に<i>Result</i>に格納されます。</p>
+            <p class="Code">Result&nbsp;=&nbsp;[&nbsp;<b>S</b>0,&nbsp;<b>S</b>1,&nbsp;&nbsp;<b>D</b>0,&nbsp;<b>D</b>1,&nbsp;&nbsp;D0,&nbsp;D1,&nbsp;D2,&nbsp;D3,</p>
+            <p class="Code">&nbsp;&nbsp;d0,&nbsp;d1,&nbsp;d2,&nbsp;d3,&nbsp;d4,&nbsp;d5,&nbsp;d6,&nbsp;d7&nbsp;]</p>
+            <h3><a name="ref_3320460235_1013777_Keywords_WV_DWT_"></a>2次元配列</h3>
+            <p>2次元の配列の場合、ウェーブレット変換は、各次元に沿ってピラミッドアルゴリズムを使って計算されます。ウェーブレット係数は、最も大きいスケールが[0, 0]の位置になる順に格納されます。たとえば、8&nbsp;×&nbsp;8の<i>Array</i>の場合、<i>Result</i>は次の構造を持つ8&nbsp;×&nbsp;8の配列になります。</p>
+            <p class="Code">[0,0]</p>
+            <p class="Code">&nbsp;[[&nbsp;A0B0&nbsp;&nbsp;A1B0&nbsp;&nbsp;&nbsp;&nbsp;C0B0&nbsp;&nbsp;C1B0&nbsp;&nbsp;&nbsp;&nbsp;c0B0&nbsp;&nbsp;c1B0&nbsp;&nbsp;c2B0&nbsp;&nbsp;c3B0&nbsp;],</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0B1&nbsp;&nbsp;A1B1&nbsp;&nbsp;&nbsp;&nbsp;C0B1&nbsp;&nbsp;C1B1&nbsp;&nbsp;&nbsp;&nbsp;c0B1&nbsp;&nbsp;c1B1&nbsp;&nbsp;c2B1&nbsp;&nbsp;c3B1&nbsp;],</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0D0&nbsp;&nbsp;A1D0&nbsp;&nbsp;&nbsp;&nbsp;C0D0&nbsp;&nbsp;C1D0&nbsp;&nbsp;&nbsp;&nbsp;c0D0&nbsp;&nbsp;c1D0&nbsp;&nbsp;c2D0&nbsp;&nbsp;c3D0&nbsp;],</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0D1&nbsp;&nbsp;A1D1&nbsp;&nbsp;&nbsp;&nbsp;C0D1&nbsp;&nbsp;C1D1&nbsp;&nbsp;&nbsp;&nbsp;c0D1&nbsp;&nbsp;c1D1&nbsp;&nbsp;c2D1&nbsp;&nbsp;c3D1&nbsp;],</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0d0&nbsp;&nbsp;A1d0&nbsp;&nbsp;&nbsp;&nbsp;C0d0&nbsp;&nbsp;C1d0&nbsp;&nbsp;&nbsp;&nbsp;c0d0&nbsp;&nbsp;c1d0&nbsp;&nbsp;c2d0&nbsp;&nbsp;c3d0&nbsp;],</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0d1&nbsp;&nbsp;A1d1&nbsp;&nbsp;&nbsp;&nbsp;C0d1&nbsp;&nbsp;C1d1&nbsp;&nbsp;&nbsp;&nbsp;c0d1&nbsp;&nbsp;c1d1&nbsp;&nbsp;c2d1&nbsp;&nbsp;c3d1&nbsp;],</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0d2&nbsp;&nbsp;A1d2&nbsp;&nbsp;&nbsp;&nbsp;C0d2&nbsp;&nbsp;C1d2&nbsp;&nbsp;&nbsp;&nbsp;c0d2&nbsp;&nbsp;c1d2&nbsp;&nbsp;c2d2&nbsp;&nbsp;c3d2&nbsp;],</p>
+            <p class="Code">&nbsp;&nbsp;[&nbsp;A0d3&nbsp;&nbsp;A1d3&nbsp;&nbsp;&nbsp;&nbsp;C0d3&nbsp;&nbsp;C1d3&nbsp;&nbsp;&nbsp;&nbsp;c0d3&nbsp;&nbsp;c1d3&nbsp;&nbsp;c2d3&nbsp;&nbsp;c3d3&nbsp;]]</p>
+            <p>ここで、<code>A</code>と<code>B</code>はそれぞれ1番目と2番目の次元のスケール係数を表し、<code>C</code>と<code>D</code>はそれぞれ1番目と2番目の次元の最も大きいスケールのウェーブレット係数を表し、<code>c</code>と<code>d</code>は小さいスケールのウェーブレット係数を表します。添字<code>0</code>、<code>1</code>、<code>2</code>、<code>3</code>は、画像の中でのウェーブレットの位置を示します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table cellpadding="0" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable" style="margin-left: 0;margin-right: auto;">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>N_LEVELSキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>WV_DWTは、<i>Numerical Recipes in C: The Art of Scientific Computing, 2nd ed.</i>（Cambridge University Press）の13.10節に記載されているルーチン<code>wtn</code>に基づいており、許可を得て使用しています。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="wv_cwt.html#ref_3320460235_1009330">WV_CWT</a>、<a href="wv_pwt.html#ref_3320460235_1003503">WV_PWT</a>、<a href="wtn.html">WTN</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WV_DWT.html">https://www.nv5geospatialsoftware.com/docs/WV_DWT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WV_DWT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

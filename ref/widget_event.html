@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIDGET_EVENT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WIDGET_EVENT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WIDGET_EVENT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="W_811389549_680296"></a><a name="W_811389549_89308"></a>WIDGET_EVENT </h1>
+            <p>WIDGET_EVENT関数は、<i>Widget_ID</i>をルートとするウィジェットの階層のイベントを返します。ウィジェットは、イベントを発生させて情報を伝えます。イベントは、ボタンが押されたとき、スライダの位置が変わったときなどに発生します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ウィジェットアプリケーションでは、WIDGET_EVENTを直接呼び出すよりも、XMANAGERプロシージャを使ってください。<a href="../docs/creating-idl-programs/creating-applications-in-idl/widget_event_processing.html#widget_apps_4063420628_1042201">ウィジェットイベントの処理</a>を参照してください。</p>
+            <h3>イベントの処理</h3>
+            <p>あるウィジェットのイベントは、発生した順に処理されます。WIDGET_EVENTが行うイベント処理は、次の手順を繰り返すものです。</p>
+            <ol>
+                <li value="1">指定したウィジェットのいずれかからイベントが届くのを待つ。</li>
+                <li value="2">イベントを発生させたウィジェットから始めて、ウィジェットの階層を上にたどり、イベントを処理するプロシージャまたは関数が関連付けられたウィジェットを探します。イベントを処理するルーチンは、ウィジェットを作成する関数またはWIDGET_CONTROLプロシージャのEVENT_PROキーワードとEVENT_FUNCキーワードで、ウィジェットに関連付けます。</li>
+                <li value="3">イベント処理<i>プロシージャ</i>が見つかると、イベントを引数にしてそのプロシージャが呼び出されます。イベントの<code>HANDLER</code>フィールドには、処理プロシージャに関連付けられたウィジェットのウィジェットIDが設定されます。プロシージャが戻ると、WIDGET_EVENTは上の最初の手順に戻り、イベントを探し始めます。このため、イベント処理プロシージャはイベントを「飲み込む」と言われます。</li>
+                <li value="4">
+                    <p>イベント処理<i>関数</i>が見つかると、イベントを引数にしてその関数が呼び出されます。イベントの<code>HANDLER</code>フィールドには、処理関数に関連付けられたウィジェットのウィジェットIDが設定されます。</p>
+                    <p>関数が戻ると、その戻り値が調べられます。値が構造体でなければ、値は破棄され、WIDGET_EVENTは最初の手順に戻ります。この動作により、イベント処理関数は、選択的にイベント処理プロシージャのようにふるまい、イベントを「飲み込む」ことができます。</p>
+                    <p>戻り値が構造体の場合は、標準の最初の3つのフィールド、<code>ID</code>、<code>TOP</code>、<code>HANDLER</code>があるかどうかが確認されます。これらのフィールドのいずれかがない場合、IDLはエラーを出します。そうでなければ、戻り値が最初の手順で見つかったイベントに置き換わり、WIDGET_EVENTは、上の手順2のとおり、ウィジェットの階層を上にたどって別のイベントハンドラルーチンを探し続けます。</p>
+                    <p>イベント構造体が返される場合、イベント関数はイベントを「書き換える」と言われます。イベントを書き換えるこの機能は、<i>複合ウィジェット</i>の基礎になっています。複合ウィジェットは、複数のウィジェットを組み合わせて、1つのより複雑なウィジェットのように見せるものです。複合ウィジェットは、ウィジェットプログラミングの重要な概念です。詳細は、<a href="../docs/creating-idl-programs/creating-applications-in-idl/creating_a_compound_widg.html#widget_apps_4063420628_1042476">複合ウィジェットの作成</a>を参照してください。</p>
+                </li>
+                <li value="5">イベントハンドラに飲み込まれずにウィジェットの階層の最上位に達したイベントは、WIDGET_EVENTの値として返されます。</li>
+                <li value="6">WIDGET_EVENTが引数なしで呼び出され、（WIDGET_CONTROLプロシージャのMANAGEDキーワードで指定されて）管理されていてイベントを発生させうるウィジェットが画面に残っていない場合、WIDGET_EVENTは探すのをやめ、<i>空のイベント</i>（上の3つのフィールドが0に設定された標準のウィジェットイベント構造体）を返します。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>イベントハンドラやその他のコールバックルーチンにSTOPやEXITのコマンドを置いて、イベントループを中断しないでください。どちらかのコマンドがあると、ウィジェットのルーチンはエラーで終了します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WIDGET_EVENT([<i>Widget_ID</i>]) [,&nbsp;<a href="#W_811389549_680307">BAD_ID</a>=<i>variable</i>] [,&nbsp;/<a href="#W_811389549_680311">NOWAIT</a>] [,&nbsp;/<a href="#W_811389549_680313">SAVE_HOURGLASS</a>]</p>
+            <p class="Syntax"><b>UNIX Keywords:</b> [,&nbsp;/<a href="#W_811389549_675439">YIELD_TO_TTY</a>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>ウィジェットイベントは、構造体で返されます。この構造体の正確な内容は、関係するウィジェットの種類によって異なります。ただし、この構造体の最初の3つの要素は常に同じです。</p>
+            <p class="Code">{ <i>WIDGET</i>, ID:0L, TOP:0L, HANDLER:0L, ... }</p>
+            <p>それ以外の要素は、ウィジェットの種類によって異なります。3つの固定の要素は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ID</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>イベントを発生させたウィジェットのウィジェットID。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>TOP</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><code>ID</code>を含むウィジェットの階層の、トップレベルのベースのウィジェットID。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>HANDLER</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>前の節で説明したように、イベントを処理するプロシージャまたは関数に引数としてイベントが渡される場合、このフィールドには、ハンドラルーチンに関連付けられたウィジェットのIDが入ります。WIDGET_EVENTからイベントが返される場合、この値は常に0で、ハンドラルーチンが見つからなかったことを示します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Widget_ID</h3>
+            <p><i>Widget_ID</i>で、イベントを取得するウィジェットの階層を指定します。指定したウィジェットまたはその子の、最初に利用できるイベントが返されます。この引数を指定しない場合、WIDGET_EVENTは、存在するすべてのウィジェットのイベントを処理します。</p>
+            <p><i>Widget_ID</i>にはウィジェットIDの配列も指定できます。その場合は、指定したすべてのウィジェットの階層が検索されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>イベントを発生させていないウィジェットの階層のイベントを取得しようとすると、NOWAITキーワードを使わない限り、IDLはハングします。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="W_811389549_680307"></a><a name="W_811389549_680307_Keywords_WIDGET_EVENT__"></a>BAD_ID</h3>
+            <p><i>Widget_ID</i>で指定した値の1つが有効なウィジェットIDでない場合、この関数は通常、エラーを出してプログラムの実行を停止します。ただし、BAD_IDを指定し、名前付き変数を指定した場合は、無効なIDがその変数に格納され、このルーチンは何も通知せずに戻ります。エラーが発生しなかった場合は、0が格納されます。</p>
+            <p>このキーワードは、IDLがWIDGET_EVENTの中で待機しているときに、ユーザがウィジェットの階層を破棄した場合の処理に使えます。</p>
+            <p>このキーワードは、<i>Widget_ID</i>を明示的に指定した場合にだけ意味があります。</p>
+            <h3 class="Keyword"><a name="W_811389549_680311"></a><a name="W_811389549_680311_Keywords_WIDGET_EVENT__"></a>NOWAIT</h3>
+            <p>指定したウィジェットの階層で現在利用できるイベントがない場合、WIDGET_EVENTは通常、イベントが利用できるようになるまで待ってから、それを返します。ただし、NOWAITを設定していてイベントがない場合は、すぐに戻ります。この場合、返される構造体のIDフィールドは0になります。</p>
+            <h3 class="Keyword"><a name="W_811389549_680313"></a><a name="W_811389549_680313_Keywords_WIDGET_EVENT__"></a>SAVE_HOURGLASS</h3>
+            <p>このキーワードを設定すると、WIDGET_EVENTが砂時計のカーソルを消さないようにします。このキーワードは、長い計算の途中で、プログラムが定期的にウィジェットをポーリングする必要がある場合に便利です。</p>
+            <h3 class="Keyword"><a name="W_811389549_675439"></a><a name="W_811389549_675439_Keywords_WIDGET_EVENT__"></a>YIELD_TO_TTY</h3>
+            <p><i>このキーワードは、UNIXプラットフォームでのみ使用できます。</i></p>
+            <p>NOWAITキーワードを指定しない限り、WIDGET_EVENTは、要求したイベントが利用できるようになるまで戻りません。ユーザがキーボードから1行を入力しても、WIDGET_EVENTが戻るまで処理されません。YIELD_TO_TTYキーワードを指定した場合、ユーザが1行を入力すると、WIDGET_EVENTはすぐに戻ります。この場合、返される構造体のIDフィールドは0になります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このキーワードはUNIXでだけサポートされており、ほかのオペレーティングシステムに拡張する予定はありません。UNIX以外のシステムを使う予定がある場合は、使わないでください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="xmanager.html#X_800576109_762775">XMANAGER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WIDGET_EVENT.html">https://www.nv5geospatialsoftware.com/docs/WIDGET_EVENT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WIDGET_EVENT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

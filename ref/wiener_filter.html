@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIENER_FILTER | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WIENER_FILTER.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WIENER_FILTER.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="W_811389549_1250099"></a><a name="W_811389549_96833"></a>WIENER_FILTER</h1>
+            <p>WIENER_FILTER関数は、劣化していない画像と統計的に比較することで、画像の劣化とノイズを低減します。この手法では、画像とノイズを確率変数とみなし、画像ƒとその推定値との平均2乗誤差を最小にすることを目的とします。平均2乗誤差は、次の式で計算します。</p>
+            <p>
+                <img src="../img/21893b9d8b918fa8.jpg" alt="">
+            </p>
+            <p>ここで、<i>E(X)</i>は<i>X</i>の期待値です。</p>
+            <p>最小値は、次の式で計算します。</p>
+            <p>
+                <img src="../img/e2b895ac45789576.jpg" alt="">
+            </p>
+            <p>ここで、<i>H(u,v)</i>は劣化関数です。</p>
+            <p>
+                <img src="../img/00f67007f90fdd01.jpg" alt="">
+            </p>
+            <p>は、劣化関数の複素共役です。次の式</p>
+            <p>
+                <img src="../img/cb7bae8248f49c30.jpg" alt="">
+            </p>
+            <p>では、分子はノイズのパワースペクトル、分母は劣化していない画像のパワースペクトルです。この商は、信号対雑音比の逆数と解釈できます。</p>
+            <p>
+                <img src="../img/5cb1f7eb1c56c80f.jpg" alt="">
+            </p>
+            <p>は、劣化していない画像の周波数領域での推定値です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>wiener_filter.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WIENER_FILTER( <i>ImageData</i>, <i>DegradationFunction</i>, <i>CleanPowerSpectrum</i>, <i>NoisePowerSpectrum</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>ImageData</i>と同じ次元の、フィルタを適用した画像の倍精度浮動小数点の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">ImageData</h3>
+            <p>入力画像のピクセル値を含む2次元配列です。</p>
+            <h3 class="Argument">DegradationFunction</h3>
+            <p>画像の劣化を表す伝達関数を表す2次元配列。</p>
+            <p>劣化した画像は、真の画像と劣化関数の積にノイズを加えたものとして計算されます。式は<i>G(u,v) = H(u,v)F(u,v) + N(u,v)</i>です。ここで、<i>G(u,v)</i>は周波数領域での観測された画像、<i>H(u,v)</i>は劣化関数、<i>F(u,v)</i>は周波数領域での真の画像、<i>N(u,v)</i>は周波数領域でのノイズ関数です。</p>
+            <h3 class="Argument">CleanPowerSpectrum</h3>
+            <p>劣化していない画像のパワースペクトルを表す2次元配列またはスカラ。この値が得られない場合は、似た劣化していない画像のパワースペクトルで近似できます。ウィーナフィルタは、理想的な画像のパワースペクトルの小さな違いに影響されません。この量がわからない場合は、多くの場合スカラで近似できます。この値は<i>信号の自己相関</i>とも呼ばれます。</p>
+            <h3 class="Argument">NoisePowerSpectrum</h3>
+            <p>ノイズのパワースペクトルを表す2次元配列またはスカラ。スペクトル的に白色雑音の場合、この引数はスカラ値です。この値は<i>ノイズの自己相関</i>とも呼ばれます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、画像に二項ノイズと大気の乱れを加え、WIENER_FILTERでフィルタを適用します。</p>
+            <p>まず、ファイルを読み込み、ノイズを加えてから、ノイズを取り除くフィルタを適用します。</p>
+            <p class="Code">; Read in the file<br>file = FILEPATH('moon_landing.png', SUBDIR=['examples','data'])<br>imageOriginal = READ_PNG(file)<br><br>; Generate some 10 trial binomial noise.<br>noise = RANDOMN(SYSTIME(/SECONDS), 300, 300, $<br>&nbsp;&nbsp;&nbsp;BINOMIAL=[10,.5])*30-150<br><br>; Generate some atmospheric turbulence degradation.<br>xCoords = LINDGEN(300,300) MOD 300 - 151<br>yCoords = TRANSPOSE(xCoords)<br>k = 0.0025<br>degradation = EXP(-k * (xCoords^2 + yCoords^2 ) ^ (5d/6d) )<br>imageDegraded = degradation*FFT(imageOriginal, $<br>&nbsp;&nbsp;&nbsp;/CENTER) + FFT(noise, /CENTER)<br>imageDegraded = REAL_PART(FFT(imageDegraded, /INVERSE, /CENTER))<br><br>; Filter the degraded image with the Wiener filter<br>powerClean = ABS(FFT(imageOriginal, /CENTER))^2<br>powerNoise = ABS(FFT(noise, /CENTER))^2<br>imageFiltered = WIENER_FILTER(imageDegraded, degradation, $<br>&nbsp;&nbsp;&nbsp;powerClean, powerNoise)</p>
+            <p>次に、結果を表示します。</p>
+            <p class="Code">; Find the image dimensions so we can display three of them<br>; side by side in an iImage iTool<br>dims = [(SIZE(imageOriginal))[1]*3, $<br>&nbsp;&nbsp;&nbsp;(SIZE(imageOriginal))[2]*1+120]<br><br>; Display the original, degraded, and filtered images<br>IIMAGE, imageOriginal, VIEW_GRID=[3,1], $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Original Image', DIMENSIONS=dims, $<br>&nbsp;&nbsp;&nbsp;WINDOW_TITLE='WIENER_FILTER Example', /NO_SAVEPROMPT<br>IIMAGE, imageDegraded, /VIEW_NEXT, VIEW_TITLE='Added Degradation'<br>IIMAGE, imageFiltered, /VIEW_NEXT, $<br>&nbsp;&nbsp;&nbsp;VIEW_TITLE='Using WIENER_FILTER'<br><br>; Increase the text size<br>ISETPROPERTY, 'text*', FONT_SIZE=36</p>
+            <p>&nbsp;</p>
+            <p>
+                <img src="../img/7f509a9be6e4fd62.gif" style="margin-left: 26.61912px;margin-top: 5.99976px;margin-right: 26.6184px;margin-bottom: 6.225124px;" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="estimator_filter.html">ESTIMATOR_FILTER</a>、<a href="bandpass_filter.html">BANDPASS_FILTER</a>、<a href="bandreject_filter.html">BANDREJECT_FILTER</a>、<a href="least_squares_filter.html#L_826528365_1072970">LEAST_SQUARES_FILTER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WIENER_FILTER.html">https://www.nv5geospatialsoftware.com/docs/WIENER_FILTER.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WIENER_FILTER.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

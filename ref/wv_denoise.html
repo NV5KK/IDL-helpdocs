@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WV_DENOISE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WV_DENOISE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WV_DENOISE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="ref_3320460235_1017368"></a><a name="ref_3320460235_80479"></a>WV_DENOISE</h1>
+            <p>WV_DENOISE関数は、ウェーブレット変換を使って、多次元配列にフィルタを適用（つまりノイズを除去）します。</p>
+            <p>WV_DENOISEは、<i>Array</i>の離散ウェーブレット変換を計算し、あるしきい値より小さいウェーブレット係数を捨てます。次に、フィルタを適用した係数に対してウェーブレットの逆変換を計算し、その結果を返します。</p>
+            <h2 class="API">例</h2>
+            <p>128×128の画像からノイズを取り除きます。</p>
+            <p class="Code">image = dist(128) + 5*randomn(1, 128, 128)</p>
+            <p class="Code">; Keep only 100 out of 16384 coefficients:</p>
+            <p class="Code">denoise = WV_DENOISE(image, 'Daubechies', 2, COEFF=100, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DENOISE_STATE=denoise_state)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">window, xsize=256, ysize=155</p>
+            <p class="Code">tvscl, image, 0</p>
+            <p class="Code">tvscl, denoise, 1</p>
+            <p class="Code">xyouts, [64, 196], [5, 5], ['Image', 'Filtered'], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/device, align=0.5, charsize=2</p>
+            <p class="Code">print, 'Percent of power retained: ', denoise_state.percent</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Percent of power retained:        93.151491</p>
+            <p>「ソフト」なしきい値に変更します（再計算を避けるためにDENOISE_STATEを使います）。</p>
+            <p class="Code">denoise2 = WV_DENOISE(image, COEFF=100, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DENOISE_STATE=denoise_state, THRESHOLD=1)</p>
+            <p>
+                <img src="../img/8d4af54e4955f641.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WV_DENOISE(<i>Array </i>[<i>, Family, Order</i>] [,&nbsp;<a href="#ref_3320460235_1010533">COEFFICIENTS</a>=<i>value</i>] [,&nbsp;<a href="#ref_3320460235_1010481">CUTOFF</a>=<i>variable</i>] [,&nbsp;<a href="#ref_3320460235_1010485">DENOISE_STATE</a>=<i>variable</i>] [,&nbsp;/<a href="#ref_3320460235_1010505">DOUBLE</a>] [,&nbsp;<a href="#ref_3320460235_1010508">DWT_FILTERED</a>=<i>variable</i>] [,&nbsp;<a href="#ref_3320460235_1010511">PERCENT</a>=<i>value</i>] [,&nbsp;<a href="#ref_3320460235_1010517">THRESHOLD</a>=<i>value</i>] [,&nbsp;<a href="#ref_3320460235_1010522">WPS_FILTERED</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、入力の<i>Array</i>と同じ次元の配列です。<i>Array</i>が倍精度の場合、または/DOUBLEを設定した場合、結果は倍精度になり、それ以外の場合は単精度になります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>浮動小数点型または複素数型の、長さNの1次元配列。</p>
+            <h3 class="Argument">Family</h3>
+            <p>変換に使うウェーブレット関数の名前を表すスカラの文字列。WV_DENOISEは、すべての空白を取り除き、接頭辞'WV_FN_'を付けて、実際の関数名を作ります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>WV_DENOISEで使えるのは、WV_FN_COIFLET、WV_FN_DAUBECHIES、WV_FN_HAAR、WV_FN_SYMLETなどの離散ウェーブレットだけです。</p>
+            <h3 class="Argument">Order</h3>
+            <p><i>Family</i>で指定したウェーブレット関数の次数（パラメータ）。指定しない場合は、ウェーブレット関数のデフォルトが使われます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DENOISE_STATE構造体を渡す場合は、<i>Family</i>と<i>Order</i>を省略できます。この場合は、DENOISE_STATEの値が使われます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ref_3320460235_1010533"></a><a name="ref_3320460235_1010533_Keywords_WV_DENOISE_"></a>COEFFICIENTS</h3>
+            <p>このキーワードには、フィルタを適用したウェーブレット変換で残すウェーブレット係数の数を指定するスカラを設定します。PERCENTキーワードがある場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010481"></a><a name="ref_3320460235_1010481_Keywords_WV_DENOISE_"></a>CUTOFF</h3>
+            <p>このキーワードには、しきい値として使われたウェーブレットパワーのカットオフ値を返す名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010485"></a><a name="ref_3320460235_1010485_Keywords_WV_DENOISE_"></a>DENOISE_STATE</h3>
+            <p>これは入力と出力の両方のキーワードです。このキーワードに名前付き変数を設定すると、終了時に、DENOISE_STATEには次の構造体が入ります。</p>
+            <table cellspacing="0" style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr style="background-color: #cbcbff;" class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>タグ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>タイプコード</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>定義</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FAMILY</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>STRING</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>使ったウェーブレット関数の名前。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ORDER</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ウェーブレット関数の次数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DWT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FLT/DBLARR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>Array</i>の離散ウェーブレット変換</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>WPS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FLT/DBLARR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ウェーブレットパワースペクトル。|DWT|^2に等しい</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>SORTED</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>FLT/DBLARR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>パーセントで正規化したWPSを並べ替えたもの</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>CUMULATIVE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>FLT/DBLARR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>SORTEDの累積和</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>COEFFICIENTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LONG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>残した係数の数</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>PERCENT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DOUBLE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>残した係数の割合（パーセント）</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DOUBLEキーワードを設定した場合、配列は倍精度型になります。</p>
+            <p>入力時に、DENOISE_STATEを上の形式の構造体に設定した場合、WV_DENOISEはDWT、WPS、SORTED、CUMULATIVEを再計算しません。これは、同じ<i>Array</i>を使ってWV_DENOISEを何回も呼び出す場合に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>入力値のエラーチェックは行われません。DENOISE_STATEの呼び出しの間で、値を変更しないでください。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010505"></a><a name="ref_3320460235_1010505_Keywords_WV_DENOISE_"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を強制的に倍精度の演算で行います。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010508"></a><a name="ref_3320460235_1010508_Keywords_WV_DENOISE_"></a>DWT_FILTERED</h3>
+            <p>このキーワードには、フィルタを適用した離散ウェーブレット変換を返す名前付き変数を設定します。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010511"></a><a name="ref_3320460235_1010511_Keywords_WV_DENOISE_"></a>PERCENT</h3>
+            <p>このキーワードには、残す累積パワーの割合（パーセント）を指定するスカラを設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>COEFFICIENTSとPERCENTのどちらもない場合は、すべての係数が残されます（つまり、フィルタは適用されません）。</p>
+            <h3 class="Keyword"><a name="ref_3320460235_1010517"></a><a name="ref_3320460235_1010517_Keywords_WV_DENOISE_"></a>THRESHOLD</h3>
+            <p>このキーワードには、しきい値の種類を指定するスカラを設定します。実際のしきい値<i>T</i>は、COEFFICIENTSまたはPERCENTで設定します。指定できる値は次のとおりです。</p>
+            <ul>
+                <li><b>0:</b> ハードしきい値（これがデフォルト）。ハードしきい値では、大きさが<i>T</i>以下のウェーブレット係数をすべて0にします。</li>
+                <li><b>1:</b> ソフトしきい値。ソフトしきい値では、大きさが<i>T</i>より小さいDWT[i]をすべて0にし、残した各ウェーブレット係数の大きさも<i>T</i>だけ線形に小さくします。正の係数はDWT[i] - <i>T</i>に、負の係数はDWT[i] + <i>T</i>に設定されます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="ref_3320460235_1010522"></a><a name="ref_3320460235_1010522_Keywords_WV_DENOISE_"></a>WPS_FILTERED</h3>
+            <p>このキーワードには、フィルタを適用したウェーブレットパワースペクトルを返す名前付き変数を設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table cellpadding="0" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable" style="border-spacing-x: 0;border-spacing-y: 0;border-collapse: collapse;margin-left: 0;margin-right: auto;caption-side: top;">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="wv_dwt.html#ref_3320460235_1010303">WV_DWT</a>、<a href="wv_tool_denoise.html#ref_3320460235_1004900">WV_TOOL_DENOISE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WV_DENOISE.html">https://www.nv5geospatialsoftware.com/docs/WV_DENOISE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WV_DENOISE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

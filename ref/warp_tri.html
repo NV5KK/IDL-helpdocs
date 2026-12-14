@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WARP_TRI | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/W/WARP_TRI.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WARP_TRI.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="W_811389549_758712"></a><a name="W_811389549_49133"></a>WARP_TRI </h1>
+            <p>WARP_TRI関数は、指定した幾何補正を適用した画像の配列を返します。画像は、制御点（タイポイント）を使って、位置(<i>Xi, Yi</i>)が(<i>Xo</i>, <i>Yo</i>)に移るようにワープされます。</p>
+            <p>(<i>Xo, Yo</i>)で定義された不規則なグリッドを、TRIANGULATEで三角形分割します。次に、(<i>Xo, Yo, Xi</i>)と(<i>Xo, Yo, Yi</i>)で定義された曲面をTRIGRIDで補間して、出力画像の各ピクセルに対応する入力画像内の位置を求めます。最後に、INTERPOLATEを呼び出して結果を得ます。デフォルトでは線形補間を使います。QUINTICキーワードを設定すると、滑らかな5次の補間を使います。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>warp_tri.pro</code>ファイルにあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、滑らかな5次の補間で不規則なグリッドを作り、世界の画像をワープします。</p>
+            <p class="Code">; Get device parameters and tell IDL to use a color table<br>DEVICE, GET_DECOMPOSED=old_decomposed<br>DEVICE, DECOMPOSED=0<br><br>; Read data<br>filename = FILEPATH(SUBDIRECTORY=['examples','data'], $<br>&nbsp;&nbsp;&nbsp;'worldelv.dat')<br>OPENR, lun, filename, /GET_LUN<br>thermImage = BYTARR(360,360, /NOZERO)<br>READU, lun, thermImage<br>FREE_LUN, lun<br><br>x1=[1,359,359,1]<br>y1=[1,1,359,359]<br>x0=[5,250,480,250]<br>y0=[250,5,250,480]<br><br>warped_image = WARP_TRI(x0, y0, x1, y1, thermImage, $<br>&nbsp;&nbsp;&nbsp;OUTPUT_SIZE=[509,509], /QUINTIC)<br><br>LOADCT, 3<br>WINDOW, 2, XSIZE=509, YSIZE=509<br>TVSCL, warped_image<br><br>DEVICE, DECOMPOSED=old_decomposed</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = WARP_TRI( <i>Xo</i>, <i>Yo</i>, <i>Xi</i>, <i>Yi</i>, <i>Image</i> [,&nbsp;<a href="#W_811389549_758728">OUTPUT_SIZE</a>=<i>vector</i>] [,&nbsp;/<a href="#W_811389549_758731">QUINTIC</a>] [,&nbsp;/<a href="#W_811389549_758734">EXTRAPOLATE</a>] [,&nbsp;/<a href="#W_811389549_967342">TPS</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ワープした画像の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xo, Yo</h3>
+            <p>出力画像での制御点（タイポイント）の位置を含むベクトル。</p>
+            <h3 class="Argument">Xi, Yi</h3>
+            <p>入力画像での制御点（タイポイント）の位置を含むベクトル。<i>Xi</i>と<i>Yi</i>の長さは、<i>Xo</i>と<i>Yo</i>と同じでなければなりません。</p>
+            <h3 class="Argument">Image</h3>
+            <p>ワープする画像。どの型のデータでもかまいません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="W_811389549_758728"></a><a name="W_811389549_758728_Keywords_WARP_TRI__"></a>OUTPUT_SIZE</h3>
+            <p>このキーワードには、出力画像のサイズを含む2要素のベクトルを設定します。省略した場合、出力画像は<i>Image</i>と同じサイズになります。</p>
+            <h3 class="Keyword"><a name="W_811389549_758731"></a><a name="W_811389549_758731_Keywords_WARP_TRI__"></a>QUINTIC</h3>
+            <p>このキーワードを設定すると、滑らかな5次の補間を使います。5次の補間は低速ですが、三角形の境界をまたいで導関数が連続するので、デフォルトの線形補間よりもきれいな結果が得られます。</p>
+            <h3 class="Keyword"><a name="W_811389549_758734"></a><a name="W_811389549_758734_Keywords_WARP_TRI__"></a>EXTRAPOLATE</h3>
+            <p>このキーワードを設定すると、タイポイントの凸包の外側に外挿します。このキーワードを設定すると、QUINTICの補間を使うことになります。</p>
+            <h3 class="Keyword"><a name="W_811389549_967342"></a><a name="W_811389549_967342_Keywords_WARP_TRI__"></a>TPS</h3>
+            <p>このキーワードを設定すると、薄板スプライン補間を使います。これは、不規則にサンプリングしたデータ値の集まりを、規則的な2次元のグリッド上に補間するものです。薄板スプラインは、ワープの関数のように、局所的なゆがみが複雑で多項式では当てはめられない関数をモデル化するのに最適です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="interpolate.html">INTERPOLATE</a>、<a href="triangulate.html#T_809226861_679530">TRIANGULATE</a>、<a href="trigrid.html#T_809226861_1095045">TRIGRID</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WARP_TRI.html">https://www.nv5geospatialsoftware.com/docs/WARP_TRI.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WARP_TRI.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

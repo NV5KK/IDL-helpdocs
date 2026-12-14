@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3D Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/T/T3D_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/T3D_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_887435"></a><a name="dg_routines_3604229493_36880"></a>T3D Procedure</h1>
+            <p>T3Dプロシージャは、3次元の変換を実装します。</p>
+            <p>このルーチンは、平行移動、スケーリング、回転、透視、斜投影の変換の1つ以上の組み合わせを累積し、結果を!P.T（3次元の変換を表すシステム変数）またはMATRIXキーワードで指定した変数に格納します。IDLのダイレクトグラフィックスのルーチンは、すべて出力を描くときに!P.Tに格納された値を使います。なお、!P.T3Dは設定され<i>ない</i>ので、変換を有効にするには、!P.T3D = 1を設定する（または、その後のグラフィックスルーチンの呼び出しでT3Dキーワードを設定する）必要があります。</p>
+            <p>変換は、次のキーワードの順に適用されます: 1)<a href="#dg_routines_3604229493_887548">RESET</a>、2)&nbsp;<a href="#dg_routines_3604229493_887557">TRANSLATE</a>、3)&nbsp;<a href="#dg_routines_3604229493_887554">SCALE</a>、4)&nbsp;<a href="#dg_routines_3604229493_887551">ROTATE</a>、5)&nbsp;<a href="#dg_routines_3604229493_887545">PERSPECTIVE</a>、6)&nbsp;<a href="#dg_routines_3604229493_887539">OBLIQUE</a>、7)&nbsp;<a href="#dg_routines_3604229493_887560">XYEXCH</a>、8)&nbsp;<a href="#dg_routines_3604229493_887563">XZEXCH</a>、9)&nbsp;<a href="#dg_routines_3604229493_887566">YZEXCH</a>。</p>
+            <p>右手系を使います。正の回転は、正の軸の位置から原点を見たときに反時計回りです。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>t3d.pro</code>ファイルにあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">T3D [,&nbsp;<i>Array</i>][,&nbsp;/<a href="#dg_routines_3604229493_887548">RESET</a>] [,&nbsp;<a href="#dg_routines_3604229493_887536">MATRIX</a>=<i>variable</i>] [,&nbsp;<a href="#dg_routines_3604229493_887539">OBLIQUE</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_887545">PERSPECTIVE</a>=<i>p</i>{eye at 0,0,<i>p</i>}] [,&nbsp;<a href="#dg_routines_3604229493_887551">ROTATE</a>=<i>[x</i>, <i>y</i>, <i>z]</i>] [,&nbsp;<a href="#dg_routines_3604229493_887554">SCALE</a>=<i>[x</i>, <i>y</i>, <i>z]</i>] [,&nbsp;<a href="#dg_routines_3604229493_887557">TRANSLATE</a>=<i>[x</i>, <i>y</i>, <i>z]</i>] [,&nbsp;/<a href="#dg_routines_3604229493_887560">XYEXCH</a> | , /<a href="#dg_routines_3604229493_887563">XZEXCH</a> | , /<a href="#dg_routines_3604229493_887566">YZEXCH</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>開始時の変換として使う、省略可能な4×4の行列。<i>Array</i>を省略した場合は、現在の!P.Tの変換を使います。/RESETを設定した場合、<i>Array</i>は無視されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>各キーワードで指定した変換は、以下の説明の順に実行されます（たとえば、TRANSLATEとSCALEの両方を指定した場合は、平行移動が先に行われます）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887536"></a><a name="dg_routines_3604229493_787453_Keywords_T3D__"></a>MATRIX</h3>
+            <p>このキーワードには、結果を格納する名前付き変数を設定します。このキーワードを指定した場合、!P.Tは変更されません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887539"></a><a name="dg_routines_3604229493_1076313_Keywords_T3D__"></a>OBLIQUE</h3>
+            <p>斜投影のパラメータの2要素のベクトル。点は、次のようにZ=0のXY平面に投影されます。</p>
+            <p class="Code">x' = x + z(d * COS(a))</p>
+            <p class="Code">y' = y + z(d * SIN(a))</p>
+            <p>ここで、OBLIQUE[0] = d、OBLIQUE[1] = aです。斜投影は、投影面の法線が<i>z</i>軸である平行投影で、単位ベクトル(0,&nbsp;0,&nbsp;1)は(<i>d</i>&nbsp;cos&nbsp;α,&nbsp;<i>d</i>&nbsp;sin&nbsp;α)に投影されます。αは度単位で表します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887545"></a><a name="dg_routines_3604229493_787459_Keywords_T3D__"></a>PERSPECTIVE</h3>
+            <p>透視変換。このパラメータは、投影の中心のZ方向の距離を示すスカラ(p)です。オブジェクトはZ=0のXY平面に投影され、「目」は点(0,0,p)にあります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887548"></a><a name="dg_routines_3604229493_787462_Keywords_T3D__"></a>RESET</h3>
+            <p>このキーワードを設定すると、変換をデフォルトの単位行列にリセットします。変換の累積を新しく始めるときに設定します。このキーワードがない場合、現在の変換行列!P.Tに、新しい変換が右から掛けられます。最終的な変換行列は、常に!P.Tに格納されます。このキーワードを設定した場合、<i>Array</i>引数は無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887551"></a><a name="dg_routines_3604229493_787465_Keywords_T3D__"></a>ROTATE</h3>
+            <p>X軸、Y軸、Z軸まわりの回転を度（DEGREES）単位で表す3要素のベクトル。表示領域は、各軸まわりに[θ<sub><i>x</i></sub>, θ<sub><i>y</i></sub>, θ<sub><i>z</i></sub>]度だけ回転します。回転は、X、Y、Zの順に行われます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887554"></a><a name="dg_routines_3604229493_787468_Keywords_T3D__"></a>SCALE</h3>
+            <p>X軸、Y軸、Z軸のスケール係数の3要素のベクトル。表示領域は、係数[<i>S</i><sub>x</sub>, <i>S</i><sub>y</sub>, <i>S</i><sub>z</sub>]でスケーリングされます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887557"></a><a name="dg_routines_3604229493_787471_Keywords_T3D__"></a>TRANSLATE</h3>
+            <p>X、Y、Z方向の平行移動の3要素のベクトル。視点は、3要素のベクトル[<i>T</i><sub>x</sub>, <i>T</i><sub>y</sub>, <i>T</i><sub>z</sub>]だけ平行移動します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887560"></a><a name="dg_routines_3604229493_787474_Keywords_T3D__"></a>XYEXCH</h3>
+            <p>このキーワードを設定すると、X軸とY軸を入れ替えます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887563"></a><a name="dg_routines_3604229493_787477_Keywords_T3D__"></a>XZEXCH</h3>
+            <p>このキーワードを設定すると、X軸とZ軸を入れ替えます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_887566"></a><a name="dg_routines_3604229493_787480_Keywords_T3D__"></a>YZEXCH</h3>
+            <p>このキーワードを設定すると、Y軸とZ軸を入れ替えます。</p>
+            <h2 class="API">例</h2>
+            <p>変換をリセットし、X軸まわりに30度回転して、投影の中心をZ = -1、X=0、Y=0とする透視変換を行うには、次のように入力します。</p>
+            <p class="Code">T3D, /RESET, ROT = [ 30,0,0], PERS = 1.</p>
+            <p>変換は、次のように連続して行うことができます。</p>
+            <p class="Code">T3D, /RESET, TRANS = [-.5,-.5,0], ROT = [0,0,45] </p>
+            <p class="Code">T3D, TRANS = [.5,.5,0]</p>
+            <p>最初のコマンドは、リセットして、点(.5,.5,0)をビューポートの中心に平行移動してから、Z軸まわりに反時計回りに45度回転します。2回目のT3Dの呼び出しは、原点をビューポートの中心に戻します。</p>
+            <h3><a name="dg_routines_3604229493_887580"></a>3次元の座標系の設定</h3>
+            <p>通常、座標変換のスケーリングのパラメータは、上位のプロシージャが設定します。変換行列と<i>x</i>、<i>y</i>、<i>z</i>のデータの範囲を指定して、独自の3次元の座標系を設定するには、次の手順に従います。</p>
+            <ul>
+                <li>データ座標から正規化座標（(0,&nbsp;1)の立方体）へのスケーリングを設定します。データが(<i>X</i><sub>min</sub>, <i>Y</i><sub>min</sub>, <i>Z</i><sub>min</sub>)から(<i>X</i><sub>max</sub>, <i>Y</i><sub>max</sub>, <i>Z</i><sub>max</sub>)の範囲にあるとすると、データのスケーリングのシステム変数を次のように設定します。</li>
+            </ul>
+            <p class="Code_Indented">!X.S = [ -Xmin, 1 ] / (Xmax - Xmin)</p>
+            <p class="Code_Indented">!Y.S = [ -Ymin, 1 ] / (Ymax - Ymin)</p>
+            <p class="Code_Indented">!Z.S = [ -Zmin, 1 ] / (Zmax - Zmin)</p>
+            <ul>
+                <li>単位立方体の見え方を決める変換行列を設定します。これは、上で説明したようにT3Dを呼び出すか、自分で!P.Tを直接操作して行います。SURFACEプロシージャが行う回転をまねるには、SCALE3プロシージャを呼び出します（前の手順を行うのにも使えます）。</li>
+            </ul>
+            <h4><a name="dg_routines_3604229493_887588"></a><a name="dg_routines_3604229493_99057"></a>家の例</h4>
+            <p>この例では、簡単な家を4つの方向から見た図を描きます。HOUSEプロシージャは、家の前面と背面の座標を定義します。データ座標から正規化座標へのスケーリングは、上で示したように、家を囲む領域より約25パーセント大きい体積に設定します。PLOTSプロシージャを呼び出して、前面と背面を描き、それらを結ぶ線を描きます。XYOUTSを呼び出して、前面と背面にラベルを付けます。</p>
+            <p>HOUSEプロシージャの定義の後に示すコマンドには、T3Dを呼び出して座標変換を設定する4組の呼び出しが含まれ、それぞれの後にHOUSEを呼び出しています。</p>
+            <p>IDLのコードを手で入力したくない場合は、IDLのプロンプトで次のコマンドを実行して、バッチファイル<code>showhaus</code>を実行してください。<br><code>&nbsp;&nbsp;&nbsp;@showhaus</code></p>
+            <p class="Code">PRO HOUSE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; X coordinates of 10 vertices. First 5 are front face,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; second 5 are back face. The range is 0 to 16.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;house_x = [0, 16, 16, 8, 0, 0, 16, 16, 8, 0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; The corresponding y values range from 0 to 16.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;house_y = [0, 0, 10, 16, 10, 0, 0, 10, 16, 10]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; The z values range from 30 to 54.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;house_z = [54, 54, 54, 54, 54, 30, 30, 30, 30, 30]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Define max and min xy values to scale.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Slightly larger than data range.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;min_x = -4 &amp; max_x = 20.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Set x data scale to range from -4 to 20.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!X.S = [-(-4), 1.]/(20 - (-4))</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Same for y.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!Y.S = !X.S</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; The z range is from 10 to 70.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;!Z.S = [-10, 1.]/(70 - 10)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Indices of front face.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;face = [INDGEN(5), 0]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Draw front face.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PLOTS, house_x[face], house_y[face], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;house_z[face], /T3D, /DATA</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Draw back face.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PLOTS, house_x[face + 5], house_y[face + 5], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;house_z[face + 5], /T3D, /DATA</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Connecting lines from front to back.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FOR I = 0, 4 DO PLOTS, [house_x[i], house_x[i + 5]], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[house_y[i], house_y[i + 5]], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[house_z[i], house_z[i + 5]], /T3D, /DATA</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Annotate front peak.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, house_x[3], house_y[3], Z = house_z[3], 'Front', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/T3D, /DATA, SIZE = 2</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Annotate back.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XYOUTS, house_x[8], house_y[8], Z = house_z[8], 'Back', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/T3D, /DATA, SIZE = 2</p>
+            <p class="Code">END</p>
+            <p>IDLのコマンドラインからHOUSEプロシージャを呼び出して、さまざまなプロットを作ることができます。次に例を示します。</p>
+            <p class="Code">; Set up no rotation, scale, and draw house.</p>
+            <p class="Code">T3D, /RESET &amp; HOUSE</p>
+            <p class="Code">; Create a handy constant.</p>
+            <p class="Code">H = [0.5, 0.5, 0.5]</p>
+            <p class="Code">; Straight projection after rotating 30 degrees about x and y axes.</p>
+            <p class="Code">T3D, /RESET, TRANS = -H, ROT = [30, 30, 0] &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;T3D, TR = H &amp; HOUSE</p>
+            <p class="Code">; No rotation, oblique projection, z factor = 0.5, angle = 45.</p>
+            <p class="Code">T3D, /RESET, TRANS = -H, ROT=[0, 0, 0], OBLIQUE=[.5, -45] &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;T3D, TR = H &amp; HOUSE</p>
+            <p class="Code">; Rotate 6 degrees about x and y, then apply perspective.</p>
+            <p class="Code">T3D, /RESET, TR=-H, ROT=[-6, 6, 0], PERS=4 &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;T3D, TR=H &amp; HOUSE	</p>
+            <p>
+                <img src="../img/43d8a8352eb10ee1.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 6.000469px;" alt="">
+            </p>
+            <p>図は、さまざまな変換を示しています。4つの回転は次のとおりです。</p>
+            <ul>
+                <li>左上: 回転なし、通常の投影</li>
+                <li>右上: 斜投影、係数 = 0.5、角度 = –45</li>
+                <li>左下: <i>x</i>軸と<i>y</i>軸の両方のまわりに30度回転、通常の投影</li>
+                <li>右下: <i>x</i>軸まわりに–6度、<i>y</i>軸まわりに+6度回転し、目の位置を4とする透視投影</li>
+            </ul>
+            <h3><a name="dg_routines_3604229493_887667"></a>家の回転</h3>
+            <p>3次元のデータを可視化する一般的な方法は、1つ以上の軸のまわりにデータを回転させてアニメーションにすることです。前の例（<a href="#dg_routines_3604229493_887588">家の例</a>）の家のアニメーションを作るには、XINTERANIMATEプロシージャを次のように使います。</p>
+            <p class="Code">; Initialize animation: set frame size and number of frames.<br>sizx = 300<br>sizy = 300<br>nframes = 16<br>XINTERANIMATE, SET=[sizx, sizy, nframes]<br>; Rotate about the z axis. Draw the house.Save the window.<br>FOR i = 0, nframes - 1 DO BEGIN $<br>&nbsp;&nbsp;&nbsp;SCALE3, AX = 75, AZ = i * 360. / nframes &amp; $<br>&nbsp;&nbsp;&nbsp;ERASE &amp; $<br>&nbsp;&nbsp;&nbsp;HOUSE &amp; $<br>&nbsp;&nbsp;&nbsp;SCALE3, AX = 75, AZ = i * 360. / nframes &amp; $<br>&nbsp;&nbsp;&nbsp;XINTERANIMATE, FRAME=i, WINDOW=!D.WINDOW &amp; $<br>ENDFOR <br>; Show the animation.<br>XINTERANIMATE</p>
+            <p>上の例では、すべての回転で同じスケーリングを保つために、SCALE3の代わりにSCALE3Dを使っています。</p>
+            <p>IDLのコードを手で入力したくない場合は、IDLのプロンプトで次のコマンドを実行して、バッチファイル<code>animhaus</code>を実行してください。<br><code>&nbsp;&nbsp;&nbsp;@animhaus</code></p>
+            <h3><a name="dg_routines_3604229493_887687"></a>3次元でのコンタとプロットの配置</h3>
+            <p>CONTOURプロシージャとPLOTプロシージャは、T3Dキーワードを指定すると、!P.Tに格納された3次元の座標変換を使って結果を出力します。なお、T3Dキーワードを使う前に、!P.Tに有効な変換行列が入っている必要があります。</p>
+            <p>PLOTとその派生プロシージャは、ZVALUEキーワードで指定した正規化座標の<i>z</i>値の位置にある<i>xy</i>平面にグラフを出力します。このキーワードを指定しない場合、プロットは単位立方体の底面（<i>z</i> = 0）に描かれます。</p>
+            <p><a name="dg_routines_3604229493_887690"></a><a name="dg_routines_3604229493_787489_PageTOC_T3D_"></a>ZVALUEを指定しない場合、CONTOURは軸を<i>z</i> = 0に描き、等高線をそれぞれの<i>z</i>のデータ値の位置に描きます。ZVALUEを指定した場合、CONTOURは軸と等高線の両方を、指定した<i>z</i>値の位置にある<i>xy</i>平面に描きます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>このプロシージャは、Foley &amp; Van Damの第8章「Viewing in Three Dimensions」（Foley, J.D., and A. Van Dam (1982), <i>Fundamentals of Interactive Computer Graphics</i>, Addison-Wesley Publishing Co.）に基づいています。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="scale3_procedure.html">SCALE3 Procedure</a>、<a href="scale3d_procedure.html">SCALE3D Procedure</a>、<a href="surfr_procedure.html">SURFR Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/T3D_Procedure.html">https://www.nv5geospatialsoftware.com/docs/T3D_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/T3D_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

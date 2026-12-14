@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPHERE_HARM_INVERSE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SPHERE_HARM_INVERSE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_INVERSE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">SPHERE_HARM_INVERSE</h1>
+            <p>SPHERE_HARM_INVERSE関数は、ガウス・ルジャンドルのアルゴリズムを使って入力配列の球面調和変換の逆変換を計算し、結果を球座標のグリッド上で返します。出力の緯度は、ガウス・ルジャンドルのグリッド上になります。</p>
+            <p>球面調和変換は、全球のデータセットの波のパターンを解析するのに便利なツールです。気象学や海洋学、地磁気や太陽磁場の研究で広く使われています。</p>
+            <p>順変換と逆変換は、スペクトルフィルタをかけるのにも便利です。この場合、順変換を行い、スペクトル係数にフィルタ関数を適用してから、逆変換を行います。</p>
+            <p>アルゴリズムについて詳しくは、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>を参照してください。</p>
+            <p>SPHERE_HARM_INVERSEは、Mark Mieschが書き、Marc DeRosaとGilbert P. Compoが修正した元の<code>spherical_transform_inv</code>ルーチンに基づいており、許可を得て使用しています。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、1884年12月1日の気温の2次元配列について、順変換と逆変換を行います。</p>
+            <p class="Code">restore, filepath('reanl20v3_1dec1884_512x256dbl.sav', subdir=['examples', 'data'])</p>
+            <p class="Code">ntheta = A.dim[1]</p>
+            <p class="Code">lmax = ntheta - 1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Construct the Gauss-Legendre quadrature points.</p>
+            <p class="Code">; These are the cosines of the colatitudes of the temperature data.</p>
+            <p class="Code">costheta = gauss_quad_legendre(-1, 1, ntheta)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Test the accuracy of the forward +&nbsp;inverse transform</p>
+            <p class="Code">B = sphere_harm_forward(A,  costheta, lmax=lmax)</p>
+            <p class="Code">A1 = sphere_harm_inverse(B,  costheta, lmax=lmax)</p>
+            <p class="Code">print, 'maximum error: ', max(abs(A1 - A))</p>
+            <p>IDLの出力:</p>
+            <p class="Code">maximum error:    2.4930245e-09</p>
+            <p>より詳しい例と、データのクレジットおよび参考文献については、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SPHERE_HARM_INVERSE( <i>Array</i>, <i>Costheta</i>, LMAX=<i>value</i>, PERIOD=<i>value</i>, /TPOOL_NOTHREAD )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、次元が[<i>nphi</i>, <i>ntheta</i>]の倍精度の配列です。1番目の次元は経度、2番目の次元は余緯度を表します。経度の数<i>nphi</i>は2 * <i>ntheta</i>です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>複素数値の入力配列<i>B</i>(<i>l</i>, <i>m</i>)。1番目の次元は次数<i>l</i>の値、2番目の次元は位数<i>m</i>の値を表します。</p>
+            <h3 class="Argument">Costheta</h3>
+            <p>出力結果に使う、ガウス・ルジャンドルのグリッド上の余緯度θの点の余弦を含む、長さ<i>ntheta</i>の入力ベクトル。これらの値は、積分範囲を–1から1として、<a href="gauss_quad_legendre.html">GAUSS_QUAD_LEGENDRE</a>関数で計算できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LMAX</h3>
+            <p>逆変換に使う、ルジャンドルの最大の次数<i>l</i>を指定します。デフォルトは、入力<i>Array</i>の1番目の次元の長さから1を引いた値です（<i>l</i>は0からLMAXまでの範囲のため）。</p>
+            <h3 class="Keyword">PERIOD</h3>
+            <p>経度方向の波の周期性を表す、1以上の整数を指定します。周期の整数倍に当たるフーリエ係数だけが計算されます。たとえば、データが経度方向に波長120°の周期を持つことがわかっている場合、球面上の経度0°から120°の帯についてだけ球面調和関数を計算すれば十分です。この場合、PERIOD=3を設定すると、<i>m</i> = 0, ±3, ±6, ±9などのモードの値だけを持つ展開が得られます。</p>
+            <p>このキーワードが1より大きい場合、結果の次元は[LMAX+1, (LMAX+PERIOD) / PERIOD]になります。デフォルトはPERIOD=1で、すべての<i>m</i>の値を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>最初にSPHERE_HARM_FORWARDを呼び出すときにPERIODを設定した場合は、SPHERE_HARM_INVERSEを呼び出すときにも、同じPERIODの値を設定してください。</p>
+            <h3 class="Keyword">TPOOL_NOTHREAD</h3>
+            <p>このキーワードを設定すると、計算でIDLがスレッドプールを使わないように明示的に指定できます。このキーワードを設定した場合、システム変数!CPUの現在の設定ではスレッドを使う実装を使用できる場合でも、IDLはこのルーチンのスレッドを使わない実装を使用します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="gauss_quad_legendre.html">GAUSS_QUAD_LEGENDRE</a>、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>、<a href="sphere_harm_filter.html">SPHERE_HARM_FILTER</a>、<a href="sphere_harm_kernel.html">SPHERE_HARM_KERNEL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_INVERSE.html">https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_INVERSE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_INVERSE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPHERE_HARM_KERNEL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SPHERE_HARM_KERNEL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_KERNEL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">SPHERE_HARM_KERNEL</h1>
+            <p>SPHERE_HARM_KERNEL関数は、SardeshmukhとHoskinsの等方的な平滑化関数（Monthly Weather Review, 1984）を使って、球面調和変換の三角形のフィルタのカーネル係数を作ります。</p>
+            <p>フィルタは次の形をしています。</p>
+            <p style="text-align: center;">
+                <img src="../img/72e9036cefdb1fb6.png" style="width: 754;height: 115;" alt="">
+            </p>
+            <p>ここで、<i>l</i><sub>0</sub>は切断パラメータ、<i>r</i>は指数です。</p>
+            <p>SPHERE_HARM_KERNEL関数は、通常は<a href="sphere_harm_filter.html">SPHERE_HARM_FILTER</a>から自動的に呼び出されます。ただし、係数を調べたり、手動でフィルタをかけたりする場合のために、単独の関数としても提供しています。</p>
+            <p>球面調和変換について詳しくは、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>を参照してください。</p>
+            <p>SPHERE_HARM_KERNELは、Gilbert P. Compoが書いた元の<code>filtersh</code>ルーチンに基づいており、許可を得て使用しています。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>sphere_harm_kernel.pro</code>ファイルにあります。</p>
+            <h2 class="API">例</h2>
+            <img src="../img/e2999d850558e6f1.png" style="float: right;width: 572;height: 424;" alt="">
+            <p>この例では、<i>Lmax</i>=256として、T63の切断を計算します。</p>
+            <p class="Code">s1 = sphere_harm_kernel(256, 63)</p>
+            <p class="Code">p1 = plot(s1, '2', xrange = [0, 200], name = 'Rval = 1', $</p>
+            <p class="Code_Indented">xtitle='degree', ytitle='Kernel', font_size = 16)</p>
+            <p class="Code">s2 = sphere_harm_kernel(256, 63, rval = 2)</p>
+            <p class="Code">p2 = plot(s2, '2r', /overplot, name = 'Rval = 2')</p>
+            <p class="Code">s3 = sphere_harm_kernel(256, 63, rval = 3)</p>
+            <p class="Code">p3 = plot(s3, '2b', /overplot, name = 'Rval = 3')</p>
+            <p class="Code">l = legend(target = [p1, p2, p3], $</p>
+            <p class="Code_Indented">position = [0.8, 0.8], font_size = 16)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SPHERE_HARM_KERNEL( <i>Lmax</i>, <i>Truncate</i>, RVAL=<i>value</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、長さ<i>Lmax</i> + 1の倍精度のベクトルです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Lmax</h3>
+            <p>球面調和変換に使った最大の次数<i>l</i>を表す整数。</p>
+            <h3 class="Argument">Truncate</h3>
+            <p>フィルタのパワーがe<sup>–1</sup>になる、全波数（スペクトル）を表す整数。上の式の<i>l</i><sub>0</sub>に当たります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">RVAL</h3>
+            <p>平滑化関数の指数を指定します。上の式の<i>r</i>に当たります。指定できる値は次のとおりです。</p>
+            <ul>
+                <li>
+                    <p>RVAL = 1: del<sup>2</sup>拡散に相当</p>
+                </li>
+                <li>
+                    <p>RVAL = 2: del<sup>4</sup>拡散に相当</p>
+                </li>
+                <li>
+                    <p>RVAL = 3: del<sup>6</sup>拡散に相当</p>
+                </li>
+            </ul>
+            <p>指数を大きくすると、遮断は急峻になりますが、ギブスのリンギングが増えます。デフォルトは1です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>、<a href="sphere_harm_inverse.html">SPHERE_HARM_INVERSE</a>、<a href="sphere_harm_filter.html">SPHERE_HARM_FILTER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_KERNEL.html">https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_KERNEL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_KERNEL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

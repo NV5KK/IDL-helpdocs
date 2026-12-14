@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPHERE_HARM_FILTER | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SPHERE_HARM_FILTER.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_FILTER.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">SPHERE_HARM_FILTER</h1>
+            <p>SPHERE_HARM_FILTER関数は、球面調和変換を使って、球面上のデータ値の2次元配列にスペクトルフィルタをかけます。</p>
+            <p>フィルタのカーネルは、SardeshmukhとHoskinsの等方的な平滑化関数（Monthly Weather Review, 1984）に基づいています。フィルタは次の形をしています。</p>
+            <p style="text-align: center;">
+                <img src="../img/a08664c8920d722e.png" style="width: 487;height: 74;" alt="">
+            </p>
+            <p>ここで、<i>l</i><sub>0</sub>は切断パラメータ、<i>r</i>は指数です。</p>
+            <p>球面調和変換について詳しくは、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>を参照してください。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>sphere_harm_filter.pro</code>ファイルにあります。</p>
+            <p>SPHERE_HARM_FILTERは、Gilbert P. Compoが書いた元の<code>filtersh</code>ルーチンを変換したもので、許可を得て使用しています。アルゴリズムは、次の論文に基づいています。</p>
+            <p>Sardeshmukh, P. D., and B. I. Hoskins, 1984: Spatial Smoothing on the Sphere. <i>Mon. Wea. Rev.</i>, <b>112</b>, 2524–2529, <a href="https://doi.org/10.1175/1520-0493(1984)112<2524:SSOTS>2.0.CO;2" target="_blank">https://doi.org/10.1175/1520-0493(1984)112&lt;2524:SSOTS&gt;2.0.CO;2</a>.</p>
+            <h2 class="API">例</h2>
+            <p>この例では、1884年12月1日の気温の2次元配列について、T63の切断を計算します。</p>
+            <p class="Code">restore, filepath('reanl20v3_1dec1884_512x256dbl.sav', subdir=['examples', 'data'])</p>
+            <p class="Code">T63 = sphere_harm_filter(A, 63)</p>
+            <p class="Code">print, stdev(A), stdev(T63)</p>
+            <p>IDLの出力:</p>
+            <p class="Code_Indented">18.781273       18.642773</p>
+            <p>より詳しい例と、データのクレジットおよび参考文献については、<a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SPHERE_HARM_FILTER( <i>Array</i>, <i>Truncate</i>, RVAL=<i>value</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、長さ<i>Lmax</i> + 1の倍精度のベクトルです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>実数値の入力配列<i>A</i>(φ, θ)。次元は[<i>nphi</i>, <i>ntheta</i>]で、<i>nphi</i>は経度の点の数、<i>ntheta</i>は緯度の点の数です。配列の次元は、<i>nphi</i> = 2 * <i>ntheta</i>でなければなりません。</p>
+            <h3 class="Argument">Truncate</h3>
+            <p>フィルタのパワーがe<sup>–1</sup>になる、全波数（スペクトル）を表す整数。上の式の<i>l</i><sub>0</sub>に当たります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">RVAL</h3>
+            <p>平滑化関数の指数を指定します。上の式の<i>r</i>に当たります。指定できる値は次のとおりです。</p>
+            <ul>
+                <li>
+                    <p>RVAL = 1: del<sup>2</sup>拡散に相当</p>
+                </li>
+                <li>
+                    <p>RVAL = 2: del<sup>4</sup>拡散に相当</p>
+                </li>
+                <li>
+                    <p>RVAL = 3: del<sup>6</sup>拡散に相当</p>
+                </li>
+            </ul>
+            <p>指数を大きくすると、遮断は急峻になりますが、ギブスのリンギングが増えます。デフォルトは1です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="sphere_harm_forward.html">SPHERE_HARM_FORWARD</a>、<a href="sphere_harm_inverse.html">SPHERE_HARM_INVERSE</a>、<a href="sphere_harm_kernel.html">SPHERE_HARM_KERNEL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_FILTER.html">https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_FILTER.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SPHERE_HARM_FILTER.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

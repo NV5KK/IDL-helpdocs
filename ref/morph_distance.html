@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORPH_DISTANCE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MORPH_DISTANCE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MORPH_DISTANCE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MORPH_DISTANCE </h1>
+            <p>MORPH_DISTANCE関数は、指定したノルムを使って、<i>N</i>次元の距離マップを推定します。距離マップには、前景の各ピクセルについて、最も近い背景のピクセルまでの距離が含まれます。使えるノルムは、対角を含まない近傍、チェス盤距離、市街地距離、近似ユークリッド距離です。</p>
+            <p>距離マップは、細線化、半径<i>r</i>の円板による収縮と膨張、粒度測定など、さまざまなモルフォロジーの演算に役立ちます。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードは、花粉の粒を拡大した画像を含む、IDLのデモデータのディレクトリにあるデータファイルを読み込みます。次に、しきい値処理と、モルフォロジーの距離演算子を適用します。結果の距離を値「n」でしきい値処理すると、しきい値処理した画像を半径「n」の円板で収縮したものと同等になります。</p>
+            <p class="Code">;Handle TrueColor displays:<br>DEVICE, DECOMPOSED=0<br><br>;Read the image<br>path=FILEPATH('pollens.jpg',SUBDIR=['examples','demo','demodata']) <br>READ_JPEG, path, img<br><br>; Create window:<br>WINDOW, 0, XSIZE=700, YSIZE=540<br><br>; Display the original image<br>XYOUTS, 180, 525, 'Original Image', ALIGNMENT=.5, /DEVICE<br>TV, img, 20, 280<br><br>; Apply the threshold:<br>thresh = img GE 140B<br><br>; Display the thresholded image<br>XYOUTS, 520, 525, 'Thresholded Image', ALIGNMENT=.5, /DEVICE<br>TVSCL, thresh, 360, 280<br><br>;Create Euclidean distance function<br>edist = MORPH_DISTANCE(thresh, NEIGHBOR_SAMPLING = 3)<br><br>; Display the distance function<br>XYOUTS, 180, 265, 'Distance Function', ALIGNMENT=.5, /DEVICE<br>TVSCL, edist, 20, 20<br><br>; Display image after erosion with a disc of radius 5:<br>XYOUTS, 520, 265, 'After erosion with disc of radius 5', $<br>&nbsp;&nbsp;&nbsp;ALIGNMENT=.5, /DEVICE<br>TVSCL, edist GT 5, 360, 20</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MORPH_DISTANCE (<i>Data</i> [,&nbsp;/<a href="#M_824365677_948898">BACKGROUND</a>] [,&nbsp;<a href="#M_824365677_948900">NEIGHBOR_SAMPLING</a>={1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;}] [,&nbsp;/<a href="#M_824365677_948943">NO_COPY</a>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p>返される変数は、入力の配列と同じ次元の配列です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>入力の2値の配列です。値が0のピクセルは背景の一部とみなされます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_948898"></a><a name="M_824365677_948898_Keywords_MORPH_DISTANCE__"></a>BACKGROUND</h3>
+            <p>デフォルトでは、<i>Data</i>引数の前景（0以外）の特徴について距離を計算します。このキーワードを設定すると、前景の特徴ではなく背景の特徴の距離を計算します。このキーワードを設定した場合、端にある<i>Result</i>の要素は0に設定されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_948900"></a><a name="M_824365677_948900_Keywords_MORPH_DISTANCE__"></a>NEIGHBOR_SAMPLING</h3>
+            <p>あるピクセルからの各近傍の距離を決める方法を、このキーワードに設定します。有効な値は次のとおりです。</p>
+            <ul>
+                <li>0 = デフォルト。対角の近傍を含みません。各近傍には距離1が割り当てられます。</li>
+                <li>1 = チェス盤距離。各近傍には距離1が割り当てられます。</li>
+                <li>2 = 市街地距離。各近傍には、現在のピクセルからその近傍まで移動するときに通るピクセルの数に対応する距離が割り当てられます（経路は90度の曲がり方しかできず、斜めの経路は使えません）。</li>
+                <li>3 = 近似ユークリッド距離。各近傍には近似のユークリッド距離が割り当てられます。対角線と中央の行と列に沿った距離は正確ですが、速度のため、対角以外の要素は平方根をとった後の距離を足し合わせて近似します。</li>
+            </ul>
+            <h4>デフォルトの2次元の例</h4>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <h4>チェス盤距離の2次元の例</h4>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <h4>市街地距離の2次元の例:</h4>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;2</p>
+            <h4>近似ユークリッド距離の2次元の例</h4>
+            <p class="Code">sqrt(2)&nbsp;&nbsp;1&nbsp;&nbsp;sqrt(2)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">sqrt(2)&nbsp;&nbsp;1&nbsp;&nbsp;sqrt(2)</p>
+            <h3 class="Keyword"><a name="M_824365677_948943"></a><a name="M_824365677_948943_Keywords_MORPH_DISTANCE__"></a>NO_COPY</h3>
+            <p>このキーワードを設定すると、可能であれば入力の配列を再利用するよう要求します。このキーワードを設定した場合、戻ったときに入力の引数は未定義になります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="dilate.html">DILATE</a>、<a href="erode.html">ERODE</a>、<a href="morph_close.html">MORPH_CLOSE</a>、<a href="morph_gradient.html">MORPH_GRADIENT</a>、<a href="morph_hitormiss.html">MORPH_HITORMISS</a>、<a href="morph_open.html">MORPH_OPEN</a>、<a href="morph_thin.html">MORPH_THIN</a>、<a href="morph_tophat.html">MORPH_TOPHAT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MORPH_DISTANCE.html">https://www.nv5geospatialsoftware.com/docs/MORPH_DISTANCE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MORPH_DISTANCE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

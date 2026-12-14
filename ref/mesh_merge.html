@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MESH_MERGE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MESH_MERGE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MESH_MERGE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MESH_MERGE</h1>
+            <p>MESH_MERGE関数は、2つのポリゴンメッシュを結合します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MESH_MERGE (<i>Verts</i>, <i>Conn</i>, <i>Verts1</i>, <i>Conn1</i> [,&nbsp;/<a href="#M_824365677_948474">COMBINE_VERTICES</a>] [,&nbsp;<a href="#M_824365677_948480">TOLERANCE</a>=<i>value</i>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p>関数の戻り値は、変更されたポリゴンメッシュの接続の配列の三角形の数です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Verts</h3>
+            <p>ポリゴンの頂点の入出力の配列[3, <i>n</i>]です。変更されてユーザに返される可能性があります。<i>Verts</i>と<i>Verts1</i>のどちらかが倍精度の配列の場合、IDLは倍精度で計算し、倍精度の配列を返します。それ以外の場合、IDLは単精度で計算し、単精度の配列を返します。</p>
+            <h3 class="Argument">Conn</h3>
+            <p>ポリゴンメッシュの接続の入出力の配列です。この配列は変更されてユーザに返されます。</p>
+            <h3 class="Argument">Verts1</h3>
+            <p>追加の入力のポリゴンの頂点の配列[3, <i>n</i>]です。</p>
+            <h3 class="Argument">Conn1</h3>
+            <p>追加の入力のポリゴンメッシュの接続の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_948474"></a>COMBINE_VERTICES</h3>
+            <p>このキーワードを設定すると、空間内の同じ位置にある頂点を1つの頂点にまとめようとします。次の式</p>
+            <p>
+                <img src="../img/6666f025d0036412.jpg" alt="">
+            </p>
+            <p>が真の場合、点(<i>i</i>)と点(<i>i</i>+1)は1つの頂点にまとめられます。結果は、<i>Verts</i>引数を変更して返されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_948480"></a>TOLERANCE</h3>
+            <p>COMBINE_VERTICESキーワードで使う許容値を指定します。デフォルト値は1e-8です。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、2つの単純なメッシュ（1つの正方形と1つの直角三角形）を結合します。正方形の右辺は、三角形の左辺と同じ位置にあります。各メッシュは、最初はそれぞれ独立したポリゴンオブジェクトです。これらのオブジェクトをモデルオブジェクトに追加します。モデルはXOBJVIEWユーティリティで表示します。XOBJVIEWでは、ポリゴンオブジェクトをクリックしてドラッグし、回転や平行移動ができます。このユーティリティの詳細については、<a href="xobjview.html#X_800576109_956910">XOBJVIEW</a>を参照してください。</p>
+            <p>最初のXOBJVIEWの表示を終了すると、2番目のXOBJVIEWの表示が現れます。メッシュは1つのポリゴンオブジェクトに結合されています。2番目の表示を終了すると、最後の表示に、結合したメッシュを間引いて、これらの頂点の接続を最も少なくした結果が示されます。結合の結果を改善するのに、多くの場合、間引きを使えます。</p>
+            <p>この例はいくつかの部分に分かれています。各部分をクリックすると、コードがIDLのコマンドラインに入力されます。</p>
+            <p class="Code">; Create a mesh of a single square (4 vertices<br>; connected counter-clockwise from the lower left<br>; corner of the mesh.<br>vertices = [[-2., -1., 0.], [0., -1., 0.], $<br>   [0., 1., 0.], [-2., 1., 0.]]<br>connectivity = [4, 0, 1, 2, 3]<br><br>; Create a separate mesh of a single triangle (3<br>; vertices connected counter-clockwise from the lower<br>; left corner of the mesh.<br>triangleVertices = [[0., -1., 0.], [2., -1., 0.], $<br>   [0., 1., 0.]]<br>triangleConnectivity = [3, 0, 1, 2]<br><br>; Initialize model for display.<br>oModel = OBJ_NEW('IDLgrModel')<br><br>; Initialize polygon for the square mesh.<br>oPolygon = OBJ_NEW('IDLgrPolygon', vertices, $<br>   POLYGONS = connectivity, COLOR = [0, 128, 0], $<br>   STYLE = 1)<br><br>; Initialize polygon for the triangle mesh.<br>oTrianglePolygon = OBJ_NEW('IDLgrPolygon', $<br>   triangleVertices, POLYGONS = triangleConnectivity, $<br>   COLOR = [0, 0, 255], STYLE = 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add both polygons to the model.<br>oModel-&gt;Add, oPolygon<br>oModel-&gt;Add, oTrianglePolygon<br><br>; Display the model in the XOBJVIEW utility.<br>XOBJVIEW, oModel, /BLOCK, $<br>   TITLE = 'Two Separate Meshes'<br><br>; Merge the square and triangle into a single mesh.<br>numberTriangles = MESH_MERGE(vertices, $<br>   connectivity, triangleVertices, $<br>   triangleConnectivity, /COMBINE_VERTICES)<br><br>; Output number of resulting vertices and triangles.<br>numberVertices = SIZE(vertices, /DIMENSIONS)<br>PRINT, 'numberVertices = ', numberVertices[1]<br>PRINT, 'numberTriangles = ', numberTriangles<br><br>; Cleanup triangle polygon object, which is no longer<br>; needed.<br>OBJ_DESTROY, [oTrianglePolygon]<br><br>; Update remaining polygon object with the results from<br>; merging the two meshes together.<br>oPolygon-&gt;SetProperty, DATA = vertices, $<br>   POLYGONS = connectivity, COLOR = [0, 128, 128]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display results.<br>XOBJVIEW, oModel, /BLOCK, $<br>   TITLE = 'Result of Merging the Meshes into One'<br><br>; Decimate polygon to 75 percent of the original<br>; number of vertices.<br>numberTriangles = MESH_DECIMATE(vertices, connectivity, $<br>   decimatedConnectivity, PERCENT_POLYGONS = 75)<br><br>; Output number of resulting triangles.<br>PRINT, 'After Decimation:  numberTriangles = ', numberTriangles<br><br>; Update polygon with results from decimating.<br>oPolygon-&gt;SetProperty, DATA = vertices, $<br>   POLYGONS = decimatedConnectivity, COLOR = [0, 0, 0]<br><br>; Display decimation results.<br>XOBJVIEW, oModel, /BLOCK, $<br>  TITLE = 'Decimation of Mesh'<br><br>; Cleanup object references.<br>OBJ_DESTROY, [oModel]</p>
+            <p>この例の結果を次の図に示します。元の別々のメッシュ（左）、結合したメッシュ（中央）、間引いたメッシュ（右）です。</p>
+            <p>
+                <img src="../img/3d755a497405efff.gif" style="margin-left: 3.49992px;margin-top: 4.74984px;margin-right: 0.2505682px;margin-bottom: 2.930389px;" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">倍精度の入力に対応しました。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="mesh_clip.html">MESH_CLIP</a>、<a href="mesh_decimate.html">MESH_DECIMATE</a>、<a href="mesh_issolid.html">MESH_ISSOLID</a>、<a href="mesh_numtriangles.html">MESH_NUMTRIANGLES</a>、<a href="mesh_obj.html">MESH_OBJ</a>、<a href="mesh_smooth.html">MESH_SMOOTH</a>、<a href="mesh_surfacearea.html">MESH_SURFACEAREA</a>、<a href="mesh_validate.html">MESH_VALIDATE</a>、<a href="mesh_volume.html">MESH_VOLUME</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MESH_MERGE.html">https://www.nv5geospatialsoftware.com/docs/MESH_MERGE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MESH_MERGE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

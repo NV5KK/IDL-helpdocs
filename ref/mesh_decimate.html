@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MESH_DECIMATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MESH_DECIMATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MESH_DECIMATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MESH_DECIMATE </h1>
+            <p>MESH_DECIMATEは、元のメッシュの形状をできるだけ保つように、メッシュの中の隣り合うポリゴンを結合して、ポリゴンメッシュを簡略化します。間引きの処理は、最も同一平面に近い2つのポリゴンを探し、その間の辺を取り除いて結合し、結合した領域を三角形分割し直すことで行われます。この処理は、メッシュの頂点またはポリゴンの数が要求した数になるまで繰り返されます。結果のメッシュは、より少ない頂点とポリゴンで元のメッシュを近似します。MESH_DECIMATEは、Garland と Heckbert の論文「Surface Simplification Using Quadric Error Metrics」に記載されたアルゴリズムを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>間引きは、メモリとCPUを多く使う処理です。大きなモデルの間引きには、大量のメモリと時間がかかることを想定してください。</p>
+            <p>MESH_DECIMATEは、間引きを行う前に、元のメッシュを三角形のメッシュに変換します。MESH_DECIMATEが返す結果のメッシュは、常に三角形のメッシュです。最良の結果を得るには、元のメッシュのすべてのポリゴンが凸である必要があります。</p>
+            <p>元のメッシュが三角形のメッシュでない場合、ポリゴンメッシュを三角形のメッシュに変換するため、MESH_DECIMATEが返すメッシュには、元のメッシュのポリゴンの数より多くの三角形が含まれることがあります。同じ量の間引きを行うため、MESH_DECIMATEは、三角形のメッシュに変換した後のメッシュの三角形の数に、PERCENT_POLYGONSキーワードの値を適用します。</p>
+            <p>MESH_DECIMATEは、結合するポリゴンを探すのに4次の多項式を使います。この計算には倍精度を使いますが、メッシュの座標データの大きさが大きく異なると、MESH_DECIMATEが許容できない結果を生じることがあります。たとえば、200x200の高さフィールドで、頂点のX座標とY座標のデータが[0-199]の範囲にあり、Zのデータの大きさが約10^20であることがあります。このような場合は、頂点データのすべての次元が同じ程度の大きさになるように、データをオフセットまたはスケーリングしてください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MESH_DECIMATE (<i>Verts</i>, <i>Conn</i>, <i>Connout </i>[,&nbsp;<a href="#M_824365677_1020667">VERTICES</a>=<i>variable</i>] [,&nbsp;<a href="#M_824365677_948431">PERCENT_VERTICES</a>=<i>percent&nbsp;</i>|&nbsp;,&nbsp;<a href="#M_824365677_948433">PERCENT_POLYGONS</a>=<i>percent</i>] [,&nbsp;<a href="#M_824365677_1051741">PROGRESS_CALLBACK</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_1020618">PROGRESS_METHOD</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_1020641">PROGRESS_OBJECT</a>=<i>objref</i>] [,&nbsp;<a href="#M_824365677_1020654">PROGRESS_PERCENT</a>=<i>percent</i>{0 to 100}] [,&nbsp;<a href="#M_824365677_1020660">PROGRESS_USERDATA</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>戻り値は、出力の接続の配列の三角形の数です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Verts</h3>
+            <p>ポリゴンの頂点の入力の配列[3, <i>n</i>]です。</p>
+            <h3 class="Argument">Conn</h3>
+            <p>ポリゴンメッシュの接続の入力の配列です。</p>
+            <h3 class="Argument">Connout</h3>
+            <p>ポリゴンメッシュの接続の出力の配列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Verts配列の頂点の中には、Connout配列から参照されないものがある場合があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_948431"></a><a name="M_824365677_948431_Keywords_MESH_DECIMATE__"></a>PERCENT_VERTICES</h3>
+            <p>Connout配列で返す、元の頂点の割合（パーセント）をこのキーワードに設定します。行う間引きの量を指定します。</p>
+            <h3 class="Keyword"><a name="M_824365677_948433"></a><a name="M_824365677_948433_Keywords_MESH_DECIMATE__"></a>PERCENT_POLYGONS</h3>
+            <p>Connout配列で返す、元のポリゴンの割合（パーセント）をこのキーワードに設定します。行う間引きの量を指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PERCENT_VERTICESとPERCENT_POLYGONSは、互いに排他的なキーワードです。どちらのキーワードも指定しない場合、MESH_DECIMATEは間引きを行わず、元のメッシュを三角形のメッシュに変換して返します。</p>
+            <h3 class="Keyword"><a name="M_824365677_1051741"></a><a name="M_824365677_948436_Keywords_MESH_DECIMATE__"></a>PROGRESS_CALLBACK</h3>
+            <p>MESH_DECIMATEがポリゴンメッシュを間引く間に、PROGRESS_PERCENTの間隔で呼び出すIDLの関数の名前を含む、スカラの文字列をこのキーワードに設定します。</p>
+            <p>PROGRESS_CALLBACK関数は、0を返すとMESH_DECIMATEに間引きの停止を伝えます。その場合、MESH_DECIMATEは途中まで間引いたメッシュを返します。コールバック関数が0以外を返すと、MESH_DECIMATEはメッシュの間引きを続けます。</p>
+            <p>PROGRESS_CALLBACK関数は、引数<i>Percent</i>を1つだけ指定する必要があります。MESH_DECIMATEは、この引数に0から100まで（両端を含む）の整数を設定します。</p>
+            <p>PROGRESS_CALLBACK関数は、省略可能なUSERDATAキーワードを指定できます。MESH_DECIMATEは、このキーワードにPROGRESS_USERDATAキーワードで指定した変数を設定します。</p>
+            <p>次のコードは、進捗のコールバック関数の例です。</p>
+            <p class="Code">FUNCTION myProgressCallback, percent,</p>
+            <p class="Code">$ &nbsp;&nbsp;&nbsp;USERDATA = myStruct</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">oProgressBar = myStruct.oProgressBar</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; This method updates the progress bar</p>
+            <p class="Code">; graphic and returns TRUE if the user has</p>
+            <p class="Code">; NOT pressed the cancel button.</p>
+            <p class="Code">keepGoing = oProgressBar-&gt;$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UpdateProgressValue(percent)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">RETURN, keepGoing</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h3 class="Keyword"><a name="M_824365677_1020618"></a><a name="M_824365677_1020618_Keywords_MESH_DECIMATE__"></a>PROGRESS_METHOD</h3>
+            <p>MESH_DECIMATEがメッシュを間引く間に、PROGRESS_PERCENTの間隔で呼び出す関数メソッドの名前を含む、スカラの文字列をこのキーワードに設定します。このキーワードを設定する場合は、PROGRESS_OBJECTキーワードに、指定したメソッドを定義するクラスのインスタンスであるオブジェクト参照を設定する必要があります。</p>
+            <p>PROGRESS_METHODの関数メソッドのコールバックの仕様は、PROGRESS_CALLBACKキーワードで説明したコールバックと同じですが、オブジェクトクラスのメソッドとして定義される点が違います。</p>
+            <p class="Code">FUNCTION myClass::myProgressCallback, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;percent, USERDATA = myStruct</p>
+            <h3 class="Keyword"><a name="M_824365677_1020641"></a><a name="M_824365677_1020641_Keywords_MESH_DECIMATE__"></a>PROGRESS_OBJECT</h3>
+            <p>このキーワードには、PROGRESS_METHODキーワードで指定したメソッドを定義しているクラスのインスタンスであるオブジェクト参照を設定します。このキーワードを設定した場合は、PROGRESS_METHODキーワードも設定する必要があります。</p>
+            <h3 class="Keyword"><a name="M_824365677_1020654"></a><a name="M_824365677_1020654_Keywords_MESH_DECIMATE__"></a>PROGRESS_PERCENT</h3>
+            <p>このキーワードには、コールバック関数を呼び出す間隔を指定する、[1, 100]の範囲のスカラを設定します。デフォルト値は5で、IDLはそれ以外の値を何も通知せずに[1, 100]の範囲に収めます。</p>
+            <p>たとえば、値5（デフォルト）を指定すると、MESH_DECIMATEは、間引きが0%、5%、10%、...、95%、100%完了したときにコールバック関数を呼び出します。</p>
+            <h3 class="Keyword"><a name="M_824365677_1020660"></a><a name="M_824365677_1020660_Keywords_MESH_DECIMATE__"></a>PROGRESS_USERDATA</h3>
+            <p>MESH_DECIMATEがコールバック関数のUSERDATAキーワードのパラメータに渡す、任意のIDLの変数をこのプロパティに設定します。このキーワードを指定する場合、コールバック関数はキーワードのパラメータを受け取れる必要があります。</p>
+            <h3 class="Keyword"><a name="M_824365677_1020667"></a><a name="M_824365677_1020667_Keywords_MESH_DECIMATE__"></a>VERTICES</h3>
+            <p>MESH_DECIMATE関数が生成した頂点の出力の配列を格納する、名前付き変数をこのキーワードに設定します。このキーワードを指定すると、関数は、間引いたメッシュを生成するときに<i>Verts</i>パラメータで指定した元の頂点の集合に制限されず、頂点の配置を自身で決めることで、より最適なメッシュを生成できます。このキーワードを指定した場合、<i>Connout</i>引数は、このキーワードで指定した名前付き変数に格納された頂点のリストを参照するインデックスからなる、ポリゴンの接続のリストになります。指定しない場合、<i>Connout</i>引数は、元の頂点のリスト<i>Verts</i>を参照するポリゴンの接続のリストになります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、DEM（数値標高モデル）のメッシュを間引きます。この例のDEMは、<code>examples/data</code>ディレクトリにある<code>elevbin.dat</code>ファイルのものです。DEMは、MESH_OBJプロシージャでメッシュに変換します。このルーチンの結果はポリゴンオブジェクトに入れ、モデルに追加します。モデルはXOBJVIEWユーティリティで表示します。XOBJVIEWでは、ポリゴンオブジェクトをクリックしてドラッグし、回転や平行移動ができます。このユーティリティの詳細については、<a href="xobjview.html#X_800576109_956910">XOBJVIEW</a>を参照してください。</p>
+            <p>最初の表示には、メッシュとしてのDEMのワイヤの輪郭が含まれます。最初のXOBJVIEWの表示を終了すると、2番目のXOBJVIEWの表示が現れ、塗りつぶしたメッシュを示します。色は標高の変化に対応します。3番目の表示は、メッシュを元の頂点の数の20パーセントまで間引いた結果です。最後の表示は、結果のメッシュを標高の色で塗りつぶしたものです。</p>
+            <p>この例は3つの部分に分かれています。コードをコピーしてIDLのコマンドラインに貼り付けて実行してください。</p>
+            <p class="Code">; Determine path to data file.<br>elevbinFile = FILEPATH('elevbin.dat', $<br>&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])<br><br>; Initialize data parameters.<br>elevbinSize = [64, 64]<br>elevbinData = BYTARR(elevbinSize[0], elevbinSize[1], /NOZERO)<br><br>; Open file, read in data, and close file.<br>OPENR, unit, elevbinFile, /GET_LUN<br>READU, unit, elevbinData<br>FREE_LUN, unit<br><br>; Convert data into a mesh, which is defined by<br>; vertice locations and their connectivity.<br>MESH_OBJ, 1, vertices, connectivity, elevbinData<br><br>; Initialize a model for display.<br>oModel = OBJ_NEW('IDLgrModel')<br><br>; Form a polygon from the mesh.<br>oPolygon = OBJ_NEW('IDLgrPolygon', vertices, $<br>&nbsp;&nbsp;&nbsp;POLYGONS = connectivity, SHADING = 1.5, $<br>&nbsp;&nbsp;&nbsp;COLOR = [0, 255, 0], STYLE = 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add polygon to model.<br>oModel-&gt;Add, oPolygon<br><br>; Rotate model for better initial perspective.<br>oModel-&gt;Scale, 1, 1, 0.25<br>oModel-&gt;Rotate, [-1, 0, 1], 45.<br><br>; Display model in the XOBJVIEW utility.<br>XOBJVIEW, oModel, /BLOCK, SCALE = 1., $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Original Mesh from Elevation Data'<br><br>; Derive a color table for the filled polygon.<br>oPalette = OBJ_NEW('IDLgrPalette')<br>oPalette-&gt;LOADCT, 29<br><br>; Fill in the polygon mesh with the colors of the table<br>; (the colors correspond to the z-values of the polygon).<br>oPolygon-&gt;SetProperty, STYLE = 2, $<br>&nbsp;&nbsp;&nbsp;VERT_COLORS = BYTSCL(vertices[2, *]), $<br>&nbsp;&nbsp;&nbsp;PALETTE = oPalette<br><br>; Display model in the XOBJVIEW utility.<br>XOBJVIEW, oModel, /BLOCK, SCALE = 1., $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Filled Original Mesh'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Decimate the mesh down to 20 percent of the original<br>; number of vertices.<br>numberVertices = MESH_DECIMATE(vertices, connectivity, $<br>&nbsp;&nbsp;&nbsp;decimatedConnectivity, VERTICES = decimatedVertices, $<br>&nbsp;&nbsp;&nbsp;PERCENT_VERTICES = 20)<br><br>; Update the polygon with the resulting decimated mesh.<br>oPolygon-&gt;SetProperty, DATA = decimatedVertices, $<br>&nbsp;&nbsp;&nbsp;POLYGONS = decimatedConnectivity, STYLE = 1, $<br>&nbsp;&nbsp;&nbsp;VERT_COLORS = 0, COLOR = [0, 255, 0]<br><br>; Display updated model in the XOBJVIEW utility.<br>XOBJVIEW, oModel, /BLOCK, SCALE = 1., $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Decimation Results (by 80%)'<br><br>; Fill in the updated polygon mesh with the colors of<br>; the table (the colors correspond to the z-values of<br>; the updated polygon).<br>oPolygon-&gt;SetProperty, STYLE = 2, $<br>&nbsp;&nbsp;&nbsp;VERT_COLORS = BYTSCL(decimatedVertices[2, *]), $<br>&nbsp;&nbsp;&nbsp;PALETTE = oPalette<br><br>; Display model in the XOBJVIEW utility.<br>XOBJVIEW, oModel, /BLOCK, SCALE = 1., $<br>&nbsp;&nbsp;&nbsp;TITLE = 'Filled Decimation Results'<br><br>; Cleanup all the objects by destroying the model.<br>OBJ_DESTROY, [oModel, oPalette]</p>
+            <p>間引きの結果を、次の図の下の行に示します。</p>
+            <p>
+                <img src="../img/738ae8d91a2394a0.gif" style="margin-left: 4.12488px;margin-top: 4.12488px;margin-right: 6.396482px;margin-bottom: 4.004667px;" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PROGRESS_CALLBACK、PROGRESS_METHOD、PROGRESS_OBJECT、PROGRESS_PERCENT、PROGRESS_USERDATAの各キーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="mesh_clip.html">MESH_CLIP</a>、<a href="mesh_issolid.html">MESH_ISSOLID</a>、<a href="mesh_merge.html">MESH_MERGE</a>、<a href="mesh_numtriangles.html">MESH_NUMTRIANGLES</a>、<a href="mesh_obj.html">MESH_OBJ</a>、<a href="mesh_smooth.html">MESH_SMOOTH</a>、<a href="mesh_surfacearea.html">MESH_SURFACEAREA</a>、<a href="mesh_validate.html">MESH_VALIDATE</a>、<a href="mesh_volume.html">MESH_VOLUME</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MESH_DECIMATE.html">https://www.nv5geospatialsoftware.com/docs/MESH_DECIMATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MESH_DECIMATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

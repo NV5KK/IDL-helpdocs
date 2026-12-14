@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORPH_HITORMISS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MORPH_HITORMISS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MORPH_HITORMISS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MORPH_HITORMISS </h1>
+            <p>MORPH_HITORMISS関数は、2値画像にヒットオアミス演算子を適用します。ヒットオアミス演算子は、まず元の画像に<i>hit</i>の構造化要素で収縮演算子を適用します。次に、元の画像の補集合に2つ目の<i>miss</i>の構造化要素で収縮演算子を適用します。結果は2つの結果の共通部分です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションのlibサブディレクトリにあるファイル<code>morph_hitormiss.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードの断片は、花粉の画像の中で、半径が2以上4未満のブロブを特定します。これらの領域は、「hit」という名前の5 x 5のカーネルに含まれる半径2の円板を完全に囲み、かつ、「miss」という名前の9 x 9の配列に含まれる半径4の穴の中に収まります。この例を実行すると、画像の中でこれらの特性を持つ4つのブロブが特定されます。</p>
+            <p>例のコードはいくつかの部分に分かれています。すべての部分をクリックして、IDLでコードを実行してください。</p>
+            <p class="Code">;Handle TrueColor displays:</p>
+            <p class="Code">DEVICE, DECOMPOSED=0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read the image</p>
+            <p class="Code">path=FILEPATH('pollens.jpg',SUBDIR=['examples','demo','demodata'])</p>
+            <p class="Code">READ_JPEG, path, img</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">WINDOW, 0, XSIZE=700, YSIZE=540</p>
+            <p>次に、元の画像を表示します。</p>
+            <p class="Code">;Display the original image</p>
+            <p class="Code">XYOUTS, 180, 525, 'Original Image', ALIGNMENT=.5, /DEVICE</p>
+            <p class="Code">TV, img, 20, 280</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">rh = 2 ;Radius of hit disc</p>
+            <p class="Code">rm = 4 ;Radius of miss disc</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Create a binary disc of given radius.</p>
+            <p class="Code">hit = SHIFT(DIST(2*rh+1), rh, rh) LE rh</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Complement of disc for miss</p>
+            <p class="Code">miss = SHIFT(DIST(2*rm+1), rm, rm) GT rm</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Load discrete color table</p>
+            <p class="Code">TEK_COLOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Apply the thresholdt</p>
+            <p class="Code">hresh = img GE 140B</p>
+            <p>しきい値処理した画像を表示し、一致するものを計算して表示します。</p>
+            <p class="Code">;Display the thresholded image</p>
+            <p class="Code">XYOUTS, 520, 525, 'Thresholded Image', ALIGNMENT=.5, /DEVICE</p>
+            <p class="Code">TV, thresh, 360, 280</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Compute matches</p>
+            <p class="Code">matches = MORPH_HITORMISS(thresh, hit, miss)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Expand matches to size of hit disc</p>
+            <p class="Code">matches = DILATE(matches, hit)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Show matches.</p>
+            <p class="Code">XYOUTS, 180, 265, 'Matches', ALIGNMENT=.5, /DEVICE</p>
+            <p class="Code">TV, matches, 20, 20</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Superimpose, showing hit regions in blue.</p>
+            <p class="Code">;(Blue = color index 4 for tek_color.)</p>
+            <p class="Code">XYOUTS, 520, 265, 'Superimposed, hit regions in blue',$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;ALIGNMENT=.5, /DEVICE</p>
+            <p class="Code">TV, thresh + 3*matches, 360, 20</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MORPH_HITORMISS (<i>Image, HitStructure, MissStructure</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果の画像は、hitの構造化要素が画像の内側にあり、missの構造化要素が完全に画像の外側にある位置に対応します。2つの構造化要素は重なってはいけません。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>モルフォロジーの演算を行う、1次元、2次元、または3次元の配列です。画像は2値画像として扱われ、0以外のピクセルはすべて1とみなされます。</p>
+            <h3 class="Argument">HitStructure</h3>
+            <p>hitの構造化要素として使う、1次元、2次元、または3次元の配列です。要素は、0か0以外かの2値として解釈されます。この構造化要素は、<i>Image</i>引数と同じ次元数である必要があります。</p>
+            <h3 class="Argument">MissStructure</h3>
+            <p>missの構造化要素として使う、1次元、2次元、または3次元の配列です。要素は、0か0以外かの2値として解釈されます。この構造化要素は、<i>Image</i>引数と同じ次元数である必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HitStructure引数とMissStructure引数は、互いに素であるものとします。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="dilate.html">DILATE</a>、<a href="erode.html">ERODE</a>、<a href="morph_close.html">MORPH_CLOSE</a>、<a href="morph_distance.html">MORPH_DISTANCE</a>、<a href="morph_gradient.html">MORPH_GRADIENT</a>、<a href="morph_open.html">MORPH_OPEN</a>、<a href="morph_thin.html">MORPH_THIN</a>、<a href="morph_tophat.html">MORPH_TOPHAT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MORPH_HITORMISS.html">https://www.nv5geospatialsoftware.com/docs/MORPH_HITORMISS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MORPH_HITORMISS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

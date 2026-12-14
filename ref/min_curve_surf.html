@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIN_CURVE_SURF | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MIN_CURVE_SURF.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MIN_CURVE_SURF.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MIN_CURVE_SURF </h1>
+            <p>MIN_CURVE_SURF関数は、規則的または不規則なグリッド上の点の集合を、平面上または球面上で、最小曲率曲面または薄板スプライン曲面で内挿します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この関数の精度は、マシンの単精度浮動小数点の精度に制限されます。</p>
+            <h3>理論</h3>
+            <p><i>x</i>、<i>y</i>、<i>z</i>で記述されたデータ点に、最小曲率スプライン曲面を当てはめます。基底関数は次のとおりです。</p>
+            <p><i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;C</i> (<i>x<sub>0</sub></i>, <i>x<sub>1</sub></i>, <i>y<sub>0</sub></i>, <i>y<sub>1</sub></i>)&nbsp;=&nbsp;d<sup>2</sup> log(d<sup class="italic">k</sup>)</p>
+            <p>ここで、<i>d</i>は(<i>x<sub>0</sub></i>, <i>y<sub>0</sub></i>)と(<i>x<sub>1</sub></i>,<i> y<sub>1</sub></i>)の距離で、最小曲率曲面では<i>k</i> = 1、薄板スプラインでは<i>k</i> = 2です。<i>n</i>個のデータ点に対して、<i>n</i>+3個の連立方程式を解いて曲面の係数を求めます。任意の内挿点で、内挿値は次のとおりです。</p>
+            <p>
+                <img src="../img/91fd8a157c8f8490.jpg" alt="">
+            </p>
+            <p>球面の場合、値は次のとおりです。</p>
+            <p>
+                <img src="../img/41fb1919f236a739.jpg" alt="">
+            </p>
+            <p>球面上で、lとtは経度と緯度です。C(L<sub><i>i</i></sub>,l, T<sub><i>i</i></sub>,t)は上の基底関数で、2点(L<sub><i>i</i></sub>,T<sub><i>i</i></sub>)と(l , t)の距離を弧長のラジアンで測ったものを使います。x、y、zは、単位球面上の点(l,t)の3次元直交座標です。</p>
+            <p>CONSTキーワードを設定した球面の場合、値は次のとおりです。</p>
+            <p>
+                <img src="../img/bb5e387184f201e8.jpg" alt="">
+            </p>
+            <p>薄板スプライン（TPS）法と最小曲率曲面（MCS）法で得られる結果はよく似ています。違いは基底関数だけで、TPSはd<sup>2</sup>*alog(d<sup>2</sup>)を、MCSはd<sup>2</sup>*alog(d)を使います。ここで、dは点(x<sub><i>i</i></sub>,y<sub><i>i</i></sub>)からの距離です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>min_curve_surf.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <h4>例1: 不規則なグリッドの場合</h4>
+            <p class="Code">; Make a random set of points that lie on a Gaussian:</p>
+            <p class="Code">N = 15</p>
+            <p class="Code">X = RANDOMU(seed, N)</p>
+            <p class="Code">Y = RANDOMU(seed, N)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; The Gaussian:</p>
+            <p class="Code">Z = EXP(-2 * ((X-.5)^2 + (Y-.5)^2))</p>
+            <p>xとyを囲む長方形の上に、26 x 26のグリッドを使います。</p>
+            <p class="Code">;Get the surface.</p>
+            <p class="Code">R = MIN_CURVE_SURF(Z, X, Y)</p>
+            <p>または、単位正方形の上で、間隔0.05の曲面を得ます。</p>
+            <p class="Code">R = MIN_CURVE_SURF(Z, X, Y, GS=[0.05, 0.05], BOUNDS=[0,0,1,1])</p>
+            <p>または、xとyを囲む長方形の上で、10 x 10の曲面を得ます。</p>
+            <p class="Code">R = MIN_CURVE_SURF(Z, X, Y, NX=10, NY=10)</p>
+            <h4>例2: 規則的なグリッドの場合</h4>
+            <p class="Code">; Make some random data:<br>z = RANDOMU(seed, 5, 6)<br><br>; Interpolate to a 26 x 26 grid:<br>CONTOUR, MIN_CURVE_SURF(z, /REGULAR)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MIN_CURVE_SURF(<i>Z</i> [,&nbsp;<i>X</i>, <i>Y</i>] [,&nbsp;/<a href="#M_824365677_929725">DOUBLE</a>] [,&nbsp;/<a href="#M_824365677_888782">TPS</a>] [,&nbsp;/<a href="#M_824365677_888785">REGULAR</a>] [,&nbsp;/<a href="#M_824365677_956689">SPHERE</a> [,&nbsp;/<a href="#M_824365677_956696">CONST</a>]] [,&nbsp;<a href="#M_824365677_888787">XGRID</a>=<i>[xstart</i>, <i>xspacing]</i> | , <a href="#M_824365677_888789">XVALUES</a>=<i>array</i>] [,&nbsp;<a href="#M_824365677_888791">YGRID</a>=<i>[ystart</i>, <i>yspacing]</i> | , <a href="#M_824365677_888793">YVALUES</a>=<i>array</i>] [,&nbsp;<a href="#M_824365677_888796">GS</a>=<i>[xspace</i>,<i>yspace]</i>] [,&nbsp;<a href="#M_824365677_888798">BOUNDS</a>=<i>[xmin</i>, <i>ymin</i>, <i>xmax</i>, <i>ymax]</i>] [,&nbsp;<a href="#M_824365677_888800">NX</a>=<i>value</i>] [,&nbsp;<a href="#M_824365677_888802">NY</a>=<i>value</i>] [,&nbsp;<a href="#M_824365677_888804">XOUT</a>=<i>vector</i>] [,&nbsp;<a href="#M_824365677_888806">YOUT</a>=<i>vector</i>] [,&nbsp;<a href="#M_824365677_888808">XPOUT</a>. <a href="#M_824365677_1119493">YPOUT</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>この関数は、グリッドの点でサンプリングした内挿の曲面を含む、2次元の浮動小数点の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Z, X, Y</h3>
+            <p>曲面上のデータ点の<i>Z</i>、<i>X</i>、<i>Y</i>座標を含む配列です。点は規則的なグリッド上になくてもかまいません。規則的なグリッドの入力データでは、<i>X</i>と<i>Y</i>は使われません。グリッドの間隔はXGRIDとYGRID（またはXVALUESとYVALUES）キーワードで指定し、<i>Z</i>は2次元の配列である必要があります。不規則なグリッドでは、3つのパラメータをすべて指定し、要素数を同じにする必要があります。Zを倍精度の値で指定すると、計算は倍精度の演算で行われます。SPHEREキーワードを設定した場合、XとYはそれぞれ経度と緯度を度単位で指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>最小曲率のアルゴリズムには、サイズが<i>M</i><i style="font-size: 80%;vertical-align: super;">2</i>の作業用の配列が必要です。ここで、<i>M</i>は入力のデータ点の総数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_956696"></a><a name="M_824365677_956696_Keywords_MIN_CURVE_SURF__"></a>CONST</h3>
+            <p>このキーワードを設定すると、球面上のデータを定数のベースラインで当てはめます。設定しない場合、球面上のデータは、定数項と、X、Y、Zの線形項を含むベースラインで当てはめます。このキーワードは、SPHEREを設定した場合にだけ効果があります。式については上の「理論」を参照してください。</p>
+            <h3 class="Keyword"><a name="M_824365677_929725"></a><a name="M_824365677_929725_Keywords_MIN_CURVE_SURF__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、計算を倍精度の演算で行います。Zが倍精度の場合も、計算は倍精度で行われます。</p>
+            <h3 class="Keyword"><a name="M_824365677_956689"></a><a name="M_824365677_956689_Keywords_MIN_CURVE_SURF__"></a>SPHERE</h3>
+            <p>このキーワードを設定すると、球面上で内挿を行います。入力のXとYは、それぞれ経度と緯度を度単位で指定してください。</p>
+            <h3 class="Keyword"><a name="M_824365677_888782"></a><a name="M_824365677_888782_Keywords_MIN_CURVE_SURF__"></a>TPS</h3>
+            <p>このキーワードを設定すると、薄板スプライン法を使います。デフォルトでは、最小曲率曲面法を使います。</p>
+            <h3><a name="M_824365677_888784_Keywords_MIN_CURVE_SURF__"></a>入力のグリッドを記述するキーワード:</h3>
+            <h3 class="Keyword"><a name="M_824365677_888785"></a><a name="M_824365677_888785_Keywords_MIN_CURVE_SURF__"></a>REGULAR</h3>
+            <p>設定すると、<i>Z</i>パラメータは、規則的なグリッド上の測定値を含む、次元(<i>n,m</i>)の2次元の配列になります。XGRID、YGRID、XVALUES、YVALUESのいずれかを指定すると、REGULARを指定したものとみなされます。パラメータが<i>Z</i>の1つだけの場合も、REGULARを指定したものとみなされます。REGULARを設定し、グリッドの指定がない場合、グリッドは(0, 1, 2, ...)になります。</p>
+            <h3 class="Keyword"><a name="M_824365677_888787"></a><a name="M_824365677_888787_Keywords_MIN_CURVE_SURF__"></a>XGRID</h3>
+            <p><i>x </i>方向の入力の格子を定義する、2要素の配列[<i>xstart</i>, <i>xspacing</i>]です。XGRIDとXVALUESの両方を指定しないでください。</p>
+            <h3 class="Keyword"><a name="M_824365677_888789"></a><a name="M_824365677_888789_Keywords_MIN_CURVE_SURF__"></a>XVALUES</h3>
+            <p>Z[<i>i,j</i>]の<i>x</i>の位置を定義する、<i>n</i>要素の配列です。XGRIDとXVALUESの両方を指定しないでください。</p>
+            <h3 class="Keyword"><a name="M_824365677_888791"></a><a name="M_824365677_888791_Keywords_MIN_CURVE_SURF__"></a>YGRID</h3>
+            <p><i>y </i>方向の入力の格子を定義する、2要素の配列[<i>ystart</i>, <i>yspacing</i>]です。YGRIDとYVALUESの両方を指定しないでください。</p>
+            <h3 class="Keyword"><a name="M_824365677_888793"></a><a name="M_824365677_888793_Keywords_MIN_CURVE_SURF__"></a>YVALUES</h3>
+            <p>Z[<i>i,j</i>]の<i>y</i>の位置を定義する、<i>n</i>要素の配列です。YGRIDとYVALUESの両方を指定しないでください。</p>
+            <h3><a name="M_824365677_888795_Keywords_MIN_CURVE_SURF__"></a>出力のグリッドを記述するキーワード:</h3>
+            <h3 class="Keyword"><a name="M_824365677_888796"></a><a name="M_824365677_888796_Keywords_MIN_CURVE_SURF__"></a>GS</h3>
+            <p>出力の格子の間隔です。GSを指定する場合は、2要素のベクタ[<i>xs, ys</i>]にする必要があります。<i>xs </i>は格子点の水平方向の間隔、<i>ys</i>は垂直方向の間隔です。デフォルトは、<i>x</i>と<i>y</i>の範囲に基づきます。格子が<i>x</i>の値<i>xmin</i>から始まり<i>xmax</i>で終わる場合、水平方向のデフォルトの間隔は(<i>xmax</i> - <i>xmin</i>)/(NX-1)です。<i>ys</i>も同じように計算されます。NXとNYのどちらも指定しない場合、格子のデフォルトのサイズは26 x 26です。</p>
+            <h3 class="Keyword"><a name="M_824365677_888798"></a><a name="M_824365677_888798_Keywords_MIN_CURVE_SURF__"></a>BOUNDS</h3>
+            <p>BOUNDSを指定する場合は、出力の格子の<i>x</i>と<i>y</i>の範囲を含む4要素の配列[<i>xmin, ymin, xmax, ymax</i>]にする必要があります。指定しない場合、格子の範囲は<i>x</i>と<i>y</i>の範囲に設定されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_888800"></a><a name="M_824365677_888800_Keywords_MIN_CURVE_SURF__"></a>NX</h3>
+            <p><i>x</i>方向の出力の格子のサイズです。GSとBOUNDSからサイズを推定できる場合は、NXを指定する必要はありません。デフォルト値は26です。</p>
+            <h3 class="Keyword"><a name="M_824365677_888802"></a><a name="M_824365677_888802_Keywords_MIN_CURVE_SURF__"></a>NY</h3>
+            <p><i>y </i>方向の出力の格子のサイズです。GSとBOUNDSからサイズを推定できる場合は、NYを指定する必要はありません。デフォルト値は26です。</p>
+            <h3 class="Keyword"><a name="M_824365677_888804"></a><a name="M_824365677_888804_Keywords_MIN_CURVE_SURF__"></a>XOUT</h3>
+            <p>XOUTキーワードで、出力のグリッドの<i>x</i>の値を含むベクタを指定します。このパラメータを指定すると、<i>x</i>の出力のグリッドについて、GS、BOUNDS、NXは無視されます。XOUTを使うと、間隔が不規則な出力のグリッドを指定できます。</p>
+            <h3 class="Keyword"><a name="M_824365677_888806"></a><a name="M_824365677_888806_Keywords_MIN_CURVE_SURF__"></a>YOUT</h3>
+            <p>YOUTキーワードで、出力のグリッドの<i>y</i>の値を含むベクタを指定します。このパラメータを指定すると、<i>y</i>の出力のグリッドについて、GS、BOUNDS、NYは無視されます。YOUTを使うと、間隔が不規則な出力のグリッドを指定できます。</p>
+            <h3 class="Keyword"><a name="M_824365677_888808"></a><a name="M_824365677_888808_Keywords_MIN_CURVE_SURF__"></a>XPOUT</h3>
+            <h3 class="Keyword"><a name="M_824365677_1119493"></a><a name="M_824365677_1119493_Keywords_MIN_CURVE_SURF__"></a>YPOUT</h3>
+            <p>XPOUTとYPOUTキーワードで、出力の点の<i>x</i>と<i>y</i>の値を含む配列を指定します。これらのキーワードを使うと、出力のグリッドは規則的でなくてもよく、ほかの出力のグリッドのパラメータはすべて無視されます。XPOUTとYPOUTは点の数が同じである必要があり、これが結果で返される点の数にもなります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="grid_tps.html">GRID_TPS</a>、<a href="tri_surf.html#T_809226861_758595">TRI_SURF</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MIN_CURVE_SURF.html">https://www.nv5geospatialsoftware.com/docs/MIN_CURVE_SURF.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MIN_CURVE_SURF.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

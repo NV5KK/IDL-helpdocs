@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP_IMAGE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAP_IMAGE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAP_IMAGE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAP_IMAGE</h1>
+            <p>MAP_IMAGE関数は、画像（またはほかのデータセット）を、ダイレクトグラフィックスの地図投影法に合わせて変形します。この関数を使うと、地理的なデータを地図上に画像として簡単に表示できます。MAP_IMAGEを呼び出す前に、MAP_SETまたはMAP_PROJ_INITプロシージャを呼び出しておく必要があります。</p>
+            <p>MAP_IMAGEは、画像（グラフィック）の空間で動作します。MAP_IMAGEは、出力先の各ピクセル（COMPRESSを1に設定した場合）について、地図投影法の逆変換を適用して緯度と経度を計算します。そして、その緯度と経度を使って<i>Image</i>引数をインデックス付けして内挿し、出力先のピクセルの内挿値を得ます。MAP_IMAGEにかかる時間は、主に出力先のピクセルの数と、COMPRESSパラメータの設定で決まります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>入力のデータセットが出力先の領域に比べて大きい場合は、MAP_PATCHよりMAP_IMAGEの方が効率的です。逆の場合は、MAP_PATCHの方が効率的です。</p>
+            <h2 class="API">例</h2>
+            <p>次のコードでは、正射図法の地図投影法を設定し、簡単な画像をそれに合わせて変形します。</p>
+            <p class="Code">; Create a simple image to be warped:<br>image = BYTSCL(SIN(DIST(400)/10))<br><br>; Display the image so we can see what it looks like before<br>; warping:<br>TV, image<br>latmin = -65<br>latmax = 65<br><br>; Left edge is 160 East:<br>lonmin = 160 <br><br>; Right edge is 70 West = +360:<br>lonmax = -70 + 360<br>MAP_SET, 0, -140, /ORTHOGRAPHIC, /ISOTROPIC, $<br>&nbsp;&nbsp;&nbsp;LIMIT=[latmin, lonmin, latmax, lonmax]<br>result = MAP_IMAGE(image,Startx,Starty, COMPRESS=1, $<br>&nbsp;&nbsp;&nbsp;LATMIN=latmin, LONMIN=lonmin, $<br>&nbsp;&nbsp;&nbsp;LATMAX=latmax, LONMAX=lonmax)<br><br>; Display the warped image on the map at the proper position:<br>TV, result, Startx, Starty<br><br>; Draw gridlines over the map and image:<br>MAP_GRID, latdel=10, londel=10, /LABEL, /HORIZON<br><br>; Draw continent outlines:<br>MAP_CONTINENTS, /coasts</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MAP_IMAGE( <i>Image</i> [,&nbsp;<i>Startx</i>, <i>Starty</i> [,&nbsp;<i>Xsize</i>, <i>Ysize</i>]] [,&nbsp;<a href="#dg_routines_3604229493_891761">LATMIN</a>=<i>degrees</i>{-90 to 90}] [,&nbsp;<a href="#dg_routines_3604229493_891764">LATMAX</a>=<i>degrees</i>{-90 to 90}] <br>[,&nbsp;<a href="#dg_routines_3604229493_891767">LONMIN</a>=<i>degrees</i>{-180 to 180}] [,&nbsp;<a href="#dg_routines_3604229493_891770">LONMAX</a>=<i>degrees</i>{-180 to 180}] [,&nbsp;/<a href="#dg_routines_3604229493_891773">BILINEAR</a>] [,&nbsp;<a href="#dg_routines_3604229493_891776">COMPRESS</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891779">SCALE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891782">MAP_STRUCTURE</a>=<i>structure</i>] [,&nbsp;<a href="#dg_routines_3604229493_891788">MASK</a>=<i>variable</i>] <br>[,&nbsp;<a href="#dg_routines_3604229493_891792">MAX_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891795">MIN_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891799">MISSING</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>現在の地図投影法に合わせて変形した画像またはデータセットを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image</h3>
+            <p>地図に重ねる画像を含む、2次元の配列です。</p>
+            <h3 class="Argument">Startx</h3>
+            <p>戻ったときに、画像の左端を画面に置くX座標の位置が入る、名前付き変数です。</p>
+            <h3 class="Argument">Starty</h3>
+            <p>戻ったときに、画像の左端を画面に置くY座標の位置が入る、名前付き変数です。</p>
+            <h3 class="Argument">Xsize</h3>
+            <p>戻ったときに、グラフィック座標の単位で表した画像の幅が入る、名前付き変数です。現在のグラフィックスデバイスがスケーラブルなピクセルを使う場合（PostScriptなど）は、<i>Xsize</i>と<i>Ysize</i>の値をTVプロシージャに渡してください。</p>
+            <h3 class="Argument">Ysize</h3>
+            <p>戻ったときに、グラフィック座標の単位で表した画像の高さが入る、名前付き変数です。現在のグラフィックスデバイスがスケーラブルなピクセルを使う場合（PostScriptなど）は、<i>Xsize</i>と<i>Ysize</i>の値をTVプロシージャに渡してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891761"></a><a name="dg_routines_3604229493_887745_Keywords_MAP_IMAGE__"></a>LATMIN</h3>
+            <p><i>Image</i>の最初の行に対応する緯度です。デフォルトは-90度です。また、-90°≤ LATMIN &lt; LATMAX ≤ 90°である必要があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891764"></a><a name="dg_routines_3604229493_887748_Keywords_MAP_IMAGE__"></a>LATMAX</h3>
+            <p><i>Image</i>の最後の行に対応する緯度です。デフォルト値は90度です。また、-90°≤ LATMIN &lt; LATMAX ≤ 90°である必要があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891767"></a><a name="dg_routines_3604229493_887751_Keywords_MAP_IMAGE__"></a>LONMIN</h3>
+            <p><i>Image</i>引数の最初の（いちばん左の）列に対応する経度です。-180°≤ LONMIN ≤ 180°となるようにLONMINを選んでください。デフォルト値は-180です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891770"></a><a name="dg_routines_3604229493_887754_Keywords_MAP_IMAGE__"></a>LONMAX</h3>
+            <p><i>Image</i>引数の最後の（いちばん右の）列に対応する経度です。LONMINより大きくなるようにLONMAXを選んでください。最後の列の経度が(LONMIN - (360. /<i>Nx</i>)) MODULO 360に等しい場合は、画像がすべての経度を覆っているとみなされます（<i>Nx</i>は<i>Image</i>引数の列の総数）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891773"></a><a name="dg_routines_3604229493_903532_Keywords_MAP_IMAGE__"></a>BILINEAR</h3>
+            <p>このフラグを設定すると、双線形補間を使って、返す画像の輪郭を滑らかにします。設定しない場合は、最近傍サンプリングを使います。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891776"></a><a name="dg_routines_3604229493_887760_Keywords_MAP_IMAGE__"></a>COMPRESS</h3>
+            <p>内挿の圧縮のフラグであるこのキーワードは、MAP_IMAGEの結果の精度を制御します。デフォルトは、ピクセルのサイズが固定の出力デバイスでは4です。投影法の逆変換は、<i>i</i>番目ごとの行と列に適用されます。このキーワードに大きい数を設定すると時間を節約でき、小さい数を設定するとより正確な結果が得られます。このキーワードを1に設定すると、出力の画像のすべてのピクセルについて地図の逆変換を解きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891779"></a><a name="dg_routines_3604229493_887763_Keywords_MAP_IMAGE__"></a>SCALE</h3>
+            <p>スケーラブルなピクセルを使うデバイス（PostScriptなど）での、ピクセル/グラフィックの倍率をこのキーワードに設定します。デフォルトは、グラフィック座標あたり0.02ピクセルです。この設定では、出力の画像のサイズはおよそ350 x 250になります。解像度を上げる（PostScriptのファイルと画像は大きくなる）には、この数を大きくします。より速く、小さく、精度の低い画像にするには、小さくします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891782"></a><a name="dg_routines_3604229493_1060029_Keywords_MAP_IMAGE__"></a>MAP_STRUCTURE</h3>
+            <p>デフォルトの!MAPの投影法の代わりに使う、<a href="map_proj_init.html">MAP_PROJ_INIT</a>が返す!MAP構造体を、このキーワードに設定します。このキーワードは、画像を!MAP座標系ではなくUV（デカルト）座標系で表示する場合に便利です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891788"></a><a name="dg_routines_3604229493_1060026_Keywords_MAP_IMAGE__"></a>MASK</h3>
+            <p><i>Result</i>と同じ次元のバイトの配列で、有効な値のマスクを含むものを格納する、名前付き変数をこのキーワードに設定します。<i>Result</i>の中でMISSINGに設定された値（つまり、地図の外にあるか、MIN_VALUEとMAX_VALUEキーワードで指定した範囲の外にある値）のマスクの値は0に、それ以外のマスクの値はすべて1になります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>MASKの配列を使うと、<i>Result</i>の中で明示的にMISSINGに設定された値と、たまたま同じ値を持つ値とを区別できます。この配列は、オブジェクトグラフィックスの画像のアルファ（透明度）チャネルを定義するのにも役立ちます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891792"></a><a name="dg_routines_3604229493_887766_Keywords_MAP_IMAGE__"></a>MAX_VALUE</h3>
+            <p>この値以上の値を持つデータ点は、欠損データとして扱われ、MISSINGキーワードで指定した値に設定されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891795"></a><a name="dg_routines_3604229493_887770_Keywords_MAP_IMAGE__"></a>MIN_VALUE</h3>
+            <p>この値以下の値を持つデータ点は、欠損データとして扱われ、MISSINGキーワードで指定した値に設定されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891799"></a><a name="dg_routines_3604229493_887774_Keywords_MAP_IMAGE__"></a>MISSING</h3>
+            <p>有効な地図座標の外の領域に設定するピクセルの値です。このキーワードを省略した場合、地図の外の領域は、現在のグラフィックスデバイスがPostScriptの場合は255（白）に、それ以外の場合は0に設定されます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MAP_STRUCTUREキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="map_continents_procedure.html">MAP_CONTINENTS Procedure</a>, <a href="map_grid_procedure.html">MAP_GRID Procedure</a>, <a href="map_patch.html">MAP_PATCH</a>, <a href="map_proj_image.html">MAP_PROJ_IMAGE</a>, <a href="map_proj_init.html">MAP_PROJ_INIT</a>, <a href="map_set_procedure.html">MAP_SET Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAP_IMAGE.html">https://www.nv5geospatialsoftware.com/docs/MAP_IMAGE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAP_IMAGE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

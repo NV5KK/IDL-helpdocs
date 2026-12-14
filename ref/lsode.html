@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSODE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/L/LSODE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LSODE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="L_826528365_916288"></a><a name="L_826528365_26443"></a>LSODE </h1>
+            <p>LSODE関数は、適応的な数値解法を使って、変数<i>Y</i>と<i>X</i>の値が与えられた常微分方程式系の解を、時間ステップHだけ進めます。</p>
+            <h2 class="API">例</h2>
+            <p>例の微分方程式系を積分するには、次のようにします。</p>
+            <p class="Code">FUNCTION spring_friction, t, xv</p>
+            <p class="Code_Indented">v = xv[1]</p>
+            <p class="Code_Indented">x = xv[0]</p>
+            <p class="Code_Indented">RETURN, [v, -v - x]</p>
+            <p class="Code">END</p>
+            <p class="Code">
+                <br>
+            </p>
+            <p class="Code">PRO LSODETEST</p>
+            <p class="Code_Indented">; Define the step size</p>
+            <p class="Code_Indented">H = 0.1</p>
+            <p class="Code_Indented">; Define x position of the spring</p>
+            <p class="Code_Indented">X = 0.0</p>
+            <p class="Code_Indented">
+                <br>
+            </p>
+            <p class="Code_Indented">; y[0] is your starting point</p>
+            <p class="Code_Indented">; y[1] is the amplitude of the first bump</p>
+            <p class="Code_Indented">yy=10</p>
+            <p class="Code_Indented">y = [1, 2*yy/10.]</p>
+            <p class="Code_Indented">result = fltarr(2,100)</p>
+            <p class="Code_Indented">FOR i=0,99 DO BEGIN</p>
+            <p class="Code_Indented">x = i*h</p>
+            <p class="Code_Indented">result[*,i] = LSODE(Y, X, H, 'spring_friction')</p>
+            <p class="Code_Indented">y = result[*,i]</p>
+            <p class="Code_Indented">ENDFOR</p>
+            <p class="Code_Indented">p=plot(findgen(100)*h, result[0,*])</p>
+            <p class="Code">END</p>
+            <p class="Code">
+                <br>
+            </p>
+            <p class="Code">LSODETEST</p>
+            <p class="Code">END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = LSODE( <i>Y</i>,<i> X</i>,<i> H</i>,<i> Derivs</i>[,&nbsp;<i>Status</i>] [,&nbsp;<a href="#L_826528365_904984">ATOL</a>=<i>value</i>] [,&nbsp;/<a href="#L_826528365_1014877">QUIET</a>] [,&nbsp;<a href="#L_826528365_905036">RTOL</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>Yと同じ数の要素を持つベクタで解を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Y</h3>
+            <p>XでのYの値のベクタです。</p>
+            <h3 class="Argument">X</h3>
+            <p>初期条件のスカラ値です。</p>
+            <h3 class="Argument">H</h3>
+            <p>区間の長さまたはステップのサイズを表すスカラ値です。</p>
+            <h3 class="Argument">Derivs</h3>
+            <p>Xでの導関数<i>Dydx</i>の値を計算する、ユーザが用意したIDLの関数の名前を指定するスカラの文字列です。この関数は、スカラの浮動小数点値<i>X</i>と、<i>n</i>要素のベクタ<i>Y</i>の2つの引数を受け取る必要があります。また、<i>n</i>要素のベクタの結果を返す必要があります。</p>
+            <p>たとえば、導関数の値が次の関係で定義されるとします。</p>
+            <p class="indent"><i>dy</i><sub>0 </sub>/ <i>dx</i> = –0.5<i>y</i><sub>0,</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>dy</i><sub>1</sub> / <i>dx</i> = 4.0 – 0.3<i>y</i><sub>1</sub> – 0.1<i>y</i><sub>0</sub></p>
+            <p>これらの関係をIDL言語で表す、<code>differential</code>という名前の関数を書けます。</p>
+            <p class="Code">FUNCTION differential, X, Y</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RETURN, [-0.5 * Y[0], 4.0 - 0.3 * Y[1] - 0.1 * Y[0]]</p>
+            <p class="Code">END</p>
+            <h3 class="Argument">Status</h3>
+            <p>結果の状態です。関数が正常に完了した場合、この引数には正の値が入ります。負の値は、さまざまなエラーを示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>出力値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>何も起きませんでした。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>積分は正常に行われ、根は見つかりませんでした。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>積分は正常に行われ、1つ以上の根が見つかりました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>この呼び出しで処理量が多すぎましたが、積分自体は正常に行われました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-2 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>使っているマシンの精度が、要求された精度に対して不十分です。積分は正常に行われました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-3 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>積分のステップを処理する前に、不正な入力が検出されました。不正な入力でソルバが無限に呼び出されるループを検出した場合、ソルバは実行を停止します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>-4 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>要求された処理を完了する前に、1つのステップの試行で誤差判定に繰り返し失敗しましたが、積分は正常に行われました。問題に特異点があるか、入力が不適切な可能性があります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>-5 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>要求された処理を完了する前に、1つのステップの試行で収束判定に繰り返し失敗しましたが、積分は正常に行われました。ヤコビ行列を使っている場合は、その不正確さが原因の可能性があります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>-6 </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>積分中に、要素<i>i</i>の誤差の重みのベクタが0になりました。値が0になった変数に対して、純粋な相対誤差の制御が要求されていました。積分は正常に行われました。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="L_826528365_904984"></a><a name="L_826528365_904984_Keywords_LSODE__"></a>ATOL</h3>
+            <p>絶対許容誤差を指定する、スカラまたは配列の値です。デフォルト値は1.0e-7です。純粋な相対誤差の制御にはATOL&nbsp;=&nbsp;0.0（またはATOL[<i>i</i>]&nbsp;=&nbsp;0.0）を、純粋な絶対誤差の制御にはRTOL&nbsp;=&nbsp;0.0を使います。ATOLとRTOLを組み合わせて使う方法については、下のRTOLを参照してください。</p>
+            <h3 class="Keyword"><a name="L_826528365_1014877"></a><a name="L_826528365_1014877_Keywords_LSODE__"></a>QUIET</h3>
+            <p>このキーワードを設定すると、警告メッセージを表示しません。デフォルトでは、警告メッセージは画面に出力されます。</p>
+            <h3 class="Keyword"><a name="L_826528365_905036"></a><a name="L_826528365_905036_Keywords_LSODE__"></a>RTOL</h3>
+            <p>相対許容誤差を指定するスカラ値です。デフォルト値は1.0e-7です。純粋な絶対誤差の制御にはRTOL&nbsp;=&nbsp;0.0を、純粋な相対誤差の制御にはATOL&nbsp;=&nbsp;0.0（またはATOL[<i>i</i>]&nbsp;=&nbsp;0.0）を使います。</p>
+            <p>Y[<i>i</i>]引数の局所誤差の推定値は、次の値より小さくなるように制御されます。</p>
+            <p class="Code">ewt[i] = RTOL*abs(Y[i]) + ATOL &nbsp;&nbsp;&nbsp;; If ATOL is a scalar.</p>
+            <p class="Code">ewt[i] = RTOL*abs(Y[i]) + ATOL[i] ; If ATOL is an array.</p>
+            <p>したがって、各成分で、絶対誤差がATOL（またはATOL[<i>i</i>]）より小さいか、相対誤差がRTOLより小さければ、局所誤差の判定に合格します。</p>
+            <p>実際の誤差（大域誤差）はこれらの局所的な許容値を超えることがあるため、ATOLとRTOLの値は控えめに選んでください。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="deriv.html">DERIV</a>, <a href="derivsig.html">DERIVSIG</a>, <a href="rk4.html#R_822202989_51742">RK4</a></p>
+            <h2 class="API"><a name="L_826528365_881785_PageTOC_LSODE_"></a>参考文献</h2>
+            <ol>
+                <li value="1">Alan C. Hindmarsh, ODEPACK, A Systematized Collection of ODE Solvers, in Scientific Computing, R. S. Stepleman et al. (eds.), North-Holland, Amsterdam, 1983, pp. 55-64.</li>
+                <li value="2">Linda R. Petzold, Automatic Selection of Methods for Solving Stiff and Nonstiff Systems of Ordinary Differential Equations, SIAM J. SCI. STAT. COMPUT. 4 (1983), pp. 136-148.</li>
+                <li value="3">Kathie L. Hiebert and Lawrence F. Shampine, Implicitly Defined Output Points for Solutions of ODE’s, Sandia Report SAND80-0180, February, 1980.</li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>QUIETキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LSODE.html">https://www.nv5geospatialsoftware.com/docs/LSODE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LSODE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

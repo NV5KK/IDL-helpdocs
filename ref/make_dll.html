@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAKE_DLL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAKE_DLL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAKE_DLL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAKE_DLL </h1>
+            <p>MAKE_DLLプロシージャは、C言語のコードから、CALL_EXTERNAL、LINKIMAGE、動的ロード可能モジュール（DLM）などのIDLの動的リンクの機能で使える共有ライブラリを作成します。MAKE_DLLは、作成するライブラリを記述するための、プラットフォームに依存しない安定した方法を提供し、ライブラリの作成に必要なオペレーティングシステムのコマンドを発行することで、共有ライブラリの作成の手間を減らします。</p>
+            <p>MAKE_DLLはとても便利ですが、汎用のコンパイラとして使うためのものではありません。MAKE_DLLは、IDLの動的リンクで最もよくある問題、つまりIDLで使えるC言語のソースファイルから共有ライブラリを作成することに特化しています。そのため、次の要件があります。</p>
+            <ul>
+                <li>システムにCコンパイラがインストールされている必要があります。IDLのビルドに使われたコンパイラを使うのが最も簡単です。MAKE_DLLはそのコンパイラの使い方をすでに知っているため、追加の設定が不要だからです。どのコンパイラが使われたかを調べるには、次のようなprintステートメントで!MAKE_DLLシステム変数を調べます。</li>
+            </ul>
+            <p class="Code_Indented">PRINT, !MAKE_DLL.COMPILER_NAME</p>
+            <ul>
+                <li>MAKE_DLLがコンパイルできるのは、C言語で書かれたプログラムだけです。Fortran、C++などのほかの言語は扱えません。</li>
+                <li>MAKE_DLLが提供するのは、IDLとリンクするCのコードを作成するのに必要な機能だけです。Cコンパイラやシステムのリンカがサポートするすべてのオプションを扱うわけではなく、IDL関連のCのコードでよく必要になるものだけを扱います。</li>
+            </ul>
+            <p>MAKE_DLLは、CのコードをIDLとリンクするという、IDLを中心とした最もよくある問題を解決します。これ以上のことをする場合や、ほかの言語を使う場合は、システムに固有の作成の手順（<i>たとえば</i>、makeファイルやプロジェクト）が必要です。</p>
+            <h2 class="API">例</h2>
+            <p>MAKE_DLLの使い方の詳細については、<a href="#Addition">その他の例</a>を参照してください。</p>
+            <h3><a name="M_824365677_990529_Keywords_MAKE_DLL__"></a>例1: testmoduleのDLM</h3>
+            <p>IDLのディストリビューションの<code>external/dlm</code>サブディレクトリに、簡単なDLM（動的ロード可能モジュール）の例があります。この例は1つのCのソースファイルからなり、作成する共有ライブラリはIDL_Loadという1つの関数をエクスポートします。次のMAKE_DLLのステートメントでこの共有ライブラリを作成し、結果のファイルを!MAKE_DLL.COMPILE_DIRECTORYで指定されたディレクトリに置きます。</p>
+            <p class="Code">; Locate the source file:</p>
+            <p class="Code">INDIR = FILEPATH('', SUBDIRECTORY=['external', 'dlm'])</p>
+            <p class="Code">; Build the sharable library:</p>
+            <p class="Code">MAKE_DLL, 'testmodule', 'IDL_Load', INPUT_DIRECTORY=INDIR</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">MAKE_DLL, <i>InputFiles</i> [, <i>OutputFile</i>], <i>ExportedRoutineNames</i> [,&nbsp;<a href="#M_824365677_960457">CC</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_960459">COMPILE_DIRECTORY</a>=<i>path</i>] [,&nbsp;<a href="#M_824365677_960461">DLL_PATH</a>=<i>variable</i>] [,&nbsp;<a href="#M_824365677_960463">EXPORTED_DATA</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_960465">EXTRA_CFLAGS</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_960467">EXTRA_LFLAGS</a>=<i>string</i>] [,&nbsp;<a href="#M_824365677_960469">INPUT_DIRECTORY</a>=<i>path</i>] [,&nbsp;<a href="#M_824365677_960471">LD</a>=<i>string</i>] [,&nbsp;/<a href="#M_824365677_960473">NOCLEANUP</a>] [,&nbsp;<a href="#M_824365677_960502">OUTPUT_DIRECTORY</a>=<i>path</i>] [,&nbsp;/<a href="#M_824365677_1160143">PLATFORM_EXTENSION</a>] [,&nbsp;/<a href="#M_824365677_973081">REUSE_EXISTING</a>] [,&nbsp;/<a href="#M_824365677_960504">SHOW_ALL_OUTPUT</a>] [,&nbsp;/<a href="#M_824365677_960506">VERBOSE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">InputFiles</h3>
+            <p>MAKE_DLLでコンパイルする入力のCのプログラムファイルの名前を指定する、文字列（スカラまたは配列）です。これらの名前は基本のファイル名で、ディレクトリのパスの情報や<code>.c</code>の拡張子を含めないでください。</p>
+            <p>入力のディレクトリはINPUT_DIRECTORYキーワードで指定し、ファイルの拡張子は<code>.c</code>とみなされます。</p>
+            <h3 class="Argument">OutputFile</h3>
+            <p>作成する共有ライブラリの基本の名前です。この名前には、ディレクトリのパスの情報や、プラットフォームによって異なる共有ライブラリの拡張子（たとえば、<code>.so</code>、<code>.a</code>、<code>.sl</code>、<code>.exe</code>、<code>.dll</code>）を含めないでください。</p>
+            <p>出力のディレクトリは、OUTPUT_DIRECTORYキーワードで指定できます。</p>
+            <p><i>OutputFile</i>引数を省略した場合は、<i>InputFile</i>で指定した最初の名前が、出力のファイルの基本の名前として使われます。</p>
+            <h3 class="Argument">ExportedRoutineNames</h3>
+            <p>作成する共有ライブラリからエクスポートする（つまり、リンクで見える）ルーチンの名前を指定する、文字列（スカラまたは配列）です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="M_824365677_960457"></a><a name="M_824365677_960457_Keywords_MAKE_DLL__"></a>CC</h3>
+            <p>指定した場合は、<i>InputFiles</i>をコンパイルするCコンパイラのコマンドを生成するのに使う、テンプレートの文字列です。CCを指定しない場合は、デフォルトで!MAKE_DLL.CCシステム変数の値が使われます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960459"></a><a name="M_824365677_960459_Keywords_MAKE_DLL__"></a>COMPILE_DIRECTORY</h3>
+            <p>共有ライブラリを作成するために、MAKE_DLLには、必要な中間ファイルや、場合によっては最終的なライブラリ自体を作成する場所が必要です。COMPILE_DIRECTORYを指定した場合は、指定したディレクトリが使われます。COMPILE_DIRECTORYを指定しない場合は、!MAKE_DLL.COMPILE_DIRECTORYシステム変数で指定されたディレクトリが使われます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960461"></a><a name="M_824365677_960461_Keywords_MAKE_DLL__"></a>DLL_PATH</h3>
+            <p>指定した場合は、新しく作成した共有ライブラリの完全なファイルパスを受け取る変数の名前です。作成される共有ライブラリの場所は、OUTPUT_DIRECTORYまたはCOMPILE_DIRECTORYキーワードと!MAKE_DLL.COMPILE_DIRECTORYシステム変数の設定によって決まり、共有ライブラリを示すファイルの拡張子もプラットフォームによって異なります。DLL_PATHキーワードを使うと、作成されたファイルのパスを、簡単でプラットフォームに依存しない方法で知ることができます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960463"></a><a name="M_824365677_960463_Keywords_MAKE_DLL__"></a>EXPORTED_DATA</h3>
+            <p>作成する共有ライブラリからエクスポートする（つまり、リンクで見える）変数の名前を含む、文字列（スカラまたは配列）です。</p>
+            <h3 class="Keyword"><a name="M_824365677_960465"></a><a name="M_824365677_960465_Keywords_MAKE_DLL__"></a>EXTRA_CFLAGS</h3>
+            <p>指定した場合は、<i>InputFiles</i>のファイルをコンパイルするためにCコンパイラを実行するコマンドに追加するオプションを指定する、文字列です。このキーワードは、ヘッダファイルのインクルードディレクトリの指定によく使われます。このテキストは、コンパイルの文字列の%Xの書式コードの位置に挿入されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960467"></a><a name="M_824365677_960467_Keywords_MAKE_DLL__"></a>EXTRA_LFLAGS</h3>
+            <p>指定した場合は、オブジェクトファイルを結合して共有ライブラリを作成するためにリンカを実行するコマンドに追加するオプションを指定する、文字列です。このキーワードは、リンクに含めるライブラリの指定によく使われ、リンカの文字列の%Xの書式コードの位置に挿入されます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960469"></a><a name="M_824365677_960469_Keywords_MAKE_DLL__"></a>INPUT_DIRECTORY</h3>
+            <p>指定した場合は、<i>InputFiles</i>に挙げたCのソースファイルを含むディレクトリのパスです。INPUT_DIRECTORYを指定しない場合は、COMPILE_DIRECTORYで指定されたディレクトリにファイルがあるものとみなされます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960471"></a><a name="M_824365677_960471_Keywords_MAKE_DLL__"></a>LD</h3>
+            <p>指定した場合は、共有ライブラリを作成するリンカのコマンドを生成するのに使う、テンプレートの文字列です。LDを指定しない場合は、デフォルトで!MAKE_DLL.LDシステム変数の値が使われます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960473"></a><a name="M_824365677_960473_Keywords_MAKE_DLL__"></a>NOCLEANUP</h3>
+            <p>共有ライブラリを作成するために、MAKE_DLLはいくつかの中間ファイルを作成します。</p>
+            <ol>
+                <li value="1">シェルスクリプト（UNIX）またはバッチファイル（Windows）。これをSPAWNで実行して、ライブラリを作成します。</li>
+                <li value="2">リンカのオプションファイル。このファイルは、リンカの制御に使われます。MAKE_DLLはこのファイルを使って、<i>ExportedRoutineNames</i>引数（とEXPORTED_DATAキーワード）で指定したルーチンを、作成する共有ライブラリからエクスポートします。プラットフォームごとの一般的な呼び方を次に示します。</li>
+            </ol>
+            <table style="caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プラットフォーム</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>リンカのオプションファイルの呼び方</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>UNIX</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エクスポートファイル、またはリンカのマップファイル</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Windows</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p><code>.DEF</code>ファイル</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <ol>
+                <li value="1"><i>InputFiles</i>引数で指定したCのソースファイルをコンパイルしてできた、オブジェクトファイル。</li>
+                <li value="2">スクリプトの実行時の出力を記録したログファイル。エラーが起きた場合のデバッグに使えます。</li>
+            </ol>
+            <p>デフォルトでは、共有ライブラリの作成に成功すると、MAKE_DLLはこれらの中間ファイルをすべて削除します。NOCLEANUPキーワードを設定すると、MAKE_DLLはこれらのファイルを削除しません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>問題を調べる場合や、MAKE_DLLの動作についての詳しい情報をファイルから読み取る場合は、NOCLEANUPキーワードを（必要に応じてVERBOSEと一緒に）設定してください。</p>
+            <h3 class="Keyword"><a name="M_824365677_960502"></a><a name="M_824365677_960502_Keywords_MAKE_DLL__"></a>OUTPUT_DIRECTORY</h3>
+            <p>デフォルトでは、MAKE_DLLは、COMPILE_DIRECTORYキーワードまたは!MAKE_DLL.COMPILE_DIRECTORYシステム変数で指定したコンパイルのディレクトリに、共有ライブラリを作成します。OUTPUT_DIRECTORYキーワードを使うと、これに代えて、ライブラリのファイルを置く場所を明示的に指定できます。</p>
+            <h3 class="Keyword"><a name="M_824365677_1160143"></a><a name="M_824365677_1160143_Keywords_MAKE_DLL__"></a>PLATFORM_EXTENSION</h3>
+            <p>このキーワードを設定すると、プラットフォームに固有のライブラリの命名規則を使います。プラットフォームに固有のライブラリ名を使うと、IDLは、同じディレクトリにある複数のライブラリファイルの中から、現在のプラットフォームに合ったライブラリを選べます。詳細については、<a href="../docs/external-development/adding-system-routines/dlm.html">動的ロード可能モジュール</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="M_824365677_973081"></a><a name="M_824365677_973081_Keywords_MAKE_DLL__"></a>REUSE_EXISTING</h3>
+            <p>このキーワードを設定した場合、<i>OutputFile</i>で指定した共有ライブラリのファイルがすでにあれば、MAKE_DLLは共有ライブラリを作成し直さずに戻ります。ライブラリが存在することを保証したいが、ない場合にだけ作成したい、という場面で使います。REUSE_EXISTINGとDLL_PATHキーワードを組み合わせると、必要な場合にだけライブラリを作成しつつ、プラットフォームに依存しない方法でライブラリのパスを得られます。</p>
+            <h3 class="Keyword"><a name="M_824365677_960504"></a><a name="M_824365677_960504_Keywords_MAKE_DLL__"></a>SHOW_ALL_OUTPUT</h3>
+            <p>MAKE_DLLは通常、エラーで共有ライブラリの作成に失敗しない限り、何も出力しません。SHOW_ALL_OUTPUTを設定すると、ライブラリを作成する、起動されたプロセスの出力をすべて表示します。</p>
+            <h3 class="Keyword"><a name="M_824365677_960506"></a><a name="M_824365677_960506_Keywords_MAKE_DLL__"></a>VERBOSE</h3>
+            <p>VERBOSEを設定すると、MAKE_DLLは共有ライブラリを作成する作業の途中で、情報メッセージを表示します。これらのメッセージには、ライブラリを作成するために作られる中間ファイルと、その使われ方についての情報が含まれます。</p>
+            <h2 class="API"><a name="Addition"></a>その他の例</h2>
+            <h3><a name="M_824365677_960519_Keywords_MAKE_DLL__"></a><a name="M_824365677_960519_PageTOC_MAKE_DLL_"></a>例2: GCCの使用</h3>
+            <p>IDLは、対象のシステムとの統合を最大限にするため、ベンダがサポートする標準のCコンパイラでビルドされています。MAKE_DLLは、同じコンパイラがシステムにインストールされていることを前提とし、デフォルトではそのコンパイラを使うようになっています。ほかのコンパイラを使うには、その使い方をMAKE_DLLに指定します。</p>
+            <p>たとえば、多くのIDLのユーザは、システムにgccのコンパイラをインストールしています。この例では、gccを使って、前の例のtestmoduleの共有ライブラリを作成する方法を示します。</p>
+            <p class="Code">; We need the include directory for the IDL export.h header</p>
+            <p class="Code">; file. One way to get this is to extract it from the</p>
+            <p class="Code">; !MAKE_DLL system variable using the STREGEX function</p>
+            <p class="Code">INCLUDE=STREGEX(!MAKE_DLL.CC, '-I[^ ]+', /EXTRACT)</p>
+            <p class="Code">; Locate the source file</p>
+            <p class="Code">INDIR = FILEPATH('', SUBDIRECTORY=['external', 'dlm'])</p>
+            <p class="Code">; Build the sharable library, using the CC keyword to specify gcc:</p>
+            <p class="Code">MAKE_DLL, 'testmodule', 'IDL_Load', INPUT_DIRECTORY=INDIR, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;CC='gcc -c -fPIC '+ INCLUDE + '%C -o %O'</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>REUSE_EXISTINGキーワードを追加しました</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>VAX_FLOATキーワードを非推奨にしました</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>PLATFORM_EXTENSIONキーワードを追加しました</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAKE_DLL.html">https://www.nv5geospatialsoftware.com/docs/MAKE_DLL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAKE_DLL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

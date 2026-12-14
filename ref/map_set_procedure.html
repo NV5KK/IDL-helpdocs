@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP_SET Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAP_SET_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAP_SET_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAP_SET Procedure</h1>
+            <p>このルーチンの機能を再現し、対話的なインタフェースも備えた<a href="map.html">MAP</a>関数を参照してください。</p>
+            <p>MAP_SETプロシージャは、緯度と経度で表した地球の表面上の点を、いくつかある地図投影法のいずれかに従って平面上の点に対応付けるための、軸の種類と座標変換の仕組みを設定します。このプロシージャは、地図にする領域のクリッピングのパラメータ、地図の中心、極の回転も設定します。地図の変換の値は、!MAPシステム変数に格納されます。</p>
+            <p>地図投影法の種類を選べるほか、地図の中心、極の回転、地理的な範囲もすべてカスタマイズできます。!MAPシステム変数は、平面への座標変換と、その逆の投影面から緯度と経度で表した地球上の点への座標変換に必要な情報を保持します。!MAPのフィールドの値を直接変更しないでください。</p>
+            <p>GRIDとCONTINENTSキーワードを設定すると、MAP_SETで経緯線（緯線と経線のグリッド）と大陸の境界も描けます。ほかの多くの種類の境界は、MAP_CONTINENTSプロシージャを使って地図に重ねて描けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MAP_SETを使うと、!X.TYPEシステム変数が変更されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>グラフィックスデバイスを変更した場合は、新しいデバイスで投影法が正しく設定されるように、MAP_SET（とほかのすべての地図の呼び出し）をもう一度呼び出す必要があります。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>map_set.pro</code>にあります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">MAP_SET [,&nbsp;<i>P0lat</i>, <i>P0lon</i>, <i>Rot</i>]</p>
+            <p class="Syntax"><b>Keywords—Projection Types:</b> [ [,&nbsp;/<a href="#dg_routines_3604229493_892275">AITOFF</a> | , /<a href="#dg_routines_3604229493_892282">ALBERS</a> | , /<a href="#dg_routines_3604229493_892289">AZIMUTHAL</a> | , /<a href="#dg_routines_3604229493_892299">CONIC</a> | , /<a href="#dg_routines_3604229493_892311">CYLINDRICAL</a> | , /<a href="#dg_routines_3604229493_892329">GNOMIC</a> | , /<a href="#dg_routines_3604229493_892321">GOODESHOMOLOSINE</a> | , /<a href="#dg_routines_3604229493_892337">HAMMER</a> | , /<a href="#dg_routines_3604229493_892345">LAMBERT</a> | , /<a href="#dg_routines_3604229493_892354">MERCATOR</a> | , /<a href="#dg_routines_3604229493_892370">MILLER_CYLINDRICAL</a> | , /<a href="#dg_routines_3604229493_892374">MOLLWEIDE</a> | , /<a href="#dg_routines_3604229493_892387">ORTHOGRAPHIC</a> | , /<a href="#dg_routines_3604229493_892398">ROBINSON</a> | , /<a href="#dg_routines_3604229493_892406">SATELLITE</a> | , /<a href="#dg_routines_3604229493_892420">SINUSOIDAL</a> | , /<a href="#dg_routines_3604229493_892429">STEREOGRAPHIC</a> | , /<a href="#dg_routines_3604229493_892438">TRANSVERSE_MERCATOR</a>&nbsp;]&nbsp;| [,&nbsp;<a href="#dg_routines_3604229493_892383">NAME</a>=<i>string</i>] ]</p>
+            <p class="Syntax"><b>Keywords—Map Characteristics:</b> [,&nbsp;/<a href="#dg_routines_3604229493_892451">ADVANCE</a>] [,&nbsp;<a href="#dg_routines_3604229493_892457">CHARSIZE</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892460">CLIP</a>] [,&nbsp;<a href="#dg_routines_3604229493_892467">COLOR</a>=<i>index</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892471">CONTINENTS</a> [,&nbsp;<a href="#dg_routines_3604229493_892474">CON_COLOR</a>=<i>index</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892504">HIRES</a>]] [,&nbsp;<a href="#dg_routines_3604229493_892477">E_CONTINENTS</a>=<i>structure</i>] [,&nbsp;<a href="#dg_routines_3604229493_892480">E_GRID</a>=<i>structure</i>] [,&nbsp;<a href="#dg_routines_3604229493_892484">E_HORIZON</a>=<i>structure</i>] [,&nbsp;<a href="#dg_routines_3604229493_892491">GLINESTYLE</a>={0 | 1 | 2 | 3 | 4 | 5}] [,&nbsp;<a href="#dg_routines_3604229493_892497">GLINETHICK</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892501">GRID</a>] [,&nbsp;/<a href="#dg_routines_3604229493_892507">HORIZON</a>] [,&nbsp;<a href="#dg_routines_3604229493_892513">LABEL</a>=<i>integer</i>] [,&nbsp;<a href="#dg_routines_3604229493_892516">LATALIGN</a>=<i>value</i>{0.0&nbsp;to&nbsp;1.0}] [,&nbsp;<a href="#dg_routines_3604229493_892522">LATDEL</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_892519">LATLAB</a>=<i>longitude</i>] [,&nbsp;<a href="#dg_routines_3604229493_892525">LONALIGN</a>=<i>value</i>{0.0&nbsp;to&nbsp;1.0}] [,&nbsp;<a href="#dg_routines_3604229493_892528">LONDEL</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_892531">LONLAB</a>=<i>latitude</i>] [,&nbsp;<a href="#dg_routines_3604229493_892534">MLINESTYLE</a>={0 | 1 | 2 | 3 | 4 | 5}] [,&nbsp;<a href="#dg_routines_3604229493_892575">MLINETHICK</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892578">NOBORDER</a>] [,&nbsp;/<a href="#dg_routines_3604229493_892581">NOERASE</a>] [,&nbsp;<a href="#dg_routines_3604229493_892587">REVERSE</a>={0&nbsp;|&nbsp;1&nbsp;|&nbsp;2&nbsp;|&nbsp;3}] [,&nbsp;<a href="#dg_routines_3604229493_892594">TITLE</a>=<i>string</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892597">USA</a>] [,&nbsp;<a href="#dg_routines_3604229493_892603">XMARGIN</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_892606">YMARGIN</a>=<i>value</i>] </p>
+            <p class="Syntax"><b>Keywords—Projection Parameters: </b>[,&nbsp;<a href="#dg_routines_3604229493_892612">CENTRAL_AZIMUTH</a>=<i>degrees_east_of_north</i>] [,&nbsp;<a href="#dg_routines_3604229493_892616">ELLIPSOID</a>=<i>array</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892624">ISOTROPIC</a>] [,&nbsp;<a href="#dg_routines_3604229493_892631">LIMIT</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_892637">SAT_P</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_892643">SCALE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_892647">STANDARD_PARALLELS</a>=<i>array</i>] </p>
+            <p class="Syntax"><b>Graphics Keywords:</b> [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316026">POSITION</a>=<i>[X<sub>0</sub></i>, <i>Y<sub>0</sub></i>, <i>X<sub>1</sub></i>, <i>Y<sub>1</sub></i><i>]</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315956">T3D</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316102">ZVALUE</a>=<i>value</i>{0 to 1}]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">P<sub>0lat</sub></h3>
+            <p>投影面の中心に対応付ける、地球の表面上の点の緯度です。緯度は赤道から北へ度単位で測り、<i>P</i><sub>0lat</sub>は-90°≤<i>P</i><sub>0lat</sub>≤ 90°の範囲である必要があります。</p>
+            <p><i>P</i><sub>0lat</sub>を設定しない場合、デフォルト値は0です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>（<a href="#dg_routines_3604229493_892631">LIMIT</a>キーワードで指定した）経度と緯度の範囲に点(0,0)が含まれない場合は、予期しない結果を避けるため、<i>P</i><i><sub>0lon</sub></i>と<i>P</i><i><sub>0lat</sub></i>引数を明示的に指定することをお勧めします。</p>
+            <h3 class="Argument">P<sub>0lon</sub></h3>
+            <p>地図投影法の中心に対応付ける、地球の表面上の点の経度です。経度はグリニッジ子午線から東へ度単位で測り、<i>P</i><sub>0lon</sub>は-180°≤<i>P</i><sub>0lon</sub>≤ 180°の範囲である必要があります。</p>
+            <p><i>P</i><sub>0lon</sub>を設定しない場合、デフォルト値は0です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>（<a href="#dg_routines_3604229493_892631">LIMIT</a>キーワードで指定した）経度と緯度の範囲に点(0,0)が含まれない場合は、予期しない結果を避けるため、<i>P</i><i><sub>0lon</sub></i>と<i>P</i><i><sub>0lat</sub></i>引数を明示的に指定することをお勧めします。</p>
+            <h3 class="Argument">Rot</h3>
+            <p><i>Rot</i>は、地球の中心と点(<i>P</i><sub>0lat</sub>, <i>P</i><sub>0lon</sub>)を結ぶ直線<i>L</i>の周りに北の方向を回転させる角度です。<i>Rot</i>は度単位で測り、直線<i>L</i>の周りの時計回りが正の方向です。<i>Rot</i>には-180°から180°の値を指定できます。</p>
+            <p>地図の中心が北極にある場合、北は<i>P</i><sub>0lon</sub> + 180°の方向です。原点が南極にある場合、北は<i>P</i><sub>0lon</sub>の方向です。</p>
+            <p><i>Rot</i>のデフォルト値は0度です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3><a name="dg_routines_3604229493_892272"></a><a name="dg_routines_3604229493_991321_Keywords_MAP_SET__"></a>投影法の種類のキーワード:</h3>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892275"></a><a name="dg_routines_3604229493_957265_Keywords_MAP_SET__"></a>AITOFF</h3>
+            <p>このキーワードを設定すると、エイトフ図法を選びます。</p>
+            <p>国際日付変更線を中心とするエイトフ図法は、次のコマンドで作成できます。</p>
+            <p class="Code">MAP_SET, 0, 180, /AITOFF, /GRID, /CONTINENTS, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE= 'Aitoff Projection'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892282"></a><a name="dg_routines_3604229493_887925_Keywords_MAP_SET__"></a>ALBERS</h3>
+            <p>このキーワードを設定すると、アルベルス正積円錐図法を選びます。標準緯線の緯度の指定については、<a href="#dg_routines_3604229493_892647">STANDARD_PARALLELS</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892289"></a><a name="dg_routines_3604229493_887931_Keywords_MAP_SET__"></a>AZIMUTHAL</h3>
+            <p>このキーワードを設定すると、正距方位図法を選びます。</p>
+            <p>LIMITキーワードを設定しない場合は、地球全体が<i>UV</i>平面に対応付けられます。</p>
+            <p class="Code">MAP_SET, /AZIMUTHAL, /ISOTROPIC, -90, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LONDEL=20, LATDEL=20, /CONTINENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/HORIZON, TITLE = 'Polar Azimuthal'</p>
+            <p>これにより、南極を中心とし、地球全体を示す投影法が作成されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>方位図法では、<i>UV</i>平面は地球に接します。接点は平面の中心に投影され、その緯度と経度はそれぞれ<i>P0lat</i>と<i>P0lon</i>です。<i>Rot</i>は、北とv軸の間の角度です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892299"></a><a name="dg_routines_3604229493_887934_Keywords_MAP_SET__"></a>CONIC</h3>
+            <p>このキーワードを設定すると、1本または2本の標準緯線を持つランベルト正角円錐図法を選びます。STANDARD_PARALLELSキーワードで、1本または2本の標準緯線の緯度を指定します。<a href="#dg_routines_3604229493_892647">STANDARD_PARALLELS</a>を参照してください。このキーワードは、ELLIPSOIDキーワードと一緒に使えます。</p>
+            <p>次のステートメントは、標準緯線を20度と60度とした北アメリカの地図（付属の図）を作成します。</p>
+            <p class="Code">MAP_SET, /CONIC, 40, -80, STANDARD_PARALLELS=[20,60], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/ISOTROPIC, LIMIT=[0, -260, 90, 100], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL=15, LONDEL=20, /CONTINENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE= 'Lambert’s Conic'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892311"></a><a name="dg_routines_3604229493_887940_Keywords_MAP_SET__"></a>CYLINDRICAL</h3>
+            <p>このキーワードを設定すると、正距円筒図法を選びます。円筒図法がデフォルトの地図投影法です。</p>
+            <p>次のコードを使って、簡単な正距円筒図法と、斜軸の正距円筒図法を作成します。</p>
+            <p class="Code">MAP_SET, /CYLINDRICAL, 0, 0, /GRID, /CONTINENTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Simple Cylindrical Equidistant'</p>
+            <p>次に、投影法を45°回転させます。</p>
+            <p class="Code">MAP_SET, /CYLINDRICAL, 0, 0, 45, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, /CONTINENT, /HORIZON, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Oblique Cylindrical Equidistant'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892321"></a><a name="dg_routines_3604229493_918601_Keywords_MAP_SET__"></a>GOODESHOMOLOSINE</h3>
+            <p>このキーワードを設定すると、グードのホモロサイン図法を選びます。この投影法の中心の緯度は、赤道（緯度0度）に固定されています。この投影法は、考案者の当初の意図どおり断裂しており、中心の経度を0に設定すると最もよく見えます。</p>
+            <p>次のステートメントで、グードのホモロサイン図法の例を作成しました。</p>
+            <p class="Code">MAP_SET, /GOODESHOMOLOSINE, 0, 0, /ISOTROPIC, /GRID, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;LATDEL=15, LONDEL=20, /HORIZON, E_CONTINENTS={FILL:1}, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Goode Homolosine'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892329"></a><a name="dg_routines_3604229493_887943_Keywords_MAP_SET__"></a>GNOMIC</h3>
+            <p>このキーワードを設定すると、心射図法を選びます。デフォルトのクリッピングが有効な場合、中心が赤道または極のいずれかにあるとき、この投影法は投影領域の中心から最大±60°の範囲を表示します。</p>
+            <p class="Code">MAP_SET, /GNOMIC, 40, -105, LIMIT = [20, -130, 70, -70], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/ISOTROPIC, /GRID, /CONTINENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Oblique Gnomonic'</p>
+            <p>この投影法は、緯度40度、経度–105度の点を中心としています。地図にする地球上の領域は、緯度20度から70度、経度–130度から–70度の間です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892337"></a><a name="dg_routines_3604229493_887946_Keywords_MAP_SET__"></a>HAMMER</h3>
+            <p>このキーワードを設定すると、ハンメル・エイトフ正積図法を選びます。</p>
+            <p>国際日付変更線を中心とするハンメル・エイトフ図法は、次のコマンドで作成できます。</p>
+            <p class="Code">MAP_SET, 0, 180, /HAMMER, /GRID, /CONTINENTS, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/HORIZON, TITLE= 'Hammer-Aitoff Projection'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892345"></a><a name="dg_routines_3604229493_887950_Keywords_MAP_SET__"></a>LAMBERT</h3>
+            <p>このキーワードを設定すると、ランベルト正積方位図法を選びます。</p>
+            <p>次のステートメントは、北半球を反時計回りに105度回転させ、大陸を単色で塗りつぶした投影法を作成します。</p>
+            <p class="Code">MAP_SET, /LAMBERT, 90, 0, -105, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL=20, LONDEL=20, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/CONTINENTS, E_CONTINENTS={FILL:1}, /HORIZON, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Polar Lambert'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892354"></a><a name="dg_routines_3604229493_887953_Keywords_MAP_SET__"></a>MERCATOR</h3>
+            <p>このキーワードを設定すると、メルカトル図法を選びます。この投影法では、投影法の極から±10°以内の領域は表示されないことに注意してください。</p>
+            <p>赤道を選んだ場合、極の周りのゆがみが大きいため、LIMITキーワードはデフォルトで[–80, –180, 80, 180]に設定されます。次のステートメントは、簡単なメルカトル図法を作成します。</p>
+            <p class="Code">MAP_SET, /MERCATOR, 0, 0, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, /CONTINENTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Simple Mercator'</p>
+            <p>地球の離心率が重要でない場合は、CENTRAL_AZIMUTHキーワードを90度に設定し、<i>Rot</i>で地図を90度回転させたメルカトル図法を使って、全球規模の横メルカトル図法（<a href="#dg_routines_3604229493_892438">TRANSVERSE_MERCATOR</a>を参照）を簡単に作成できます。たとえば、中央子午線を西経90度とし、赤道を中心とした、北アメリカと南アメリカを示す横メルカトル図法の地図を作成するには、次のステートメントを使います。</p>
+            <p class="Code">MAP_SET, /MERCATOR, 0, -75, 90, CENTRAL_AZIMUTH=90, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/ISOTROPIC, LIMIT= [32,-130, 70,-86, -5,-34, -58, -67], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL=15, LONDEL=15, /CONTINENTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Transverse Mercator'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892370"></a><a name="dg_routines_3604229493_887956_Keywords_MAP_SET__"></a>MILLER_CYLINDRICAL</h3>
+            <p>このキーワードを設定すると、ミラー図法を選びます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892374"></a><a name="dg_routines_3604229493_887959_Keywords_MAP_SET__"></a>MOLLWEIDE</h3>
+            <p>このキーワードを設定すると、モルワイデ図法を選びます。</p>
+            <p>LIMITキーワードを設定しない場合は、地球全体が平面に対応付けられます。次のステートメントは、斜軸のモルワイデ図法を作成します。</p>
+            <p class="Code">MAP_SET, /MOLLWEIDE, 45, 0, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL=20, LONDEL=20, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/HORIZON, E_CONTINENTS={FILL:1}, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='Oblique Mollweide'</p>
+            <p>投影法の中心が赤道上にないため、斜軸のメルカトル図法や正距円筒図法と同じように、緯線は直線になりません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892383"></a><a name="dg_routines_3604229493_958229_Keywords_MAP_SET__"></a>NAME</h3>
+            <p>使いたい投影法を示す文字列をこのキーワードに設定します。使える投影法の一覧は、<code>MAP_PROJ_INFO, PROJ_NAMES=names</code>で得られます。このキーワードは、個々の投影法のキーワードより優先されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892387"></a><a name="dg_routines_3604229493_887962_Keywords_MAP_SET__"></a>ORTHOGRAPHIC</h3>
+            <p>このキーワードを設定すると、正射図法を選びます。この投影法は、投影領域の中心から最大±90°の範囲を表示することに注意してください。</p>
+            <p>次のステートメントを使って、スペイン東部の上空を中心とし、縮尺7000万分の1の正射図法を作成します。</p>
+            <p class="Code">MAP_SET, /ORTHOGRAPHIC, 40, 0, SCALE=70e6, /CONTINENTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LONDEL=15, LATDEL=15, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Oblique Orthographic'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892398"></a><a name="dg_routines_3604229493_919362_Keywords_MAP_SET__"></a>ROBINSON</h3>
+            <p>このキーワードを設定すると、ロビンソン図法（擬円筒図法）を選びます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>形、大きさ、相対的な位置のバランスを正しく保つため、中央子午線は常に経度0度にしてください。</p>
+            <p>次のステートメントは、ロビンソン図法を作成します。</p>
+            <p class="Code">MAP_SET, /ROBINSON, 0, 0, /ISOTROPIC, /GRID, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/HORIZON, E_CONTINENTS={FILL:1}, TITLE='Robinson'</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892406"></a><a name="dg_routines_3604229493_887965_Keywords_MAP_SET__"></a>SATELLITE</h3>
+            <p>このキーワードを設定すると、衛星図法を選びます。衛星図法では、<i>P</i><sub>0Lat</sub>と<i>P</i><sub>0Lon</sub>は衛星直下点の緯度と経度を表します。さらに3つのパラメータ<i>P</i>、<i>Omega</i>、<i>Gamma</i>（SAT_Pキーワードに3要素のベクタとして指定）が必要です。それぞれの意味は次のとおりです。</p>
+            <ul>
+                <li><i>P</i>は、地球の中心から視点（カメラ）までの距離で、地球の半径を単位として表します。</li>
+                <li><i>Omega</i>は、カメラの下向きの傾きで、新しい水平からの角度を度単位で表します。<i>Gamma</i>と<i>Omega</i>がどちらも0の場合は、垂直透視図法になります。</li>
+                <li><i>Gamma</i>は、投影面の回転の角度で、北から時計回りに度単位で表します。このパラメータは、MAP_SETプロシージャの<i>Rot</i>引数と同じです。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>すべての経線と緯線は斜めの直線または弧になるため、LIMITキーワードには、地図の範囲を示す4つの点を表す8要素のベクタを指定する必要があります。地図の範囲を緯度/経度で表すと、単純な四角形ではなく、複雑な多角形になります。</p>
+            <p>例については、<a href="#dg_routines_3604229493_892670">投影法へのラベルと描画</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892420"></a><a name="dg_routines_3604229493_887971_Keywords_MAP_SET__"></a>SINUSOIDAL</h3>
+            <p>このキーワードを設定すると、サンソン図法（正弦曲線図法）を選びます。</p>
+            <p>MAP_SETプロシージャのパラメータ<i>P</i><sub>0Lat</sub>と<i>Rot</i>は0である必要があります。0でない場合は、エラーメッセージが出て、MAP_SETプロシージャはこれらのパラメータを両方とも0にリセットして続行します。デフォルトでは、<i>P</i><sub>0Lon</sub>（中心の経度）は0ですが、–180から180の間の任意の値に設定できます。LIMITキーワードが定義されていない場合は、地球全体が地図にする領域として選ばれます。</p>
+            <p>次のステートメントは、経度0度、緯度0度を中心とした、地球全体のサンソン図法の地図を作成します。</p>
+            <p class="Code">MAP_SET, /SINUSOIDAL, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/CONTINENTS, TITLE='Sinusoidal'</p>
+            <p class="Code">MAP_GRID, LONDEL=20, /HORIZON</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892429"></a><a name="dg_routines_3604229493_887974_Keywords_MAP_SET__"></a>STEREOGRAPHIC</h3>
+            <p>このキーワードを設定すると、平射図法を選びます。デフォルトのクリッピングが有効な場合、この投影法は投影領域の中心から最大±90°の範囲を表示することに注意してください。</p>
+            <p>次のステートメントは、平射図法を使って、経度–105度の赤道上を中心とした半球を描き、赤道平射図法の地図を作成します。</p>
+            <p class="Code">MAP_SET, /STEREOGRAPHIC, 0, -105, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL = 20, LONDEL = 20, /HORIZON, /CONTINENT, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Equatorial Stereographic'</p>
+            <p>LATDELとLONDELキーワードを20に設定しているため、緯線と経線は20度間隔になります。GRIDとCONTINENTキーワードで、グリッドと大陸を描くことを指定しています。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892438"></a><a name="dg_routines_3604229493_887977_Keywords_MAP_SET__"></a>TRANSVERSE_MERCATOR</h3>
+            <p>このキーワードを設定すると、横メルカトル図法を選びます。この図法は、UTM図法やガウス・クリューゲル図法とも呼ばれます。この投影法は、楕円体の形式とよく合います。デフォルトの楕円体は、Clarke 1866楕円体です。デフォルトの楕円体の特性を変更するには、<a href="#dg_routines_3604229493_892616">ELLIPSOID</a>を参照してください。</p>
+            <p>ロンドン付近を中心とし、縮尺1000万分の1のUTMの地図を作成するには、次のように入力します。</p>
+            <p class="Code">MAP_SET, /TRANSVERSE_MERCATOR, 51, 0, SCALE=10e6, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/GRID, LATDEL=2.5, LONDEL=2.5, /LABEL, LONLAB=48, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/CONTINENTS, E_CONT={COUNTRIES:1, COASTS:1}, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE='UTM Projection'</p>
+            <h3><a name="dg_routines_3604229493_892449"></a><a name="dg_routines_3604229493_887982_Keywords_MAP_SET__"></a>地図の特性のキーワード:</h3>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892451"></a><a name="dg_routines_3604229493_887984_Keywords_MAP_SET__"></a>ADVANCE</h3>
+            <p>このキーワードを設定し、画面に複数のプロットを表示するように（!P.MULTIを使って）設定している場合、IDLは自動的に次のプロットの位置に進みます。残っているプロットの位置がない場合、IDLは画面を消去して最初のプロットの位置を使います。このキーワードを設定せず、<a href="#dg_routines_3604229493_892581">NOERASE</a>も設定していない場合、IDLは常に画面を消去します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892457"></a><a name="dg_routines_3604229493_887987_Keywords_MAP_SET__"></a>CHARSIZE</h3>
+            <p>ラベルに使う文字のサイズです。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892460"></a><a name="dg_routines_3604229493_887990_Keywords_MAP_SET__"></a>CLIP</h3>
+            <p>このキーワードを設定すると、地図に固有のグラフィックスの手法で地図をクリッピングします。デフォルトでは、地図に固有のクリッピングを行います。クリッピングを無効にするには、CLIP=0を設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CLIPキーワードで制御するクリッピングは、地図自体にだけ適用されます。プロットウィンドウ内の一般的なクリッピングを無効にするには、システム変数!P.NOCLIP=1を設定する必要があります。詳細については、<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_370050">NOCLIP</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892467"></a><a name="dg_routines_3604229493_887997_Keywords_MAP_SET__"></a>COLOR</h3>
+            <p>プロットウィンドウでの、地図の枠のカラーインデックスです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892471"></a><a name="dg_routines_3604229493_888000_Keywords_MAP_SET__"></a>CONTINENTS</h3>
+            <p>このキーワードを設定すると、大陸の境界をプロットします。低解像度の地図データベースを使っている場合（HIRESキーワードを設定して<i>いない</i>場合）、CONTINENTSキーワードを設定すると、大陸、島、湖の輪郭が描かれます。高解像度の地図データベースを使っている場合（HIRESキーワードを設定して<i>いる</i>場合）、CONTINENTSキーワードを設定すると、大陸の輪郭だけが描かれます。高解像度の地図データベースで島と湖を描くには、MAP_CONTINENTSプロシージャのCOASTSキーワードを使います。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892474"></a><a name="dg_routines_3604229493_888003_Keywords_MAP_SET__"></a>CON_COLOR</h3>
+            <p>CONTINENTSを設定した場合の、大陸の輪郭のカラーインデックスです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892477"></a><a name="dg_routines_3604229493_888006_Keywords_MAP_SET__"></a>E_CONTINENTS</h3>
+            <p>MAP_CONTINENTSに渡す追加のキーワードを含む構造体を、このキーワードに設定します。たとえば、大陸を塗りつぶすには、MAP_CONTINENTSのFILLキーワードを1に設定します。MAP_SETで大陸を塗りつぶすには、E_CONTINENTS={FILL:1}と指定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892480"></a><a name="dg_routines_3604229493_888009_Keywords_MAP_SET__"></a>E_GRID</h3>
+            <p>MAP_GRIDに渡す追加のキーワードを含む構造体を、このキーワードに設定します。たとえば、緯線と経線のグリッドで1本おきにラベルを付けるには、MAP_GRIDのLABELキーワードを2に設定します。MAP_SETで同じことをするには、E_GRID={LABEL:2}と指定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892484"></a><a name="dg_routines_3604229493_888013_Keywords_MAP_SET__"></a><a name="dg_routines_3604229493_36701"></a>E_HORIZON</h3>
+            <p>HORIZONキーワードの修飾子として設定する追加のキーワードを含む構造体を、このキーワードに設定します。</p>
+            <h4>例</h4>
+            <p>球をカラーインデックス3で塗りつぶした平射図法の地図を描くには、次のように入力します。</p>
+            <p class="Code">MAP_SET, 0, 0, /STEREO, /HORIZON, /ISOTROPIC, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;E_HORIZON={FILL:1, COLOR:3}</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892491"></a><a name="dg_routines_3604229493_888019_Keywords_MAP_SET__"></a>GLINESTYLE</h3>
+            <p>緯線と経線のグリッドを描くのに使う線種のインデックスを、このキーワードに設定します。使える線種の一覧については、<a href="map_continents_procedure.html">MLINESTYLE</a>を参照してください。デフォルトは1で、点線のグリッドを描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892497"></a><a name="dg_routines_3604229493_888025_Keywords_MAP_SET__"></a>GLINETHICK</h3>
+            <p>GRIDキーワードを設定した場合に描くグリッド線の太さを、このキーワードに設定します。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892501"></a><a name="dg_routines_3604229493_949681_Keywords_MAP_SET__"></a>GRID</h3>
+            <p>このキーワードを設定すると、緯線と経線のグリッドを描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892504"></a><a name="dg_routines_3604229493_888031_Keywords_MAP_SET__"></a>HIRES</h3>
+            <p>このキーワードを設定すると、大陸を描くときに高解像度の大陸の輪郭を使います。このキーワードは、CONTINENTSキーワードも設定した場合にだけ効果があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892507"></a><a name="dg_routines_3604229493_888034_Keywords_MAP_SET__"></a>HORIZON</h3>
+            <p>このキーワードを設定すると、使っている投影法で可能な場合に、地平線を描きます。地平線は、球の境界を示します。ほかのオプションについては、<a href="#dg_routines_3604229493_892484">E_HORIZON</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892513"></a><a name="dg_routines_3604229493_918537_Keywords_MAP_SET__"></a>LABEL</h3>
+            <p>このキーワードを設定すると、緯線と経線に、対応する緯度と経度のラベルを付けます。このキーワードに整数を設定すると、LABEL本ごとにグリッド線にラベルが付きます（つまり、LABEL=3の場合は3本ごとにラベルが付きます）。ラベルを付けるグリッド線を決める開始点は、緯度または経度（-180～180）の最小値です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892516"></a><a name="dg_routines_3604229493_888043_Keywords_MAP_SET__"></a>LATALIGN</h3>
+            <p>緯度のラベルのテキストのベースラインの揃え方です。0.0は左揃え、1.0は右揃え、0.5は中央揃えです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892519"></a><a name="dg_routines_3604229493_888046_Keywords_MAP_SET__"></a>LATLAB</h3>
+            <p>緯度のラベルを置く経度です。デフォルトは地図の中心の経度です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892522"></a><a name="dg_routines_3604229493_888049_Keywords_MAP_SET__"></a>LATDEL</h3>
+            <p>MAP_GRIDプロシージャで描く緯線の間隔（度単位）を、このキーワードに設定します。このキーワードを設定しない場合は、現在の地図投影法から適切な値が決まります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892525"></a><a name="dg_routines_3604229493_888052_Keywords_MAP_SET__"></a>LONALIGN</h3>
+            <p>経度のラベルのテキストのベースラインの揃え方です。0.0は左揃え、1.0は右揃え、0.5は中央揃えです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892528"></a><a name="dg_routines_3604229493_888055_Keywords_MAP_SET__"></a>LONDEL</h3>
+            <p>MAP_GRIDプロシージャで描く経線の間隔（度単位）を、このキーワードに設定します。このキーワードを設定しない場合は、現在の地図投影法から適切な値が決まります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892531"></a><a name="dg_routines_3604229493_888058_Keywords_MAP_SET__"></a>LONLAB</h3>
+            <p>経度のラベルを置く緯度です。デフォルトは地図の中心の緯度です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892534"></a><a name="dg_routines_3604229493_888061_Keywords_MAP_SET__"></a>MLINESTYLE</h3>
+            <p>大陸の境界に使う線種のインデックスです。線種は下の表で説明しています。デフォルトは0（実線）です。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>インデックス</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>線種</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>実線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>点線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>破線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>一点鎖線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>一点鎖線</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>長い破線</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892575"></a><a name="dg_routines_3604229493_888101_Keywords_MAP_SET__"></a>MLINETHICK</h3>
+            <p>大陸の境界に使う線の太さです。デフォルトは2です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892578"></a><a name="dg_routines_3604229493_958173_Keywords_MAP_SET__"></a>NOBORDER</h3>
+            <p>このキーワードを設定すると、地図の周りに枠を描きません。地図はプロット領域全体を占めます。NOBORDERを指定<i>しない</i>場合は、地図と枠の間に、プロット領域の1%の余白が置かれます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892581"></a><a name="dg_routines_3604229493_888107_Keywords_MAP_SET__"></a>NOERASE</h3>
+            <p>このキーワードを設定すると、IDLは地図投影法を設定する前に画面を消去しません。デフォルトでは画面を消去します。<a href="#dg_routines_3604229493_892451">ADVANCE</a>を設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892587"></a><a name="dg_routines_3604229493_888110_Keywords_MAP_SET__"></a>REVERSE</h3>
+            <p>X軸とY軸の一方または両方を反転させるには、このキーワードに次のいずれかの値を設定します。</p>
+            <ul>
+                <li>0 = 反転しない（デフォルト）</li>
+                <li>1 = Xを反転</li>
+                <li>2 = Yを反転</li>
+                <li>3 = 両方を反転</li>
+            </ul>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892594"></a><a name="dg_routines_3604229493_958298_Keywords_MAP_SET__"></a>TITLE</h3>
+            <p>地図のメインタイトルを含む文字列です。タイトルは、地図のウィンドウの上の中央に表示されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892597"></a><a name="dg_routines_3604229493_888113_Keywords_MAP_SET__"></a>USA</h3>
+            <p>このキーワードを設定すると、米国の各州の境界を描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892603"></a><a name="dg_routines_3604229493_958356_Keywords_MAP_SET__"></a>XMARGIN</h3>
+            <p>地図と画面の枠の間の垂直方向の余白を文字単位で指定する、スカラまたは2要素のベクタです。スカラを指定した場合は、地図の両側に同じ余白が使われます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892606"></a><a name="dg_routines_3604229493_888119_Keywords_MAP_SET__"></a>YMARGIN</h3>
+            <p>地図と画面の枠の間の水平方向の余白を文字単位で指定する、スカラまたは2要素のベクタです。スカラを指定した場合は、地図の上下に同じ余白が使われます。</p>
+            <h3><a name="dg_routines_3604229493_892610"></a><a name="dg_routines_3604229493_888121_Keywords_MAP_SET__"></a><a name="dg_routines_3604229493_888121_PageTOC_MAP_SET_"></a>投影法のパラメータのキーワード:</h3>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892612"></a><a name="dg_routines_3604229493_888123_Keywords_MAP_SET__"></a>CENTRAL_AZIMUTH</h3>
+            <p>中心の方位角の角度を、北から東回りの度単位でこのキーワードに設定します。このキーワードは、円筒図法、メルカトル図法、ミラー図法、モルワイデ図法、サンソン図法で使えます。デフォルトは0度です。極は、<i>Rot</i>引数で指定するように、北から反時計回りにCENTRAL_AZIMUTH度の方位角に置かれます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892616"></a><a name="dg_routines_3604229493_888127_Keywords_MAP_SET__"></a>ELLI<a name="dg_routines_3604229493_18592"></a>PSOID</h3>
+            <p>横メルカトル図法またはランベルト円錐図法の楕円体を定義する、3要素の配列[<i>a</i>, <i>e</i><sup>2</sup>, <i>k</i><sub>0</sub>]をこのキーワードに設定します。</p>
+            <ul>
+                <li><i>a</i>: 赤道半径（メートル単位。<i>a</i>は0より大きい必要がある）</li>
+                <li><i>e</i><sup>2</sup>: 離心率の2乗。<i>e</i><sup>2</sup>= 2 * <i>f</i> - <i>f</i><sup>2</sup>で、<i>f</i> = 1 - <i>b</i>/<i>a</i>（<i>a</i>: 赤道半径、<i>b</i>: 極半径。単位はメートル）。<i>e</i><sup>2</sup>は0以上1未満である必要があります。</li>
+                <li><i>k</i><sub>0</sub>: 中央子午線上の縮尺</li>
+            </ul>
+            <p>デフォルトは、Clarke 1866楕円体の[6378206.4,&nbsp;0.00676866,&nbsp;0.9996]です。</p>
+            <p>このキーワードは、CONICまたはTRANSVERSE_MERCATORキーワードと一緒に使えます。CONICでELLIPSOIDを指定しない場合は、正規化した半径1.0の球が使われます。TRANSVERSE_MERCATORでELLIPSOIDを指定しない場合、デフォルトはClarke 1866楕円体の[6378206.4, 0.00676866, 0.9996]です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892624"></a><a name="dg_routines_3604229493_888134_Keywords_MAP_SET__"></a>ISOTROPIC</h3>
+            <p>このキーワードを設定すると、X方向とY方向の縮尺が同じ地図を作成します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>X軸とY軸は等方的にスケーリングされたうえで、POSITIONキーワードで定義した矩形の中に収まるように配置されます。どちらかの軸が短くなる場合があります。詳しくは<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316026">POSITION</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892631"></a><a name="dg_routines_3604229493_888141_Keywords_MAP_SET__"></a>LIMIT</h3>
+            <p>地図の範囲を指定する、4要素または8要素のベクタです。</p>
+            <p>4要素のベクタの場合、LIMITは[<i>Lat<sub>min</sub></i>, <i>Lon<sub>min</sub></i>, <i>Lat<sub>max</sub></i>, <i>Lon<sub>max</sub></i>]の形で、地図にする領域の境界を指定します。(<i>Lat<sub>min</sub></i>, <i>Lon<sub>min</sub></i>)と(<i>Lat<sub>max</sub></i>, <i>Lon<sub>max</sub></i>)は、領域の境界上で互いに対角にある2点の緯度と経度です。</p>
+            <p>より複雑な領域や投影法の場合は、8要素のベクタを使います。LIMITは[<i>Lat<sub>0</sub></i><i>, Lon<sub>0</sub></i><i>, Lat<sub>1</sub></i><i>, Lon<sub>1</sub></i><i>, Lat<sub>2</sub></i><i>, Lon<sub>2</sub></i><i>, Lat<sub>3</sub></i><i>, Lon<sub>3</sub></i>]の形になります。これらの4組の緯度/経度は、それぞれ地図の範囲の左、上、右、下の辺上の4つの点を表します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LIMITの経度の範囲が180度以下の場合、地図のクリッピングは変換の前に緯度/経度の座標で行われます。経度の範囲が180度より大きい場合、地図のクリッピングは変換の後にデカルト座標で行われます。円筒図法以外の投影法では、デカルト座標への変換の後にクリッピングを行うと、LIMITで指定した範囲の外にある緯度/経度の点の一部がクリッピングされないことがあります。これは、変換後の緯度/経度の点がデカルト座標のクリッピングの長方形の内側に入る場合に起こります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892637"></a><a name="dg_routines_3604229493_888146_Keywords_MAP_SET__"></a>SAT_P</h3>
+            <p>SATELLITE投影法を使う場合に指定する必要がある、3つのパラメータ<i>P</i>、<i>Omega</i>、<i>Gamma,</i>を含む3要素のベクタです。それぞれの意味は次のとおりです。</p>
+            <ul>
+                <li><i>P</i>は、地球の中心から視点（カメラ）までの距離で、地球の半径を単位として表します。</li>
+                <li><i>Omega</i>は、カメラの下向きの傾きで、新しい水平からの角度を度単位で表します。<i>Gamma</i>と<i>Omega</i>がどちらも0の場合は、垂直透視図法になります。</li>
+                <li><i>Gamma</i>は、地球の回転の角度で、北から時計回りに度単位で表します。このパラメータは、<i>Rot</i>引数と同じです。</li>
+            </ul>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892643"></a><a name="dg_routines_3604229493_958134_Keywords_MAP_SET__"></a>SCALE</h3>
+            <p>このキーワードを設定すると、1:<i>scale</i>の比率に設定した縮尺で、等方性の地図を作成します。SCALEを指定しない場合、地図はウィンドウに合わせられます。全球の地図の一般的な縮尺は、1:1億から1:2億の比率です。大陸の場合、一般的な縮尺はおよそ1:5000万の比率です。たとえば、<code>SCALE=100E6</code>と指定すると、地図の中心の縮尺は1:1億になり、これは1インチが1578マイル（1 cmが1000 km）に当たる比率です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892647"></a><a name="dg_routines_3604229493_888156_Keywords_MAP_SET__"></a>STAND<a name="dg_routines_3604229493_14132"></a>ARD_PARALLELS</h3>
+            <p>円錐図法の1本または2本の標準緯線をそれぞれ定義する、1要素または2要素の配列をこのキーワードに設定します。</p>
+            <h2 class="API">例</h2>
+            <p>球をカラーインデックス3で塗りつぶした平射図法の地図を描くには、次のようにします。</p>
+            <p class="Code">MAP_SET, 0, 0, /STEREO, /HORIZON, /ISOTROPIC, $<br>&nbsp;&nbsp;&nbsp;E_HORIZON={FILL:1, COLOR:3}</p>
+            <h3><a name="dg_routines_3604229493_892670"></a><a name="dg_routines_3604229493_10840"></a>投影法へのラベルと描画</h3>
+            <p>衛星図法へのラベルとベクトルの描画。</p>
+            <p class="Code">MAP_SET, /SATELLITE, SAT_P=[1.0251, 55, 150], 41.5, -74., $<br>&nbsp;&nbsp;&nbsp;/ISOTROPIC, /HORIZON, $<br>&nbsp;&nbsp;&nbsp;LIMIT=[39, -74, 33, -80, 40, -77, 41,-74], $<br>&nbsp;&nbsp;&nbsp;/CONTINENTS, TITLE='Satellite / Tilted Perspective'<br>; Set up the satellite projection:<br>MAP_GRID, /LABEL, LATLAB=-75, LONLAB=39, LATDEL=1, LONDEL=1<br>; Get North vector:<br>p = convert_coord(-74.5, [40.2, 40.5], /TO_NORM)<br>; Draw North arrow:<br>ARROW, p(0,0), p(1,0), p(0,1), p(1,1), /NORMAL<br>XYOUTS, -74.5, 40.1, 'North', ALIGNMENT=0.5</p>
+            <p>付属の図の地図は、前のコードで作成したものです。ニューヨーク州ニューバーグの上空約160 kmから、米国の東海岸を示しています。</p>
+            <p>
+                <img src="../img/fe1650d3dfefa633.gif" style="margin-left: 5.99976px;margin-right: 26.25047px;margin-bottom: 1.499756px;" alt="">
+            </p>
+            <p>この衛星図法のパラメータは次のとおりです。</p>
+            <ul>
+                <li>投影法の中心 = 北緯41.5度、西経74度</li>
+                <li><i>P</i>（高度） = 1.025 = (1.0 + 160 / 6371km)</li>
+                <li><i>Gamma</i>（投影面の回転） = 150度</li>
+                <li><i>Omega</i>（投影面の傾き） = 55度</li>
+                <li>8要素のLIMITキーワードの配列は、それぞれ地図の下、左、上、右の点の緯度/経度の位置を指定します。</li>
+                <li>HORIZONキーワードで地平線を描きます。</li>
+            </ul>
+            <h3><a name="dg_routines_3604229493_892693"></a>地図へのデータの表示: MAP_SETでのCONTOURの使用</h3>
+            <p>PLOT、OPLOT、PLOTS、XYOUTS、CONTOURの各プロシージャを使うと、MAP_SET、MAP_GRID、MAP_CONTINENTSルーチンで作成した地図の上に、地理的なデータを表示して注記できます。MAP_IMAGEプロシージャを使うと、規則的な格子の画像を地図投影法に合わせて変形できます。</p>
+            <p>次の簡単な例では、モルワイデ図法の地図投影法の上に、次に極平射図法の上に、CONTOURプロットを作成します。結果の地図を下に示します。</p>
+            <p>
+                <img src="../img/3f0961fd68646fed.gif" style="margin-left: 10.49976px;margin-top: 5.99976px;margin-right: 11.25073px;margin-bottom: 6.000484px;" alt="">
+            </p>
+            <p>まず、モルワイデ図法のプロットを作成します。</p>
+            <p class="Code">; Make a 10 degree latitude/longitude grid covering the Earth:<br>lat = REPLICATE(10., 37) # FINDGEN(19) - 90.<br>lon = FINDGEN(37) # REPLICATE(10, 19)<br>; Convert lat and lon to Cartesian coordinates:<br>X = COS(!DTOR * lon) * COS(!DTOR * lat)<br>Y = SIN(!DTOR * lon) * COS(!DTOR * lat)<br>Z = SIN(!DTOR * lat)<br>; Create the function to be plotted, set it equal<br>; to the distance squared from (1,1,1):<br>F = (X-1.)^2 + (Y-1.)^2 + (Z-1.)^2<br><br>; Create a plotting window<br>WINDOW, 0, TITLE='Mollweide Contour'<br><br>MAP_SET, /MOLLWEIDE, 0, 0, /ISOTROPIC, $<br>&nbsp;&nbsp;&nbsp;/HORIZON, /GRID, /CONTINENTS, $<br>&nbsp;&nbsp;&nbsp;TITLE='Mollweide Contour'<br>CONTOUR, F, lon, lat, NLEVELS=7, $<br>&nbsp;&nbsp;&nbsp;/OVERPLOT, /DOWNHILL, /FOLLOW</p>
+            <p>次に、平射図法のプロットを作成します。</p>
+            <p class="Code">; Create another plotting window<br>WINDOW, 1, TITLE='Stereographic Contour'<br><br>; Fill the contours over the northern hemisphere and<br>; display in a polar sterographic projection:<br>MAP_SET, /STEREO, 90, 0, $<br>&nbsp;&nbsp;&nbsp;/ISOTROPIC, /HORIZON, E_HORIZON={FILL:0}, $<br>&nbsp;&nbsp;&nbsp;TITLE='Stereographic Contour'<br>; Display points in the northern hemisphere only:<br>CONTOUR, F(*,10:*), lon(*,10:*), lat(*,10:*), $<br>&nbsp;&nbsp;&nbsp;/OVERPLOT, /FILL, NLEVELS=5<br>MAP_GRID, /LABEL, COLOR=255<br>MAP_CONTINENTS, COLOR=255</p>
+            <h4>制限事項</h4>
+            <p>半球より広い範囲を覆う地図の上で等高線や多角形を塗りつぶすと、正しくない結果になります。これは、ある領域を囲む多角形と、その領域の外側の球面全体を囲む多角形とを区別できないためです。また、半球より広い範囲を覆う球面上の多角形については、時計回りかどうかを判定できないためです。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="map_continents_procedure.html">MAP_CONTINENTS Procedure</a>, <a href="mapgrid.html">MAPGRID</a>, <a href="map_image.html">MAP_IMAGE</a>, <a href="map_proj_init.html">MAP_PROJ_INIT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAP_SET_Procedure.html">https://www.nv5geospatialsoftware.com/docs/MAP_SET_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAP_SET_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

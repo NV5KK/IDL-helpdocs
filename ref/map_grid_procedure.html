@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP_GRID Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAP_GRID_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAP_GRID_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAP_GRID Procedure</h1>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このルーチンの機能を再現し、対話的なインタフェースも備えた<a href="mapgrid.html">MAPGRID</a>関数を参照してください。</p>
+            <p>MAP_GRIDプロシージャは、地図投影法の上に、緯線と経線からなる経緯線（グリッド線）を描きます。</p>
+            <p>MAP_STRUCTUREキーワードを使うと、UV（デカルト）座標に直接描画できます。それ以外の場合は、MAP_GRIDの前にMAP_SETを呼び出して、投影法の種類、投影法の中心、極の回転、地理的な範囲を設定しておく必要があります。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_884155"></a>例</h2>
+            <p>次の例では、正射図法を作成し、ラベルを付ける緯度を決めて、テキストのラベルを付けます。テキストのラベルは、地図投影法の向きに合わせて回転されることに注意してください。</p>
+            <p class="Code">; Set up an orthographic projection:<br><br>MAP_SET, /ORTHO, 10, 20, 30, /ISOTROPIC, /CONTINENTS, /HORIZON<br><br>; Define latitudes of interest:<br><br>lats = [ -80, -45, -30, -20, 0, 15, 27, 35, 45, 55, 75]<br><br>; Create string equivalents of latitudes:<br><br>latnames = strtrim(lats, 2)<br><br>; Label the equator:<br><br>latnames(where(lats eq 0)) = 'Equator'<br><br>; Draw the grid:<br><br>MAP_GRID, LABEL=2, LATS=lats, LATNAMES=latnames, LATLAB=7, $<br><br>&nbsp;&nbsp;&nbsp;LONLAB=-2.5, LONDEL=20, LONS=-15, ORIENTATION=-30</p>
+            <p>次の例では、MAP_STRUCTUREキーワードを使って、MAP_SETで!MAPの変換を設定せずに、UV（デカルト）座標でグリッド線を描きます。</p>
+            <p class="Code">; GCTP Polar stereographic projection<br>mapStruct = MAP_PROJ_INIT(106, LIMIT=[0,-180,90,180], $<br>&nbsp;&nbsp;&nbsp;CENTER_LATITUDE=90)<br><br>; Create a plot window using the UV Cartesian range.<br>PLOT, mapStruct.uv_box[[0,2]],mapStruct.uv_box[[1,3]], $<br>&nbsp;&nbsp;&nbsp;/NODATA, /ISOTROPIC, XSTYLE=1, YSTYLE=1<br><br>MAP_CONTINENTS, MAP_STRUCTURE=mapStruct<br>MAP_GRID, MAP_STRUCTURE=mapStruct</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">MAP_GRID [,&nbsp;/<a href="#dg_routines_3604229493_884049">BOX_AXES</a> | [,&nbsp;<a href="#dg_routines_3604229493_884060">CLIP_TEXT</a>=0] [,&nbsp;<a href="#dg_routines_3604229493_884087">LATALIGN</a>=<i>value</i>{0.0 to 1.0}] [,&nbsp;<a href="#dg_routines_3604229493_884106">LONALIGN</a>=<i>value</i>{0.0 to 1.0}] [,&nbsp;<a href="#dg_routines_3604229493_884093">LATLAB</a>=<i>longitude</i>] [,&nbsp;<a href="#dg_routines_3604229493_884112">LONLAB</a>=<i>latitude</i>] [,&nbsp;<a href="#dg_routines_3604229493_884134">ORIENTATION</a>=<i>clockwise_degrees_from_horiz</i>]] <br>[,&nbsp;<a href="#dg_routines_3604229493_884053">CHARSIZE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_884063">COLOR</a>=<i>index</i>] [,&nbsp;/<a href="#dg_routines_3604229493_884066">FILL_HORIZON</a>] [,&nbsp;<a href="#dg_routines_3604229493_884069">GLINESTYLE</a>={0 | 1 | 2 | 3 | 4 | 5}] [,&nbsp;<a href="#dg_routines_3604229493_884075">GLINETHICK</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_884078">HORIZON</a>] [,&nbsp;<a href="#dg_routines_3604229493_884081">INCREMENT</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_884084">LABEL</a>=<i>integer</i>] [,&nbsp;<a href="#dg_routines_3604229493_884090">LATDEL</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_884096">LATNAMES</a>=<i>array</i>, <a href="#dg_routines_3604229493_884101">LATS</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_884109">LONDEL</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_884115">LONNAMES</a>=<i>array</i>, <a href="#dg_routines_3604229493_884120">LONS</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_884125">MAP_STRUCTURE</a>=<i>structure</i>] [,&nbsp;/<a href="#dg_routines_3604229493_884131">NO_GRID</a>]</p>
+            <p class="Syntax"><b>Graphics Keywords:</b> [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315956">T3D</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316102">ZVALUE</a>=<i>value</i>{0 to 1}]</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884049"></a>BOX_AXES</h3>
+            <p>このキーワードを設定すると、地図のプロットにボックス形式の軸を作成します。緯線はボックスの左右の辺と、経線はボックスの上下の辺と交わります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デバイス（ハードウェア）フォントを使っている場合、このキーワードで生成したラベルが正しく表示されないことがあります。代わりにTrueTypeフォントやベクトルフォントを使うことを検討してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884053"></a>CHARSIZE</h3>
+            <p>ラベルに使う文字のサイズをこのキーワードに設定します。デフォルトは1です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デバイス（ハードウェア）フォントを使っている場合、このキーワードは効果がありません。ハードウェアフォントを使うときの文字のサイズは、<a href="device_procedure.html">DEVICE Procedure</a>のFONTSIZEキーワードで指定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884060"></a>CLIP_TEXT</h3>
+            <p>このキーワードを0に設定すると、テキストのラベルのクリッピングを無効にします。デフォルトでは、テキストのラベルはクリッピングされます。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884063"></a>COLOR</h3>
+            <p>グリッド線のカラーインデックスをこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884066"></a>FILL_HORIZON</h3>
+            <p>このキーワードを設定すると、現在の地図の地平線の内側を塗りつぶします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884069"></a>GLINESTYLE</h3>
+            <p>設定した場合は、緯線と経線のグリッドを描く線種です。使える線種の一覧については、<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_331728">LINESTYLE</a>を参照してください。デフォルトのインデックスは1で、点線を描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884075"></a>GLINETHICK</h3>
+            <p>グリッド線の太さをこのキーワードに設定します。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884078"></a>HORIZON</h3>
+            <p>このキーワードを設定すると、現在の地図の地平線を描きます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884081"></a>INCREMENT</h3>
+            <p>経緯線の点の間隔をこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884084"></a>LABEL </h3>
+            <p>このキーワードを設定すると、緯線と経線に、対応する緯度と経度のラベルを付けます。このキーワードに整数を設定すると、LABEL本ごとにグリッド線にラベルが付きます（つまり、LABEL=3の場合は3本ごとにラベルが付きます）。LATSまたはLONSキーワードに1つの値を設定した場合を除き、ラベルを付けるグリッド線を決める開始点は、緯度または経度（-180～180）の最小値です。LATSまたはLONSキーワードに1つの値を設定した場合は、LATSまたはLONSの値が開始点になります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884087"></a>LATALIGN</h3>
+            <p>このキーワードは、緯度のラベルのテキストのベースラインの揃え方を制御します。0.0は左揃え、1.0は右揃え、0.5は中央揃えです。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884090"></a>LATDEL</h3>
+            <p>グリッドの緯線の間隔（度単位）をこのキーワードに設定します。このキーワードを設定しない場合は、現在の地図投影法から適切な値が決まります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884093"></a>LATLAB</h3>
+            <p>緯度のラベルを置く経度です。デフォルトは地図の中心の経度です。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884096"></a>LATNAMES</h3>
+            <p>緯度のラベルに使う名前を指定する配列を、このキーワードに設定します。デフォルトでは、この配列は度単位で自動的に生成されます。LATNAMESの配列は、文字列型か、いずれか1つの数値型にします。型を混在させないでください。</p>
+            <p>LATNAMESを指定する場合は、LATSキーワードも指定する必要があります。2つの配列の要素数は同じでなくてもかまいません。LATNAMESの配列の要素がLATSの配列より多い場合、余分なLATNAMESは無視されます。LATSの配列の要素がLATNAMESの配列より多い場合、足りない緯度のラベルには度単位のラベルが自動的に付きます。</p>
+            <p>LATNAMESキーワードは、LATSキーワードに1つの値を設定した場合にも使えます。この場合、最初のラベルは指定した緯度に使われ、以降の名前は北側の次の緯線に順に置かれます。必要に応じて地球を一周します。表示される緯度のグリッド線の数はさまざまな要因で決まるため、LATNAMESを1つのLATSの値と組み合わせて使う場合は注意してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884101"></a>LATS</h3>
+            <p>線を描く（必要に応じてラベルも付ける）緯度の、1つ以上の要素を持つベクタをこのキーワードに設定します。LATSを省略した場合は、（省略可能な）LATDELキーワードの値に基づいて、適切な緯度が生成されます。LATSに1つの値を設定した場合は、その緯度と、自動的に生成された一連の緯度が描かれます（必要に応じてラベルも付きます）。自動的に生成される緯度の値は、地図の範囲にわたって次のようになります。</p>
+            <p class="Code">[...,LATS-LATDEL,LATS,LATS+LATDEL,...] </p>
+            <p>LATSが1つの値の場合、その値がラベルを付ける開始点になります（LABELキーワードを参照してください）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884106"></a>LONALIGN</h3>
+            <p>このキーワードは、経度のラベルのテキストのベースラインの揃え方を制御します。0.0は左揃え、1.0は右揃え、0.5は中央揃えです。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884109"></a>LONDEL</h3>
+            <p>グリッドの経線の間隔（度単位）をこのキーワードに設定します。このキーワードを設定しない場合は、現在の地図投影法から適切な値が決まります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884112"></a>LONLAB</h3>
+            <p>経度のラベルを置く緯度です。デフォルトは地図の中心の緯度です。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884115"></a>LONNAMES</h3>
+            <p>経度のラベルに使う名前を指定する配列を、このキーワードに設定します。デフォルトでは、この配列は度単位で自動的に生成されます。LONNAMESの配列は、文字列型か、いずれか1つの数値型にします。型を混在させないでください。</p>
+            <p>LONNAMESを指定する場合は、LONSキーワードも指定する必要があります。2つの配列の要素数は同じでなくてもかまいません。LONNAMESの配列の要素がLONSの配列より多い場合、余分なLONNAMESは無視されます。LONSの配列の要素がLONNAMESの配列より多い場合、足りない経度のラベルには度単位のラベルが自動的に付きます。</p>
+            <p>LONNAMESキーワードは、LONSキーワードに1つの値を設定した場合にも使えます。この場合、最初のラベルは指定した経度に使われ、以降の名前は東側の次の経線に順に置かれます。必要に応じて地球を一周します。表示される経度のグリッド線の数はさまざまな要因で決まるため、LONNAMESを1つのLONSの値と組み合わせて使う場合は注意してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884120"></a>LONS</h3>
+            <p>線を描く（必要に応じてラベルも付ける）経度の、1つ以上の要素を持つベクタをこのキーワードに設定します。LONSを省略した場合は、（省略可能な）LONDELキーワードの値に基づいて、適切な経度が生成されます。LONSに1つの値を設定した場合は、その経度と、自動的に生成された一連の経度が描かれます（必要に応じてラベルも付きます）。自動的に生成される経度の値は、地図の範囲にわたって次のようになります。</p>
+            <p class="Code">[...,LONS-LONDEL,LONS,LONS+LONDEL,...] </p>
+            <p>LONSが1つの値の場合、その値がラベルを付ける開始点になります（LABELキーワードを参照してください）。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884125"></a>MAP_STRUCTURE</h3>
+            <p><a href="map_proj_init.html">MAP_PROJ_INIT</a>が返す!MAP構造体を、このキーワードに設定します。このキーワードを設定すると、!MAPシステム変数は無視され、グリッド線はUV（デカルト）座標で描かれます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884131"></a>NO_GRID</h3>
+            <p>ラベルだけを描き、グリッド線を描かない場合は、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_884134"></a>ORIENTATION</h3>
+            <p>ラベルを回転させる、水平から（時計回りの）角度を度単位でこのキーワードに設定します。BOX_AXESキーワードを設定した場合、このキーワードは無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デバイス（ハードウェア）フォントを使っている場合、このキーワードは効果がありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>MAP_STRUCTUREキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="map_continents_procedure.html">MAP_CONTINENTS Procedure</a>, <a href="map_image.html">MAP_IMAGE</a>, <a href="map_patch.html">MAP_PATCH</a>, <a href="map_proj_init.html">MAP_PROJ_INIT</a>, <a href="map_set_procedure.html">MAP_SET Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAP_GRID_Procedure.html">https://www.nv5geospatialsoftware.com/docs/MAP_GRID_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAP_GRID_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

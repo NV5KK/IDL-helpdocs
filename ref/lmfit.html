@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMFIT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/L/LMFIT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LMFIT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="L_826528365_831031"></a><a name="L_826528365_38447"></a>LMFIT </h1>
+            <p>LMFIT関数は、任意の数のパラメータを持つ関数に対して、非線形の最小2乗フィッティングを行います。LMFITは、最急降下法と逆ヘッセ行列による関数のフィッティング手法を組み合わせた、レーベンバーグ・マーカート法を使います。関数は、任意の非線形関数でかまいません。</p>
+            <p>反復は、3回続けてカイ二乗値の変化が指定した許容値以下になるか、反復の回数が最大値に達するまで行われます。LMFIT関数は、関数のフィッティングで得られた従属変数の値のベクタを返します。</p>
+            <p>パラメータの初期推定値は、できるだけ実際の値に近くしてください。そうしないと、解が収束しないことがあります。アルゴリズムが収束したか、収束しなかったか、特異行列が見つかったかは、CONVERGENCEキーワードで指定した変数の値で確認します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>lmfit.pro</code>にあります。LMFITは、Cambridge University Pressが出版している<i>Numerical Recipes in C: The Art of Scientific Computing</i>（第2版）の15.5節で説明されているルーチン<code>mrqmin</code>に基づいており、許可を得て使用しています。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、次の形の関数をフィッティングします。</p>
+            <p>f(x)=a[0] * exp(a[1]*x) + a[2] + a[3] * sin(x)</p>
+            <p class="Code">FUNCTION myfunct, X, A<br><br>; First, define a return function for LMFIT:<br>&nbsp;&nbsp;&nbsp;bx = A[0]*EXP(A[1]*X)<br>&nbsp;&nbsp;&nbsp;RETURN,[ [bx+A[2]+A[3]*SIN(X)], [EXP(A[1]*X)], [bx*X], $<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[1.0] ,[SIN(X)] ]<br>END<br><br>PRO lmfit_example<br><br>; Compute the fit to the function we have just defined. First,<br>; define the independent and dependent variables:<br>X = FINDGEN(40)/20.0<br>Y = 8.8 * EXP(-9.9 * X) + 11.11 + 4.9 * SIN(X)<br>measure_errors = 0.05 * Y<br><br>; Provide an initial guess for the function's parameters:<br>A = [10.0, -1, 2.0, 4.0]<br>fita = [1,1,1,1]<br><br>; Plot the initial data, with error bars:<br>PLOTERR, X, Y, measure_errors<br>coefs = LMFIT(X, Y, A, MEASURE_ERRORS=measure_errors, /DOUBLE, $<br>&nbsp;&nbsp;&nbsp;FITA = fita, FUNCTION_NAME = 'myfunct')<br><br>; Overplot the fitted data:<br>OPLOT, X, coefs<br><br>END<br><br>lmfit_example</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = LMFIT( <i>X</i>, <i>Y</i>, <i>A</i> [,&nbsp;<a href="#L_826528365_849263">ALPHA</a>=<i>variable</i>] [,&nbsp;<a href="#L_826528365_831462">CHISQ</a>=<i>variable</i>] [,&nbsp;<a href="#L_826528365_831464">CONVERGENCE</a>=<i>variable</i>] [,&nbsp;<a href="#L_826528365_831689">COVAR</a>=<i>variable</i>] [,&nbsp;/<a href="#L_826528365_831466">DOUBLE</a>] [,&nbsp;<a href="#L_826528365_831077">FITA</a>=<i>vector</i>] [,&nbsp;<a href="#L_826528365_831083">FUNCTION_NAME</a>=<i>string</i>] [,&nbsp;<a href="#L_826528365_831471">ITER</a>=<i>variable</i>] [,&nbsp;<a href="#L_826528365_831092">ITMAX</a>=<i>value</i>] [,&nbsp;<a href="#L_826528365_831094">ITMIN</a>=<i>value</i>] [,&nbsp;<a href="#L_826528365_941497">MEASURE_ERRORS</a>=<i>vector</i>] [,&nbsp;<a href="#L_826528365_940586">SIGMA</a>=<i>variable</i>] [,&nbsp;<a href="#L_826528365_940573">TOL</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>関数のフィッティングで得られた、従属変数の値のベクタを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>独立変数の値を格納した<i>n</i>要素のベクタです。<i>X</i>には、整数型、浮動小数点型、倍精度浮動小数点型を使えます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数を含む行ベクトルです。</p>
+            <h3 class="Argument">A</h3>
+            <p>各係数の初期推定値を含むベクタです。戻ったとき、<i>A</i>には係数の最終的な推定値が入ります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="L_826528365_849263"></a><a name="L_826528365_849263_Keywords_LMFIT__"></a>ALPHA</h3>
+            <p>曲率行列の値を格納する、名前付き変数をこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="L_826528365_831462"></a><a name="L_826528365_831462_Keywords_LMFIT__"></a>CHISQ</h3>
+            <p>縮約しないカイ二乗適合度の統計量の値を格納する、名前付き変数をこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="L_826528365_831464"></a><a name="L_826528365_831464_Keywords_LMFIT__"></a>CONVERGENCE</h3>
+            <p>LMFITのアルゴリズムが収束したかどうかを示す、名前付き変数をこのキーワードに設定します。返される値は次のとおりです。</p>
+            <ul>
+                <li>&nbsp;1 = アルゴリズムが収束しました。</li>
+                <li>&nbsp;0 = アルゴリズムが収束しませんでした。</li>
+                <li>-1 = アルゴリズムが特異行列を見つけたため、収束しませんでした。</li>
+            </ul>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>LMFITが収束しない場合は、DOUBLEキーワードを設定してみてください。</p>
+            <h3 class="Keyword"><a name="L_826528365_831689"></a><a name="L_826528365_831689_Keywords_LMFIT__"></a>COVAR</h3>
+            <p>共分散行列の値を格納する、名前付き変数をこのキーワードに設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>COVARの行列は、独立変数Xと（指定した場合は）MEASURE_ERRORSだけで決まります。値はYには依存しません。詳しくは、<i>Numerical Recipes in C</i>（第2版）の15.4節を参照してください。</p>
+            <h3 class="Keyword"><a name="L_826528365_831466"></a><a name="L_826528365_831466_Keywords_LMFIT__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、倍精度で計算します。</p>
+            <h3 class="Keyword"><a name="L_826528365_831077"></a><a name="L_826528365_831077_Keywords_LMFIT__"></a>FITA</h3>
+            <p><i>A</i>と同じ数の要素を持つベクタをこのキーワードに設定します。固定するパラメータには0を、フィッティングする<i>A</i>の要素には0以外の値を入れます。FITAを指定しない場合、すべてのパラメータは固定されないものとみなされます。</p>
+            <h3 class="Keyword"><a name="L_826528365_831083"></a><a name="L_826528365_831083_Keywords_LMFIT__"></a>FUNCTION_NAME</h3>
+            <p>このキーワードで、フィッティングする関数の名前を指定します。このキーワードを省略した場合、LMFITはIDLのルーチンLMFUNCTを使うものとみなします。LMFUNCTがまだコンパイルされていない場合、IDLは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>lmfunct.pro</code>から関数をコンパイルします。LMFUNCTは、2次方程式をフィッティングするように作られています。</p>
+            <p>フィッティングする関数は、IDLの関数として書き、LMFITを呼び出す前にコンパイルしておく必要があります。関数は、ベクタ<i>X</i>（独立変数）と、フィッティングする関数のパラメータの値を含むベクタ<i>A</i>を受け取る必要があります。また、N_ELEMENTS(<i>A)</i>+1要素のベクタを返す必要があります。最初（0番目）の要素は関数の値、残りの要素は<i>A</i>の各パラメータについての偏導関数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>戻り値は、入力の<i>X</i>の値と同じデータタイプである必要があります。</p>
+            <h3 class="Keyword"><a name="L_826528365_831471"></a><a name="L_826528365_831471_Keywords_LMFIT__"></a>ITER</h3>
+            <p>実際に行った反復の回数を格納する、名前付き変数をこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="L_826528365_831092"></a><a name="L_826528365_831092_Keywords_LMFIT__"></a>ITMAX</h3>
+            <p>反復の最大回数をこのキーワードに設定します。デフォルトは50です。</p>
+            <h3 class="Keyword"><a name="L_826528365_831094"></a><a name="L_826528365_831094_Keywords_LMFIT__"></a>ITMIN</h3>
+            <p>反復の最小回数をこのキーワードに設定します。デフォルトは5です。</p>
+            <h3 class="Keyword"><a name="L_826528365_941497"></a><a name="L_826528365_941497_Keywords_LMFIT__"></a><a name="L_826528365_34958"></a>MEASURE_ERRORS</h3>
+            <p>このキーワードには、各点<i>Y</i>[<i>i</i>]の標準的な測定誤差を格納したベクタを設定します。このベクタは、<i>X</i>と<i>Y</i>と同じ長さでなければなりません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ガウス誤差（たとえば、測定器の不確かさ）の場合は、MEASURE_ERRORSに<i>Y</i>の各点の標準偏差を設定します。ポアソン重みや統計的な重みの場合は、MEASURE_ERRORSにSQRT(ABS(<i>Y</i>))を設定します。</p>
+            <h3 class="Keyword"><a name="L_826528365_940586"></a><a name="L_826528365_940586_Keywords_LMFIT__"></a>SIGMA</h3>
+            <p>このキーワードに名前付き変数を設定すると、返されるパラメータの1シグマの不確かさの推定値が格納されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>MEASURE_ERRORSを省略した場合は、ユーザが指定したモデル（またはデフォルトの2次式）がデータに対して正しいモデルであると仮定することになるため、独立した適合度の検定はできません。この場合、SIGMAに返される値には、SQRT(CHISQ/(<i>N</i>–<i>M</i>))が掛けられます。ここで、<i>N</i>は<i>X</i>の点の数、<i>M</i>は係数の数です。詳細については、<i>Numerical Recipes in C</i>（第2版）の15.2節を参照してください。</p>
+            <h3 class="Keyword"><a name="L_826528365_940573"></a><a name="L_826528365_940573_Keywords_LMFIT__"></a>TOL</h3>
+            <p>収束の許容値をこのキーワードに設定します。1回の反復でのカイ二乗の相対的な減少がTOLより小さくなると、ルーチンは戻ります。デフォルトは、単精度の場合は1.0&nbsp;x&nbsp;10<sup>-6</sup>、倍精度の場合は1.0&nbsp;x&nbsp;10<sup>-12</sup>です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.1より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>WEIGHTSキーワードを非推奨にしました</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="curvefit.html">CURVEFIT</a>, <a href="gaussfit.html">GAUSSFIT</a>, <a href="linfit.html#L_826528365_53763">LINFIT</a>, <a href="poly_fit.html#P_817877613_753815">POLY_FIT</a>, <a href="regress.html#R_822202989_1102676">REGRESS</a>, <a href="sfit.html#S_820040301_36073">SFIT</a>, <a href="svdfit.html#S_820040301_154010">SVDFIT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LMFIT.html">https://www.nv5geospatialsoftware.com/docs/LMFIT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LMFIT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

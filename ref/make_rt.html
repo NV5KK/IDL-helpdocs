@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAKE_RT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAKE_RT.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/make_rt@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/MAKE_RT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">MAKE_RT</h1>
+            <p>MAKE_RTプロシージャは、スタンドアロンのIDLのランタイムディストリビューションを作成します。MAKE_RTは、IDLのプログラムをランタイムモードで実行するのに必要なIDLのバイナリとリソースファイルに加えて、エンドユーザがランタイムのアプリケーションを簡単に起動できる、プラットフォームに固有の起動スクリプトも作成します。</p>
+            <p>MAKE_RTがランタイムディストリビューションを作成する方法の詳細については、次の節を参照してください。</p>
+            <ul>
+                <li><a href="#M_824365677_1135318">MAKE_RTがマニフェストを作成する方法</a></li>
+                <li><a href="#M_824365677_1135333">アプリケーションのランチャ</a></li>
+                <li><a href="#M_824365677_1135340">manifest_rt.txtファイルの扱い方</a></li>
+            </ul>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib/utilities</code>サブディレクトリにあるファイル<code>make_rt.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>次のコマンドは、<code>/home/dave/myApp</code>ディレクトリにランタイムディストリビューションを作成し、IDLを<a href="../docs/creating-idl-programs/distributing-idl-applications/virtualmachineapplications.html">Virtual Machine</a>モードで起動してファイル<code>myapp.sav</code>を読み込むスクリプトを生成します。</p>
+            <p class="Code">MAKE_RT, 'myApp', '/home/dave', SAVEFILE='myapp.sav', /VM</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">MAKE_RT, <i>Appname</i>, <i>Outdir</i>,&nbsp;/BROWSER, /DATAMINER, /DICOMEX, /GRIB, /HIRES_MAPS, /HIRES_SHAPEFILES, IDLDIR=<i>path</i>, LOGFILE=<i>path</i>, MANIFEST=<i>path</i>, /OVERWRITE, /PYTHON, SAVEFILE=<i>path</i>, /VIDEO, /VM, /VERBOSE</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Appname</h3>
+            <p>アプリケーションの名前を指定する文字列です。<i>Outdir</i>ディレクトリの中に<i>Appname</i>ディレクトリが作成され、起動スクリプト（ある場合）の名前は<i>Appname</i>をもとに変更されます。</p>
+            <h3 class="Argument">Outdir</h3>
+            <p>ランタイムディストリビューションを作成するディレクトリの、フルパスを指定する文字列です。<i>Outdir</i>は存在している必要があります。ディストリビューションを入れるために、<i>Outdir</i>の中に<i>Appname</i>という名前のディレクトリが作成されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">IDLDIR</h3>
+            <p>ファイルのコピー元のIDLのインストールディレクトリのフルパスを、このキーワードに設定します。このキーワードを指定しない場合、ファイルは!DIRシステム変数で指定されたディレクトリからコピーされます。</p>
+            <h3 class="Keyword">LOGFILE</h3>
+            <p>ランタイムディストリビューションの作成中に出たログを格納するファイルのフルパス名を、このキーワードに設定します。このキーワードを指定しない場合、<i>Outdir/Appname</i>ディレクトリに<code>log.txt</code>という名前のファイルが作成されます。</p>
+            <h3 class="Keyword">MANIFEST</h3>
+            <p>ランタイムディストリビューションにコピーするファイルを指定する、マニフェストファイルのフルパスをこのキーワードに設定します。このキーワードを指定しない場合は、<code>!DIR/bin/make_rt/manifest_rt.txt</code>が使われます。</p>
+            <h3 class="Keyword">OVERWRITE</h3>
+            <p>このキーワードを設定すると、出力のディレクトリにある既存のファイルを上書きします。このキーワードを設定せず、出力のディレクトリが空でない場合は、エラーが発生し、出力のディレクトリの既存のファイルは上書きされません。</p>
+            <p>出力のディレクトリにマニフェストに含まれないファイルがある場合、それらはOVERWRITEを設定しても出力のディレクトリに残ります。</p>
+            <h3 class="Keyword">SAVEFILE</h3>
+            <p>IDLのアプリケーションを含むIDLのSAVEファイルのフルパスを、このキーワードに設定します。SAVEファイルは<i>Outdir/Appname</i>ディレクトリにコピーされ、起動スクリプトはこのファイルを呼び出すように変更されます。</p>
+            <p>このキーワードを設定しない場合、SAVEファイルはコピーされず、汎用の起動スクリプトが作成されます。この場合、起動スクリプトを実行するとファイル選択のダイアログが開き、ユーザは復元して実行するSAVEファイルを選べます。</p>
+            <h3 class="Keyword">VERBOSE</h3>
+            <p>デフォルトでは、MAKE_RTはコマンドラインに進捗バー（<a href="cli_progress.html">CLI_Progress</a>）を表示します。VERBOSEキーワードを設定すると、代わりにコピーした各ファイルのフルパスを出力します。</p>
+            <h3 class="Keyword">VM</h3>
+            <p>このキーワードを設定すると、SAVEFILEキーワードで指定したアプリケーションを常に<a href="../docs/creating-idl-programs/distributing-idl-applications/virtualmachineapplications.html">Virtual Machine</a>モードで呼び出すように、起動スクリプトを変更します。デフォルトでは、IDLはアプリケーションをランタイムモードで実行しようとします。詳細については、<a href="../docs/creating-idl-programs/distributing-idl-applications/runtimemodeapplications.html#Licensin">ランタイムモードのアプリケーション</a>を参照してください。</p>
+            <h2 class="API">機能のキーワード</h2>
+            <h3 class="Keyword">BROWSER</h3>
+            <p>このキーワードを設定すると、IDLのブラウザウィジェットのサポートを含めます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="widget_browser.html">WIDGET_BROWSER</a>を使うウィジェットアプリケーションを実行する場合や、ENVIを使う場合は、BROWSER&nbsp;キーワードを設定してください。</p>
+            <h3 class="Keyword">DATAMINER</h3>
+            <p>このキーワードを設定すると、IDL Dataminerのサポートを含めます。これはライセンスが必要な機能で、エンドユーザがこれらの機能を使うには、Dataminerのライセンスが必要です。</p>
+            <h3 class="Keyword">DICOMEX</h3>
+            <p>このキーワードを設定すると、IDLffDicomExオブジェクトのサポートを含めます。IDLffDicomExの機能はライセンスが必要な機能で、エンドユーザがIDLffDicomExオブジェクトを使うには、DicomExのライセンスが必要です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLffDicomオブジェクトはIDLに含まれており、通常のIDLのライセンスとIDL Virtual Machineで動作します。アプリケーションでIDLffDicomExではなくIDLffDicomを使う場合は、このキーワードを設定する必要はありません。</p>
+            <h3 class="Keyword">GRIB&nbsp;&nbsp;</h3>
+            <p>このキーワードを設定すると、<a href="grib-routines.html">GRIBルーチン</a>のサポートを含めます。</p>
+            <h3 class="Keyword">HIRES_MAPS</h3>
+            <p>このキーワードを設定すると、高解像度の地図をランタイムディストリビューションに含めます。IDLの高解像度の地図ファイルはディスクの容量を約45 MB使うため、デフォルトではランタイムディストリビューションに含まれません。</p>
+            <h3 class="Keyword">HIRES_SHAPEFILES</h3>
+            <p>このキーワードを設定すると、グラフィックス関数のHIRESキーワードで使う、高解像度のシェープファイルを含めます。</p>
+            <h3 class="Keyword">PYTHON</h3>
+            <p>このキーワードを設定すると、IDLのbinディレクトリにある埋め込みPythonを含めます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>埋め込みPythonを使うプログラムを実行する場合は、PYTHONキーワードを設定してください。</p>
+            <h3 class="Keyword">VIDEO&nbsp;</h3>
+            <p>このキーワードを設定すると、<a href="../class/idlffvideowrite.html">IDLffVideoWrite</a>のサポートを含めます。</p>
+            <h2 class="API">非推奨のプラットフォームのキーワード</h2>
+            <p>次のプラットフォームのキーワードのいずれかを設定すると、指定したプラットフォーム向けのディストリビューションが作成されます。プラットフォームのキーワードをどれも設定しない場合は、現在IDLが実行されているプラットフォームに合ったディストリビューションが作成されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>1つのプラットフォームに異なるバージョンのIDLをインストールするのは複雑なため、これらのキーワードは非推奨になりました。引き続き動作しますが、サポートしたい各プラットフォームでIDLをインストールし、それぞれでMAKE_RTを実行することを強くお勧めします。</p>
+            <h3 class="Keyword">LIN64</h3>
+            <p>64ビットモードでIDLを実行するLinuxマシン向けのディストリビューションを作成します。</p>
+            <h3 class="Keyword">MACARM64</h3>
+            <p>64ビットモードでIDLを実行する、ArmベースのMac向けのディストリビューションを作成します。</p>
+            <h3 class="Keyword">MACINT64</h3>
+            <p>64ビットモードでIDLを実行する、IntelベースのMac向けのディストリビューションを作成します。</p>
+            <h3 class="Keyword">WIN64</h3>
+            <p>64ビットモードでIDLを実行するWindowsマシン向けのディストリビューションを作成します。</p>
+            <h2 class="API"><a name="M_824365677_1135318"></a>MAKE_RTがマニフェストを作成する方法</h2>
+            <p>コピーするファイルの一覧（<i>マニフェスト</i>と呼びます）は、MAKE_RTの実行時に、次の手順で作成されます。</p>
+            <ol>
+                <li value="1">MAKE_RTは、指定したマニフェストファイルの内容を読み込みます。マニフェストファイルを指定しない場合、MAKE_RTは、IDLのディストリビューションの<code>bin/make_rt</code>サブディレクトリにある<code>manifest_rt.txt</code>ファイルを使います。</li>
+                <li value="2">マニフェストファイルの中の、IDLのコメント文字（セミコロン）で始まるエントリは除かれます。</li>
+                <li value="3">プラットフォームのキーワードで明示的に選んでいないプラットフォームのエントリは除かれます（キーワードでプラットフォームを指定しない場合は、MAKE_RTルーチンを実行しているプラットフォーム向けのディストリビューションが作成されます）。</li>
+                <li value="4">機能のキーワードで明示的に選んでいない、オプションの機能のエントリは除かれます。</li>
+            </ol>
+            <p>これらの規則に従って<code>manifest_rt.txt</code>ファイルが絞り込まれると、ファイルが<i>Outdir</i>にコピーされます。</p>
+            <h2 class="API"><a name="M_824365677_1135333"></a>アプリケーションのランチャ</h2>
+            <p>MAKE_RTの呼び出しにSAVEFILEキーワードを含めると、選んだプラットフォーム向けの<i>起動スクリプト</i>が生成されます。起動スクリプトは、IDLをランタイムモードまたはVirtual Machineモードで呼び出し、指定したSAVEファイルを読み込んでアプリケーションを実行する、小さなプログラムです。</p>
+            <p>MAKE_RTが生成する起動スクリプトは、<code><i>IDL_DIR</i></code><code>/bin/make_rt</code>ディレクトリ（<code><i>IDL_DIR</i></code>はIDLのインストールディレクトリ）にある汎用のスクリプトをもとにしています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SAVEFILEキーワードを指定しない場合、MAKE_RTは、IDLをランタイムモードまたは<a href="../docs/creating-idl-programs/distributing-idl-applications/virtualmachineapplications.html">Virtual Machine</a>モードで呼び出してファイル選択のダイアログを開く、汎用の起動スクリプトを生成します。エンドユーザは、復元して実行する<code>.sav</code>ファイルを選べます。</p>
+            <h2 class="API"><a name="M_824365677_1135340"></a>manifest_rt.txtファイルの扱い</h2>
+            <p>デフォルトの<code>manifest_rt.txt</code>ファイル（<code><i>IDL_DIR</i></code><code>/bin/make_rt</code>ディレクトリにある）には、サポートするすべてのプラットフォーム向けにIDLのランタイムディストリビューションを作成するのに必要な、すべてのファイルのエントリが含まれています。ほとんどの場合は、<code>manifest_rt.txt</code>ファイルを変更せずに使え、MAKE_RTプロシージャが、指定したディストリビューションの作成に適したファイルを選びます。ランタイムディストリビューションにコピーするファイルの一覧を変更する必要がある場合は、独自のマニフェストファイルを作成できます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.0.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>MACINT64キーワードを追加しました</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>OVERWRITEとSUNX86_64キーワードを追加しました</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.0</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">IDL_ASSISTANT、MACPPC32キーワードを非推奨にしました</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>GRIB、HIRES_SHAPEFILES、VIDEO&nbsp;キーワードを追加しました</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.2.3</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">SUN32、MACINT32、MACPPC32キーワードを非推奨にしました</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.5.2</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">LIN32キーワードを非推奨にしました</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.6</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">EMBEDDEDキーワードを非推奨に変更</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">8.9</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">WIN32キーワードを非推奨にしました</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.0</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">ARM64キーワードを追加しました</td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>BROWSER、PYTHON、VERBOSEキーワードを追加しました。LIN64、MACARM64、MACINT64、WIN64キーワードを非推奨にしました（引き続き動作します）。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAKE_RT.html">https://www.nv5geospatialsoftware.com/docs/MAKE_RT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAKE_RT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

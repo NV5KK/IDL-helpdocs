@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAP_PATCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/M/MAP_PATCH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MAP_PATCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">MAP_PATCH </h1>
+            <p>MAP_PATCH関数は、画像（またはほかのデータセット）を、現在の地図投影法に合わせて変形します。MAP_PATCHを使う前に、MAP_SETを呼び出して地図の座標を設定しておく必要があります。</p>
+            <p>MAP_PATCHは、オブジェクト（データ）の空間で動作します。入力のデータセット<i>Image_Orig</i>を三角形のパッチに分割します。分割は、暗黙の長方形の格子から直接行うか、TRIANGULATEプロシージャを使って球面上のデータ点を三角形分割して行います。これらの三角形のパッチは、出力先の配列の画像空間で地図の平面に投影され、内挿されます。MAP_PATCHにかかる時間は、主に入力の配列の要素数で決まります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>出力先の領域が入力のデータセットに比べて大きい場合は、MAP_IMAGEよりMAP_PATCHの方が効率的です。逆の場合は、MAP_IMAGEの方が効率的です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>map_patch.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Form a 24 x 24 dataset on a sphere:<br>n = 24<br><br>; Specify equally gridded latitudes:<br>lat = replicate(180./(n-1),n) # findgen(n) - 90<br><br>; Specify equally gridded longitudes:<br>lon = findgen(n) # replicate(360./(n-1), n)<br><br>; Convert to Cartesian coordinates:<br>x = cos(lon * !dtor) * cos(lat * !dtor)<br>y = sin(lon * !dtor) * cos(lat * !dtor)<br>z = sin(lat * !dtor)<br><br>; Set interpolation function to scaled distance squared <br>; from (1,1,0):<br>f = BYTSCL((x-1)^2 + (y-1)^2 + z^2)<br><br>; Set up projection:<br>MAP_SET, 90, 0, /STEREO, /ISOTROPIC, /HORIZ<br><br>; Grid and display the data:<br>TV, MAP_PATCH(f, XSTART=x0, YSTART=y0), x0, y0<br><br>; Draw gridlines over the map and image:<br>MAP_GRID<br><br>; Draw continent outlines:<br>MAP_CONTINENTS<br><br>; Draw a horizon line:<br>MAP_HORIZON</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = MAP_PATCH( <i>Image_Orig</i> [,&nbsp;<i>Lons</i>, <i>Lats</i>] [,&nbsp;<a href="#dg_routines_3604229493_891926">LAT0</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891929">LAT1</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891932">LON0</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891935">LON1</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891938">MAX_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_891941">MISSING</a>=<i>value</i>] [,&nbsp;/<a href="#dg_routines_3604229493_891944">TRIANGULATE</a>] [,&nbsp;<a href="#dg_routines_3604229493_891947">XSIZE</a>=<i>variable</i>] [,&nbsp;<a href="#dg_routines_3604229493_891950">XSTART</a>=<i>variable</i>] [,&nbsp;<a href="#dg_routines_3604229493_891953">YSIZE</a>=<i>variable</i>] [,&nbsp;<a href="#dg_routines_3604229493_891956">YSTART</a>=<i>variable</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>現在の地図投影法に合わせて変形した画像またはデータセットを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Image_Orig</h3>
+            <p>地図に重ねるデータを含む、1次元または2次元の配列です。TRIANGULATEキーワードを設定しない場合、<i>Image_Orig</i>は2次元の配列である必要があります。行と列は、経度と緯度の昇順に並んでいる必要があります。また、各セルの角の点は連続している必要があります。つまり、地図の継ぎ目は、セルを分割するようにセルの内部にあってはならず、セルの境界上にある必要があります。</p>
+            <h3 class="Argument">Lons</h3>
+            <p><i>Image_Orig</i>の各列の経度の値を含む、省略可能なベクタです。<i>Lons</i>が1次元のベクタの場合、longitude (<i>Image_Orig</i>[i,j]) = <i>Lons</i>[i]です。<i>Lons</i>が2次元のベクタの場合、longitude (<i>Image_Orig</i>[i,j]) = <i>Lons</i>[i,j]です。</p>
+            <p>経度が等間隔で、最初と最後の経度をLON0とLON1キーワードで指定する場合は、この引数を省略できます。</p>
+            <h3 class="Argument">Lats</h3>
+            <p><i>Image_Orig</i>の各行の緯度の値を含む、省略可能なベクタです。<i>Lats</i>が1次元のベクタの場合、latitude (<i>Image_Orig</i>[i,j]) = <i>Lats</i>[i]です。<i>Lats</i>が2次元のベクタの場合、latitude (<i>Image_Orig</i>[i,j]) = <i>Lats</i>[i,j]です。</p>
+            <p>緯度が等間隔で、最初と最後の緯度をLAT0とLAT1キーワードで指定する場合は、この引数を省略できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891926"></a><a name="dg_routines_3604229493_958167_Keywords_MAP_PATCH__"></a>LAT0</h3>
+            <p>データの最初の行の緯度です。デフォルトは-90です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891929"></a><a name="dg_routines_3604229493_887838_Keywords_MAP_PATCH__"></a>LAT1</h3>
+            <p>データの最後の行の緯度です。デフォルトは+90です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891932"></a><a name="dg_routines_3604229493_887841_Keywords_MAP_PATCH__"></a>LON0</h3>
+            <p>データの最初の列の経度です。デフォルトは-180です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891935"></a><a name="dg_routines_3604229493_887844_Keywords_MAP_PATCH__"></a>LON1</h3>
+            <p>データの最後の列の経度です。デフォルトは180 - (360/<i>number&nbsp;of&nbsp;rows</i>)です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891938"></a><a name="dg_routines_3604229493_928019_Keywords_MAP_PATCH__"></a>MAX_VALUE</h3>
+            <p>変形するデータの最大値です。<i>Image_Orig</i>の中でこの値より大きい値は、欠損とみなされます。出力の画像の中で、これらの欠損値に対応するピクセルは、MISSINGキーワードで指定した値に設定されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891941"></a><a name="dg_routines_3604229493_887847_Keywords_MAP_PATCH__"></a>MISSING</h3>
+            <p>有効な地図座標の外の領域（つまり「背景色」）に使う値を、このキーワードに設定します。現在のプロットデバイスがPostScriptの場合、デフォルトは255（白）です。それ以外の場合、デフォルトは0（通常は黒）です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891944"></a><a name="dg_routines_3604229493_887853_Keywords_MAP_PATCH__"></a>TRIANGULATE</h3>
+            <p>このキーワードを設定すると、入力のデータをデバイスの空間に変換して、三角形分割します。デバイスの空間でデータ点のつながりが長方形でなく単調でもない場合は、このキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891947"></a><a name="dg_routines_3604229493_887856_Keywords_MAP_PATCH__"></a>XSIZE</h3>
+            <p>グラフィック座標の単位で表した出力の画像の幅を返す、名前付き変数をこのキーワードに設定します。現在のグラフィックスデバイスがスケーラブルなピクセルを使う場合（PostScriptなど）は、XSIZEとYSIZEで返された値をTVプロシージャに渡してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891950"></a><a name="dg_routines_3604229493_887859_Keywords_MAP_PATCH__"></a>XSTART</h3>
+            <p>画像の左端を画面に置くX座標を返す、名前付き変数をこのキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891953"></a><a name="dg_routines_3604229493_887862_Keywords_MAP_PATCH__"></a>YSIZE</h3>
+            <p>グラフィック座標の単位で表した出力の画像の高さを返す、名前付き変数をこのキーワードに設定します。現在のグラフィックスデバイスがスケーラブルなピクセルを使う場合（PostScriptなど）は、XSIZEとYSIZEで返された値をTVプロシージャに渡してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_891956"></a><a name="dg_routines_3604229493_887865_Keywords_MAP_PATCH__"></a>YSTART</h3>
+            <p>画像の下端を画面に置くY座標を返す、名前付き変数をこのキーワードに設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="map_continents_procedure.html">MAP_CONTINENTS Procedure</a>, <a href="map_grid_procedure.html">MAP_GRID Procedure</a>, <a href="map_image.html">MAP_IMAGE</a>, <a href="map_set_procedure.html">MAP_SET Procedure</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MAP_PATCH.html">https://www.nv5geospatialsoftware.com/docs/MAP_PATCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MAP_PATCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

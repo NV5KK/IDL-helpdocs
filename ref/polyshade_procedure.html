@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POLYSHADE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/P/POLYSHADE_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/POLYSHADE_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_892899"></a><a name="dg_routines_3604229493_45438"></a>POLYSHADE</h1>
+            <p>POLYSHADE関数は、ポリゴンの集合で記述された1つ以上の立体の、陰影付きの曲面の表現を作ります。この関数は、引数として、3次元の頂点の配列と、各ポリゴンを記述する頂点のインデックスのリストを受け取ります。</p>
+            <p>陰影の値は、光源のモデル、頂点の陰影の値を含むユーザ指定の配列、ポリゴンの陰影の値を含むユーザ指定の配列の、3つのいずれかから決まります。</p>
+            <p>陰影付きの曲面は、スキャンラインのアルゴリズムで作られます。デフォルトの陰影のモデルは、拡散反射と奥行きの手がかり（デプスキューイング）の組み合わせです。この陰影のモデルでは、ポリゴンには、各ポリゴンに一定の強度を与える定数シェーディング、または各頂点で強度を計算してポリゴン上で内挿するグーローシェーディングのどちらかで陰影が付きます。光源の方向やほかの陰影のパラメータは、SET_SHADINGプロシージャで制御します。</p>
+            <p>ユーザ指定の陰影の配列を使うと、ポリゴンの集合で定義された曲面に別の変数の値で陰影を付けた、「4次元」の表示ができます。</p>
+            <h2 class="API">例</h2>
+            <p>POLYSHADEは、ボリュームの可視化のために、SHADE_VOLUMEと組み合わせてよく使われます。次の例では、球状のボリュームのデータセットを作り、そのデータセットから等値面をレンダリングします。</p>
+            <p class="Code">; Create an empty, 3-D array:<br>SPHERE = FLTARR(20, 20, 20)<br><br>; Create the spherical dataset:<br>FOR X=0,19 DO FOR Y=0,19 DO FOR Z=0,19 DO $<br>&nbsp;&nbsp;&nbsp;SPHERE(X, Y, Z) = SQRT((X-10)^2 + (Y-10)^2 + (Z-10)^2)<br><br>; Find the vertices and polygons for a density level of 8:<br>SHADE_VOLUME, SPHERE, 8, V, P<br><br>; Set up an appropriate 3-D transformation so we can see the<br>; sphere. This step is very important:<br>SCALE3, XRANGE=[0,20], YRANGE=[0,20], ZRANGE=[0,20]<br><br>; Render the image. Note that the T3D keyword has been set so that <br>; the previously-established 3-D transformation is used:<br>image = POLYSHADE(V, P, /T3D)<br><br>; Display the image:<br>TV, image</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = POLYSHADE( <i>Vertices</i>, <i>Polygons</i>)</p>
+            <p>または</p>
+            <p class="Syntax"><i>Result</i> = POLYSHADE(<i>X</i>, <i>Y</i>, <i>Z</i>, <i>Polygons</i>)</p>
+            <p><b>キーワード:</b> [,&nbsp;/<a href="#dg_routines_3604229493_892974">DATA</a> | ,&nbsp;/<a href="#dg_routines_3604229493_892977">NORMAL</a>] [,&nbsp;<a href="#dg_routines_3604229493_892980">POLY_SHADES</a>=<i>array</i>] [,&nbsp;<a href="#dg_routines_3604229493_892983">SHADES</a>=<i>array</i>] [,&nbsp;/<a href="#dg_routines_3604229493_892990">T3D</a>] [,&nbsp;<a href="#dg_routines_3604229493_892993">TOP</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_892996">XSIZE</a>=<i>columns</i>] [,&nbsp;<a href="#dg_routines_3604229493_893000">YSIZE</a>=<i>rows</i>]</p>
+            <h2 class="API"><a name="dg_routines_3604229493_892960"></a><a name="dg_routines_3604229493_25250"></a>戻り値</h2>
+            <p>陰影付きの曲面の表現を返します。現在のグラフィックスの出力デバイスがZバッファでない限り、出力は陰影付きの画像を含む2次元のバイトの配列です。現在の出力デバイスがZバッファの場合、結果はZバッファの内容と統合され、関数の結果にはダミーの値が入ります。詳しい情報と例については、<a href="../docs/direct-graphics/supported_devices.html#Z-Buffer">Zバッファ</a>を参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Vertices</h3>
+            <p>各頂点のX、Y、Z座標を含む(3, <i>n</i>)の配列です。座標は、指定したキーワードに応じて、データ座標または正規化座標にできます。</p>
+            <h3 class="Argument">X, Y, Z</h3>
+            <p>各頂点のX、Y、Z座標は、代わりに、同じ次元の3つの配列の式で指定することもできます。</p>
+            <h3 class="Argument">Polygons</h3>
+            <p>各ポリゴンの頂点のインデックスを含む、整数またはロング整数の配列です。各ポリゴンの頂点は、曲面の外側から見て反時計回りの順に並べてください。各ポリゴンの頂点の記述は[<i>n</i>, <i>i</i><sub>0</sub>, <i>i</i><sub>1</sub>, ..., <i>i<sub>n</sub></i><sub>-1</sub>]の形式のベクタで、配列<i>Polygons</i>は各ポリゴンのリストを連結したものです。たとえば、4つの三角形からなるピラミッドをレンダリングする場合、<i>Polygons</i>は、[3, <i>V</i><sub>0</sub>, <i>V</i><sub>1</sub>, <i>V</i><sub>2</sub>]の形式の4要素のベクタを4つ連結した16要素になります。<i>V</i><sub>0</sub>、<i>V</i><sub>1</sub>、<i>V</i><sub>2</sub>は、各三角形を記述する頂点のインデックスです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892974"></a><a name="dg_routines_3604229493_678323_Keywords_POLYSHADE__"></a>DATA</h3>
+            <p>このキーワードを設定すると、頂点の座標が、デフォルトの座標系であるデータ単位であることを示します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892977"></a><a name="dg_routines_3604229493_678325_Keywords_POLYSHADE__"></a>NORMAL</h3>
+            <p>このキーワードを設定すると、座標が、3次元の(0,1)の立方体の中の正規化単位であることを示します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892980"></a><a name="dg_routines_3604229493_678327_Keywords_POLYSHADE__"></a>POLY_SHADES</h3>
+            <p><i>Polygons</i>配列で定義されたポリゴンと同じ数の要素を持ち、各ポリゴンのレンダリングに使う色のインデックスを含む配列の式です。あるポリゴンの中のすべてのピクセルが同じ陰影の値を持つ場合、内挿は行われません。ほとんどのディスプレイでは、このパラメータをバイトの範囲にスケーリングしてください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892983"></a><a name="dg_routines_3604229493_678329_Keywords_POLYSHADE__"></a>SHADES</h3>
+            <p><i>Vertices</i>と同じ数の要素を持ち、各頂点の色のインデックスを含む配列の式です。各ピクセルの陰影は、周囲のSHADEの値から内挿されます。ほとんどのディスプレイでは、このパラメータをバイトの範囲にスケーリングしてください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TrueColorのデバイスでSHADESキーワードを使うときは、<a href="device_procedure.html">DEVICE Procedure</a>でDECOMPOSED=0を設定して、分解カラーの対応をオフにすることをお勧めします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892990"></a><a name="dg_routines_3604229493_678331_Keywords_POLYSHADE__"></a>T3D</h3>
+            <p>このキーワードを設定すると、同次座標の4 x 4の行列!P.Tに含まれる、3次元から2次元への変換を使います。T3Dを設定する場合、!P.Tには有効な変換行列が含まれている必要があることに注意してください。変換の設定には、SURFACE、SCALE3、T3Dプロシージャ（など）が使えます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892993"></a><a name="dg_routines_3604229493_678333_Keywords_POLYSHADE__"></a>TOP</h3>
+            <p>光源による陰影付けが有効なときの、陰影の最大値です。デフォルト値は、現在選択されているグラフィックスデバイスで使える色の数より1少ない値です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_892996"></a><a name="dg_routines_3604229493_678335_Keywords_POLYSHADE__"></a>XSIZE</h3>
+            <p>出力の画像の配列の列の数です。このパラメータを省略すると、列の数は、現在選択されている表示デバイスのXのサイズと同じになります。</p>
+            <p>警告: 現在のグラフィックスデバイスがPostScriptやその他の高解像度のデバイスの場合は、サイズのパラメータを明示的に指定してください。出力の画像をデフォルトのデバイスの全体のサイズにすると、メモリ不足のエラーが起こる可能性があります。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_893000"></a><a name="dg_routines_3604229493_678338_Keywords_POLYSHADE__"></a>YSIZE</h3>
+            <p>出力の画像の配列の行の数です。このパラメータを省略すると、行の数は、現在選択されている表示デバイスのYの解像度と同じになります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="project_vol_procedure.html">PROJECT_VOL Procedure</a>、<a href="recon3.html">RECON3</a>、<a href="set_shading_procedure.html">SET_SHADING Procedure</a>、<a href="shade_surf_procedure.html">SHADE_SURF Procedure</a>、<a href="shade_volume_procedure.html">SHADE_VOLUME Procedure</a>、<a href="voxel_proj.html">VOXEL_PROJ</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/POLYSHADE_Procedure.html">https://www.nv5geospatialsoftware.com/docs/POLYSHADE_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/POLYSHADE_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

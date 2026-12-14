@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARTICLE_TRACE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/P/PARTICLE_TRACE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PARTICLE_TRACE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="P_817877613_844757"></a><a name="P_817877613_29726"></a>PARTICLE_TRACE</h1>
+            <p>PARTICLE_TRACEプロシージャは、開始点（<i>シード</i>点）の集合を与えて、ベクトル場の中の質量のない粒子の経路を追跡します。</p>
+            <p>粒子は、ベクトル場を速度場として扱い、積分することで追跡します。各粒子は、シード点から、経路が入力のボリュームを出るか反復の最大回数に達するまで追跡されます。経路に沿って生成された頂点は、1つの配列にまとめられ、ポリラインの接続の配列と一緒に返されます。ポリラインの接続の配列は、頂点を別々の経路（シードごとに1つ）に整理します。各経路は向きを持ちます。最初の向きは、SEED_NORMALキーワードで設定できます。経路を追跡するとき、法線の変化も計算され、省略可能な<i>Normals</i>引数でユーザに返すことができます。</p>
+            <p>経路の出力は、IDLgrPolylineオブジェクトに直接渡すことも、リボンを生成するためにSTREAMLINEプロシージャに渡すこともできます。積分のさまざまな面（方法やステップサイズなど）も制御できます。</p>
+            <h2 class="API"><a name="P_817877613_1192768"></a><a name="P_817877613_1192768_PageTOC_PARTICLE_TRACE__"></a>例</h2>
+            <p>次のプロシージャは、風を表すベクトル場の中の3つの粒子の経路を計算し、ベクトル場そのものを表示した背景の上にプロットします。</p>
+            <p class="Code">PRO ex_particle_trace2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; Restore u, v, x, and y variables containing wind data</p>
+            <p class="Code_Indented">RESTORE, FILEPATH('globalwinds.dat', $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;SUBDIR=['examples','data'])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Build a data array from the wind data.</p>
+            <p class="Code_Indented">data = FLTARR(2, 128, 64)</p>
+            <p class="Code_Indented">data[0, *, *] = u</p>
+            <p class="Code_Indented">data[1, *, *] = v</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Define starting points for the streamlines</p>
+            <p class="Code_Indented">seeds = [[32, 32], [64, 32], [96, 32]]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Calculate the vertext and connectivity data for the</p>
+            <p class="Code_Indented">; streamline paths</p>
+            <p class="Code_Indented">PARTICLE_TRACE, data, seeds, verts, conn, MAX_ITERATIONS=30</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Plot the underlying vector field</p>
+            <p class="Code_Indented">VELOVECT, u, v, x, y, COLOR='AAAAAA'x</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Overplot the streamlines</p>
+            <p class="Code_Indented">i = 0</p>
+            <p class="Code_Indented">sz = SIZE(verts, /STRUCTURE)</p>
+            <p class="Code_Indented">WHILE (i LT sz.dimensions[1]) DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;nverts = conn[i]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; OLD METHOD: Uses 'x' and 'y' as lookup tables, losing the fractional</p>
+            <p class="Code_Indented">;                part of the result, ending up only using data grid points.</p>
+            <p class="Code_Indented">PLOTS, x[verts[0, conn[i+1:i+nverts]]], $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;y[verts[1, conn[i+1:i+nverts]]], $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;COLOR='0000FF'x, THICK=2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; NEW METHOD: Find 'index' locations of desired points, then scale them</p>
+            <p class="Code_Indented">;                correctly to exact degrees. Plotting both to show improvement.</p>
+            <p class="Code_Indented">xIndices = verts[0, conn[i+1:i+nverts]]</p>
+            <p class="Code_Indented">yIndices = verts[1, conn[i+1:i+nverts]]</p>
+            <p class="Code_Indented">xDeg = (xIndices / 128) * 360 - 180</p>
+            <p class="Code_Indented">yDeg = (yIndices /  64) * 180 -  90</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PLOTS, xDeg, yDeg, COLOR='0000FF'x, THICK=2</p>
+            <p class="Code_Indented">i += nverts + 1</p>
+            <p class="Code_Indented">ENDWHILE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">PARTICLE_TRACE, <i>Data</i>, <i>Seeds</i>, <i>Verts</i>, <i>Conn</i> [,&nbsp;<i>Normals</i>] [,&nbsp;<a href="#P_817877613_1071158">MAX_ITERATIONS</a>=<i>value</i>] [,&nbsp;<a href="#P_817877613_1071147">ANISOTROPY</a>=<i>array</i>] [,&nbsp;<a href="#P_817877613_1071149">INTEGRATION</a>={0&nbsp;|&nbsp;1}] [,&nbsp;<a href="#P_817877613_1071154">SEED_NORMAL</a>=<i>vector</i>] [,&nbsp;<a href="#P_817877613_1071156">TOLERANCE</a>=<i>value</i>] [,&nbsp;<a href="#P_817877613_1071160">MAX_STEPSIZE</a>=<i>value</i>] [,&nbsp;/<a href="#P_817877613_1071162">UNIFORM</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>ベクトル場を定義する、3次元または4次元の配列です。<i>Data</i>の次元は、2次元のベクトル場では[2, <i>dx</i>, <i>dy</i>]、3次元のベクトル場では[3, <i>dx</i>, <i>dy</i>, <i>dz</i>]にできます。ここで、</p>
+            <ul>
+                <li><i>Data</i>[0,*,*]または<i>Data</i>[0,*,*,*]には、2次元または3次元のベクトル場のX成分（一般に<i>U</i>と呼ばれる）が含まれます。</li>
+                <li><i>Data</i>[1,*,*]または<i>Data</i>[1,*,*,*]には、2次元または3次元のベクトル場のY成分（一般に<i>V</i>と呼ばれる）が含まれます。</li>
+                <li><i>Data</i>[2,*,*,*]には、3次元のベクトル場のZ成分（一般に<i>W</i>と呼ばれる）が含まれます。</li>
+            </ul>
+            <h3 class="Argument">Seeds</h3>
+            <p>追跡の操作を始める、<i>Data</i>配列の中の<i>n</i>個の点のインデックスを指定する、2要素または3要素のベクタの配列（[2, <i>n</i>]または[3, <i>n</i>]）です。結果は<i>n</i>個の出力の経路になります。</p>
+            <h3 class="Argument">Verts</h3>
+            <p>出力の経路の頂点を、浮動小数点の値の[2, <i>n</i>]または[3, <i>n</i>]の配列で格納する名前付き変数です。</p>
+            <h3 class="Argument">Conn</h3>
+            <p>出力の経路の接続の配列を、IDLgrPolylineのPOLYLINESキーワードの形式で格納する名前付き変数です。この配列には、入力のシード点ごとに1組の線分があります。</p>
+            <h3 class="Argument">Normals</h3>
+            <p>出力の各頂点での法線の推定値（浮動小数点の[3, <i>n</i>]の配列）を格納する名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="P_817877613_1071147"></a><a name="P_817877613_1071147_Keywords_PARTICLE_TRACE__"></a>ANISOTROPY</h3>
+            <p>各次元のグリッド点の間の距離を記述する、2要素または3要素の配列を、この入力のキーワードに設定します。デフォルト値は、3次元のデータでは[1.0, 1.0, 1.0]、2次元のデータでは[1.0, 1.0]です。</p>
+            <h3 class="Keyword"><a name="P_817877613_1071149"></a><a name="P_817877613_1071149_Keywords_PARTICLE_TRACE__"></a>INTEGRATION</h3>
+            <p>積分の方法を選ぶには、このキーワードに次のいずれかの値を設定します。</p>
+            <ul>
+                <li>0 = 2次のルンゲ・クッタ法（デフォルト）</li>
+                <li>1 = 4次のルンゲ・クッタ法</li>
+            </ul>
+            <h3 class="Keyword"><a name="P_817877613_1071154"></a><a name="P_817877613_1071154_Keywords_PARTICLE_TRACE__"></a>SEED_NORMAL</h3>
+            <p>経路の最初の法線を選ぶ3要素のベクタを、このキーワードに設定します。デフォルト値は[0.0, 0.0, 1.0]です。2次元のデータでは、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="P_817877613_1071156"></a><a name="P_817877613_1071156_Keywords_PARTICLE_TRACE__"></a>TOLERANCE</h3>
+            <p>このキーワードは、4次のルンゲ・クッタ法の積分で、適応的なステップサイズの制御に使います。UNIFORMキーワードを設定した場合、または2次のルンゲ・クッタ法を選んだ場合は無視されます。</p>
+            <h3 class="Keyword"><a name="P_817877613_1071158"></a><a name="P_817877613_1071158_Keywords_PARTICLE_TRACE__"></a>MAX_ITERATIONS</h3>
+            <p>このキーワードは、各経路で返す線分の最大数を指定します。デフォルト値は200です。</p>
+            <h3 class="Keyword"><a name="P_817877613_1071160"></a><a name="P_817877613_1071160_Keywords_PARTICLE_TRACE__"></a>MAX_STEPSIZE</h3>
+            <p>このキーワードは、経路のステップサイズの最大値を指定します。デフォルト値は1.0です。</p>
+            <h3 class="Keyword"><a name="P_817877613_1071162"></a><a name="P_817877613_1071162_Keywords_PARTICLE_TRACE__"></a>UNIFORM</h3>
+            <p>このキーワードを設定すると、ステップサイズは、MAX_STEPSIZEキーワードで設定した固定の値になります。このキーワードを指定せず、TOLERANCEを指定していないか適用できない場合は、ステップサイズは、経路上の現在の点での速度に基づいて、次の式で計算されます。</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stepsize = MIN(MaxStepSize, MaxStepSize/MAX(ABS(U), ABS(V), ABS(W)))</p>
+            <p>ここで、(U,V,W)は局所的な速度ベクトルです。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PARTICLE_TRACE.html">https://www.nv5geospatialsoftware.com/docs/PARTICLE_TRACE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PARTICLE_TRACE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

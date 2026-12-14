@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QHULL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/Q/QHULL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/QHULL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="Q_815714925_1073444"></a><a name="Q_815714925_98635"></a>QHULL </h1>
+            <p>QHULLプロシージャは、2次元以上の点の集合の凸包、ドロネー三角形分割、ボロノイ図を作ります。Barber、Dobkin、Huhdanpaaの「The Quickhull Algorithm for Convex Hulls」（<i>ACM Transactions on Mathematical Software</i>、Vol. 22、No 4、1996年12月、469-483ページ）に記載されたプログラムQHULLを使い、それに基づいています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>QHULLは複素数の入力を受け付けますが、複素数の実部だけを使います。</p>
+            <p>QHULLの詳細については、<a href="http://www.qhull.org/" target="_blank">http://www.qhull.org/</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>この例を実行するには、次のルーチンのテキストをコピーしてIDLのエディタウィンドウに貼り付け、ウィンドウの内容を<code>ex_qhull.pro</code>として保存し、<b>Run</b>メニューから<b>Run ex_qhull</b>を選びます。</p>
+            <p class="Code">PRO ex_qhull</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Create a collection of random points.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;n = 20</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;seed = 15</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;x = RANDOMU(seed, n)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;y = RANDOMU(seed, n)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Construct the Delaunay triangulation</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; and the Voronoi diagram.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;QHULL, x, y, triangle, /DELAUNAY, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VDIAGRAM=vdiagram, VVERTICES=vvert, VNORM=vnorm</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Plot our input points.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PLOT, [-0.1, 1.1], [-0.1, 1.1], /NODATA, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;XSTYLE=4, YSTYLE=4</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PLOTS, x, y, PSYM=4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;; Plot the Voronoi diagram.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;FOR i=0,N_ELEMENTS(vdiagram[2,*])-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vdiag = vdiagram[*, i]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;j = vdiag[2] + 1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Bounded or unbounded?</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (j gt 0) THEN BEGIN&nbsp;&nbsp;&nbsp;; Bounded.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PLOTS, vvert[*, vdiag[2:3]], PSYM=-5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CONTINUE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Unbounded, retrieve starting vertex.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xystart = vvert[*, vdiag[3]]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Determine the line equation.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Vnorm[0]*x + Vnorm[1]*y + Vnorm[2] = 0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;slope = -vnorm[0,-j]/vnorm[1,-j]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;intercept = -vnorm[2,-j]/vnorm[1,-j]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Need to determine the line direction.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Pick a point on one side along the line.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xunbound = xystart[0] + 5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;yunbound = slope*xunbound + intercept</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Find the closest original vertex.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;void = MIN( (x-xunbound)^2 + (y-yunbound)^2, idx)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; By definition of Voronoi diagram, the line should</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; be closest to one of the bisected points. If not,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; our line went in the wrong direction.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IF (idx ne vdiag[0] &amp;&amp; idx ne vdiag[1]) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xunbound = xystart[0] - 5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;yunbound = slope*xunbound + intercept</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PLOTS, [[xystart], [xunbound, yunbound]]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>QHULLプロシージャを使うほかの例については、<a href="qgrid3.html#Q_815714925_1118542">QGRID3</a>関数を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">QHULL, <i>V</i>, &nbsp;<i>Tr</i></p>
+            <p class="indent">または</p>
+            <p class="Syntax">QHULL, <i>V0</i> , <i>V1</i>, [, <i>V2</i> ... [, <i>V</i>6]&nbsp;]&nbsp;, <i>Tr</i> &nbsp;</p>
+            <p><b>キーワード:</b> [,&nbsp;<a href="#Q_815714925_1073465">BOUNDS</a>=<i>variable</i>&nbsp;] [,&nbsp;<a href="#Q_815714925_1073467">CONNECTIVITY</a>=<i>variable</i>&nbsp;] [,&nbsp;/<a href="#Q_815714925_1073473">DELAUNAY</a>&nbsp;] [,&nbsp;<a href="#Q_815714925_1073475">SPHERE</a>=<i>variable</i>&nbsp;] [,&nbsp;<a href="#Q_815714925_1073477">VDIAGRAM</a>=<i>variable</i>&nbsp;] [,&nbsp;<a href="#Q_815714925_1073481">VNORMALS</a>=<i>variable</i>&nbsp;] [,&nbsp;<a href="#Q_815714925_1073483">VVERTICES</a>=<i>variable</i>&nbsp;]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">V</h3>
+            <p><i>nd</i>次元の<i>np</i>個の点の位置を含む、<i>nd</i> x <i>np</i>の配列を指定する入力の引数です。次元の数<i>nd</i>は2以上である必要があります。</p>
+            <h3 class="Argument">V0, V1, V2, ..., V(N–1)</h3>
+            <p>それぞれが<i>nd</i>次元の<i>np</i>個の点の<i>i</i>番目の座標を含む、<i>np</i> x 1要素の次元の入力のベクタです。入力のベクタは最大7つまで指定できます。</p>
+            <h3 class="Argument">Tr</h3>
+            <p>入力の点の凸包（<i>nd1</i>は<i>nd</i>に等しい）またはドロネー三角形分割（<i>nd1</i>は<i>nd</i>+1に等しい）のインデックスを含む、<i>nd1</i> x <i>nt</i>の配列を格納する名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="Q_815714925_1073465"></a><a name="Q_815714925_1073465_Keywords_QHULL__"></a>BOUNDS</h3>
+            <p>凸包の頂点のインデックスを格納する名前付き変数を、このキーワードに設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この変数で返される頂点の順序は規定されていません。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073467"></a><a name="Q_815714925_1073467_Keywords_QHULL__"></a>CONNECTIVITY</h3>
+            <p><i>np</i>個のノードそれぞれの隣接リストを格納する名前付き変数を、このキーワードに設定します。リストは次の形式です。</p>
+            <p class="indent">各要素<i>i</i>（0 ≤<i>i</i> &lt; <i>np</i>）には、リストの配列の中での、ノード<i>i</i>の接続のリスト（<i>list</i>）の開始インデックスが入ります。ノード<i>i</i>の隣接リストを得るには、<i>list</i>[<i>i</i>]から<i>list</i>[<i>i</i>+1] – 1までのリストの要素を取り出します。隣接リストは順序付けられていません。接続のリストを得るには、DELAUNAYまたはSPHEREキーワードも指定する必要があります。</p>
+            <p>たとえば、球面上の三角形分割を行うには、次のようにプロシージャを呼び出します。</p>
+            <p class="Code">QHULL, lon, lat, CONNECTIVITY = list, SHPERE = sphere</p>
+            <p>これにより、変数listに隣接リストが返されます。<i>lon</i>[<i>i</i>]と<i>lat</i>[<i>i</i>]に隣接するノードの添字は、配列<i>list</i>[<i>list</i>[<i>i</i>] :<i>list</i>[<i>i</i>+1] – 1]に含まれます。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073473"></a><a name="Q_815714925_1073473_Keywords_QHULL__"></a>DELAUNAY</h3>
+            <p>このキーワードを設定すると、ドロネー三角形分割を行い、結果の多面体の頂点のインデックスを返します。設定しない場合は、データの凸包が返されます。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073475"></a><a name="Q_815714925_1073475_Keywords_QHULL__"></a>SPHERE</h3>
+            <p>球面上にある点のドロネー三角形分割を格納する名前付き変数を、このキーワードに設定します。<i>V0</i>引数には各点の経度（度単位）が、<i>V1</i>には各点の緯度（度単位）が入ります。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073477"></a><a name="Q_815714925_1073477_Keywords_QHULL__"></a>VDIAGRAM</h3>
+            <p>ボロノイ図の接続の配列を格納する名前付き変数を、このキーワードに設定します。</p>
+            <p>2次元の配列では、VDIAGRAMは4 x <i>nv</i>の整数の配列です。各ボロノイ稜線<i>i</i>について、VDIAGRAM[0:1, <i>i</i>]には、その稜線が二等分する2つの入力の点のインデックスが入ります。VDIAGRAM [2:3,<i> i</i>]には、ボロノイ頂点のVVERTICESの中でのインデックスが入ります。有界でない半空間の場合、VDIAGRAM[2, <i>i</i>]は負のインデックス<i>j</i>に設定されます。これは、対応するボロノイ稜線が有界でなく、稜線の方程式がVNORMAL[*, –<i>j</i>-1]に含まれ、ボロノイ頂点[3,<i> i</i>]から始まることを示します。</p>
+            <p>3次元以上の配列では、VDIAGRAMは接続のベクタとして返されます。このベクタは[<i>n</i>, v0, v1, i0, i1, ..., in-3]の形式です。ここで、nはそのボロノイ稜線を記述するのに必要な点の数、v0とv1にはその稜線が二等分する2つの入力の点のインデックス、i0...in -3にはボロノイ頂点のVVERTICESの中でのインデックスが入ります。有界でない半空間の場合、VDIAGRAM[<i>i</i>]は負のインデックス<i> j</i>に設定されます。これは、対応するボロノイ稜線が有界でなく、稜線の方程式がVNORMAL[*, –<i>j</i>-1]に含まれることを示します。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073481"></a><a name="Q_815714925_1073481_Keywords_QHULL__"></a>VNORMALS</h3>
+            <p>有界でない各ボロノイ稜線の法線を格納する名前付き変数を、このキーワードに設定します。法線は(<i>nd</i>+1) x <i>nu</i>の配列で、<i>nd</i>は次元の数、<i>nu</i>は有界でない頂点の数です。各行には、有界でない稜線の方程式が次の形式で入ります。</p>
+            <p class="Code_Indented">V<sub>0</sub>X<sub>0</sub> + V<sub>1</sub>X<sub>1</sub> + V<sub>2</sub>X<sub>2</sub> + ... + V<sub>nd</sub>X<sub>nd</sub> + V<sub>nd+1</sub> = 0</p>
+            <p>ここで、<code>V<sub>*</sub></code>はVNORMALSの中の行の要素、<code>X<sub>*</sub></code>は多次元の座標です。詳細については、前のVDIAGRAMの説明を参照してください。</p>
+            <h3 class="Keyword"><a name="Q_815714925_1073483"></a><a name="Q_815714925_1073483_Keywords_QHULL__"></a>VVERTICES</h3>
+            <p>ボロノイ頂点を格納する名前付き変数を、このキーワードに設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="qgrid3.html#Q_815714925_1118542">QGRID3</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/QHULL.html">https://www.nv5geospatialsoftware.com/docs/QHULL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/QHULL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

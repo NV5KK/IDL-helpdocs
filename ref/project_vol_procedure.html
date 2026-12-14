@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT_VOL Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/P/PROJECT_VOL_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PROJECT_VOL_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_878002"></a><a name="dg_routines_3604229493_31417"></a>PROJECT_VOL Procedure</h1>
+            <p>PROJECT_VOL関数は、3次元のボリュームのデータを平面に投影した（X線写真に似た）2次元の画像を返します。返される画像は、ボリュームの半透明のレンダリングです（ボリュームの中で最も大きいデータの値が、返される画像で最も明るい領域として現れます）。奥行きの手がかり（デプスキューイング）と不透明度を使って画像を調整できます。ボリュームは4x4の行列を使って投影されるため、透視投影を含む任意の種類の投影を使えます。通常、4x4の行列には、システムの表示行列（!P.T）を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="voxel_proj.html">VOXEL_PROJ</a>プロシージャは、このルーチンと同じ機能の多くを実行でき、より高速です。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにあるファイル<code>project_vol.pro</code>にあります。</p>
+            <h2 class="API">例</h2>
+            <p>T3Dルーチンを使って表示の投影を設定し、PROJECT_VOLを使ってボリュームのデータをレンダリングします。</p>
+            <p class="Code">; First, create some data:<br>vol = RANDOMU(S, 40, 40, 40) <br>FOR I=0, 10 DO vol = SMOOTH(vol, 3) <br>vol = BYTSCL(vol(3:37, 3:37, 3:37)) <br>opaque = RANDOMU(S, 40, 40, 40) <br>FOR I=0, 10 DO opaque = SMOOTH(opaque, 3) <br>opaque = BYTSCL(opaque(3:37, 3:37, 3:37), TOP=25B)<br><br>; Set up the view:<br>xmin = 0 &amp; ymin = 0 &amp; zmin = 0<br>xmax = 34 &amp; ymax = 34 &amp; zmax = 34<br>!X.S = [-xmin, 1.0] / (xmax - xmin)<br>!Y.S = [-ymin, 1.0] / (ymax - ymin)<br>!Z.S = [-zmin, 1.0] / (zmax - zmin)<br>T3D, /RESET <br>T3D, TRANSLATE=[-0.5, -0.5, -0.5] <br>T3D, SCALE=[0.7, 0.7, 0.7] <br>T3D, ROTATE=[30, -30, 60] <br>T3D, TRANSLATE=[0.5, 0.5, 0.5]<br>WINDOW, 0, XSIZE=512, YSIZE=512<br><br>; Generate and display the image:<br>img = PROJECT_VOL(vol, 64, 64, 64, DEPTH_Q=0.7, $<br>&nbsp;&nbsp;OPAQUE=opaque, TRANS=(!P.T)) <br>TVSCL, img</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= PROJECT_VOL( <i>Vol</i>, <i>X_Sample</i>, <i>Y_Sample</i>, <i>Z_Sample</i> [,&nbsp;/<a href="#dg_routines_3604229493_878079">AVG_INTENSITY</a>] [,&nbsp;/<a href="#dg_routines_3604229493_878082">CUBIC</a>] [,&nbsp;<a href="#dg_routines_3604229493_878085">DEPTH_Q</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_878088">OPAQUE</a>=<i>3D_array</i>] [,&nbsp;<a href="#dg_routines_3604229493_878091">TRANS</a>=<i>array</i>] [,&nbsp;<a href="#dg_routines_3604229493_878094">XSIZE</a>=<i>longword integer</i>] [,&nbsp;<a href="#dg_routines_3604229493_878097">YSIZE</a>=<i>longword integer</i>] [,&nbsp;/<a href="#dg_routines_3604229493_878100">Z_BUFFER</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ボリュームのデータの投影を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Vol</h3>
+            <p>投影する3次元のボリュームのデータを含む、文字列と構造体以外の任意の型の3次元の配列です。</p>
+            <h3 class="Argument">X_Sample</h3>
+            <p>画像のXの次元に沿って投影する光線の数を指定するロング整数です。返される画像の次元は<i>X_sample</i> x <i>Y_sample</i>になります。</p>
+            <h3 class="Argument">Y_Sample</h3>
+            <p>画像のYの次元に沿って投影する光線の数を指定するロング整数です。データの正しい縦横比を保つには、<i>Y_sample</i>を<i>X_sample</i>と同じにしてください。</p>
+            <h3 class="Argument">Z_Sample</h3>
+            <p>各光線に沿ってとるサンプルの数を指定するロング整数です。<i>X_sample</i>、<i>Y_sample</i>、<i>Z_sample</i>の値を大きくすると、画像の解像度が上がり、実行時間も長くなります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878079"></a><a name="dg_routines_3604229493_786865_Keywords_PROJECT_VOL__"></a>AVG_INTENSITY</h3>
+            <p>このキーワードを設定すると、平均強度の投影法を使います。デフォルトは最大強度の投影です。Z_BUFFERキーワードを設定した場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878082"></a><a name="dg_routines_3604229493_1105686_Keywords_PROJECT_VOL__"></a>CUBIC</h3>
+            <p>このキーワードを設定すると、3次の内挿を使います。デフォルトは双線形補間です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878085"></a><a name="dg_routines_3604229493_1105735_Keywords_PROJECT_VOL__"></a>DEPTH_Q</h3>
+            <p>このキーワードを設定すると、デプスキューイングを使って画像を作ります。デプスキューイングの値は、0.0〜1.0の1つの浮動小数点の値にしてください。この値は、ボリュームの最も近い領域に対する、最も遠い領域の明るさを指定します。0.0にするとボリュームの奥側は完全に黒くなり、1.0にすると奥側も手前側と同じ明るさで表示されます。デフォルトは1.0（デプスキューイングなし）です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878088"></a><a name="dg_routines_3604229493_786868_Keywords_PROJECT_VOL__"></a>OPAQUE</h3>
+            <p><i>Vol</i>と同じサイズと次元の、文字列と構造体以外の任意の型の3次元の配列です。この配列は、ボリュームの各セルの不透明度を指定します。OPAQUEの値が0の場合は、すべての光が通過します。OPAQUEの値は累積されます。たとえば、光線がデータの値50から出て、10個の不透明なセル（それぞれデータの値が0、不透明度の値が5）を通過すると、その光線は完全に遮られます（データの値が50のセルは、返される画像では見えなくなります）。デフォルトは不透明度なしです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878091"></a><a name="dg_routines_3604229493_786871_Keywords_PROJECT_VOL__"></a>TRANS</h3>
+            <p>ボリュームを投影するときに変換行列として使う、4x4の浮動小数点の配列です。デフォルトでは、システムの表示行列（!P.T）を使います。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878094"></a><a name="dg_routines_3604229493_1105761_Keywords_PROJECT_VOL__"></a>XSIZE</h3>
+            <p>返す画像の<i>x</i>のサイズです。最終的な画像のサイズをXSIZE x YSIZEに変えるのにCONGRIDが使われます。デフォルトは、現在のウィンドウの<i>x</i>のサイズ（またはZバッファの<i>x</i>のサイズ）です。現在のウィンドウがない場合、デフォルトは<i>X_sample</i>です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878097"></a><a name="dg_routines_3604229493_1105822_Keywords_PROJECT_VOL__"></a>YSIZE</h3>
+            <p>返す画像の<i>y</i>のサイズです。最終的な画像のサイズをXSIZE x YSIZEに変えるのにCONGRIDが使われます。デフォルトは、現在のウィンドウの<i>y</i>のサイズ（またはZバッファの<i>y</i>のサイズ）です。現在のウィンドウがない場合、デフォルトは<i>Y_sample</i>です。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_878100"></a><a name="dg_routines_3604229493_1105820_Keywords_PROJECT_VOL__"></a>Z_BUFFER</h3>
+            <p>このキーワードを設定すると、投影をZバッファの内容と組み合わせます。デフォルトでは、Zバッファの内容を使いません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="polyshade_procedure.html">POLYSHADE Procedure</a>、<a href="voxel_proj.html">VOXEL_PROJ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PROJECT_VOL_Procedure.html">https://www.nv5geospatialsoftware.com/docs/PROJECT_VOL_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PROJECT_VOL_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

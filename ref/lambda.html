@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAMBDA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/L/LAMBDA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LAMBDA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>LAMBDA</h1>
+            <p>LAMBDA関数は、IDLの文字列として受け渡しできる、小さなインライン関数を作成します。これらのLambdaルーチンは、関数の呼び出しに使ったり、<a href="idl_variable.html#Filter">::Filter</a>、<a href="idl_variable.html#Map">::Map</a>、<a href="idl_variable.html#Reduce">::Reduce</a>の各メソッドへの入力に使ったりできます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>関数の代わりにインラインのプロシージャを作成するには、<a href="lambdap.html">LAMBDAP</a>ルーチンを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LAMBDAで作成できるのは、returnステートメントが1つだけの関数です。複数のIDLのステートメントを持つ関数を動的に作成するには、<a href="compile_code.html">COMPILE_CODE</a>ルーチンを使います。</p>
+            <h2 class="API">例</h2>
+            <p>まず、簡単なLambda関数を<a href="idl_variable.html#Map">Map</a>メソッドで使って、数の平方根を返します。</p>
+            <p class="Code">var = [0:5]</p>
+            <p class="Code">PRINT, var.Map(LAMBDA(n: sqrt(n)))</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.000000      1.00000      1.41421      1.73205      2.00000      2.23607</p>
+            <p>次に、LAMBDA関数を<a href="idl_variable.html#Filter">Filter</a>メソッドで使って、素数だけを返します。</p>
+            <p class="Code">var = [2:50]</p>
+            <p class="Code">lam = LAMBDA(n:n le 3 || MIN(n mod [2:FIX(SQRT(n))]))</p>
+            <p class="Code">newvar = var.Filter(lam)</p>
+            <p class="Code">PRINT, newvar</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">2  3  5  7 11 13 17 19 23 29 31 37 41 43 47</p>
+            <p>返されたLambdaの変数に対して、直接関数呼び出しを行うこともできます。</p>
+            <p class="Code">; Are these prime numbers?</p>
+            <p class="Code">PRINT, lam(499), lam(4999), lam(49999), lam(499999), lam(4999999)</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">1   1   1   0   1</p>
+            <p>ほかの例については、このトピックの最後を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = LAMBDA( <i>Code</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>IDLの内部でのLambda関数の名前を表す文字列です。実際の値は気にせず、この文字列をFilter、Map、Reduceの呼び出しに渡してください。返された文字列に対して直接関数呼び出しを行うこともでき、その場合はIDLがLambdaルーチンを呼び出します。例:</p>
+            <p class="Code">lam1 = Lambda('n: n^3')</p>
+            <p class="Code">PRINT, lam1([5,10,15])</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Lambda関数を直接呼び出す場合は、IDLがかっこを配列のインデックスではなく関数呼び出しとして解釈するように、<code>compile_opt strictarr</code>（または<code>compile_opt idl2</code>）を有効にしてください。詳細については、<a href="compile_opt.html">COMPILE_OPT</a>を参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Code</h3>
+            <p>Lambdaのコードを含む文字列、またはコードそのものです。文字列またはコードは、次の形式にします。</p>
+            <p class="Code">"arg1, arg2, arg3,... : expression"</p>
+            <p>Lambdaルーチンは、少なくとも1つの引数を受け取る必要があります。ただし、その引数を使う必要はありません。</p>
+            <p>式には、有効なIDLの式のステートメントを指定します。単項演算子、2項演算子、3項（条件）演算子と関数呼び出しを、任意に組み合わせて含めることができます。式に複数のステートメント（"&amp;"を使ったもの）や、制御フローのステートメント（if/then、whileなど）を含めることはできません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LAMBDAの呼び出しの中にコードそのものを書く場合は、すべてのステートメントを1行に収める必要があります。"$"を使ってコードを次の行に続けることはできません。コードが長くて1行に収めにくい場合は、コードを含む文字列を使います。文字列なら、複数の行に分けて書けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>引数の実際の名前は、有効なIDLの変数名で、式の中の変数名と一致していれば何でもかまいません。Lambda関数が呼び出されると、入力の変数は、呼び出しと同じ順序でLambda関数に渡されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>まったく同じ<i>Code</i>の文字列でLambdaをもう一度呼び出した場合、効率のため、新しいLambdaルーチンは作成されません。代わりに、既存のLambdaルーチンが返されます。何らかの理由で新しい関数が必要な場合は、引数の名前を変えるなどして、コードの文字列を変えてください。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h2 class="API">実装</h2>
+            <p>LAMBDAは、内部で<a href="compile_code.html">COMPILE_CODE</a>ルーチンを呼び出して、次の形式の新しい関数を作成します。</p>
+            <p class="Code">FUNCTION IDL$LAMBDAFxxx, <i>arg1</i>, <i>arg2</i>,...</p>
+            <p class="Code_Indented">COMPILE_OPT IDL2, hidden</p>
+            <p class="Code_Indented">RETURN, <i>expression</i></p>
+            <p class="Code">END</p>
+            <p>"<code>xxx</code>"には、Lambdaの呼び出しごとに一意な番号が入ります。</p>
+            <p>その後、IDLは新しく作成したルーチンをコンパイルし、ルーチンの名前を<i>Result</i>に返します。</p>
+            <p>まったく同じ<i>Code</i>の文字列でLambdaをもう一度呼び出した場合、IDLはまず一覧を調べてこのルーチンがすでにあるかどうかを確認し、同じルーチン名を返します。これにより、Lambdaの呼び出しを効率よく入れ子にでき、余分なルーチンを作成するオーバヘッドを避けられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Lambda関数は実行時に動的に作成されるため、ルーチンはIDLのSAVEファイルには保存されません。今後のIDLのセッションでLambda関数を使うには、Lambda関数を作成するコードをもう一度実行する必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="resolve_all.html">RESOLVE_ALL</a>は<a href="#" class="selected">LAMBDA</a>関数の呼び出しを解決できず、「未解決」の変数の名前を示すエラーを発生させます。SKIP_ROUTINESキーワードにLambdaの変数の名前を設定するか、CONTINUE_ON_ERRORを使ってエラーを抑えてください。</p>
+            <h2 class="API">そのほかの例</h2>
+            <h4>関数呼び出しを含む入れ子のLambda</h4>
+            <p>次に、ほかのLambda関数を作成する、入れ子のLambda関数を使います。コードを含む文字列を使っていることに注目してください。これにより、"n"の引数を動的に実際の値に変換できます。</p>
+            <p class="Code">; Create Lambda functions that return a "sum of exponents"</p>
+            <p class="Code">lexp = LAMBDA('n: LAMBDA("sum,x: sum + x^" + n.ToString())')</p>
+            <p class="Code">; Returns Lambda("sum,x: sum + x^2")</p>
+            <p class="Code">lam2 = lexp(2)</p>
+            <p class="Code"> ; Returns Lambda("sum,x: sum + x^3")</p>
+            <p class="Code">lam3 = lexp(3)</p>
+            <p class="Code">a = [1, 2, 3, 4, 5]</p>
+            <p class="Code">PRINT, a.Reduce(lam2), a.Reduce(lam3)</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">55         225</p>
+            <h4>ユーザ定義関数としてのLambdaの使用</h4>
+            <p>Lambda関数は、ユーザ定義関数を受け取るほかのIDLのルーチンに渡すこともできます。たとえば、<a href="qromb.html">QROMB</a>を使って、3次多項式をある範囲で積分できます。</p>
+            <p class="Code">result = QROMB(LAMBDA(x:x^3 + (x-1)^2 + 3), -4, 4)</p>
+            <p class="Code">PRINT, result</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">74.6667</p>
+            <p>この同じLambda関数を、<a href="plot.html">Plot</a>のEQUATIONプロパティに渡すこともできます。</p>
+            <p class="Code">p = PLOT(Lambda(x:x^3 + (x-1)^2 + 3), $</p>
+            <p class="Code_Indented">XRANGE=[-4,4], /FILL_BACKGROUND, FILL_LEVEL=0)</p>
+            <p class="Code">t = TEXT(-2, 55, '$y = x^3 + (x-1)^2 + 3$', /DATA)</p>
+            <p class="Code">t = TEXT(-2, 40, 'Area = ' + result.ToString('(F5.2)'), /DATA)</p>
+            <p>
+                <img src="../img/671ee7b73ae9a8c9.png" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="compile_code.html">COMPILE_CODE</a>、<a href="lambdap.html">LAMBDAP</a>、<a href="../docs/objects/static_methods.html">静的メソッドとプロパティ</a>、<a href="idl_variable.html#Filter">Filterメソッド</a>、<a href="idl_variable.html#Map">Mapメソッド</a>、<a href="idl_variable.html#Reduce">Reduceメソッド</a></p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LAMBDA.html">https://www.nv5geospatialsoftware.com/docs/LAMBDA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LAMBDA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

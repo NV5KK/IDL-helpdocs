@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LA_CHOLSOL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/L/LA_CHOLSOL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LA_CHOLSOL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">LA_CHOLSOL </h1>
+            <p>LA_CHOLSOL関数は、<a href="la_choldc.html">LA_CHOLDC</a>と組み合わせて使い、<i>n</i>個の未知数についての<i>n</i>個の連立1次方程式<i>AX</i> = <i>B</i>を解きます。<i>A </i>は対称（またはエルミート）正定値の配列でなければなりません。パラメータ<i>A</i>には、元の配列ではなく、LA_CHOLDCルーチンで作成したそのコレスキー分解を入力します。</p>
+            <p>LA_CHOLSOL関数は、複数の連立1次方程式を解くのにも使えます。その場合、<i>B</i>の各列が別々の方程式の組を表します。この場合、結果は<i>k</i> x <i>n</i>の配列になり、<i>k</i>個の各列が、その方程式の組の解ベクトルを表します。</p>
+            <p>LA_CHOLSOLは、次のLAPACKのルーチンに基づいています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>出力のタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>LAPACKのルーチン</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>spotrs</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>倍精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>dpotrs</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>単精度複素数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>cpotrs</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>倍精度複素数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>zpotrs</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">例</h2>
+            <p>次の連立方程式があるとします。</p>
+            <p class="indent"> 6<i>u</i> +  15<i>v</i> +  55<i>w</i> = 9.5</p>
+            <p class="indent">15<i>u</i> +  55<i>v</i> + 225<i>w</i> = 50</p>
+            <p class="indent">55<i>u </i>+ 225<i>v </i>+ 979<i>w</i> = 237</p>
+            <p>解は、次のプログラムで求められます。</p>
+            <p class="Code">; Define the coefficient array:</p>
+            <p class="Code">a = &nbsp;[[6.0, 15.0, 55.0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;[15.0, 55.0, 225.0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;[55.0, 225.0, 979.0]]</p>
+            <p class="Code">; Define the right-hand side vector b:</p>
+            <p class="Code">b = [9.5, 50.0, 237.0]</p>
+            <p class="Code">; Compute the Cholesky decomposition of a:</p>
+            <p class="Code">achol = a    ; make a copy</p>
+            <p class="Code">LA_CHOLDC, achol</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute and print the solution:    </p>
+            <p class="Code">x = LA_CHOLSOL(achol, b)</p>
+            <p class="Code">PRINT, 'LA_CHOLSOL solution:', x</p>
+            <p>このプログラムをコンパイルして実行すると、IDLは次のように出力します。</p>
+            <p class="Code">LA_CHOLSOL Solution: </p>
+            <p class="Code">-0.499999     -1.00000     0.500000</p>
+            <p>厳密解のベクタは[-0.5, -1.0, 0.5]です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= LA_CHOLSOL( <i>A</i>, <i>B </i>[,&nbsp;/<a href="#L_826528365_969317">DOUBLE</a>] [,&nbsp;/<a href="#L_826528365_969319">UPPER</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、<i>n</i>要素のベクタ、または<i>k</i> x <i>n</i>の配列です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>LA_CHOLDCプロシージャで作成した、配列の<i> n</i> x <i>n</i>のコレスキー分解です。</p>
+            <h3 class="Argument">B</h3>
+            <p>連立1次方程式の右辺を含む<i>n</i>要素の入力ベクタ、または<i>k</i> x <i>n</i>の配列です。配列の場合、<i>k</i>個の各列が別々の連立1次方程式を表します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="L_826528365_969317"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、倍精度で計算し、倍精度（実数または複素数）の結果を返します。DOUBLE&nbsp;=&nbsp;0を設定すると、単精度で計算し、単精度（実数または複素数）の結果を返します。デフォルトは、<i>A</i>が倍精度の場合は/DOUBLE、それ以外の場合はDOUBLE&nbsp;=&nbsp;0です。</p>
+            <h3 class="Keyword"><a name="L_826528365_969319"></a>UPPER</h3>
+            <p><i>A</i>に下三角配列ではなく上三角配列が含まれている場合は、このキーワードを設定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="la_choldc.html">LA_CHOLDC</a>でUPPERキーワードを設定した場合は、LA_CHOLSOLでもUPPERキーワードを設定する必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>詳細は、Anderson et al., <i>LAPACK Users' Guide</i>, 3rd ed., SIAM, 1999を参照してください。</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cholsol.html">CHOLSOL</a>, <a href="la_choldc.html">LA_CHOLDC</a>, <a href="la_cholmprove.html">LA_CHOLMPROVE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LA_CHOLSOL.html">https://www.nv5geospatialsoftware.com/docs/LA_CHOLSOL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LA_CHOLSOL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

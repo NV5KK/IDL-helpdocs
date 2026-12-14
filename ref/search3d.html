@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEARCH3D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SEARCH3D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SEARCH3D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_758989"></a><a name="S_820040301_42474"></a>SEARCH3D </h1>
+            <p>SEARCH3D関数は、データの3次元配列の中で、似たデータ値を持つ「オブジェクト」つまり領域を見つけます。開始位置と検索する値の範囲を与えると、SEARCH3Dは、ボリューム内のセルのうち、指定した値の範囲内にあり、そのようなセルを通って開始位置までつながる経路を持つセルをすべて見つけます。SEARCH3Dは、データ値の全体的な範囲内にあるセルを検索するだけでなく、隣接するセルとの値の差が指定した許容範囲内にある、隣り合うセルを検索することもできます。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLのディストリビューションの<code>lib</code>サブディレクトリにある<code>search3d.pro</code>ファイルにあります。</p>
+            <h2 class="API">例</h2>
+            <p>3次元配列に含まれるオブジェクトに対応するすべてのインデックスを見つけます。</p>
+            <p class="Code">; Create some data. <br>vol = RANDOMU(s, 40, 40, 40)<br>vol[3:13, 1:15, 17:33] = 1.3 <br>vol[15:25, 5:25, 15:25] = 0.2<br>vol[5:30,17:38,7:28] = 1.3<br>vol[9:23, 16:27, 7:33] = 1.5<br><br>; Search for an object starting at (6, 22, 16) whose data values<br>; are between (1.2) and (1.4):<br>region = SEARCH3D(vol, 6, 22, 16, 1.2, 1.4, /DIAGONAL)<br><br>; Scale the background cells into the range 0 to 127:<br>vol = BYTSCL(vol, TOP=127B)<br><br>; Highlight the object region by setting it to 255:<br>vol[Region] = 255B<br>WINDOW, 0, XSIZE=640, YSIZE=512, RETAIN=2<br><br>; Set up a 3-D view:<br>CREATE_VIEW, XMAX=39, YMAX=39, ZMAX=39, AX=(-30), AZ=30, ZOOM=0.8<br><br>; Display the volume with the highlighted object in it:<br>TVSCL, PROJECT_VOL(vol, 64, 64, 40, DEPTH_Q=0.4)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SEARCH3D( <i>Array</i>, <i>Xpos</i>, <i>Ypos</i>, <i>Zpos</i>, <i>Min_Val</i>, <i>Max_Val</i> [,&nbsp;/<a href="#S_820040301_759017">DECREASE</a> ,&nbsp;/<a href="#S_820040301_759020">INCREASE</a> [,&nbsp;<a href="#S_820040301_759023">LPF_BAND</a>=<i>integer</i>{≥3}]] [,&nbsp;/<a href="#S_820040301_759026">DIAGONAL</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>SEARCH3Dは、選ばれたオブジェクトまたは領域を定義する配列の添字のリストを格納したロング整数型の配列を返します。SEARCH3Dが返した配列の添字に対応する元のXとYのインデックスは、次のIDLのコードで求められます。</p>
+            <p class="Code">S = SIZE(<i>Array</i>)</p>
+            <p class="Code">index_z = <i>Result</i> / (S[1] * S[2]) </p>
+            <p class="Code">index_y = (<i>Result</i> - (index_z * S[1] * S[2])) / S[1]</p>
+            <p class="Code">index_x = (<i>Result</i> - (index_z * S[1] * S[2])) - (index_y * S[1]) </p>
+            <p>ここで、<i>Result</i>はSEARCH3Dが返した配列で、<i>Array</i>は元の入力ボリュームです。<i>Array</i>内のオブジェクトは、<code>Array[Region]</code>または<code>Array[index_x, index_y, index_z]</code>として添字で参照できます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Array</h3>
+            <p>検索する、文字列以外の任意のデータタイプの3次元配列です。</p>
+            <h3 class="Argument">Xpos</h3>
+            <p>開始位置のX座標（<i>Array</i>の次元0）です。</p>
+            <h3 class="Argument">Ypos</h3>
+            <p>開始位置のY座標（<i>Array</i>の次元1）です。</p>
+            <h3 class="Argument">Zpos</h3>
+            <p>開始位置のZ座標（<i>Array</i>の次元2）です。</p>
+            <h3 class="Argument">Min_Val</h3>
+            <p>検索するデータ値の最小値です。開始セルにつながっていて、値が<i>Min_Val</i>から<i>Max_Val</i>まで（両端を含む）のすべてのセルの配列の添字を返します。</p>
+            <h3 class="Argument">Max_Val</h3>
+            <p>検索するデータ値の最大値です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="S_820040301_759017"></a><a name="S_820040301_759017_Keywords_SEARCH3D__"></a>DECREASE</h3>
+            <p>このキーワードとINCREASEキーワードを使うと、オブジェクト内でデータ値の強度が変化することを補正できます。このキーワードを設定すると、<i>Array</i>のエッジを強調したコピーを作成し、元の配列と比較します。DECREASEかINCREASEを設定した場合、隣り合うセルは、エッジを強調した配列での対応するデータ値がDECREASEより大きくINCREASEより小さいときに見つかります。どの場合も、データ値が<i>Min_Val</i>と<i>Max_Val</i>のあいだにない隣り合うセルは選ばれません。INCREASEを指定した場合、このキーワードのデフォルトは0.0です。</p>
+            <h3 class="Keyword"><a name="S_820040301_759020"></a><a name="S_820040301_759020_Keywords_SEARCH3D__"></a>INCREASE</h3>
+            <p>このキーワードとDECREASEキーワードを使うと、オブジェクト内でデータ値の強度が変化することを補正できます。このキーワードを設定すると、<i>Array</i>のエッジを強調したコピーを作成し、元の配列と比較します。DECREASEかINCREASEを設定した場合、隣り合うセルは、エッジを強調した配列での対応するデータ値がDECREASEより大きくINCREASEより小さいときに見つかります。どの場合も、データ値が<i>Min_Val</i>と<i>Max_Val</i>のあいだにない隣り合うセルは選ばれません。DECREASEを指定した場合、このキーワードのデフォルトは0.0です。</p>
+            <h3 class="Keyword"><a name="S_820040301_759023"></a><a name="S_820040301_759023_Keywords_SEARCH3D__"></a>LPF_BAND</h3>
+            <p>このキーワードに3以上の整数値を設定すると、エッジを強調した配列にローパスフィルタを適用します。LPF_BANDの値は、平滑化のウィンドウの幅として使われます。このキーワードは、DECREASEキーワードかINCREASEキーワードも指定した場合にだけ有効です。デフォルトでは平滑化しません。</p>
+            <h3 class="Keyword"><a name="S_820040301_759026"></a><a name="S_820040301_759026_Keywords_SEARCH3D__"></a>DIAGONAL</h3>
+            <p>このキーワードを設定すると、SEARCH3Dは、検索の条件を満たすセルのうち、セルを囲む立方体が角または辺を共有するセルも見つけます。通常は、セルを囲む立方体が辺を共有する場合にだけ、セルは隣り合うとみなされます。このオプションを設定すると、より多くのメモリと実行時間が必要になります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="search2d.html#S_820040301_758939">SEARCH2D</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SEARCH3D.html">https://www.nv5geospatialsoftware.com/docs/SEARCH3D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SEARCH3D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHADE_VOLUME Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SHADE_VOLUME_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SHADE_VOLUME_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_885531"></a><a name="dg_routines_3604229493_78379"></a>SHADE_VOLUME Procedure</h1>
+            <p>SHADE_VOLUMEは、3次元のボリュームとコンタの値を与えると、コンタのサーフェスを表す頂点とポリゴンのリストを作成します。ポリゴンは、(3, <i>n</i>)の頂点の配列と、各ポリゴンに属する頂点を含むポリゴンのリストの配列で表されます。次元が(<i>D</i><sub>0</sub>, <i>D</i><sub>1</sub>, <i>D</i><sub>2</sub>)のボリュームの配列を与えると、得られる頂点の座標の範囲は、<i>x</i>が0〜<i>D</i><sub>0</sub>&nbsp;–&nbsp;1、yが0〜<i>D</i><sub>1</sub>&nbsp;–&nbsp;1、<i>z</i>が0〜<i>D</i><sub>2</sub>&nbsp;–&nbsp;1になります。このサーフェスは、POLYSHADEプロシージャでシェーディングしたサーフェスとして表示できます。シェーディングは、単一の光源モデルか、ユーザが指定した値から得られます。</p>
+            <p>SHADE_VOLUMEは、3次元のコンタのサーフェスを表すポリゴンを計算します。各ボリューム要素（ボクセル）を調べて、コンタのサーフェスとボクセルの辺との交点で形成されるポリゴンを見つけます。</p>
+            <p>このルーチンで処理できるのは、メモリに収まるデータセットに限られます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">SHADE_VOLUME, <i>Volume</i>, <i>Value</i>, <i>Vertex</i>,<i> Poly</i> [,&nbsp;/<a href="#dg_routines_3604229493_885595">LOW</a>] [,&nbsp;<a href="#dg_routines_3604229493_885598">SHADES</a>=<i>array</i>] [,&nbsp;/<a href="#dg_routines_3604229493_885605">VERBOSE</a>] [,&nbsp;<a href="#dg_routines_3604229493_885608">XRANGE</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_885611">YRANGE</a>=<i>vector</i>] [,&nbsp;<a href="#dg_routines_3604229493_885614">ZRANGE</a>=<i>vector</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Volume</h3>
+            <p>コンタを求めるデータセットを含む3次元配列です。<i>Volume</i>配列の次元が<i>(D<sub>0</sub></i><i>, D<sub>1</sub></i><i>, D<sub>2</sub></i><i>)</i>の場合、得られる頂点の座標は次のようになります。</p>
+            <p class="indent">0&nbsp;&lt;&nbsp;X&nbsp;&lt;&nbsp;<i>D<sub>0</sub></i>&nbsp;-&nbsp;1; 0&nbsp;&lt;&nbsp;Y&nbsp;&lt;&nbsp;<i>D<sub>1</sub></i>&nbsp;-&nbsp;1; 0&nbsp;&lt;&nbsp;Z&nbsp;&lt;&nbsp;<i>D<sub>2</sub></i>&nbsp;-&nbsp;1.</p>
+            <p><i>Volume</i>に浮動小数点数のNaNの値がある場合、SHADE_VOLUMEは一貫性のないサーフェスを生成し、<i>Vertex</i>引数にNaNの値を返すことがあります。また、<i>Volume</i>パラメータにNaNのデータがある場合、SHADE_VOLUMEが生成するサーフェスはプラットフォームによって異なることがあります。</p>
+            <h3 class="Argument">Value</h3>
+            <p>スカラのコンタの値です。この値は、描画する等密度面（等値面とも呼ばれます）を指定します。</p>
+            <h3 class="Argument">Vertex</h3>
+            <p>頂点の配列を受け取る変数の名前です。出力時に、この変数には、POLYSHADEへの入力に適した(3, <i>n</i>)の浮動小数点数の配列が設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Value</i>引数で定義されるサーフェスが<i>Volume</i>引数のどのボクセルの辺とも交わらないためにSHADE_VOLUMEがサーフェスを生成しない場合、SHADE_VOLUMEは<i>Vertex</i>引数と<i>Poly</i>引数を未定義の変数にします。</p>
+            <h3 class="Argument">Poly</h3>
+            <p>ポリゴンのリスト（<i>n</i>要素のロング整数型の配列）を受け取る名前付き変数です。このリストは各ポリゴンの頂点を表し、POLYSHADEへの入力に適しています。各ポリゴンの頂点は、サーフェスの外側から見て反時計回りの順に並んでいます。各ポリゴンの頂点の記述は、[<i style="letter-spacing: 0em;">n</i>,<i style="letter-spacing: 0em;">&nbsp;i<sub>0</sub></i>,&nbsp;<i style="letter-spacing: 0em;">i<sub>1</sub></i>,&nbsp;...,&nbsp;<i style="letter-spacing: 0em;">i<sub>n-1</sub></i>]の形式のベクタで、<i>Poly</i>配列は各ポリゴンのリストを結合したものです。たとえば、4つの三角形からなるピラミッドを描画する場合、<i>Poly</i>は、[3,&nbsp;<i>V<sub>0</sub></i>,&nbsp;<i>V<sub>1</sub></i>,&nbsp;<i>V<sub>2</sub></i>]の形式の4要素のベクタを4つ結合した16要素になります。<i>V<sub>0</sub></i>、<i>V<sub>1</sub></i>、<i>V<sub>2</sub></i>は、各三角形を表す頂点のインデックスです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Value</i>引数で定義されるサーフェスが<i>Volume</i>引数のどのボクセルの辺とも交わらないためにSHADE_VOLUMEがサーフェスを生成しない場合、SHADE_VOLUMEは<i>Vertex</i>引数と<i>Poly</i>引数を未定義の変数にします。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885595"></a><a name="dg_routines_3604229493_678801_Keywords_SHADE_VOLUME__"></a>LOW</h3>
+            <p>このキーワードを設定すると、コンタのサーフェスの低い側を表示します（つまり、コンタのサーフェスが高いデータ値を囲みます）。このキーワードを省略するか0にすると、コンタのサーフェスの高い側を表示し、コンタは低いデータ値を囲みます。このパラメータの指定が正しくないと、シェーディングに誤りが生じます。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885598"></a><a name="dg_routines_3604229493_678803_Keywords_SHADE_VOLUME__"></a>SHADES</h3>
+            <p>ボクセルごとにユーザが指定したシェーディングのカラーインデックスを含む、省略可能な配列です。使用前にバイト型に変換されます。この配列は、<i>Volume</i>と同じ次元である必要があります。処理が終わると、SHADE_VOLUMEはこの配列を、<i>Vertex</i>に含まれるサーフェスの各頂点の補間したシェーディングで置き換えます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>トゥルーカラーのデバイスでSHADESキーワードを使う場合は、<a href="device_procedure.html">DEVICE Procedure</a>でDECOMPOSED=0を設定して、Decomposedカラーへの対応を無効にすることをお勧めします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885605"></a><a name="dg_routines_3604229493_678805_Keywords_SHADE_VOLUME__"></a>VERBOSE</h3>
+            <p>このキーワードを設定すると、生成されたポリゴンと頂点の数を示すメッセージを出力します。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885608"></a><a name="dg_routines_3604229493_678807_Keywords_SHADE_VOLUME__"></a>XRANGE</h3>
+            <p>対象とするサブボリュームの、1番目の次元での範囲を含む、省略可能な2要素のベクタです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885611"></a><a name="dg_routines_3604229493_678809_Keywords_SHADE_VOLUME__"></a>YRANGE</h3>
+            <p>対象とするサブボリュームの、2番目の次元での範囲を含む、省略可能な2要素のベクタです。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885614"></a><a name="dg_routines_3604229493_678811_Keywords_SHADE_VOLUME__"></a>ZRANGE</h3>
+            <p>対象とするサブボリュームの、3番目の次元での範囲を含む、省略可能な2要素のベクタです。</p>
+            <h2 class="API">例</h2>
+            <h3><a name="dg_routines_3604229493_885618"></a>等値面の表示の作成</h3>
+            <p>データの可視化でよくある問題は、密度を測定した3次元のグリッドが与えられたときに、等密度面（等値面とも呼ばれます）をどのように表示するかです。医療画像では、コンピュータ断層撮影や磁気共鳴で作成した一連の2次元画像を積み重ねることで、密度の測定値のグリッドができます。これのコンタを求めて、解剖学的構造の表面を表示できます。大気科学者は、水の密度の3次元のグリッドを作成し、適切な密度のレベルでコンタを求めて、雲の表面を表示します。SHADE_VOLUMEプロシージャをPOLYSHADE関数と組み合わせて使うと、このようなサーフェスを比較的簡単に作成できます。</p>
+            <h3><a name="dg_routines_3604229493_885623"></a><a name="dg_routines_3604229493_23645"></a>雲の例</h3>
+            <p>次の図は、次のIDLのコードで作成したもので、3次元の雲のモデルでシミュレーションした雷雨の降水領域の3次元のコンタのサーフェスを示しています。</p>
+            <p>
+                <img src="../img/360636a87dd56137.gif" style="margin-left: 2.25px;margin-right: 9.750214px;" alt="">
+            </p>
+            <p>データは、米国大気研究センター（National Center for Atmospheric Research）から提供されました。元のデータは、cloudsという名前の(55, 55, 32)要素の浮動小数点数の配列に入っています。配列の各要素には、対応する体積の空気に含まれる水の量が入っています。</p>
+            <p class="Code">; Restore the data:<br>RESTORE, FILEPATH('clouds3d.dat', SUBDIR=['examples','data'])<br>; Create the contour surface polygons (v and p)<br>; at density 0.1, from clouds. Show the low side:<br>SHADE_VOLUME, clouds, 0.1, v, p, /LOW<br>; Obtain the dimensions of the volume.<br>; Variables S[1], S[2], and S[3] now contain<br>; the number of columns, rows, and slices in the volume:<br>s = SIZE(clouds)<br>; Use SCALE3 to establish the three-dimensional<br>; transformation matrix. Rotate 45 degrees about the z-axis:<br>SCALE3, XRANGE=[0,S[1]], YRANGE=[0,S[2]], $<br>&nbsp;&nbsp;&nbsp;ZRANGE=[0,S[3]], AX=0, AZ=45<br>; Render and display the polygons:<br>TV, POLYSHADE(v, p, /T3D)</p>
+            <p>IDLのコードを手で入力したくない場合は、IDLのプロンプトで次のコマンドを実行して、バッチファイル<code>clouds</code>を実行してください。<br><code>&nbsp;&nbsp;&nbsp;@clouds</code></p>
+            <h3><a name="dg_routines_3604229493_885647"></a><a name="dg_routines_3604229493_30458"></a>シェーディングしたボリュームの回転</h3>
+            <p>3次元の変換行列!P.Tを変えて、表示ごとにPOLYSHADEを呼び出すと、シェーディングしたボリュームをさまざまな回転で表示できます。次のコードは、18度ずつ離れた、ボリュームの20通りの表示を行います。</p>
+            <p class="Code">; Define number of views:<br>nframes = 20 <br>FOR i = 0, nframes - 1 DO BEGIN &amp; $<br>&nbsp;&nbsp;&nbsp;; Translate the center of the (0, 1) unit cube<br>&nbsp;&nbsp;&nbsp;; to (0,0) and rotate about the x-axis:<br>&nbsp;&nbsp;&nbsp;T3D, TR=[-.5, -.5, -.5], ROT=[0, 360./NFRAMES, 0] &amp; $<br>&nbsp;&nbsp;&nbsp;; Translate the center back to (0.5, 0.5, 0.5):<br>&nbsp;&nbsp;&nbsp;T3D, TR = [.5, .5, .5] &amp; $<br>&nbsp;&nbsp;&nbsp;; Show the surface:<br>&nbsp;&nbsp;&nbsp;TV, POLYSHADE(v, p, /T3D) &amp; $<br>ENDFOR</p>
+            <p>上のループのアニメーションの速さは、特にポリゴンの数が多い場合、あまり速くありません。各画像をディスクのファイルに書き出して保存しておけば、すばやく再生できます。メモリや表示の資源が十分にあれば、XINTERANIMATEプロシージャを使って表示をアニメーションにすることもできます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">参考文献</h2>
+            <p>SHADE_VOLUMEで使っている方法は、Klemp、McIrvin、Boydによるものです（1990）。“PolyPaint—A Three-Dimensional Rendering Package,” <i>American Meteorology Society Proceedings, Sixth International Conference on Interactive Information and Processing Systems</i>.</p>
+            <p>この方法は、LorensonとClineが説明しているマーチングキューブ法に似ています（1987）。“Marching Cubes: A High Resolution 3D Surface Construction Algorithm,” <i>Computer Graphics 21</i>, 163-169.</p>
+            <h2 class="API">関連項目</h2>
+            <p><a href="interval_volume.html">INTERVAL_VOLUME</a>、<a href="polyshade_procedure.html">POLYSHADE Procedure</a>、<a href="shade_surf_procedure.html">SHADE_SURF Procedure</a>、<a href="xvolume.html">XVOLUME</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SHADE_VOLUME_Procedure.html">https://www.nv5geospatialsoftware.com/docs/SHADE_VOLUME_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SHADE_VOLUME_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

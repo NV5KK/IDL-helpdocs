@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEM_LOCK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SEM_LOCK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SEM_LOCK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_1318522"></a><a name="S_820040301_80311"></a>SEM_LOCK</h1>
+            <p>SEM_LOCK関数は、現在のIDLのプロセスのために、既存のセマフォのロックの取得を試みます（セマフォは<i>どの</i>プロセスで作成されたものでもかまいません。ほかのアプリケーションがIDLで作成したセマフォをロックできるのと同様に、IDLもほかのアプリケーションで作成したセマフォをロックできます）。IDLのプロセスがいったんロックを取得すると、ロックを所有するIDLのプロセス内でSEM_RELEASEプロシージャが呼び出されるまで、ほかのプロセス（ほかのIDLのプロセスを含む）はロックを取得できません。同様に、既存のセマフォがすでにほかのプロセスによってロックされている場合、IDLのプロセスはそのセマフォのロックを取得できません。</p>
+            <p><a name="S_820040301_1318533"></a><a name="S_820040301_1318533_PageTOC_SEM_LOCK_"></a>例</p>
+            <p>この例では、同じマシン上の2つの独立したIDLのセッションを使って、セマフォの動作を示します。</p>
+            <ol>
+                <li value="1">ユーザがIDLのセッション1を起動します。</li>
+                <li value="2">
+                    <p>ユーザが次のコマンドでセマフォを作成します。</p>
+                    <p class="Code">status = SEM_CREATE('semaphore1')</p>
+                    <p class="indent">これで、「<code>semaphore1</code>」という名前のセマフォが作成されます。</p>
+                </li>
+                <li value="3">
+                    <p>ユーザが次のコマンドでセマフォにロックをかけます。</p>
+                    <p class="Code">status = SEM_LOCK('semaphore1')</p>
+                    <p class="indent">ロックを取得できると、<code>status</code>は1に設定されます。</p>
+                </li>
+                <li value="4">ユーザがIDLのセッション2を起動します。</li>
+                <li value="5">
+                    <p>セッション2で、ユーザがセッション1で作成したのと同じセマフォへの参照を作成します。</p>
+                    <p class="Code">status = SEM_CREATE('semaphore1')</p>
+                </li>
+                <li value="6">
+                    <p>セッション2で、ユーザが次のコマンドでセマフォのロックの取得を試みます。</p>
+                    <p class="Code">status = SEM_LOCK('semaphore1')</p>
+                    <p class="indent">ロックはセッション1が所有しているため、<code>status</code>は0に設定されます（ロックは取得されませんでした）。</p>
+                </li>
+                <li value="7">
+                    <p>セッション1で、次のコマンドでセマフォのロックを解放します。</p>
+                    <p class="Code">SEM_RELEASE, 'semaphore1'</p>
+                </li>
+                <li value="8">
+                    <p>セッション1でロックが解放されたら、ユーザはセッション2でもう一度セマフォのロックの取得を試みます。</p>
+                    <p class="Code">status = SEM_LOCK('semaphore1')</p>
+                    <p>この場合、<code>status</code>は1に設定され、セッション2がロックを取得したことを示します。</p>
+                </li>
+                <li value="9">セッション2がセマフォのロックを持っているため、セッション1でロックを取得しようとしても失敗します。</li>
+                <li value="10">
+                    <p>セッション2で、ユーザが次のコマンドを実行します。</p>
+                    <p class="Code">SEM_DELETE, 'semaphore1'</p>
+                    <p>これにより、セッション2のセマフォへの参照は削除されますが、オペレーティングシステム内の実際のセマフォは破棄されません。</p>
+                </li>
+                <li value="11">
+                    <p>セッション1で、ユーザが次のコマンドを実行します。</p>
+                    <p class="Code">SEM_DELETE, 'semaphore1'</p>
+                    <p>これにより、セッション1のセマフォへの参照と、オペレーティングシステム内の実際のセマフォの両方が削除されます。理由は次のとおりです。</p>
+                </li>
+                <ul>
+                    <li>UNIXシステムの場合は、セマフォがセッション1で作成され、ほかに参照がないため、セマフォ自体が破棄されます。</li>
+                    <li>Windowsシステムの場合は、セッション1がセマフォへの最後の参照を持っているため、セマフォ自体が破棄されます。</li>
+                </ul>
+            </ol>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SEM_LOCK(<i>strName</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したセマフォのロックの取得に成功した場合は1、ロックを取得できなかった場合は0です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">strName</h3>
+            <p>セマフォに関連付けた名前を含むスカラの文字列です。SEM_CREATEでセマフォを作成したときに使った名前です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Macプラットフォームでは、セマフォの名前は24文字以下である必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2><a name="S_820040301_1318569"></a><a name="S_820040301_1318569_PageTOC_SEM_LOCK_"></a>関連項目</h2>
+            <p><a href="sem_create.html#S_820040301_1318441">SEM_CREATE</a>、<a href="sem_delete.html#S_820040301_1318499">SEM_DELETE</a>、<a href="sem_release.html#S_820040301_1318571">SEM_RELEASE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SEM_LOCK.html">https://www.nv5geospatialsoftware.com/docs/SEM_LOCK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SEM_LOCK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

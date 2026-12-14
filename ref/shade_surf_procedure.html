@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHADE_SURF Procedure | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SHADE_SURF_Procedure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SHADE_SURF_Procedure.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="dg_routines_3604229493_885128"></a>SHADE_SURF Procedure</h1>
+            <p>SHADE_SURFプロシージャは、規則的またはほぼ規則的なグリッド上のサーフェスを、光源モデルか、ユーザが指定した強度の配列によってシェーディングし、シェーディングしたサーフェスとして表現します。ある変数のサーフェスの高さを、その変数自身や別の変数の関数としてシェーディングして表す表示を簡単に作成できます。このプロシージャとそのパラメータはSURFACEに似ていますが、見えるサーフェスをメッシュではなく、シェーディングした画像として描画します。規則的またはほぼ規則的な高さのグリッドを与えると、隠れた面を除去した、シェーディングしたサーフェスとしてデータを表現します。</p>
+            <p><a href="set_shading_procedure.html">SET_SHADING Procedure</a>プロシージャを使うと、光源の方向やその他のシェーディングのパラメータを制御できます。</p>
+            <p>グラフィックスの出力デバイスのピクセルが拡大縮小可能な場合（PostScriptなど）、出力画像は、最も大きい次元が512以下になるように拡大縮小されます（PIXELSキーワードにほかの値を設定した場合を除く）。データセットによっては、このデフォルトの解像度では足りないことがあります。出力がぎざぎざや「階段状」に見える場合は、PIXELSキーワードでより大きな値を指定してみてください。</p>
+            <p>白い背景に黒で印刷するデバイス（PostScriptなど）に出力する場合、背景のカラーインデックス0を含むピクセルは白に設定されます。</p>
+            <h3><a name="dg_routines_3604229493_885162"></a>制限</h3>
+            <p><i>(X, Y)</i>のグリッドが規則的でもほぼ規則的でもない場合は、陰線の除去で誤りが生じます。T3Dキーワードを設定した場合、!P.Tに含まれる3次元から2次元への変換行列は、Z軸をデバイスのY軸に平行な線に投影するものである必要があります。そうでない場合は誤りが生じます。これらの要件を満たさない多くのデータセットは、SHADE_SURF_IRRプロシージャで描画できます。また、不規則なグリッドのデータは、TRIGRIDルーチンとTRIANGULATEルーチンを使って規則的なグリッドに補間することもできます。</p>
+            <h3><a name="Default"></a>デフォルトの変換</h3>
+            <p>AX、AZ、T3Dの各キーワードを設定しない場合は、デフォルトの変換が使われます。デフォルトの変換では、まずAXで-90度回転させてサーフェスを平らに倒し、次にZ軸の周りに30度、さらにX軸の周りに30度回転させます。最後に、サーフェスがウィンドウの中央に来るように平行移動と拡大縮小を行います。これは次のコードと同じです。</p>
+            <p class="Code">t3d, /reset, rotate=[-90,0,0]  ; lie flat in X</p>
+            <p class="Code">t3d, rotate=[0,30,0]  ; rotate 30deg in Y, really rotating in Z since we're flat</p>
+            <p class="Code">t3d, rotate=[30,0,0]  ; rotate 30deg back up in X</p>
+            <p class="Code">; Scale and translate so the surface fits nicely in the window.</p>
+            <p class="Code">pmin = 1e30</p>
+            <p class="Code">pmax = -1e30</p>
+            <p class="Code">for i = 0, 7 do begin	; Find 8 corners</p>
+            <p class="Code_Indented">p = [ i and 1, (i/2) and 1, ((i/4) and 1),1] # !p.t</p>
+            <p class="Code_Indented">p = p / p[3]	; normalize homogenous coords</p>
+            <p class="Code_Indented">pmin = pmin &lt; p</p>
+            <p class="Code_Indented">pmax = pmax &gt; p</p>
+            <p class="Code">endfor</p>
+            <p class="Code">t3d, translate = [ -pmin[0], -pmin[1], -pmin[2]]</p>
+            <p class="Code">t3d, scale = 1. / (pmax[0:2] - pmin[0:2])</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">SHADE_SURF, <i>Z</i> [,&nbsp;<i>X</i>, <i>Y</i>] [,&nbsp;<a href="#dg_routines_3604229493_885212">AX</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_885218">AZ</a>=<i>degrees</i>] [,&nbsp;<a href="#dg_routines_3604229493_885221">IMAGE</a>=<i>variable</i>] [,&nbsp;<a href="#dg_routines_3604229493_885224">MAX_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_885231">MIN_VALUE</a>=<i>value</i>] [,&nbsp;<a href="#dg_routines_3604229493_885237">PIXELS</a>=<i>pixels</i>] [,&nbsp;/<a href="#dg_routines_3604229493_885240">SAVE</a>] [,&nbsp;<a href="#dg_routines_3604229493_885243">SHADES</a>=<i>array</i>] [,&nbsp;/<a href="#dg_routines_3604229493_885250">XLOG</a>] [,&nbsp;/<a href="#dg_routines_3604229493_885254">YLOG</a>]</p>
+            <p class="Syntax"><b>Graphics Keywords:</b>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_266973">CHARSIZE</a>=<i>value</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_331668">CHARTHICK</a>=<i>integer</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_371352">COLOR</a>=<i>value</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315961">DATA</a>| , /<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_369990">DEVICE</a>| , /<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315963">NORMAL</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_331795">FONT</a>=<i>integer</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_371086">NODATA</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316026">POSITION</a>=<i>[X<sub>0</sub></i>, <i>Y<sub>0</sub></i>, <i>X<sub>1</sub></i>, <i>Y<sub>1</sub></i><i>]</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316057">SUBTITLE</a>=<i>string</i>] [,&nbsp;/<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_315956">T3D</a>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316006">THICK</a>=<i>value</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332207">TICKLEN</a>=<i>value</i>] [,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332238">TITLE</a>=<i>string</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_331699">{X | Y | Z} CHARSIZE</a>=<i>value</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332009">{X | Y | Z} GRIDSTYLE</a>=<i>integer</i>{0 to 5}] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332038">{X | Y | Z}MARGIN</a>=<i>[left</i>, <i>right]</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332061">{X | Y | Z}MINOR</a>=<i>integer</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332090">{X | Y | Z}RANGE</a>=<i>[min</i>, <i>max]</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332116">{X | Y | Z}STYLE</a>=<i>value</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332298">{X | Y | Z}THICK</a>=<i>value</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332321">{X | Y | Z}TICK_GET</a>=<i>variable</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_370350">{X | Y | Z}TICKFORMAT</a>=<i>string</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332463">{X | Y | Z}TICKINTERVAL</a>=<i> value</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332488">{X | Y | Z}TICKLAYOUT</a>=<i>scalar</i>]<br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332513">{X | Y| Z}TICKLEN</a>=<i>value</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332536">{X | Y | Z}TICKNAME</a>=<i>string_array</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332559">{X | Y | Z}TICKS</a>=<i>integer</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332586">{X | Y| Z}TICKUNITS</a>=<i>string</i>]<br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_332628">{X | Y | Z}TICKV</a>=<i>array</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316100">{X | Y | Z}TITLE</a>=<i>string</i>] <br>[,&nbsp;<a href="../docs/direct-graphics/graphkeyw.html#graphkeyw_3288778166_316102">ZVALUE</a>=<i>value</i>{0 to 1}]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Z</h3>
+            <p>表示する2次元配列です。<i>X</i>と<i>Y</i>を指定した場合、サーフェスは、それらの内容で指定した(<i>X</i>, <i>Y</i>)の位置の関数としてプロットされます。指定しない場合、サーフェスは<i>Z</i>の各要素の配列のインデックスの関数として作成されます。</p>
+            <p>この引数は、プロットする前に倍精度浮動小数点数に変換されます。SHADE_SURFで作成するプロットは、倍精度浮動小数点数の値の範囲と精度に制限されます。</p>
+            <h3 class="Argument">X</h3>
+            <p>グリッドのX座標を指定するベクタか2次元配列です。この引数がベクタの場合、<i>X</i>の各要素は<i>Z</i>の列のX座標を指定します（たとえば、<code>X[0]</code>は<code>Z[0,*]</code>のX座標を指定します）。<i>X</i>が2次元配列の場合、<i>X</i>の各要素は<i>Z</i>の対応する点のX座標を指定します（<i>X<sub>ij</sub></i>は<i>Z<sub>ij</sub></i>のX座標を指定します）。</p>
+            <p>この引数は、プロットする前に倍精度浮動小数点数に変換されます。</p>
+            <h3 class="Argument">Y</h3>
+            <p>グリッドのY座標を指定するベクタまたは2次元配列です。この引数がベクタの場合、<i>Y</i>の各要素は<i>Z</i>の行のY座標を指定します（たとえば、<code>Y[0]</code>は<code>Z[*,0]</code>のY座標を指定します）。<i>Y</i>が2次元配列の場合、<i>Y</i>の各要素は<i>Z</i>の対応する点のY座標を指定します（<i>Y<sub>ij</sub></i>は<i>Z<sub>ij</sub></i>のY座標を指定します）。</p>
+            <p>この引数は、プロットする前に倍精度浮動小数点数に変換されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885212"></a>AX</h3>
+            <p>このキーワードは、X軸の周りに、見る人のほうへ回転する角度を度単位で指定します。このキーワードは、!P.T3DとT3Dキーワードを設定していない場合にだけ有効です。!P.T3Dを設定している場合、SURFACEが使う3次元から2次元への変換は、4 x 4の配列!P.Tから取得します。</p>
+            <p>2次元配列で表されるサーフェスは、まずZ軸の周りにAZ度（後述）回転し、次にX軸の周りにAX度回転して、見る人のほうへ（AX &gt; 0）、または見る人から離れるほうへ傾きます。</p>
+            <p>AXとAZで表される変換は、SAVEキーワードを指定すると!P.Tに保存できます。</p>
+            <p>このキーワードを設定しない場合は、前述の<a href="#Default">デフォルトの変換</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885218"></a>AZ</h3>
+            <p>このキーワードは、Z軸の周りの反時計回りの回転角を指定します。このキーワードは、!P.T3Dを設定していない場合にだけ有効です。回転の順序は、AZが先で、次にAXです。</p>
+            <p>このキーワードを設定しない場合は、前述の<a href="#Default">デフォルトの変換</a>を参照してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885221"></a>IMAGE</h3>
+            <p>シェーディングしたサーフェスを含む画像を格納する名前付き変数です。このキーワードを省略すると、画像は表示されますが保存されません。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885224"></a>MAX_VALUE</h3>
+            <p>プロットする最大値です。このキーワードを指定すると、MAX_VALUEの値より大きいデータ値は欠損値として扱われ、プロットされません。IEEEの浮動小数点値であるNaNも欠損データとして扱われることに注意してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885231"></a>MIN_VALUE</h3>
+            <p>プロットする最小値です。このキーワードを指定すると、MIN_VALUEの値より小さいデータ値は欠損値として扱われ、プロットされません。IEEEの浮動小数点値であるNaNも欠損データとして扱われることに注意してください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885237"></a>PIXELS</h3>
+            <p>このキーワードには、画像の次元の最大の大きさをピクセル単位で指定するスカラ値を設定します。PIXELSは、出力デバイスのピクセルが拡大縮小可能な場合（PostScriptデバイスなど）にだけ適用されます。デフォルトの出力画像がぎざぎざや「階段状」に見える場合は、このキーワードを使って解像度を上げてください。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885240"></a>SAVE</h3>
+            <p>このキーワードを設定すると、SHADE_SURFで設定した3次元から2次元への変換行列を、システム変数のフィールド!P.Tに保存します。SHADE_SURFの出力と、ほかのルーチンの出力を同じプロットに組み合わせるときに使います。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885243"></a>SHADES</h3>
+            <p><i>Z</i>と同じ次元を持つ、各点のカラーインデックスを含む配列式です。各ピクセルのシェーディングは、周囲のSHADEの値から補間されます。このパラメータを省略すると、光源によるシェーディングが使われます。ほとんどのディスプレイでは、このパラメータをバイトの範囲に拡大縮小しておく必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>トゥルーカラーのデバイスでSHADESキーワードを使う場合は、<a href="device_procedure.html">DEVICE Procedure</a>でDECOMPOSED=0を設定して、Decomposedカラーへの対応を無効にすることをお勧めします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885250"></a>XLOG</h3>
+            <p>このキーワードを設定すると、X軸を対数軸にします。</p>
+            <h3 class="Keyword"><a name="dg_routines_3604229493_885254"></a>YLOG</h3>
+            <p>このキーワードを設定すると、Y軸を対数軸にします。</p>
+            <h2 class="API"><a name="dg_routines_3604229493_885361"></a>例</h2>
+            <p class="Code">; Create a simple dataset:<br>D = DIST(40)<br>; Display the dataset as a light-source shaded surface:<br>SHADE_SURF, D, TITLE = 'Shaded Surface'</p>
+            <p>光源によるシェーディングの代わりに、高さのデータセットと同じ大きさの配列を使ってサーフェスに色を付けることができます。この手法により、4次元の表示を作成できます。</p>
+            <p class="Code">; Create an array of shades to use:<br>S = SIN(D)<br><br>; Now create a new shaded surface that uses the array of shading<br>; values instead of the light source:<br>SHADE_SURF, D, SHADES = BYTSCL(S)</p>
+            <p>BYTSCL関数を使って、Sをバイトの範囲に拡大縮小していることに注意してください。</p>
+            <p>次の図は、2次元のガウス分布に、光源によるシェーディングでSHADE_SURFを適用した例です。この図は、次のステートメントで作成しました。</p>
+            <p class="Code">; Create a 40-by-40 array in which each element<br>; is equal to the Euclidean distance from the center.<br>Z = SHIFT(DIST(40), 20, 20)<br>; Make Gaussian with a 1/e width of 10:<br>Z = EXP(-(Z/10)^2) <br>SHADE_SURF, Z</p>
+            <p>次の図の右半分は、シェーディングの配列を使った例です。この場合、配列はサーフェスの高さをバイトの範囲に拡大縮小したものです。</p>
+            <p>
+                <img src="../img/d8683558c3ae1045.gif" alt="">
+            </p>
+            <p>次のステートメントで、SURFACEの出力をシェーディングした画像に重ねます。</p>
+            <p class="Code">; Show Gaussian with shades created by scaling<br>; elevation into the range of bytes.<br>SHADE_SURF, Z, SHADES=BYTSCL(Z, TOP = !D.TABLE_SIZE)<br>; Draw the mesh surface over the shaded figure.<br>; Suppress the axes:<br>SURFACE, Z, XST = 4, YST = 4, ZST = 4, /NOERASE</p>
+            <p>次の図は、Maroon Bellsのデータを、光源でシェーディングしたサーフェスとして表したものです。次のステートメントで作成しました。</p>
+            <p class="Code">; Restore variables.<br>@cntour01<br>SHADE_SURF, elev, AZ=210, AX=45, XST=4, YST=4, ZST=4</p>
+            <p>AXキーワードとAZキーワードで向きを指定しています。この向きでは軸がサーフェスの後ろになるため、軸のスタイルのキーワードパラメータで軸を表示しないようにしています。</p>
+            <p>
+                <img src="../img/f15da26610f5258a.gif" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>初版</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p>ISURFACE、<a href="polyshade_procedure.html">POLYSHADE Procedure</a>、<a href="set_shading_procedure.html">SET_SHADING Procedure</a>、<a href="shade_volume_procedure.html">SHADE_VOLUME Procedure</a>、<a href="surface_procedure.html">SURFACE Procedure</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SHADE_SURF_Procedure.html">https://www.nv5geospatialsoftware.com/docs/SHADE_SURF_Procedure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SHADE_SURF_Procedure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

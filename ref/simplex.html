@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMPLEX | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SIMPLEX.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SIMPLEX.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="S_820040301_1103717"></a><a name="S_820040301_96227"></a>SIMPLEX </h1>
+            <p>SIMPLEX関数は、シンプレックス法を使って線形計画問題を解きます。<i>N</i>個の独立変数<i>X<sub>i</sub></i>（<i>i</i> = <i>0, ..., N</i>）の組が与えられたとき、シンプレックス法は次の関数を最大化しようとします。</p>
+            <p>
+                <img src="../img/158edb994e027781.jpg" alt="">
+            </p>
+            <p>ここで、X<sub><i>i</i></sub>≥ 0と仮定します。さらに、<i>X<sub>i</sub></i>は次の式で制約されます。</p>
+            <p>
+                <img src="../img/d0e729b2d8fecfdf.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/2df12451c3ffb9eb.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/1eb000f55093ee7c.jpg" alt="">
+            </p>
+            <p>ここで、M = M<sub>1</sub> + M<sub>2</sub> + M<sub>3</sub>は式の総数で、制約の値<i>c<sub>j </sub></i>はすべて正である必要があります。</p>
+            <p>SIMPLEX関数を使って上の問題を解くには、<i>Z</i>の式をベクタとして書き直します。</p>
+            <p>
+                <img src="../img/10856ff76a12ea64.jpg" alt="">
+            </p>
+            <p>制約の式は、<i>N</i>+1列<i>M</i>行の行列として書き直します。このとき、<i>b</i>の係数はすべて符号を反転させます。</p>
+            <p>
+                <img src="../img/5247a78268a93619.jpg" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>制約の行列は、小なり（&lt;）の式の係数が最初に来て、次に大なり（&gt;）の式の係数、その次に等号（=）の式の係数が来るように並べる必要があります。</p>
+            <p>SIMPLEX関数は、Cambridge University Press発行の<i>Numerical Recipes in C: The Art of Scientific Computing</i>（Second Edition）の10.8節で説明されているルーチン<code>simplx</code>に基づいており、許可を得て使用しています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = SIMPLEX( <i>Zequation</i>, <i>Constraints</i>, <i>M<sub>1</sub></i>, <i>M<sub>2</sub></i>, <i>M<sub>3</sub></i> [,&nbsp;<i>Tableau</i>&nbsp;[,&nbsp;<i>Izrov</i>&nbsp;[,&nbsp;<i>Iposv</i>]&nbsp;]&nbsp;] [,&nbsp;/<a href="#S_820040301_1103779">DOUBLE</a>] [,&nbsp;<a href="#S_820040301_1103781">EPS</a>&nbsp;=&nbsp;<i>value</i>] [,&nbsp;<a href="#S_820040301_1103783">STATUS</a>&nbsp;=&nbsp;<i>variable</i>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Result</i>は、<i>Z</i>の最大値と、<i>N</i>個の独立変数<i>X </i>の値（最適な実行可能ベクタ）を含む、<i>N</i>+1要素のベクタです。</p>
+            <p>
+                <img src="../img/124fb5798dd17e5c.jpg" alt="">
+            </p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Zequation</h3>
+            <p>最大化する<i>Z</i><sub>equation</sub>の<i>N</i>個の係数を含むベクタです。</p>
+            <h3 class="Argument">Constraints</h3>
+            <p>制約の値と制約の式の係数を含む、<i>N</i>+1列<i>M</i>行の配列です。</p>
+            <h3 class="Argument">M1</h3>
+            <p><i>Constraints</i>に含まれる小なりの制約式の数を表す整数です。<i>M1</i>は0でもかまいません。その場合は、小なりの制約がないことを示します。</p>
+            <h3 class="Argument">M2</h3>
+            <p><i>Constraints</i>に含まれる大なりの制約式の数を表す整数です。<i>M2</i>は0でもかまいません。その場合は、大なりの制約がないことを示します。</p>
+            <h3 class="Argument">M3</h3>
+            <p><i>Constraints</i>に含まれる等号の制約式の数を表す整数です。<i>M3</i>は0でもかまいません。その場合は、等号の制約がないことを示します。<i>M1</i> + <i>M2</i> + <i>M3</i>の合計は、制約式の数Mと等しくなければなりません。</p>
+            <h3 class="Argument">Tableau</h3>
+            <p>この省略可能な引数に名前付き変数を設定すると、シンプレックス法のアルゴリズムからの出力配列が返されます。この引数の詳しい説明は、<i>Numerical Recipes in C</i>の10.8節の記述を参照してください。</p>
+            <h3 class="Argument">Izrov</h3>
+            <p>この省略可能な引数に名前付き変数を設定すると、シンプレックス法のアルゴリズムからの出力変数izrovが返されます。この引数の詳しい説明は、<i>Numerical Recipes in C</i>の10.8節の記述を参照してください。</p>
+            <h3 class="Argument">Iposv</h3>
+            <p>この省略可能な引数に名前付き変数を設定すると、シンプレックス法のアルゴリズムからの出力変数iposvが返されます。この引数の詳しい説明は、<i>Numerical Recipes in C</i>の10.8節の記述を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="S_820040301_1103779"></a><a name="S_820040301_1103779_Keywords_SIMPLEX__"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、倍精度で計算し、倍精度の結果を返します。DOUBLEを0に設定すると、単精度で計算し、単精度の結果を返します。デフォルトは、入力のいずれかが倍精度の場合は/DOUBLE、それ以外の場合は0です。</p>
+            <h3 class="Keyword"><a name="S_820040301_1103781"></a><a name="S_820040301_1103781_Keywords_SIMPLEX__"></a>EPS</h3>
+            <p>このキーワードには、各反復で収束を判定するのに使う、マシン精度に近い数を設定します。デフォルトは10<sup>–6</sup>です。</p>
+            <h3 class="Keyword"><a name="S_820040301_1103783"></a><a name="S_820040301_1103783_Keywords_SIMPLEX__"></a>STATUS</h3>
+            <p>このキーワードに名前付き変数を設定すると、処理の状態が返されます。状態の値は次のとおりです。</p>
+            <table style="caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>正常に完了しました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>目的関数が有界ではありません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>与えられた制約を満たす解がありません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>ルーチンが収束しませんでした。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">例</h2>
+            <p>次の例は、<i>Numerical Recipes in C</i>から引用したものです。</p>
+            <p>次の制約のもとで、式<i>Z</i> = <i>X<sub>1</sub></i> + <i>X<sub>2</sub></i> + 3 <i>X<sub>3</sub></i> - 0.5 <i>X<sub>4</sub></i>を最大化するZの値を求めます。</p>
+            <p>
+                <img src="../img/bb7136b3584169c1.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/3118a577f57d137f.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/00fa3c9a9f99b451.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/446347e6375c6994.jpg" alt="">
+            </p>
+            <p>解を求めるには、IDLのコマンドラインで次のコードを入力します。</p>
+            <p class="Code">; Set up the Zequation with the X coefficients.<br>Zequation = [1,1,3,-0.5]<br>; Set up the Constraints matrix.<br>Constraints = [ $<br>&nbsp;&nbsp;&nbsp;[740, -1,  0, -2,  0], $<br>&nbsp;&nbsp;&nbsp;[  0,  0, -2,  0,  7], $<br>&nbsp;&nbsp;&nbsp;[0.5,  0, -1,  1, -2], $<br>&nbsp;&nbsp;&nbsp;[  9, -1, -1, -1, -1] ]<br>; Number of less-than constraint equations.<br>m1 = 2 <br>; Number of greater-than constraint equations.<br>m2 = 1 <br>; Number of equal constraint equations.<br>m3 = 1 <br>; <br>; Call the function.<br>result = SIMPLEX(Zequation, Constraints, m1, m2, m3)<br>;<br>; Print out the results.<br>PRINT, 'Maximum Z value is: ', result[0]<br>PRINT, 'X coefficients are: '<br>PRINT, result[1:*]</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Maximum Z value is:       17.0250</p>
+            <p class="Code">X coefficients are:</p>
+            <p class="Code">      0.000000      3.32500      4.72500     0.950000</p>
+            <p>したがって、最適な実行可能ベクタは、<i>X<sub>1</sub></i> = 0.0、<i>X<sub>2</sub></i> = 3.325、<i>X<sub>3</sub></i> = 4.725、<i>X<sub>4</sub></i>&nbsp;=&nbsp;0.95です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="amoeba.html">AMOEBA</a>、<a href="dfpmin.html">DFPMIN</a>、<a href="powell.html">POWELL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SIMPLEX.html">https://www.nv5geospatialsoftware.com/docs/SIMPLEX.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SIMPLEX.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

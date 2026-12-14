@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHMMAP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/S/SHMMAP.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"ref/shmmap@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/SHMMAP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="Routine">SHMMAP </h1>
+            <p>SHMMAPプロシージャは、無名の共有メモリまたはローカルディスクのファイルを、現在実行中のIDLのプロセスのメモリアドレス空間にマップします。マップされたメモリセグメントは、SHMMAPの呼び出しでユーザが指定したIDLの配列に関連付けられます。指定した配列の型と次元によって、メモリセグメントの長さが決まります。</p>
+            <p>配列の型は、ポインタ、オブジェクト参照、文字列以外の任意の型にできます（構造体型は、ポインタ、オブジェクト参照、文字列を含まない限り使えます）。デフォルトでは、配列の型は単精度浮動小数点です。適切なキーワードを指定すると、ほかの型を選べます。</p>
+            <p>このようなメモリセグメントができたら、SHMVAR関数を使って実際のIDLの変数に結び付けたり、SHMUNMAPを使ってマップを解除したりできます。</p>
+            <h3>マップされたメモリを使う理由</h3>
+            <ul>
+                <li>共有メモリは、プロセス間通信によく使われます。共有メモリのセグメントを自身のアドレス空間にマップしているプロセスは、同じセグメントにアクセスできるほかのプロセスが行った変更を「見る」ことができます。FILENAMEキーワードを指定しない限り、SHMMAPのデフォルトは共有メモリです。</li>
+                <li>メモリマップドファイルを使うと、ローカルディスクのファイルの内容を、単純なメモリであるかのように扱えます。このようなメモリへの読み書きは、オペレーティングシステムによって、標準の仮想メモリの仕組みを使って自動的にファイルに書き込まれます。これは、Read/Writeのシステムコールを使う標準の入出力より高速になる可能性があります。</li>
+            </ul>
+            <p>SHMMAPは、次の規則を指定の順に使って、どの方式を使うかを決めます。</p>
+            <ol>
+                <li value="1">FILENAMEキーワードがある場合、SHMMAPはメモリマップドファイルのセグメントを作成します。</li>
+                <li value="2">UNIXでSYSVキーワードを使った場合は、System Vの共有メモリのセグメントを作成するか、アタッチします。WindowsでSYSVキーワードを使うと、エラーになります。</li>
+                <li value="3">上のどのオプションも指定しない場合、SHMMAPは無名の共有メモリのセグメントを作成します。UNIXでは、Posixの共有メモリを使います。Windowsでは、<code>CreateFileMapping()</code>システムコールを使います。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのほとんどの機能と違って、SHMMAPを誤って使うと、IDLのプロセスが壊れたりクラッシュしたりすることがあります。オペレーティングシステムのメモリとファイルのマッピングの機能と、その機能を説明する用語に精通しておく必要があります。</p>
+            <h2 class="API">例</h2>
+            <p>SHMMAPの使い方の詳細は、後述の「その他の例」を参照してください。</p>
+            <p>1000000個の倍精度のデータ要素からなる共有メモリのセグメントを作成し、DINDGENの連続値で埋めます。</p>
+            <p class="Code">SHMMAP, 'MYSEG', /DOUBLE, 1000000<br><br>z = SHMVAR('MYSEG')<br><br>z[0] = DINDGEN(1000000)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>共有メモリを使う場合は、変数（この場合はz）の添字を明示的に使うと、変数と共有メモリのセグメントとのつながりが保たれます。共有メモリを使わない場合は、添字を使わずに代入するほうが効率がよく、お勧めです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">SHMMAP [, <i>SegmentName</i>] [, <i>D<sub>1</sub></i>, ..., ] [,&nbsp;/<a href="#S_820040301_1143213">BYTE</a>] [,&nbsp;/<a href="#S_820040301_1143215">COMPLEX</a>] [,&nbsp;/<a href="#S_820040301_1143217">DCOMPLEX</a>] [,&nbsp;/<a href="#S_820040301_1143219">DESTROY_SEGMENT</a>] [,&nbsp;<a href="#S_820040301_1143226">DIMENSION</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143228">DOUBLE</a>] [,&nbsp;<a href="#S_820040301_1143230">FILENAME</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143234">FLOAT</a>] [,&nbsp;<a href="#S_820040301_1143237">GET_NAME</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1143240">GET_OS_HANDLE</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143245">INTEGER</a>] [,&nbsp;/<a href="#S_820040301_1143247">L64</a>] [,&nbsp;/<a href="#S_820040301_1143252">LONG</a>] [,&nbsp;<a href="#S_820040301_1143254">OFFSET</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1143259">OS_HANDLE</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143277">PRIVATE</a>] [,&nbsp;<a href="#S_820040301_1143281">SIZE</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143286">SYSV</a>] [,&nbsp;<a href="#S_820040301_1143291">TEMPLATE</a>=<i>value</i>] [,&nbsp;<a href="#S_820040301_1143293">TYPE</a>=<i>value</i>] [,&nbsp;/<a href="#S_820040301_1143298">UINT</a>] [,&nbsp;/<a href="#S_820040301_1143302">UL64</a>] [,&nbsp;/<a href="#S_820040301_1143300">ULONG</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">SegmentName</h3>
+            <p>IDLが共有メモリのセグメントを参照するときの名前を指定するスカラの文字列です。<i>SegmentName</i>の文字列は、IDLの有効な識別子である（つまり、IDLの変数名と同じ規則に従う）必要があります。この名前はIDLだけが使うもので、基になるオペレーティングシステムが共有メモリのセグメントに使う名前と一致するとは限りません（詳細は<a href="#S_820040301_1143259">OS_HANDLE</a>キーワードを参照してください）。</p>
+            <p><i>SegmentName</i>を指定しない場合、IDLは一意な名前を生成します。生成された<i>SegmentName</i>は、<a href="#S_820040301_1143237">GET_NAME</a>キーワードで取得できます。</p>
+            <h3 class="Argument">D<i><sub>i</sub></i></h3>
+            <p>結果の次元です。<i>D<sub>i</sub></i>引数には、次元を含む1つの配列か、スカラの次元の並びを指定できます。最大64個の次元を指定できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="S_820040301_1143213"></a>BYTE</h3>
+            <p>このキーワードを設定すると、メモリセグメントをバイト型の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143215"></a>COMPLEX</h3>
+            <p>このキーワードを設定すると、メモリセグメントを単精度浮動小数点の複素数の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143217"></a>DCOMPLEX</h3>
+            <p>このキーワードを設定すると、メモリセグメントを倍精度浮動小数点の複素数の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143219"></a>DESTROY_SEGMENT</h3>
+            <p>UNIXの無名の共有メモリの仕組み（Posixの<code>shm_open()</code>とSystem Vの<code>shmget()</code>）が作成する共有メモリのセグメントは、明示的に破棄する（またはシステムを再起動する）までオペレーティングシステムのカーネルから削除されません。クライアントのプログラムは、いつでもこのような既存のセグメントにアタッチし、読み書きしてから、デタッチできます。</p>
+            <p>UNIXの無名の共有メモリ（PosixまたはSystem V）では、デフォルトの動作として、IDLは自身が作成した共有メモリのセグメントをマップの解除時に破棄し、自身が作成していないセグメントは破棄しません。DESTROY_SEGMENTキーワードは、このデフォルトを変えるために使います。マップの解除時にIDLがセグメントを破棄するようにするにはDESTROY_SEGMENTに1を、破棄しないようにするには0を設定します。この破棄は、<a href="shmunmap.html">SHMUNMAP</a>でセグメントのマップを解除したときに行われます。</p>
+            <p>Windowsオペレーティングシステムでは、DESTROY_SEGMENTキーワードは無視されます。UNIXでは、マップされたファイルの場合に無視されます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143226"></a>DIMENSION</h3>
+            <p>このキーワードには、結果の次元を指定する1〜8要素のベクタを設定します。このキーワードを設定することは、<i>D</i>引数で配列を指定することと同じです。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143228"></a>DOUBLE</h3>
+            <p>このキーワードを設定すると、メモリセグメントを倍精度浮動小数点の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143230"></a>FILENAME</h3>
+            <p>デフォルトでは、SHMMAPは無名の共有メモリをマップします。メモリマップドファイルのセグメントを作成するには、FILENAMEキーワードに既存のファイルのパス名を含む文字列を設定します。共有でマップしたファイルは、互いに関係のないプロセス間の共有メモリとして使えます。無名の共有メモリとマップされたファイルの主な違いは、マップされたファイルでは指定した大きさのファイルがファイルシステムに存在する必要があるのに対し、無名の共有メモリにはユーザから見えるファイルシステム上の実体がないことです。</p>
+            <p>デフォルトでは、ファイルは共有でマップされます。つまり、ファイルをマップしたすべてのプロセスが、行われた変更を見ることができます。すべての変更は、オペレーティングシステムによってファイルに書き戻され、永続的になります。ファイルを共有でマップするには、そのファイルへの書き込みのアクセス権が必要です。</p>
+            <p>デフォルトの動作を変えるには、PRIVATEキーワードを設定します。ファイルをプライベートでマップした場合、ファイルに加えた変更はオペレーティングシステムによってファイルに書き戻され<i>ず</i>、ほかのプロセスからも見えません。ファイルをプライベートでマップするのに書き込みのアクセス権は必要なく、読み取りのアクセス権があれば十分です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>プライベートでない形式のファイルのマッピングは、UNIXの<code>mmap()</code>関数の<code>MAP_SHARED</code>フラグ、またはWindowsの<code>CreateFileMapping()</code>システムコールの<code>PAGE_READWRITE</code>に対応します。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143234"></a>FLOAT</h3>
+            <p>このキーワードを設定すると、メモリセグメントを単精度浮動小数点の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143237"></a>GET_NAME</h3>
+            <p><i>SegmentName</i>を指定しない場合、IDLは自動的に名前を生成します。このキーワードに名前付き変数を設定すると、IDLがメモリセグメントに割り当てた名前が格納されます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143240"></a>GET_OS_HANDLE</h3>
+            <p>このキーワードに名前付き変数を設定すると、メモリセグメントのオペレーティングシステムでの名前（または<i>ハンドル</i>）が格納されます。オペレーティングシステムのハンドルの意味は、オペレーティングシステムと、使うメモリセグメントの種類の両方によって異なります。詳細は、<a href="#S_820040301_1143259">OS_HANDLE</a>キーワードの説明を参照してください。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143245"></a>INTEGER</h3>
+            <p>このキーワードを設定すると、メモリセグメントを整数型の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143247"></a>L64</h3>
+            <p>このキーワードを設定すると、メモリセグメントを64ビット整数の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143252"></a>LONG</h3>
+            <p>このキーワードを設定すると、メモリセグメントをロング整数型の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143254"></a>OFFSET</h3>
+            <p>このキーワードを指定し、0以外の値にすると、メモリセグメントに関連付けるIDLの配列のベースアドレスとして使う、共有メモリのセグメントまたはメモリマップドファイルの先頭からのオフセット（バイト単位）を指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほとんどのコンピュータのハードウェアは、任意のデータタイプに任意のメモリアドレスでアクセスすることはできません。具体的な規則はマシンによって異なりますが、多くの場合、データオブジェクトのアドレスは、そのオブジェクトの大きさで割り切れる必要があります。指定した配列に対して有効でないオフセットを指定すると、IDLはエラーを出します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>実際のメモリマッピングの基本機能では、オフセットが仮想メモリのページサイズ（通常は8Kや64Kなどの2のべき乗）の整数倍である必要があります。IDLは、オフセットが正しいメモリページを指すように自動的に調整し、さらにそのページ内の指定したバイトを指すための追加のオフセットを加えます。つまり、IDLは、要求から見て必要と思われるより少し多くのメモリをマップすることがありますが、その超過分が1ページを超えることはありません。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143259"></a>OS_HANDLE</h3>
+            <p>このキーワードには、基になるオペレーティングシステムがメモリセグメントに使う名前（または<i>ハンドル</i>）を設定します。OS_HANDLEキーワードを指定しない場合、SHMMAPは状況によってデフォルト値を与えます。OS_HANDLEの具体的な意味と構文は、オペレーティングシステムと、使うメモリの形式の両方によって異なります。オペレーティングシステムごとの動作は次の各節を、使うメモリの形式による動作の違いは「メモリセグメントの種類」を参照してください。</p>
+            <h4>Posix（UNIX）の共有メモリ</h4>
+            <p>OS_HANDLEキーワードを使って、共有メモリのセグメントのシステム全体での名前を含む文字列の値を指定します。このような名前は、スラッシュ（<code>/</code>）で始まり、ほかにスラッシュを含まないものであることが想定されています。これは、システムのルートディレクトリにあるファイルの構文をまねたものと考えることができますが、そのようなファイルが作成されるわけではありません。詳細は、システムの<code>shm_open()</code>システムコールのドキュメントを参照してください。OS_HANDLEキーワードを指定しない場合、SHMMAPは、<i>SegmentName</i>引数の値の先頭にスラッシュを付けて名前を作成します。</p>
+            <h4>UNIXのSystem Vの共有メモリ</h4>
+            <p>OS_HANDLEキーワードを使って、プロセスにアタッチする既存の共有メモリのセグメントのシステム全体での識別子を含む整数値を指定します。OS_HANDLEキーワードを指定しない場合、SHMMAPは新しいメモリセグメントを作成します。このセグメントの識別子は、<a href="#S_820040301_1143240">GET_OS_HANDLE</a>キーワードで取得できます。</p>
+            <h4>Windowsの無名の共有メモリ</h4>
+            <p>OS_HANDLEキーワードを使って、無名の共有メモリの基になるマッピングオブジェクトのシステム全体での名前を指定します。OS_HANDLEキーワードを指定しない場合、SHMMAPは<i>SegmentName</i>引数の値を使います。</p>
+            <h4>UNIXのメモリマップドファイル</h4>
+            <p>UNIXのメモリマップドファイルでは、OS_HANDLEキーワードは意味を持たず、何も通知されずに無視されます。</p>
+            <h4>Windowsのメモリマップドファイル</h4>
+            <p>OS_HANDLEキーワードを使って、マップされたファイルの基になるマッピングオブジェクトのシステム全体での名前を指定します。OS_HANDLEを使うと、共有ファイルにアクセスするすべてのプロセスが、その内容を一貫した状態で見られるようになるため、Windowsのメモリマップドファイルではお勧めです。メモリマップドファイルにOS_HANDLEキーワードを指定しない場合、Windowsオペレーティングシステムにはシステム全体での名前が渡されず、そのファイルに対して一意なマッピングオブジェクトが作成されます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143277"></a>PRIVATE</h3>
+            <p>このキーワードを設定すると、プライベートなファイルのマッピングを要求します。プライベートなファイルのマッピングでは、マップされたメモリに書き込んだ変更は、変更したプロセスからだけ見え、その変更はファイルに書き戻されません。このキーワードは、FILENAMEキーワードも指定した場合にだけ有効です。</p>
+            <p>ファイルを共有でマップするにはそのファイルへの書き込みのアクセス権が必要ですが、プライベートなマッピングに必要なのは読み取りのアクセス権だけです。書き込みのアクセス権がないファイルをマップする場合や、プロセスによって元のファイルが変更されないようにしたい場合は、PRIVATEを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXでは、プライベートな形式のファイルのマッピングは、<code>mmap()</code>システムコールのMAP_PRIVATEフラグに対応します。Windowsでは、プライベートでない形式は、Windowsの<code>CreateFileMapping()</code>システムコールの<code>PAGE_WRITECOPY</code>オプションに対応します。プロセスがプライベートにマップしたメモリのページ内のデータを変更すると、オペレーティングシステムは<i>コピーオンライト</i>の操作を行い、そのページの内容を、そのプロセスからだけ見える新しいメモリページにコピーします。このプライベートなメモリは、通常は無名のスワップ領域かシステムのページファイルから確保されます。そのため、プライベートにマップしたファイルは、共有のマッピングより多くのシステムの資源を必要とします。<br><br>あるファイルに対して、一部のプロセスがプライベートなマッピングを使い、ほかのプロセスが同じファイルに公開のマッピングを使うこともできます。その場合、プライベートなマッピングでは、プライベートなプロセス自身がそのページに変更を加えるまで、公開のプロセスが行った変更が見えます。このようなプロセス間では、ページサイズの粒度とタイミングの問題があるため、このような状況を制御するのは非常に難しくなります。同じファイルに対して、共有のマッピングとプライベートなマッピングを同時に組み合わせて使うのは避けてください。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143281"></a>SIZE</h3>
+            <p>このキーワードには、メモリセグメントに関連付ける型と次元を指定する<code>size</code>ベクタを設定します。sizeベクタの形式は、<a href="size.html#S_820040301_678885">SIZE</a>関数の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143286"></a>SYSV</h3>
+            <p>UNIXでは、無名のメモリのデフォルトの形式はPosixの共有メモリ（<code>shm_open()</code>と<code>shm_unlink()</code>）です。代わりにSystem Vの共有メモリ（<code>shmget()</code>、<code>shmctl()</code>、<code>shmdt()</code>）を使うには、SYSVキーワードを指定します。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143291"></a>TEMPLATE</h3>
+            <p>このキーワードには、メモリセグメントに関連付けたい型と次元を持つIDLの変数を設定します。変数の実際のデータの内容は無視されます。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143293"></a>TYPE</h3>
+            <p>このキーワードには、メモリセグメントの型コードを設定します。IDLの型コードの一覧は、<a href="size.html#S_820040301_678885">SIZE </a>関数の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143298"></a>UINT</h3>
+            <p>このキーワードを設定すると、メモリセグメントを符号なし整数型の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143300"></a>ULONG</h3>
+            <p>このキーワードを設定すると、メモリセグメントを符号なしロング整数型の配列として扱います。</p>
+            <h3 class="Keyword"><a name="S_820040301_1143302"></a>UL64</h3>
+            <p>このキーワードを設定すると、メモリセグメントを符号なし64ビット整数型の配列として扱います。</p>
+            <h2 class="API">メモリセグメントの種類</h2>
+            <p>SHMMAPは、基になるオペレーティングシステムが提供する共有メモリとファイルのマッピングの基本機能への、比較的直接的なインターフェイスです。</p>
+            <h3>UNIX</h3>
+            <p>最近のUNIXシステムでは、<code>mmap()</code>システムコールが、ファイルのマッピングと無名の共有メモリの両方の主な基盤になっています。</p>
+            <h4>UNIXのメモリマップドファイル</h4>
+            <p>UNIXでファイルをメモリにマップするには、<code>open()</code>システムコールでファイルを開き、<code>mmap()</code>でマップします。ファイルをマップした後はファイルを閉じてもかまいません。マッピングは、明示的に解除するか、プロセスが終了するか、別のプログラムを実行するために<code>exec()</code>を呼び出すまで残ります。</p>
+            <p>複数のプロセスが<code>mmap()</code>の<code>MAP_SHARED</code>フラグを使って同時にファイルをマップした場合、それらのプロセスは互いの変更を見ることができます。したがって、メモリマップドファイルは共有メモリの一形態です。</p>
+            <h4>Posixの共有メモリ</h4>
+            <p>Posixの共有メモリでは、<code>shm_open()</code>と<code>ftruncate()</code>のシステムコールを使って、ファイル記述子でアクセスできるメモリセグメントを作成します。次に、この記述子を<code>mmap()</code>システムコールで使って、メモリセグメントをマップします。この場合、一時ファイルは必要ありません（ディスク領域はシステムのスワップ領域から確保されます）。Posixの共有メモリのセグメントは、（<code>shm_unlink()</code>システムコールで）明示的に破棄するまでオペレーティングシステム内に存在します。Posixの共有メモリでは呼び出し側がセグメントの名前を指定できるため、複数のプロセスが同じセグメントを簡単にマップできます。</p>
+            <p>すべてのUNIXプラットフォームで、SHMMAPのデフォルトはPosixの共有メモリです。</p>
+            <h4>UNIXのSystem Vの共有メモリ</h4>
+            <p>System VのIPCの共有メモリでは、<code>shmget()</code>関数を使って共有メモリのセグメントを作成します。オペレーティングシステムは、このようなセグメントを作成するときに、それぞれに一意な整数のIDを割り当てます。共有メモリのセグメントができたら、<code>shmdt()</code>関数を使って、その識別子を知っている任意のプロセスのアドレス空間にマップできます。このセグメントは、<code>shmctl()</code>関数で明示的に破棄するか、システムを再起動するまで、OSのカーネル内に残ります。これは、現在そのセグメントをマップしているプロセスがない場合でも同じです。明示的に破棄されない共有メモリのセグメントはオペレーティングシステムのメモリリークを引き起こすおそれがあるため、これが問題になることがあることに注意してください。したがって、不要になったセグメントは適切に破棄することが重要です。</p>
+            <p>System Vの共有メモリはすべてのUNIXプラットフォームで使えますが、その有用性にはいくつかの制限があります。</p>
+            <ul>
+                <li>多くのシステムでは、このようなメモリセグメントに許される大きさの上限が非常に小さく設定されています。この上限は多くの場合カーネルのパラメータで、システム管理者しか調整できません。</li>
+                <li>呼び出し側は、共有メモリのセグメントに名前を付けることができません。代わりに、オペレーティングシステムが任意の番号を割り当てます。そのため、このようなセグメントをマップしたいプロセスは、何らかの形のプロセス間通信を使って正しい識別子を見つける必要があります。</li>
+            </ul>
+            <p>System Vの共有メモリを使う特別な必要がない限り、デフォルトのPosixの共有メモリを使うことをお勧めします。</p>
+            <h4>Microsoft Windows</h4>
+            <p>Microsoft Windowsでは、共有メモリにもメモリマップドファイルにも<code>CreateFileMapping()</code>システムコールを使います。ファイルをマップするには、IDLはファイルを開き、そのファイルのハンドルを<code>CreateFileMapping()</code>に渡します。無名のマップされたメモリの領域を作成するには、IDLは特別なファイルハンドル（<code>0xffffffff</code>）を<code>CreateFileMapping()</code>に渡します。この場合、共有メモリの裏付けに使われるディスク領域は、システムのページファイルから確保されます。<code>CreateFileMapping()</code>は省略可能なパラメータ（<code>lpname</code>）を受け付け、これを指定すると、作成されるメモリマッピングオブジェクトにシステム全体での名前が付けられます。（OS_HANDLEキーワードで）このような名前を指定し、その名前のマッピングオブジェクトがすでに存在する場合は、既存のマッピングオブジェクトへのハンドルを受け取ります。存在しない場合、<code>CreateFileMapping()</code>はファイルに対して新しいマッピングオブジェクトを作成します。したがって、互いに関係のないプロセス間で無名の（ファイルのない）共有メモリを作成するために、IDLは特別な<code>0xffffffff</code>のファイルハンドルを指定して<code>CreateFileMapping()</code>を呼び出し、それにシステム全体での名前を指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メモリマップドファイルに一貫した状態でアクセスするには、すべてのプロセスが同じOS_HANDLEの値を指定して、同じマッピングオブジェクトを使うようにする必要があります。一貫したアクセスでは、すべてのプロセスがメモリの同じ物理ページをマップしているため、すべてのプロセスがまったく同じ時点でまったく同じメモリを見ます。マップされたファイルに読み取り専用でアクセスする場合は、一貫したアクセスを気にする必要はありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、システム全体でのセグメントの名前を指定して既存のメモリオブジェクトにアタッチする場合、IDLは、オペレーティングシステムが返したメモリセグメントが、SHMMAPに指定したIDLの配列の型と大きさを満たすのに十分な大きさかどうかを確認できません。セグメントが十分な大きさでない場合、IDLのプログラムがセグメントの末尾を超えるメモリアドレスにアクセスしようとするとクラッシュします。したがって、IDLのユーザは、このような既存のメモリセグメントが、指定したIDLの配列に対して十分な長さであることを確認する必要があります。</p>
+            <p>Windowsオペレーティングシステムは、マッピングオブジェクトへの開いたハンドルを持つ最後のプロセスがそのハンドルを閉じると、マッピングオブジェクトを自動的に破棄します。共有メモリを使い続けるには、共有メモリのセグメントを使っているプロセスを少なくとも1つ開いたままにしておいてください。</p>
+            <h2 class="API">参照カウントとメモリセグメントのライフサイクル</h2>
+            <p>現在のIDLのメモリセグメントの一覧は、次のようにして表示できます。</p>
+            <p class="Code">HELP,/SHARED_MEMORY</p>
+            <p>現在のセグメントにアクセスするには、SHMVAR関数を使ってIDLの変数に結び付ける必要があります。IDLは、各メモリセグメントに現在アクセスしている変数の数の参照カウントを管理しており、メモリセグメントを参照する変数が存在する限り、そのメモリセグメントをIDLのプロセスから削除することを許しません。</p>
+            <p>SHMMAPでは、既存のセグメントと同じ<i>SegmentName</i>の新しいメモリセグメントは作成できません。セグメントの名前が一意になるようにする方法の1つは、SHMMAPを呼び出すときに<i>SegmentName</i>引数を指定しないことです。その場合、SHMMAPは一意な名前を自動的に選びます。その名前はGET_NAMEキーワードで取得できます。</p>
+            <p>SHMUNMAPプロシージャは、IDLのセッションからメモリセグメントを削除するために使います。セグメントによっては、システムからメモリセグメントを削除することもあります。現在のIDLのセッションの変数がそのセグメントにアクセスしていない場合、セグメントはすぐに削除されます。現在のIDLのセッションの変数がまだそのセグメントを参照している場合、そのような最後の変数が参照を手放したときに削除されるよう、セグメントに印が付けられます。メモリセグメントに対してSHMUNMAPを呼び出した後は、現在のIDLのセッション内でそのセグメントに対してSHMVARをさらに呼び出すことはできません。つまり、SHMUNMAPによって<i>UnmapPending</i>の印が付けられたセグメントは、現在のIDLのセッション内で新しい変数に使うことはできません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLには、自身以外のプロセスが共有メモリのセグメントにアクセスしているかどうかを判断する方法がありません。そのため、IDLが、別のプロセスで使用中のメモリセグメントを破棄してしまうことがあります。具体的な内容は、メモリセグメントの種類と、セグメントを読み込んだときにSHMMAPで使ったオプションによって異なります。共有メモリを使うアプリケーションを作成するときは、セグメントを使うすべてのアプリケーションが共有メモリの使用について連絡を取り合い、この落とし穴を避けるように動作するようにしてください。</p>
+            <h2 class="API">その他の例</h2>
+            <h4>無名の共有メモリ</h4>
+            <p>共有メモリのセグメントを作成し、セグメントの名前はIDLに選ばせます。</p>
+            <p class="Code">SHMMAP, /DOUBLE, DIMENSION=[1000000], GET_NAME=segname</p>
+            <p class="Code">z = SHMVAR(segname)</p>
+            <p class="Code">z[0] = DINDGEN(1000000)</p>
+            <p class="Code">HELP,/SHARED_MEMORY</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IDL_SHM_10428_0 DOUBLE    = &lt;WindowsAnonymous(IDL_SHM_10428_0), Offset(0), Refcnt(1)&gt; Array[1000000]</p>
+            <p>後でセグメントを使い終えたら、マップを解除して変数を削除します。最後の変数が削除されるまで、IDLはセグメントを解放しないことに注目してください。</p>
+            <p class="Code">SHMUNMAP, segname</p>
+            <p class="Code">HELP,/SHARED_MEMORY</p>
+            <p>IDLの出力:</p>
+            <p class="Code">IDL_SHM_10428_0 DOUBLE    = &lt;WindowsAnonymous(IDL_SHM_10428_0), Offset(0), UnmapPending, Refcnt(1)&gt; Array[1000000]</p>
+            <p>ここで、最後の参照を削除します。</p>
+            <p class="Code">z = 0</p>
+            <p class="Code">HELP,/SHARED_MEMORY</p>
+            <p>IDLは何も出力しません。</p>
+            <h4>メモリマップドファイル</h4>
+            <p>前の例と同じ共有メモリのセグメントを、無名の共有メモリではなく一時ファイルを使って作成します。効率のために、POINT_LUNを使って1バイトだけ書き出し、ファイルが正しい長さで、すべて0に初期化されるようにしていることに注意してください。</p>
+            <p class="Code">filename = FILEPATH('idl_scratch', /TMP)</p>
+            <p class="Code">OPENW, unit, filename, /GET_LUN</p>
+            <p class="Code">POINT_LUN, unit, 1000000 - 1</p>
+            <p class="Code">WRITEU, unit, 0b</p>
+            <p class="Code">FREE_LUN, unit</p>
+            <p class="Code">SHMMAP, /DOUBLE, DIMENSION=[1000000], GET_NAME=segname, $</p>
+            <p class="Code_Indented">FILENAME=filename, OS_HANDLE='idl_scratch'</p>
+            <p class="Code">z = SHMVAR(segname)</p>
+            <p>後でセグメントを使い終えたら、セグメントを解放してファイルを削除します。</p>
+            <p class="Code">z = 0</p>
+            <p class="Code">SHMUNMAP, segname</p>
+            <p class="Code">FILE_DELETE,filename</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>FILENAMEキーワードとPRIVATEキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">次元の最大数を64に変更</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="shmdebug.html">SHMDEBUG</a>、<a href="shmunmap.html">SHMUNMAP</a>、<a href="shmvar.html">SHMVAR</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SHMMAP.html">https://www.nv5geospatialsoftware.com/docs/SHMMAP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SHMMAP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

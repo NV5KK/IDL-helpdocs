@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EOS_GD_DEFCOMP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF-EOS Routines/EOS_GD_DEFCOMP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EOS_GD_DEFCOMP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF_EOS_3103509269_1005933"></a><a name="HDF_EOS_3103509269_82499"></a>EOS_GD_DEFCOMP</h1>
+            <p>この関数は、これ以降のグリッドのフィールドの定義に使う、HDFのフィールドの圧縮を設定します。1次元のフィールドには、圧縮は適用されません。現在サポートされている圧縮の方式は、ランレングス符号化（1）、スキッピングハフマン（3）、deflate（gzip）（4）、圧縮なし（0、デフォルト）です。deflate圧縮には、1〜9の範囲の整数の圧縮のパラメータが1つ必要です。値が大きいほど、圧縮率が高くなります。</p>
+            <p>圧縮したフィールドは、標準のEOS_GD_WRITEFIELD関数を使って書き込みますが、フィールド全体を1回の呼び出しで書き込む必要があります。それができない場合は、タイル化を検討してください。詳しくは、<a href="eos_gd_deftile.html#HDF_EOS_3103509269_1006336">EOS_GD_DEFTILE</a>を参照してください。圧縮したフィールドのどの部分にも、EOS_GD_READFIELD関数でアクセスできます。圧縮はマージより優先されるので、圧縮した多次元のフィールドはマージされません。圧縮の方式とパラメータについて詳しくは、HDF Reference Manualを参照してください。</p>
+            <h2 class="API"><a name="HDF_EOS_3103509269_1030200_PageTOC_EOS_GD_DEFCOMP_"></a>例</h2>
+            <p>Pressureフィールドをランレングス符号化で、Opacityフィールドをdeflate圧縮で、Spectraフィールドをスキッピングハフマン圧縮で圧縮し、Temperatureフィールドは圧縮しないとします。</p>
+            <p class="Code">status = EOS_GD_DEFCOMP(gridID, 1)</p>
+            <p class="Code">status = EOS_GD_DEFFIELD(gridID, "Pressure", "YDim,XDim", 5)</p>
+            <p class="Code">compparm[0] = 5</p>
+            <p class="Code">status = EOS_GD_DEFCOMP(gridID, 4, compparm)</p>
+            <p class="Code">status = EOS_GD_DEFFIELD(gridID, "Opacity", "YDim,XDim", 5)</p>
+            <p class="Code">status = EOS_GD_DEFCOMP(gridID, 3)</p>
+            <p class="Code">status = EOS_GD_DEFFIELD(gridID, "Spectra", "Bands,YDim,XDim", 5)</p>
+            <p class="Code">status = EOS_GD_DEFCOMP(gridID, 0)</p>
+            <p class="Code">status = EOS_GD_DEFFIELD(gridID, "Temperature", "YDim,XDim", 5,$ &nbsp;&nbsp;&nbsp;/MERGE)</p>
+            <p>Temperatureフィールドの定義では、MERGEキーワードが無視されることに注意してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = EOS_GD_DEFCOMP(<i>gridID</i>,<i> compcode </i>[,&nbsp;<i>compparm</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>成功した場合はSUCCEED(0)を、それ以外の場合はFAIL(–1)を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">gridID</h3>
+            <p><a href="eos_gd_create.html#HDF_EOS_3103509269_1005799">EOS_GD_CREATE</a>または<a href="eos_gd_attach.html#HDF_EOS_3103509269_1005515">EOS_GD_ATTACH</a>が返したグリッドのID（long）です。</p>
+            <h3 class="Argument">compcode</h3>
+            <p>HDFの圧縮のコード（long）です。</p>
+            <p>指定できる値は次のとおりです。</p>
+            <ul>
+                <li>0 = なし</li>
+                <li>1 = ランレングス符号化（RLE）</li>
+                <li>3 = スキッピングハフマン</li>
+                <li>4 = deflate（gzip）</li>
+            </ul>
+            <h3 class="Argument">compparm</h3>
+            <p>圧縮のパラメータの配列です。Compparmは配列の引数で、その値は選んだ圧縮の方式によって異なります。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EOS_GD_DEFCOMP.html">https://www.nv5geospatialsoftware.com/docs/EOS_GD_DEFCOMP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EOS_GD_DEFCOMP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

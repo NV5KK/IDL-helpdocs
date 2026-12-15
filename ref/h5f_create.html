@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H5F_CREATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF5 Routines/H5F_CREATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/H5F_CREATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF5_209170119_1007521"></a><a name="HDF5_209170119_92159"></a>H5F_CREATE</h1>
+            <p>H5F_CREATE関数は、HDF5ファイルを作成するための主要な関数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>代わりの方法として、<a href="h5_create.html">H5_CREATE</a>も参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = H5F_CREATE(<i>Filename</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Result</i>は、新しく作成したファイルのファイルの識別子です。このファイルの識別子は、不要になったらH5F_CLOSEを呼び出して閉じてください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>作成するファイルの名前を指定する文字列です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; create HDF5 file</p>
+            <p class="Code">file = 'hdf5_out.h5'</p>
+            <p class="Code">fid = H5F_CREATE(file)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create some data</p>
+            <p class="Code">data = hanning(100,200)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a datatype</p>
+            <p class="Code">datatype_id = H5T_IDL_CREATE(data)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a dataspace, allow the dataspace to be extendable</p>
+            <p class="Code">dataspace_id = $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;H5S_CREATE_SIMPLE([100,100],max_dimensions=[200,200])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create the dataset</p>
+            <p class="Code">dataset_id = H5D_CREATE(fid,'Hanning',datatype_id,dataspace_id, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;chunk_dimensions=[20,20])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; extend the size of the dataset to fit the data</p>
+            <p class="Code">H5D_EXTEND,dataset_id,size(data,/dimensions)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; write the data to the dataset</p>
+            <p class="Code">H5D_WRITE,dataset_id,data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; close some identifiers</p>
+            <p class="Code">H5S_CLOSE,dataspace_id</p>
+            <p class="Code">H5T_CLOSE,datatype_id</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a reference attribute attached to the dataset</p>
+            <p class="Code">dataspace_id = H5S_CREATE_SIMPLE(size(data,/dimensions))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; select a 30x30 element region of interest in the dataset</p>
+            <p class="Code">H5S_SELECT_HYPERSLAB,dataspace_id,[40,40],[1,1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;block=[30,30],/reset</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a dataspace region reference</p>
+            <p class="Code">ref = H5R_CREATE(fid,'Hanning',dataspace=dataspace_id)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a datatype for the reference</p>
+            <p class="Code">datatype_id = H5T_REFERENCE_CREATE(/region)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a one element dataspace for the single reference</p>
+            <p class="Code">dataspace_id = H5S_CREATE_SIMPLE(1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; make the reference an attribute of the dataset </p>
+            <p class="Code">attr_id = H5A_CREATE(dataset_id,'Ref',datatype_id,dataspace_id)</p>
+            <p class="Code">H5A_WRITE,attr_id,ref</p>
+            <p class="Code">H5A_CLOSE,attr_id</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a dummy attribute and delete it</p>
+            <p class="Code">attr_id2 = $</p>
+            <p class="Code">H5A_CREATE(dataset_id,'Dummy',datatype_id,dataspace_id)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; attribute must be closed before it can be deleted</p>
+            <p class="Code">H5A_CLOSE,attr_id2</p>
+            <p class="Code">H5A_DELETE,dataset_id,'Dummy'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a group to hold sample datatypes and links</p>
+            <p class="Code">group_id = H5G_CREATE(fid,'Datatypes and links')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; add a comment to the group</p>
+            <p class="Code">H5G_SET_COMMENT,fid,'Datatypes and links', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'This is a sample comment'</p>
+            <p class="Code">; add a datatype to the group</p>
+            <p class="Code">datatype_id2 = H5T_IDL_CREATE(1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; add the datatype to the group and give it a name</p>
+            <p class="Code">H5T_COMMIT,group_id,'Integer',datatype_id2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create an array datatype and add it to the group with a name</p>
+            <p class="Code">datatype_id3 = H5T_ARRAY_CREATE(datatype_id2,[3,4])</p>
+            <p class="Code">H5T_COMMIT,group_id,'Integer 2',datatype_id3</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; rename previous datatype</p>
+            <p class="Code">H5G_MOVE,group_id,'Integer 2','Integer Array'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; close temporary datatypes</p>
+            <p class="Code">H5T_CLOSE,datatype_id3</p>
+            <p class="Code">H5T_CLOSE,datatype_id2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a compound datatype and add it to the group</p>
+            <p class="Code">struct = {float:1.0, double:1.0d}</p>
+            <p class="Code">datatype_id4 = $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;H5T_IDL_CREATE(struct,member_names=['Float','Double'])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create an integer datatype and insert it in the </p>
+            <p class="Code">; compound datatype</p>
+            <p class="Code">datatype_id5 = H5T_IDL_CREATE(1)</p>
+            <p class="Code">H5T_INSERT,datatype_id4,'Integer',datatype_id5</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; add the datatype to the group and give it a name</p>
+            <p class="Code">H5T_COMMIT,group_id,'Compound',datatype_id4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; close datatype identifiers</p>
+            <p class="Code">H5T_CLOSE,datatype_id5</p>
+            <p class="Code">H5T_CLOSE,datatype_id4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; add a hard link from the group to the Hanning dataset </p>
+            <p class="Code">H5G_LINK,fid,'Hanning','Link to Hanning',new_loc_id=group_id</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; add a dummy link</p>
+            <p class="Code">H5G_LINK,group_id,'Integer','Link to Integer'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; remove dummy link</p>
+            <p class="Code">H5G_UNLINK,group_id,'Link to Integer'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; close remaining open identifiers</p>
+            <p class="Code">H5G_CLOSE,group_id</p>
+            <p class="Code">H5D_CLOSE,dataset_id</p>
+            <p class="Code">H5T_CLOSE,datatype_id</p>
+            <p class="Code">H5S_CLOSE,dataspace_id</p>
+            <p class="Code">H5F_CLOSE,fid</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="h5f_close.html">H5F_CLOSE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/H5F_CREATE.html">https://www.nv5geospatialsoftware.com/docs/H5F_CREATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/H5F_CREATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDF_VARDELETE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CDF Routines/CDF_VARDELETE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CDF_VARDELETE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CDF_VARDELETE</h1>
+            <p>CDF_VARDELETEプロシージャは、SINGLE_FILE形式のCDFファイルから変数を削除します。変数のエントリも削除されること、また、CDFファイル内で削除した変数より後の番号を持つ変数は、自動的に番号が振り直されることに注意してください。CDFファイル内では、CDFのrVariableとzVariableは別々に数えられます。MULTI_FILE形式のCDFファイルから変数を削除しようとすると、警告メッセージが表示されます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">cid = CDF_CREATE('DEMOvardelete',/SINGLE_FILE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create 3 zVariables and 1 rVariable:</p>
+            <p class="Code">var1_id = CDF_VARCREATE(cid, 'rVAR1', /CDF_FLOAT)</p>
+            <p class="Code">var2_id = CDF_VARCREATE(cid, 'zVAR1', /CDF_INT4, /REC_NOVARY, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/ZVARIABLE)</p>
+            <p class="Code">var3_id = CDF_VARCREATE(cid, 'zVAR2', /CDF_CHAR, [2,10], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;NUMELEM=10, DIM=[5,5])</p>
+            <p class="Code">var4_id = CDF_VARCREATE(cid, 'zVAR3' ,/CDF_REAL8, /ZVARIABLE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Check the number of variables:</p>
+            <p class="Code">info = CDF_INQUIRE(cid)</p>
+            <p class="Code">HELP, info.nzvars, info.nvars</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Delete the first and third zvariables:</p>
+            <p class="Code">CDF_VARDELETE, cid, 'zVAR1', /ZVARIABLE</p>
+            <p class="Code">CDF_VARDELETE, cid, 1, /ZVARIABLE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; CAUTION: Remember the variable numbers are zero-based </p>
+            <p class="Code">; and are automatically renumbered.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">info = CDF_INQUIRE(cid)</p>
+            <p class="Code">HELP, info.nzvars, info.nvars</p>
+            <p class="Code">varinfo = CDF_VARINQ(cid, 0, /ZVARIABLE)</p>
+            <p class="Code">; check on zVAR2</p>
+            <p class="Code">HELP, varinfo, /STRUCTURE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CDF_DELETE, cid</p>
+            <h4>IDLの出力</h4>
+            <p class="Code">&lt;Expression&gt;    LONG      =            3</p>
+            <p class="Code">&lt;Expression&gt;    LONG      =            1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&lt;Expression&gt;    LONG      =            1</p>
+            <p class="Code">&lt;Expression&gt;    LONG      =            1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">** Structure &lt;400a3b40&gt;, 8 tags, length=48, refs=1:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IS_ZVAR         INT              1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;NAME            STRING &nbsp;&nbsp;&nbsp;'zVAR2'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DATATYPE        STRING &nbsp;&nbsp;&nbsp;'CDF_CHAR'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;NUMELEM         LONG                10</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;RECVAR          STRING &nbsp;&nbsp;&nbsp;'VARY'</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIMVAR          BYTE      Array(2)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;ALLOCATERECS    LONG      Array(2)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIM             LONG      Array(1)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CDF_VARDELETE, <i>Id</i>, <i>Variable </i>[,&nbsp;/<a href="#CDF_1744428779_1008560">ZVARIABLE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Id</h3>
+            <p>削除するVariableを含むファイルのCDF IDです。これは、以前にCDF_OPENまたはCDF_CREATEを呼び出したときに返された値です。</p>
+            <h3 class="Argument">Variable</h3>
+            <p>削除する変数の名前を含む文字列、または削除する変数の番号です。IDLでは、変数の番号は0から始まります。CDFファイル内では、zVariableとrVariableは別々に数えられます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008560"></a>ZVARIABLE</h3>
+            <p>VariableがzVariableで、番号で渡した場合は、このキーワードを設定します。デフォルトでは、VariableはrVariableと見なされます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0.1b</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cdf_attdelete.html">CDF_ATTDELETE</a>, <a href="cdf_control.html">CDF_CONTROL</a>, <a href="cdf_varcreate.html">CDF_VARCREATE</a>, <a href="cdf_varinq.html">CDF_VARINQ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARDELETE.html">https://www.nv5geospatialsoftware.com/docs/CDF_VARDELETE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARDELETE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDF_VARCREATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CDF Routines/CDF_VARCREATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CDF_VARCREATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CDF_VARCREATE</h1>
+            <p>CDF_VARCREATE関数は、CDF（Common Data Format）ファイルに新しい変数を作成します。</p>
+            <p>CDFでは、<i>変数</i>は、データを表すオブジェクトの総称です。データは、スカラ（0次元）か多次元（最大10次元）です。データには、科学的な文脈は関連付けられていません。データは、独立変数、従属変数、日付と時刻の値、画像、XMLファイルの名前<i>など</i>を表せます。変数とほかの変数の関係は、CDFの<i>属性</i>を使って記述できます。</p>
+            <p>CDFは、zVariableとrVariableの2種類の変数をサポートしています。CDFのデータセット内のzVariableは、それぞれ異なる次元の数と次元のサイズを持てます。CDFのデータセット内のすべてのrVariableは、次元の数と次元のサイズが同じである必要があります。これは、zVariableの格納の仕組みに比べて、はるかに効率が悪くなります。（rVariableはCDFの最初のバージョンからあり、zVariableは、rVariableのディスク容量の使い方の効率の悪さに対処するために、後のバージョンで追加されました。）</p>
+            <p>初期のバージョンのCDFで作成されたデータセットを扱う場合は、rVariableを使う必要があることがあります。新しいCDFのデータセットを作成する場合は、zVariableを使ってください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、文字列の変数からデータタイプを設定して、変数を作成します。この文字列の変数は、CDF_VARINQの呼び出しのDATATYPEキーワードで返されたものと考えることができます。</p>
+            <p class="Code">; create a file in IDL’s current directory</p>
+            <p class="Code">id = CDF_CREATE('temp.cdf')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VARTYPE = 'CDF_FLOAT'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the _EXTRA keyword and the CREATE_STRUCT function to </p>
+            <p class="Code">; make the appropriate keyword.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VarId = CDF_VARCREATE(Id, 'Pressure', [1,1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;NUMELEM=2, _EXTRA=CREATE_STRUCT(VARTYPE,1))</p>
+            <p class="Code">VarId1 = CDF_VARCREATE(id, "Zvar", /CDF_DOUBLE, /ZVARIABLE)</p>
+            <p class="Code">VarId2 = CDF_VARCREATE(id, "Zvar", [1,1,1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/CDF_INT4, DIM=[10,20,30])</p>
+            <p class="Code">CDF_CLOSE, id ; Close the CDF file.</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CDF_VARCREATE(<i>Id</i>, <i>Name</i> [,&nbsp;<i>DimVary</i>] [,&nbsp;/<a href="#CDF_1744428779_1008438"><i>VariableType</i></a>] [,&nbsp;<a href="#CDF_1744428779_1008461">ALLOCATERECS</a>=<i>records</i>] [,&nbsp;<a href="#CDF_1744428779_1008464">DIMENSIONS</a>=<i>array</i>] [,&nbsp;<a href="#CDF_1744428779_1008472">NUMELEM</a>=<i>characters</i>] [,&nbsp;/<a href="#CDF_1744428779_1008475">REC_NOVARY</a> | , /<a href="#CDF_1744428779_1008478">REC_VARY</a>] [,&nbsp;/<a href="#CDF_1744428779_1008481">ZVARIABLE</a>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>選んだキーワードで指定したタイプの変数を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Id</h3>
+            <p>CDF IDです。これは、以前にCDF_OPENまたはCDF_CREATEを呼び出したときに返された値です。</p>
+            <h3 class="Argument">Name</h3>
+            <p>作成する変数の名前を含む文字列です。</p>
+            <h3 class="Argument">DimVary</h3>
+            <p>CDFの次元ごとに1つの要素を含む1次元の配列です。要素が0以外か文字列「VARY」の場合、変数はその次元で変化します。要素が0か文字列「NOVARY」の場合、変数はその次元では変化しません。変数が0次元の場合は、この引数を省略できます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3><a name="CDF_1744428779_1008438"></a>VariableType</h3>
+            <p>作成する変数のタイプを指定する必要があります。指定するには、次のキーワードのいずれかを設定します。</p>
+            <h3 class="Keyword">CDF_BYTE</h3>
+            <h3 class="Keyword">CDF_CHAR</h3>
+            <h3 class="Keyword">CDF_DOUBLE</h3>
+            <p>（CDF_REAL8と同じ）</p>
+            <h3 class="Keyword">CDF_EPOCH</h3>
+            <h3 class="Keyword">CDF_LONG_EPOCH</h3>
+            <p>（後述の注を参照）</p>
+            <h3 class="Keyword">CDF_FLOAT</h3>
+            <p>（CDF_REAL4と同じ）</p>
+            <h3 class="Keyword">CDF_INT1</h3>
+            <h3 class="Keyword">CDF_INT2</h3>
+            <h3 class="Keyword">CDF_INT4</h3>
+            <h3 class="Keyword">CDF_INT8</h3>
+            <h3 class="Keyword">CDF_REAL4</h3>
+            <h3 class="Keyword">CDF_REAL8</h3>
+            <h3 class="Keyword">CDF_UCHAR</h3>
+            <h3 class="Keyword">CDF_UINT1</h3>
+            <h3 class="Keyword">CDF_UINT2</h3>
+            <h3 class="Keyword">CDF_UINT4</h3>
+            <h3 class="Keyword">CDF_TIME_TT2000</h3>
+            <p>タイプを指定しない場合は、CDF_FLOATと見なされます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CDF_EPOCH16の変数のタイプに対応するキーワードは、CDF_LONG_EPOCHです。CDF_EPOCHキーワードとキーワードの名前が衝突しないように、キーワードの名前は変数のタイプの名前と異なっています。CDF_EPOCH16の変数のタイプを参照するほかの箇所では、すべて変数のタイプの名前を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>CDF_TIME_TT2000は、J2000からの、うるう秒を含むナノ秒数です。CDF_INT8と同じIDLのデータタイプ（IDL_TYP_LONG64）を使います。CDF_TIME_TT2000の属性のエントリを使う場合は、<a href="cdf_attput.html">CDF_ATTPUT</a>の呼び出しで/CDF_EPOCHキーワードを必ず設定してください。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008461"></a>ALLOCATERECS</h3>
+            <p>このキーワードには、SINGLE_FILE形式のCDFファイルで、この変数に事前に割り当てるレコードの数を設定します。レコードを事前に割り当てると、変数のデータがCDFファイル内に連続して格納されます。レコードの割り当てについては、<i>CDF User’s Guide</i>の「Records」を参照してください。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008464"></a>DIMENSIONS</h3>
+            <p>このキーワードを設定すると、指定した次元を持つ新しいzVariableを作成します。このキーワードを設定しない場合、変数はスカラと見なされます。例:</p>
+            <p class="Code">id = CDF_CREATE("cdffile.cdf")</p>
+            <p class="Code">zid = CDF_VARCREATE(id, "Zvar", [1,1,1], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;DIM=[10,20,30], /CDF_INT4)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DIMENSIONSキーワードを設定して作成した変数は、常にzVariableです。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008472"></a>NUMELEM</h3>
+            <p>変数の各値でのデータタイプの要素の数です。このキーワードは、文字列のデータタイプ（CDF_CHAR、CDF_UCHAR）でのみ意味を持ちます。これは、文字列の文字数です。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008475"></a>REC_NOVARY</h3>
+            <p>このキーワードを設定すると、すべてのレコードに同じ情報が入ります。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008478"></a>REC_VARY</h3>
+            <p>このキーワードを設定すると、すべてのレコードに固有のデータが入ります。これがデフォルトです。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008481"></a>ZVARIABLE</h3>
+            <p>このキーワードを設定すると、zVariableを作成します。例:</p>
+            <p class="Code">id = CDF_CREATE("cdffile.cdf")</p>
+            <p class="Code">zid = CDF_VARCREATE(id, "Zvar", /CDF_DOUBLE, /ZVARIABLE)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>zVariableは、ディスク容量の使い方がrVariableよりはるかに効率的です。データセットの受け手がごく初期のバージョンのCDFを使っている場合を除き、常にzVariableを作成してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DIMENSIONSキーワードを設定して作成した変数は、常にzVariableです。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CDF_EPOCH16の変数のタイプのサポートを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>CDF_EPOCHキーワードとの名前の衝突を避けるため、CDF_EPOCH16キーワードの名前をCDF_LONG_EPOCHに変更。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARCREATE.html">https://www.nv5geospatialsoftware.com/docs/CDF_VARCREATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARCREATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDF_VARGET | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CDF Routines/CDF_VARGET.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CDF_VARGET.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CDF_VARGET</h1>
+            <p>CDF_VARGETプロシージャは、CDF（Common Data Format）ファイルの変数から複数の値を読み取ります。デフォルトでは、レコードのすべての要素が読み取られます。INTERVALとOFFSETの一方または両方を指定し、COUNTを指定しない場合、CDF_VARGETは各レコードからできるだけ多くの要素を取得しようとします。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Create a CDF file,  and make a few variables:</p>
+            <p class="Code">id = CDF_CREATE('DEMOvargets')</p>
+            <p class="Code">vid1 = CDF_VARCREATE(id, 'VAR1', /CDF_CHAR, NUMELEM=15)</p>
+            <p class="Code">vid2=CDF_VARCREATE(id, 'VAR2', /CDF_UCHAR, NUMELEM=10)</p>
+            <p class="Code">CDF_VARPUT, id, vid1, BINDGEN(15, 2)+55, COUNT=2</p>
+            <p class="Code">CDF_VARPUT, id, vid2, ['IDLandCDF ', 'AreWayCool'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve the CDF_CHAR array as byte data:</p>
+            <p class="Code">CDF_VARGET, id,'VAR1',var1_byte,REC_COUNT=2</p>
+            <p class="Code">HELP, var1_byte </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Retrieve the CDF_CHAR array as string data:</p>
+            <p class="Code">CDF_VARGET, id, 'VAR1', var1_string, REC_COUNT=2, /STRING</p>
+            <p class="Code">HELP, var1_string</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; For demonstration purposes, use the 'VAR2' variable number to</p>
+            <p class="Code">; access 'VAR2' for the duration of this example:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">var2num = CDF_VARNUM(id, 'VAR2')</p>
+            <p class="Code">HELP, var2num</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Rename 'VAR2' to 'VAR_STRING_2':</p>
+            <p class="Code">CDF_VARRENAME, id, var2num, 'VAR_STRING_2'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Examine VAR_STRING_2 with CDF_VARINQ:</p>
+            <p class="Code">VAR2_INQ = CDF_VARINQ(id, var2num)</p>
+            <p class="Code">HELP, VAR2_INQ, /STRUCTURE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in and print out VAR_STRING_2:</p>
+            <p class="Code">CDF_VARGET, id, var2num, var2_string, /STRING, REC_COUNT=2</p>
+            <p class="Code">PRINT, var2_string</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CDF_DELETE, id ; Delete the CDF file</p>
+            <h4>IDLの出力</h4>
+            <p class="Code">% CDF_VARGET: Warning: converting data to unsigned bytes</p>
+            <p>この警告メッセージは、データがCDF_CHARタイプ（符号付き1バイト文字）でCDFファイルに格納されていたのに、IDLではBYTEタイプ（符号なしバイト）で取得されたことを示しています。この警告メッセージを表示しないようにするには、!QUIET=1を設定します。</p>
+            <p class="Code">VAR1_BYTE       BYTE      = Array(15,  2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VAR1_STRING     STRING    = Array(2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VAR2NUM         LONG      =            1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">** Structure &lt;400b1600&gt;, 6 tags, length=33, refs=1:</p>
+            <p class="Code">   IS_ZVAR         INT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">   NAME            STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'VAR_STRING_2'</p>
+            <p class="Code">   DATATYPE        STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'CDF_UCHAR'</p>
+            <p class="Code">   NUMELEM         LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10</p>
+            <p class="Code">   RECVAR          STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'VARY'</p>
+            <p class="Code">   DIMVAR          BYTE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDLandCDF  AreWayCool</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CDF_VARGET, <i>Id</i>, <i>Variable</i>, <i>Value </i>[,&nbsp;<a href="#CDF_1744428779_1008690">COUNT</a>=<i>vector</i>] [,&nbsp;<a href="#CDF_1744428779_1008693">INTERVAL</a>=<i>vector</i>] [,&nbsp;<a href="#CDF_1744428779_1008696">OFFSET</a>=<i>vector</i>] [,&nbsp;<a href="#CDF_1744428779_1008699">REC_COUNT</a>=<i>records</i>] [,&nbsp;<a href="#CDF_1744428779_1008702">REC_INTERVAL</a>=<i>value</i>] [,&nbsp;<a href="#CDF_1744428779_1008705">REC_START</a>=<i>record</i>] [,&nbsp;/<a href="#CDF_1744428779_1008708">STRING</a>] [,&nbsp;/<a href="#TOCOLUMN">TO_COLUMN_MAJOR</a>] [,&nbsp;/<a href="#CDF_1744428779_1008711">ZVARIABLE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Id</h3>
+            <p>CDF IDです。これは、以前にCDF_OPENまたはCDF_CREATEを呼び出したときに返された値です。</p>
+            <h3 class="Argument">Variable</h3>
+            <p>読み取る変数の名前<i>または</i>変数番号を含む文字列です。</p>
+            <h3 class="Argument">Value</h3>
+            <p>変数の値を受け取る名前付き変数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008690"></a>COUNT</h3>
+            <p>Valueを読み取るときに使う個数を含む、省略可能なベクタです。デフォルトでは、INTERVALとOFFSETを考慮して、各レコードのすべての要素を読み取ります。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008693"></a>INTERVAL</h3>
+            <p>各次元での値の間隔を指定するベクタです。デフォルト値は、各次元とも1です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008696"></a>OFFSET</h3>
+            <p>指定したレコード内で、読み取りを開始する配列のインデックスを指定するベクタです。OFFSETは、CDFの次元ごとに1つの要素を含む1次元の配列です。デフォルト値は、各次元とも0です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008699"></a>REC_COUNT </h3>
+            <p>読み取るレコードの数です。デフォルトは1です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008702"></a>REC_INTERVAL</h3>
+            <p>複数のレコードを読み取るときのレコードの間隔です。デフォルト値は1です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008705"></a>REC_START</h3>
+            <p>読み取りを開始するレコード番号です。デフォルトは0です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008708"></a>STRING</h3>
+            <p>このキーワードを設定すると、CDFファイルのCDF_CHARとCDF_UCHARのデータを、バイトのデータではなく文字列のデータとして<i>Value</i>に返します。CDFファイルのデータがCDF_CHARタイプでもCDF_UCHARタイプでもない場合、このキーワードは無視されます。</p>
+            <h3 class="Keyword"><a name="TOCOLUMN"></a>TO_COLUMN_MAJOR</h3>
+            <p>このキーワードを設定すると、返される値を行優先の形式から列優先の形式に変換します。ISTPに準拠したCDFファイルでこのキーワードを使うと、メタデータ（DEPEND_1、DEPEND_2など）で定義されている次元が、返されるデータと一致します。このキーワードは、変数のレコード全体を読み取る場合にのみ使えます。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1008711"></a>ZVARIABLE</h3>
+            <p><i>Variable</i>が（変数の名前ではなく）変数のIDで、その変数がzVariableの場合は、このフラグを設定して、変数のIDがzVariableのIDであることを示します。デフォルトでは、<i>Variable</i>はrVariableのIDと見なされます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Create a CDF file,  and make a few variables:</p>
+            <p class="Code">id = CDF_CREATE('DEMOvargets')</p>
+            <p class="Code">vid1 = CDF_VARCREATE(id, 'VAR1', /CDF_CHAR, NUMELEM=15)</p>
+            <p class="Code">vid2=CDF_VARCREATE(id, 'VAR2', /CDF_UCHAR, NUMELEM=10)</p>
+            <p class="Code">CDF_VARPUT, id, vid1, BINDGEN(15, 2)+55, COUNT=2</p>
+            <p class="Code">CDF_VARPUT, id, vid2, ['IDLandCDF ', 'AreWayCool'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve the CDF_CHAR array as byte data:</p>
+            <p class="Code">CDF_VARGET, id,'VAR1',var1_byte,REC_COUNT=2</p>
+            <p class="Code">HELP, var1_byte </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Retrieve the CDF_CHAR array as string data:</p>
+            <p class="Code">CDF_VARGET, id, 'VAR1', var1_string, REC_COUNT=2, /STRING</p>
+            <p class="Code">HELP, var1_string</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; For demonstration purposes, use the 'VAR2' variable number to</p>
+            <p class="Code">; access 'VAR2' for the duration of this example:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">var2num = CDF_VARNUM(id, 'VAR2')</p>
+            <p class="Code">HELP, var2num</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Rename 'VAR2' to 'VAR_STRING_2':</p>
+            <p class="Code">CDF_VARRENAME, id, var2num, 'VAR_STRING_2'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Examine VAR_STRING_2 with CDF_VARINQ:</p>
+            <p class="Code">VAR2_INQ = CDF_VARINQ(id, var2num)</p>
+            <p class="Code">HELP, VAR2_INQ, /STRUCTURE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read in and print out VAR_STRING_2:</p>
+            <p class="Code">CDF_VARGET, id, var2num, var2_string, /STRING, REC_COUNT=2</p>
+            <p class="Code">PRINT, var2_string</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CDF_DELETE, id ; Delete the CDF file</p>
+            <h4>IDLの出力</h4>
+            <p class="Code">% CDF_VARGET: Warning: converting data to unsigned bytes</p>
+            <p>この警告メッセージは、データがCDF_CHARタイプ（符号付き1バイト文字）でCDFファイルに格納されていたのに、IDLではBYTEタイプ（符号なしバイト）で取得されたことを示しています。この警告メッセージを表示しないようにするには、!QUIET=1を設定します。</p>
+            <p class="Code">VAR1_BYTE       BYTE      = Array(15,  2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VAR1_STRING     STRING    = Array(2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">VAR2NUM         LONG      =            1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">** Structure &lt;400b1600&gt;, 6 tags, length=33, refs=1:</p>
+            <p class="Code">   IS_ZVAR         INT &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">   NAME            STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'VAR_STRING_2'</p>
+            <p class="Code">   DATATYPE        STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'CDF_UCHAR'</p>
+            <p class="Code">   NUMELEM         LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10</p>
+            <p class="Code">   RECVAR          STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'VARY'</p>
+            <p class="Code">   DIMVAR          BYTE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDLandCDF  AreWayCool</p>
+            <h2 class="API">バージョン履歴</h2>
+            <p>&nbsp;</p>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">8.3</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">TO_COLUMN_MAJORキーワードを追加</td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARGET.html">https://www.nv5geospatialsoftware.com/docs/CDF_VARGET.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CDF_VARGET.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

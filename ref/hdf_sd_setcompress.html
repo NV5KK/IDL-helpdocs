@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF_SD_SETCOMPRESS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF Routines/HDF_SD_SETCOMPRESS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETCOMPRESS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF_1733484267_1012250"></a><a name="HDF_1733484267_14707"></a>HDF_SD_SETCOMPRESS</h1>
+            <p>HDF_SD_SETCOMPRESSプロシージャは、既存のHDFのSDのデータセットを圧縮するか、新しく作成したHDFのSDのデータセットの圧縮方式を設定します。使える圧縮方式は、圧縮なし、ランレングス符号化（RLE）、適応型（スキッピング）ハフマン、GZIPの圧縮です。これらの圧縮方式は、すべて可逆です。スキッピングハフマンの圧縮を使う場合、IDLは正しいスキップのサイズを自動的に決めます。EFFORTキーワードは、GZIPの圧縮を使うとき（つまり、comptypeが4のとき）にかける労力を決めます。一般に、デフォルトのGZIPの圧縮方式が、速度とファイルサイズの削減の最もよい組み合わせです。</p>
+            <h2 class="API"><a name="HDF_1733484267_1074125_PageTOC_HDF_SD_SETCOMPRESS_"></a>例</h2>
+            <p class="Code">; Create an HDF SD file:</p>
+            <p class="Code">SDinterface_id = HDF_SD_START('compress.hdf', /CREATE)</p>
+            <p class="Code">; Create an SDS dataset:</p>
+            <p class="Code">SDdataset_id = HDF_SD_CREATE(SDinterface_id, 'dataset1', [9,40], /LONG)</p>
+            <p class="Code">; Maximal GZIP compression:</p>
+            <p class="Code">HDF_SD_SETCOMPRESS,SDdataset_id,4,EFFORT=9</p>
+            <p class="Code">; Write the data to be compressed:</p>
+            <p class="Code">HDF_SD_ADDDATA,SDdataset_id,fix(dist(9,40))</p>
+            <p class="Code">; End access to the SDS:</p>
+            <p class="Code">HDF_SD_ENDACCESS, SDdataset_id</p>
+            <p class="Code">; End access to the SD interface:</p>
+            <p class="Code">HDF_SD_END, SDinterface_id</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HDFのSDのデータセットの圧縮は、HDF 4.1r2／IDL 5.2.1で新しく加わった機能です。HDF 4.1r2（IDL 5.1）以降で作成されていないHDFのSDのデータセットを読み取ろうとすると、予期しない結果になります。IDL 5.1より前のバージョンのIDLや、HDF 4.1r2より前のバージョンのHDFを使うほかのHDFリーダで、圧縮したHDFのSDのデータセットを読み取ろうとすると、失敗します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">HDF_SD_SETCOMPRESS, <i>SDdataset_id</i>, <i>comptype</i> [,&nbsp;<a href="#HDF_1733484267_1012290">EFFORT</a>=<i>integer</i>{1 to 9}]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">SDdataset_id</h3>
+            <p>HDF_SD_CREATEまたはHDF_SD_SELECTが返したHDFのSDのデータセットのIDです。</p>
+            <h3 class="Argument">Comptype</h3>
+            <p>HDFのSDのデータセットに適用する圧縮の種類です。指定できる値は次のとおりです。</p>
+            <ul>
+                <li>0 = NONE（圧縮なし）</li>
+                <li>1 = RLE（ランレングス符号化）</li>
+                <li>3 = SKIPPING HUFFMAN</li>
+                <li>4 = GZIP</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>どの圧縮の種類も可逆です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="HDF_1733484267_1012290"></a><a name="HDF_1733484267_1074118_Keywords_HDF_SD_SETCOMPRESS_"></a>EFFORT</h3>
+            <p>comptypeを4（GZIP）に設定した場合、このキーワードは、GZIPがデータセットの圧縮にかける労力を指定します。EFFORTキーワードの範囲は、1（圧縮が最小、最も速い）から9（圧縮が最大、最も遅い）までです。デフォルトはEFFORT=5です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETCOMPRESS.html">https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETCOMPRESS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETCOMPRESS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

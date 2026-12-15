@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF_SD_SETEXTFILE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF Routines/HDF_SD_SETEXTFILE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETEXTFILE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF_1733484267_1012317"></a><a name="HDF_1733484267_48072"></a>HDF_SD_SETEXTFILE</h1>
+            <p>HDF_SD_SETEXTFILEプロシージャは、データセットのデータの値を外部ファイルに移動します。移動するのはデータだけで、ほかの情報はすべて元のファイルに残ります。このルーチンは、HDFのバージョン3.3以降のファイルにだけ使えます。それより古いHDFファイルやNetCDFファイルには使えません。データを移動できるのは1回だけで、外部ファイルはユーザが管理する必要があります。OFFSETキーワードを使うと、外部ファイルの任意の位置に書き込めます。</p>
+            <p>例に示すとおり、外部ファイルのSDにデータを追加するときは、HDF_SD_SETEXTFILEを使う前に、まずHDF_SD_ENDACCESSでファイルを同期し、HDF_SD_SELECTでSDSのIDを取得し直す<i>必要があります</i>。</p>
+            <h2 class="API"><a name="HDF_1733484267_1054490_PageTOC_HDF_SD_SETEXTFILE_"></a>例</h2>
+            <p class="Code">; Create an HDF file:</p>
+            <p class="Code">SDinterface_id = HDF_SD_START('ext_main.hdf', /CREATE)</p>
+            <p class="Code">; Add an SD:</p>
+            <p class="Code">SDdataset_id = HDF_SD_CREATE(SDinterface_id, 'float_findgen', [3,5], /FLOAT)</p>
+            <p class="Code">; Put some data into the SD:</p>
+            <p class="Code">HDF_SD_ADDDATA, SDdataset_id, FINDGEN(3,5)</p>
+            <p class="Code">; Call HDF_SD_ENDACCESS to sync the file:</p>
+            <p class="Code">HDF_SD_ENDACCESS,SDdataset_id</p>
+            <p class="Code">; Reacquire the SDdataset_id:</p>
+            <p class="Code">SDdataset_id = HDF_SD_SELECT(SDinterface_id, 0)</p>
+            <p class="Code">; Move data to an external file named findgen.hdf:</p>
+            <p class="Code">HDF_SD_SETEXTFILE, SDdataset_id, 'findgen.hdf'</p>
+            <p class="Code">; Retrieve data from the external file into the variable fout:</p>
+            <p class="Code">HDF_SD_GETDATA, SDdataset_id, fout</p>
+            <p class="Code">; Print the contents of fout:</p>
+            <p class="Code">PRINT, fout</p>
+            <p class="Code">; Sync and close the files:</p>
+            <p class="Code">HDF_SD_ENDACCESS, SDdataset_id</p>
+            <p class="Code">HDF_SD_END, SDinterface_id</p>
+            <h4>IDLの出力</h4>
+            <p class="Code">0.00000 1.00000 2.00000</p>
+            <p class="Code">3.00000 4.00000 5.00000</p>
+            <p class="Code">6.00000 7.00000 8.00000</p>
+            <p class="Code">9.00000 10.0000 11.0000</p>
+            <p class="Code">12.0000 13.0000 14.0000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">HDF_SD_SETEXTFILE, <i>SDdataset_id</i>, <i>Filename</i> [,&nbsp;<a href="#HDF_1733484267_1012355">OFFSET</a>=<i>bytes</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">SDdataset_id</h3>
+            <p>HDF_SD_SELECTが返したSDのデータセットのIDです。</p>
+            <h3 class="Argument">Filename</h3>
+            <p>書き込む外部ファイルの名前です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="HDF_1733484267_1012355"></a><a name="HDF_1733484267_1054488_Keywords_HDF_SD_SETEXTFILE_"></a>OFFSET</h3>
+            <p>このキーワードには、外部ファイルの先頭から、データの書き込みを始める位置までのバイト数を設定します。既存のファイルにこのキーワードを使うときは、十分に注意してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="hdf_sd_end.html#HDF_1733484267_1011423">HDF_SD_END</a>, <a href="hdf_sd_endaccess.html#HDF_1733484267_1011494">HDF_SD_ENDACCESS</a>, <a href="hdf_sd_select.html#HDF_1733484267_1012166">HDF_SD_SELECT</a>, <a href="hdf_sd_start.html#HDF_1733484267_1012597">HDF_SD_START</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETEXTFILE.html">https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETEXTFILE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_SETEXTFILE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

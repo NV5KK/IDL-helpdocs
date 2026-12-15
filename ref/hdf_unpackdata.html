@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF_UNPACKDATA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF Routines/HDF_UNPACKDATA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF_UNPACKDATA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF_1733484267_1012711"></a><a name="HDF_1733484267_29324"></a>HDF_UNPACKDATA</h1>
+            <p>このプロシージャは、バイトのデータの配列を、いくつかのIDLの変数にアンパックします。HDF-EOSにあるような、複数のフィールドを持つHDFのVdataを読み取るルーチンの出力を、一連のIDLの変数に分解するのに便利です。パックしたデータは、いくつかのレコードとして構成されたバイトの配列であるとみなされます。各レコードは、1つ以上のデータのフィールドで構成されます。レコードは、HDF_TYPEとHDF_ORDERのキーワードで定義します。これらのキーワードは、レコードのレイアウトをHDFのデータタイプで定義します。このプロシージャは、入力の配列を順に調べて、値を出力のIDLの配列にコピーします。HDF_TYPEとHDF_ORDERのキーワードには、データの引数と同じ数のエントリが必要です。</p>
+            <h2 class="API"><a name="HDF_1733484267_1043006_PageTOC_HDF_UNPACKDATA_"></a>例</h2>
+            <p class="Code">a = INDGEN(5)</p>
+            <p class="Code">b = FINDGEN(5)</p>
+            <p class="Code">c = ['This', 'is', 'a', 'string', 'array.']</p>
+            <p class="Code">HELP, a, b, c</p>
+            <p class="Code">hdftype = [ 22, 5, 4] ; HDF INT16, FLOAT32 and CHAR </p>
+            <p class="Code">order = [ 0, 0, 6] ;  2 + 4 + 6 = 12 bytes/record</p>
+            <p class="Code">data = HDF_PACKDATA( a, b, c, HDF_TYPE=hdftype, HDF_ORDER=order)</p>
+            <p class="Code">HELP, data ; a [12, 5] array (5 - 12byte records)</p>
+            <p class="Code">HDF_UNPACKDATA, data, d, e, f, HDF_TYPE=hdftype, HDF_ORDER=order</p>
+            <p class="Code">HELP, d, e, f ; recover the original arrays</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">HDF_UNPACKDATA, <i>packeddata</i>, <i>data1</i> [,&nbsp;<i>data2</i> [,&nbsp;<i>data3</i> [,&nbsp;<i>data4</i> [,&nbsp;<i>data5</i> [,&nbsp;<i>data6</i> [,&nbsp;<i>data7</i> [,&nbsp;<i>data8</i>]]]]]]] [,&nbsp;<a href="#HDF_1733484267_1012754">HDF_ORDER</a>=<i>array</i>] [,&nbsp;<a href="#HDF_1733484267_1012757">HDF_TYPE</a>=<i>array</i>] [,&nbsp;<a href="#HDF_1733484267_1012763">NREC</a>=<i>records</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">packeddata</h3>
+            <p>パックしたデータのBYTE配列です。</p>
+            <h3 class="Argument">data1...data8</h3>
+            <p>これらの引数には、パックしたデータの各レコードの値を持つ、HDF_TYPEで指定した型のIDLの配列が返されます。HDF_ORDERが1より大きい場合、返される配列は2次元になり、最初の次元の長さはHDF_ORDERになります。唯一の例外は文字列型で、IDLの文字列の1次元配列として返されます。固定長の文字列のフィールドは、最初の値0の手前まで（0がある場合）のIDLの文字列として返されます。最後の次元は、NRECキーワードの値と、packeddataの配列に収まる完全なレコードの数のうち、小さいほうになります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="HDF_1733484267_1012754"></a><a name="HDF_1733484267_1042997_Keywords_HDF_UNPACKDATA_"></a>HDF_ORDER</h3>
+            <p>このキーワードには、データのフィールドの数と同じ長さの配列を設定します。配列の値は、各レコードでの戻り値の引数の要素の数です。文字列の場合は、読み取る文字列の長さ（文字数）です。値0は、要素1つとして解釈されます。このキーワードのデフォルトは、すべて1の配列です。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1012757"></a><a name="HDF_1733484267_1043000_Keywords_HDF_UNPACKDATA_"></a>HDF_TYPE</h3>
+            <p>このキーワードには、データのフィールドの数と同じ長さの配列を設定します。配列の値は、戻り値の各引数のHDFのデータタイプです。返されるIDLの変数は、これらの型になります。このキーワードのデフォルトは、すべて値5（HDFの32ビットの浮動小数点数）の配列です。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1012763"></a><a name="HDF_1733484267_1043003_Keywords_HDF_UNPACKDATA_"></a>NREC</h3>
+            <p>このキーワードには、packeddataから読み取るレコードの数を設定します。デフォルトでは、packeddataの配列にある完全なレコードをすべて読み取ります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="hdf_packdata.html#HDF_1733484267_1010260">HDF_PACKDATA</a>, <a href="hdf_vd_read.html#HDF_1733484267_1014111">HDF_VD_READ</a>, <a href="eos_pt_readlevel.html">EOS_PT_READLEVEL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF_UNPACKDATA.html">https://www.nv5geospatialsoftware.com/docs/HDF_UNPACKDATA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF_UNPACKDATA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

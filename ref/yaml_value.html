@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML_VALUE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/Y/YAML_VALUE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/YAML_VALUE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">YAML_VALUE</h1>
+            <p>YAML_VALUE関数は、新しいYAML_Valueオブジェクトを作成します。このオブジェクトは、スカラ値と、省略可能なアンカーを保持するために使えます。アンカーを持つスカラ値については、<a href="yaml_parse.html">YAML_PARSE</a>関数から自動的にYAML_Valueオブジェクトが返されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほとんどの場合、YAML_Valueオブジェクトを使う必要はありません。YAMLファイル内のスカラ値は、通常、整数、倍精度浮動小数点、文字列のタイプの通常のIDLの変数として返されます。YAML_Valueが返されるのは、アンカーを持つスカラ値か、不明なタグを持つスカラ値の場合だけです。</p>
+            <h2 class="API">例</h2>
+            <p>スカラの浮動小数点値とアンカーを含むYAML_Valueと、それを参照する<a href="yaml_alias.html">YAML_Alias</a>を作成します。</p>
+            <p class="Code">yvalue = YAML_Value(1.234, ANCHOR='myanchor')</p>
+            <p class="Code">yalias = YAML_Alias('myanchor')</p>
+            <p class="Code">mymap = YAML_Map('key1', yvalue, 'key2', yalias)</p>
+            <p class="Code">print, yaml_serialize(mymap)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">key1: &amp;myanchor 1.23400</p>
+            <p class="Code">key2: *myanchor</p>
+            <p>次に、PRESERVE_ALIASキーワードを指定して<a href="yaml_parse.html">YAML_PARSE</a>を呼び出し、マップのキーを調べます。</p>
+            <p class="Code">yaml = `key1: &amp;myanchor 1.23400\nkey2: *myanchor`</p>
+            <p class="Code">yp = yaml_parse(yaml, /preserve_alias)</p>
+            <p class="Code">help, yp['key1'], yp['key2']</p>
+            <p class="Code">print, yp['key1'].value</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    YAML_VALUE  &lt;ID=5&gt;  VALUE='myanchor' VALUE='1.23400'</p>
+            <p class="Code">&lt;Expression&gt;    YAML_ALIAS  &lt;ID=6&gt;  ALIAS='myanchor'</p>
+            <p class="Code">1.23400</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PRESERVE_ALIASキーワードを指定せずにYAML_PARSEを呼び出すと、アンカーとエイリアスはすべて解決され、返されません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = YAML_Value( [<i>Value</i>],&nbsp;ANCHOR=<i>string</i>, TAG=<i>string</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成されたYAML_Valueへの<i>参照</i>を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Value</h3>
+            <p>この引数には、このアンカーに関連付けるスカラ値を表す文字列を設定します。値を指定しなかった場合、YAMLストリームでは値が「null」になります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ANCHOR</h3>
+            <p>このキーワードには、このスカラ値に関連付けるYAMLのアンカーを含む文字列を設定します。「&amp;」は含めないでください。YAMLにシリアル化するときに自動的に追加されます。</p>
+            <h3 class="Keyword">TAG</h3>
+            <p>このキーワードには、このスカラ値に関連付けるYAMLのタグの値を含む文字列を設定します。詳しくは、後述のTAGプロパティを参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>すべてのプロパティは、ドット演算子「.」を使って設定・取得できます。</p>
+            <h3 class="Property">ANCHOR</h3>
+            <p>このプロパティには、このスカラ値に関連付けるYAMLのアンカーを含む文字列を設定します。このアンカーは、YAMLストリーム内の後の場所で、<a href="yaml_alias.html">エイリアス</a>を使って参照できます。逆に、PRESERVE_ALIASキーワードを指定してYAMLストリームを解析した場合、アンカーを持つYAMLのスカラ値があると、作成されるYAML_ValueにはANCHORプロパティが設定されます。前述の例を参照してください。</p>
+            <h3 class="Property">TAG</h3>
+            <p>このプロパティには、このアンカーに関連付ける、省略可能なYAMLのタグを含む文字列を設定します。たとえば、次の例では、<code>!!str</code>タグを使って、値を強制的に文字列として扱わせています。</p>
+            <p class="Code">yvalue = YAML_Value(1.234, ANCHOR='myanchor', TAG="!!str")</p>
+            <p class="Code">mymap = YAML_Map('key1', yvalue)</p>
+            <p class="Code">print, yaml_serialize(mymap)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">key1: !!str &amp;myanchor 1.23400</p>
+            <p>逆に、PRESERVE_ALIASを指定してYAMLストリームを解析した場合、タグを持つスカラのアンカーがあると、作成されるYAML_ValueにはTAGプロパティが設定されます。例:</p>
+            <p class="Code">yaml = 'key1: !!str &amp;myanchor 1.23400'</p>
+            <p class="Code">yp = yaml_parse(yaml, /preserve_alias)</p>
+            <p class="Code">help, yp['key1']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    YAML_VALUE  &lt;ID=39&gt;  VALUE='myanchor' TAG='!!str' VALUE='1.23400'</p>
+            <h3 class="Property">VALUE</h3>
+            <p>このプロパティには、スカラ値を含む文字列を設定します。この値は、YAMLストリームで、アンカーとすべてのエイリアスの両方に出力されます。値を指定しなかった場合、YAMLストリームでは値が「null」になります。逆に、PRESERVE_ALIASキーワードを指定してYAMLストリームを解析した場合、アンカーを持つYAMLのスカラ値があると、作成されるYAML_ValueのVALUEプロパティに、関連付けられた値が設定されます。前述の例を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>PRESERVE_ALIASキーワードを指定してYAMLストリームを解析した場合、返されるYAML_ValueのVALUEプロパティには、値を整数や浮動小数点に強制する暗黙的または明示的なタグがあっても、常に文字列が設定されます。実際の値を取得するには、このキーワードを指定せずにYAML_PARSEをもう一度呼び出すだけです。</p>
+            <h2 class="API">変数の情報</h2>
+            <h3>HELP</h3>
+            <p><a href="help.html">HELPプロシージャ</a>は、一般的な情報を表示します。</p>
+            <p class="Code">IDL&gt; yaml = 'key1: !!str &amp;myanchor 1.23400'</p>
+            <p class="Code">IDL&gt; yp = yaml_parse(yaml, /preserve_alias)</p>
+            <p class="Code">IDL&gt; help, yp['key1']</p>
+            <p class="Code">&lt;Expression&gt;    YAML_VALUE  &lt;ID=39&gt;  VALUE='myanchor' TAG='!!str' VALUE='1.23400'</p>
+            <h3>PRINTと暗黙的な出力</h3>
+            <p><a href="print.html">PRINTプロシージャ</a>と<a href="../docs/creating-idl-programs/components-of-the-idl-language/impliedprint.html">暗黙的な出力（Implied Print）</a>は、出力をYAMLの形式でシリアル化します。</p>
+            <p class="Code">IDL&gt; yvalue = YAML_Value(1.234, ANCHOR='myanchor')</p>
+            <p class="Code">IDL&gt; print, yvalue</p>
+            <p class="Code">IDL&gt; yvalue</p>
+            <p>どちらの場合も、IDLの出力は次のようになります。</p>
+            <p class="Code">key1: &amp;myanchor 1.23400</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col style="width: 299px;" class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.9</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="yaml_alias.html">YAML_Alias</a>, <a href="yaml_parse.html">YAML_PARSE</a>, <a href="yaml_serialize.html">YAML_SERIALIZE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/YAML_VALUE.html">https://www.nv5geospatialsoftware.com/docs/YAML_VALUE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/YAML_VALUE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

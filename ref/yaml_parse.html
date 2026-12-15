@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAML_PARSE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/Y/YAML_PARSE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/YAML_PARSE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">YAML_PARSE</h1>
+            <p>YAML_PARSE関数は、YAML（YAML Ain't Markup Language）の文字列またはファイルを受け取り、IDLの変数に変換します。</p>
+            <p>このルーチンはIDL言語で書かれています。ソースコードは、IDLディストリビューションの<code>lib/datatypes</code>サブディレクトリにあるファイル<code>yaml_parse.pro</code>にあります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>YAML_PARSEの結果は、YAMLオブジェクト、配列、スカラ値からなる入れ子の階層です。結果を出力すると、自動的にYAML形式で出力されます。</p>
+            <h2 class="API">例</h2>
+            <p>YAMLストリームを、IDLのYAMLオブジェクトの入れ子の集まりに変換します。</p>
+            <p class="Code">IDL&gt; yaml = `MyYaml:\n key1: text1\n key2: [1, cat, 2.5]`</p>
+            <p class="Code">IDL&gt; result = yaml_parse(yaml)</p>
+            <p class="Code">IDL&gt; help, result</p>
+            <p class="Code">RESULT         YAML_MAP  &lt;ID=1  NELEMENTS=1&gt;</p>
+            <p class="Code">IDL&gt; print, result</p>
+            <p class="Code">MyYaml:</p>
+            <p class="Code_Indented">key1: text1</p>
+            <p class="Code_Indented">key2:</p>
+            <p class="Code_Indented2">- 1</p>
+            <p class="Code_Indented2">- cat</p>
+            <p class="Code_Indented2">- 2.5</p>
+            <p class="Code">IDL&gt; help, result['MyYaml']</p>
+            <p class="Code">&lt;Expression&gt;   YAML_MAP  &lt;ID=2  NELEMENTS=2&gt;</p>
+            <p class="Code">IDL&gt; help, result['MyYaml','key2']</p>
+            <p class="Code">&lt;Expression&gt;   YAML_SEQUENCE  &lt;ID=3  NELEMENTS=3&gt;</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = YAML_PARSE(<i>String</i>, /PRESERVE_ALIAS )</p>
+            <h2 class="API">戻り値</h2>
+            <p>結果は、YAMLオブジェクト、IDLの配列、IDLのスカラ値からなる入れ子の階層です。YAMLのデータをIDLのデータタイプに変換する規則については、後述の説明を参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">String</h3>
+            <p><i>String</i>には、有効なYAMLストリームを含むスカラ文字列または文字列配列を指定する必要があります。</p>
+            <p><i>String</i>には、ファイル名も指定できます。その場合は、ファイル全体がメモリに読み込まれ、1つのYAML文字列として解析されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">PRESERVE_ALIAS</h3>
+            <p>デフォルトでは、YAML_PARSEは、すべてのYAMLのエイリアスを対応するアンカーから自動的に解決し、値の上書きも含めて、その結果の値を返します。PRESERVE_ALIASを設定すると、結果には、変更されていない元のエイリアスがYAML_ValueオブジェクトとYAML_Aliasオブジェクトとして含まれます。たとえば、次の例では「planet」のマッピングにアンカーがあります。「Earth」のキーは単なるエイリアスですが、「Jupiter」のキーはマッピングのキーの1つを上書きしています。</p>
+            <p class="Code">yaml = `</p>
+            <p class="Code">default: &amp;planet</p>
+            <p class="Code_Indented">type: terrestrial</p>
+            <p class="Code">Earth: *planet</p>
+            <p class="Code">Jupiter:</p>
+            <p class="Code_Indented">&lt;&lt;: *planet</p>
+            <p class="Code_Indented">type: gas giant`</p>
+            <p class="Code">print, yaml_parse(yaml) ; resolve all aliases</p>
+            <p>IDLの出力:</p>
+            <p class="Code">default:</p>
+            <p class="Code_Indented">type: terrestrial</p>
+            <p class="Code">Earth:</p>
+            <p class="Code_Indented">type: terrestrial</p>
+            <p class="Code">Jupiter:</p>
+            <p class="Code_Indented">type: gas giant</p>
+            <p>次に、PRESERVE_ALIASキーワードを使ってエイリアスを保持したまま、YAMLを出力します。</p>
+            <p class="Code">print, yaml_parse(yaml, /preserve_alias)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">default: &amp;planet</p>
+            <p class="Code_Indented">type: terrestrial</p>
+            <p class="Code">Earth: *planet</p>
+            <p class="Code">Jupiter:</p>
+            <p class="Code_Indented">&lt;&lt;: *planet</p>
+            <p class="Code_Indented">type: gas giant</p>
+            <h2 class="API">変換の規則</h2>
+            <p>YAMLストリームをIDLの変数に変換するときは、次の規則が使われます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1" style="text-align: left;">YAMLの項目</th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1" style="text-align: left;">IDLの変数のタイプ</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1" style="text-align: left;">注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">複数のドキュメント</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="yaml_multidoc.html">YAML_Multidoc</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>COMMENTS、GLOBAL_TAGS（省略可）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">マッピングを含む1つのドキュメント</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="yaml_stream_map.html">YAML_Stream_Map</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>COMMENTS、GLOBAL_TAGS（省略可）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">シーケンスを含む1つのドキュメント</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="yaml_stream_sequence.html">YAML_Stream_Sequence</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>COMMENTS、GLOBAL_TAGS（省略可）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">地図</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="yaml_map.html">YAML_Map</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オプションのANCHOR、TAGプロパティ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">!!set</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="yaml_map.html">YAML_Map</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">キーと!NULL値のマッピング</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">型が混在するシーケンス</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="yaml_sequence.html">YAML_Sequence</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>オプションのANCHOR、TAGプロパティ</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">型が同じシーケンス<sup>1</sup></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">配列</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Boolean, LONG64, DOUBLE, DCOMPLEX</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">!!omap</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="yaml_sequence.html">YAML_Sequence</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">YAML_Mapのシーケンス</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">未知のタグを持つスカラ値<sup>3</sup></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="yaml_value.html">YAML_Value</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">TAGとVALUEのプロパティ</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">アンカーを持つスカラ値<sup>2</sup></td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="yaml_value.html">YAML_Value</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ANCHOR、VALUEのプロパティ、オプションのTAG</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">エイリアス（参照）</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1"><a href="yaml_alias.html">YAML_Alias</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">ALIASプロパティ</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">引用符で囲んだ文字列</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">文字列型</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">~, null, Null, NULL</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">!NULL</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>false, False, FALSE, true, True, TRUE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="boolean.html">Boolean</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">–2<sup>63</sup>～2<sup>63</sup>–1の整数</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">LONG64</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">+/–2<sup>63</sup>より大きい整数</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2"><a href="biginteger.html">BigInteger</a></td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">浮動小数点数</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">DOUBLE</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">base64の!!binary</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">バイト配列</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>!!python/complex、またはA+Bjの形式の複素数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">DCOMPLEX</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">&nbsp;</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">tag:stsci.edu:asdf/core/complex-1.0.0</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">DCOMPLEX</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">ASDFファイル形式</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><sup>1</sup>整数と浮動小数点数の両方を含むシーケンスは、DOUBLE型のIDLの配列として返されます。</p>
+            <p><sup>2</sup>アンカーを持つYAMLのスカラは、YAML_Valueオブジェクトとして返されます。VALUEプロパティにはスカラ値が文字列で入り、ほかのスカラの型には変換されません。</p>
+            <p><sup>3</sup>未知のタグを持つYAMLのスカラは、YAML_Valueオブジェクトとして返されます。VALUEプロパティにはスカラ値が文字列で入り、ほかのスカラの型には変換されません。</p>
+            <h2 class="API">標準への準拠</h2>
+            <p>一般に、YAML_PARSEと<a href="yaml_serialize.html">YAML_SERIALIZE</a>はYAML 1.2の標準に準拠しています。ただし、次の点に注意してください。</p>
+            <ul>
+                <li>
+                    <p><code>%YAML 1.1</code>ディレクティブがあっても、次の動作は変わりません。</p>
+                </li>
+                <li>
+                    <p>引用符で囲まれていない文字列<code>On</code>、<code>Off</code>、<code>Yes</code>、<code>No</code>は、文字列として扱われます（YAML 1.1のようにブール値としては扱われません）。</p>
+                </li>
+                <li>
+                    <p>8進数には、接頭辞<code>0o</code>を付ける必要があります（YAML 1.1では、先頭にゼロが付いた整数は8進数として扱われていました）。</p>
+                </li>
+                <li>
+                    <p><code>12:34:56</code>の形式の値は文字列として返され、引用符で囲む必要はありません（YAML 1.1では60進数として扱われていました）。</p>
+                </li>
+            </ul>
+            <p>準拠していない点もあります。</p>
+            <ul>
+                <li>
+                    <p>YAMLのマッピングは、順序のないハッシュではなく、順序付きハッシュである<a href="yaml_map.html">YAML_Map</a>として返されます。これにより、YAMLファイルを解析したりシリアル化したりするときに、マッピングを同じ順序に保ちやすくなります。</p>
+                </li>
+                <li>
+                    <p>マッピングのキーには、文字列か数値しか使えません。複雑なマッピングのキー（マップやシーケンスなど）を使うと、予期しない結果になります。</p>
+                </li>
+                <li>
+                    <p>解析では、無限大やNaNの値の先頭に「.」を付ける必要はありません。たとえば、<code>inf</code>、<code>infinity</code>、<code>.inf</code>は、引用符で囲まれていない限り、すべて浮動小数点の無限大として扱われます。YAML_SERIALIZEは、これらの値を常に先頭に「.」を付けて出力します（<code>.inf</code>や<code>.nan</code>など）。</p>
+                </li>
+            </ul>
+            <h2 class="API">その他の例</h2>
+            <h4>YAMLファイルの解析</h4>
+            <p>まず、サンプルのYAMLファイルを解析してYAMLオブジェクトにします。</p>
+            <p class="Code">yaml = [ $</p>
+            <p class="Code">'Product: IDL', $</p>
+            <p class="Code">'Year: 1977', $</p>
+            <p class="Code">'Creator: David Stern', $</p>
+            <p class="Code">'Datatypes: [boolean, long, float, string]', $</p>
+            <p class="Code">'Examples: [true, 1234, 3.14, "hello"]', $</p>
+            <p class="Code">'Functions:', $</p>
+            <p class="Code">' - FFT:', $</p>
+            <p class="Code">'&nbsp;&nbsp;&nbsp;Arguments: [{Name: InputArray, Type: float}]', $</p>
+            <p class="Code">'&nbsp;&nbsp;&nbsp;Keywords: [{Name: Double, Type: boolean}]']</p>
+            <p class="Code">yp = yaml_parse(yaml)</p>
+            <p>helpとprintを使って、内容を調べられます。</p>
+            <p class="Code">help, yp</p>
+            <p class="Code">print, (yp.keys()).toArray()
+</p>
+            <p>IDLの出力:</p>
+            <p class="Code">YP              YAML_MAP  &lt;ID=3  NELEMENTS=6&gt;</p>
+            <p class="Code">Product Year Creator Datatypes Examples Functions</p>
+            <p>配列のインデックスを使って、返されたオブジェクトの中を掘り下げられます。</p>
+            <p class="Code">help, yp['Datatypes']</p>
+            <p class="Code">help, yp['Examples']</p>
+            <p class="Code">help, yp['Functions', 0, 'FFT', 'Arguments', 0, 'Name']</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = Array[4]</p>
+            <p class="Code">&lt;Expression&gt;    YAML_SEQUENCE  &lt;ID=5  NELEMENTS=4&gt;</p>
+            <p class="Code">&lt;Expression&gt;    STRING    = 'InputArray'</p>
+            <h4>JSONへの変換</h4>
+            <p>YAMLファイルに含まれるのが単純なYAML_Map、YAML_Sequence、配列、スカラだけであれば、YAML_PARSEの出力を直接JSONに変換できます。</p>
+            <p class="Code">IDL&gt; print, json_serialize(yp)</p>
+            <p class="Code">{"Product":"IDL","Year":1977,"Creator":"David Stern","Datatypes":["boolean","long","float","string"],"Examples":[true,1234,3.1400000000000001,"hello"],"Functions":[{"FFT":{"Arguments":[{"Name":"InputArray","Type":"float"}],"Keywords":[{"Name":"Double","Type":"boolean"}]}}]}</p>
+            <p>ストリームや特別なTAGの値を含むYAMLファイルでは、この方法は使えません。</p>
+            <h4>YAMLストリームの作成</h4>
+            <p>通常のIDLの配列、スカラ、ハッシュ、リストから、YAMLの出力を組み立てられます。より複雑なYAMLファイルは、<a href="yaml_multidoc.html">YAML_Multidoc</a>、<a href="yaml_stream_map.html">YAML_Stream_Map</a>、<a href="yaml_stream_sequence.html">YAML_Stream_Sequence</a>、<a href="yaml_map.html">YAML_Map</a>、<a href="yaml_sequence.html">YAML_Sequence</a>などのYAMLのオブジェクトクラスを使って作成できます。これらのクラスを使うと、YAMLのコメント、グローバルなタグ、アンカー、タグを追加できます。</p>
+            <p>上の簡単な例では、通常のIDLの変数を使うだけで、YAMLを作り直せます。</p>
+            <p class="Code">h = OrderedHash()</p>
+            <p class="Code">h['Product'] = 'IDL'</p>
+            <p class="Code">h['Year'] = 1977</p>
+            <p class="Code">h['Creator'] = 'David Stern'</p>
+            <p class="Code">h['Datatypes'] = ["boolean","long","float","string"]</p>
+            <p class="Code">h['Examples'] = List(!true, 1234, 3.14d, "hello")</p>
+            <p class="Code">args = [Hash('Name', 'InputArray', 'Type', 'float')]</p>
+            <p class="Code">kw = [Hash('Name', 'Double', 'Type', 'boolean')]</p>
+            <p class="Code">fn1 = Hash('FFT', Hash('Arguments', args, 'Keywords', kw))</p>
+            <p class="Code">h['Functions'] = List(fn1)</p>
+            <p class="Code">print, yaml_serialize(h)</p>
+            <p>これで、最初とほぼ同じYAMLストリームが作成されます。ただし、YAMLのマッピングとシーケンスの一部は、短い「フロー」形式ではなく「ブロック」形式で書き出されます。どちらの形式も同等です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" class="TableStyle_VersionTable TableStyle-VersionTable" cellspacing="0">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.9</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="yaml_alias.html">YAML_Alias</a>, <a href="yaml_map.html">YAML_Map</a>, <a href="yaml_sequence.html">YAML_Sequence</a>, <a href="yaml_multidoc.html">YAML_Multidoc</a>, <a href="yaml_stream_map.html">YAML_Stream_Map</a>, <a href="yaml_stream_sequence.html">YAML_Stream_Sequence</a>, <a href="yaml_value.html">YAML_Value</a>, <a href="yaml_serialize.html">YAML_SERIALIZE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/YAML_PARSE.html">https://www.nv5geospatialsoftware.com/docs/YAML_PARSE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/YAML_PARSE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

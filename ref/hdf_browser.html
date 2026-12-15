@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF_BROWSER | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF Routines/HDF_BROWSER.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF_BROWSER.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="HDF_1733484267_1006184"></a><a name="HDF_1733484267_56850"></a>HDF_BROWSER</h1>
+            <p>HDF_BROWSER関数は、HDF（Hierarchical Data Format）、HDF-EOS、またはNetCDFのファイルの内容を表示し、HDFのデータとメタデータをIDLに抽出するためのテンプレートを準備できる、グラフィカルユーザインタフェース（GUI）を表示します。出力されるテンプレートはIDLの構造体で、HDF_READルーチンでHDFファイルを読み取るときに使えます。同じ形式のHDFファイルが複数ある場合は、HDF_BROWSERが返したテンプレートを再利用して、HDF_READでそれらのファイルからデータを抽出できます。何度も使うテンプレートが必要ない場合は、HDF_READを直接呼び出してもかまいません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>HDF5ファイルには、<a href="h5_browser.html">H5_BROWSER</a>関数を使ってください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = HDF_BROWSER([<i>Filename</i>] [,&nbsp;<a href="#HDF_1733484267_1006231">CANCEL</a>=<i>variable</i>] [,&nbsp;<a href="#HDF_1733484267_1006234">GROUP</a>=<i>widget_id</i>] [,&nbsp;<a href="#HDF_1733484267_1006238">PREFIX</a>=<i>string</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>ヒープ変数の参照を含むテンプレートの構造体を結果として返します。ファイルが選択されなかった場合は0を返します。ヒープ変数の参照は、使い終わったらユーザが解放する必要があります。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>表示するHDFファイルの名前を含む文字列です。<i>Filename</i>を指定しない場合は、ファイルを選択するダイアログが表示されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="HDF_1733484267_1006231"></a><a name="HDF_1733484267_852206_Keywords_HDF_BROWSER__"></a>CANCEL</h3>
+            <p>ユーザが「Cancel」ボタンをクリックした場合はバイト値1を、それ以外の場合はバイト値0を受け取る名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1006234"></a><a name="HDF_1733484267_870963_Keywords_HDF_BROWSER__"></a>GROUP</h3>
+            <p>このキーワードには、HDF_BROWSERを呼び出すウィジェットのウィジェットIDを設定します。このIDを指定すると、呼び出し元が破棄されたときに、HDF_BROWSERも破棄されます。次の例は、GROUPキーワードを使って、ウィジェットアプリケーション内からHDF_BROWSERを正しく呼び出す方法を示しています。この例を実行するには、次のコードを<code>browser_example.pro</code>として保存します。</p>
+            <p class="Code">PRO BROWSER_EXAMPLE_EVENT,ev<br><br>&nbsp;&nbsp;&nbsp;WIDGET_CONTROL,ev.id,GET_VALUE=val<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CASE val of<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Browser':BEGIN<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a=HDF_BROWSER(GROUP=ev.top)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP,a,/st<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;END<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'Exit': WIDGET_CONTROL,ev.top,/DESTROY<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ENDCASE<br><br>END<br><br>PRO BROWSER_EXAMPLE<br><br>&nbsp;&nbsp;&nbsp;a=WIDGET_BASE(/ROW)<br>&nbsp;&nbsp;&nbsp;b=WIDGET_BUTTON(a,VALUE='Browser')<br>&nbsp;&nbsp;&nbsp;c=WIDGET_BUTTON(a,VALUE='Exit')<br>&nbsp;&nbsp;&nbsp;WIDGET_CONTROL,a,/REALIZE<br>&nbsp;&nbsp;&nbsp;XMANAGER,'browser_example',a<br><br>END</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1006238"></a><a name="HDF_1733484267_852209_Keywords_HDF_BROWSER__"></a>PREFIX</h3>
+            <p>HDF_BROWSERは、HDFファイルの内容を調べるときに、各データ要素のデフォルトの出力名を作成します。デフォルトでは、これらの名前はファイル名から作られた接頭辞で始まります。デフォルトの接頭辞の代わりに使う文字列の値を、このキーワードに設定します。</p>
+            <h2 class="API"><a name="HDF_1733484267_1303599_PageTOC_HDF_BROWSER_"></a>例</h2>
+            <p class="Code">template = HDF_BROWSER('test.hdf') <br>output_structure = HDF_READ(TEMPLATE=template)</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;または</p>
+            <p class="Code">output_structure = HDF_READ('test.hdf', TEMPLATE=template)</p>
+            <h3><a name="HDF_1733484267_12682"></a>HDF Browserのインタフェースの使い方</h3>
+            <p>コマンドラインから、または<b>Import HDF</b>マクロを使ってHDF_BROWSER関数を呼び出すと、<b>HDF Browser</b>ウィンドウが表示されます。</p>
+            <p>
+                <img src="../img/2f1dbb9774df4767.gif" style="margin-left: 5.99976px;margin-top: 0.75024px;margin-right: 6.000484px;margin-bottom: 1.49976px;" alt="">
+            </p>
+            <p><b>HDF Browser </b>ダイアログでは、次の手順で操作します。</p>
+            <ol>
+                <li value="1">
+                    <p><b>開くファイルの種類を選択します。</b>次の表は、<b>Display</b>フィールドのオプションの説明です。</p>
+                    <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                        <colgroup><col>
+                        <col>
+                        </colgroup><tbody>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>Display</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>読み取るファイルの種類を示す、次のいずれかのオプションを選択します。</p>
+                                    <p><b>HDF/NETCDF</b></p>
+                                    <p><b>HDF-EOS</b></p>
+                                    <p>この選択によって、次のドロップダウンリストが<b>HDF Summary</b>と<b>HDF-EOS Summary</b>のあいだで切り替わります。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>HDF Summary</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>次の各カテゴリの項目の数を表示します。</p>
+                                    <p><b>DF24 (24-bit Images)</b>: 24ビットの画像とその属性</p>
+                                    <p><b>DFR8 (8-bit Images)</b>: 8ビットの画像とその属性</p>
+                                    <p><b>DFP (Palettes)</b>: 画像のパレット</p>
+                                    <p><b>SD (Variables/Attributes)</b>: 科学データセットと属性</p>
+                                    <p><b>AN (Annotations)</b>: 注釈</p>
+                                    <p><b>GR (Generic Raster)</b>: 画像</p>
+                                    <p><b>GR Global (File) Attributes</b>: 画像の属性</p>
+                                    <p><b>VGroups</b>: 汎用のデータのグループ</p>
+                                    <p><b>VData</b>: 汎用のデータと属性</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                                    <p><b>HDF-EOS Summary</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                                    <p>次の各カテゴリの項目の数を表示します。</p>
+                                    <p><b>Point</b>: EOSのポイントのデータと属性</p>
+                                    <p><b>Swath</b>: EOSのスワスのデータと属性</p>
+                                    <p><b>Grid</b>: EOSのグリッドのデータと属性</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
+                <li value="2">
+                    <p><b>データを含む要素を選択します。</b>選択したデータの属性が、下のテキストボックスに表示されます。そのほかのダイアログのオプションは、次のように使います。</p>
+                    <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                        <colgroup><col>
+                        <col>
+                        </colgroup><tbody>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>Preview</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>プルダウンメニューから、画像、2次元のデータセット、または3x<i>n</i>x<i>m</i>のデータセットを選択します。次のいずれかを選択し、<b>Preview</b>をクリックすると、表示が作成されます。</p>
+                                    <p><b>Preview Image</b>: 画像、または2次元のデータセットのプロットを表示します（デフォルト）</p>
+                                    <p><b>Preview Surface</b>: サーフェスプロットを表示します</p>
+                                    <p><b>Preview Contour</b>: コンタプロットを表示します</p>
+                                    <p><b>Preview Show3</b>: 画像、サーフェスプロット、コンタプロットを表示します</p>
+                                    <p><b>Fit to Window</b>: 表示をウィンドウの表示領域に合わせます</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>Read </b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>選択したデータをIDLにインポートします。現在のデータまたはメタデータの項目をHDFファイルから抽出するには、このチェックボックスを選択します。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>Extract As</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>抽出するデータまたはメタデータの項目の名前を入力します。すべてのデータ項目にデフォルトの名前が生成されますが、いつでも変更できます。</p>
+                                    <p>項目を抽出するには、<b>Read</b>チェックボックスを選択しておく必要があります。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>Color Table</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>選択した定義済みのカラーテーブルをデータに適用するには、このオプションを選択します。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                                    <p><b>OK</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>選択したインポートの操作をすべて完了します。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                                    <p><b>Cancel</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                                    <p>変更せずにダイアログを閉じます。</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
+                <li value="3">
+                    <p><b>さらにデータを選択するか、操作を完了します。</b>IDLにインポートしたいデータまたはメタデータの項目を選択して名前を付ける操作を続けた後、次のいずれかのオプションを選択します。</p>
+                    <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                        <colgroup><col>
+                        <col>
+                        </colgroup><tbody>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep" style="font-weight: normal;">
+                                    <p><b>OK</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                                    <p>HDFのデータのインポートに使うテンプレートを生成します。</p>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep" style="font-weight: normal;">
+                                    <p><b>Cancel</b></p>
+                                </td>
+                                <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                                    <p>変更せずにダイアログを閉じます。</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
+            </ol>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="hdf_read.html#HDF_1733484267_1010345">HDF_READ</a>, <a href="h5_browser.html">H5_BROWSER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF_BROWSER.html">https://www.nv5geospatialsoftware.com/docs/HDF_BROWSER.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF_BROWSER.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

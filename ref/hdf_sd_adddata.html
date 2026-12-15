@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDF_SD_ADDDATA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/H/HDF Routines/HDF_SD_ADDDATA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HDF_SD_ADDDATA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="HDF_1733484267_1010440"></a><a name="HDF_1733484267_70516"></a>HDF_SD_ADDDATA</h1>
+            <p>HDF_SD_ADDDATAプロシージャは、値のハイパースラブをSDのデータセットに書き込みます。デフォルトでは、出力のデータは転置されます。この転置によって、データは列優先の順序になります。HDFでは、行優先の順序（IDLではこちらのほうが効率的）よりも、列優先の順序のほうが効率的です。まれに、転置せずにデータを書き込む必要がある場合は、NOREVERSEキーワードを設定してください。OFFSET、COUNT、STRIDEの各キーワードも、同様にNOREVERSEキーワードの影響を受けます。</p>
+            <h2 class="API"><a name="HDF_1733484267_1053613_PageTOC_HDF_SD_ADDDATA_"></a>例</h2>
+            <p>次の例は、230 x 380要素のバイトの画像をSDのデータセットに書き込み、それを、(40, 20)から始まる70 x 100の画像として読み戻します。このとき、Yのピクセルは1つおきに、Xのピクセルは3つごとに抽出します。</p>
+            <p class="Code">start = [40, 20] ; Set the start vector.</p>
+            <p class="Code">count = [70, 100] ; Set the count vector.</p>
+            <p class="Code">stride = [2, 3] ; Set the stride vector.</p>
+            <p class="Code">image = DIST(230, 380) ; Create the image.</p>
+            <p class="Code">TV, image ; Display the image.</p>
+            <p class="Code">; Create a new HDF file in SD mode:</p>
+            <p class="Code">SDinterface_id = HDF_SD_START('image.hdf', /CREATE) </p>
+            <p class="Code">; Define a new SD dataset:</p>
+            <p class="Code">SDdataset_id = HDF_SD_CREATE(SDinterface_id, 'image', [230, 380], /BYTE)</p>
+            <p class="Code">HDF_SD_ADDDATA, SDdataset_id, image ; Write the image into the dataset.</p>
+            <p class="Code">HDF_SD_GETDATA, SDdataset_id, full ; Retrieve the full image.</p>
+            <p class="Code">; Retrieve the sub-sampled image:</p>
+            <p class="Code">HDF_SD_GETDATA, SDdataset_id, small, COUNT=count, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;START=start, STRIDE=stride</p>
+            <p class="Code">HDF_SD_ENDACCESS, SDdataset_id</p>
+            <p class="Code">HDF_SD_END, SDinterface_id</p>
+            <p class="Code">HELP, full, small ; Print information about the images. </p>
+            <p class="Code">ERASE ; Erase the window.</p>
+            <p class="Code">TV, full; Display the full image.</p>
+            <p class="Code">TV, small ; Display the sub-sampled image.</p>
+            <p>IDLの出力:</p>
+            <p class="Code">FULL &nbsp;&nbsp;BYTE = Array(230, 380)</p>
+            <p class="Code">SMALL &nbsp;BYTE = Array(70, 100)</p>
+            <p>この例の続きとして、画像の中央の50 x 100ピクセルをファイルに書き込みたいとします。次のようにしたくなるかもしれません。</p>
+            <p class="Code">HDF_SD_ADDDATA, SDdataset_id, image, START=[90, 90], COUNT=[50,100]</p>
+            <p>しかし、これでは、元の画像の中央ではなく、左下の隅が取り込まれてしまいます。中央のデータを書き込むには、元の画像から中央のデータを選んで、部分集合を取り出します。</p>
+            <p class="Code">HDF_SD_ADDDATA, SDdataset_id, image(90:139, 90:189), START=[90, 90],$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COUNT=[50,100] ; This is the correct way to add the data.</p>
+            <p class="Code">HDF_SD_ENDACCESS, SDdataset_id ; End SD access.</p>
+            <p class="Code">HDF_SD_END, SDinterface_id ; Close the file.</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">HDF_SD_ADDDATA, <i>SDdataset_id</i>, <i>Data</i> [,&nbsp;<a href="#HDF_1733484267_1010486">COUNT</a>=<i>vector</i>] [,&nbsp;/<a href="#HDF_1733484267_1010489">NOREVERSE</a>] [,&nbsp;<a href="#HDF_1733484267_1010492">START</a>=<i>vector</i>] [,&nbsp;<a href="#HDF_1733484267_1010495">STRIDE</a>=<i>vector</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">SDdataset_id</h3>
+            <p>HDF_SD_SELECTまたはHDF_SD_CREATEが返したSDのデータセットのIDです。</p>
+            <h3 class="Argument">Data</h3>
+            <p>書き込むデータです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="HDF_1733484267_1010486"></a><a name="HDF_1733484267_1053602_Keywords_HDF_SD_ADDDATA_"></a>COUNT</h3>
+            <p>このキーワードには、各次元で書き込むカウント（つまり項目の数）のベクタを設定します。デフォルトでは、利用できるすべてのデータを書き込みます。このキーワードを使うときは注意してください。下の2つ目の例を参照してください。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1010489"></a><a name="HDF_1733484267_1053605_Keywords_HDF_SD_ADDDATA_"></a>NOREVERSE</h3>
+            <p>HDF_SD_ADDDATAが<i>Data</i>とキーワードで指定したベクタを列優先の順序に転置しないようにするには、このキーワードを設定します。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1010492"></a><a name="HDF_1733484267_1053608_Keywords_HDF_SD_ADDDATA_"></a>START</h3>
+            <p>このキーワードには、データの開始位置を含むベクタを設定します。デフォルトの位置は[0, 0, ..., 0]です。</p>
+            <h3 class="Keyword"><a name="HDF_1733484267_1010495"></a><a name="HDF_1733484267_1053611_Keywords_HDF_SD_ADDDATA_"></a>STRIDE</h3>
+            <p>このキーワードには、NetCDFの変数のアクセスする値のあいだのストライド（抽出の間隔）を含むベクタを設定します。デフォルトのストライドのベクタは、連続した書き込みのためのもので、[0, 0, ..., 0]です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="hdf_sd_getdata.html#HDF_1733484267_1011645">HDF_SD_GETDATA</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_ADDDATA.html">https://www.nv5geospatialsoftware.com/docs/HDF_SD_ADDDATA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HDF_SD_ADDDATA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDF_CREATE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CDF Routines/CDF_CREATE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CDF_CREATE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CDF_CREATE</h1>
+            <p>CDF_CREATE関数は、指定したファイル名と次元で、新しいCDF（Common Data Format）ファイルを作成します。</p>
+            <p>CDFファイルを作成するときは、エンコーディングとデコーディングの両方の方法を指定できることに注意してください。エンコーディングは、CDFファイルにデータを書き込むときの方法を指定します。デコーディングは、CDFファイルからデータを取り出してアプリケーション（IDLなど）に渡すときの方法を指定します。エンコーディングとデコーディングの方法は、CDF_CREATEの<i>XXX</i>_ENCODINGキーワードと<i>XXX</i>_DECODINGキーワードで指定します。デコーディングの方法を指定しない場合は、エンコーディングの方法と同じになります。</p>
+            <p>CDFのすべてのエンコーディングとデコーディングは、すべてのプラットフォームで書き込みや読み取りができますが、エンコーディングを使用するアーキテクチャに合わせると、最もよいパフォーマンスが得られます。ほとんどのユーザは、たいていの場合1つのプラットフォームの環境で作業するので、デフォルトのエンコーディングの方式にはHOST_ENCODINGの方法が使われます。これにより、パフォーマンスが最大になります。CDFファイルを別のアーキテクチャのコンピュータに移すことがわかっている場合は、対象のアーキテクチャのエンコーディングを指定するか、NETWORK_ENCODINGを指定してください。対象のアーキテクチャを指定するとそのアーキテクチャでのパフォーマンスが最大になり、NETWORK_ENCODINGを指定すると柔軟性が最大になります。</p>
+            <p>CDFのエンコーディングとデコーディングの方法や組み合わせについて詳しくは、<i>CDF User’s Guide</i>の「Encoding」と「Decoding」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL 6.3以降のバージョンは、CDF 3.1ライブラリをサポートしています。以前のバージョンのIDLや、バージョン3.0より前のCDFライブラリで読み取れるCDFファイルを作成する必要がある場合は、<a href="cdf_set_cdf27_backward_c.html">CDF_SET_CDF27_BACKWARD_COMPATIBLE</a>ルーチンを使います。</p>
+            <h2 class="API">例</h2>
+            <p>次のコマンドを使って、ネットワークエンコーディングとSunデコーディングを使う10×20要素のCDFを作成します。</p>
+            <p class="Code">id = CDF_CREATE('cdf_create.cdf', [10,20], /NETWORK_ENCODING, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/SUN_DECODING)</p>
+            <p class="Code">; ... other cdf commands ...</p>
+            <p class="Code">CDF_CLOSE, id ; close the file.</p>
+            <p>ここで、代わりにHP_DECODINGを使うことにしたとします。CLOBBERキーワードを使うと、新しいファイルを作成するときに既存のファイルを削除できます。</p>
+            <p class="Code">id = CDF_CREATE('cdf_create.cdf', [10,20], /NETWORK_ENCODING, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/HP_DECODING, /CLOBBER)</p>
+            <p class="Code">; ... other cdf commands ...</p>
+            <p class="Code">CDF_CLOSE, id ; close the file.</p>
+            <p>新しいファイルは、既存のファイルに上書きされます。次のコマンドを使って、ファイルを削除します。</p>
+            <p class="Code">CDF_DELETE, id</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CDF_CREATE( <i>Filename</i>, [<i>Dimensions</i>] [,&nbsp;/<a href="#CDF_1744428779_1006775">CLOBBER</a>] [,&nbsp;/<a href="#CDF_1744428779_1006782">MULTI_FILE</a> | , /<a href="#CDF_1744428779_1006795">SINGLE_FILE</a>] [,&nbsp;/<a href="#CDF_1744428779_1006779">COL_MAJOR</a> | , /<a href="#CDF_1744428779_1006792">ROW_MAJOR</a>] )</p>
+            <p><b>エンコーディングのキーワード（1つを選択）:</b> <br>[,&nbsp;/<a href="#CDF_1744428779_1006803">ALPHAOSF1_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006806">ALPHAVMSD_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006809">ALPHAVMSG_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006812">DECSTATION_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006815">HOST_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006818">HP_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006821">IBMPC_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006824">IBMRS_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006827">MAC_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006830">NETWORK_ENCODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006833">NEXT_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006836">SGI_ENCODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006839">SUN_ENCODING</a>]</p>
+            <p><b>デコーディングのキーワード（1つを選択）:</b> <br>[,&nbsp;/<a href="#CDF_1744428779_1006846">ALPHAOSF1_DECODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006849">ALPHAVMSD_DECODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006852">ALPHAVMSG_DECODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006855">DECSTATION_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006858">HOST_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006861">HP_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006864">IBMPC_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006867">IBMRS_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006870">MAC_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006873">NETWORK_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006876">NEXT_DECODING</a>]<br>[,&nbsp;/<a href="#CDF_1744428779_1006879">SGI_DECODING</a>] <br>[,&nbsp;/<a href="#CDF_1744428779_1006882">SUN_DECODING</a>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しいファイルのCDF IDを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>作成するファイルの名前を含むスカラ文字列です。目的のファイル名が<code>.cdf</code>で終わる場合は、拡張子を省略して、ファイル名の最初の部分だけを指定できます。たとえば、<code>“mydata”</code>を指定すると、ファイル<code>mydata.cdf</code>が開かれます。</p>
+            <h3 class="Argument">Dimensions</h3>
+            <p>rVariableの各次元のサイズを指定する値のベクタです。次元を指定しない場合、ファイルには1レコードあたり1つのスカラが含まれます（<i>つまり</i>、0次元のCDFになります）。この引数は、zVariableには影響しません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006775"></a>CLOBBER</h3>
+            <p>このキーワードを設定すると、新しいバージョンを作成する前に、（ファイルがすでに存在する場合は）既存のファイルを消去します。</p>
+            <p>既存のファイルが破損している場合は、CLOBBERの操作が失敗し、IDLがエラーメッセージを表示することがあります。その場合は、IDLの外部で既存のファイルを手動で削除する必要があります。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006779"></a>COL_MAJOR</h3>
+            <p>このキーワードを設定すると、変数の格納に列優先（IDLと同様）の配列の順序を使います。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006782"></a>MULTI_FILE</h3>
+            <p>このキーワードを設定すると、CDFの制御情報と属性のエントリのデータがすべて1つの<code>.cdf</code>ファイルに格納され、定義した変数ごとに別々のファイルが作成されます。変数がrVariableの場合、変数のファイルの拡張子は<code>.v0</code>、<code>.v1</code>、<i>など</i>になります。zVariableは、拡張子が<code>.z0</code>、<code>.z1</code>、<i>など</i>のファイルに格納されます。詳しくは、<i>CDF User’s Guide</i>の「Format」を参照してください。SINGLE_FILEとMULTI_FILEの両方を設定した場合、ファイルはSINGLE_FILE形式で作成されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL 6.3より前のバージョンでは、MULTI_FILEがデフォルトでした。</p>
+            <p>MULTI_FILEの例:</p>
+            <p class="Code">id=CDF_CREATE('multi', /MULTI_FILE)</p>
+            <p class="Code">CDF_CONTROL, id, GET_FORMAT=cdf_format</p>
+            <p class="Code">HELP, cdf_format</p>
+            <p>IDLの出力:</p>
+            <p class="Code">CDF_FORMAT      STRING    = 'MULTI_FILE'</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006792"></a>ROW_MAJOR</h3>
+            <p>このキーワードを設定すると、変数の格納に行優先（Cと同様）の配列の順序を使います。これがデフォルトです。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006795"></a>SINGLE_FILE</h3>
+            <p>このキーワードを設定すると、CDFのすべての情報（制御情報、属性のエントリのデータ、変数のデータなど）が1つの<code>.cdf</code>ファイルに書き込まれます。これがデフォルトです。詳しくは、<i>CDF User’s Guide</i>の「Format」を参照してください。SINGLE_FILEとMULTI_FILEの両方を設定した場合、ファイルはSINGLE_FILE形式で作成されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL 6.3より前のバージョンでは、MULTI_FILEがデフォルトでした。</p>
+            <h3><a name="CDF_1744428779_997335_Keywords_CDF_CREATE_"></a>エンコーディングのキーワード</h3>
+            <p>エンコーディングのタイプを指定するには、次のキーワードのいずれかを選びます。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006803"></a>ALPHAOSF1_ENCODING</h3>
+            <p>このキーワードを設定すると、DEC ALPHA/OSF1のデータエンコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006806"></a>ALPHAVMSD_ENCODING</h3>
+            <p>このキーワードを設定すると、DigitalのD_FLOAT表現を使うDEC ALPHA/VMSのデータエンコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006809"></a>ALPHAVMSG_ENCODING</h3>
+            <p>このキーワードを設定すると、DigitalのG_FLOAT表現を使うDEC ALPHA/VMSのデータエンコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006812"></a>DECSTATION_ENCODING</h3>
+            <p>このキーワードを設定すると、Decstation（MIPSEL）のデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006815"></a>HOST_ENCODING</h3>
+            <p>このキーワードを設定すると、ファイルでネイティブのデータエンコーディングを使うように選択します。これがデフォルトの方法です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006818"></a>HP_ENCODING</h3>
+            <p>このキーワードを設定すると、HP 9000のデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006821"></a>IBMPC_ENCODING</h3>
+            <p>このキーワードを設定すると、IBM PCのデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006824"></a>IBMRS_ENCODING</h3>
+            <p>このキーワードを設定すると、IBM RS/6000シリーズのデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006827"></a>MAC_ENCODING</h3>
+            <p>このキーワードを設定すると、Macのデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006830"></a>NETWORK_ENCODING</h3>
+            <p>このキーワードを設定すると、ネットワークで転送可能なデータエンコーディング（XDR）を選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006833"></a>NEXT_ENCODING</h3>
+            <p>このキーワードを設定すると、NeXTのデータエンコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006836"></a>SGI_ENCODING</h3>
+            <p>このキーワードを設定すると、SGI（MIPSEB）のデータエンコーディング（Silicon Graphics IrisとPowerシリーズ）を選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006839"></a>SUN_ENCODING</h3>
+            <p>このキーワードを設定すると、SUNのデータエンコーディングを選択します。</p>
+            <h3><a name="CDF_1744428779_1017608_Keywords_CDF_CREATE_"></a>デコーディングのキーワード</h3>
+            <p>デコーディングのタイプを指定するには、次のキーワードのいずれかを選びます。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006846"></a>ALPHAOSF1_DECODING</h3>
+            <p>このキーワードを設定すると、DEC ALPHA/OSF1のデータデコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006849"></a>ALPHAVMSD_DECODING</h3>
+            <p>このキーワードを設定すると、DigitalのD_FLOAT表現を使うDEC ALPHA/VMSのデータデコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006852"></a>ALPHAVMSG_DECODING</h3>
+            <p>このキーワードを設定すると、DigitalのG_FLOAT表現を使うDEC ALPHA/VMSのデータデコーディングを指定します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006855"></a>DECSTATION_DECODING</h3>
+            <p>このキーワードを設定すると、Decstation（MIPSEL）のデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006858"></a>HOST_DECODING</h3>
+            <p>このキーワードを設定すると、ファイルでネイティブのデータデコーディングを使うように選択します。これがデフォルトの方法です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006861"></a>HP_DECODING</h3>
+            <p>このキーワードを設定すると、HP 9000のデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006864"></a>IBMPC_DECODING</h3>
+            <p>このキーワードを設定すると、IBM PCのデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006867"></a>IBMRS_DECODING</h3>
+            <p>このキーワードを設定すると、IBM RS/6000シリーズのデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006870"></a>MAC_DECODING</h3>
+            <p>このキーワードを設定すると、Macのデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006873"></a>NETWORK_DECODING</h3>
+            <p>このキーワードを設定すると、ネットワークで転送可能なデータデコーディング（XDR）を選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006876"></a>NEXT_DECODING</h3>
+            <p>このキーワードを設定すると、NeXTのデータデコーディングを選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006879"></a>SGI_DECODING</h3>
+            <p>このキーワードを設定すると、SGI（MIPSEB）のデータデコーディング（Silicon Graphics IrisとPowerシリーズ）を選択します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006882"></a>SUN_DECODING</h3>
+            <p>このキーワードを設定すると、SUNのデータデコーディングを選択します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>デフォルトの動作を、複数のファイルではなく1つのファイルを作成するように変更（<a href="#CDF_1744428779_1006795">SINGLE_FILE</a>と<a href="#CDF_1744428779_1006782">MULTI_FILE</a>を参照）</p>
+                            <p>デフォルトの動作を、NETWORK_ENCODINGではなくHOST_ENCODINGを使うように変更</p>
+                            <p>デフォルトの動作を、NETWORK_DECODINGではなくHOST_DECODINGを使うように変更</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CDF_CREATE.html">https://www.nv5geospatialsoftware.com/docs/CDF_CREATE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CDF_CREATE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

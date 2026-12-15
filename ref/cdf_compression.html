@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDF_COMPRESSION | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CDF Routines/CDF_COMPRESSION.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CDF_COMPRESSION.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">CDF_COMPRESSION</h1>
+            <p>CDF_COMPRESSIONプロシージャは、CDFファイルまたは変数の圧縮モードを設定または取得します。圧縮のパラメータは、CDFファイルに値を書き込む前に設定してください。</p>
+            <h3>一時ファイルの場所</h3>
+            <p>CDFは、ファイルや変数を圧縮または展開するたびに一時ファイルを作成します。デフォルトでは、これらのファイルは現在のディレクトリに作成されます。UNIXのユーザは、環境変数CDF_TMPを設定して、一時ディレクトリを明示的に指定できます。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Create a  CDF file and define the compression.</p>
+            <p class="Code">; Compression only works on Single-File CDFs:</p>
+            <p class="Code">id=CDF_CREATE('demo.cdf',[10,20],/CLOBBER,/SINGLE_FILE)</p>
+            <p class="Code">CDF_COMPRESSION,id,SET_COMPRESSION=1 ; (Run-length encoding)</p>
+            <p class="Code">att_id=CDF_ATTCREATE(id, 'Date',/GLOBAL)</p>
+            <p class="Code">CDF_ATTPUT,id,'Date',att_id,systime()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Change the compression type for the file to GZIP by using</p>
+            <p class="Code">; SET_GZIP_LEVEL:</p>
+            <p class="Code">CDF_COMPRESSION,id,SET_GZIP_LEVEL=7</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve compression information:</p>
+            <p class="Code">CDF_COMPRESSION,id,GET_GZIP_LEVEL=glevel,GET_COMPRESSION=gcomp</p>
+            <p class="Code">HELP,glevel,gcomp</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create and compress an rVariable:</p>
+            <p class="Code">rid=CDF_VARCREATE(id,'rvar0',[1,1],/CDF_FLOAT)</p>
+            <p class="Code">CDF_COMPRESSION,id,SET_VAR_COMPRESSION=2,VARIABLE='rvar0'</p>
+            <p class="Code">CDF_VARPUT,id,'rvar0',findgen(10,20,5)</p>
+            <p class="Code">CDF_COMPRESSION,id,GET_VAR_COMPRESSION=v_comp, $</p>
+            <p class="Code_Indented">VARIABLE=rid,GET_VAR_GZIP_LEVEL=v_glevel</p>
+            <p class="Code">HELP,v_comp,v_glevel</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create and compress a  zVariable:</p>
+            <p class="Code">zid=CDF_varcreate(id,'zvar0',[1,1,1],DIM=[10,20,30], $</p>
+            <p class="Code_Indented">/ZVARIABLE, /CDF_DOUBLE)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; You can set a compression and check it in the same call:</p>
+            <p class="Code">CDF_COMPRESSION, id, SET_VAR_GZIP_LEVEL=9, VARIABLE=zid, $</p>
+            <p class="Code_Indented">/ZVARIABLE, GET_VAR_GZIP_LEVEL=v_gzip</p>
+            <p class="Code">HELP,v_gzip</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CDF_VARPUT,id,zid,dindgen(10,20,30),/ZVARIABLE</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; File and variable keywords can be combined in the same call</p>
+            <p class="Code">; (Set calls are processed before Get calls)</p>
+            <p class="Code">CDF_COMPRESSION, id, GET_VAR_COMPRESSION=v_comp, $</p>
+            <p class="Code_Indented">VARIABLE='zvar0', /ZVARIABLE, SET_COMPRESSION=2, $</p>
+            <p class="Code_Indented">GET_COMPRESSION=file_comp</p>
+            <p class="Code">HELP,file_comp,v_comp</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CDF_DELETE,id</p>
+            <p>IDLの出力:</p>
+            <p class="Code">GLEVEL          LONG      =            7</p>
+            <p class="Code">GCOMP           LONG      =            5</p>
+            <p class="Code">V_COMP          LONG      =            2</p>
+            <p class="Code">V_GLEVEL        LONG      =            0</p>
+            <p>（変数の圧縮はGZIPではないので、V_GLEVELは0になっていることに注意してください。）</p>
+            <p class="Code">V_GZIP          LONG      =            9</p>
+            <p class="Code">FILE_COMP       LONG      =            2</p>
+            <p class="Code">V_COMP          LONG      =            5</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">CDF_COMPRESSION, Id [,&nbsp;<a href="#CDF_1744428779_1006274">GET_COMPRESSION</a>=<i>variable</i>] [,&nbsp;<a href="#CDF_1744428779_1006277">GET_GZIP_LEVEL</a>=<i>variable</i>] [,&nbsp;<a href="#GVBF">GET_VAR_BLOCKINGFACTOR</a>=<i>variable</i>] [,&nbsp;<a href="#CDF_1744428779_1006280">GET_VAR_COMPRESSION</a>=<i>variable</i>] [,&nbsp;<a href="#CDF_1744428779_1006283">GET_VAR_GZIP_LEVEL</a>=<i>variable</i>] [,&nbsp;<a href="#CDF_1744428779_1006286">SET_COMPRESSION</a>={0 | 1 | 2 | 3 | 5}] [,&nbsp;<a href="#CDF_1744428779_1006294">SET_GZIP_LEVEL</a>=<i>integer</i>{1 to 9}] [,&nbsp;<a href="#SVBF">SET_VAR_BLOCKINGFACTOR</a>=] [,&nbsp;<a href="#CDF_1744428779_1006297">SET_VAR_COMPRESSION</a>={0&nbsp;|&nbsp;1&nbsp;|&nbsp;2&nbsp;|&nbsp;3&nbsp;|&nbsp;5}] [,&nbsp;<a href="#CDF_1744428779_1006305">SET_VAR_GZIP_LEVEL</a>=<i>integer</i>{1 to 9}] <br>[,&nbsp;<a href="#CDF_1744428779_1006308">VARIABLE</a>=<i>variable name or index</i>] [,&nbsp;/<a href="#CDF_1744428779_1006311">ZVARIABLE</a>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Id </h3>
+            <p>圧縮するファイルまたは問い合わせるファイルのCDF IDです。これは、以前にCDF_OPENまたはCDF_CREATEを呼び出したときに返された値です。CDFの圧縮は、単一ファイル形式のCDFファイルでのみ機能することに注意してください（<a href="cdf_create.html">CDF_CREATE</a>を参照）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006274"></a>GET_COMPRESSION </h3>
+            <p>このキーワードに名前付き変数を設定すると、単一ファイル形式のCDFファイルに使われている圧縮のタイプを取得します。個々のCDFの変数では、CDFファイルのほかの部分とは異なる圧縮のタイプを使っている場合があることに注意してください。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006277"></a>GET_GZIP_LEVEL </h3>
+            <p>このキーワードには、CDFファイルの現在のGZIPの圧縮レベル（1〜9）を受け取る名前付き変数を設定します。ファイルの圧縮のタイプがGZIP（5）でない場合は、0が返されます。</p>
+            <h3 class="Keyword"><a name="GVBF"></a>GET_VAR_BLOCKINGFACTOR </h3>
+            <p>このキーワードに名前付き変数を設定すると、VARIABLEで指定した変数の圧縮のブロック化係数を取得します。ブロック化係数は、まとめて圧縮されたレコードの数を表す整数です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006280"></a>GET_VAR_COMPRESSION </h3>
+            <p>このキーワードに名前付き変数を設定すると、VARIABLEで指定した変数の圧縮のタイプを取得します。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006283"></a>GET_VAR_GZIP_LEVEL </h3>
+            <p>このキーワードには、VARIABLEキーワードで指定した変数のGZIPの圧縮レベル（1〜9）を受け取る名前付き変数を設定します。変数の圧縮のタイプがGZIP（5）でない場合は、0が返されます。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006286"></a>SET_COMPRESSION </h3>
+            <p>このキーワードには、単一ファイル形式のCDFファイルに使う圧縮のタイプを設定します。個々のCDFの変数では、CDFファイルのほかの部分とは異なる圧縮のタイプを使える場合があることに注意してください。有効な圧縮のタイプは、次のとおりです。</p>
+            <ul>
+                <li>0 = 圧縮なし</li>
+                <li>1 = ランレングス符号化</li>
+                <li>2 = ハフマン</li>
+                <li>3 = 適応型ハフマン</li>
+                <li>5 = GZIP（省略可能なGZIP_LEVELキーワードを参照）</li>
+            </ul>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006294"></a>SET_GZIP_LEVEL </h3>
+            <p>このキーワードは、GZIP圧縮の目的の圧縮レベルを指定するために使います。圧縮レベルは、1〜9の範囲のスカラで指定する必要があります。GZIP_LEVELを指定しない場合、デフォルトの圧縮レベルは5になります。SET_GZIP_LEVELキーワードに有効な値を設定し、SET_COMPRESSIONキーワードを指定しなかった場合、SET_COMPRESSIONはGZIP（5）に設定されます。</p>
+            <h3 class="Keyword"><a name="SVBF"></a>SET_VAR_BLOCKINGFACTOR </h3>
+            <p>このキーワードには、VARIABLEで指定した変数の圧縮のブロック化係数をスカラ整数で設定します。ブロック化係数は、まとめて圧縮されるレコードの数です。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006297"></a>SET_VAR_COMPRESSION </h3>
+            <p>このキーワードには、VARIABLEで指定した変数の圧縮のタイプを設定します。変数がzVariableで、VARIABLEキーワードでインデックスによって参照する場合は、ZVARIABLEキーワードを設定する必要があります。変数の圧縮は、CDF_VARPUTで変数のデータを追加する前に設定してください。有効な圧縮のタイプは、次のとおりです。</p>
+            <ul>
+                <li>0 = 圧縮なし</li>
+                <li>1 = ランレングス符号化</li>
+                <li>2 = ハフマン</li>
+                <li>3 = 適応型ハフマン</li>
+                <li>5 = GZIP（省略可能なGZIP_LEVELキーワードを参照）</li>
+            </ul>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006305"></a>SET_VAR_GZIP_LEVEL </h3>
+            <p>このキーワードには、GZIPの圧縮レベル（1〜9）を設定します。変数の圧縮のタイプがGZIP（5）でない場合は、何も行われません。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006308"></a>VARIABLE </h3>
+            <p>このキーワードには、変数の名前または変数のインデックスを設定して、現在の変数を設定します。rVariableまたはzVariableの圧縮のパラメータを問い合わせたり設定したりするときは、このキーワードが必須です。VARIABLEにzVariableのインデックスを設定する場合は、ZVARIABLEキーワードも設定する必要があることに注意してください。ZVARIABLEを設定しない場合、変数はrVariableと見なされます。</p>
+            <h3 class="Keyword"><a name="CDF_1744428779_1006311"></a>ZVARIABLE </h3>
+            <p>現在の変数がzVariableで、VARIABLEキーワードでインデックスによって参照する場合は、このキーワードを設定します。例:</p>
+            <p class="Code">CDF_COMPRESSION, id, VARIABLE=0, /ZVARIABLE,$ &nbsp;&nbsp;&nbsp;GET_VAR_COMPRESSION=vComp</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>GET_VAR_BLOCKINGFACTORキーワードとSET_VAR_BLOCKINGFACTORキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cdf_control.html">CDF_CONTROL</a>, <a href="cdf_create.html">CDF_CREATE</a>, <a href="cdf_open.html">CDF_OPEN</a>, <a href="cdf_varnum.html">CDF_VARNUM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CDF_COMPRESSION.html">https://www.nv5geospatialsoftware.com/docs/CDF_COMPRESSION.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CDF_COMPRESSION.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLffVideoRead | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/File Format/IDLffVideoRead.htm","versions":["9.2"],"exists":["9.3","9.2"],"files":{"9.3":{"file":"class/idlffvideoread.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IDLffVideoRead.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLffVideoRead</h1>
+            <p>IDLffVideoReadクラスを使うと、さまざまな形式のビデオファイルを開いて、ビデオのフレーム、オーディオのサンプル、データのパケットを読み出せます。</p>
+            <p>ビデオファイルを読み込む手順は次のとおりです。</p>
+            <ul>
+                <li><a href="#Init">IDLffVideoRead::Init</a>でオブジェクトを作成し、関連するビデオを開きます。</li>
+                <li>ループの中で<a href="#GetNext">IDLffVideoRead::GetNext</a>を使い、ファイルを順に進めます。</li>
+                <li><a href="#Cleanup">IDLffVideoRead::CleanUp</a>でオブジェクトを破棄し、ファイルを閉じます。</li>
+            </ul>
+            <p>ビデオについて詳しくは、<a href="../docs/creating-idl-programs/application-programming/creatingvideo@9.2.html">ビデオの作成</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>フレーム数は、数え方によってわずかに異なることがあります。タイムスタンプやビデオ規格のばらつき、ビデオ自体の不連続、フレームの種類の違いによって、見かけのフレーム数が変わることがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLffVideoReadは、<a href="../docs/creating-idl-programs/distributing-idl-applications/virtualmachineapplications.html">IDL Virtual Machine</a>では使えません。</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし。</p>
+            <h2 class="API">作成</h2>
+            <p>IDLffVideoRead::Initを参照してください。</p>
+            <h2 class="API">メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <p><a href="#Init">IDLffVideoRead::Init</a></p>
+            <p><a href="#GetCodecs">IDLffVideoRead::GetCodecs</a></p>
+            <p><a href="#GetNext">IDLffVideoRead::GetNext</a></p>
+            <p><a href="#GetFormats">IDLffVideoRead::GetFormats</a></p>
+            <p><a href="#GetMetadata">IDLffVideoRead::GetMetadata</a></p>
+            <p><a href="#GetStreams">IDLffVideoRead::GetStreams</a></p>
+            <p><a href="#Seek">IDLffVideoRead::Seek</a></p>
+            <p><a href="#Cleanup">IDLffVideoRead::Cleanup</a></p>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、2012年8月31日のコロナ質量放出（CME）の現象を示すNASAのビデオを使います。このビデオは、IDLのインストール先の<code>\examples\data</code>ディレクトリにあります。</p>
+            <p><i>CME.mp4のビデオは、NASAの太陽観測衛星SDO（Solar Dynamics Observatory）とSOHO（Solar Heliospheric Observatory）の提供によるものです。</i></p>
+            <p class="Code">PRO video_read_example2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">file = FILEPATH('CME.mp4', SUBDIRECTORY=['examples','data'])</p>
+            <p class="Code_Indented">oVid = IDLffVideoRead(file)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Open up an image window, with no data for now</p>
+            <p class="Code_Indented">img = IMAGE(BYTARR(2,2), /NODATA)       </p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">        ; Get the next packet of data from the file,</p>
+            <p class="Code_Indented">REPEAT BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;data = oVid-&gt;GetNext(TYPE=type) </p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">    &nbsp;&nbsp;&nbsp;; If we got a frame of video, display it.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;IF type EQ 1 THEN img.SetData, data </p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">                  ; Keep going until we reach the end of the file.</p>
+            <p class="Code_Indented">; Note: End of file is where TYPE=-1.</p>
+            <p class="Code_Indented">ENDREP UNTIL type EQ -1                   </p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">img.CLOSE</p>
+            <p class="Code">END</p>
+            <h1 class="ObjMethod"><a name="Init"></a>IDLffVideoRead::Init</h1>
+            <p>ビデオを読み込むオブジェクトを初期化します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLffVideoRead([<i>Filename</i>], /VERBOSE )</p>
+            <p class="Syntax"><i>or</i>
+            </p>
+            <p class="Syntax"><i>Result</i> = <a href="../ref/obj_new.html">OBJ_NEW</a>('IDLffVideoRead' [, <i>Filename</i>], /VERBOSE )</p>
+            <p class="Syntax">&nbsp;</p>
+            <h2 class="API">戻り値</h2>
+            <p>前の構文のように、このメソッドを間接的に呼び出した場合、戻り値は新しく作成したオブジェクトへのオブジェクト参照です。</p>
+            <p>サブクラスのInitメソッドの中で直接呼び出された場合、戻り値は、初期化に成功したときは1、それ以外のときは0です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>読み込むビデオファイル（コンテナ形式）のフルパスと名前を指定する、省略可能な文字列です。ファイル名を指定しない場合も、IDLはオブジェクトを作成します。このオブジェクトは、<a href="#GetCodecs">::GetCodecs</a>メソッドや<a href="#GetFormats">::GetFormats</a>メソッドで使えます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">VERBOSE</h3>
+            <p>デフォルトでは、ビデオファイルにサポートしていないビデオやオーディオのコーデックが含まれている場合、IDLは何も通知せずにそれらのコーデックを無視し、ファイルを開き続けます。サポートしていないコーデックを見つけたときに、IDLに情報メッセージを出させるには、VERBOSEキーワードを設定します。</p>
+            <h1 class="ObjMethod"><a name="GetCodecs"></a>IDLffVideoRead::GetCodecs</h1>
+            <p>このメソッドは、IDLffVideoReadがサポートするコーデックの一覧を返します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLffVideoRead::GetCodecsは、IDLffVideoReadオブジェクトを作成しなくても、<a href="../docs/objects/static_methods.html">静的メソッド</a>として呼び出せます。次に例を示します。</p>
+            <p class="Code">print, IDLffVideoRead.GetCodecs()</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoRead::]GetCodecs([/LONG_NAMES] [, /AUDIO,] [, /VIDEO])</p>
+            <p>または、静的メソッドとして呼び出す場合は次のようにします。</p>
+            <p class="Syntax"><em>Result </em>= IDLffVideoRead.GetCodecs([/LONG_NAMES] [, /AUDIO,] [, /VIDEO])</p>
+            <h2 class="API">戻り値</h2>
+            <p>サポートしているビデオの形式を列挙した文字列配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LONG_NAMES</h3>
+            <p>このキーワードを設定すると、より長く、説明的な名前を返します。</p>
+            <h3 class="Keyword">AUDIO</h3>
+            <p>このキーワードを設定すると、オーディオのコーデックだけを出力します。</p>
+            <h3 class="Keyword">VIDEO</h3>
+            <p>このキーワードを設定すると、ビデオのコーデックだけを出力します。</p>
+            <h1 class="ObjMethod"><a name="GetNext"></a>IDLffVideoRead::GetNext</h1>
+            <p>デコーダのいずれかが結果を出すまで、ビデオファイルの復号を続けます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoRead::]GetNext(/AUDIO, /DATA, ONLY_STREAM=<i>value</i>, STREAM=<i>variable</i>, TYPE=<i>variable</i>, TIME=<i>variable</i>, /VERBOSE, /VIDEO)</p>
+            <h2 class="API">戻り値</h2>
+            <p>復号したデータを返します。ビデオのフレームの場合はバイトの[3, <i>w</i>, <i>h</i>]の配列（<i>w</i>はピクセル単位の幅、<i>h</i>は高さ）、オーディオの場合は整数の[<i>c</i>, <i>n</i>]の配列（<i>c</i>はチャンネル数、<i>n</i>はサンプル数）、ストリームのデータの場合はバイトの配列です。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">AUDIO</h3>
+            <p>このキーワードを設定すると、オーディオのデータだけを返すことを示します。</p>
+            <h3 class="Keyword">DATA</h3>
+            <p>このキーワードを設定すると、補助的なデータだけを返すことを示します。</p>
+            <h3 class="Keyword">ONLY_STREAM</h3>
+            <p>このキーワードに対象のストリームのインデックスの値を設定すると、IDLはそのストリームだけを返します。</p>
+            <h3 class="Keyword">STREAM</h3>
+            <p>このキーワードには、取得するデータのストリームのインデックスの値を指定する名前付き変数を設定します（ストリームのインデックスの取得については、<a href="#GetStreams">::GetStreams</a>メソッドを参照してください）。</p>
+            <h3 class="Keyword">TYPE</h3>
+            <p>このキーワードには、データタイプを表す整数の値を受け取る名前付き変数を設定します。値は、0=不明、1=ビデオ、2=オーディオ、3=データ、-1=EOF（ファイルの終わり）です。</p>
+            <h3 class="Keyword">TIME</h3>
+            <p>このキーワードには、ファイル内でのデータの位置を、先頭からの秒数で受け取る名前付き変数を設定します。</p>
+            <h3 class="Keyword">VERBOSE</h3>
+            <p>デフォルトでは、警告や致命的でないエラーは、何も通知されずに無視されます。これらの警告について情報メッセージを出すには、VERBOSEキーワードを設定します。</p>
+            <h3 class="Keyword">VIDEO</h3>
+            <p>このキーワードを設定すると、ビデオのデータだけを返すことを示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>DATA、AUDIO、VIDEOのうち1つ以上を設定すると、それらのタイプで絞り込めます。どれも設定しない場合は、すべてが対象になります。</p>
+            <h1 class="ObjMethod"><a name="GetFormats"></a>IDLffVideoRead::GetFormats</h1>
+            <p>このメソッドは、IDLffVideoReadがサポートする形式の一覧を返します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLffVideoRead::GetFormatsは、IDLffVideoReadオブジェクトを作成しなくても、<a href="../docs/objects/static_methods.html">静的メソッド</a>として呼び出せます。次に例を示します。</p>
+            <p class="Code">print, IDLffVideoRead.GetFormats()</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoRead::]GetFormats([/LONG_NAMES])</p>
+            <p>または、静的メソッドとして呼び出す場合は次のようにします。</p>
+            <p class="Syntax"><em>Result </em>= IDLffVideoRead.GetFormats([/LONG_NAMES])</p>
+            <h2 class="API">戻り値</h2>
+            <p>サポートしているすべての形式を列挙した文字列配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LONG_NAMES</h3>
+            <p>このキーワードを設定すると、より長く、説明的な名前を返します。</p>
+            <h1 class="ObjMethod"><a name="GetMetadata"></a>IDLffVideoRead::GetMetadata</h1>
+            <p>'title'、'copyright'、'author'など、指定したキーに対応するメタデータの値を取得します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoRead::]GetMetadata([<i>Key</i>] [, /<i>KEYS</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したキーのメタデータを列挙した文字列配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Key</h3>
+            <p>「Key」には、メタデータを取得するキーを示す文字列の値を設定します。</p>
+            <p>次の表に、IDLがサポートするビデオファイルの形式で認識される、一般的なメタデータのキーを示します。ほかの形式には、独自の認識されるメタデータのキーの一覧がある場合があります。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>キー</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>album</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>artist</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>comment</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>copyright</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>genre</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>title</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>::GetMetadataを呼び出すときは、Key引数か/KEYSキーワードのどちらかを指定する必要があります。</p>
+            <p>指定した「key」がファイルにない場合、::GetMetadataはエラーになります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">KEYS</h3>
+            <p>このキーワードを設定すると、使えるすべてのメタデータのキーの配列を返します。</p>
+            <h1 class="ObjMethod"><a name="GetStreams"></a>IDLffVideoRead::GetStreams</h1>
+            <p>::GetStreams()メソッドは、現在のファイルのストリームを表す構造体の配列を返します。</p>
+            <p>これらの構造体の形式は次のとおりです。</p>
+            <p class="Code">{</p>
+            <p class="Code">PID, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Program ID - The internal identifier for the stream</p>
+            <p class="Code">TYPE, &nbsp;&nbsp;&nbsp;&nbsp;; 0=unknown, 1=video, 2=audio, 3=data</p>
+            <p class="Code">RATE, &nbsp;&nbsp;&nbsp;&nbsp;; Rate in Hertz.  For example, 25 FPS for video, or 44100 Hz for audio</p>
+            <p class="Code">WIDTH, &nbsp;&nbsp;&nbsp;; Video only.  Width in pixels</p>
+            <p class="Code">HEIGHT, &nbsp;&nbsp;; Video only.  Height in pixels</p>
+            <p class="Code">CHANNELS, ; Audio only. Number of audio channels</p>
+            <p class="Code">CODEC, &nbsp;&nbsp;&nbsp;; String identifying the codec used</p>
+            <p class="Code">LENGTH, &nbsp;&nbsp;; Stream length in seconds</p>
+            <p class="Code">COUNT&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Number of frames of that stream in the file</p>
+            <p class="Code">}</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>アニメーションGIFファイルのヘッダーには、フレームレート、長さ、フレーム数の情報が含まれていません。これらの値はほかのヘッダー情報から推定するため、正しくないことがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LENGTH、COUNT、RATEのフィールドは、FFMPEGライブラリによる推定の近似値です。これは、ファイルによっては、報告されるRATEが実際のRATEとわずかに異なるためです。たとえば、NTSCのファイルでは、報告されるRATEが30でも、実際のRATEは29.97であることがあります。これらの違いは、形式やコーデックによって異なります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoRead::]GetStreams()</p>
+            <h2 class="API">戻り値</h2>
+            <p>現在のファイルのストリームを表す構造体の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>なし。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="Seek"></a>IDLffVideoRead::Seek</h1>
+            <p>ファイル内の現在の位置を、入力した時刻にできるだけ近い位置に移動します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Obj</em>.[IDLffVideoRead::]Seek, <i>Time</i></p>
+            <h2 class="API">戻り値</h2>
+            <p>なし。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Time</h3>
+            <p>ファイル内の目的の位置で、先頭からの秒数です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし。</p>
+            <h1 class="ObjMethod"><a name="Cleanup"></a>IDLffVideoRead::Cleanup</h1>
+            <p>このメソッドは、ファイルを閉じてオブジェクトを破棄します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Obj</em>.[IDLffVideoRead::]Cleanup</p>
+            <p class="Syntax"><i>or</i>
+            </p>
+            <p class="Syntax"><a href="../ref/obj_destroy.html">OBJ_DESTROY</a>, <i>Obj</i></p>
+            <h2 class="API">その他の例</h2>
+            <p>前の最初の例と同じファイルを読み込み、::GetMetadataメソッドの使い方を示します。</p>
+            <p class="Code">; Specify the file and create an IDLffVideoRead object</p>
+            <p class="Code">; to hold the file.</p>
+            <p class="Code">oVid = OBJ_NEW('IDLffVideoRead', 'CME.mp4')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Obtain array of all available metadata for the file.</p>
+            <p class="Code">meta = oVid.GetMetadata(/KEYS)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">HELP, meta</p>
+            <p class="Code">PRINT, meta</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">META &nbsp;&nbsp;&nbsp;           STRING    = Array[5]</p>
+            <p class="Code">major_brand minor_version&nbsp; compatible_brands creation_time encoder</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get and display some metadata based on the results above.</p>
+            <p class="Code">brand = oVid.GetMetadata("major_brand")</p>
+            <p class="Code">PRINT, brand</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLに次のように表示されます。</p>
+            <p class="Code">mp42</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>::GetCodecsと::GetFormatsを静的メソッドとして呼び出せるように変更</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>::InitにVERBOSEキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/application-programming/creatingvideo@9.2.html">ビデオの作成</a>、<a href="idlffvideowrite@9.2.html">IDLffVideoWrite</a>、<a href="../ref/obj_destroy.html">OBJ_DESTROY</a>、<a href="../ref/obj_new.html">OBJ_NEW</a>、<a href="../ref/query_video@9.2.html">QUERY_VIDEO</a>、<a href="../ref/read_video@9.2.html">READ_VIDEO</a>、<a href="../ref/write_video@9.2.html">WRITE_VIDEO</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLffVideoRead.html">https://www.nv5geospatialsoftware.com/docs/IDLffVideoRead.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLffVideoRead.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

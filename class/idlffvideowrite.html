@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLffVideoWrite | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/File Format/IDLffVideoWrite.htm","versions":["9.3"],"exists":["9.3","9.2"],"files":{"9.2":{"file":"class/idlffvideowrite@9.2.html","published":true}},"en":"https://www.nv5geospatialsoftware.com/docs/IDLffVideoWrite.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1 class="ObjClass"><a name="top"></a>IDLffVideoWrite</h1>
+            <p>IDLffVideoWriteオブジェクトは、サウンドトラック（省略可能）付きのビデオファイルを作成します。アニメーションGIFファイルを書き込む必要がある場合は、代わりに<a href="../ref/write_gif.html">WRITE_GIF</a>プロシージャを使ってください。</p>
+            <p>ビデオファイルを作成する手順は次のとおりです。</p>
+            <ul>
+                <li><a href="#IDLffVid">IDLffVideoWrite::Init</a>でオブジェクトと関連するビデオファイルを作成します。</li>
+                <li><a href="#IDLffVid2">IDLffVideoWrite::AddVideoStream</a>でビデオのストリームを開きます。</li>
+                <li>（必要に応じて）<a href="#IDLffVid3">IDLffVideoWrite::AddAudioStream</a>でオーディオのストリームを開きます。</li>
+                <li><a href="#IDLffVid4">IDLffVideoWrite::Put</a>で、ビデオとオーディオのデータを個々のストリームに書き込みます。ビデオのデータは、1フレームずつ書き込みます（各フレームはピクセルの配列です）。オーディオのデータは、整数の配列として書き込みます。</li>
+                <li><a href="#IDLffVid5">IDLffVideoWrite::Cleanup</a>でオブジェクトを破棄し、ファイルを閉じます。</li>
+            </ul>
+            <p>ビデオについて詳しくは、<a href="../docs/creating-idl-programs/application-programming/creatingvideo.html">ビデオの作成</a>を参照してください。</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし。</p>
+            <h2 class="API">作成</h2>
+            <p><a href="#IDLffVid">IDLffVideoWrite::Init</a>を参照してください。</p>
+            <h2 class="API">メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <p><a href="#IDLffVid">IDLffVideoWrite::Init</a></p>
+            <p><a href="#IDLffVid2">IDLffVideoWrite::AddVideoStream</a></p>
+            <p><a href="#IDLffVid3">IDLffVideoWrite::AddAudioStream</a></p>
+            <p><a href="#IDLffVid7">IDLffVideoWrite::GetCodecs</a></p>
+            <p><a href="#IDLffVid8">IDLffVideoWrite::GetFormats</a></p>
+            <p><a href="#IDLffVid6">IDLffVideoWrite::GetStreams</a></p>
+            <p><a href="#IDLffVid4">IDLffVideoWrite::Put</a></p>
+            <p><a href="#IDLffVid9">IDLffVideoWrite::SetMetadata</a></p>
+            <p><a href="#IDLffVid5">IDLffVideoWrite::Cleanup</a></p>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、回転するサーフェスのグラフィックのMP4ビデオを、オーディオトラック付きで作成します。</p>
+            <p class="Code">PRO surfaceVideo_ex</p>
+            <p class="Code">&nbsp;&nbsp;file        = 'surface.mp4'</p>
+            <p class="Code">&nbsp;&nbsp;width       = 500</p>
+            <p class="Code">&nbsp;&nbsp;height      = 500</p>
+            <p class="Code">&nbsp;&nbsp;frames      = 180</p>
+            <p class="Code">&nbsp;&nbsp;fps         = 30</p>
+            <p class="Code">&nbsp;&nbsp;speed       = 2</p>
+            <p class="Code">&nbsp;&nbsp;samplerate  = 22050L</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Create object and initialize video/audio streams</p>
+            <p class="Code">&nbsp;&nbsp;oVid = IDLffVideoWrite(file)</p>
+            <p class="Code">&nbsp;&nbsp;vidStream = oVid.AddVideoStream(width, height, fps)</p>
+            <p class="Code">&nbsp;&nbsp;audStream = oVid.AddAudioStream(samplerate)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Generate some audio</p>
+            <p class="Code">&nbsp;&nbsp;audio  = FINDGEN(samplerate * frames / fps)</p>
+            <p class="Code">&nbsp;&nbsp;audio = SIN(audio * 2 * !PI / samplerate) * samplerate / 22</p>
+            <p class="Code">&nbsp;&nbsp;audio  = SIN(audio * 2 * !PI / samplerate * 1000)</p>
+            <p class="Code">&nbsp;&nbsp;audio  = FIX(30000 * audio)</p>
+            <p class="Code">&nbsp;&nbsp;time = oVid.Put(audStream, audio)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Generate video frames</p>
+            <p class="Code">&nbsp;&nbsp;surf = SURFACE(/TEST, DIMENSIONS=[width,height])</p>
+            <p class="Code">&nbsp;&nbsp;FOR i = 0, frames-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;time = oVid.Put(vidStream, surf.CopyWindow())</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;surf.Rotate, speed</p>
+            <p class="Code">&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">&nbsp;&nbsp;surf.Close</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Close the file</p>
+            <p class="Code">&nbsp;&nbsp;oVid = 0</p>
+            <p class="Code">END</p>
+            <h1 class="ObjMethod"><a name="IDLffVid"></a>IDLffVideoWrite::Init</h1>
+            <p>オブジェクトを初期化し、ビデオファイルを作成します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLffVideoWrite( <i>Filename</i> [, <a href="#FORMAT">FORMAT</a>=<i>string</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>前の構文のように、このメソッドを間接的に呼び出した場合、戻り値は新しく作成したオブジェクトへのオブジェクト参照です。</p>
+            <p>サブクラスのInitメソッドの中で直接呼び出された場合、戻り値は、初期化に成功したときは1、それ以外のときは0です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>作成するビデオファイル（コンテナ形式）のフルパスと名前を指定する文字列です。ファイルがすでに存在する場合は、上書きされます。ファイルタイプは、ファイル名に拡張子を含めるか、省略可能なFORMATキーワードを設定して指定できます。IDLがサポートするファイルタイプの拡張子は次のとおりです。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>拡張子</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>ファイルの種類</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>.avi</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Audio Video Interleave</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>.mp4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>MPEG-4</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>使えるすべてのファイルタイプの一覧を得るには、<a href="#IDLffVid8">IDLffVideoWrite::GetFormats</a>を呼び出します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CODEC2"></a><a name="FORMAT"></a>FORMAT</h3>
+            <p>このキーワードには、作成するファイルタイプ（コンテナ形式）を指定する文字列を設定します。<i>Filename</i>を設定するときに、ファイル名に拡張子を含めてファイルタイプを指定することもできます。IDLがサポートする文字列は次のとおりです。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>文字列型</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>ファイルの種類</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>'avi'</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Audio Video Interleave</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>'mp4'</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>MPEG-4</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>使えるすべてのファイルタイプの一覧を得るには、<a href="#IDLffVid8">IDLffVideoWrite::GetFormats</a>を呼び出します。</p>
+            <h1 class="ObjMethod"><a name="IDLffVid2"></a>IDLffVideoWrite::AddVideoStream</h1>
+            <p>この関数メソッドは、ファイルに新しいビデオのストリームを追加します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax" style="font-style: normal;"><i>Result </i>= <i>Obj</i>.[IDLffVideoWrite::]AddVideoStream( <i>Width</i>, <i>Height</i>, <i>Fps</i> [, <a href="#BIT_RATE">BIT_RATE</a>=<i>Value</i>]<i>&nbsp;</i>[, <a href="#CODEC">CODEC</a>=<i>string</i>]  [, <a href="#PRESET">PRESET</a>=<i>string</i>] [, <a href="#PROFILE">PROFILE</a>=<i>string</i>] [, <a href="#TUNE">TUNE</a>=<i>string</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しいストリームのインデックスを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Width</h3>
+            <p>フレームの幅（ピクセル単位）です。</p>
+            <h3 class="Argument">Height</h3>
+            <p>フレームの高さ（ピクセル単位）です。</p>
+            <h3 class="Argument">Fps</h3>
+            <p>ビデオファイルを再生するときの、1秒あたりのフレーム数です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>非常に低いフレームレート（5 FPS未満）は、多くのコーデックやプレーヤで問題になることがあります。FPSをこれほど低く設定するのではなく、希望のフレームレートの倍数を設定し、各フレームを何回か出力することをお勧めします。ほとんどのコーデックのビデオの符号化の方法により、ファイルサイズの増加は通常ごくわずかです。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword" style="font-weight: normal;"><a name="BIT_RATE"></a>BIT_RATE</h3>
+            <p>ビデオのエンコーダの目標とする出力データレートで、単位はビット/秒です。最大のビットレートまでは、値を大きくするほどビデオの画質は高くなりますが、ファイルも大きくなります。実際の結果は、わずかに大きくなることも小さくなることもあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>最大のビットレートは、コーデック、フレームのサイズ、1秒あたりのフレーム数によって決まります。最大より高いビットレートを設定しても害はありませんが、ビデオの画質は高くなりません。</p>
+            <h3 class="Keyword"><a name="CODEC"></a>CODEC</h3>
+            <p>このキーワードには、データの符号化に使うコーデックを設定します。AVIまたはMP4形式のファイルのビデオのストリームの場合、デフォルト値は'MP4'です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>使えるすべてのコーデックの一覧を得るには、<a href="#IDLffVid7">IDLffVideoWrite::GetCodecs</a>を呼び出します。</p>
+            <h3 class="Keyword"><a name="PRESET"></a>PRESET</h3>
+            <p>このキーワードには、H.264ビデオコーデックの組み込みの符号化のプリセットのいずれかを選ぶ文字列を設定します。IDLに含まれるFFmpegのバージョンはH.264をサポートしていないので、この引数が役に立つのは、FFmpegのバージョンを置き換えた場合だけです。<a href="../docs/creating-idl-programs/application-programming/creatingvideo.html#Replacin">FFmpegのバージョンの置き換え</a>を参照してください。</p>
+            <p>この引数は、コマンドラインのFFmpegユーティリティの<code>-vpre</code>引数に相当します。有効な値は次のとおりです。</p>
+            <table class="TableStyle_NoLines" style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>ultrafast</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>slower</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>superfast</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>veryslow</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>veryfast</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>max</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>faster</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>placebo</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>fast</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>lossless_ultrafast</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>通常</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>lossless_fast</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>default</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>lossless_medium</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>medium</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>lossless_slow</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>hq</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>lossless_slower</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>slow</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>lossless_max</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>「lossless」のプリセットでは、完全なビデオの画質が保証され、符号化の速さとファイルサイズがトレードオフになります。ほかのすべての値では、ファイルサイズはほぼ一定で、符号化の速さとビデオの画質がトレードオフになります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>H.264をサポートするプレーヤでも、ロスレスのビデオを再生できないものがあります。</p>
+            <h3 class="Keyword"><a name="PROFILE"></a>PROFILE</h3>
+            <p>このキーワードには、H.264ビデオコーデックの組み込みのプロファイルのプリセットのいずれかを選ぶ文字列を設定します。IDLに含まれるFFmpegのバージョンはH.264をサポートしていないので、この引数が役に立つのは、FFmpegのバージョンを置き換えた場合だけです。<a href="../docs/creating-idl-programs/application-programming/creatingvideo.html#Replacin">FFmpegのバージョンの置き換え</a>を参照してください。</p>
+            <p>この引数は、コマンドラインのFFmpegユーティリティの<code>-profile</code>引数に相当します。有効な値は次のとおりです。</p>
+            <table class="TableStyle_NoLines" style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0">
+                <colgroup><col>
+                
+                <col>
+                
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>baseline</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">high10</td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>main</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">high422</td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>high</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">high444</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>プロファイルの使用は、ロスレスの符号化とは両立しません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デバイスによっては、特定のプロファイルしかサポートしていない場合があります。</p>
+            <h3 class="Keyword"><a name="TUNE"></a>TUNE</h3>
+            <p>このキーワードには、H.264ビデオコーデックの組み込みのチューニングのプリセットのいずれかを選ぶ文字列を設定します。IDLに含まれるFFmpegのバージョンはH.264をサポートしていないので、この引数が役に立つのは、FFmpegのバージョンを置き換えた場合だけです。<a href="../docs/creating-idl-programs/application-programming/creatingvideo.html#Replacin">FFmpegのバージョンの置き換え</a>を参照してください。</p>
+            <p>この引数は、コマンドラインのFFmpegユーティリティの<code>-tune</code>引数に相当します。有効な値は次のとおりです。</p>
+            <table class="TableStyle_NoLines" style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0">
+                <colgroup><col>
+                
+                <col>
+                
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>film</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">psnr</td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>animation</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">ssim</td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>grain</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">fastdecode</td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>stillimage</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">zerolatency</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h1 class="ObjMethod"><a name="IDLffVid3"></a>IDLffVideoWrite::AddAudioStream</h1>
+            <p>この関数メソッドは、ファイルに新しいオーディオのストリームを追加します。</p>
+            <h2 class="API">ビデオとオーディオのインタリーブ</h2>
+            <p>ほぼすべてのビデオの形式では、オーディオ（ある場合）をファイル内でビデオのフレームとインタリーブする必要がありますが、IDLffVideoWriteでは、ユーザがこの方法でオーディオとビデオのデータを出力する必要はありません。これを可能にするために、ビデオとオーディオのデータは、インタリーブしてファイルに書き出せるようになるまでメモリに保持されます。</p>
+            <p>メモリの使用量を最小にするこつは、ビデオのすべてのストリームを同期させておくこと、つまり、ビデオの1フレームと、1秒の何分の1かのオーディオを交互に書き出すことです。一方をすべて書き出してからもう一方を書き出す必要がある場合は、オーディオを先に出力するほうが必要なメモリが少なくなります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= <i>Obj</i>.[IDLffVideoWrite::]AddAudioStream(<i>Rate</i> [, <a href="#BIT_RATE2">BIT_RATE</a>=<i>value</i>]<i> </i>[, <a href="#CHANNELS">CHANNELS</a>=<i>value</i>] [, <a href="#CODEC3">CODEC</a>=<i>string</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しいストリームのインデックスを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Rate</h3>
+            <p>オーディオのサンプルレート（ヘルツ）です。使うコーデックによっては、すべての値が機能するとは限りません。推奨値は、44100（CDの音質）、22050、11025です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BIT_RATE2"></a>BIT_RATE</h3>
+            <p>オーディオのエンコーダの目標とする出力データレートで、単位はビット/秒です。値を大きくするほどオーディオの音質は高くなりますが、ファイルも大きくなります。実際の結果は、わずかに大きくなることも小さくなることもあります。</p>
+            <h3 class="Keyword"><a name="CHANNELS"></a>CHANNELS</h3>
+            <p>このキーワードには、ストリームのオーディオのチャンネル数を設定します。たとえば、1 = モノラル、2 = ステレオです。</p>
+            <h3 class="Keyword"><a name="CODEC3"></a>CODEC</h3>
+            <p>このキーワードには、データの符号化に使うコーデックを設定します。AVIまたはMP4形式のファイルのオーディオのストリームの場合、デフォルト値は'MP2'です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLffVideoWriteオブジェクトにオーディオのストリームだけを追加する場合は、MPEG-4のコンテナ形式（ファイルタイプ）しか使えません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>使えるすべてのコーデックの一覧を得るには、<a href="#IDLffVid7">IDLffVideoWrite::GetCodecs</a>を呼び出します。</p>
+            <h1 class="ObjMethod"><a name="IDLffVid7"></a>IDLffVideoWrite::GetCodecs</h1>
+            <p>この関数メソッドは、ビデオやオーディオのストリームの符号化に使えるコーデックの一覧を返します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLffVideoWrite::GetCodecsは、IDLffVideoWriteオブジェクトを作成しなくても、<a href="../docs/objects/static_methods.html">静的メソッド</a>として呼び出せます。次に例を示します。</p>
+            <p class="Code">print, IDLffVideoWrite.GetCodecs()</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= <i>Obj</i>.[IDLffVideoWrite::]GetCodecs([/<a href="#AUDIO">AUDIO</a>] [, /<a href="#LONG_NAM">LONG_NAMES</a>] [, /<a href="#VIDEO">VIDEO</a>])</p>
+            <p>または、静的メソッドとして呼び出す場合は次のようにします。</p>
+            <p class="Syntax"><i>Result </i>= IDLffVideoWrite.GetCodecs([/<a href="#AUDIO">AUDIO</a>] [, /<a href="#LONG_NAM">LONG_NAMES</a>] [, /<a href="#VIDEO">VIDEO</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>使えるコーデックを文字列配列として返します。これらの文字列は、（LONG_NAMESキーワードを設定しない限り）AddVideoStreamメソッドとAddAudioStreamメソッドのCODECキーワードに指定できる名前と同じです。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="AUDIO"></a>AUDIO</h3>
+            <p>このキーワードを設定すると、使えるオーディオのコーデックだけを返します。</p>
+            <h3 class="Keyword"><a name="LONG_NAM"></a>LONG_NAMES</h3>
+            <p>このキーワードを設定すると、より長く、説明的な名前を返します。</p>
+            <h3 class="Keyword"><a name="VIDEO"></a>VIDEO</h3>
+            <p>このキーワードを設定すると、使えるビデオのコーデックだけを返します。</p>
+            <h1 class="ObjMethod"><a name="IDLffVid8"></a>IDLffVideoWrite::GetFormats</h1>
+            <p>この関数メソッドは、作成できるビデオのファイルタイプ（コンテナ形式）を返します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>IDLffVideoWrite::GetFormatsは、IDLffVideoWriteオブジェクトを作成しなくても、<a href="../docs/objects/static_methods.html">静的メソッド</a>として呼び出せます。次に例を示します。</p>
+            <p class="Code">print, IDLffVideoWrite.GetFormats()</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result </i>= <i>Obj</i>.[IDLffVideoWrite::]GetFormats(/<a href="#LONG_NAM2">LONG_NAMES</a>)</p>
+            <p>または、静的メソッドとして呼び出す場合は次のようにします。</p>
+            <p class="Syntax"><i>Result </i>= IDLffVideoWrite.GetFormats(/<a href="#LONG_NAM2">LONG_NAMES</a>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>使えるファイル形式の一覧を文字列配列として返します。これらの文字列は、（LONG_NAMESキーワードを設定しない限り）InitメソッドのFORMATキーワードに指定できる名前と同じです。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="LONG_NAM2"></a>LONG_NAMES</h3>
+            <p>このキーワードを設定すると、より長く、説明的な形式の名前を返します。</p>
+            <h1 class="ObjMethod"><a name="IDLffVid4"></a>IDLffVideoWrite::Put</h1>
+            <p>この関数メソッドは、<i>Index</i>で指定したストリームにデータを書き込みます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Result </em>= <em>Obj</em>.[IDLffVideoWrite::]Put(<i>Index</i>, <i>Data</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>指定したデータに割り当てられた、タイムライン上の時点（秒）を表す浮動小数点数の値です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Index</h3>
+            <p>AddVideoStreamメソッドまたはAddAudioStreamメソッドが返した、データのストリームのインデックスです。</p>
+            <h3 class="Argument">Data</h3>
+            <p>この引数で、ストリームに書き込むデータを指定します。</p>
+            <p>ビデオの場合、データは[3,<i>w</i>,<i>h</i>]の形式のバイトで表す必要があります。<i>w</i>と<i>h</i>は、ストリームの元の幅と高さと一致させます。</p>
+            <p>オーディオの場合、データは16ビット整数で表し、<i>s</i>個（必要な数）のサンプルを<i>n</i>個のチャンネルに書き込むように、[<i>n</i>, <i>s</i>]の形式の配列に並べる必要があります（<i>n</i>は、ストリームのチャンネル数と一致させる必要があります）。1つのチャンネルを書き込む場合、[1,<i>s</i>]と[<i>s</i>]は機能的に同じで、どちらの形式も使えます。</p>
+            <h1 class="ObjMethod"><a name="IDLffVid6"></a>IDLffVideoWrite::GetStreams</h1>
+            <p>この関数メソッドは、ビデオファイルに含まれる各ストリームを表す構造体の配列を返します。</p>
+            <h2 class="API">構文</h2>
+            <p><i>Result </i>= <i>Obj</i>.[IDLffVideoWrite::]GetStreams( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ビデオファイルに含まれる各ストリームを表す構造体の配列を返します。これらの構造体の形式は次のとおりです。</p>
+            <p class="Code">{</p>
+            <p class="Code">PID, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;; Program ID - The internal identifier for the stream</p>
+            <p class="Code">type, &nbsp;&nbsp;&nbsp;&nbsp;; 0=unknown, 1=video, 2=audio, 3=data</p>
+            <p class="Code">rate, &nbsp;&nbsp;&nbsp;&nbsp;; Rate in Hertz.  For example, 25 FPS for video, or 44100 Hz for audio</p>
+            <p class="Code">width, &nbsp;&nbsp;&nbsp;; Video only.  Width in pixels</p>
+            <p class="Code">height, &nbsp;&nbsp;; Video only.  Height in pixels</p>
+            <p class="Code">channels, ; Audio only. Number of audio channels</p>
+            <p class="Code">codec, &nbsp;&nbsp;&nbsp;; String identifying the codec used</p>
+            <p class="Code">length, &nbsp;&nbsp;; Stream length in seconds</p>
+            <p class="Code">}</p>
+            <h1 class="ObjMethod"><a name="IDLffVid9"></a>IDLffVideoWrite::SetMetadata</h1>
+            <p>このメソッドは、ビデオファイルにメタデータの文字列を埋め込みます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Putメソッドを呼び出した後に、SetMetadataメソッドは呼び出せません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.[IDLffVideoWrite::]SetMetadata, <i>Key</i>, <i>Value</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Key</h3>
+            <p>大文字と小文字を区別しない文字列の値です。ファイル形式がサポートしていないキーは無視されます。</p>
+            <p>次の表に、IDLがサポートするビデオファイルの形式で認識されるメタデータのキーを示します。ほかの形式には、独自の認識されるメタデータのキーの一覧がある場合があります。</p>
+            <table class="TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>キー</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>album</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>artist</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>comment</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>copyright</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>genre</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>title</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Argument">Value</h3>
+            <p>文字列の値です。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">例</h2>
+            <p class="Code">oVid.SetMetadata, 'title', 'Yeti photographed by wildlife cam'</p>
+            <h1 class="ObjMethod"><a name="IDLffVid5"></a>IDLffVideoWrite::Cleanup</h1>
+            <p>このメソッドは、ファイルを完成させて閉じ、オブジェクトを破棄します。オブジェクトを破棄するまで、ファイルは再生できません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Cleanupメソッドは、オブジェクトを（<a href="../ref/obj_destroy.html">OBJ_DESTROY</a>を使って、または<a href="../docs/creating-idl-programs/components-of-the-idl-language/automatic_garbage_collec.html#pointers_3224653378_1018570">自動ガベージコレクション</a>によって）破棄するときに自動的に呼び出されます。::Cleanupを呼び出す必要があるのは、独自のサブクラスを作成し、Cleanupメソッドをオーバーライドする場合だけです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><em>Obj</em>.[IDLffVideoWrite::]Cleanup</p>
+            <h2>関連項目</h2>
+            <p><a href="../docs/creating-idl-programs/application-programming/creatingvideo.html">ビデオの作成</a>、<a href="idlffvideoread.html">IDLffVideoRead、</a><a href="../ref/query_video.html">QUERY_VIDEO</a>、<a href="../ref/read_video.html">READ_VIDEO</a>、<a href="../ref/write_video.html">WRITE_VIDEO</a></p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>8.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>::AddVideoStreamメソッドにPRESETキーワードを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>::GetCodecsと::GetFormatsを静的メソッドとして呼び出せるように変更</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLffVideoWrite.html">https://www.nv5geospatialsoftware.com/docs/IDLffVideoWrite.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLffVideoWrite.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

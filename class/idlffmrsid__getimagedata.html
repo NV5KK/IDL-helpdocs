@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLffMrSID::GetImageData | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/File Format/IDLffMrSID__GetImageData.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLffMrSID__GetImageData.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">IDLffMrSID::GetImageData</h1>
+            <p>IDLffMrSID::GetImageData関数メソッドは、指定したレベルと位置で、MrSIDファイルから画像データを取り出して返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>-&gt;[<a href="idlffmrsid.html">IDLffMrSID</a>::]GetImageData ([,&nbsp;<a href="#objects_ff_3755668711_1006785">LEVEL</a>&nbsp;=&nbsp;<i>lvl</i>] [,&nbsp;<a href="#objects_ff_3755668711_1006788">SUB_RECT</a>&nbsp;=<i>&nbsp;rect</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>画像データを含む<i>n</i> × <i>w</i> × <i>h </i>の配列を返します。<i>n</i>はグレースケールの画像では1、RGB画像では3です。<i>w</i>は幅、<i>h</i>は高さです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>返される画像は下から上の順序で、最初に返されるピクセルは画像の左下の隅にあります。これは、MrSIDファイルでのデータの格納方法とは異なります。MrSIDファイルでは画像は上から下の順序で、ファイルの先頭のピクセルは画像の左上の隅にあります。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="objects_ff_3755668711_1006785"></a><a name="objects_ff_3755668711_1006785_Keywords_IDLffMrSID"></a>LEVEL</h3>
+            <p>このキーワードには、画像を読み込むレベルを指定する整数を設定します。</p>
+            <p>このキーワードを設定しない場合は、最大のレベルが使われ、最小の解像度の画像が返されます（IDLffMrSID::GetPropertyのLEVELSキーワードを参照してください）。</p>
+            <h3 class="Keyword"><a name="objects_ff_3755668711_1006788"></a><a name="objects_ff_3755668711_1006788_Keywords_IDLffMrSID"></a>SUB_RECT</h3>
+            <p>このキーワードには、返すMrSIDの画像の部分矩形について、左下の隅の位置と次元を指定する4要素のベクタ[<i>x</i>, <i>y</i>, <i>xdim</i>, <i>ydim</i>]を設定します。高解像度の画像の一部を表示するのに便利です。</p>
+            <p>このキーワードを設定しない場合は、画像全体が返されます。高解像度の画像のレベルを選んだ場合は、大量のメモリが必要になることがあります。</p>
+            <p>部分矩形が、選んだレベルでの画像の範囲より大きい場合、画像の範囲の外側の領域は黒に設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SUB_RECTの要素は、現在のレベルでのピクセル単位で表します。つまり、レベル1での点x = 10, y = 10は、レベル0ではx = 20, y = 20、レベル2ではx&nbsp;=&nbsp;5, y = 5の位置になります。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">PRO MrSID_GetImageData</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Initialize the MrSID file object.</p>
+            <p class="Code">oFile = OBJ_NEW('IDLffMrSID', FILEPATH('test_gs.sid', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data']))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the range of levels of resolution contained within the file.</p>
+            <p class="Code">oFile-&gt;GetProperty, LEVELS = lvls</p>
+            <p class="Code">PRINT, lvls</p>
+            <p class="Code">; IDL prints, -9, 4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the image data at level 0.</p>
+            <p class="Code">imgDataA = oFile-&gt;GetImageData(LEVEL = 0)</p>
+            <p class="Code">HELP, 'image array data at full resolution', imgDataA</p>
+            <p class="Code">;IDL prints, Array[1, 512, 512] indicating a grayscale 512 x 512 array.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display the full resolution image.</p>
+            <p class="Code">oImgA = OBJ_NEW('IDLgrImage', imgDataA)</p>
+            <p class="Code">oModelA = OBJ_NEW('IDLgrModel')</p>
+            <p class="Code">oModelA-&gt;Add, oImgA</p>
+            <p class="Code">XOBJVIEW, oModelA, BACKGROUND = [0,0,0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Full Resolution Image', /BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the image data of a higher resolution image,</p>
+            <p class="Code">imgDataB = oFile-&gt;GetImageData(LEVEL = -2)</p>
+            <p class="Code">HELP, imgDataB</p>
+            <p class="Code">; IDL returns [1,2048,2048] indicating a grayscale 2048 x 2048 array.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; To save processing time, display only a 1024 x 1024 portion of</p>
+            <p class="Code">; the high resolution, using 512,512 as the origin.</p>
+            <p class="Code">imgDataSelect = oFile-&gt;GetImageData(LEVEL = -2,$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;SUB_RECT = [512, 512, 1024, 1024])</p>
+            <p class="Code">oImgSelect = OBJ_NEW('IDLgrImage', imgDataSelect)</p>
+            <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+            <p class="Code">oModel-&gt;Add, oImgSelect</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">XOBJVIEW, oModel, BACKGROUND = [0,0,0], $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Detail of High Resolution Image', /BLOCK</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Clean up object references.</p>
+            <p class="Code">OBJ_DESTROY, [oFile, oImgA, oModelA, oImgSelect, oModel]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLffMrSID__GetImageData.html">https://www.nv5geospatialsoftware.com/docs/IDLffMrSID__GetImageData.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLffMrSID__GetImageData.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

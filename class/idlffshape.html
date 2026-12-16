@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLffShape | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/File Format/IDLffShape.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLffShape.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLffShape</h1>
+            <p>IDLffShapeオブジェクトには、ESRIのシェープファイル内のグラフィックスのプリミティブの、ジオメトリ、接続、属性が入ります。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li><a href="#IDLffSha10">IDLffShape()</a></li>
+                <li><a href="#IDLffSha">IDLffShape::AddAttribute</a></li>
+                <li><a href="#IDLffSha2">IDLffShape::Cleanup</a></li>
+                <li><a href="#IDLffSha3">IDLffShape::Close</a></li>
+                <li><a href="#IDLffSha4">IDLffShape::GetAttributes</a></li>
+                <li><a href="#IDLffSha5">IDLffShape::GetEntity</a></li>
+                <li><a href="#IDLffSha6">IDLffShape::GetProperty</a></li>
+                <li><a href="#IDLffSha7">IDLffShape::Open</a></li>
+                <li><a href="#IDLffSha8">IDLffShape::PutEntity</a></li>
+                <li><a href="#IDLffSha9">IDLffShape::SetAttributes</a></li>
+            </ul>
+            <h2 class="API">ESRIのシェープファイルの概要</h2>
+            <p>ESRIのシェープファイルには、データセット内の空間的なフィーチャの、トポロジを持たないジオメトリと属性の情報が格納されます。</p>
+            <p>シェープファイルは、メインのファイル（<code>.shp</code>）、インデックスのファイル（<code>.shx</code>）、dBASEのテーブル（<code>.dbf</code>）と、地図投影法などの追加のファイルで構成されます。たとえば、シェープファイル「states」には、次のファイルがあります。</p>
+            <ul>
+                <li>states.shp</li>
+                <li>states.shx</li>
+                <li>states.dbf</li>
+            </ul>
+            <h3>シェープファイルの主な要素</h3>
+            <p>シェープファイルは、IDLffShapeクラスを通じてアクセスできる、次の要素で構成されます。</p>
+            <ul>
+                <li>エンティティ</li>
+                <li>属性</li>
+            </ul>
+            <h3><a name="Entities"></a>エンティティ</h3>
+            <p>フィーチャのジオメトリは、一連のベクタの座標（「エンティティ」と呼びます）からなるシェープとして格納されます。シェープファイル内の（ヌルでない）エンティティは、すべて同じタイプでなければなりません。シェープファイル内のエンティティのタイプとして使えるのは、次のものです。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>シェープのタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>タイプコード</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Point</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PolyLine</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ポリゴン</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>5</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MultiPoint</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>8</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PointZ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>11</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PolyLineZ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>13</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PolygonZ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>15</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MultiPointZ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>18</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PointM</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>21</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PolyLineM</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>23</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PolygonM</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>25</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MultiPointM</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>28</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>MultiPatch</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>31</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p><a href="#IDLffSha5">IDLffShape::GetEntity</a>メソッドでエンティティを取得すると、{IDL_SHAPE_ENTITY}構造体が返されます。この構造体には、次のフィールドがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>SHAPE_TYPE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ロング整数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エンティティのタイプ。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ISHAPE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ロング整数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>シェープのオブジェクト内での、特定のエンティティのインデックスを含む読み取り専用のフィールド。この値は、シェープファイルを書き込むときに自動的に設定されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>BOUNDS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>倍精度の8要素の配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>この8要素の配列には、次の情報が入ります。</p>
+                            <p>インデックス0: Xの最小値</p>
+                            <p>インデックス1: Yの最小値</p>
+                            <p>インデックス2: Zの最小値（タイプがZをサポートする場合）</p>
+                            <p>インデックス3: メジャの最小値（エンティティのタイプがメジャをサポートする場合）</p>
+                            <p>インデックス4: Xの最大値</p>
+                            <p>インデックス5: Yの最大値</p>
+                            <p>インデックス6: Zの最大値（エンティティのタイプがZをサポートする場合）</p>
+                            <p>インデックス7: メジャの最大値（エンティティのタイプがメジャをサポートする場合）</p>
+                            <p>エンティティがポイントのタイプの場合、BOUNDSの配列に入っている値は、エンティティの値でもあります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>N_VERTICES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ロング整数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>エンティティの頂点の数。この値が1で、エンティティがPOINTのタイプ（POINT、POINTM、POINTZ）の場合、頂点のポインタはNULLに設定され、エンティティの値はBOUNDSフィールドに保持されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>VERTICES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>頂点の配列へのポインタ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エンティティの頂点を含むIDLのポインタ。このポインタには、次のいずれかの形式の倍精度の配列が入ります。</p>
+                            <p>[2, <i>N</i>]: Zのデータがない場合</p>
+                            <p>[3, <i>N</i>]: Zのデータがある場合</p>
+                            <p><i>N</i>は頂点の数です。これらの形式の配列は、IDLのオブジェクトグラフィックスのポリゴンとポリラインのオブジェクトに渡せます。</p>
+                            <p>エンティティがポイントのタイプの場合、このポインタはヌルになり、値はBOUNDSの配列に保持されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MEASURE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>メジャの配列へのポインタ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>エンティティがメジャの値を持つ場合（エンティティのタイプによります）、このIDLのポインタには、メジャの値のベクタの配列が入ります。このベクタの長さはN_VERTICESです。</p>
+                            <p>エンティティがPOINTMのタイプの場合、このポインタはヌルになり、値はBOUNDSの配列に入ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>N_PARTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ロング整数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エンティティの値がパートに分かれている場合、区切りの位置がPARTSの配列に列挙されます。このフィールドは、このエンティティのパートの数を示します。この値が0の場合、エンティティは1つのパートで、PARTSのポインタはNULLになります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PARTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>パートの配列へのポインタ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>頂点やメジャの配列へのインデックスの配列を含む、IDLのポインタ。これらの値は、エンティティの各パートの始まりを表します。エンティティの各パートのインデックスの範囲は、次のように定義されます。</p>
+                            <p>Start = Parts[I]</p>
+                            <p>End = Parts[I+1]-1、または配列の末尾</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>PART_TYPES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>パートのタイプへのポインタ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>このIDLのポインタは、MultiPatchのタイプのエンティティでだけ有効で、個々のパートのタイプを定義します。エンティティのタイプがMultiPatchでない場合、パートのタイプはRING（SHPP_RING）とみなされます。</p>
+                            <p>エンティティがMultiPatchのタイプでない場合、このポインタはNULLです。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>ATTRIBUTES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>属性の配列へのポインタ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>エンティティの属性を要求した場合、このフィールドには、エンティティの属性の構造体を含むIDLのポインタが入ります。この構造体について詳しくは、「属性」を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="Attribut"></a>属性</h3>
+            <p>シェープファイルの形式では、ファイル内の各エンティティを説明する情報を関連付けることができます。これらの属性は、名前の付いたデータの要素の集まりで構成されます。属性の集まりはシェープファイル内のすべてのエンティティで同じで、各エンティティは独自の属性の値の集まりを持ちます。</p>
+            <p>属性は、次の2つの部分で構成されます。</p>
+            <ul>
+                <li>名前</li>
+                <li>データの値</li>
+            </ul>
+            <p>名前は、データの値を識別するのに使う10文字の文字列です。データの値は、特定の形式に限定されません。</p>
+            <p>属性を構成する2つの部分には、シェープのクラスで別々の方法でアクセスします。ファイルの属性の名前を取得するには、<a href="#IDLffSha6">IDLffShape::GetProperty</a>のATTRIBUTE_NAMESキーワードを使います。</p>
+            <p>属性の値を取得するには、<a href="#IDLffSha4">IDLffShape::GetAttributes</a>メソッドを呼び出すか、<a href="#IDLffSha5">IDLffShape::GetEntity</a>のATTRIBUTESキーワードを使います。属性の値は、次の形式のIDLの名前なし構造体として返されます。</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">ATTRIBUTE_0 : value,</p>
+            <p class="Code_Indented">ATTRIBUTE_1 : value,</p>
+            <p class="Code_Indented">ATTRIBUTE_2 : value,</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+            <h2>例</h2>
+            <h2 class="API">シェープファイルへのアクセス</h2>
+            <p>次の例は、シェープファイルのデータにアクセスする方法を示しています。この例では、シェープファイルの一部を表示する地図を設定し、シェープファイルを開いてエンティティを読み込み、コロラド州だけをプロットします。</p>
+            <p>&nbsp;</p>
+            <img src="../img/1310acc072b1f65f.png" style="float: right;" alt="">
+            <p class="Code">; Open the states Shapefile in the examples directory</p>
+            <p class="Code">file = filepath('states.shp', subdir=['examples', 'data'])</p>
+            <p class="Code">myshape = IDLffShape(file)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the number of entities and their names</p>
+            <p class="Code">myshape-&gt;GetProperty, ATTRIBUTE_NAMES=names, N_ENTITIES=num_ent</p>
+            <p class="Code">print, names</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create a world map with continents</p>
+            <p class="Code">m = map('Orthographic', center_longitude=-120, center_latitude=30, $</p>
+            <p class="Code_Indented">fill_color='light blue')</p>
+            <p class="Code">m1 = mapcontinents(fill_color='light yellow')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Loop through the entities and only plot Colorado</p>
+            <p class="Code">for x=0l, (num_ent-1) do begin</p>
+            <p class="Code_Indented">attr = myshape-&gt;GetAttributes(x)</p>
+            <p class="Code_Indented">if (attr.attribute_1 eq 'Colorado') then begin</p>
+            <p class="Code_Indented2">ent = myshape-&gt;GetEntity(x)</p>
+            <p class="Code_Indented2">p = polygon(*ent.vertices, fill_color='green', /data)</p>
+            <p class="Code_Indented">endif</p>
+            <p class="Code">endfor</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Free the shapefile object and close the Shapefile</p>
+            <p class="Code">myshape = 0</p>
+            <p>&nbsp;</p>
+            <p>IDLの出力:</p>
+            <p class="Code">AREA STATE_NAME STATE_FIPS SUB_REGION STATE_ABBR POP1990 POP1996</p>
+            <p>&nbsp;</p>
+            <h2 class="API">新しいシェープファイルの作成</h2>
+            <p>シェープファイルを作成するには、新しいシェープファイルのオブジェクトを作成し、エンティティと属性の定義を決めてから、ファイルにデータを追加します。たとえば、次のプログラムは、新しいシェープファイル（<code>cities.shp</code>）を作成し、エンティティのタイプを「Point」と定義し、2つの属性（CITYとSTATE）を定義してから、新しいファイルにエンティティを追加します。</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Create a new shapefile and define the entity type to Point</p>
+            <p class="Code">mynewshape = IDLffShape('cities.shp', ENTITY_TYPE=1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set the attribute definitions for the new Shapefile</p>
+            <p class="Code">mynewshape-&gt;AddAttribute, 'CITY', 7, 25</p>
+            <p class="Code">mynewshape-&gt;AddAttribute, 'STATE', 7, 25</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create structure for new entity and define the values</p>
+            <p class="Code">entNew = {IDL_SHAPE_ENTITY}</p>
+            <p class="Code">entNew.SHAPE_TYPE = 1</p>
+            <p class="Code">entNew.BOUNDS = [-104.87270, 39.768040, 0, 0, -104.87270, 39.768040, 0, 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the new entity to new shapefile</p>
+            <p class="Code">mynewshape-&gt;PutEntity, entNew</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create structure for new attributes</p>
+            <p class="Code">attrNew = {attribute_0: 'Denver', attribute_1: 'Colorado'}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the Colorado attributes to new shapefile.</p>
+            <p class="Code">; Note that because this is a new shapefile, the index of</p>
+            <p class="Code">; the new entity is zero.</p>
+            <p class="Code">mynewshape-&gt;SetAttributes, 0, attrNew</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Close the shapefile</p>
+            <p class="Code">mynewshape = 0</p>
+            <h2 class="API">既存のシェープファイルの更新</h2>
+            <p>既存のシェープファイルに対しては、次の変更ができます。</p>
+            <ul>
+                <li>新しいエンティティと属性の値の追加</li>
+                <li>既存の属性の変更</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>既存のエンティティは変更できません。</p>
+            <p>たとえば、次のプログラムは、前の例で作成した<code>cities.shp</code>ファイルに、ボールダー市のエンティティと属性を追加します。</p>
+            <p>&nbsp;</p>
+            <p class="Code">; Open the cities Shapefile with /UPDATE to add a new entity</p>
+            <p class="Code">myshape = IDLffShape('cities.shp', /update)</p>
+            <p class="Code">entNew = {IDL_SHAPE_ENTITY}</p>
+            <p class="Code">entNew.SHAPE_TYPE = 1</p>
+            <p class="Code">entNew.BOUNDS = [-105.25100, 40.026878, 0, 0, -105.25100, 40.026878, 0, 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the new entity to new shapefile</p>
+            <p class="Code">myshape-&gt;PutEntity, entNew</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create structure for new attributes</p>
+            <p class="Code">attrNew = {attribute_0: 'Boulder', attribute_1: 'Colorado'}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Determine the zero-based index of the new entity</p>
+            <p class="Code">myshape-&gt;GetProperty, N_ENTITIES=num_entities</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Add the Colorado attributes to new shapefile</p>
+            <p class="Code">myshape-&gt;SetAttributes, num_entities - 1, attrNew</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Close the shapefile</p>
+            <p class="Code">myshape = 0</p>
+            <h2 class="API">更新したシェープファイルのグラフ表示</h2>
+            <p>次のプログラムは、前の例で作成して更新した<code>cities.shp</code>ファイルをグラフに表示します。<img src="../img/694275a4d44b2e2a.png" style="float: right;" alt=""></p>
+            <p>&nbsp;</p>
+            <p class="Code">; Draw Colorado as in the first example</p>
+            <p class="Code">m = map('Orthographic', limit = [35, -110, 42, -101], fill_color='light blue')</p>
+            <p class="Code">m.mapgrid.hide = 1</p>
+            <p class="Code">m1 = mapcontinents(fill_color='light yellow', /usa)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">file = filepath('states.shp', subdir=['examples', 'data'])</p>
+            <p class="Code">myshape = IDLffShape(file)</p>
+            <p class="Code">myshape-&gt;GetProperty, N_ENTITIES=num_ent</p>
+            <p class="Code">ent = myshape-&gt;GetEntity(30)  ; Colorado is entity #30
+</p>
+            <p class="Code">p = polygon(*ent.vertices, fill_color='green', /data)</p>
+            <p class="Code">m1 = mapcontinents(color='blue', thick=2, /rivers, /hires)</p>
+            <p class="Code">myshape = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Open the cities Shapefile</p>
+            <p class="Code">myshape = IDLffShape('cities.shp')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the number of entities so we can parse through them</p>
+            <p class="Code">myshape-&gt;GetProperty, N_ENTITIES=num_ent</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the cities on the map of Colorado</p>
+            <p class="Code">for x=0, (num_ent-1) do begin</p>
+            <p class="Code_Indented">ent = myshape-&gt;GetEntity(x)</p>
+            <p class="Code_Indented">; Get city attribute</p>
+            <p class="Code_Indented">attr = myshape-&gt;GetAttributes(x)</p>
+            <p class="Code_Indented">; Plot the cities with a symbol, as well as the city name</p>
+            <p class="Code_Indented">sym = SYMBOL( ent.bounds[0], ent.bounds[1], 'star', /data, $</p>
+            <p class="Code_Indented2">/sym_filled, sym_color='red', sym_size = 2.5, label_font_size=14, $</p>
+            <p class="Code_Indented2">label_string=attr.attribute_0)</p>
+            <p class="Code">endfor</p>
+            <p class="Code">myshape = 0</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha10"></a>IDLffShape</h1>
+            <p>IDLffShape関数メソッドは、シェープファイルのオブジェクトを初期化し、新しいシェープファイルを作成するか、既存のファイルを開きます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLffShape([, <i>Filename</i>] [, <i>DBF_ONLY</i>=<i>value</i>] [, ENTITY_TYPE=<i>value</i>] [, /UPDATE])</p>
+            <h2 class="API">戻り値</h2>
+            <p>新しく作成したオブジェクトへのオブジェクト参照です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>開くシェープファイル（<code>.shp</code>）のフルパスとファイル名を含む、スカラの文字列です。このファイルが存在する場合は、ファイルが開かれます。ファイルが存在しない場合は、新しいシェープファイルのオブジェクトが作成されます。この引数を指定する場合、既存のファイルを開くのに<a href="#IDLffSha7">IDLffShape::Open</a>を使う必要はありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UPDATEキーワードを設定しない限り、ファイルを開いてアクセスするには、<code>.shp</code>、<code>.shx</code>、<code>.dbf</code>のファイルが同じディレクトリにある必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Filename</i>引数で指定した値は、IDLffShapeオブジェクトのFILENAMEプロパティの値の初期化に使われます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Property">DBF_ONLY</h3>
+            <p>シェープファイルのdBASEのテーブル（.<code>dbf</code>）の部分だけを開き、エンティティに関連するほかのすべてのファイルを閉じたままにするかどうかを示す、0以外の正の整数の値です。このプロパティには、次の2つの値を指定できます。</p>
+            <ul>
+                <li>1 - 既存の.<code>dbf</code>ファイルを開きます。</li>
+                <li>1より大きい値 - 新しい.<code>dbf</code>ファイルを作成します</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>.<code>dbf</code>ファイルを更新用に開くには、UPDATEキーワードが必要です。</p>
+            <h3 class="Property">ENTITY_TYPE</h3>
+            <p>このプロパティには、新しいシェープファイルのエンティティのタイプを表す整数を設定します。この設定は、新しいシェープファイルを作成するときにだけ使ってください。指定できる値については、上の<a href="#Entities">エンティティの表</a>を参照してください。</p>
+            <h3 class="Property">UPDATE</h3>
+            <p>このキーワードを設定すると、既存のファイルを読み込みと書き込みの両方のために開きます。デフォルトは読み取り専用です。ファイルが存在しない場合、このキーワードは無視され、新しいファイルが作成されて書き込み用に開かれます。</p>
+            <h1 class="ObjMethod"><a name="IDLffSha"></a>IDLffShape::AddAttribute</h1>
+            <p>IDLffShape::AddAttributeメソッドは、シェープファイルの属性の定義を作成します。実際の属性のデータを設定する前に、AddAttributeを呼び出す必要があります。属性について詳しくは、<a href="#Attribut">属性</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>新しい属性を定義できるのは、どの属性にも既存の値がないシェープファイルだけです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.AddAttribute, <i>Name</i>[, <i>Type</i>, <i>Width </i>] [, /DATE] [, /LOGICAL] [,&nbsp;PRECISION=<i>integer</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Name</h3>
+            <p>属性の名前を含む文字列を設定します。名前の値は10文字までです。10文字より長い名前は切り詰められます。</p>
+            <h3 class="Argument">Type</h3>
+            <p>属性に格納するデータタイプに対応する、IDLのタイプコードを設定します。有効なタイプは次のとおりです。</p>
+            <table class="TableStyle-Description" cellspacing="0" style="margin-left: 0;margin-right: auto;">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>コード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>タイプコード</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>32ビットのロングワード整数</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>倍精度浮動小数点数</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>文字列型</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>DATEキーワードまたはLOGICALキーワードを設定した場合、この引数は無視されます。</p>
+            <h3 class="Argument">Width</h3>
+            <p>データの値の幅を文字数で表す整数を設定します。指定できる値は次のとおりです。</p>
+            <table class="TableStyle-Description" cellspacing="0" style="margin-left: 0;margin-right: auto;">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>タイプコード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>定義</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>整数型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最大の数の桁数。注: 値は32ビット整数として返されるので、使える最大の値は–2147483648と2147483647で、最大の幅は11になります。この範囲外の整数を使う見込みがある場合は、代わりにDoubleのタイプとして格納してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>倍精度浮動小数点型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>小数点と小数点以下の桁数（PRECISIONキーワードを参照）を含む、桁の総数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>文字列型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>格納できる文字列の最大の長さ。これより長い文字列は切り詰められます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>DATEキーワードまたはLOGICALキーワードを設定した場合、この引数は無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>WidthとPRECISIONが、最大の値を格納するのに十分な大きさであることを確認してください。幅より大きい属性の値は、何も通知されずに切り詰められます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">DATE</h3>
+            <p>このキーワードを設定すると、「date」のタイプの属性を作成します。シェープファイルの中では、日付の値は長さ8の整数として格納され、YYYYMMDDの形式（例: 20240924）でなければなりません。このキーワードを設定した場合、<i>Type</i>引数と<i>Width</i>引数は無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#IDLffSha9">SetAttributes</a>で属性の値を書き込むときは、YYYYMMDDの形式の数だけを使ってください。正しくない数も（8文字まで）格納されますが、属性を読み込もうとするアプリケーションで誤って解釈されることがあります。</p>
+            <h3 class="Keyword">LOGICAL</h3>
+            <p>このキーワードを設定すると、「logical」のタイプの属性を作成します。シェープファイルの中では、論理値は「T」（真）または「F」（偽）の値を持つ1文字として格納されます。このキーワードを設定した場合、<i>Type</i>引数と<i>Width</i>引数は無視されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="#IDLffSha9">SetAttributes</a>で属性の値を書き込むときは、文字列「T」か「F」だけを使ってください。ほかの値は無視され、欠損値に設定されます。論理値を読み込むとき、論理値が欠損している場合は、「?」の文字として返されます。</p>
+            <h3 class="Keyword">PRECISION</h3>
+            <p>このキーワードには、小数点以下に含める桁数を設定します。デフォルトは8です。このキーワードは倍精度のフィールドでだけ有効で、ほかのタイプでは無視されます。</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha2"></a>IDLffShape::Cleanup</h1>
+            <p>IDLffShape::Cleanupプロシージャメソッドは、シェープファイルのオブジェクトの後始末をすべて行います。オブジェクトがアクセスしているシェープファイルが開いていて、ファイルが変更されている場合は、次のいずれかの条件を満たせば、新しい情報がファイルに書き込まれます。</p>
+            <ul>
+                <li>IDLffShape::OpenメソッドのUPDATEキーワードを使って、書き込みの権限付きでファイルを開いた</li>
+                <li>新しく作成したファイルで、まだ書き込まれていない。</li>
+            </ul>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>Obj_Destroyを呼び出す代わりに、オブジェクトへの最後の参照を削除することもできます。そうすると、IDLの自動のガベージコレクションによってCleanupが自動的に呼び出され、ファイルが閉じられます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.Cleanup</p>
+            <p class="Syntax">or</p>
+            <p class="Syntax">OBJ_DESTROY, <i>Obj</i></p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha3"></a>IDLffShape::Close</h1>
+            <p>IDLffShape::Closeプロシージャメソッドは、シェープファイルを閉じます。ファイルが変更されている場合、新しく作成したファイルであるか、UPDATEキーワードを使って書き込みの権限付きでファイルを開いていれば、ファイルはディスクにも書き込まれます。</p>
+            <p>書き込みの権限なしで（UPDATE=0で）ファイルを開いた場合は、ファイルは閉じられ、変更はすべて破棄されます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ほとんどの場合、Closeメソッドを直接呼び出す必要はありません。シェープファイルのオブジェクトを（Obj_Destroyで、またはガベージコレクションによって）破棄すると、Closeメソッドが自動的に呼び出されます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj.</i>Close</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha4"></a>IDLffShape::GetAttributes</h1>
+            <p>IDLffShape::GetAttributes関数メソッドは、シェープファイルから属性の値（または属性の構造体）を取得します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>.GetAttributes([<i>Index</i>] [,&nbsp;/ALL] [,&nbsp;/ATTRIBUTE_STRUCTURE] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>名前なし構造体の配列を返します。構造体について詳しくは、<a href="#Attribut">属性</a>を参照してください。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Index</h3>
+            <p>属性を取得するエンティティを指定する、ロング整数のスカラまたは配列です。0がシェープファイル内の最初のエンティティです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>Index</i>を指定せず、ALLキーワードも設定しない場合は、最初のエンティティ（0）の属性が返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ALL</h3>
+            <p>このキーワードを設定すると、すべてのエンティティの属性を含む、名前なし構造体の配列を返します。設定した場合、<i>Index</i>引数は無視されます。</p>
+            <h3 class="Keyword">ATTRIBUTE_STRUCTURE</h3>
+            <p>このキーワードを設定すると、値を入れて<a href="#IDLffSha9">IDLffShape::SetAttributes</a>に渡せる、空の属性の構造体を返します。</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha5"></a>IDLffShape::GetEntity</h1>
+            <p>IDLffShape::GetEntity関数メソッドは、シェープファイルから指定したエンティティを返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>.GetEntity([<i>Index</i>] [,&nbsp;/ALL] [,&nbsp;/ATTRIBUTES])</p>
+            <h2 class="API">戻り値</h2>
+            <p>1つ以上の{IDL_SHAPE_ENTITY}構造体を返します。構造体について詳しくは、<a href="#Entities">エンティティ</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>シェープファイルではエンティティを変更できないので、IDLffShape::GetEntityメソッドを使うたびに、そのエンティティをすでに読み込んでいても、エンティティはシェープファイルから直接読み込まれます。返された構造体の中のデータを変更しても、ファイルには影響しません。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Index</h3>
+            <p>取得するエンティティを指定する、整数のスカラまたは配列です（最初のエンティティは0）。ALLキーワードを設定した場合、この引数は無視されます。エンティティを指定せず、/ALLも設定しない場合は、最初のエンティティ（0）が返されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ALL</h3>
+            <p>このキーワードを設定すると、すべてのエンティティを取得します。このキーワードを設定した場合、<i>Index</i>引数は無視されます。</p>
+            <h3 class="Keyword">ATTRIBUTES</h3>
+            <p>このキーワードを設定すると、エンティティの構造体の中に属性の値を含めます。設定しない場合、エンティティの構造体のATTRIBUTESタグはヌルのポインタになります。</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha6"></a>IDLffShape::GetProperty</h1>
+            <p>IDLffShape::GetPropertyメソッドは、シェープファイルのオブジェクトのプロパティの値を返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj.</i>GetProperty [,&nbsp;<i>PROPERTY</i>=<i>variable</i>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Property">ATTRIBUTE_INFO</h3>
+            <p>各属性の属性の情報を含む、IDL_SHAPE_ATTRIBUTE構造体の配列です。この構造体には、次のフィールドがあります。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>NAME</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>属性の名前を含む文字列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>TYPE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>IDLのタイプコード。3（ロング整数）、5（倍精度）、7（文字列）のいずれか</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>WIDTH</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>属性の幅（文字数）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>PRECISION</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>属性の精度（Doubleでのみ有効）</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>この情報を取得するには、ファイルが開いている必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TYPEフィールドはIDLのタイプコードです。シェープファイルのタイプがStringまたはLogicalの属性は、どちらもIDLの文字列型（7）になります。シェープファイルのタイプがIntegerまたはDateの属性は、どちらもIDLのロング整数型（3）になります。シェープファイルのタイプを取得するには、ATTRIBUTE_TYPESプロパティを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>シェープファイルのIntegerのタイプは、特別な場合です。Integerのタイプの属性を返すときは、すべての属性の値を調べて、値が32ビット整数（–2147483648〜2147483647）に収まることを確認します。1つ以上の属性の値がこの範囲外の場合、属性は実際にはIDLのDOUBLE型として返されます。その後、これらの属性の値を新しいシェープファイルに書き出すと、タイプは自動的にDoubleになります。これはESRIの仕様に準拠しており、ほかのツールでもこれらのファイルを問題なく使えるはずです。</p>
+            <h3 class="Property">ATTRIBUTE_NAMES</h3>
+            <p>各属性の名前を含む文字列配列です。</p>
+            <h3 class="Property">ATTRIBUTE_TYPES</h3>
+            <p>各属性のシェープファイルのタイプを含む整数の配列です。指定できる値は次のとおりです。</p>
+            <table class="TableStyle-Description" cellspacing="0" style="margin-left: 0;margin-right: auto;">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>属性のタイプ</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">0</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">文字列型</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Integer number</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Double-precision number</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">3</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">Logical</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>Date</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらはシェープファイルの内部のタイプで、IDLのタイプコードではありません。たとえば、LogicalのタイプはIDLの文字列型として、DateはIDLのロング整数型として返されます。同様に、内部のタイプが「Integer number」でも、32ビット整数に収まらない属性の値は、実際にはIDLのDOUBLE型として返されます。これらのどの場合も、実際のタイプを取得するには、常にATTRIBUTE_TYPESプロパティを使ってください。</p>
+            <h3 class="Property">ENTITY_TYPE</h3>
+            <p>このプロパティを取得する場合、値は、シェープファイルのオブジェクトに含まれるエンティティのタイプコードを表す整数です。値が不明の場合、このメソッドは-1を返します。エンティティのタイプコードについて詳しくは、<a href="#Entities">エンティティ</a>を参照してください。</p>
+            <p>このプロパティを設定する場合、値は、新しいシェープファイルのエンティティのタイプを表す整数です。この設定は、新しいシェープファイルを作成するときにだけ使ってください。エンティティのタイプについて詳しくは、<a href="#Entities">エンティティ</a>を参照してください。</p>
+            <h3 class="Property">FILENAME</h3>
+            <p>現在のシェープファイルのオブジェクトにあるシェープファイルの、完全修飾のパス名を表す文字列です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FILENAMEは、<a href="#IDLffSha10">IDLffShape</a>の引数でのみ設定できます。</p>
+            <h3 class="Property">IS_OPEN</h3>
+            <p>シェープファイルの状態についての情報を表す整数の値です。次の値が返されます。</p>
+            <table style="caption-side: top;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ファイルは開いていない</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>ファイルは読み取り専用のモードで開いている</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>ファイルは更新のモードで開いている</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property">N_ATTRIBUTES</h3>
+            <p>シェープファイルのオブジェクトに関連付けられた属性の数を表す、ロングワード整数です。属性の数が不明の場合、このプロパティは0を返します。</p>
+            <h3 class="Property">N_ENTITIES</h3>
+            <p>シェープファイルのオブジェクトに含まれるエンティティの数を表す、ロングワード整数です。エンティティの数が不明の場合、このプロパティは0を返します。</p>
+            <h3 class="Property">N_RECORDS</h3>
+            <p>シェープファイルのdBASEのテーブル（.<code>dbf</code>）の部分にあるレコードの数を表す、ロングワード整数です。通常の動作モードでは、これはエンティティの数を取得することで得られます。ただし、DBF_ONLYのモードでは、エンティティのファイルが存在しません。</p>
+            <h3 class="Property">UPDATE</h3>
+            <p>ファイルが書き込み用に開いたかどうかを示すブール値です。このプロパティが真に設定されている場合、ファイルは書き込み用に開かれます。デフォルトは読み取り専用です。</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha7"></a>IDLffShape::Open</h1>
+            <p>IDLffShape::Open関数メソッドは、指定したシェープファイルを開きます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ほとんどの場合、Openメソッドを呼び出す必要はありません。代わりに、適切な引数とキーワードを指定して<a href="#IDLffSha10">IDLffShape</a>関数を呼び出してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj.</i>Open( <i>‘Filename’</i> [,&nbsp;/DBF_ONLY] [,&nbsp;ENTITY_TYPE=<i>’value’</i>] [,&nbsp;/UPDATE] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>ファイルを正常に読み込める場合は1を返します。ファイルを開けない場合は0を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>指定できる引数については、<a href="#IDLffSha10">IDLffShape</a>を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <p>指定できるキーワードについては、<a href="#IDLffSha10">IDLffShape</a>を参照してください。</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha8"></a>IDLffShape::PutEntity</h1>
+            <p>IDLffShape::PutEntityプロシージャメソッドは、シェープファイルにエンティティを挿入します。エンティティは、正しい構造体になっていなければなりません。構造体について詳しくは、<a href="#Entities">エンティティ</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>新しいエンティティのシェープのタイプは、シェープファイルに定義されているタイプと同じでなければなりません。シェープのタイプが一度も定義されていない（たとえば、作成時にENTITY_TYPEを設定していない）場合は、最初のPutEntityの呼び出しで、エンティティのデータからシェープのタイプが自動的に設定されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>シェープファイルに挿入できるのは、新しいエンティティだけです。既存のエンティティは更新できません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj.</i>PutEntity, <i>Data</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Data</h3>
+            <p>{IDL_SHAPE_ENTITY}構造体のスカラまたは配列です。エンティティは、常に末尾に隙間なく追加されます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <p>&nbsp;</p>
+            <h1 class="ObjMethod"><a name="IDLffSha9"></a>IDLffShape::SetAttributes</h1>
+            <p>IDLffShape::SetAttributesメソッドは、指定したエンティティの属性の値を設定します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Obj</i>.SetAttributes, <i>EntityIndex</i>, <i>AttributeNum</i>, <i>Value</i></p>
+            <p>または</p>
+            <p class="Syntax"><i>Obj</i>.SetAttributes, <i>EntityIndex</i>, <i>AttributeStruct</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">EntityIndex</h3>
+            <p>属性を設定するエンティティを指定する、整数のスカラまたは配列です。<i>Index</i>がスカラの場合は、<i>Value</i>または<i>AttributeStruct</i>で指定した属性の書き込みを開始するエンティティを指定します。<i>Index</i>が<i>Value</i>または<i>AttributeStruct</i>と同じ要素数の配列の場合、<i>Index</i>はエンティティのインデックスを指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>新しい属性を書き込むときは、エンティティ0から始めて、エンティティの順に隙間なく属性を書き込む必要があります。既存の属性を上書きするときは、エンティティの任意の順序で属性を書き込めます。</p>
+            <h3 class="Argument">AttributeNum</h3>
+            <p>設定する値の属性の番号を表す、スカラの整数です。この値は0〜<i>N</i>–1の範囲でなければなりません。<i>N</i>は、このシェープファイルの属性の数です。</p>
+            <h3 class="Argument">Value</h3>
+            <p><i>AttributeNum</i>がある場合、<i>Value</i>は属性の中のフィールドの値（または値の配列）です。値がその属性の正しいタイプでない場合は、タイプの変換が試みられます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><i>AttributeNum</i>と<i>Value</i>を使うと、エンティティのリストについて、特定の属性のすべての値を設定できます。</p>
+            <h3 class="Argument">AttributeStruct</h3>
+            <p>属性のテーブルのフィールドと一致するフィールドを持つ構造体（または構造体の配列）です。<i>AttributeStruct</i>が配列の場合は、<i>Index</i>で指定したエンティティのうち、<i>AttributeStruct</i>のサイズまでのものが設定されます。</p>
+            <p>このAttributeの構造体のタイプは、属性のテーブル用に内部で生成されるタイプと一致する必要があります。この構造体のコピーを取得するには、エンティティの属性を取得するか、<a href="#IDLffSha4">IDLffShape::GetAttributes</a>メソッドのATTRIBUTE_STRUCTUREキーワードを使って定義を取得します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><i>AttributeStruct</i>を使うと、エンティティのリストについて、すべての属性の値を設定できます。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <p>&nbsp;</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>N_RECORDSプロパティとDBF_ONLYプロパティを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">9.1</td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>DATEとLOGICALの属性のタイプのサポートを追加。ATTRIBUTE_TYPESプロパティを追加。DestroyEntityの説明を削除（ガベージコレクションにより不要）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">9.2</td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">シェープファイルを読み込むとき、属性の値が32ビット整数の範囲に収まらない場合は、Integerの属性をIDLのDOUBLE型として返すように変更</td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLffShape.html">https://www.nv5geospatialsoftware.com/docs/IDLffShape.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLffShape.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

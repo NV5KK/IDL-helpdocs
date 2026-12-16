@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLdbRecordset | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"DataMiner/API/IDLdbRecordset.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLdbRecordset.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLdbRecordset</h1>
+            <p>IDLdbRecordsetオブジェクトには、データベースのテーブル、またはSQLのクエリの結果が入ります。</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし</p>
+            <h2 class="API">作成</h2>
+            <p>レコードセットオブジェクトを作成するには、有効なデータベースオブジェクトが必要です。新しいレコードセットオブジェクトを作成するには、IDL DataMinerの次のコマンドを使います。</p>
+            <p><i>RSObj</i> = OBJ_NEW('IDLdbRecordset', <i>DBobj, </i>[,&nbsp;N_BUFFERS=<i>integer</i>] [,&nbsp;SQL=<i>string</i>&nbsp;|&nbsp;TABLE=<i>string</i>])</p>
+            <p>ここで、<i>DBobj</i>はデータベースオブジェクトのオブジェクト参照です。SQLプロパティとTABLEプロパティのいずれかを指定する必要があります。</p>
+            <h3>N_BUFFERS</h3>
+            <p>このキーワードには、データベースへの読み込み要求1回ごとに、高速にアクセスできるメモリ上の場所に格納するレコードの数を設定します。IDLdbRecordsetオブジェクトが、関連付けられたデータソースにレコードを要求すると、目的のレコードがデータソースから取り出され、レコードセットオブジェクトにキャッシュされます。データソースに目的のレコードを要求して転送する処理には、かなりの時間がかかることがあり、多数のレコードを要求する場合は、レコードへのアクセスの性能に影響します。この値を最適なレコード数に設定すると、IDLdbRecordset::MoveCursorの性能が大幅に向上し、IDL DataMiner全体の速度も上がります。大きな値は、MoveCursor(/NEXT)やMoveCursor(/PREVIOUS)の呼び出しで、大きなIDLdbRecordsetを順に処理する場合に特に便利です。DataMinerの呼び出しを繰り返して、対象のテーブル内に広く散らばったレコードを探す場合は、比較的小さな値が適していることがあります。デフォルト値は10レコードです。</p>
+            <p>データソースからレコードセットオブジェクトにレコードをまとめて転送すると、特にレコードに順にアクセスする場合に、性能が大幅に向上することがあります。N_BUFFERSキーワードを使うと、レコードセットが要求したときにDataMinerがデータソースから転送するレコードのブロックのサイズを変更できます。ブロック（バッファ）のサイズを大きくすると、レコードへのアクセスが大幅に速くなることがあります。アプリケーションに最も効率のよい設定を見つけるには、いろいろな値を試す必要があるかもしれません。</p>
+            <h3><a name="DM_Import_2289256752_1006453"></a>SQL</h3>
+            <p>データベースからレコードを選択する、有効なSQLステートメントを含む文字列です。このSQLステートメントには、戻り値を返すストアドプロシージャの呼び出しも使えます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SQLキーワードで、DBMSやODBCドライバが認識しないSQLステートメントの構文を使った場合、IDLはエラーを出します。DataMinerを使うプログラマがエラーを捕捉して処理しない限り、プログラムの実行は止まります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>SQLキーワードで、構文は正しいが、（参照するテーブルのすべてを除外したために）NULLのデータを返すSQLステートメントを使った場合、エラーは出ません（NO ERROR）。返されるオブジェクトは、有効なIDLのオブジェクトです。返されたオブジェクトが実際には「空」のレコードセットだったかどうかを調べるには、続けて次の呼び出しを行い、レコードセットを確認する必要があります。<br><br><code>result = RSObj-&gt;MoveCursor(/FIRST)</code><br><br><code>result eq 0</code>（または<code>result ne 1</code>）の場合、OBJ_NEWが返したレコードセットは空（またはNULL）のレコードセットです。</p>
+            <h3>TABLE</h3>
+            <p>データベース内のテーブルの名前を含む文字列です。このテーブルは、<i>RSObj</i>が参照するデータベースに含まれている必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>TABLEキーワードで存在しないテーブルを参照した場合、IDLはエラーを出します。DataMinerを使うプログラマがエラーを捕捉して処理しない限り、プログラムの実行は止まります。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。個々のプロパティについて詳しくは、<a href="#DM_Import_2289256752_1015130">IDLdbRecordsetのプロパティ</a>を参照してください。</p>
+            <ul>
+                <li><a href="#DM_Import_2289256752_1015141">CAN_MOVE_ABSOLUTE</a></li>
+                <li><a href="#DM_Import_2289256752_1015169">CAN_MOVE_FIRST</a></li>
+                <li><a href="#DM_Import_2289256752_1015197">CAN_MOVE_LAST</a></li>
+                <li><a href="#DM_Import_2289256752_1015225">CAN_MOVE_NEXT</a></li>
+                <li><a href="#DM_Import_2289256752_1015253">CAN_MOVE_PRIOR</a></li>
+                <li><a href="#DM_Import_2289256752_1015281">CAN_MOVE_RELATIVE</a></li>
+                <li><a href="#DM_Import_2289256752_1015309">FIELD_INFO</a></li>
+                <li><a href="#DM_Import_2289256752_1015354">GET_DATABASE</a></li>
+                <li><a href="#DM_Import_2289256752_1015382">IS_READONLY</a></li>
+                <li><a href="#DM_Import_2289256752_1015410">N_BUFFERS</a></li>
+                <li><a href="#DM_Import_2289256752_1015438">RECORDSET_SOURCE</a></li>
+            </ul>
+            <h2 class="API"><a name="DM_Import_2289256752_1015130"></a><a href="javascript:alert('[ /Dest /IDLDBRECORDSETPROPERTIES /DEST')"></a>IDLdbRecordsetのプロパティ</h2>
+            <p>IDLdbRecordsetオブジェクトには、スーパークラスから継承するプロパティのほかに、次のプロパティがあります。プロパティの表の「Get」の列が「Yes」のプロパティは、<a href="idldbrecordset__getprope.html">IDLdbRecordset::GetProperty</a>で取得できます。IDLdbRecordsetオブジェクトには、InitメソッドとSetPropertyメソッドはありません。</p>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015141"></a>CAN_MOVE_ABSOLUTE</h3>
+            <p>Trueの場合、レコードセットのカーソルを絶対レコード番号に移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015169"></a>CAN_MOVE_FIRST</h3>
+            <p>Trueの場合、レコードセットのカーソルを最初のレコードに移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015197"></a>CAN_MOVE_LAST</h3>
+            <p>Trueの場合、レコードセットのカーソルを最後のレコードに移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015225"></a>CAN_MOVE_NEXT</h3>
+            <p>Trueの場合、レコードセットのカーソルを次のレコードに移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015253"></a>CAN_MOVE_PRIOR</h3>
+            <p>Trueの場合、レコードセットのカーソルを前のレコードに移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015281"></a>CAN_MOVE_RELATIVE</h3>
+            <p>Trueの場合、レコードセットのカーソルを、現在のレコード番号からの相対的なレコード番号に移動できます。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015309"></a>FIELD_INFO</h3>
+            <p>結果セットのフィールドごとに1つずつある、フィールドの情報の構造体の配列です。フィールドの情報を使えるのは、現在のレコードセットがテーブルから生成された場合（つまり、レコードセットオブジェクトの作成時にTABLEプロパティを設定した場合）だけです。情報の構造体には、次のフィールドがあります（詳しくは、ODBCのマニュアルを参照してください）。</p>
+            <ul>
+                <li>TABLE_QUALIFIER: テーブルの修飾子</li>
+                <li>TABLE_OWNER: テーブルの所有者の名前</li>
+                <li>TABLE_NAME: テーブルの名前</li>
+                <li>FIELD_NAME: フィールドの名前</li>
+                <li>TYPE_NAME: データソースでのタイプ名</li>
+                <li>PRECISION: フィールドの精度</li>
+                <li>LENGTH: データの長さ（バイト単位）</li>
+                <li>SCALE: フィールドのスケール</li>
+                <li>IS_NULLABLE: フィールドにヌル値を入れられるかどうか</li>
+                <li>IS_AUTOINCREMENT: フィールドが自動インクリメントのフィールドかどうか</li>
+                <li>IS_CASE_SENSITIVE: フィールドの値で大文字と小文字を区別するかどうか</li>
+                <li>IS_UPDATABLE: フィールドを更新できるかどうか</li>
+                <li>IDL_TYPE: フィールドを対応付けるIDL DataMinerのタイプ</li>
+            </ul>
+            <p>フィールドが空で返された場合は、ドライバがその情報の問い合わせをサポートしていないことを示します。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>構造体の配列</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015354"></a>GET_DATABASE</h3>
+            <p>現在のレコードセットオブジェクトの作成時に使ったデータベースオブジェクトへのオブジェクト参照です。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>オブジェクト参照</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015382"></a>IS_READONLY</h3>
+            <p>Trueの場合、テーブルは読み取り専用です。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Boolean</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015410"></a>N_BUFFERS</h3>
+            <p>レコードセットに割り当てたバッファの数です。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>整数型</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Property"><a name="DM_Import_2289256752_1015438"></a>RECORDSET_SOURCE</h3>
+            <p>レコードセットの作成に使ったテーブル名またはSQLステートメントを含む文字列です。</p>
+            <table class="TableStyle-Property_Table" style="caption-side: top;" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p><b>プロパティのタイプ</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p><b>文字列型</b></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p><b>名前の文字列</b></p>
+                        </td>
+                        <td colspan="3" class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p><i>表示されない</i></p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Get:</b> Yes</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Set:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p><b>Init:</b> No</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p><b>Registered:</b> No</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="DM_Import_2289256752_1008365_PageTOC_IDLdbRecordset_"></a>メソッド</h2>
+            <ul>
+                <li><a href="idldbrecordset__addrecor.html">IDLdbRecordset::AddRecord</a></li>
+                <li><a href="idldbrecordset__cleanup.html">IDLdbRecordset::Cleanup</a></li>
+                <li><a href="idldbrecordset__currentr.html">IDLdbRecordset::CurrentRecord</a></li>
+                <li><a href="idldbrecordset__deletere.html">IDLdbRecordset::DeleteRecord</a></li>
+                <li><a href="idldbrecordset__getfield.html">IDLdbRecordset::GetField</a></li>
+                <li><a href="idldbrecordset__getprope.html">IDLdbRecordset::GetProperty</a></li>
+                <li><a href="idldbrecordset__getrecor.html">IDLdbRecordset::GetRecord</a></li>
+                <li><a href="idldbrecordset__init.html">IDLdbRecordset::Init</a></li>
+                <li><a href="idldbrecordset__movecurs.html">IDLdbRecordset::MoveCursor</a></li>
+                <li><a href="idldbrecordset__nfields.html">IDLdbRecordset::NFields</a></li>
+                <li><a href="idldbrecordset__setfield.html">IDLdbRecordset::SetField</a></li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLdbRecordset.html">https://www.nv5geospatialsoftware.com/docs/IDLdbRecordset.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLdbRecordset.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLAsyncSpawnTaskJob | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLAsync Classes/IDLAsyncSpawnTaskJob.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLAsyncSpawnTaskJob.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLAsyncSpawnTaskJob</h1>
+            <p>IDLAsyncSpawnTaskJobクラスは、基底クラスである<a href="idlasyncspawnjob.html">IDLAsyncSpawnJob</a>と<a href="idltaskjob.html">IDLTaskJob</a>の動作を組み合わせたものです。このクラスを使うと、リソースが空いたときにタスクエンジンで実行するIDLTaskを1つ指定できます。IDLTaskは複製してデハイドレートされ、STDINを通じてIDLTaskEngineに渡されるので、このジョブを作成する前に、IDLTaskの入力パラメータをすべて指定しておく必要があります。その後でタスクのパラメータの値を変更しても、このジョブが<a href="../docs/idltask/taskengine/runidlanalyticscommandline.html">IDLタスクエンジン</a>でタスクを実行するときには反映されません。IDLTaskEngineを起動すると、STDERRは一時ファイルにリダイレクトされます。このファイルは完了時に読み込まれて<a href="#STDERR">STDERR</a>プロパティに格納されるので、ジョブが失敗したときにタスクのエラーメッセージを確認できます。</p>
+            <h2 class="API">スーパークラス</h2>
+            <ul>
+                <li><a href="idlasyncspawnjob.html">IDLAsyncSpawnJob</a></li>
+                <li><a href="idltaskjob.html">IDLTaskJob</a></li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p class="Code">; Use S3 folder for a dataset covering Boulder, CO, taken April 4, 2017</p>
+            <p class="Code">folderUrl = 'https://s3-us-west-2.amazonaws.com/landsat-pds/L8/033/032/LC80330322017104LGN00'</p>
+            <p class="Code">; Dataset name is same as folder name, and is root of all files</p>
+            <p class="Code">datasetName = File_BaseName(folderUrl)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; List of suffixes to apply to dataset name for all files needed to</p>
+            <p class="Code">; comprise a full Landsat 8 dataset.  Band 8 is the panchromatic band,</p>
+            <p class="Code">; which is the largest, so start downloading it first.</p>
+            <p class="Code">suffixes = [ '_B8.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B1.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B2.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B3.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B4.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B5.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B6.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B7.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B9.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B10.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_B11.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_BQA.TIF', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'_MTL.txt' ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a folder in the temp folder for the local files</p>
+            <p class="Code">localFolder = FilePath(datasetName, /TMP)</p>
+            <p class="Code">if (~File_Test(localFolder)) then File_MkDir, localFolder</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; construct IDLAsyncJoin object to use for waiting on all jobs to complete</p>
+            <p class="Code">oJoin = IDLAsyncJoin()</p>
+            <p class="Code">; construct IDLAsyncQueue to manage parallel execution of jobs</p>
+            <p class="Code">oQueue = IDLAsyncQueue(CONCURRENCY=6)</p>
+            <p class="Code">; create object array to hold all jobs</p>
+            <p class="Code">jobs = ObjArr(N_Elements(suffixes))</p>
+            <p class="Code">; create task to be used by the jobs</p>
+            <p class="Code">task = IDLTask('Download_S3_URL')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; construct a unique job for each remote file to download</p>
+            <p class="Code">foreach suf, suffixes, i do begin</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; update task parameters to current file suffix</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;file = datasetName + suf</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;task.S3_URL = folderUrl + '/' + file</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;task.LOCAL_FILE = FilePath(file, ROOT=localFolder)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Construct IDLAsyncSpawnTaskJob that clones the task, passing in the join object.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;; Set the COMPILE keyword since the task uses PRO code not a save file.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;jobs[i] = IDLAsyncSpawnTaskJob(task, JOIN=oJoin, /COMPILE)</p>
+            <p class="Code">endforeach</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">tic</p>
+            <p class="Code">; submit all the jobs to the queue for execution</p>
+            <p class="Code">oQueue.SubmitJob, jobs</p>
+            <p class="Code">; wait for all jobs to be done</p>
+            <p class="Code">oJoin.WaitForJoin</p>
+            <p class="Code">toc</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLAsyncSpawnTaskJob(<i>Task</i> [, /COMPILE] [, JOIN=<i>IDLAsyncJoin</i>] [, WAIT=<i>Float</i>])</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Task</h3>
+            <p>このジョブが所有するスカラのIDLTaskオブジェクトです。Startが呼び出されると、IDLTaskEngineの中で実行されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">COMPILE (optional)</h3>
+            <p>IDLTaskEngineの呼び出しに「--compile」フラグを追加するかどうかを示す、省略可能なブール型のフラグを指定します。タスクでSAVEファイルではなくPROのコードを使う場合に使います。</p>
+            <h3 class="Keyword">JOIN (optional)</h3>
+            <p>処理のために<a href="idlasyncjob.html">IDLAsyncJob</a>基底クラスのInit()メソッドに渡される、<a href="idlasyncjoin.html">IDLAsyncJoin</a>オブジェクトを指定します。</p>
+            <h3 class="Keyword">WAIT (optional)</h3>
+            <p>処理のためにIDLAsyncSpawnJob::Initに渡す値を、秒単位で指定します。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li>IDLAsyncSpawnTaskJobは、<a href="idlasyncspawnjob.html#Methods">IDLAsyncSpawnJob</a>と<a href="idltaskjob.html#Methods">IDLTaskJob</a>のすべてのメソッドを継承します。</li>
+                <li>IDLAsyncSpawnTaskJob()</li>
+                <li><a href="#GetReturnValue">IDLAsyncSpawnTaskJob::GetReturnValue</a></li>
+                <li><a href="#OnDone">IDLAsyncSpawnTaskJob::OnDone</a></li>
+                <li><a href="#OnStart">IDLAsyncSpawnTaskJob::OnStart</a></li>
+            </ul>
+            <h2 class="API">プロパティ</h2>
+            <p>IDLAsyncSpawnTaskJobは、<a href="idlasyncspawnjob.html#Properties">IDLAsyncSpawnJob</a>と<a href="idltaskjob.html#Properties">IDLTaskJob</a>のすべてのプロパティを継承します。</p>
+            <h3 class="Property"><a name="STDERR"></a>STDERR</h3>
+            <p>起動した外部プロセスがSTDERRに書き込んだテキストのすべての行を含む<a href="list.html">リスト</a>です。</p>
+            <h1 class="ObjMethod"><a name="GetReturnValue"></a>IDLAsyncSpawnTaskJob::GetReturnValue</h1>
+            <p>IDLAsyncSpawnTaskJob::GetReturnValueメソッドは、IDLAsyncSpawnJobのメソッドをオーバーライドしたものです。このオーバーライドでは、STDERRにアクセスできるようになります。これは、IDLTaskEngineを起動したときにSTDERRをリダイレクトした一時ファイルから読み込んだ文字列のリストです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncSpawnJob.GetReturnValue, STDERR=<i>list</i>  [, Variables=<i>Value</i>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">STDERR</h3>
+            <p>外部アプリケーションのSTDERRから読み込んだ内容です。必要に応じて行の間に改行を挿入できるように、文字列のリストとして格納されます。</p>
+            <h3 class="Keyword">Variables</h3>
+            <p>基底クラスの<a href="idlasyncspawnjob.html#GetReturnValue">IDLAsyncSpawnJob</a>で取得できる名前付き変数です。</p>
+            <h1 class="ObjMethod"><a name="OnDone"></a>IDLAsyncSpawnTaskJob::OnDone</h1>
+            <p>IDLAsyncSpawnTaskJob::OnDoneメソッドは、Doneイベントハンドラがこのジョブの<a href="idlasyncjob.html">IDLAsyncJob</a>のコールバックとして呼び出すメソッドを、実装としてオーバーライドしたものです。基本的な処理の順序は次のとおりです。</p>
+            <ul>
+                <li><a href="idlasyncspawnjob.html#OnDone">IDLAsyncSpawnJob::OnDone</a>を呼び出して、パイプを確実に閉じ、終了状態を取得します。</li>
+                <li>STDERRをリダイレクトした一時ファイルが存在し、テキストが含まれているかどうかを確認します。</li>
+                <li>テキストがある場合は、それをSTDERRプロパティに読み込み、一時ファイルを削除します。</li>
+                <li>GetReturnValueを呼び出して、シリアライズした出力パラメータを取得します。</li>
+                <li>出力パラメータの値を再びハイドレートし、TASKプロパティを更新します。</li>
+            </ul>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncSpawnTaskJob.OnDone</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="OnStart"></a>IDLAsyncSpawnTaskJob::OnStart</h1>
+            <p>IDLAsyncSpawnTaskJob::OnStartメソッドは、StartイベントハンドラがこのジョブのIDLAsyncSpawnJobのコールバックとして呼び出すメソッドを、実装としてオーバーライドしたものです。このオーバーライドでは、タスクエンジンのプロセスがメインのIDLセッションと同じ環境設定の値を使うように、IDL_PATH環境変数を確実に設定します。基本的な処理の順序は次のとおりです。</p>
+            <ul>
+                <li>現在のIDL_PATH環境変数を保存しておきます。</li>
+                <li>IDL_PATH環境変数に、IDL_PATHの環境設定の値を設定します。</li>
+                <li>IDLAsyncSpawnJob::OnStartを呼び出して、タスクエンジンを起動します。</li>
+                <li>IDL_PATH環境変数を元の値に戻します。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>コードを含めるように<a href="../docs/creating-idl-programs/managing-idl-paths.html">IDLのパス</a>を更新する必要がある場合は、<code>!PATH</code>を直接変更するのではなく、<a href="pref_set.html">PREF_SET</a>を使ってIDL_PATHを設定してください。そうしないと、タスクエンジンはその変更を引き継ぎません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncSpawnJob.OnStart</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idlasyncspawnjob.html">IDLAsyncSpawnJob</a>, <a href="idlasyncjob.html">IDLAsyncJob</a>, <a href="idlasyncjoin.html">IDLAsyncJoin</a>, <a href="idltaskjob.html">IDLTaskJob</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncSpawnTaskJob.html">https://www.nv5geospatialsoftware.com/docs/IDLAsyncSpawnTaskJob.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncSpawnTaskJob.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

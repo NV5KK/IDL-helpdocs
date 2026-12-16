@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_Object::_overloadMethod | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Miscellaneous/IDL_Object_overloadMethod.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadMethod.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">IDL_Object::_overloadMethod</h1>
+            <p>IDL_Object::_overloadMethod関数メソッドを使うと、IDLのオブジェクトに動的なメソッドを作成できます。クラスに_overloadMethodを実装すると、ユーザはオブジェクト参照に対して任意のメソッド呼び出しを行えるようになります。このメソッド呼び出しでは、オブジェクトの現在の状態に応じて、異なるコードを実行させることができます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、演算子のオーバーロードを使わないオブジェクトのデフォルトの動作を再現するように作られています。そのため、IDL_Objectクラスを継承<i>する</i>が、このメソッドをオーバーライドしないオブジェクトクラスでは、オブジェクトに対して未知のメソッドを呼び出そうとするとエラーになります。</p>
+            <h2 class="API">例</h2>
+            <p>ほかのオブジェクトをラップして、任意のメソッドを呼び出せるようにするIDL_PROXYクラスを作成します。次のコードを<code>idl_proxy__define.pro</code>というファイルに保存します。</p>
+            <p class="Code">function IDL_Proxy::Init, objref</p>
+            <p class="Code_Indented">self.objref = objref</p>
+            <p class="Code_Indented">return, 1</p>
+            <p class="Code">end</p>
+            <p class="Code">function IDL_Proxy::_overloadMethod, method, arg1, arg2, _EXTRA=ex</p>
+            <p class="Code_Indented">if (ISA(ex)) then begin</p>
+            <p class="Code_Indented2">case N_PARAMS()-1 of</p>
+            <p class="Code_Indented2">1: result = CALL_METHOD(method, self.objref, arg1, _EXTRA=ex)</p>
+            <p class="Code_Indented2">2: result = CALL_METHOD(method, self.objref, arg1, arg2, _EXTRA=ex)</p>
+            <p class="Code_Indented2">endcase</p>
+            <p class="Code_Indented">endif else begin</p>
+            <p class="Code_Indented2">case N_PARAMS()-1 of</p>
+            <p class="Code_Indented2">1: result = CALL_METHOD(method, self.objref, arg1)</p>
+            <p class="Code_Indented2">2: result = CALL_METHOD(method, self.objref, arg1, arg2)</p>
+            <p class="Code_Indented2">endcase</p>
+            <p class="Code_Indented">endelse</p>
+            <p class="Code_Indented">return, result</p>
+            <p class="Code">end</p>
+            <p class="Code">pro IDL_Proxy__define</p>
+            <p class="Code_Indented">void = {IDL_Proxy, inherits IDL_Object, objref: OBJ_NEW()}</p>
+            <p class="Code">end</p>
+            <p>次のコードを実行して、IDLgrModelオブジェクトをラップし、そのオブジェクトに対して任意のメソッドを呼び出します。</p>
+            <p class="Code">COMPILE_OPT idl2</p>
+            <p class="Code">objref = IDLgrModel()</p>
+            <p class="Code">proxy = IDL_Proxy(objref)</p>
+            <p class="Code">PRINT, proxy.GetByName('foo')</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>かっこが配列のインデックスではなく関数呼び出しとして扱われるように、<a href="../ref/compile_opt.html">compile_opt idl2</a>を設定しておく必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p>ほとんどの場合、このメソッドは、オブジェクト参照に対してメソッド呼び出しを行ったときに、間接的に呼び出されます。明示的に呼び出す場合の構文は次のとおりです。</p>
+            <p class="Syntax"><i>Result = Obj</i>-&gt;[<a href="idl_object.html">IDL_Object</a>::]_overloadMethod( <i>Method</i>, <i>Arg1, Arg2, ..., Keyword1=..., Keyword2=...</i> )</p>
+            <h2 class="API">戻り値</h2>
+            <p>戻り値は、メソッドが返すことにした結果を含むIDLの変数です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Method</h3>
+            <p>オブジェクトに対して呼び出されたメソッドの名前を表す文字列です。</p>
+            <h3 class="Argument">Arg1...ArgN</h3>
+            <p>関数への入力の引数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">Keywords</h3>
+            <p>関数のキーワードの値です。</p>
+            <h2 class="API">ルーチンのシグネチャ</h2>
+            <p>オブジェクトクラスでこの関数メソッドをオーバーロードするには、次のシグネチャを持つメソッドを実装します。</p>
+            <p class="Code">FUNCTION class::_overloadMethod, <i>method</i>, <i>arg1, arg2, ..., Keyword1=...</i></p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 45px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.5</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idl_object_overloadfunction.html">IDL_Object::_overloadFunction</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadMethod.html">https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadMethod.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadMethod.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

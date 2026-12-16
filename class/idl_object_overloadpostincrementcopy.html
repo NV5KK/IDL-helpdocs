@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_Object::_overloadPostIncrementCopy | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Miscellaneous/IDL_Object_overloadPostIncrementCopy.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadPostIncrementCopy.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">IDL_Object::_overloadPostIncrementCopy</h1>
+            <p>IDL_Object::_overloadPostIncrementCopy関数メソッドは、<a href="../docs/creating-idl-programs/components-of-the-idl-language/mathematical_operators.html">インクリメント</a>（++）演算子または<a href="../docs/creating-idl-programs/components-of-the-idl-language/mathematical_operators.html">デクリメント</a>（––）演算子が代入ステートメントの一部として使われたときの動作を定義します。</p>
+            <p>インクリメント/デクリメント演算子には、前置インクリメント（++a）と後置インクリメント（a++）の2つの形式があります。インクリメント演算子を単独で使う場合は、動作に違いはありません。しかし、インクリメント演算子を代入の一部として使う場合は、動作に違いがあります。次に例を示します。</p>
+            <p class="Code">a = 5</p>
+            <p class="Code">b = ++a &nbsp;; both a and b will now have the value 6</p>
+            <p class="Code">b = a++ &nbsp;; b will have the value 6, while a becomes 7</p>
+            <p><i>a</i>が実際にはオーバーロードしたオブジェクトである場合、後置インクリメント演算子で問題が起こります。この場合、<i>a</i>が<i>b</i>に代入された後、<i>a</i>のオブジェクトクラスの<a href="idl_object_overloadplusplus.html">_overloadPlusPlus</a>メソッドが呼び出されて、<i>a</i>がインクリメントされます。しかし、<i>a</i>と<i>b</i>はどちらも同じオブジェクトを指しているので、<i>b</i>もインクリメントされてしまいます。</p>
+            <p>この問題を避けるには、<a href="idl_object_overloadplusplus.html">_overloadPlusPlus</a>メソッドまたは<a href="idl_object_overloadminusminus.html">_overloadMinusMinus</a>メソッドを実装するすべてのクラスで、_overloadPostIncrementCopyメソッドを実装します。_overloadPostIncrementCopyメソッドは、_overloadPlusPlusまたは_overloadMinusMinusの前に自動的に呼び出されます。このメソッドは、後置インクリメントによる代入が行われようとしているときにだけ呼び出されます。</p>
+            <p>メソッドの中では、<i>self</i>を返す（後置インクリメントの違いを気にしない場合）か、オブジェクトの<i>クローン</i>を作成して新しいオブジェクト参照を返します。クローンを作成し、オブジェクトのすべてのデータを確実にコピーするのは、作成するコードの役割です。</p>
+            <p>_overloadPostIncrementCopyメソッドを実装しない場合、デフォルトの動作では<i>self</i>のオブジェクト参照を返します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メソッド名に「Increment」という語が含まれていますが、このメソッドは、後置デクリメントによる代入（<code>b = a--</code>）を行うときにも呼び出されます。</p>
+            <h2 class="API">例</h2>
+            <p>このメソッドの実装例については、IDLのインストール先にあるファイル<code>lib/datatypes/biginteger__define.pro</code>の<a href="../ref/biginteger.html">BigInteger</a>クラスを参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p>ほとんどの場合、このメソッドは、後置インクリメント（またはデクリメント）による代入の一部として、間接的に呼び出されます。明示的に呼び出す場合の構文は次のとおりです。</p>
+            <p class="Syntax"><i>Result = Obj</i>-&gt;[<a href="idl_object.html">IDL_Object</a>::]_overloadPostIncrementCopy( )</p>
+            <h2 class="API">戻り値</h2>
+            <p>戻り値は、<i>self</i>か、<i>self</i>のクローンのいずれかのオブジェクト参照にします。<br></p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">ルーチンのシグネチャ</h2>
+            <p>オブジェクトクラスでこのメソッドをオーバーロードするには、次のシグネチャを持つメソッドを実装します。</p>
+            <p class="Code">FUNCTION class::_overloadPostIncrementCopy</p>
+            <p>この関数の戻り値は、新しいオブジェクト参照にします。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 45px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.4.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idl_object_overloadminusminus.html">IDL_Object::_overloadMinusMinus</a>、<a href="idl_object_overloadplusplus.html">IDL_Object::_overloadPlusPlus</a>、<a href="../docs/creating-idl-programs/components-of-the-idl-language/mathematical_operators.html">数学演算子</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadPostIncrementCopy.html">https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadPostIncrementCopy.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_Object_overloadPostIncrementCopy.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLAsyncBridgeJob | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLAsync Classes/IDLAsyncBridgeJob.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeJob.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLAsyncBridgeJob</h1>
+            <p>IDLAsyncBridgeJobクラスは、将来のある時点で<a href="idl_idlbridge.html">IDL_IDLBridge</a>の中で行う作業の単位を表します。このクラスを使うと、このジョブを実行するときにブリッジの中で実行するIDLのコマンドを1つ指定できます。また、ブリッジを最初に初期化するときにブリッジの中で実行するIDLのコマンドも、必要に応じて指定できます。これらを<a href="idlasyncqueue.html">IDLAsyncQueue</a>に送ると、リソースが空いたときに実行されます。</p>
+            <h2 class="API">スーパークラス</h2>
+            <ul>
+                <li><a href="idlasyncjob.html">IDLAsyncJob</a></li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p class="Code">; Download a few 'images of the day' from eoimages.gsfc.nasa.gov</p>
+            <p class="Code">mainURL = 'https://eoimages.gsfc.nasa.gov/images/imagerecords/149000/'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; List of files to download</p>
+            <p class="Code">files = [ '149538/cropsfranceground_gedi_2019_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149554/antarctic_meteorites_2022_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149502/salardeuyuni_tmo_202250_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149518/northatlantic_alan_04_lrg.jpg' ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a folder in the temp folder for the local files</p>
+            <p class="Code">localFolder = FilePath(datasetName, /TMP)</p>
+            <p class="Code">if (~File_Test(localFolder)) then File_MkDir, localFolder</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; construct IDLAsyncJoin object to use for waiting on all jobs to complete</p>
+            <p class="Code">oJoin = IDLAsyncJoin()</p>
+            <p class="Code">; construct IDLAsyncQueue to manage parallel execution of jobs</p>
+            <p class="Code">oQueue = IDLAsyncQueue(CONCURRENCY=6)</p>
+            <p class="Code">; create object array to hold all jobs</p>
+            <p class="Code">jobs = ObjArr(N_Elements(files))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define compound command to execute in the bridge.</p>
+            <p class="Code">; This command creates an IDLnetURL object, then calls its Get() method,</p>
+            <p class="Code">; passing in the remote URL and local filename to use.  The command must</p>
+            <p class="Code">; also delete the IDLnetURL variable to avoid an error when the</p>
+            <p class="Code">; IDLAsyncBridgeJob tries to call IDL_IDLBridge::GetVar() on an object</p>
+            <p class="Code">; variable.</p>
+            <p class="Code">; An alternate command that works using a procedure is:</p>
+            <p class="Code">;   bridgeCmd = 'download_S3_URL, S3_URL=s3Url, LOCAL_FILE=localFile'</p>
+            <p class="Code">bridgeCmd = 'u = IDLnetURL() &amp; !null = u.Get(URL=s3Url, FILE=localFile) &amp; Obj_Destroy, u &amp; delvar, u'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; construct a unique job for each remote file to download</p>
+            <p class="Code">foreach file, files, i do begin</p>
+            <p class="Code">&nbsp;&nbsp;remote = mainURL + file</p>
+            <p class="Code">&nbsp;&nbsp;local = FilePath(File_Basename(file), ROOT=localFolder)</p>
+            <p class="Code">&nbsp;&nbsp;; construct IDLAsyncBridgeJob to execute compound command,</p>
+            <p class="Code">&nbsp;&nbsp;; passing in required variables and join object</p>
+            <p class="Code">&nbsp;&nbsp;jobs[i] = IDLAsyncBridgeJob(bridgeCmd, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;s3Url=remote, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;localFile=local, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;JOIN=oJoin)</p>
+            <p class="Code">endforeach</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; submit all the jobs to the queue for execution</p>
+            <p class="Code">oQueue.SubmitJob, jobs</p>
+            <p class="Code">; wait for all jobs to be done</p>
+            <p class="Code">oJoin.WaitForJoin</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLAsyncBridgeJob(<i>Command</i> [, JOIN=<i>IDLAsyncJoin</i>] [, Variables=<i>Value</i>])</p>
+            <p class="Syntax">You can pass in one or more input variables to the bridge before executing COMMAND. The keyword used will be the name of the variable in the bridge. Note that objects must be dehydrated before passing in here, as <a href="idl_idlbridge.html#IDL_IDLB10">IDL_IDLBridge::SetVar</a> will not handle them correctly.</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Command</h3>
+            <p><a href="#COMMAND">COMMAND</a>プロパティに使う値です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">JOIN (optional)</h3>
+            <p>処理のためにIDLAsyncJob基底クラスのInit()メソッドに渡される、<a href="idlasyncjoin.html">IDLAsyncJoin</a>オブジェクトです。</p>
+            <p>&nbsp;</p>
+            <p>ブリッジに送る変数の名前を使って、キーワードを指定します。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li>IDLAsyncBridgeJobは、<a href="idlasyncjob.html#Methods">IDLAsyncJob</a>のすべてのメソッドを継承します。</li>
+                <li>IDLAsyncBridgeJob()</li>
+                <li><a href="#GetReturnValue">IDLAsyncBridgeJob::GetReturnValue</a></li>
+                <li><a href="#OnStart">IDLAsyncBridgeJob::OnStart</a></li>
+            </ul>
+            <h2 class="API"><a name="Properties"></a>プロパティ</h2>
+            <p>IDLAsyncBridgeJobは、<a href="idlasyncjob.html#Properties">IDLAsyncJob</a>のすべてのプロパティを継承します。</p>
+            <h3 class="Property"><a name="COMMAND"></a>COMMAND (Get, Init)</h3>
+            <p>このジョブを実行するときにブリッジの中で実行する、IDLのコードのスカラの文字列です。<a href="idl_idlbridge.html#IDL_IDLB8">IDL_IDLBridge::GetVar</a>はオブジェクトを正しく扱えないので、コマンドでオブジェクトを作成しないようにしてください。出力のオブジェクトはデハイドレートしてシリアライズするか、<a href="delvar.html">DELVAR</a>を使って削除します。</p>
+            <h3 class="Property">INIT_COMMAND (optional)</h3>
+            <p>ブリッジを初期化するときにブリッジの中で実行する、IDLのコードのスカラの文字列です。</p>
+            <h1 class="ObjMethod"><a name="GetReturnValue"></a>IDLAsyncBridgeJob::GetReturnValue</h1>
+            <p>IDLAsyncBridgeJob::GetReturnValueメソッドは、IDLAsyncJobのインターフェイスのメソッドをオーバーライドしたものです。このプロシージャは、リモートの作業の実行が終わった後で、ブリッジから1つ以上の名前付き変数を取り出します。<a href="idl_idlbridge.html#IDL_IDLB8">IDL_IDLBridge::GetVar</a>はオブジェクトを正しく扱えないので、リモートのオブジェクトは、ここで要求する前にデハイドレートしておく必要があることに注意してください。変数名が不明な場合や、ジョブの実行が正常に完了していない場合は、このメソッドに渡した値は変わりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncBridgeJob.GetReturnValue [, Variables=<i>Value</i>]</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>ブリッジから取り出す変数の名前を使って、キーワードを指定します。</p>
+            <h3 class="Keyword">ERROR</h3>
+            <p>ジョブが失敗した場合、これにはブリッジの中でCOMMANDを実行したときに生成されたエラーメッセージが入ります。</p>
+            <p>ジョブが成功した場合、これは空の文字列になります。ただし、COMMANDによってブリッジの中にERROR変数が生成された場合は、その値が入ります。</p>
+            <h1 class="ObjMethod"><a name="OnStart"></a>IDLAsyncBridgeJob::OnStart</h1>
+            <p>IDLAsyncBridgeJob::OnStartメソッドは、StartイベントハンドラがこのジョブのIDLAsyncJobのコールバックとして呼び出すメソッドを、実装としてオーバーライドしたものです。基本的な処理の順序は次のとおりです。</p>
+            <ul>
+                <li>IDL_IDLBridgeを作成します。</li>
+                <li>INIT_COMMANDが設定されている場合は、それを指定して<a href="idl_idlbridge.html#IDL_IDLB6">IDL_IDLBridge::Execute</a>を呼び出します。</li>
+                <li>Init()にキーワードとして渡された変数を順に処理し、それぞれに対して<a href="idl_idlbridge.html#IDL_IDLB10">IDL_IDLBridge::SetVar</a>を呼び出します。</li>
+                <li>ブリッジのイベントのコールバックを設定します。</li>
+                <li>COMMANDを指定してIDL_IDLBridge::Executeを呼び出します。</li>
+                <li>ブリッジのイベントを処理して、自身のOnDoneコールバックを呼び出します。</li>
+                <li>ブリッジがCOMMANDの実行に成功すると、作成時にこのオブジェクトに渡されなかったすべてのリモートの変数がブリッジから取り出され、ブリッジは使っていたライセンスを解放するために破棄されます。IDL_IDLBridge::GetVarはオブジェクトを正しく扱えないので、これらのリモートの変数はオブジェクトであってはなりません。</li>
+            </ul>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncBridgeJob.OnStart</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idlasyncjob.html">IDLAsyncJob</a>, <a href="idlasyncjoin.html">IDLAsyncJoin</a>, <a href="idlasyncqueue.html">IDLAsyncQueue</a>, <a href="idl_idlbridge.html">IDL_IDLBridge</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeJob.html">https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeJob.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeJob.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

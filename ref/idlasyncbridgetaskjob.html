@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLAsyncBridgeTaskJob | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLAsync Classes/IDLAsyncBridgeTaskJob.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeTaskJob.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLAsyncBridgeTaskJob</h1>
+            <p>IDLAsyncBridgeTaskJobクラスは、基底クラスである<a href="idlasyncbridgejob.html">IDLAsyncBridgeJob</a>と<a href="idltaskjob.html">IDLTaskJob</a>の動作を組み合わせたものです。このクラスを使うと、リソースが空いたときに<a href="idl_idlbridge.html">IDL_IDLBridge</a>の中で実行する<a href="../docs/idltask/idltask.html">IDLTask</a>を1つ指定できます。IDLTaskは複製してデハイドレートされ、<a href="idl_idlbridge.html#IDL_IDLB9">IDL_IDLBridge::SetVar</a>でブリッジに渡されるので、このジョブを作成する前に、IDLTaskの入力パラメータをすべて指定しておく必要があります。</p>
+            <h2 class="API">スーパークラス</h2>
+            <ul>
+                <li><a href="idlasyncbridgejob.html">IDLAsyncBridgeJob</a></li>
+                <li><a href="idltaskjob.html">IDLTaskJob</a></li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p class="Code">; Download a few 'images of the day' from eoimages.gsfc.nasa.gov</p>
+            <p class="Code">mainURL = 'https://eoimages.gsfc.nasa.gov/images/imagerecords/149000/'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; List of files to download</p>
+            <p class="Code">files = [ '149538/cropsfranceground_gedi_2019_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149554/antarctic_meteorites_2022_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149502/salardeuyuni_tmo_202250_lrg.jpg', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'149518/northatlantic_alan_04_lrg.jpg' ]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; create a folder in the temp folder for the local files</p>
+            <p class="Code">localFolder = FilePath(datasetName, /TMP)</p>
+            <p class="Code">if (~File_Test(localFolder)) then File_MkDir, localFolder</p>
+            <p class="Code">; construct IDLAsyncJoin object to use for waiting on all jobs to complete</p>
+            <p class="Code">oJoin = IDLAsyncJoin()</p>
+            <p class="Code">; construct IDLAsyncQueue to manage parallel execution of jobs</p>
+            <p class="Code">oQueue = IDLAsyncQueue(CONCURRENCY=2)</p>
+            <p class="Code">; create object array to hold all jobs</p>
+            <p class="Code">jobs = ObjArr(N_Elements(files))</p>
+            <p class="Code">; create task to be used by the jobs</p>
+            <p class="Code">task = IDLTask('Download_S3_URL')</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; construct a unique job for each remote file to download</p>
+            <p class="Code">foreach file, files, i do begin</p>
+            <p class="Code">&nbsp;&nbsp;; update task parameters to current file suffix</p>
+            <p class="Code">&nbsp;&nbsp;task.S3_URL = mainURL + file</p>
+            <p class="Code">&nbsp;&nbsp;task.LOCAL_FILE = FilePath(File_Basename(file), ROOT=localFolder)</p>
+            <p class="Code">&nbsp;&nbsp;; construct IDLAsyncBridgeTaskJob that clones the task,</p>
+            <p class="Code">&nbsp;&nbsp;; passing in the join object</p>
+            <p class="Code">&nbsp;&nbsp;jobs[i] = IDLAsyncBridgeTaskJob(task, JOIN=oJoin)</p>
+            <p class="Code">endforeach</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; submit all the jobs to the queue for execution</p>
+            <p class="Code">oQueue.SubmitJob, jobs</p>
+            <p class="Code">; wait for all jobs to be done</p>
+            <p class="Code">oJoin.WaitForJoin</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLAsyncBridgeTaskJob(<i>Task</i> [, INIT_COMMAND=<i>String</i>] [, JOIN=<i>IDLAsyncJoin</i>])</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Task</h3>
+            <p>このジョブが所有するスカラのIDLTaskオブジェクトです。Startが呼び出されると、IDL_IDLBridgeの中で実行されます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">INIT_COMMAND (optional)</h3>
+            <p>ブリッジを初期化するときにブリッジの中で実行する、IDLのコードのスカラの文字列です。</p>
+            <h3 class="Keyword">JOIN (optional)</h3>
+            <p>処理のために<a href="idlasyncjob.html">IDLAsyncJob</a>基底クラスのInit()メソッドに渡される、<a href="idlasyncjoin.html">IDLAsyncJoin</a>オブジェクトです。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li>IDLAsyncBridgeTaskJobは、<a href="idlasyncbridgejob.html">IDLAsyncBridgeJob</a>と<a href="idltaskjob.html">IDLTaskJob</a>のすべてのメソッドを継承します。</li>
+                <li>IDLAsyncBridgeTaskJob()</li>
+                <li><a href="#OnDone">IDLAsyncBridgeTaskJob::OnDone</a></li>
+            </ul>
+            <h2 class="API">プロパティ</h2>
+            <p>IDLAsyncBridgeTaskJobは、<a href="idlasyncbridgejob.html#Properties">IDLAsyncBridgeJob</a>と<a href="idltaskjob.html#Properties">IDLTaskJob</a>のすべてのプロパティを継承します。</p>
+            <h1 class="ObjMethod"><a name="OnDone"></a>IDLAsyncBridgeTaskJob::OnDone</h1>
+            <p>IDLAsyncBridgeTaskJob::OnDoneメソッドは、Doneイベントハンドラがこのジョブの<a href="idlasyncjob.html">IDLAsyncJob</a>のコールバックとして呼び出すメソッドを、実装としてオーバーライドしたものです。基本的な処理の順序は次のとおりです。</p>
+            <ul>
+                <li>GetReturnValueを呼び出して、実行したタスクをデハイドレートした形式を取得します。</li>
+                <li>タスクを再びハイドレートします。</li>
+                <li>UpdateTaskを呼び出して、更新したタスクを保存します。</li>
+                <li><a href="idlasyncjob.html#OnDone">IDLAsyncJob::OnDone</a>を呼び出します。</li>
+            </ul>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IDLAsyncBridgeTaskJob.OnDone</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idlasyncbridgejob.html">IDLAsyncBridgeJob</a>, <a href="idlasyncjob.html">IDLAsyncJob</a>, <a href="idlasyncjoin.html">IDLAsyncJoin</a>, <a href="idltaskjob.html">IDLTaskJob</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeTaskJob.html">https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeTaskJob.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLAsyncBridgeTaskJob.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

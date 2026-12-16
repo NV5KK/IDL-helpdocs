@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLanROIGroup::ComputeMesh | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Analysis/IDLanROIGroup__ComputeMe.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLanROIGroup__ComputeMe.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">IDLanROIGroup::ComputeMesh</h1>
+            <p>IDLanROIGroup::ComputeMesh関数メソッドは、このグループに含まれる領域の積み重ねから、三角形分割したサーフェスのメッシュを作成します。必要に応じて、ふたを付けることもできます。</p>
+            <p>含まれる領域は凹形でもかまいません。ただし、次の条件のいずれかに当てはまる場合、このメソッドは失敗します。領域のグループに含まれる領域が2つ未満の場合。</p>
+            <ul>
+                <li>含まれる領域のTYPEプロパティが0（点）または1（パス）の場合。</li>
+                <li>含まれる領域のいずれかが単純でない（つまり、自己交差している）場合。</li>
+                <li>領域のグループに内部領域（穴）が含まれる場合。</li>
+                <li>同じ平面上に複数の領域がある（つまり、領域のグループに分岐がある）場合。</li>
+            </ul>
+            <p>各領域の組は周囲長で正規化され、各輪郭に沿った正規化した進み具合をそろえながら、輪郭を並行してたどることで、三角形分割が計算されます。返される三角形分割では、メッシュの表面積が最小になります。出力では、各頂点は1回だけ現れます。得られる多角形のメッシュは中身の詰まった立体で、法線は右手の法則で計算されて外側を向きます。ふたを付けるように指定した場合は、一番上と一番下の領域、またはスライス間のすき間の両側の領域に対して、<a href="idlgrtessellator.html">IDLgrTessellator</a>を使ってふたが計算されます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>-&gt;[<a href="idlanroigroup.html">IDLanROIGroup</a>::]ComputeMesh( <i>Vertices</i>, <i>Conn</i> [,&nbsp;<a href="#objects_an_3393474575_1004551">CAPPED</a>={&nbsp;0&nbsp;|&nbsp;1&nbsp;|&nbsp;2}] [,&nbsp;<a href="#objects_an_3393474575_1004556">SURFACE_AREA</a>=<i>variable</i>]&nbsp;)</p>
+            <h2 class="API">戻り値</h2>
+            <h3>結果</h3>
+            <p>この関数メソッドの戻り値は、サーフェスのメッシュの三角形分割に成功した場合は生成された三角形の数、失敗した場合は0です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Vertices </h3>
+            <p>出力の、頂点の[3, n]の配列です。グループ内のすべての領域が単精度の頂点で定義されている（DOUBLEプロパティが0）場合、IDLは単精度浮動小数点数の配列を返します。それ以外の場合、つまりグループ内のいずれかの領域が倍精度の頂点で定義されている（DOUBLEプロパティが0以外）場合、IDLは倍精度浮動小数点数の配列を返します。</p>
+            <h3 class="Argument">Conn </h3>
+            <p>出力の、多角形のメッシュの接続性の配列です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="objects_an_3393474575_1004551"></a><a name="objects_an_3393474575_1004551_Keywords_IDLanROIGroup"></a>CAPPED </h3>
+            <p>このキーワードには、（反時計回りの規則で選ばれる）一番上または一番下の領域、またはスライス間のすき間の両側の領域で、平らなふたを計算するかどうかを示す値を設定します。このキーワードの値は、次に示す値のビット単位のORです。たとえば、一番上と一番下の領域だけにふたを付けるには、CAPPEDキーワードを3に設定します。デフォルトは0（ふたなし）です。</p>
+            <ul>
+                <li>0 = ふたなし</li>
+                <li>1 = 一番上の領域にふたを付ける</li>
+                <li>2 = 一番下の領域にふたを付ける</li>
+            </ul>
+            <h3 class="Keyword"><a name="objects_an_3393474575_1004556"></a><a name="objects_an_3393474575_1004556_Keywords_IDLanROIGroup"></a>SURFACE_AREA </h3>
+            <p>このキーワードには名前付き変数を設定します。戻ったとき、この変数には、計算した三角形分割の全体の表面積が格納されます。この値は、三角形分割の計算で最小化されたものです。IDLは、この値を倍精度浮動小数点数の変数で返します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLanROIGroup__ComputeMe.html">https://www.nv5geospatialsoftware.com/docs/IDLanROIGroup__ComputeMe.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLanROIGroup__ComputeMe.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

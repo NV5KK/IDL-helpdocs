@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrShader | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrShader.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrShader.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLgrShader</h1>
+            <p><i>シェーダオブジェクト</i>を使うと、最近の一部のグラフィックスカードで利用できる、ハードウェアによる処理能力を使えます。これにより、計算の負荷が高い画像処理を、適切なグラフィックスカードのGPU（Graphics Processing Unit）に任せられ、性能と対話性が大幅に向上します。シェーダのプログラムでは、画像のフィルタ処理、複雑な照明とシェーディングの計算、複数のテクスチャの対話的な合成、オブジェクトの頂点のアニメーション、またはこれらの任意の組み合わせを行えます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLgrImageの<a href="idlgrimage_properties.html#objects_gr_2157407275_1665804">RENDER_METHOD</a>=1（画像をテクスチャマッピングした多角形としてレンダリング<i>しない</i>）を設定すると、ソフトウェアによる代替処理を含め、シェーダのすべての機能が無効になります。</p>
+            <h2 class="API">OpenGLでの画像データからテクスチャデータへの変換</h2>
+            <p>シェーダのプログラムを書く前に、OpenGLが高精度の画像をテクスチャマップにどのように変換するかを理解しておくことが重要です。どの形式に対応するかは、最終的にはグラフィックスカードのベンダが決めます。IDLgrImageの<a href="idlgrimage_properties.html#objects_gr_2157407275_1801217">INTERNAL_DATA_TYPE</a>プロパティを使って、テクスチャをどの形式で格納したいかをOpenGLに伝えます。次の表に、OpenGLの型とINTERNAL_DATA_TYPEプロパティの値の関係を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>OpenGL</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>INTERNAL_DATA_TYPEの設定</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RGBA8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>チャンネルあたり8ビットの符号なしバイト。広く対応しています</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>RGBA16F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>符号1ビット、指数部5ビット、仮数部10ビットの16ビットの浮動小数点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>RGBA32F</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>標準のIEEEの浮動小数点形式である、32ビットの浮動小数点</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>IDLgrImageは、BYTE、UINT、INT、FLOATの型のデータを受け付けます。テクスチャマップを作成するときに、IDLgrImageのデータは<a href="idlgrimage_properties.html#objects_gr_2157407275_1801217">INTERNAL_DATA_TYPE</a>で指定した型に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>画像データが浮動小数点の場合は、フラグメントシェーダで<code>gl_FragColor</code>に書き込む前に0.0〜1.0の範囲に拡大縮小するか、IDLgrImageに設定する前に0.0〜1.0の範囲に拡大縮小する必要があります。</p>
+            <p>INTERNAL_DATA_TYPEを浮動小数点（INTERNAL_DATA_TYPEが2または3）に設定した場合、OpenGLは画像データを次のように変換します。ここで、<i>c</i>は変換する色の成分です。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                
+                <col class="TableStyle-Description-Column-Column1">
+                
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>画像データのデータタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>浮動小数点への変換</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>BYTE</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>c</i>/(2<sup>8</sup>-1)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>UINT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p><i>c</i>/(2<sup>16</sup>-1)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>INT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>(2<i>c</i>+1)/(2<sup>16</sup>-1)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>FLOAT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p><i>c</i>
+                            </p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>INTERNAL_DATA_TYPEが1（8ビットの符号なしバイト）の場合、画像データは符号なしバイトに拡大縮小されます。これは、型の範囲全体（たとえば0〜65535）から符号なしバイト（0〜255）への線形のBYTSCLに相当します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デフォルトのINTERNAL_DATA_TYPEの0では、画像データを拡大縮小せずにバイトに変換して、以前のバージョンとの互換性を保ちます。</p>
+            <p>変換のときにデータが失われないように、画像データを保持するのに十分な精度を持つ内部のデータタイプを選んでください。たとえば、0〜65535の範囲全体を使う16ビットのUINTの画像で、INTERNAL_DATA_TYPEを2（16ビットの浮動小数点）に設定すると、画像は0.0〜1.0の範囲に変換されますが、精度が一部失われます（16ビットの浮動小数点の仮数部は10ビットしかないため）。より高い精度が必要な場合は、INTERNAL_DATA_TYPEを3（32ビットの浮動小数点）に設定します。ただし、カードによっては精度を高くすると性能が下がる場合があり、32ビットの浮動小数点を要求すると、確実により多くのメモリが必要になります。</p>
+            <p>画像をテクスチャマップに変換すると、シェーダでサンプリングできます。GLSLのプロシージャ<code>texture2D</code>は、サンプリングしたテクセルを浮動小数点（0.0〜1.0）で返します。そのため、INTERNAL_DATA_TYPEが1（符号なしバイト）の場合、テクセルは返される前に、<i>c</i>/(2<sup>8</sup> - 1)を使って浮動小数点に変換されます。</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし</p>
+            <h2 class="API">作成</h2>
+            <p><a href="idlgrshader__init.html">IDLgrShader::Init</a>を参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。個々のプロパティについて詳しくは、<a href="idlgrshader_properties.html#objects_gr_2157407275_1794432">IDLgrShaderのプロパティ</a>を参照してください。</p>
+            <ul>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1807662">CACHE_RESULT</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1794789">FORCE_FILTER</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1812474">FRAGMENT_PROGRAM_FILENAME</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1794830">FRAGMENT_PROGRAM_STRING</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1807807">OUTPUT_DATA_TYPE</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1794920">VERTEX_PROGRAM_FILENAME</a></li>
+                <li><a href="idlgrshader_properties.html#objects_gr_2157407275_1794890">VERTEX_PROGRAM_STRING</a></li>
+            </ul>
+            <p>また、このクラスのオブジェクトは、このクラスのすべてのスーパークラス（あれば）のプロパティを継承します。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1795196"></a>メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="idlgrshader__cleanup.html">IDLgrShader::Cleanup</a></li>
+                <li><a href="idlgrshader__filter.html">IDLgrShader::Filter</a></li>
+                <li><a href="idlgrshader__getproperty.html">IDLgrShader::GetProperty</a></li>
+                <li><a href="idlgrshader__getuniformv.html">IDLgrShader::GetUniformVariable</a></li>
+                <li><a href="idlgrshader__init.html">IDLgrShader::Init</a></li>
+                <li><a href="idlgrshader__setproperty.html">IDLgrShader::SetProperty</a></li>
+                <li><a href="idlgrshader__setuniformv.html">IDLgrShader::SetUniformVariable</a></li>
+            </ul>
+            <p>また、このクラスは、スーパークラス（あれば）のメソッドを継承します。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1789683"></a>例</h2>
+            <h3><a name="Altering"></a>シェーダを使ったRGBのレベルの変更</h3>
+            <p>このシェーダのプログラムの例では、画像を表示するときに、色のレベルの補正を対話的に適用できます。画像データそのものは変更しません。この例では、元の画像データをIDLgrImageオブジェクトに入れ、SHADERプロパティを使って独自のシェーダオブジェクトを結び付けます。次に、色のレベルを変更できる簡単なユーザインタフェースを作成し、名前付きのuniform変数でこれらの値をシェーダのプログラムに渡します。Filterメソッドは、ソフトウェアによる代替の処理を実装します。適切なグラフィックスのハードウェアがない場合、IDLは自動的にFilterメソッドを呼び出します。</p>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_rgb_doc__define.pro</code>を参照してください。IDLのコマンドプロンプトで<code>orgbshader=OBJ_NEW('shader_rgb_doc')</code>と入力してオブジェクトのインスタンスを作成すると例を実行でき、<code>.EDIT shader_rgb_doc__define.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <h3>シェーダを使ったルックアップテーブルの適用</h3>
+            <p>IDLgrImageオブジェクトのIMAGE_1Dプロパティを使うと、カラールックアップテーブル（LUT）の値をテクスチャマップに読み込み、そのLUTをシェーダのプログラムに渡せます。LUTは、次のようなさまざまな作業に役立ちます。</p>
+            <ul>
+                <li>パレット化した画像の表示。</li>
+                <li>グレースケールの画像への色付け。</li>
+                <li>負荷の高い関数の評価の最適化。たとえば、画像が8ビットのグレースケールで、各ピクセルに負荷の高い関数を適用する必要がある場合は、通常、256個のグレースケールの値をそれぞれ関数に渡し、その結果を描画に使う256エントリのLUTに格納するほうが効率的です。</li>
+                <li>画像の明るさ、ガンマ、コントラスト、カラーバランスなどの設定の調整。</li>
+                <li>表示のために11ビットの画像を8ビットに変換するなど、データの範囲の調整。</li>
+            </ul>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_lut_doc__define.pro</code>を参照してください。IDLのコマンドプロンプトで<code>oLUTshader=OBJ_NEW('shader_lut_doc')</code>と入力してオブジェクトのインスタンスを作成すると例を実行でき、<code>.EDIT shader_lut_doc__define.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <h3>16ビットのUINTの画像の表示</h3>
+            <p>この例では、入力画像（<i>uiImageData</i>）は、0〜65535の範囲全体を使う16ビットの符号なし整数のグレースケールの画像です。目的は、線形のバイトスケールを使って範囲全体を表示することです。従来は、データをIDLgrImageオブジェクトに読み込む前に、IDLのBYTSCL関数を使っていました。</p>
+            <p class="Code">ScaledImData = BYTSCL(uiImageData, MIN=0, MAX=65535)</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', ScaledImData, /GREYSCALE)</p>
+            <p>GPUで拡大縮小を行うには、拡大縮小していない画像データをIDLgrImageに読み込み、INTERNAL_DATA_TYPEを3（32ビットの浮動小数点）に設定します。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">    INTERNAL_DATA_TYPE=3, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは非常に単純です。ここで、予約済みのuniform変数<code>_IDL_ImageTexture</code>は、IDLの基本の画像を表します。</p>
+            <p class="Code">uniform sampler2D _IDL_ImageTexture;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void) </p>
+            <p class="Code">{</p>
+            <p class="Code">gl_FragColor = texture2D(_IDL_ImageTexture, gl_TexCoord[0].xy);</p>
+            <p class="Code">}</p>
+            <p>ここでは、<code>texture2D</code>でテクセルを読み取り、それを<code>gl_FragColor</code>に設定しているだけです。バイトへの変換はOpenGLが行うため、明示的な変換がないことがわかります。<code>gl_FragColor</code>に書き込む値は、GLSLの<code>vec4</code>型（RGBAの4つの浮動小数点値）です。OpenGLは、各浮動小数点値を0.0〜1.0の範囲に制限し、0.0が0に、1.0が255になるように符号なしバイトに変換します。そのため、<code>_IDL_ImageTexture</code>からテクセルの値を読み取り、それを<code>gl_FragColor</code>に設定するだけで済みます。</p>
+            <h3>11ビットのUINTの画像の表示</h3>
+            <p>11ビットの符号なし整数の画像は、通常、16ビットのUINTの配列に格納されますが、使われる値は2048（2<sup>11</sup>）個だけです。この例では、最小値は0、最大値は2047です。従来は、次のようにしてバイトに変換していました。</p>
+            <p class="Code">ScaledImData = BYTSCL(uiImageData, MIN=0, MAX=2047)</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', ScaledImData, /GREYSCALE)</p>
+            <p>GPUで拡大縮小するには、ここでも元のデータで画像を読み込みます。今回は、11ビットの符号なし整数のデータを精度を失わずに保持できるので、INTERNAL_DATA_TYPEを2（16ビットの浮動小数点）にできます。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;INTERNAL_DATA_TYPE=2, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは次のようになります。ここで、<code>_IDL_ImageTexture</code>はIDLの基本の画像を表します。</p>
+            <p class="Code">uniform sampler2D <code>_IDL_ImageTexture</code>;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void) </p>
+            <p class="Code">{</p>
+            <p class="Code">gl_FragColor = texture2D(<code>_IDL_ImageTexture</code>, gl_TexCoord[0].xy) * </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;(65535.0 / 2047.0);</p>
+            <p class="Code">}</p>
+            <p>この11ビットの例と前の16ビットの例の違いは、各テクセルの拡大縮小だけです。16ビットのUINTの画像を浮動小数点に変換するときは、<i>c</i>/(2<sup>16</sup> - 1)という式を使うので、65535は1.0になります。しかし、11ビットの画像の最大値は2047で、浮動小数点に変換すると0.031235になります。バイトに変換するときに2047（画像の最大値）を255（最大の強度）にしたい場合は、<code>gl_FragColor</code>に代入する前に、これを1.0に拡大縮小する必要があります（<code>gl_FragColor</code>の1.0という値は255に対応することを思い出してください）。</p>
+            <p>バイトスケールの機能をすべてGPUで実装し、入力の最小値と最大値の範囲をuniform変数として渡すことで、ユーザが対話的に指定できるようにすることも可能です。画像データは1回読み込むだけでよく、バイトスケールのパラメータはuniform変数を変更して変えられるため、これをGPUで行うと性能の面で有利です。その方法については、<a href="idlgrshaderbytscl.html#objects_gr_2157407275_1796318">IDLgrShaderBytscl</a>と、関連する例を参照してください。</p>
+            <h3>コントラストを調整した11ビットのUINTの画像の表示</h3>
+            <p>前の例では、表示のために11ビットのデータを8ビットに変換するのに、線形の拡大縮小を適用しました。8ビットに変換するときに非線形の関数を適用して、表示デバイス（モニタ、LCD、プロジェクタなど）の非線形の応答を補正するコントラストの調整を行うと便利な場合があります。</p>
+            <p>11ビットの画像の場合は、各エントリが8ビットの値を持つ2048エントリのLUTを使って実現できます。これは11ビット入力、8ビット出力のLUTと呼ばれることもあり、11ビットの値でLUTを参照して8ビットの値を返します。</p>
+            <p>これはGPUで比較的簡単に実装できます。まず、2048エントリのコントラスト強調のLUTを作成し、それをIDLgrImageに読み込みます。このIDLgrImageは、テクスチャマップとしてシェーダに渡されます。</p>
+            <p class="Code">x = 2*!PI/256 * FINDGEN(256) ;; 0 to 2 pi    </p>
+            <p class="Code">lut = BYTE(BINDGEN(256) - sin(x)*30)</p>
+            <p class="Code">; Stretch to 2048 entry LUT.</p>
+            <p class="Code">lut = CONGRID(lut, 2048)</p>
+            <p class="Code">oLUT = OBJ_NEW('IDLgrImage', lut, /IMAGE_1D, /GREYSCALE)</p>
+            <p class="Code">oShader-&gt;SetUniformVariable, 'lut', oLUT</p>
+            <p>画像は前と同じように作成します。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;INTERNAL_DATA_TYPE=2, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは次のようになります。ここで、<code>_IDL_ImageTexture</code>はIDLの基本の画像を、<i>lut</i>はルックアップテーブルを表します。</p>
+            <p class="Code">uniform sampler2D <code>_IDL_ImageTexture</code>;</p>
+            <p class="Code">uniform sampler1D lut;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void) </p>
+            <p class="Code">{</p>
+            <p class="Code">    float i = texture2D(<code>_IDL_ImageTexture</code>, gl_TexCoord[0].xy).r * </p>
+            <p class="Code">           (65535.0/2048.0);</p>
+            <p class="Code">    gl_FragColor = texture1D(lut, i);</p>
+            <p class="Code">}</p>
+            <p>このように、テクセルの値は、LUTのインデックスとして使う前に拡大縮小されます。</p>
+            <p>次の図は、11ビットから8ビットへのLUTの参照のしかたを示しています。入力データの範囲のごく一部（0〜65535のうち0〜2047）だけが使われます。2047（浮動小数点に変換すると0.0312）は最大値なので、LUTの最上位のエントリを参照する必要があります。そのため、32.015を掛けて1.0に拡大縮小する必要があります。これで、画像の値の範囲（0〜2047）が、LUTのエントリの範囲全体を参照するようになります。</p>
+            <p>
+                <img src="../img/6db4b4ce4e4340ba.gif" style="margin-left: 3.2724px;margin-top: 1.4544px;margin-right: 2.728088px;margin-bottom: 0.726493px;" alt="">
+                
+            </p>
+            <p>これはCPUでも行えますが、画像データは1回読み込むだけでよく、表示の補正曲線はLUTを保持するIDLgrImageのデータを変更して変えられるため、GPUで行うほうがはるかに効率的です。</p>
+            <h3>属性変数を使った、一連の粒子に対する風の影響の再現</h3>
+            <p>次の例では、属性変数を使って、一連の粒子に対する風の影響を再現します。各粒子には、初期位置と速度が割り当てられています。粒子の初期位置は、おなじみの頂点の[<i>x</i>, <i>y</i>, <i>z</i>]の情報で簡単に表せます。</p>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_vertexwinds_doc.pro</code>を参照してください。IDLのコマンドプロンプトで<code>shader_vertexwinds_doc</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT shader_vertexwinds_doc.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <h3>サーフェスへの照明とシェーディングの追加</h3>
+            <p>この例では、IDLgrSurfaceを表示し、頂点シェーダを使って、その一部をアニメーションで上下に動かします。また、強調するために、動かした部分の色を少し変えます。環境光と位置を持つ光源で、サーフェスを照らします。</p>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_lightsurf_doc.pro</code>を参照してください。IDLのコマンドプロンプトで<code>shader_lightsurf_doc</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT shader_lightsurf_doc.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <h3>シェーダを使った複数のテクスチャの操作</h3>
+            <p>次のマルチテクスチャリングのシェーダのプログラムの例では、マウスカーソルの下の雲の部分を対話的に取り除いて、その下の地球を見られるようにします。画像の<i>一部</i>だけを合成する必要があるため、この場合はIDLだけで同じ結果を得るよりも、シェーダのプログラムを使うほうがはるかに簡単です。</p>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_multitexture_doc.pro</code>を参照してください。IDLのコマンドプロンプトで<code>shader_multitexture_doc</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT shader_multitexture_doc.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <h3>複数のテクスチャを使った地球の回転</h3>
+            <p>この例では、地球の昼の基本の画像、夜の画像、雲の画像の3つの画像をテクスチャに読み込みます。次に、回転する地球を描画し、片側に昼の景色を、反対側に夜の景色（大都市の明かり）を表示します。</p>
+            <p>
+                <img src="../img/d0b428c7b16561de.gif" style="margin-left: 1.90872px;margin-right: 0.545763px;margin-bottom: 0.5457681px;" alt="">
+                
+            </p>
+            <p>IDLのコードでは、次のようにします。</p>
+            <ul>
+                <li>昼、夜、雲のテクスチャを保持する3つのIDLgrImageオブジェクトを作成します。IDLgrShader::SetUniformVariableメソッドを使って、これらの画像オブジェクトのオブジェクト参照をuniform変数に割り当てます。</li>
+            </ul>
+            <p class="Code_Indented">; Tell the shader program about our textures.</p>
+            <p class="Code_Indented">oShader-&gt;SetUniformVariable, 'EarthDay', oDay</p>
+            <p class="Code_Indented">oShader-&gt;SetUniformVariable, 'EarthNight', oNight</p>
+            <p class="Code_Indented">oShader-&gt;SetUniformVariable, 'EarthCloudGloss', oClouds</p>
+            <ul>
+                <li>IDLgrPolygonのSetMultiTextureCoordメソッドを使って、テクスチャのテクスチャ座標（<i>tc</i>）を設定します。</li>
+            </ul>
+            <p class="Code_Indented">oEarth-&gt;SetMultiTextureCoord, 0, tc</p>
+            <p class="NoteIndent"><span class="autonumber"><span><i>注: </i></span></span>テクスチャが同じ座標を共有しない場合は、SetMultiTextureCoordを複数回呼び出せます。</p>
+            <p>シェーダのプログラムでは、次のようにします。</p>
+            <ul>
+                <li>頂点プログラム（<code>earthVert.txt</code>）で、昼と夜の両方のテクスチャのテクスチャ座標を、GLSLの定義済みのuniform変数<code>gl_MultiTexCoord[</code><code><i>n</i></code><code>]</code>から取得します。ここで、<code><i>n</i></code>は、IDLgrPolygon::SetMultiTextureCoordメソッドの呼び出しで使った番号に対応します。これらのテクスチャ座標は、varying変数でフラグメントシェーダに渡されます。</li>
+                <li>次に、フラグメントシェーダ（<code>earthFrag.txt</code>）は、フラグメントが地球のどちら側にあるかを判断し、適切なテクスチャとテクスチャ座標を選んで、フラグメントの色として使うテクセルの値を調べます。</li>
+            </ul>
+            <p>このシェーダのプログラムは、「Orange Book」（「OpenGL Shading Language」第2版、Randi J. Rost著）の第10章からそのまま取ったもので、IDLのアプリケーション<code>shader_earthmulti.pro</code>で動作させるための変更は必要ありませんでした。</p>
+            <p>完全に動作する例については、IDLのディストリビューションの<code>examples/doc/shaders</code>サブディレクトリにある<code>shader_earthmulti.pro</code>を参照してください。IDLのコマンドプロンプトで<code>shader_earthmulti</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT shader_earthmulti.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。関連するシェーダのプログラムのファイル<code> earthVert.txt</code>と<code>earthFrag.txt</code>は、同じディレクトリにあります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="objects_gr_2157407275_1807112"></a>関連項目</h2>
+            <p><a href="idlgrshaderbytscl.html">IDLgrShaderBytscl</a>, <a href="idlgrshaderconvol3.html">IDLgrShaderConvol3</a>, <a href="idlgrfilterchain.html">IDLgrFilterChain</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrShader.html">https://www.nv5geospatialsoftware.com/docs/IDLgrShader.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrShader.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

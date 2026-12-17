@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrTessellator | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrTessellator.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrTessellator.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLgrTessellator</h1>
+            <p>テッセレータオブジェクトは、ポリゴンの記述を三角形のセットに分解します。テッセレータオブジェクトを使うと、複雑なポリゴンや凹のポリゴンを、IDLgrPolygonオブジェクトで描画するのに適した形に変換できます。IDLgrPolygonが正しく描画できるのは、凸のポリゴンだけです。</p>
+            <p>ポリゴンの輪郭は、互いに交わっていても、自分自身と交わっていてもかまいません。輪郭は、離れていても、重なっていても、ほかの輪郭に含まれていてもかまいません。また、輪郭は退化していても、繰り返しの点を含んでいてもよく、閉じていてもいなくてもかまいません。頂点の順序は、反時計回りでも時計回りでもかまいません。入力のポリゴンの輪郭が同一平面上にない場合や、輪郭が平面でない場合は、テッセレーションで予期しない結果になることがあります。</p>
+            <p>テッセレータオブジェクトは、「奇数回の巻き付きの規則（odd-winding rule）」を使って、点がポリゴンの内部にあり、テッセレータが出力する三角形に含まれるかどうかを判断します。この規則では、各輪郭を一周したときに、点が奇数回囲まれていれば、その点は内部にあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ポリゴンが外側または内側の境界を定義することをテッセレータに伝えるための、AddPolygonメソッドのINTERIORキーワードは、もう必要ありません。テッセレータは奇数回の巻き付きの規則を使って内部の判定を行うようになったため、このキーワードは無視されます。</p>
+            <p>ポリゴンの輪郭は、<a href="idlgrtessellator__addpol.html">IDLgrTessellator::AddPolygon</a>メソッドを呼び出して指定します。すべての輪郭を追加したら、IDLgrTessellator::Tessellateメソッドを使ってテッセレーションを行い、結果の頂点のリストと連結の配列を取得します。</p>
+            <p>ポリゴンの輪郭が、互いに交わる輪郭や自分自身と交わる輪郭を含む場合、テッセレータは、<a href="idlgrtessellator__addpol.html">IDLgrTessellator::AddPolygon</a>メソッドで指定した元の頂点のセットになかった頂点を返すことがあります。これらの頂点は、交わる輪郭によって作られます。</p>
+            <p>頂点のデータに、頂点ごとの色などのほかの情報も含まれている場合は、テッセレータが生成する新しい頂点についても、この追加の情報を作りたいことがあります。頂点ごとのデータを渡したり取得したりするには、<a href="idlgrtessellator__addpol.html">IDLgrTessellator::AddPolygon</a>と<a href="idlgrtessellator__tessel.html">IDLgrTessellator::Tessellate</a>のAUXDATAキーワードを使います。テッセレータオブジェクトは、隣接する頂点の頂点ごとのデータを補間して、生成した新しい頂点の頂点ごとのデータを作ります。</p>
+            <p>生成された頂点で頂点ごとのデータを扱う次の例では、ポリゴンは、自分自身と交わる単純な「蝶ネクタイ」形のポリゴンです。テッセレータには4つの頂点で渡しますが、テッセレータは自分自身と交わる点に5つ目の頂点を返します。元の4つの頂点の色のデータも渡しており、テッセレータは5つ目の色を返します。</p>
+            <p class="Code">PRO tessaux    </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oTess = OBJ_NEW('IDLgrTessellator')</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;colors = [[0,255,0],[0,255,0],[0,64,0],[0,64,0]]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oTess-&gt;AddPolygon, [0,1,0,1], [0,0,1,1], AUXDATA=colors</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;result = oTess-&gt;Tessellate(v, c, AUXDATA=aux)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, v[*,4]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, aux[*,4]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;oPoly = OBJ_NEW('IDLgrPolygon', v, POLYGONS=c, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VERT_COLORS=aux, SHADING=1)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;XOBJVIEW, oPoly, /BLOCK</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;OBJ_DESTROY, [oTess, oPoly]</p>
+            <p class="Code">END</p>
+            <p>生成される出力は次のようになります。</p>
+            <p class="Code">0.500000     0.500000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;0     159       0</p>
+            <h2 class="API">スーパークラス</h2>
+            <p>なし</p>
+            <h2 class="API">作成</h2>
+            <p><a href="objects_gr1.html">IDLgrTessellator::Init</a>を参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、独自のプロパティはありません。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1016168"></a><a name="objects_gr_2157407275_1033264_PageTOC_IDLgrTessellator__"></a>メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="idlgrtessellator__addpol.html">IDLgrTessellator::AddPolygon</a></li>
+                <li><a href="idlgrtessellator__cleanu.html">IDLgrTessellator::Cleanup</a></li>
+                <li><a href="objects_gr1.html">IDLgrTessellator::Init</a></li>
+                <li><a href="idlgrtessellator__reset.html">IDLgrTessellator::Reset</a></li>
+                <li><a href="idlgrtessellator__tessel.html">IDLgrTessellator::Tessellate</a></li>
+            </ul>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrTessellator.html">https://www.nv5geospatialsoftware.com/docs/IDLgrTessellator.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrTessellator.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

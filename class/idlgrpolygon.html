@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrPolygon | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrPolygon.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrPolygon.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLgrPolygon</h1>
+            <p>ポリゴンオブジェクトは、頂点のセットと描画の属性を共有する1つ以上のポリゴンを表します。ポリゴンは、すべて凸でなければなりません。つまり、ポリゴン上の任意の2つの頂点を結ぶ線が、ポリゴンの外に出てはなりません。凹のポリゴンは、<a href="idlgrtessellator.html">IDLgrTessellator</a>オブジェクトを使って、凸のポリゴンのセットに変換できます。</p>
+            <p>IDLgrPolygonオブジェクトは、<i>アトミックなグラフィックスオブジェクト</i>です。IDLオブジェクトグラフィックスのシステムで描画できる基本的な要素の1つで、ほかのオブジェクトのコンテナではありません。</p>
+            <h2 class="API">ポリゴンの最適化</h2>
+            <p>ポリゴンオブジェクトは、さまざまなグラフィックスの表示に使えます。次の各節では、ポリゴンの作成と描画の性能を高める方法を説明します。</p>
+            <ul>
+                <li><a href="#obj_poly_2941541718_1020883">ポリゴンメッシュの最適化</a>では、POLYGONキーワードでポリゴンに関連付けたポリゴンメッシュを最適化する方法を説明します。</li>
+                <li><a href="#obj_poly_2941541718_1020816">背面のカリング</a>を使うと、閉じたポリゴンの見えない側の描画を省略できます。</li>
+                <li><a href="#obj_poly_2941541718_1001130">法線の計算</a>では、ポリゴンを描画するたびにデフォルトの法線を生成するという負荷の高い処理の代わりに、COMPUTE_MESH_NORMALSで計算できる法線を使います。</li>
+            </ul>
+            <h3><a name="obj_poly_2941541718_1020883"></a>ポリゴンメッシュの最適化</h3>
+            <p>IDLgrPolygonオブジェクトは、頂点のセットと、（POLYGONキーワードで指定する）省略可能な連結の配列で構成されます。連結の配列は、頂点をどのように結んで1つ以上のポリゴンを形作るかを表します。IDLは内部で、3種類の特別なポリゴンメッシュを識別できます。これらは非常に効率よく表現できるため、個別に記述したポリゴンよりもかなり速く表示できます。これらの特別なメッシュの種類は、頂点の連結に繰り返しのパターンがあることが特徴です。性能の面では、対応するメッシュの種類について説明する規則に従って連結のリストを適切に用意し、できるだけこの最適化を活用するのが有利です。特別なメッシュの種類は次のとおりです。</p>
+            <ul>
+                <li><a href="#obj_poly_2941541718_1001060">四角形のストリップ</a></li>
+                <li><a href="#obj_poly_2941541718_17920">三角形のファン</a></li>
+                <li><a href="#obj_poly_2941541718_1001107">三角形のストリップ</a></li>
+            </ul>
+            <h4><a name="obj_poly_2941541718_1001060"></a>四角形のストリップ</h4>
+            <p>四角形のストリップは、連結した四辺形のポリゴンのセットです。高速化した四角形のストリップを活用するには、ある四角形の最初と最後の頂点が、前の四角形の2番目と3番目の頂点と同じになるように連結を設定します。</p>
+            <p>
+                <img src="../img/820528d318a0269c.gif" alt="">
+                
+            </p>
+            <p>たとえば、前に示したポリゴンで四角形のストリップの最適化を使うには、頂点の連結を次のようにします。</p>
+            <p class="Code">verts = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10 ,v11]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;POLYGON=[4, 0, 1, 5, 4, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 1, 2 ,6, 5, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 2, 3, 7, 6, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 4, 5, 9, 8, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 5, 6, 10, 9, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 6, 7, 11, 10])</p>
+            <p>次の例のように、四角形のストリップの最適化を使う別の連結のリストを使うこともできます。この例では、各四角形を最初の例とは逆の向きにしています。</p>
+            <p class="Code">oPoly = OBJ_NEW('IDLgrPolygon', verts, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;POLYGON=[4, 4, 5, 1, 0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 5, 6, 2, 1, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 6, 7, 3, 2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 8, 9, 5, 4, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 9, 10, 6, 5,$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4, 10, 11, 7, 6])</p>
+            <h4><a name="obj_poly_2941541718_17920"></a>三角形のファン</h4>
+            <p>三角形のファンは、すべてが共通の頂点を共有する、連結した三角形のセットです。高速化した三角形のファンを活用するには、次の図のように、すべての三角形の最初の頂点が共通の頂点になり、2番目の頂点が前の三角形の最後の頂点と同じになるように連結を設定します。</p>
+            <p>
+                <img src="../img/20d4a224df52b23f.gif" alt="">
+                
+            </p>
+            <p>たとえば、図の左側に示したポリゴンで三角形のファンの最適化を使うには、頂点の連結を次のようにします。</p>
+            <p class="Code">verts = [v0, v1, v2, v3, v4, v5]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;POLYGON=[3, 0, 1, 2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 0, 2, 3, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 0, 3, 4, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 0, 4, 5]) </p>
+            <h4><a name="obj_poly_2941541718_1001107"></a>三角形のストリップ</h4>
+            <p>三角形のストリップは、それぞれが前の三角形と2つの頂点を共有する、連結した三角形のセットです。高速化した三角形のストリップを活用するには、前の図の右側に示したように、すべての三角形の最初の2つの頂点が前の三角形に含まれていて、同じ向き（反時計回りまたは時計回り）に並び、最後の頂点が新しい頂点になるように連結を設定します。</p>
+            <p>たとえば、右側の図に示したポリゴンで三角形のストリップの最適化を使うには、頂点の連結を次のようにします。</p>
+            <p class="Code">verts = [v0, v1, v2, v3, v4, v5]</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;POLYGON=[3, 0, 1, 2, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 2, 1, 3, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 2, 3, 4, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3, 4, 3, 5])</p>
+            <p>1つのポリゴンオブジェクトの中のメッシュの数や種類に、制限はありません。1つのPOLYGONキーワードの値に、四角形のストリップ、三角形のストリップ、三角形のファン、特別でないポリゴンを、どのように組み合わせて含めてもかまいません。</p>
+            <p>ストリップやファンが長くなり、上で説明した規則で最適化される頂点の連結の割合が増えるほど、性能の向上がはっきりわかるようになります。この最適化は、頂点の変換に必要な時間を最小にすることによるものです。ポリゴンの描画が、ほかの理由で塗りつぶしの速度に制限されている場合（たとえば、テクスチャマッピングを適用している場合に、一部のシステムで起こることがあります）は、この最適化による大きな効果は得られないことがあります。いずれにしても、これらの特別なメッシュを使って性能が下がることはないので、できるだけ使うことをお勧めします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLgrSurfaceオブジェクトは、プログラマが何もしなくても、常に自動的に四角形のメッシュの最適化を活用します。</p>
+            <h3><a name="obj_poly_2941541718_1020816"></a>背面のカリング</h3>
+            <p>閉じた形（たとえば球）を表すポリゴンメッシュでは、法線ベクトルが視点と反対の方向を向いているポリゴンの描画に時間をかけるのは、多くの場合むだです。法線が視点の方向を向いているポリゴンが、背面を向いたポリゴンを隠すことがわかっているからです。そのため、効率を高めるには、背面のカリングを使うと効果がある場合があります。背面のカリングとは、法線ベクトルが視点と反対の方向を向いているポリゴンのラスタライズを省略する処理です。</p>
+            <p>背面のカリングを有効にするには、IDLgrPolygonオブジェクトのREJECTプロパティに1を設定します。</p>
+            <h3><a name="obj_poly_2941541718_1001130"></a>法線の計算</h3>
+            <p>IDLgrPolygonオブジェクトでは、デフォルトで、各頂点の法線ベクトルが、その頂点を共有するポリゴンの法線の平均として計算されます。これらの法線は、ポリゴンの面全体の照明の強さを計算するのに使われます。デフォルトの法線の計算は、計算の負荷が高い処理です。ポリゴンが、内部のキャッシュを新しくする必要があるほど大きく変わった場合（たとえば、連結、頂点、シェーディング、スタイルが変わった場合）、ポリゴンを描画するたびにこの計算が繰り返されます。場合によっては、ほかの変更を加えても、法線は実際には変わりません。このような場合は、ユーザが（NORMALSキーワードで）法線を明示的に指定すると、デフォルトの法線の計算の負荷を避けられます。これらの法線は、<a href="../ref/compute_mesh_normals.html">COMPUTE_MESH_NORMALS </a>ルーチンで計算できます。計算した法線をIDLgrPolygonオブジェクトのNORMALSキーワードで渡すと、ユーザが明示的に置き換えるまで、ポリゴンを描画するたびに（計算し直すことなく）その法線が再利用されます。</p>
+            <h2 class="API">スーパークラス</h2>
+            <p><a href="idlitcomponent.html">IDLitComponent</a></p>
+            <h2 class="API">作成</h2>
+            <p><a href="idlgrpolygon__init.html">IDLgrPolygon::Init</a>を参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。個々のプロパティについて詳しくは、<a href="idlgrpolygon_properties.html">IDLgrPolygonのプロパティ</a>を参照してください。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_NoLines">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056563">ALL</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1316054">ALPHA_CHANNEL</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1309898">AMBIENT</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#ANTIALIA">ANTIALIAS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1074388">BOTTOM</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056581">CLIP_PLANES</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056586">COLOR</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1309971">DATA</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056590">DEPTH_OFFSET</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1094995">DEPTH_TEST_DISABLE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1095559">DEPTH_TEST_FUNCTION</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1095598">DEPTH_WRITE_DISABLE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310292">DIFFUSE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310286">DOUBLE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310032">EMISSION</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056598">FILL_PATTERN</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056600">HIDDEN_LINES</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056602">HIDE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056606">LINESTYLE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056621">NORMALS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056629">PALETTE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056792">PARENT</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056790">POLYGONS</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1327262">REGISTER_PROPERTIES</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1093870">REJECT</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056641">RESET_DATA</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056643">SHADE_RANGE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1799542">SHADER</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056645">SHADING</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056650">SHARE_DATA</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310128">SHININESS</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310225">SPECULAR</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#STENCIL_">STENCIL_BUFFER_FILL</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1310253">STYLE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1214343">TEXTURE_COORD</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056664">TEXTURE_INTERP</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056666">TEXTURE_MAP</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056674">THICK</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056679">VERT_COLORS</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1088401">XCOORD_CONV</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056808">XRANGE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1075980">YCOORD_CONV</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056822">YRANGE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056694">ZCOORD_CONV</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056700">ZERO_OPACITY_SKIP</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><a href="idlgrpolygon_properties.html#objects_gr_2157407275_1056834">ZRANGE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このほかに、このクラスのオブジェクトは、このクラスのすべてのスーパークラスのプロパティを継承します。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1213984"></a>メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="idlgrpolygon__cleanup.html">IDLgrPolygon::Cleanup</a></li>
+                <li><a href="idlgrpolygon__getctm.html">IDLgrPolygon::GetCTM</a></li>
+                <li><a href="idlgrpolygon__getmultite.html">IDLgrPolygon::GetMultiTextureCoord</a></li>
+                <li><a href="idlgrpolygon__getpropert.html">IDLgrPolygon::GetProperty</a></li>
+                <li><a href="idlgrpolygon__getvertexa.html">IDLgrPolygon::GetVertexAttributeData</a></li>
+                <li><a href="idlgrpolygon__init.html">IDLgrPolygon::Init</a></li>
+                <li><a href="idlgrpolygon__setmultite.html">IDLgrPolygon::SetMultiTextureCoord</a></li>
+                <li><a href="idlgrpolygon__setpropert.html">IDLgrPolygon::SetProperty</a></li>
+                <li><a href="idlgrpolygon__setvertexa.html">IDLgrPolygon::SetVertexAttributeData</a></li>
+            </ul>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CLIP_PLANESプロパティを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>ALPHA_CHANNEL、AMBIENT、DIFFUSE、EMISSION、SHININESS、SPECULARの各プロパティを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>SHADERプロパティを追加</p>
+                            <p>GetVertexAttributeData、SetVertexAttributeData、GetMultiTextureCoord、SetMultiTextureCoordの各メソッドを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.2.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>ANTIALIASプロパティを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrPolygon.html">https://www.nv5geospatialsoftware.com/docs/IDLgrPolygon.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrPolygon.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

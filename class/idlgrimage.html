@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrImage | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrImage.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrImage.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLgrImage</h1>
+            <p>画像オブジェクトは、データの値の2次元配列から、ピクセルの色の2次元配列への対応付けを表し、Z = 0に描かれる、平らな2次元で拡大縮小された画像になります。</p>
+            <p>IDLgrImageオブジェクトは、<i>アトミックなグラフィックスオブジェクト</i>です。IDLオブジェクトグラフィックスのシステムで描画できる基本的な要素の1つで、ほかのオブジェクトのコンテナではありません。</p>
+            <p>IDL 6.2以降、RGBのカラーモデルを使うグラフィックスデバイスでは、IDLgrImageはデフォルトでテクスチャマッピングした多角形を使って画像をレンダリングし、機能と性能が大きく向上しています。インデックスのカラーモデルを使うデバイスではテクスチャマッピングが使えないため、IDLは引き続き2次元のビットマップのプリミティブを使って画像を描画します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>6.2でのテクスチャマッピングの性能の改善に伴い、補間の結果は、グラフィックスデバイスによって、また6.2より前の結果と比べて、わずかに異なることがあります。詳しくは、<a href="idlgrimage_properties.html#objects_gr_2157407275_1052150">INTERPOLATE</a>を参照してください。</p>
+            <h3><a name="objects_gr_2157407275_1010056"></a><a name="objects_gr_2157407275_73284"></a>IDLgrImageオブジェクトの変換</h3>
+            <p>デフォルトでは、IDLgrImageオブジェクトはZ=0に描かれ、次の2点を基準に位置とサイズが決まります。</p>
+            <p class="Code">p1 = [LOCATION(0), LOCATION(1), 0] </p>
+            <p class="Code">p2 = [LOCATION(0) + DIMENSION(0), LOCATION(1) + DIMENSION(1), 0].  </p>
+            <p>ここで、LOCATIONとDIMENSIONは画像オブジェクトのプロパティです。この2点は3次元で変換された後、画面に投影され、<code>p1'</code>と<code>p2'</code>で表す画面空間の点を使って、2次元の長方形の向かい合う角になります。</p>
+            <p class="Code">[ [p1'[0], p1'[1]], [[p2'[0], p1'[1]], </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;[[p2'[0], p2'[1]], [[p1'[0], p2'[1]] ] </p>
+            <p>画像のデータは、辺が画面の辺に平行なこの2次元の長方形の中に、2次元の画像として表示されます。画像のデータは、投影されたこの長方形に収まるように2次元で<i>拡大縮小</i>され（回転はされません）、Zバッファを無効にして描画されます。</p>
+            <p>現在の完全な3次元の変換を使って（多角形などのほかのオブジェクトの変換と同じように）画像を描画するには、IDLgrImageのTRANSFORM_MODEプロパティを1に設定します。詳しくは、IDLgrImageの<a href="idlgrimage_properties.html#objects_gr_2157407275_1665873">TRANSFORM_MODE</a>プロパティを参照してください。</p>
+            <p>オブジェクトは、それを含むモデル、ビュー、シーンに（Addメソッドで）追加された順に、出力先のデバイスに描画されます。デフォルトでは、深度テストを有効にしない限り、画像オブジェクトは、ビューオブジェクトに含まれるほかのオブジェクトの深度の位置を考慮しません（詳しくは、<a href="idlgrimage_properties.html#objects_gr_2157407275_1095165">DEPTH_TEST_DISABLE</a>を参照してください）。</p>
+            <p>つまり、画像を描画した後で出力先オブジェクト（ウィンドウまたはプリンタ）に描画したオブジェクトは、画像オブジェクトの後ろにあっても、画像の手前にあるように見えます。デフォルトでは画像は深度テストを無効にして描画されるので、画像のプリミティブは、すでに描画されているかもしれないほかのオブジェクトを考慮せずに、画像を画面に「塗る」ものと考えることができます。</p>
+            <p>この動作は、深度テストを有効にすることで変えられます。こうすると、画像のプリミティブは、深度テストを有効にして描画した多角形などのほかのプリミティブと同じように動作します。</p>
+            <h2 class="API">画像のタイル化</h2>
+            <p>IDLgrImageオブジェクトはタイル化をサポートしており、大きすぎてメモリに全体を読み込めない画像を表示できます。たとえば、衛星画像の中には1ギガバイトを超えるものがあり、一般的なコンピュータでは、メモリに収めて1つの単位として表示することができません。しかし、より小さく扱いやすい画像のタイルに分割すれば表示できます。</p>
+            <p>IDLgrImageオブジェクトでタイル化を有効にすると、画像は最初はデータなしで作成されます。画像のピクセルは、パンによってタイルの部分が見えるようになったときにだけ読み込まれます。また、大きな画像の詳細度（LOD）のレンダリングをサポートするため、画像のピラミッドを作成できます。これにより、画像の表示を拡大または縮小したときに画像の解像度が変わります。縮小すると、次第に小さく詳細度の低い画像を表示できます。これにより、大きな画像の全体をすばやく表示し、関心領域を選んで、その領域を拡大できます。拡大すると、次第に詳細な画像の層を読み込めます。IDLgrImageオブジェクトは必要なLODを把握しており、アプリケーションがタイルの可視性の情報を要求したときに、それをアプリケーションに伝えます。</p>
+            <h2 class="API">インデックス画像のオブジェクトへの注釈</h2>
+            <p>オブジェクトグラフィックスを使う場合は、元のカラーテーブルを変更する必要はありません。カラーテーブル（パレット）は画像オブジェクトだけに関係し、ウィンドウ、ビュー、モデル、多角形、テキストの各オブジェクトには関係しません。色の注釈は、通常、画像内の各色のレベルにラベルを付けたり、色を比較できるようにしたりするために付けます。この節では、オブジェクトグラフィックスで、インデックス画像の各色のレベルにラベルを付ける方法を示します。例として、世界の平均気温の画像を<code>worldtmp.png</code>ファイルから読み込みます。このファイルには、この画像に関連付けられたカラーテーブルが含まれていないため、定義済みのカラーテーブルを適用します。このテーブルが、この画像のカラーバーを作るのに使う多角形とテキストの色を提供します。各多角形は、テーブルの各レベルの色を使います。テキストは、各レベルの平均気温（摂氏）を表します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>applycolorbar_indexed_object.pro</code>を参照してください。IDLのコマンドプロンプトで<code>applycolorbar_indexed_object</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT applycolorbar_indexed_object.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p><code>worldtmp.png </code>ファイルのパスを求めます。</p>
+                    <p class="Code">worldtmpFile = FILEPATH('worldtmp.png', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'demo', 'demodata'])</p>
+                </li>
+                <li value="2">
+                    <p><code>worldtmp.png </code>ファイルから画像をIDLに読み込みます。</p>
+                    <p class="Code">worldtmpImage = READ_PNG(worldtmpFile)</p>
+                </li>
+                <li value="3">
+                    <p>読み込んだ画像のサイズを求めます。</p>
+                    <p class="Code">worldtmpSize = SIZE(worldtmpImage, /DIMENSIONS)</p>
+                </li>
+                <li value="4">
+                    <p>オブジェクトグラフィックスの表示に必要な表示オブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = [worldtmpSize[0], worldtmpSize[1]], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Average World Temperature (in Celsius)')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0, 0, worldtmpSize[0], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;worldtmpSize[1]])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="5">
+                    <p>パレットオブジェクトを初期化し、Rainbow18のカラーテーブルをパレットに読み込んでから、パレットを画像オブジェクトに適用します。</p>
+                    <p class="Code">oPalette = OBJ_NEW('IDLgrPalette')</p>
+                    <p class="Code">oPalette -&gt; LoadCT, 38</p>
+                    <p class="Code">oImage = OBJ_NEW('IDLgrImage', worldtmpImage, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;PALETTE = oPalette)</p>
+                </li>
+                <li value="6">
+                    <p>画像をモデルに追加し、モデルをビューに追加して、最後にビューをウィンドウに描画します。</p>
+                    <p class="Code">oModel -&gt; Add, oImage</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図が表示されます。気温の画像とRainbow18のカラーテーブルを示しています（オブジェクトグラフィックス）。</p>
+                    <p>
+                        <img src="../img/31efff1900aac629.gif" alt="">
+                        
+                    </p>
+                    <p>各レベルの色の多角形とテキストを適用する前に、まずそれらの色の値と位置を初期化する必要があります。Rainbow18のカラーテーブルには18種類の色のレベルしかありませんが、要素は256個あります。INDGENルーチンを使うと、値が0～17の18個の要素からなる、各要素がその要素のインデックスを含む配列を作れます。次に、BYTSCLルーチンを使って、これらの値を0～255の範囲に拡大縮小します。結果の配列には、対応する範囲（0～17の18個の要素）の最初の色の値（0～255）が入ります。</p>
+                </li>
+                <li value="7">
+                    <p>色のレベルのパラメータを初期化します。</p>
+                    <p class="Code">fillColor = BYTSCL(INDGEN(18))</p>
+                </li>
+                <li value="8">
+                    <p>各レベルの平均気温を初期化します。これは、各範囲の最初の色の値に直接依存します。気温は、-60～40℃の範囲に線形に拡大縮小されます。結果の気温の値は、テキストとして使うために文字列の変数に変換できます。</p>
+                    <p class="Code">temperature = STRTRIM(FIX(((20.*fillColor)/51.) - 60), 2)</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>前のステートメントの<i>fillColor</i>変数に浮動小数点の値20（数値の後の小数点で示す）を掛けると、配列の要素はバイトの値から浮動小数点の値に変換されます。次に、小数部分が表示されないように、FIXルーチンでこれらの要素を整数の値に変換します。STRTRIMルーチンは、整数の値を、テキストとして表示する文字列の値に変換します。STRTRIMの2番目の引数を2に設定して、整数の値を文字列の値に変換するときに、前後の空白を取り除くことを指定しています。</p>
+                    <p>多角形の色とテキストを定義したので、次にそれらの位置を決めます。各多角形の描画には多角形オブジェクトを、テキストの各要素の表示にはテキストオブジェクトを使えます。この処理はレベルごとに繰り返しになるので、FOR/DOループを使ってカラーバー全体を表示します。各多角形とテキストはループの中で個別に描画されるので、1つの多角形の位置と、ループの各ステップのオフセットの配列を決めるだけで済みます。次の2つのステップで、この処理を説明します。</p>
+                </li>
+                <li value="9">
+                    <p>多角形とテキストの位置のパラメータを初期化します。各多角形は、幅35ピクセル、高さ18ピクセルです。オフセットにより、新しい多角形を表示するたびに、yの位置が18ピクセル移動します。</p>
+                    <p class="Code">x = [5., 40., 40., 5., 5.]</p>
+                    <p class="Code">y = [5., 5., 23., 23., 5.] + 5.</p>
+                    <p class="Code">offset = 18.*FINDGEN(19) + 5.</p>
+                </li>
+                <li value="10">
+                    <p>多角形とテキストのオブジェクトを初期化します。</p>
+                    <p class="Code">oPolygon = OBJARR(18)</p>
+                    <p class="Code">oText = OBJARR(18)</p>
+                    <p class="Code">FOR i = 0, (N_ELEMENTS(oPolygon) - 1) DO BEGIN &amp; $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;oPolygon[i] = OBJ_NEW('IDLgrPolygon', x, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;y + offset[i], COLOR = fillColor[i], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;PALETTE = oPalette) &amp; $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;oText[i] = OBJ_NEW('IDLgrText', temperature[i], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;LOCATIONS = [x[0] + 3., y[0] + offset[i] + 3.], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = 255*(fillColor[i] LT 255), $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;PALETTE = oPalette) &amp; $</p>
+                    <p class="Code">ENDFOR</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>BEGINの後の&amp;と$を使うと、IDLのコマンドラインでFOR/DOループを使えます。IDLのインストール先の<code>examples/doc/objects </code>サブディレクトリにある<code>ApplyColorbar_Indexed_Object.pro</code>のように、FOR/DOループをIDLのプログラムの中に置く場合は、これらの&amp;と$の記号は必要ありません。</p>
+                </li>
+                <li value="11">
+                    <p>多角形とテキストをモデルに追加し、モデルをビューに追加して、最後にビューをウィンドウに描画し直します。</p>
+                    <p class="Code">oModel -&gt; Add, oPolygon</p>
+                    <p class="Code">oModel -&gt; Add, oText</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、カラーバーの注釈を適用した気温の画像を示しています（オブジェクトグラフィックス）。</p>
+                    <p>
+                        <img src="../img/5fc13e20eaa2593c.gif" alt="">
+                        
+                    </p>
+                </li>
+                <li value="12">
+                    <p>オブジェクト参照を後始末します。オブジェクトを扱うときは、OBJ_DESTROYルーチンでオブジェクト参照を後始末することを常に忘れないでください。ビューは（ユーザが破棄する）ウィンドウを除くほかのすべてのオブジェクトを含んでいるので、OBJ_DESTROYを使う必要があるのは、ビューオブジェクトとパレットオブジェクトだけです。</p>
+                    <p class="Code">OBJ_DESTROY, [oView, oPalette]</p>
+                </li>
+            </ol>
+            <h2 class="API"><a name="obj_annotate_40295092_1008947"></a><a name="obj_annotate_40295092_84650"></a>RGB画像のオブジェクトへの注釈</h2>
+            <p>オブジェクトグラフィックスを使う場合は、赤、緑、青の成分の値だけで色を定義できます。この例では、画像内の色と比較するために、加法と減法の原色のカラースペクトルをRGB画像の上に描きます。<code>glowing_gas.jpg</code>ファイル（AURA、STScI、NASAで構成されるHubble Heritage Teamが提供）には、天の川銀河にある高温で大質量の星を取り巻く、輝くガスの膨張する殻のRGB画像が含まれています。この画像には、このスペクトルのすべての色が含まれています。次の手順で、処理を詳しく説明します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>applycolorbar_rgb_object.pro </code>を参照してください。IDLのコマンドプロンプトで<code>applycolorbar_rgb_object</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT applycolorbar_rgb_object.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p><code>glowing_gas.jpg </code>ファイルのパスを求めます。</p>
+                    <p class="Code">cosmicFile = FILEPATH('glowing_gas.jpg', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+                </li>
+                <li value="2">
+                    <p><code>glowing_gas.jpg </code>ファイルから画像をIDLに読み込みます。</p>
+                    <p class="Code">READ_JPEG, cosmicFile, cosmicImage</p>
+                </li>
+                <li value="3">
+                    <p>読み込んだ画像のサイズを求めます。このファイルに含まれる画像はピクセルインターリーブです（色の情報は最初の次元に含まれます）。SIZEルーチンを使って、この画像のほかの次元を求められます。</p>
+                    <p class="Code">cosmicSize = SIZE(cosmicImage, /DIMENSIONS)</p>
+                </li>
+                <li value="4">
+                    <p>オブジェクトグラフィックスの表示に必要な表示オブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = [cosmicSize[1], cosmicSize[2]], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'glowing_gas.jpeg')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., cosmicSize[1], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;cosmicSize[2]])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="5">
+                    <p>画像オブジェクトを初期化します。RGB画像はピクセルインターリーブなので、INTERLEAVEキーワードを0に設定します。</p>
+                    <p class="Code">oImage = OBJ_NEW('IDLgrImage', cosmicImage, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;INTERLEAVE = 0, DIMENSIONS = [cosmicSize[1], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;cosmicSize[2]])</p>
+                </li>
+                <li value="6">
+                    <p>画像をモデルに追加し、モデルをビューに追加して、最後にビューをウィンドウに描画します。</p>
+                    <p class="Code">oModel -&gt; Add, oImage</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の画像には、加法と減法の原色のスペクトルのすべての色が含まれています（オブジェクトグラフィックス）。カラーバーの注釈を追加して、そのスペクトルの色と画像内の色を比較できます。各ボックスの色は、次の配列で定義します。</p>
+                    <p>
+                        <img src="../img/dbc4d03396913971.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999767px;margin-bottom: 5.999767px;" alt="">
+                    </p>
+                    <p>次のようにして、各多角形の色と位置のパラメータを決められます。</p>
+                </li>
+                <li value="7">
+                    <p>色のパラメータを初期化します。</p>
+                    <p class="Code">fillColor = [[0, 0, 0], $ ; black</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[255, 0, 0], $ ; red</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[255, 255, 0], $ ; yellow</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[0, 255, 0], $ ; green</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[0, 255, 255], $ ; cyan</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[0, 0, 255], $ ; blue</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[255, 0, 255], $ ; magenta</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;[255, 255, 255]] ; white</p>
+                </li>
+                <li value="8">
+                    <p>多角形の色を定義したら、次にそれらの位置を決めます。多角形の位置のパラメータを初期化します。</p>
+                    <p class="Code">x = [5., 25., 25., 5., 5.]</p>
+                    <p class="Code">y = [5., 5., 25., 25., 5.] + 5.</p>
+                    <p class="Code">offset = 20.*FINDGEN(9) + 5.</p>
+                    <p><i>x</i>変数と<i>y</i>変数は、各色のボックスのxとyの位置（ピクセル単位）に関係します。<i>offset</i>は、各ボックスの間隔（ピクセル単位）を保ちます。画像の大部分は黒い背景なので、多角形の周りに白い枠を描くため、カラーバーのxの枠も決めます。</p>
+                </li>
+                <li value="9">
+                    <p>カラーバーの枠の位置を初期化します。</p>
+                    <p class="Code">x_border = [x[0] + offset[0], x[1] + offset[7], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;x[2] + offset[7], x[3] + offset[0], x[4] + offset[0]]</p>
+                    <p>yの枠は、y変数ですでに定義されています。</p>
+                    <p>これらのパラメータは、多角形とポリラインのオブジェクトを初期化するときに使います。これらのオブジェクトは、カラースペクトルのボックスとカラーバーの枠を描くのに使います。各多角形は、幅20ピクセル、高さ20ピクセルです。オフセットにより、新しい多角形を表示するたびに、yの位置が20ピクセル移動します。</p>
+                </li>
+                <li value="10">
+                    <p>多角形のオブジェクトを初期化します。この処理はレベルごとに繰り返しになるので、FOR/DOループを使ってカラーバー全体を表示します。各多角形はループの中で個別に描画されるので、1つの多角形の位置と、ループの各ステップのオフセットの配列を決めるだけで済みます。</p>
+                    <p class="Code">oPolygon = OBJARR(8)</p>
+                    <p class="Code">FOR i = 0, (N_ELEMENTS(oPolygon) - 1) DO oPolygon[i] = $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;OBJ_NEW('IDLgrPolygon', x + offset[i], y, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = fillColor[*, i])</p>
+                </li>
+                <li value="11">
+                    <p>カラーバーの枠は、ポリラインオブジェクトで作ります。このポリラインオブジェクトを多角形と画像の少し上に定義するため、<i>z</i>変数が必要です。z変数は、ポリラインを多角形の手前に置くために必要です。ポリライン（枠）のオブジェクトを初期化します。</p>
+                    <p class="Code">z = [0.001, 0.001, 0.001, 0.001, 0.001]</p>
+                    <p class="Code">oPolyline = OBJ_NEW('IDLgrPolyline', x_border, y, z, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = [255, 255, 255])</p>
+                </li>
+                <li value="12">
+                    <p>これで、多角形とポリラインのオブジェクトをモデルに追加し、ウィンドウに表示（描画し直し）できます。多角形とポリラインをモデルに追加し、モデルをビューに追加して、最後にビューをウィンドウに描画し直します。</p>
+                    <p class="Code">oModel -&gt; Add, oPolygon</p>
+                    <p class="Code">oModel -&gt; Add, oPolyline</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、カラーバーの注釈を画像に適用したものを示しています（オブジェクトグラフィックス）。</p>
+                    <p>
+                        <img src="../img/14e7a285bd247a90.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999767px;margin-bottom: 5.999767px;" alt="">
+                    </p>
+                </li>
+                <li value="13">オブジェクト参照を後始末します。オブジェクトを扱うときは、OBJ_DESTROYルーチンでオブジェクト参照を後始末することを常に忘れないでください。ビューは（ユーザが破棄する）ウィンドウを除くほかのすべてのオブジェクトを含んでいるので、OBJ_DESTROYを使う必要があるのはビューオブジェクトだけです。</li>
+            </ol>
+            <p class="Code_Indented">OBJ_DESTROY, oView</p>
+            <h2 class="API">スーパークラス</h2>
+            <p><a href="idlitcomponent.html">IDLitComponent</a></p>
+            <h2 class="API">作成</h2>
+            <p><a href="idlgrimage__init.html">IDLgrImage::Init</a>を参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。個々のプロパティについて詳しくは、<a href="idlgrimage_properties.html#objects_gr_2157407275_1044500">IDLgrImageのプロパティ</a>を参照してください。</p>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_NoLines">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052050">ALL</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1665614">ALPHA_CHANNEL</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052068">BLEND_FUNCTION</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052124">CHANNEL</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1287882">CLIP_PLANES</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052132">DATA</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1665691">DEPTH_OFFSET</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1095165">DEPTH_TEST_DISABLE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1095212">DEPTH_TEST_FUNCTION</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1095251">DEPTH_WRITE_DISABLE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1095169">DIMENSIONS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052136">GREYSCALE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052140">HIDE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1801050">IMAGE_1D</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052144">INTERLEAVE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1801217">INTERNAL_DATA_TYPE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052150">INTERPOLATE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052152">LOCATION</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052158">ORDER</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052160">PALETTE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052253">PARENT</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052251">REGISTER_PROPERTIES</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1665804">RENDER_METHOD</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1093772">RESET_DATA</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1799401">SHADER</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1813892">SHARE_DATA</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052171">SUB_RECT</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1808281">TILE_BORDER_SIZE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1810029">TILE_COLOR</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667130">TILE_CURRENT_LEVEL</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667167">TILE_DIMENSIONS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667197">TILE_LEVEL_MODE</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667227">TILE_NUM_LEVELS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1709469">TILE_SHOW_BOUNDARIES</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667264">TILED_IMAGE_DIMENSIONS</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1667509">TILING</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1665873">TRANSFORM_MODE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052175">XCOORD_CONV</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052243">XRANGE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052181">YCOORD_CONV</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052233">YRANGE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052187">ZCOORD_CONV</a></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p><a href="idlgrimage_properties.html#objects_gr_2157407275_1052223">ZRANGE</a></p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>このほかに、このクラスのオブジェクトは、このクラスのすべてのスーパークラスのプロパティを継承します。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1010075"></a><a name="objects_gr_2157407275_1003491_PageTOC_IDLgrImage__"></a>メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="idlgrimage__cleanup.html">IDLgrImage::Cleanup</a></li>
+                <li><a href="idlgrimage__deletetileda.html">IDLgrImage::DeleteTileData</a></li>
+                <li><a href="idlgrimage__getctm.html">IDLgrImage::GetCTM</a></li>
+                <li><a href="idlgrimage__getproperty.html">IDLgrImage::GetProperty</a></li>
+                <li><a href="idlgrimage__init.html">IDLgrImage::Init</a></li>
+                <li><a href="idlgrimage__readfiltered.html">IDLgrImage::ReadFilteredData</a></li>
+                <li><a href="idlgrimage__setproperty.html">IDLgrImage::SetProperty</a></li>
+                <li><a href="idlgrimage__settiledata.html">IDLgrImage::SetTileData</a></li>
+                <li><a href="idlgrimage__tiledataload.html">IDLgrImage::TileDataLoaded</a></li>
+            </ul>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">例</h2>
+            <p>テクスチャマッピングの例については、「Working with Image Objects」と「Mapping an Image onto Elevation Data」（IDLのインストール先の<code>help/pdf</code>ディレクトリにある<i>Image Processing in IDL</i>の第3章）を参照してください。</p>
+            <h3>オブジェクトグラフィックスでの2値画像の表示</h3>
+            <p>2値画像は、2つの値（通常は0か1）のどちらかを持つピクセルで構成されます。ほとんどのカラーテーブルでは、値が0のピクセルと1のピクセルはほぼ同じ色で表示されます（デフォルトのグレースケールのカラーテーブルなど）。そのため、2値画像は、通常、0を黒、1を白で表示するように拡大縮小します。</p>
+            <p>次の例は、バイナリファイル<code>continent_mask.dat</code>から世界の2値画像を読み込みます。この画像では、海が0（黒）、大陸が1（白）です。この種類の画像は、海の上のデータをマスクする（除く）のに使えます。この画像はバイトのデータの値を含み、360×360ピクセルです。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>displaybinaryimage_object.pro</code>を参照してください。IDLのコマンドプロンプトで<code>displaybinaryimage </code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT displaybinaryimage.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p><code>continent_mask.dat</code>ファイルのパスを求めます。</p>
+                    <p class="Code">file = FILEPATH('continent_mask.dat', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+                </li>
+                <li value="2">
+                    <p>画像のサイズのパラメータを初期化します。</p>
+                    <p class="Code">imageSize = [360, 360]</p>
+                </li>
+                <li value="3">
+                    <p><a href="../ref/read_binary.html#R_822202989_756090">READ_BINARY</a>を使って、ファイルから画像を読み込みます。</p>
+                    <p class="Code">image = READ_BINARY(file, DATA_DIMS = imageSize)</p>
+                </li>
+                <li value="4">
+                    <p>表示オブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'A Binary Image, Not Scaled')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., imageSize])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="5">
+                    <p>画像オブジェクトを初期化します。</p>
+                    <p class="Code">oImage = OBJ_NEW('IDLgrImage', image)</p>
+                </li>
+                <li value="6">
+                    <p>画像オブジェクトをモデルに追加し、モデルをビューに追加してから、ビューをウィンドウに表示します。</p>
+                    <p class="Code">oModel -&gt; Add, oImage</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>結果のウィンドウは、すべて黒（空白）になるはずです。2値画像には0と1が含まれ、これらはほぼ同じ色（黒）です。1を白で表示するには、表示する前に2値画像を拡大縮小する必要があります。</p>
+                </li>
+                <li value="7">
+                    <p>別のウィンドウを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'A Binary Image, Scaled')</p>
+                </li>
+                <li value="8">
+                    <p>拡大縮小した画像で画像オブジェクトを更新します。</p>
+                    <p class="Code">oImage -&gt; SetProperty, DATA = BYTSCL(image)</p>
+                </li>
+                <li value="9">
+                    <p>ビューをウィンドウに表示します。</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、この表示を拡大縮小した結果を示しています。</p>
+                    <p>
+                        <img src="../img/d2771224e8910633.gif" alt="">
+                    </p>
+                </li>
+                <li value="10">オブジェクト参照を後始末します。オブジェクトを扱うときは、OBJ_DESTROYルーチンでオブジェクト参照を後始末することを常に忘れないでください。ビューは（ユーザが破棄する）ウィンドウを除くほかのすべてのオブジェクトを含んでいるので、OBJ_DESTROYを使う必要があるのはビューオブジェクトだけです。</li>
+            </ol>
+            <p class="Code_Indented">OBJ_DESTROY, oView</p>
+            <h3>オブジェクトグラフィックスでのグレースケール画像の表示</h3>
+            <p>グレースケール画像は、さまざまな明るさのピクセルで構成されるので、黒から白へ線形に変化するカラーテーブルで表示するのが最適です。IDLには、そのような定義済みのカラーテーブルがいくつか用意されていますが、一般にはデフォルトのグレースケールのカラーテーブルが適しています。</p>
+            <p>次の例は、バイナリファイル<code>convec.dat</code>からグレースケール画像を読み込みます。このグレースケール画像は、地球のマントルの対流を示しています。この画像はバイトのデータの値を含み、248×248ピクセルです。データタイプがバイトなので、この画像は表示する前に拡大縮小する必要はありません。データがバイト以外の型で、データの値が0～255の範囲にない場合は、明るさを表示するために画像を拡大縮小する必要があります。次の手順で、処理を詳しく説明します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリのe<code>xamples/doc/objects </code>サブディレクトリにある<code>displaygrayscaleimage_object.pro</code>を参照してください。IDLのコマンドプロンプトで<code>displaygrayscaleimage </code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT displaygrayscaleimage.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p><code>convec.dat</code>ファイルへのパスを求めます。</p>
+                    <p class="Code">file = FILEPATH('convec.dat', $</p>
+                    <p class="Code">   SUBDIRECTORY = ['examples', 'data'])</p>
+                </li>
+                <li value="2">
+                    <p>画像のサイズのパラメータを初期化します。</p>
+                    <p class="Code">imageSize = [248, 248]</p>
+                </li>
+                <li value="3">
+                    <p><a href="../ref/read_binary.html#R_822202989_756090">READ_BINARY</a>を使って、ファイルから画像を読み込みます。</p>
+                    <p class="Code">image = READ_BINARY(file, DATA_DIMS = imageSize)</p>
+                </li>
+                <li value="4">
+                    <p>表示オブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'A Greyscale Image')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., imageSize])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="5">
+                    <p>画像オブジェクトを初期化します。</p>
+                    <p class="Code">oImage = OBJ_NEW('IDLgrImage', image, /GREYSCALE)</p>
+                </li>
+                <li value="6">
+                    <p>画像オブジェクトをモデルに追加し、モデルをビューに追加してから、ビューをウィンドウに表示します。</p>
+                    <p class="Code">oModel -&gt; Add, oImage</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、結果のグレースケール画像の表示を示しています。</p>
+                    <p>
+                        <img src="../img/89c73bd4f1f11b3c.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000469px;margin-bottom: 6.000469px;" alt="">
+                    </p>
+                </li>
+                <li value="7">オブジェクト参照を後始末します。オブジェクトを扱うときは、OBJ_DESTROYルーチンでオブジェクト参照を後始末することを常に忘れないでください。ビューは（ユーザが破棄する）ウィンドウを除くほかのすべてのオブジェクトを含んでいるので、OBJ_DESTROYを使う必要があるのはビューオブジェクトだけです。</li>
+            </ol>
+            <p class="Code_Indented">OBJ_DESTROY, oView</p>
+            <h3>オブジェクトグラフィックスでの複数の画像の表示</h3>
+            <p>次の例は、<code>rose.jpg</code>画像ファイルからRGB画像を読み込みます。このRGB画像は赤いバラのクローズアップ写真で、ピクセルインターリーブです。この例では、この画像の3つの色のチャネルを取り出し、同じウィンドウのさまざまな位置にグレースケール画像として表示します。次の手順で、処理を詳しく説明します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>displaymultiples_object.pro </code>を参照してください。IDLのコマンドプロンプトで<code>displaymultiples_object</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT displaymultiples_object.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p><code>rose.jpg</code>ファイルのパスを求めます。</p>
+                    <p class="Code">file = FILEPATH('rose.jpg', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+                </li>
+                <li value="2">
+                    <p><a href="../ref/query_image.html#Q_815714925_1095965">QUERY_IMAGE</a>を使ってファイルを調べ、画像のパラメータを求めます。</p>
+                    <p class="Code">queryStatus = QUERY_IMAGE(file, imageInfo)</p>
+                </li>
+                <li value="3">
+                    <p>調べた情報から、画像のサイズのパラメータを設定します。</p>
+                    <p class="Code">imageSize = imageInfo.dimensions</p>
+                </li>
+                <li value="4">
+                    <p><a href="../ref/read_image.html#R_822202989_1071039">READ_IMAGE </a>を使って、ファイルから画像を読み込みます。</p>
+                    <p class="Code">image = READ_IMAGE(file)</p>
+                </li>
+                <li value="5">
+                    <p>ピクセルインターリーブのRGB画像から、チャンネルを（画像として）取り出します。</p>
+                    <p class="Code">redChannel = REFORM(image[0, *, *])</p>
+                    <p class="Code">greenChannel = REFORM(image[1, *, *])</p>
+                    <p class="Code">blueChannel = REFORM(image[2, *, *])</p>
+                    <p>画像オブジェクトのInitメソッドのLOCATIONキーワードを使うと、ウィンドウ内に画像を配置できます。LOCATIONキーワードはデータ座標を使い、画像の場合、データ座標はデバイス座標と同じです。画像オブジェクトを初期化する前に、表示オブジェクトを初期化しておきます。次の手順では、複数の画像を横、縦、斜めに並べて表示します。</p>
+                </li>
+                <li value="6">
+                    <p>表示オブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize*[3, 1], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'The Channels of an RGB Image')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., imageSize]*[0, 0, 3, 1])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="7">
+                    <p>画像オブジェクトを初期化し、LOCATIONキーワードで配置します。</p>
+                    <p class="Code">oRedChannel = OBJ_NEW('IDLgrImage', redChannel)</p>
+                    <p class="Code">oGreenChannel = OBJ_NEW('IDLgrImage', greenChannel, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;LOCATION = [imageSize[0], 0])</p>
+                    <p class="Code">oBlueChannel = OBJ_NEW('IDLgrImage', blueChannel, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;LOCATION = [2*imageSize[0], 0])</p>
+                </li>
+                <li value="8">
+                    <p>画像オブジェクトをモデルに追加し、モデルをビューに追加してから、ビューをウィンドウに表示します。</p>
+                    <p class="Code">oModel -&gt; Add, oRedChannel</p>
+                    <p class="Code">oModel -&gt; Add, oGreenChannel</p>
+                    <p class="Code">oModel -&gt; Add, oBlueChannel</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、結果のグレースケール画像を示しています。オブジェクトグラフィックスで、RGBのチャネルを横に並べて表示したものです。</p>
+                    <p>
+                        <img src="../img/7c70db1be910e13a.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 6.000477px;" alt="">
+                    </p>
+                    <p>これらの画像は、まず別のウィンドウを初期化し、ビューと画像を異なる位置の情報で更新すると、そのウィンドウに縦に並べて表示できます。</p>
+                </li>
+                <li value="9">
+                    <p>別のウィンドウオブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize*[1, 3], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'The Channels of an RGB Image')</p>
+                </li>
+                <li value="10">
+                    <p>ビューを横から縦に変えます。</p>
+                    <p class="Code">oView -&gt; SetProperty, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., imageSize]*[0, 0, 1, 3]</p>
+                </li>
+                <li value="11">
+                    <p>チャネルの位置を変えます。</p>
+                    <p class="Code">oGreenChannel -&gt; SetProperty, LOCATION = [0, imageSize[1]]</p>
+                    <p class="Code">oBlueChannel -&gt; SetProperty, LOCATION = [0, 2*imageSize[1]]</p>
+                </li>
+                <li value="12">
+                    <p>更新したビューを新しいウィンドウに表示します。</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、結果のグレースケール画像を示しています。オブジェクトグラフィックスで、RGBのチャネルを縦に並べて表示したものです。</p>
+                    <p>
+                        <img src="../img/f7a2e989737cc889.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000477px;margin-bottom: 5.999767px;" alt="">
+                    </p>
+                    <p>これらの画像は、まず別のウィンドウを初期化し、ビューと画像を異なる位置の情報で更新すると、そのウィンドウに斜めに並べて表示することもできます。LOCATIONを使って、画像を重ねた表示を作ることもできます。オブジェクトグラフィックスで画像を重ねるときは、最後にモデルに追加した画像が、前の画像の手前になることに注意してください。</p>
+                </li>
+                <li value="13">
+                    <p>別のウィンドウオブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN = 2, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = imageSize*[2, 2], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'The Channels of an RGB Image')</p>
+                </li>
+                <li value="14">
+                    <p>斜めの表示の準備として、ビューを変えます。</p>
+                    <p class="Code">oView -&gt; SetProperty, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;VIEWPLANE_RECT = [0., 0., imageSize]*[0, 0, 2, 2]</p>
+                </li>
+                <li value="15">
+                    <p>チャネルの位置を変えます。</p>
+                    <p class="Code">oGreenChannel -&gt; SetProperty, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;LOCATION = [imageSize[0]/2, imageSize[1]/2]</p>
+                    <p class="Code">oBlueChannel -&gt; SetProperty, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;LOCATION = [imageSize[0], imageSize[1]]</p>
+                </li>
+                <li value="16">
+                    <p>更新したビューを新しいウィンドウに表示します。</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、結果のグレースケール画像を示しています。オブジェクトグラフィックスで、RGBのチャネルを斜めに並べて表示したものです。</p>
+                    <p>
+                        <img src="../img/700e17fd97838d5d.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.999752px;margin-bottom: 6.000484px;" alt="">
+                    </p>
+                </li>
+                <li value="17">
+                    <p>オブジェクト参照を後始末します。オブジェクトを扱うときは、OBJ_DESTROYルーチンでオブジェクト参照を後始末することを常に忘れないでください。ビューは（ユーザが破棄する）ウィンドウを除くほかのすべてのオブジェクトを含んでいるので、OBJ_DESTROYを使う必要があるのはビューオブジェクトだけです。</p>
+                    <p class="Code">OBJ_DESTROY, oView</p>
+                </li>
+            </ol>
+            <h3>透明な画像の重ね合わせ</h3>
+            <p>次の例は、2つの医用画像を読み込みます。構造の情報を含むコンピュータ断層撮影（CT）のファイルと、代謝のデータを含むPET（陽電子放出断層撮影）のファイルです。PETのファイルにカラーテーブルを適用し、ALPHA_CHANNELプロパティで透明度を設定します。そして、PETの画像オブジェクトを基になるCTの画像の上に重ねます。これは、透明なPETの画像を、基になるCTの画像の後で（したがって、その手前に表示されるように）モデルに追加することで行います。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>alphaimage_obj_doc.pro</code>を参照してください。IDLのコマンドプロンプトで<code>alphaimage_obj_doc</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT alphaimage_obj_doc.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <p>この例を再現するには、新しい<code>.pro</code>ファイルを作成し、次の手順を実行します。</p>
+            <ol>
+                <li value="1">
+                    <p>CTとPETの画像を読み込み、画像の寸法を取得します。</p>
+                    <p class="Code">file_pt = FILEPATH('head_pt.dcm', $</p>
+                    <p class="Code">   SUBDIRECTORY=['examples', 'data'])</p>
+                    <p class="Code">file_ct = FILEPATH('head_ct.dcm', $</p>
+                    <p class="Code">   SUBDIRECTORY=['examples', 'data'])</p>
+                    <p class="Code">img_pt = READ_DICOM(file_pt)</p>
+                    <p class="Code">img_ct = READ_DICOM(file_ct)</p>
+                    <p class="Code">dims_ct = SIZE(img_ct, /DIMENSIONS)</p>
+                    <p class="Code">dims_pt = SIZE(img_pt, /DIMENSIONS)</p>
+                </li>
+                <li value="2">
+                    <p>寸法が等しいかどうかを調べ、異なる場合はサイズを変更します。</p>
+                    <p class="Code">IF dims_pt[0] NE dims_ct[0] THEN BEGIN</p>
+                    <p class="Code">   x = dims_ct[0]/dims_pt[0]</p>
+                    <p class="Code">   img_pt = REBIN(img_pt, dims_pt[0]*x, dims_pt[1]*x)</p>
+                    <p class="Code">   dims_pt = x*dims_pt</p>
+                    <p class="Code">   If dims_pt[0] NE dims_ct[0] THEN BEGIN</p>
+                    <p class="Code">      status = DIALOG_MESSAGE ('Incompatible images', /ERROR)</p>
+                    <p class="Code">   ENDIF</p>
+                    <p class="Code">ENDIF</p>
+                </li>
+                <li value="3">
+                    <p>基になるCTの画像を作成する前に、データをバイト型に変換します。</p>
+                    <p class="Code">img_ct = BYTSCL(img_ct)</p>
+                    <p class="Code">oImageCT = OBJ_NEW('IDLgrImage', img_ct)</p>
+                </li>
+                <li value="4">
+                    <p>表示オブジェクトを作成し、CTの画像を表示します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', RETAIN=2, $</p>
+                    <p class="Code">   DIMENSIONS=[dims_ct[0], dims_ct[1]], TITLE='CT Image')</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', VIEWPLANE_RECT=[0., 0., $</p>
+                    <p class="Code">   dims_ct[0], dims_ct[1]])</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                    <p class="Code">oModel-&gt;Add, oImageCT</p>
+                    <p class="Code">oView-&gt;Add, oModel</p>
+                    <p class="Code">oWindow-&gt;Draw, oView</p>
+                </li>
+                <li value="5">
+                    <p>パレットオブジェクトを作成し、red-temperatureのテーブルを読み込みます。</p>
+                    <p class="Code">oPalette = OBJ_NEW('IDLgrPalette')</p>
+                    <p class="Code">oPalette-&gt;Loadct, 3</p>
+                </li>
+                <li value="6">
+                    <p>データタイプをバイトに変換し、PETの画像オブジェクトを作成します。画像の透明化をサポートするため、BLEND_FUNCTIONプロパティとALPHA_CHANNELプロパティを設定します。</p>
+                    <p class="Code">img_pt = BYTSCL(img_pt)</p>
+                    <p class="Code">oImagePT = OBJ_NEW('IDLgrImage', img_pt, $</p>
+                    <p class="Code">   PALETTE=oPalette, BLEND_FUNCTION=[3,4], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;ALPHA_CHANNEL=0.50)</p>
+                </li>
+                <li value="7">
+                    <p>2つ目のウィンドウを作成し、元の画像を含むモデルに半透明の画像を追加して、重ね合わせを表示します。</p>
+                    <p class="Code">oWindow2 = OBJ_NEW('IDLgrWindow', RETAIN=2, $</p>
+                    <p class="Code">   DIMENSIONS=[dims_pt[0], dims_pt[1]],  $</p>
+                    <p class="Code">   LOCATION=[dims_ct[0]+10, 0], TITLE='CT/PET Transparency')</p>
+                    <p class="Code">oModel -&gt; Add, oImagePT</p>
+                    <p class="Code">oWindow2 -&gt; Draw, oView</p>
+                </li>
+                <li value="8">
+                    <p>オブジェクト参照を後始末します。</p>
+                    <p class="Code">OBJ_DESTROY, [oView, oImageCT, oImagePT]</p>
+                    <p>この例の結果を次の図に示します。CTの画像（左）と、半透明のPETを重ねたCT（右）です。</p>
+                    <p>
+                        <img src="../img/d0e082452a077932.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000484px;margin-bottom: 5.999752px;" alt="">
+                    </p>
+                </li>
+            </ol>
+            <h3>累積的なアルファブレンディング</h3>
+            <p>次の例は、アルファチャネルのデータを持つ画像オブジェクトと、ALPHA_CHANNELプロパティを設定した画像を表示したときの、効果の重なりを示します。この例では、アルファチャネルを使って値をマスクし、ALPHA_CHANNELプロパティを使ってオブジェクトの透明度を制御します。ただし、コードを変更して、アルファチャネルのデータとALPHA_CHANNELプロパティで画像の透明度を設定したときの関係を調べるのは簡単です。たとえば、それぞれに50%の透明度を定義すると、全体の不透明度は25%になります。</p>
+            <p>最初の2つの画像を次の図に示します。土地分類の画像（左）の黒い部分を取り除き、この画像を地図の画像の上に重ねます。</p>
+            <p>
+                <img src="../img/d625e7e245432d1f.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 6.000515px;margin-bottom: 5.999767px;" alt="">
+                
+            </p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>alphacomposite_image_doc.pro</code>を参照してください。IDLのコマンドプロンプトで<code>alphacomposite_image</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT alphacomposite_image.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <p>この例を再現するには、新しい<code>.pro</code>ファイルを作成し、次の手順を実行します。</p>
+            <ol>
+                <li value="1">
+                    <p>基になる画像である、政治地図を開きます。</p>
+                    <p class="Code">mapFile = FILEPATH('afrpolitsm.png', $</p>
+                    <p class="Code">   SUBDIRECTORY = ['examples', 'data'])</p>
+                    <p class="Code">mapImg = READ_PNG(mapFile, mapR, mapG, mapB)</p>
+                </li>
+                <li value="2">
+                    <p>地図の画像のカラーテーブルをパレットオブジェクトに割り当てます。</p>
+                    <p class="Code">mapPalette = OBJ_NEW('IDLgrPalette', mapR, mapG, mapB)</p>
+                </li>
+                <li value="3">
+                    <p>地図のデータを含む画像オブジェクトを作成します。</p>
+                    <p class="Code">oMapImg = OBJ_NEW('IDLgrImage', mapImg, $</p>
+                    <p class="Code">   DIMENSIONS=[600, 600], PALETTE=mapPalette)</p>
+                </li>
+                <li value="4">
+                    <p>土地被覆の特性の画像を開きます。</p>
+                    <p class="Code">landFile = FILEPATH('africavlc.png', $</p>
+                    <p class="Code">   SUBDIRECTORY = ['examples', 'data'])</p>
+                    <p class="Code">landImg = READ_PNG(landFile, landR, landG, landB)</p>
+                    <p class="Code">landImgDims = SIZE(landImg, /DIMENSIONS)</p>
+                </li>
+                <li value="5">
+                    <p>土地分類の画像の黒い値をマスクするため、赤、緑、青、アルファのデータ用の4チャネルの配列を作成します。</p>
+                    <p class="Code">alphaLand = BYTARR(4, landImgDims[0], landImgDims[1],$ &nbsp;&nbsp;&nbsp;/NOZERO)</p>
+                </li>
+                <li value="6">
+                    <p>画像で使われている赤、緑、青の値を取得し、アルファの画像の配列の最初の3つのチャネルに割り当てます。</p>
+                    <p class="Code">alphaLand[0, *, *] = landR[landImg]</p>
+                    <p class="Code">alphaLand[1, *, *] = landG[landImg]</p>
+                    <p class="Code">alphaLand[2, *, *] = landB[landImg]</p>
+                </li>
+                <li value="7">
+                    <p>黒いピクセルを値0でマスクします。完全に不透明にするため、マスクの値に255を掛けます。透明度を制御するために、0（完全に透明）～255（不透明）の値に設定することもできます。ここで設定した値は、画像オブジェクトのALPHA_CHANNELプロパティに設定した値と組み合わされます。</p>
+                    <p class="Code">mask = (landImg GT 0)</p>
+                    <p class="Code">alphaLand [3, *, *] = mask*255B</p>
+                </li>
+                <li value="8">
+                    <p>半透明の画像オブジェクトを作成します。ALPHA_CHANNELの値の範囲は、0.0（透明）～1.0（不透明）です。BLEND_FUNCTIONプロパティを[3,4]に設定すると、画像は半透明に見えます。</p>
+                    <p class="Code">oAlphaLand = OBJ_NEW('IDLgrImage', alphaLand, $</p>
+                    <p class="Code">   DIMENSIONS=[600, 600], BLEND_FUNCTION=[3,4], $</p>
+                    <p class="Code">   ALPHA_CHANNEL=0.35)</p>
+                </li>
+                <li value="9">
+                    <p>表示オブジェクトを作成します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', $</p>
+                    <p class="Code">   DIMENSIONS=[600, 600], RETAIN=2, $</p>
+                    <p class="Code">   TITLE='Overlay of Land Cover Transparency')</p>
+                    <p class="Code">viewRect = [0, 0, 600, 600]</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', VIEWPLANE_RECT=viewRect)</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                </li>
+                <li value="10">
+                    <p>基になる画像の後に、半透明の画像をモデルに追加します。</p>
+                    <p class="Code">oModel-&gt;Add, oMapImg</p>
+                    <p class="Code">oModel-&gt;Add, oAlphaLand</p>
+                    <p class="Code">oView-&gt;Add, oModel</p>
+                    <p class="Code">oWindow-&gt;Draw, oView</p>
+                </li>
+                <li value="11">
+                    <p>オブジェクトを後始末します。</p>
+                    <p class="Code">OBJ_DESTROY, [oView, oMapImg, oAlphaLand, mapPalette]</p>
+                    <p>結果を次の図に示します。土地の画像（不透明度35%）を地図の画像に重ねたものです。</p>
+                    <p>
+                        <img src="../img/bf062398de44f75a.gif" style="margin-left: 0.75024px;margin-top: 1.49976px;margin-right: 3.000248px;margin-bottom: 0.75024px;" alt="">
+                    </p>
+                </li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>制御点を使って画像をワープし、透明な画像を地図の画像に正しく合わせることができます。詳しくは、<a href="#Warping">画像オブジェクトのワープ</a>を参照してください。</p>
+            <h3><a name="Warping"></a>画像オブジェクトのワープ</h3>
+            <p>オブジェクトグラフィックスでは、画像オブジェクトの表示に使うカラーパレットを細かく制御できます。パレットオブジェクトを初期化すると、基準の画像オブジェクトと、ワープした透明な画像オブジェクトの両方を、それぞれのカラーパレットで表示できます。</p>
+            <p>次の例は、アフリカの土地被覆の特性の画像を、大陸の政治地図に合わせてワープします。画像を表示し、XROIユーティリティを使って各画像で制御点を選んだ後、結果のワープした画像にアルファチャネルを加えて、透明にできるようにします。そして、画像オブジェクトを作成し、IDLオブジェクトグラフィックスの表示に表示します。次の手順で、処理を詳しく説明します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects </code>サブディレクトリにある<code>transparentwarping_object.pro </code>を参照してください。IDLのコマンドプロンプトで<code>transparentwarping_object</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT transparentwarping_object.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p>政治地図の画像を選びます。これは、土地被覆の画像をワープして合わせる基準の画像です。</p>
+                    <p class="Code">mapFile= FILEPATH('afrpolitsm.png', $</p>
+                    <p class="Code_Indented">&nbsp;&nbsp;&nbsp;Subdirectory = ['examples', 'data'])</p>
+                </li>
+                <li value="2">
+                    <p><a href="../ref/read_png.html#R_822202989_1045821">READ_PNG</a>ルーチンを使ってファイルを読み込みます。画像に関連付けられたカラーテーブルを読み込むため、<i>mapR, mapG, mapB</i>を指定します。</p>
+                    <p class="Code">mapImg = READ_PNG(mapFile, mapR, mapG, mapB)</p>
+                </li>
+                <li value="3">
+                    <p><a href="idlgrpalette__init.html">IDLgrPalette::Init</a>を使って、画像のカラーテーブルをパレットオブジェクトに割り当てます。このパレットは、後の手順で画像オブジェクトに適用します。</p>
+                    <p class="Code">mapPalette = OBJ_NEW('IDLgrPalette', mapR, mapG, mapB)</p>
+                </li>
+                <li value="4">
+                    <p>地図に合わせてワープする、土地被覆の入力画像を選んで開きます。</p>
+                    <p class="Code">landFile = FILEPATH('africavlc.png', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;Subdirectory = ['examples', 'data'])</p>
+                    <p class="Code">landImg = READ_PNG (landFile, landR, landG, landB)</p>
+                </li>
+            </ol>
+            <h3>画像オブジェクトのワープのための制御点の選択</h3>
+            <p>この節では、XROIユーティリティを使って、2つの画像で対応する制御点を選ぶ方法を説明します。入力画像の制御点の配列（<i>X<sub><i>i</i></sub>, Y<sub><i>i</i></sub></i>）は、基準の画像で選んだ点の配列（<i>X<sub class="italic">o</sub>, Y<sub class="italic">o</sub>)</i>に対応付けられます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>X<sub><i>i</i></sub></i>と<i>Y<sub><i>i</i></sub></i>のベクタと、<i>X<sub class="italic">o</sub></i>と<i>Y<sub class="italic">o</sub></i>のベクタは、同じ長さにする必要があります。つまり、基準の画像では、入力画像で選んだのと同じ数の制御点を選ぶ必要があります。また、点<i>X<sub class="italic">i1</sub></i>, <i>Y<sub class="italic">i1</sub></i>は<i>X<sub class="italic">o1</sub>, Y<sub class="italic">o1</sub></i>にワープされるので、制御点は同じ順序で選ぶ必要があります。</p>
+            <p>次の図は、入力画像で選ぶ点を示しています。</p>
+            <p>
+                <img src="../img/a3dc188f4287ba80.gif" alt="">
+                
+            </p>
+            <p>大陸の境界は不規則なので、土地分類の画像を政治地図にかなり正確にワープするには、多くの制御点を選ぶ必要があります。次の手順で説明するように、土地分類の画像で制御点を選びます。</p>
+            <ol>
+                <li value="1">
+                    <p>画像と、それに関連付けられたカラーテーブルを<a href="../ref/xroi.html#X_800576109_976751">XROI</a>ユーティリティに読み込みます。制御点で定義される領域を<i> landROIout </i>オブジェクトに保存するため、REGIONS_OUTキーワードを指定します。</p>
+                    <p class="Code">XROI, landImg, landR, landG, landB, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;REGIONS_OUT = landROIout, /BLOCK</p>
+                    <p>次の図に示すXROIユーティリティのツールバーで、<b>Draw Polygon</b>ボタンを選びます。前の図に示したCP1の上に十字の記号を置き、マウスの左ボタンをクリックします。続く各制御点について、この操作を繰り返します。16番目の制御点を選んだら、最初に選んだ点の上に十字を置いて、マウスの右ボタンをクリックし、領域を閉じます。表示は次の図のようになります。</p>
+                    <p>
+                        <img src="../img/507012d3f5deebb9.gif" alt="">
+                    </p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>大陸の一部が多角形の境界の外側にあっても問題ありません。WARP_TRIのEXTRAPOLATEキーワードを使うと、制御点の境界の外側にある画像の領域もワープできます。ただし、より強いワープのモデルが必要な画像では、WARP_TRIを/EXTRAPOLATEキーワードとともに使った場合、制御点の範囲の外側でよい結果が得られないことがあります。</p>
+                </li>
+                <li value="2">
+                    <p>XROIのウィンドウを閉じ、<i>landROIout</i>オブジェクトのデータを、制御点のベクタ<i>X<sub>i</sub></i>と<i>Y<sub>i</sub></i>に割り当てます。</p>
+                    <p class="Code">landROIout -&gt; GetProperty, DATA = landROIdata</p>
+                    <p class="Code">Xi = landROIdata[0,*]</p>
+                    <p class="Code">Yi = landROIdata[1,*]</p>
+                    <p>次の図は、政治地図の基準の画像で選ぶ、対応する制御点を示しています。これらの制御点は、IDLのワープのルーチンに必要な<i>X<sub>o</sub></i>と<i>Y<sub>o</sub></i>の配列になります。</p>
+                    <p>
+                        <img src="../img/b62bf7f220853486.gif" style="margin-left: 7.5744px;margin-top: 2.0268px;margin-right: 5.966646px;margin-bottom: 2.562495px;" alt="">
+                        
+                    </p>
+                </li>
+                <li value="3">
+                    <p>政治地図の画像と、それに関連付けられたカラーテーブルをXROIユーティリティに読み込みます。選んだ領域を<i> mapROIout </i>オブジェクトに保存するため、REGIONS_OUTキーワードを指定します。</p>
+                    <p class="Code">XROI, mapImg, mapR, mapG, mapB, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;REGIONS_OUT=mapROIout,/BLOCK</p>
+                    <p>XROIユーティリティのツールバーで、<b>Draw Polygon</b>ボタンを選びます。前の図に示したCP1の上に十字の記号を置き、マウスの左ボタンをクリックします。続く各制御点について、この操作を繰り返します。16番目の制御点を選んだら、最初に選んだ点の上に十字を置いて、マウスの右ボタンをクリックし、領域を閉じます。表示は次の図のようになります。</p>
+                    <p>
+                        <img src="../img/3256a439b0421bd9.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 9.292324px;margin-bottom: 4.06509px;" alt="">
+                    </p>
+                </li>
+                <li value="4">
+                    <p>XROIのウィンドウを閉じ、<i>mapROIout</i>オブジェクトのデータを、制御点のベクタ<i>X<sub class="italic">o</sub></i>と<i>Y<sub class="italic">o</sub></i>に割り当てます。</p>
+                    <p class="Code">mapROIout -&gt; GetProperty, DATA=mapROIdata</p>
+                    <p class="Code">Xo = mapROIdata[0,*]</p>
+                    <p class="Code">Yo = mapROIdata[1,*]</p>
+                </li>
+            </ol>
+            <h3><a name="obj_image_3577551095_38426"></a>透明な画像オブジェクトのワープと表示</h3>
+            <p>次の節では、土地被覆の画像を政治地図にワープし、画像オブジェクトを作成する方法を説明します。結果のワープした画像には、アルファチャネルを作成して透明にします。最後に、透明なオブジェクトを、元の政治地図に重ねて表示します。</p>
+            <ol>
+                <li value="1">
+                    <p><a href="../ref/warp_tri.html#W_811389549_758712">WARP_TRI</a>を使って、入力画像<code>landImg</code>を基準の画像にワープします。この関数は、<i> X<sub>o</sub>, Y<sub>o</sub>,</i>で定義される基準の画像の不規則な格子を三角形分割の基礎として使い、(<i>X<sub>o</sub>, Y<sub>o</sub>, X<sub>i</sub></i>)と(<i>X<sub>o</sub>, Y<sub>o</sub>, Y<sub>i</sub></i>)に関連付けられた曲面を定義します。そして、入力画像の各ピクセルを、補間で決まる出力画像の適切な位置に移します。WARP_TRIの構文で、</p>
+                    <p class="Code"><i>Result</i> = WARP_TRI( Xo, Yo, Xi, Yi, <i>Image</i><br>&nbsp;&nbsp;[, OUTPUT_SIZE=vector][, /QUINTIC] [, /EXTRAPOLATE] )</p>
+                    <p>ワープした出力画像の基礎になるのは基準の画像なので、OUTPUT_SIZEを基準の画像の寸法と同じにします。選んだ制御点の境界の外側にある画像の部分も表示するため、EXTRAPOLATEキーワードを使います。</p>
+                    <p class="Code">warpImg = WARP_TRI(Xo, Yo, Xi, Yi, landImg, $</p>
+                    <p class="Code_Indented">&nbsp;&nbsp;&nbsp;OUTPUT_SIZE=[600, 600], /EXTRAPOLATE)</p>
+                </li>
+                <li value="2">
+                    <p>必須ではありませんが、透明化の作成に進む前に、次の行を入力して、直接グラフィックスの表示でワープの精度をすばやく確認できます。</p>
+                    <p class="Code">DEVICE, DECOMPOSED = 0</p>
+                    <p class="Code">TVLCT, landR, landG, landB</p>
+                    <p class="Code">WINDOW, 3, XSIZE = 600, YSIZE = 600, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TITLE = 'Image Warped with WARP_TRI'</p>
+                    <p class="Code">TV, warpImg</p>
+                    <p>制御点を正確に選ぶと、ワープも正確になります。次の図のようにゆがみが少なければ、両方の画像のほぼ対応する位置で、制御点をうまく選べています。</p>
+                    <p class="Code">
+                        <img src="../img/a4afe2da977ba5ff.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 3.520092px;margin-bottom: 4.520168px;" alt="">
+                    </p>
+                </li>
+                <li value="3">
+                    <p>透明な画像オブジェクトは、アルファチャネルを含むグレースケール画像かRGB（24ビット）画像である必要があります。アルファチャネルは、ピクセルの透明度を制御します。詳しくは、<a href="idlgrimage__init.html">IDLgrImage::Init</a>を参照してください。</p>
+                    <p>次の行は、ワープした画像と、それに関連付けられたカラーテーブルを、4つのチャネル（赤、緑、青、アルファ）を含むRGB画像に変換します。まず、ワープした画像の寸法を取得し、BYTARRを使って、4チャネル×<i>xdim </i>×<i>ydim</i>の配列<i>alphaWarp, </i>を作成します。ここで、(<i>xdim, ydim</i>)はワープした画像の寸法です。</p>
+                    <p class="Code">warpImgDims = SIZE(warpImg, /Dimensions)</p>
+                    <p class="Code">alphaWarp = BYTARR(4, warpImgDims[0], warpImgDims[1], /NOZERO)</p>
+                </li>
+                <li value="4">
+                    <p>ワープした土地の特性の画像の赤、緑、青のチャネルを、<i>alphaWarp</i>配列の最初の3つのチャネルに読み込みます。</p>
+                    <p class="Code">alphaWarp[0, *, *] = landR[warpImg]</p>
+                    <p class="Code">alphaWarp[1, *, *] = landG[warpImg]</p>
+                    <p class="Code">alphaWarp[2, *, *] = landB[warpImg]</p>
+                </li>
+                <li value="5">
+                    <p>アルファチャネルの透明度を定義します。まず、値が0より大きいピクセルだけを残して、ワープした画像の黒い背景（ピクセルの値が0のところ）をマスクする配列を作成します。</p>
+                    <p class="Code">mask = (warpImg GT 0)</p>
+                    <p>結果のマスクを、配列の4番目のチャネルであるアルファチャネルに適用します。このチャネルでは、<i>mask</i>に128B（バイト）を掛けることで、<i>alphaWarp</i>の最初の3つのチャネル（赤、緑、青）のピクセルを50%の透明度にします。アルファチャネルの値の範囲は、0（完全に透明）～255（完全に不透明）です。</p>
+                    <p class="Code">alphaWarp [3, *, *] = mask*128B</p>
+                    <p>画像全体の透明度を設定することもできます。この例で<i>すべての</i>ピクセルの透明度を50%にするには、前の2つの手順を次の2行に置き換えます。</p>
+                    <p class="Code">mask = BYTARR(s[0], s[1]) + 128<br>&nbsp;&nbsp;&nbsp;&nbsp;alphaWarp [3, *, *] = mask</p>
+                </li>
+                <li value="6">
+                    <p><a href="idlgrimage__init.html">IDLgrImage::Init</a>を使って、透明な画像オブジェクトを初期化します。アルファチャネルの解釈の仕方を制御するため、画像オブジェクトのBLEND_FUNCTIONプロパティを指定します。BLEND_FUNCTIONを[3, 4]に設定すると、前景の画像を通して背景が見えるようになります。前景の不透明度は、前の手順で指定したアルファチャネルの値で定義されます。</p>
+                    <p class="Code">oAlphaWarp = OBJ_NEW('IDLgrImage', alphaWarp, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = [600, 600], BLEND_FUNCTION = [3, 4])</p>
+                </li>
+                <li value="7">
+                    <p>先に作成したパレットを適用して、基準の画像オブジェクトを初期化します。</p>
+                    <p class="Code">oMapImg = OBJ_NEW('IDLgrImage', mapImg, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DIMENSIONS = [600,600], PALETTE = mapPalette)</p>
+                </li>
+                <li value="8">
+                    <p><a href="idlgrwindow__init.html">IDLgrWindow::Init</a>を使って、画像を表示するウィンドウオブジェクトを初期化します。</p>
+                    <p class="Code">oWindow = OBJ_NEW('IDLgrWindow', DIMENSIONS = [600, 600], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;RETAIN = 2, TITLE = 'Overlay of Land Cover Transparency')</p>
+                </li>
+                <li value="9">
+                    <p><a href="idlgrview__init.html">IDLgrView::Init</a>を使ってビューオブジェクトを作成します。VIEWPLANE_RECTキーワードは、オブジェクトグラフィックスのウィンドウでの画像の表示を制御します。まず、ビューの表面の<i>xの配置</i>、<i>yの配置</i>、<i>幅</i>、<i>高さ</i>を指定する配列<i>viewRect</i>を作成します。値<code>0,</code><code>0</code>は、ビューの表面の座標(0, 0)を、オブジェクトグラフィックスのウィンドウの左下隅に置きます。</p>
+                    <p class="Code">viewRect = [0, 0, 600, 600]</p>
+                    <p class="Code">oView = OBJ_NEW('IDLgrView', VIEWPLANE_RECT = viewRect)</p>
+                </li>
+                <li value="10">
+                    <p><a href="idlgrmodel__init.html">IDLgrModel::Init</a>を使って、画像を適用するモデルオブジェクトを初期化します。基になる画像と透明なアルファの画像をモデルに追加します。</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                    <p class="Code">oModel -&gt; Add, oMapImg</p>
+                    <p class="Code">oModel -&gt; Add, oAlphaWarp</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>画像オブジェクトは、モデルに追加した順にオブジェクトグラフィックスのウィンドウに表示されます。透明なオブジェクトを不透明なオブジェクトより前にモデルに追加すると、透明なオブジェクトは見えません。</p>
+                </li>
+                <li value="11">
+                    <p>画像を含むモデルをビューに追加し、ビューをウィンドウに描画します。</p>
+                    <p class="Code">oView -&gt; Add, oModel</p>
+                    <p class="Code">oWindow -&gt; Draw, oView</p>
+                    <p>次の図は、ワープして透明にした画像を、元の基準の画像である政治地図に重ねたものを示しています。</p>
+                    <p>
+                        <img src="../img/5a3369477a8fcbfb.jpg" alt="">
+                    </p>
+                </li>
+                <li value="12">
+                    <p>OBJ_DESTROYを使って、領域のオブジェクトを含む不要なオブジェクト参照を後始末します。</p>
+                    <p class="Code">OBJ_DESTROY, [oView, oMapImg, oAlphaWarp, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;mapPalette, landROIout, mapROIout]</p>
+                </li>
+            </ol>
+            <h3>球への画像オブジェクトのマッピング</h3>
+            <p>この例では、世界の標高のデータを含む画像を球の表面にマッピングし、XOBJVIEWユーティリティを使って結果を表示します。このユーティリティは、ウィンドウオブジェクトとビューオブジェクトを自動的に作成します。そのため、この例では、次の図の概念図に示すように、球、画像、画像のパレットを含む、IDLgrModelに基づくオブジェクトを作成します。</p>
+            <p>
+                <img src="../img/330f4e3a83891791.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 3.770657px;margin-bottom: 9.840969px;" alt="">
+            </p>
+            <p>次の手順で、処理を詳しく説明します。</p>
+            <p>この例と同じ処理をするコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>maponsphere_object.pro </code>を参照してください。IDLのコマンドプロンプトで<code>maponsphere_object</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT maponsphere_object.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <ol>
+                <li value="1">
+                    <p>世界の標高の画像を選びます。配列を定義し、データを読み込んで、ファイルを閉じます。</p>
+                    <p class="Code">file = FILEPATH('worldelv.dat', $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;SUBDIRECTORY = ['examples', 'data'])</p>
+                    <p class="Code">image = READ_BINARY(file, DATA_DIMS = [360, 360])<br></p>
+                </li>
+                <li value="2">
+                    <p><a href="../ref/mesh_obj.html">MESH_OBJ</a>プロシージャを使って、画像をマッピングする球を作成します。次のMESH_OBJの呼び出しでは、球のメッシュを表す値4を使っています。</p>
+                    <p class="Code">MESH_OBJ, 4, vertices, polygons, REPLICATE(0.25, 101, 101)</p>
+                    <p>MESH_OBJプロシージャが完了すると、<i>vertices</i>変数と<i>polygons</i>変数には、それぞれメッシュの頂点と、多角形のメッシュの接続の情報が入ります。この画像は360×360ですが、より少ない頂点を持つメッシュに画像をテクスチャマッピングできます。IDLはメッシュ全体にわたって画像のデータを補間し、多角形の頂点の間の画像の細部をすべて保ちます。メッシュの頂点の数で、球がどれだけ完全な球に近くなるかが決まります。頂点が少ないと面の大きい球になり、頂点が多いと面が小さく完全な球に近い球になります。メッシュの頂点が多いと、球の描画にかかる時間が長くなります。この例では、MESH_OBJは、半径0.25の球の形に配置された、101×101の頂点の配列を作成します。</p>
+                </li>
+                <li value="3">
+                    <p>表示オブジェクトを初期化します。この例では、球、画像、カラーテーブルのパレットを含むモデルオブジェクトを定義する必要があります。<code><i>oNewObject</i></code><code>&nbsp;=&nbsp;OBJ_NEW('</code><i>Class_Name</i><code>')</code>という構文を使って、モデル、パレット、画像のオブジェクトを作成します。</p>
+                    <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+                    <p class="Code">oPalette = OBJ_NEW('IDLgrPalette')</p>
+                    <p class="Code">oPalette -&gt; LOADCT, 33</p>
+                    <p class="Code">oPalette -&gt; SetRGB, 255, 255, 255, 255</p>
+                    <p class="Code">oImage = OBJ_NEW('IDLgrImage', image, PALETTE = oPalette)</p>
+                    <p>前の行は、<i>oPalette</i>オブジェクトをカラーテーブルで初期化し、標高の最も高い領域を（黒ではなく）白で示すため、赤、緑、青の各バンドの最後のインデックスの値を255（白）に設定しています。画像オブジェクトを初期化するときにパレットを適用できるように、パレットオブジェクトは画像オブジェクトより前に作成します。詳しくは、<a href="idlgrmodel__init.html">IDLgrModel::Init</a>、<a href="idlgrpalette__init.html">IDLgrPalette::Init</a>、<a href="idlgrimage__init.html">IDLgrImage::Init</a>を参照してください。</p>
+                </li>
+                <li value="4">
+                    <p>テクスチャマップをメッシュにどのように適用するかを定義する、テクスチャ座標を作成します。テクスチャ座標は、メッシュの各頂点に関連付けられます。頂点のテクスチャ座標の値で、その頂点のメッシュにテクスチャのどの部分をマッピングするかが決まります。テクスチャ座標はテクスチャ全体で0.0～1.0の範囲なので、頂点のテクスチャ座標が[0.5, 0.5]の場合は、画像のちょうど中心にある画像のピクセルが、その頂点のメッシュにマッピングされます。</p>
+                    <p>この例では、球の周りにテクスチャを単純に線形にマッピングしたいので、テクスチャの<i>x</i>方向と<i>y</i>方向それぞれのマッピングを記述する便宜上のベクタを作成してから、テクスチャ座標を作成します。</p>
+                    <p class="Code">vector = FINDGEN(101)/100.</p>
+                    <p class="Code">texure_coordinates = FLTARR(2, 101, 101)</p>
+                    <p class="Code">texure_coordinates[0, *, *] = vector # REPLICATE(1., 101)</p>
+                    <p class="Code">texure_coordinates[1, *, *] = REPLICATE(1., 101) # vector</p>
+                    <p>上のコードは、便宜上のベクタを各方向に配列全体にコピーします。</p>
+                </li>
+                <li value="5">
+                    <p>次の行を入力して、<a href="idlgrpolygon__init.html">IDLgrPolygon::Init</a>関数で、画像とジオメトリのデータを使って多角形オブジェクトを初期化します。グーローの（より滑らかな）シェーディングにするため、<code>SHADING&nbsp;=&nbsp;1</code>を設定します。<code>DATA</code>キーワードには、MESH_OBJ関数で定義した球を設定します。画像をマッピングする白い球を描くため、<code>COLOR</code>を設定します。<code>TEXTURE_COORD</code>には、前の手順で作成したテクスチャ座標を設定します。<code>TEXTURE_MAP</code>キーワードを使って画像オブジェクトを多角形オブジェクトに割り当て、双一次補間を強制します。</p>
+                    <p class="Code">oPolygons = OBJ_NEW('IDLgrPolygon', SHADING = 1, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;DATA = vertices, POLYGONS = polygons, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;COLOR = [255, 255, 255], $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TEXTURE_COORD = texure_coordinates, $</p>
+                    <p class="Code">&nbsp;&nbsp;&nbsp;TEXTURE_MAP = oImage, /TEXTURE_INTERP)</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLgrPolygonオブジェクトに画像をマッピングするときは、TEXTURE_MAPキーワードとTEXTURE_COORDキーワードの両方を指定する必要があります。</p>
+                </li>
+                <li value="6">
+                    <p>画像を含む多角形とパレットを、モデルオブジェクトに追加します。</p>
+                    <p class="Code">oModel -&gt; ADD, oPolygons</p>
+                </li>
+                <li value="7">
+                    <p>モデルを<i>x</i>軸と<i>y</i>軸の周りに-90°回転します。</p>
+                    <p class="Code">oModel -&gt; ROTATE, [1, 0, 0], -90</p>
+                    <p class="Code">oModel -&gt; ROTATE, [0, 1, 0], -90</p>
+                </li>
+                <li value="8">
+                    <p>オブジェクトを回転したりサイズを変えたりできる対話的なユーティリティである<a href="../ref/xobjview.html#X_800576109_956910">XOBJVIEW</a>を使って、結果を表示します。</p>
+                    <p class="Code">XOBJVIEW, oModel, /BLOCK</p>
+                    <p>
+                        <img src="../img/55a91dfd39dd7c56.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 4.499996px;margin-bottom: 4.500713px;" alt="">
+                    </p>
+                    <p>オブジェクトを表示した後、表示ウィンドウでクリックしてマウスをドラッグすると、球を回転できます。拡大のボタンを選び、球の中央付近をクリックします。マウスを表示の中心から離れる方向にドラッグすると画像が拡大され、中心に向かってドラッグすると画像が縮小されます。表示をリセットするには、XOBJVIEWのツールバーの一番左のボタンを選びます。前の図は、世界の標高のオブジェクトを回転して拡大した表示を示しています。</p>
+                </li>
+                <li value="9">
+                    <p>XOBJVIEWの表示を閉じた後、不要なオブジェクト参照を削除します。</p>
+                    <p class="Code">OBJ_DESTROY, [oModel, oImage, oPalette]</p>
+                </li>
+            </ol>
+            <h3>タイル化のためのJPEG2000ファイル</h3>
+            <p>この例では、シカゴのオヘア国際空港の航空写真を含む5000×5000ピクセルのJPEGファイルを使い、そのデータからJPEG2000ファイルを作成します。このファイルの種類は、画像のタイルを本来的にサポートしています。</p>
+            <p>タイル化のアプリケーションのコードについては、IDLのインストール先のディレクトリの<code>examples/doc/objects</code>サブディレクトリにある<code>tilingjp2_doc.pro </code>を参照してください。IDLのコマンドプロンプトで<code>tilingjp2_doc</code>と入力するとこの例のプロシージャを実行でき、<code>.EDIT tilingjp2_doc.pro</code>と入力するとIDLのエディタのウィンドウでファイルを表示できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このアプリケーションを初めて実行すると、JPEG2000ファイルが生成されます。システムの速度によっては、かなり時間がかかることがあります。ただし、一度JPEG2000の画像を作成すると、作り直されずにこのファイルが使われます。</p>
+            <p>次の図は、オヘアの画像を示しています。アプリケーションを開くと、ビューは、最高解像度の画像の左上隅に配置されます。</p>
+            <p>
+                <img src="../img/a0aa31dd7f55bf3c.gif" style="margin-left: 3.74976px;margin-top: 3.00024px;margin-right: 1.290248px;margin-bottom: 2.039052px;" alt="">
+            </p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.6</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>CLIP_PLANESプロパティを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>NO_COPYプロパティを削除し、IDLgrImage::Initのキーワードとして記載</p>
+                            <p>ALPHA_CHANNEL、DEPTH_OFFSET、RENDER_METHOD、TILE_COLOR、TILE_CURRENT_LEVEL、TILE_DIMENSIONS、TILE_LEVEL_MODE、TILE_NUM_LEVELS、TILE_SHOW_BOUNDARIES、TILED_IMAGE_DIMENSIONS、TILING、TRANSFORM_MODEプロパティを追加</p>
+                            <p>DeleteTileDataメソッドとSetTileDataメソッドを追加</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>IMAGE_1D、INTERNAL_DATA_TYPE、SHADER、TILE_BORDER_SIZEプロパティを追加</p>
+                            <p>ReadFilteredDataメソッドとTileDataLoadedメソッドを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrImage.html">https://www.nv5geospatialsoftware.com/docs/IDLgrImage.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrImage.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrPrinter::QueryRequiredTiles | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrPrinter__QueryRequi.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrPrinter__QueryRequi.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">IDLgrPrinter::QueryRequiredTiles </h1>
+            <p>IDLgrPrinter::QueryRequiredTiles関数メソッドは、タイル化をサポートするIDLgrImageオブジェクトと組み合わせて使います。この種類のIDLgrImageオブジェクトは、最初はデータを含んでいません。このメソッドを呼び出して、ビューにどのタイルが見えているかに基づいて、この出力先オブジェクトにどのデータを読み込むかを判断します。その結果を<a href="idlgrimage__settiledata.html">IDLgrImage::SetTileData</a>に渡して、タイル化した画像の必要な部分を読み込みます。Drawメソッドが呼び出されたとき、出力先オブジェクトには、このメソッドの問い合わせの結果である画像のタイルが入っています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ベクタモード（IDLgrPrinter::DrawメソッドのVECTORキーワードを1に設定した場合）では、プリンタはタイル化した画像に対応していません。ビットマップモード（VECTOR=0）を使う必要があります。</p>
+            <p>このメソッドは、必要なタイルの情報を含む名前付き構造体の配列を返します。必要なタイルがない場合は、値が0のスカラの整数を返します。アプリケーションは、返された配列にアクセスする前に、COUNTが0より大きいことを確認できます。</p>
+            <p>通常、プリンタはモニタより解像度が高いため、IDLgrPrinterでQueryRequiredTilesを呼び出すと、より高い解像度のレベルが要求されます。IDLgrPrinterのQueryRequiredTilesは、必要なレベルを計算するときに、環境設定のIDL_GR_TILECACHESIZEの値も考慮します。必要なレベルの必要なタイルのデータがIDL_GR_TILECACHESIZEに収まらない場合は、1つ下の解像度のレベルが試されます。これを収まるレベルが見つかるまで繰り返し、見つかったレベルをQueryRequiredTilesが返します。QueryRequiredTilesを呼び出す前に、タイル化したIDLgrImageでTILE_LEVEL_MODEを0（手動）に設定し、TILE_CURRENT_LEVELに必要なレベルを設定すると、この動作を変えられます。ただし、データの合計がIDL_GR_TILECACHESIZEを超えると、一部のタイルは空白で印刷されます。システムのRAMに余裕があれば、IDL_GR_TILECACHESIZEを大きくして、より高い解像度で印刷できるようにできます。0を設定するとタイルのデータの量は無制限になりますが、物理的なRAMをすべて使い切ると印刷に失敗する場合があることに注意してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デバイスがカラーインデックスモード（COLOR_MODEL=1）の場合や、画像に<a href="idlgrimage_properties.html#objects_gr_2157407275_1665804">RENDER_METHOD</a>=1が設定されている場合は、タイル化がサポートされないため、IDLはエラーを生成します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>-&gt;[<a href="idlgrprinter.html#objects_gr_2157407275_1013825">IDLgrPrinter</a>::]QueryRequiredTiles( <i>View</i>, <i>Image</i> [,&nbsp;<a href="#objects_gr_2157407275_1860520">ALL_VISIBLE</a>=<i>value</i>] [,&nbsp;<a href="#objects_gr_2157407275_1669415">COUNT</a>=<i>variable</i>] [,&nbsp;<a href="#objects_gr_2157407275_1853798">PATH</a>=<i>objref(s)</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>必要なタイルの情報を含む名前付き構造体の配列を返します。必要なタイルがない場合は、値が0のスカラの整数を返します。</p>
+            <p>配列の各構造体は、必要なタイルを1つ表し、次のフィールドを持ちます。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>フィールド</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>データタイプ</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>X</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>タイルの左辺の水平位置です。画像の左端からピクセル単位で測ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Y</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>タイルの下辺の垂直位置です。画像の下端からピクセル単位で測ります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>WIDTH</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>タイルの幅（ピクセル単位）です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>HEIGHT</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>タイルの高さ（ピクセル単位）です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LEVEL</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Long</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>データの解像度です。0は完全な解像度の画像です。値<i>n</i>（<i>n</i> &gt; 0）は、解像度が<i>n</i>-1のレベルの半分であることを示します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DEST</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>OBJREF</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>必要なタイルの問い合わせに使った出力先オブジェクトへのオブジェクト参照です。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>X、Y、WIDTH、HEIGHTの各要素は、すべて指定したLEVELに対する相対的な値です。たとえば、大きな画像（レベル0）の寸法が10000×10000ピクセルだとします。タイルの構造体[2048, 2048, 1024, 1024, 0]は、1024×1024ピクセルの領域を指定し、タイルの左下の角は、元のレベル0の画像の左下の角から(2048, 2048)ピクセルの位置にあります。これを次の図の左側に示します。</p>
+            <p>元の解像度の50%に縮小すると、大きな画像をサブサンプリングしたレベル1の画像（5000×5000ピクセル）を読み込めます。ここでは、タイル[1024, 1024, 1024, 1024, 1]は、画像の1024×1024ピクセルの領域を指定し、その左下の角は画像の左下の角から(1024, 1024)の位置にあります。この2つのタイルは、どちらも左下の角が画像の同じ物理的な位置にありますが、2つ目のタイルはデータの解像度が低いため、4倍の面積を覆います。</p>
+            <p>
+                <img src="../img/509aab34bdcc9797.gif" style="margin-left: 5.99976px;margin-top: 5.99976px;margin-right: 5.520229px;margin-bottom: 8.400967px;" alt="">
+            </p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">View</h3>
+            <p>画像オブジェクトのレンダリングに使うIDLgrViewオブジェクトへのオブジェクト参照です。見えているタイルを判断するために必要です。</p>
+            <h3 class="Argument">Image</h3>
+            <p>どのタイルが必要かを判断するために調べる、タイル化したIDLgrImageオブジェクトへのオブジェクト参照です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="objects_gr_2157407275_1860520"></a>ALL_VISIBLE</h3>
+            <p>このキーワードを設定すると、QueryRequiredTilesは、必要なレベルのタイルのデータがすでに読み込まれていても、見えているすべてのタイルを返します。</p>
+            <h3 class="Keyword"><a name="objects_gr_2157407275_1669415"></a>COUNT</h3>
+            <p>このキーワードには名前付き変数を設定します。戻ったとき、この変数には必要なタイルの数が入ります。</p>
+            <h3 class="Keyword"><a name="objects_gr_2157407275_1853798"></a>PATH</h3>
+            <p>このキーワードには、見えているタイルの計算に使う、グラフィックスの階層内の経路を一意に定義するオブジェクト参照のベクタを設定します。指定する各オブジェクトは、エイリアスを含む必要があります。タイルが見えるかどうかは、指定した経路の終わりにある画像オブジェクト（<i>Image</i>で指定）について計算されます。</p>
+            <p>複数のエイリアスを使っている場合は、グラフィックスの階層内の一意な経路を指定するのに、複数のオブジェクトが必要になることがあります。PATHの値を定義するのに複数のオブジェクトが必要な場合は、階層のルートに最も近いオブジェクトから始めて、経路に現れる順にオブジェクトを指定する必要があります。</p>
+            <p>このキーワードを設定しない場合、<i>Image</i>からグラフィックスの階層の最上位までの経路は、階層内のオブジェクトのPARENTプロパティによって決まります。この場合、エイリアスの経路はたどりません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>エイリアスについて詳しくは、IDLgrModel::Addの<a href="idlgrmodel__add.html#objects_gr_2157407275_1011206">ALIAS</a>キーワードを参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>7.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>エイリアスを扱うため、QueryRequiredTilesにPATHキーワードを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrPrinter__QueryRequi.html">https://www.nv5geospatialsoftware.com/docs/IDLgrPrinter__QueryRequi.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrPrinter__QueryRequi.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

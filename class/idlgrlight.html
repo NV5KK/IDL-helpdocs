@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrLight | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Graphics/IDLgrLight.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLgrLight.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLgrLight</h1>
+            <p>ライトオブジェクトは、3次元のグラフィックスオブジェクトを照らす光源を表します。ライトには、環境光、点光源、平行光源、スポットライトがあります。シーンで最初に見つかった、環境光以外の8つのライトが有効になります。それ以上の環境光以外のライトは無視されます。環境光は、有効なライトの上限8つには数えられません。ただし、シーンで最後に見つかった環境光だけが環境光のプロパティの定義に使われるので、アプリケーションで定義する環境光は1つだけにしてください。点光源、平行光源、スポットライトの種類のライトを明示的に作成しない場合、ライトのデフォルトの<a href="idlgrlight_properties.html#objects_gr_2157407275_1093801">TYPE</a>は環境光です。2次元で表示するオブジェクトには、ライトは必要ありません。</p>
+            <p>IDLgrLightオブジェクトは、<i>アトミックなグラフィックスオブジェクト</i>です。IDLオブジェクトグラフィックスのシステムで描画できる基本的な要素の1つで、ほかのオブジェクトのコンテナではありません。</p>
+            <h2 class="API">ライトオブジェクトの設定</h2>
+            <p>光源の種類のほかに、ライトオブジェクトのいくつかのプロパティを制御できます。次の例では、塗りつぶした曲面オブジェクトを作成し、最初は環境光だけで表示してから、さまざまなライトオブジェクトをシーンに追加します。</p>
+            <p>まず、データ、曲面オブジェクト、それを支えるオブジェクトを作成します。</p>
+            <p class="Code">zdata = DIST(40)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">mywindow = OBJ_NEW('IDLgrWindow')</p>
+            <p class="Code">myview = OBJ_NEW('IDLgrView')</p>
+            <p class="Code">mymodel = OBJ_NEW('IDLgrMODEL')</p>
+            <p class="Code">mysurf = OBJ_NEW('IDLgrSurface', zdata, STYLE=2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Create the object hierarchy:</p>
+            <p class="Code">myview-&gt;Add, mymodel</p>
+            <p class="Code">mymodel-&gt;Add, mysurf</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Retrieve the X, Y, and Z ranges from the surface object:</p>
+            <p class="Code">mysurf-&gt;GetProperty, XRANGE=xr, YRANGE=yr, ZRANGE=zr</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Convert x, y, and z ranges to normalized coordinates.</p>
+            <p class="Code">xnorm = [-xr[0]/(xr[1]-xr[0]), 1/(xr[1]-xr[0])]</p>
+            <p class="Code">ynorm = [-yr[0]/(yr[1]-yr[0]), 1/(yr[1]-yr[0])]</p>
+            <p class="Code">znorm = [-zr[0]/(zr[1]-zr[0]), 1/(zr[1]-zr[0])]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">mysurf-&gt;SETPROPERTY, XCOORD_CONV=xnorm, $</p>
+            <p class="Code">YCOORD_CONV=ynorm, ZCOORD_CONV=znorm</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Rotate the surface to a convenient orientation:</p>
+            <p class="Code">mymodel-&gt;Rotate, [1,0,0], -90</p>
+            <p class="Code">mymodel-&gt;Rotate, [0,1,0], 30</p>
+            <p class="Code">mymodel-&gt;Rotate, [1,0,0], 30</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the SET_VIEW routine to set an appropriate viewplane</p>
+            <p class="Code">; rectangle and zclip region for the view: </p>
+            <p class="Code">SET_VIEW, myview, mywindow</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Draw the contents of the view:</p>
+            <p class="Code">mywindow-&gt;Draw, myview</p>
+            <p>曲面オブジェクトを描画すると、曲面には輪郭も、見た目の3次元の形もないことが分かります。しかし、XYの原点からZ方向に1単位上に点光源を追加すると、細部が現れます。</p>
+            <p class="Code">mylight = OBJ_NEW('IDLgrLight', TYPE=1, LOCATION=[0,0,1])</p>
+            <p class="Code">mymodel-&gt;Add, mylight</p>
+            <p class="Code">mywindow-&gt;Draw, myview</p>
+            <p>既存のライトのプロパティを変えたり、ライトオブジェクトを追加したりして、照明の特性を変え続けることができます（1つのビューオブジェクトには最大8つのライトを置けます）。色を変えることができます。</p>
+            <p class="Code">mylight-&gt;SetProperty, COLOR=[200,0,200]</p>
+            <p class="Code">mywindow-&gt;Draw, myview</p>
+            <p>ライトの強さを変えることができます。</p>
+            <p class="Code">mylight-&gt;SetProperty, INTENSITY=0.7</p>
+            <p class="Code">mywindow-&gt;Draw, myview</p>
+            <h2 class="API">スーパークラス</h2>
+            <p><a href="idlitcomponent.html">IDLitComponent</a></p>
+            <h2 class="API">作成</h2>
+            <p><a href="idlgrlight__init.html">IDLgrLight::Init</a>を参照してください。</p>
+            <h2 class="API">プロパティ</h2>
+            <p>このクラスのオブジェクトには、次のプロパティがあります。個々のプロパティについて詳しくは、<a href="idlgrlight_properties.html">IDLgrLightのプロパティ</a>を参照してください。</p>
+            <ul>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055555">ALL</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055572">ATTENUATION</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055581">COLOR</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055583">CONEANGLE</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055585">DIRECTION</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055588">FOCUS</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055590">HIDE</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055595">INTENSITY</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1807517">LIGHT_INDEX</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055597">LOCATION</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1088211">PALETTE</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055635">PARENT</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1088158">REGISTER_PROPERTIES</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1799453">SHADER</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1093801">TYPE</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055609">XCOORD_CONV</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055615">YCOORD_CONV</a></li>
+                <li><a href="idlgrlight_properties.html#objects_gr_2157407275_1055621">ZCOORD_CONV</a></li>
+            </ul>
+            <p>このほかに、このクラスのオブジェクトは、このクラスのすべてのスーパークラスのプロパティを継承します。</p>
+            <h2 class="API"><a name="objects_gr_2157407275_1010811"></a><a name="objects_gr_2157407275_1004060_PageTOC_IDLgrLight__"></a>メソッド</h2>
+            <p>このクラスには、次のメソッドがあります。</p>
+            <ul>
+                <li><a href="idlgrlight__cleanup.html">IDLgrLight::Cleanup</a></li>
+                <li><a href="idlgrlight__getctm.html">IDLgrLight::GetCTM</a></li>
+                <li><a href="idlgrlight__getproperty.html">IDLgrLight::GetProperty</a></li>
+                <li><a href="idlgrlight__init.html">IDLgrLight::Init</a></li>
+                <li><a href="idlgrlight__setproperty.html">IDLgrLight::SetProperty</a></li>
+            </ul>
+            <p>このほかに、このクラスはスーパークラス（ある場合）のメソッドを継承します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4 </p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>LIGHT_INDEX、SHADERプロパティを追加</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLgrLight.html">https://www.nv5geospatialsoftware.com/docs/IDLgrLight.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLgrLight.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_ALLBEST | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_ALLBEST.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_ALLBEST.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_ALLBEST</h1>
+            <p>IMSL_ALLBESTプロシージャは、最良の重回帰モデルを選択します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_ALLBESTプロシージャは、</p>
+            <p class="indent"><i>n_candidate</i> = (N_ELEMENTS (<i>x</i> (0, *)))</p>
+            <p>個の独立変数を持つ回帰問題について、最良の部分集合回帰を求めます。通常、切片はすべてのモデルに強制的に含められ、候補の変数にはなりません。この場合、平均で補正した独立変数と従属変数の平方和・積和行列が、内部で計算されます。行列を自分で計算したほうが便利な場合もあります。COV_INPUTキーワード（省略可能）の説明を参照してください。</p>
+            <p>「最良」は、オプションに応じて、次の3つの基準のいずれかで定義されます。</p>
+            <ul>
+                <li>
+                    <p><i>R</i><sup>2</sup>（パーセント）:</p>
+                    <p>
+                        <img src="../img/7db3d27bdef8c0a2.gif" alt="">
+                    </p>
+                </li>
+                <li>
+                    <p><i>R</i><sup>2</sup><sub>a </sub>（自由度調整済みの<i>R</i><sup>2</sup>、パーセント）:</p>
+                    <p>
+                        <img src="../img/1aabd612716ce98f.gif" alt="">
+                    </p>
+                </li>
+                <p>この基準を最大化することは、残差平均平方を最小化することと同じです。</p>
+                <p>
+                    <img src="../img/3161479208491fb6.gif" alt="">
+                </p>
+                <li>
+                    <p>Mallowsの<i>C</i><sub>p </sub>統計量:</p>
+                    <p>
+                        <img src="../img/5105d9380918e424.gif" alt="">
+                    </p>
+                </li>
+            </ul>
+            <p>ここで、<i>n</i>は度数の和（FREQUENCIESを指定しない場合はN_ELEMENTS(<i>x</i> (*, 0))）、SSTは全平方和です。SSE<sub>p </sub>は、β<sub>0 </sub>を含む<i>p</i>個の回帰パラメータ（または<i>n_candidate</i>個の候補の変数のうち<i>p</i> – 1個）を含むモデルの誤差平方和です。<i>s</i><sup>2</sup><sub>n_candidate </sub>は、<i>n_candidate</i>個のすべての変数をモデルに含めたモデルの誤差平均平方です。これらの基準については、Hocking（1972）とDraper and Smith（1981、pp.&nbsp;296–302）で論じられています。</p>
+            <p>IMSL_ALLBESTプロシージャは、Furnival and Wilson（1974）のアルゴリズムに基づいています。このアルゴリズムは、可能な部分集合の各サイズについて、MAX_N_BEST個の候補の回帰を求めます。これらの回帰を使って、最良の回帰の集合を特定します。大きな問題では、多くの回帰は計算されません。ほかの部分集合の結果に基づいて、計算せずに除外されることがあります。これにより、可能なすべての回帰を効率よく検討できます。</p>
+            <p>IMSL_ALLBESTプロシージャに分散共分散行列を計算させるのではなく、自分で入力したい場合があります。これは、COV_INPUTキーワードを使って行えます。そうしたいと考えられる状況は、次の3つです。</p>
+            <ol>
+                <li value="1">切片がモデルに含まれない。独立変数と従属変数の、未補正の（生の）平方和・積和行列が必要です。COV_NOBSキーワードには、観測値の数より1大きい値を設定する必要があります。生の平方和・積和行列を計算するには、<i>A</i> = [<i>A</i>, <i>Y</i>]として<i>A<sup>T</sup>A</i>を作ります。</li>
+                <li value="2">切片を候補の変数にする。COV_INPUTには、定数の回帰変数（= 1.0）、独立変数、従属変数の、未補正の（生の）平方和・積和行列が必要です。この場合、COV_INPUTには、定数の回帰変数に対応する行と列が1つずつ追加されます。この行と列には、定数の回帰変数と独立変数・従属変数との平方和・積和が入ります。COV_INPUTの残りの要素は、前の場合と同じです。COV_NOBSキーワードには、観測値の数より1大きい値を設定する必要があります。</li>
+                <li value="3"><i>m</i>個の変数をモデルに強制的に含める。<i>m</i>個の変数について調整した平方和・積和行列が必要です（モデルに強制的に含める変数に対して候補の変数を回帰して計算します）。COV_NOBSキーワードには、観測値の数より<i>m</i>小さい値を設定する必要があります。</li>
+            </ol>
+            <p>IMSL_ALLBESTプロシージャを使うと、可能なすべての回帰を明示的に計算する場合に比べて、CPU時間を大幅に節約できます。ただし、このプロシージャにはいくつかの制限があり、ソフトウェアの制限を知らないユーザにとっては予期しない結果になることがあります。</p>
+            <ol>
+                <li value="1"><i>n_candidate</i> + 1 &gt; –log<sub>2</sub>(<span style="font-family: Symbol" class="cSymbol">e</span>)（<span style="font-family: Symbol" class="cSymbol">e </span>はマシン精度）の場合、一部の結果が正しくないことがあります。この制限は、示される可能なモデル（モデル番号1, 2, ..., 2<sup style="font-style: italic" class="cSuperscriptItalic">n_candidate</sup>）が浮動小数点値として格納されるために生じます。<i>n_candidate</i>が十分に大きいと、モデル番号を正確に格納できません。多くのコンピュータでは、IMSL_ALLBEST（単精度で<i>n_candidate</i> &gt; 24の場合）とIMSL_ALLBEST（倍精度で<i>n_candidate</i> &gt; 49の場合）は、正しくない結果を返すことがあります。</li>
+                <li value="2">IMSL_ALLBESTプロシージャは、より大きなモデルの当てはめから誤差平方和の下限を得ることで、候補の変数の一部の部分集合を除外します。まず、<i>n_candidate</i>個をすべて含む完全モデルを、変数を1つずつモデルに加える変数増加法で順に当てはめ、各ステップで加えられるすべての候補の変数について、基準の値とモデル番号を格納します。線形従属な変数が完全モデルから削除されると、エラーSTAT_VARIABLES_DELETEDが発行されます。このエラーが発行された場合、線形従属のために完全モデルから削除された変数を含む一部のサブモデルは、最初の変数増加法の段階ですでに特定されていなければ、見落とされることがあります。エラーSTAT_VARIABLES_DELETEDが発行され、完全モデルから削除された変数をより小さなモデルで検討したい場合は、線形独立な変数の集合を使ってプログラムを再実行してください。</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>この例では、Draper and Smith（1981、pp.&nbsp;629-630）のデータセットを使います。IMSL_ALLBESTプロシージャを使い、Mallowsの<i>C</i><sub>p</sub>統計量を基準として、部分集合の各サイズについて最良の回帰を求めます。Mallowsの<i>C</i><sub>p</sub>統計量（または自由度調整済みの<i>R</i><sup>2</sup>）を指定した場合、変数MAX_N_BESTは、（<i>R</i><sup>2</sup>の基準の場合のように<i>部分集合のサイズごとの</i>最良の回帰の数ではなく）「最良」の回帰の<i>合計</i>の数を示すことに注意してください。この例では、3つの最良の回帰は(1, 2)、(1,&nbsp;2,&nbsp;4)、(1, 2, 3)となります。</p>
+            <p class="Code">PRO IMSL_ALLBEST_ex1</p>
+            <p class="Code_Indented">; Define the data set.</p>
+            <p class="Code_Indented">x = transpose( [ [7., 26., 6., 60.], [1., 29., 15., 52.], $</p>
+            <p class="Code_Indented2">[11., 56., 8., 20.], [11., 31., 8., 47.], $</p>
+            <p class="Code_Indented2">[7., 52., 6., 33.], [11., 55., 9., 22.], $</p>
+            <p class="Code_Indented2">[3., 71., 17., 6.], [1., 31., 22., 44.], $</p>
+            <p class="Code_Indented2">[2., 54., 18., 22.], [21., 47., 4., 26.], $</p>
+            <p class="Code_Indented2">[1., 40., 23., 34.], [11., 66., 9., 12.], $</p>
+            <p class="Code_Indented2">[10., 68., 8., 12.]])</p>
+            <p class="Code_Indented">y = [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, 102.7, 72.5, $</p>
+            <p class="Code_Indented2">93.1, 115.9, 83.8, 113.3, 109.4]</p>
+            <p class="Code_Indented">Max_N_Best = 3</p>
+            <p class="Code_Indented">IMSL_ALLBEST, x, y, Max_N_Best = max_n_best, /Mallows_Cp, $</p>
+            <p class="Code_Indented2">Idx_Coefs = idx_coefs, $</p>
+            <p class="Code_Indented">Coefs = coefs</p>
+            <p class="Code_Indented">PRINT, ';          * * * Idx_Coefs and Coefs in raw form * * *'</p>
+            <p class="Code_Indented">; First, the two important matrices, Idx_Coefs and Coefs,</p>
+            <p class="Code_Indented">; are printed to display how they appear as output from</p>
+            <p class="Code_Indented">; IMSL_ALLBEST.</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PM, idx_coefs, Title = ';Idx_Coefs:'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PM, Coefs, Title = ';Coefs'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">ntbest = max_n_best</p>
+            <p class="Code_Indented">; Next, describe how to break apart Coefs by regressions</p>
+            <p class="Code_Indented">; based on values of Idx_Coefs. Note: NTBEST is defined under</p>
+            <p class="Code_Indented">; description of keyword Idx_Coefs.</p>
+            <p class="Code_Indented">PRINT, ';             * * * How Idx_Coefs describes Coefs * * *'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">FOR i = 0, ntbest - 1 DO $</p>
+            <p class="Code_Indented2">PRINT, ';regression', i+1, 'begins at row', Idx_Coefs(i),$</p>
+            <p class="Code_Indented3">'; of Coefs.', FORMAT = '(a, i2, a, i2, a)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';* * * Coefs separated by ', 'regressions * * *'</p>
+            <p class="Code_Indented">; Next, Coefs is broken apart by regressions, using Idx_Coefs.</p>
+            <p class="Code_Indented">; Note: The final element of Idx_Coefs is not a row number but</p>
+            <p class="Code_Indented">; instead is equal to the total number of rows in Coefs.</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">FOR i = 0, ntbest - 1 DO begin</p>
+            <p class="Code_Indented2">start = idx_coefs(i)</p>
+            <p class="Code_Indented2">stop = idx_coefs(i + 1) - 1</p>
+            <p class="Code_Indented">FOR j = start, stop DO begin</p>
+            <p class="Code_Indented2">PRINT, coefs(j, *), FORMAT = ';(5f9.4)'</p>
+            <p class="Code_Indented">END</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">END</p>
+            <p class="Code">PRINT, ';    * * * Best Regressions* * *'</p>
+            <p class="Code_Indented2">; Finally, regression labels, column labels, etc., are added.</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code">FOR i = 0, ntbest - 1 DO begin</p>
+            <p class="Code_Indented">start = idx_coefs(i)</p>
+            <p class="Code_Indented">stop = idx_coefs(i + 1) - 1</p>
+            <p class="Code_Indented">count = stop - start + 1</p>
+            <p class="Code_Indented">PRINT, ';Best Regression with', count, $</p>
+            <p class="Code_Indented2">';variables(s) (Mallows CP)', FORMAT = '(a, i2, a)'</p>
+            <p class="Code">PRINT, ';variable   coefficient std error    t       p-value'</p>
+            <p class="Code_Indented">FOR j = start, stop DO $</p>
+            <p class="Code_Indented2">PRINT, coefs(j, *), FORMAT = ';(i5, 2x, 4f11.4)'</p>
+            <p class="Code_Indented2">PRINT</p>
+            <p class="Code_Indented">END</p>
+            <p class="Code">END</p>
+            <p class="Code">* * * Idx_Coefs and Coefs in raw form * * *</p>
+            <p class="Code">PM, Idx_Coefs</p>
+            <p class="Code_Indented">0</p>
+            <p class="Code_Indented">2</p>
+            <p class="Code_Indented">5</p>
+            <p class="Code_Indented">8</p>
+            <p class="Code">PM, Coefs</p>
+            <p class="Code_Indented">1.00000      1.46831     0.121301      12.1046  2.38419e-07</p>
+            <p class="Code_Indented">2.00000     0.662251    0.0458547      14.4424      0.00000</p>
+            <p class="Code_Indented">1.00000      1.45194     0.116998      12.4099  5.96046e-07</p>
+            <p class="Code_Indented">2.00000     0.416112     0.185611      2.24185    0.0516866</p>
+            <p class="Code_Indented">4.00000    -0.236538     0.173288     -1.36500     0.205401</p>
+            <p class="Code_Indented">1.00000      1.69589     0.204582      8.28953  1.66893e-05</p>
+            <p class="Code_Indented">2.00000     0.656915    0.0442343      14.8508  1.19209e-07</p>
+            <p class="Code_Indented">3.00000     0.250018     0.184711      1.35356     0.208889</p>
+            <p class="Code">* * * How Idx_Coefs describes Coefs * * *</p>
+            <p class="Code">regression 1 begins at row  0 of Coefs.</p>
+            <p class="Code">regression 2 begins at row  2 of Coefs.</p>
+            <p class="Code">regression 3 begins at row  5 of Coefs.</p>
+            <p class="Code">* * * Coefs separated by regressions * * *</p>
+            <p class="Code_Indented">1.0000   1.4683   0.1213  12.1046   0.0000</p>
+            <p class="Code_Indented">2.0000   0.6623   0.0459  14.4424   0.0000</p>
+            <p class="Code_Indented">1.0000   1.4519   0.1170  12.4099   0.0000</p>
+            <p class="Code_Indented">2.0000   0.4161   0.1856   2.2419   0.0517</p>
+            <p class="Code_Indented">4.0000  -0.2365   0.1733  -1.3650   0.2054</p>
+            <p class="Code_Indented">1.0000   1.6959   0.2046   8.2895   0.0000</p>
+            <p class="Code_Indented">2.0000   0.6569   0.0442  14.8508   0.0000</p>
+            <p class="Code_Indented">3.0000   0.2500   0.1847   1.3536   0.2089</p>
+            <p class="Code">* * * Best Regressions* * *</p>
+            <p class="Code">Best Regression with 2 variable(s)  (Mallows CP)</p>
+            <p class="Code">variable coefficient   std error    t       p-value</p>
+            <p class="Code_Indented">1       1.4683     0.1213    12.1046    0.0000</p>
+            <p class="Code_Indented">2       0.6623     0.0459    14.4424    0.0000</p>
+            <p class="Code">Best Regression with 3 variable(s)  (Mallows CP)</p>
+            <p class="Code">variable coefficient   std error    t       p-value</p>
+            <p class="Code_Indented">1       1.4519     0.1170    12.4099    0.0000</p>
+            <p class="Code_Indented">2       0.4161     0.1856     2.2419    0.0517</p>
+            <p class="Code_Indented">4      -0.2365     0.1733    -1.3650    0.2054</p>
+            <p class="Code">Best Regression with 3 variable(s) Mallows CP)</p>
+            <p class="Code">variable coefficient std error    t     p-value</p>
+            <p class="Code_Indented">1       1.6959    0.2046    8.2895   0.0000</p>
+            <p class="Code_Indented">2       0.6569    0.0442   14.8508   0.0000</p>
+            <p class="Code_Indented">3       0.2500    0.1847    1.3536   0.2089</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_VARIABLES_DELETED: 分散共分散行列<i>Cov</i>が特異なため、少なくとも1つの変数が完全モデルから削除されました。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_NO_VARIABLES: どのモデルにも変数を加えられません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_ALLBEST, <i>X, Y</i> [, <a href="#ADJ_R_SQUARED">ADJ_R_SQUARED</a>=<i>value</i>] [, <a href="#COEFS">COEFS</a>=<i>variable</i>] [, <a href="#COV_INPUT">COV_INPUT</a>=<i>array</i>] [, <a href="#COV_NOBS">COV_NOBS</a>=<i>value</i>] [, <a href="#CRITERIONS">CRITERIONS</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#IDX_COEFS">IDX_COEFS</a>=<i>variable</i>] [, <a href="#IDX_CRITERIONS">IDX_CRITERIONS</a>=<i>variable</i>] [, <a href="#IDX_VARS">IDX_VARS</a>=<i>variable</i>] [, <a href="#INDEP_VARS">INDEP_VARS</a>=<i>variable</i>] [, <a href="#MALLOWS_CP">MALLOWS_CP</a>=<i>value</i>] [, <a href="#MAX_N_BEST">MAX_N_BEST</a>=] [, <a href="#MAX_N_GOOD">MAX_N_GOOD</a>=<i>value</i>] [, <a href="#MAX_SUBSET">MAX_SUBSET</a>=<i>value</i>])  [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>候補の変数のデータを含む2次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数の応答を含む、長さN_ELEMENTS (<i>x</i>(*, 0))の1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ADJ_R_SQUARED"></a>ADJ_R_SQUARED (optional)</h3>
+            <p>自由度調整済みの<i>R</i><sup>2</sup>の基準を使い、部分集合のサイズ1, 2, ..., N_ELEMENTS (<i>x</i>(*, 0))を調べます。MAX_SUBSET、ADJ_R_SQUARED、MALLOWS_CPの各キーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="COEFS"></a>COEFS (optional)</h3>
+            <p>最良のモデルの回帰係数に関する統計量を含む、サイズ(IDX_COEFS (NTBEST)) x 5の2次元配列を格納する名前付き変数。各行は、特定の回帰の1つの係数に対応します。回帰は、部分集合のサイズの昇順に並びます。部分集合の各サイズの中では、よりよい回帰が先に来るように並びます。各列の統計量は次のとおりです（推測は、選択したモデルを条件とします）。</p>
+            <ul>
+                <li>0: 変数の番号</li>
+                <li>1: 係数の推定値</li>
+                <li>2: 推定値の推定標準誤差</li>
+                <li>3: 係数が0であるという検定の<i>t</i>統計量</li>
+                <li>4: 両側<i> t </i>検定の<i>p</i>値</li>
+            </ul>
+            <p>COEFSキーワードとIDX_COEFSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="COV_INPUT"></a>COV_INPUT (optional)</h3>
+            <p>分散共分散行列または平方和・積和行列を含む、サイズ(N_ELEMENTS (<i>x</i>(0,&nbsp;*)) + 1) × (N_ELEMENTS (<i>x</i>(0, *)) + 1)の2次元の正方配列。最後の列は従属変数に対応する必要があります。</p>
+            <p>配列COV_INPUTは、<a href="imsl_covariances.html">IMSL_COVARIANCES</a>を使って計算できます。このオプションを指定した場合、引数<i>X</i>と<i>Y</i>、およびFREQUENCIESキーワードとWEIGHTSキーワードにはアクセスしません。通常、IMSL_ALLBESTは、入力のデータ行列<i>x</i>と<i>y</i>からCOV_INPUTを計算します。ただし、IMSL_ALLBESTを呼び出す前に、共分散行列を計算して操作したい場合もあります。そのような場合については、このトピックの冒頭の説明を参照してください。COV_INPUTキーワードとCOV_NOBSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="COV_NOBS"></a>COV_NOBS (optional)</h3>
+            <p>配列COV_INPUTに関連付けられた観測値の数。COV_INPUTキーワードとCOV_NOBSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="CRITERIONS"></a>CRITERIONS (optional)</h3>
+            <p>最初のIDX_CRITERIONS (NSIZE – 1)個の要素に、検討した各部分集合の基準の値を部分集合のサイズの昇順で含む、長さmax(IDX_CRITERIONS (NSIZE – 1), N_ELEMENTS (<i>x</i>(0, *))の1次元配列を格納する名前付き変数。CRITERIONSキーワードとIDX_CRITERIONSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p><i>x</i>の各行の度数を含む、長さN_ELEMENTS (<i>x</i>(*, 0))の1次元配列。デフォルト: (*) = 1</p>
+            <h3 class="Keyword"><a name="IDX_COEFS"></a>IDX_COEFS (optional)</h3>
+            <p>最良の各回帰の最初の行の、COEFSでの位置を含む、長さNBEST + 1の1次元配列を格納する名前付き変数。ここで、NTBESTは見つかった最良の回帰の合計数で、MAX_SUBSETを指定した場合はMAX_SUBSET * MAX_N_BEST、MALLOWS_CPかADJ_R_SQUAREDのどちらかを指定した場合はMAX_N_BEST、それ以外の場合はMAX_N_BEST * (N_ELEMENTS (<i>x</i>(0, *)))です。<i>i</i> = 0, 1, ..., NTBESTについて、COEFSの行IDX_COEFS (<i>i</i>), IDX_COEFS(<i>i</i>) + 1, ..., IDX_COEFS (<i>i</i> + 1) – 1は、(<i>i</i> + 1)番目の回帰に対応します。COEFSキーワードとIDX_COEFSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="IDX_CRITERIONS"></a>IDX_CRITERIONS (optional)</h3>
+            <p>部分集合の各サイズの最初の要素の、CRITERIONSでの位置を含む、長さNSIZEの1次元配列を格納する名前付き変数。NSIZEは次のように計算されます。MAX_SUBSETを設定した場合はNSIZE = (<i>Max_Subset</i> + 1)、それ以外の場合はNSIZE = (N_ELEMENTS (<i>x</i>(0, *)) + 1)です。<i>i</i> = 0, 1, ..., NSIZE – 2について、CRITERIONSの要素番号IDX_CRITERIONS(<i>i</i>), IDX_CRITERIONS (<i>i</i>) + 1, ..., IDX_CRITERIONS(<i>i</i> + 1) – 1は、(<i>i</i> + 1)番目の部分集合のサイズに対応します。CRITERIONSキーワードとIDX_CRITERIONSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="IDX_VARS"></a>IDX_VARS (optional)</h3>
+            <p>部分集合の各サイズの最初の要素の、INDEP_VARSでの位置を含む、長さNSIZEの1次元配列を格納する名前付き変数。NSIZEは次のように計算されます。MAX_SUBSETを設定した場合はNSIZE = (MAX_SUBSET &nbsp;+ 1)、それ以外の場合はNSIZE = (N_ELEMENTS(<i>x</i>(0, *)) + 1)です。<i> i</i> = 0, 1, ..., NSIZE – 2について、INDEP_VARSの要素番号IDX_VARS(<i>i</i>), IDX_VARS (<i>i</i>) + 1, ..., IDX_VARS (<i>i + 1) </i>– 1)は、(<i>i</i> + 1)番目の部分集合のサイズに対応します。INDEP_VARSキーワードとIDX_VARSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="INDEP_VARS"></a>INDEP_VARS (optional)</h3>
+            <p>検討した各部分集合の変数の番号を、CRITERIONSと同じ順序で含む、長さIDX_VARS (NSIZE – 1)の1次元配列を格納する名前付き変数。INDEP_VARSキーワードとIDX_VARSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="MALLOWS_CP"></a>MALLOWS_CP (optional)</h3>
+            <p>Mallowsの<i>C</i><sub>p</sub>の基準を使い、部分集合のサイズ1, 2, ..., N_ELEMENTS (<i>x</i>(*, 0))を調べます。MAX_SUBSET、ADJ_R_SQUARED、MALLOWS_CPの各キーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="MAX_N_BEST"></a>MAX_N_BEST (optional)</h3>
+            <p>求める最良の回帰の数。<i>R</i><sup>2</sup>の基準を選択した場合は、調べる部分集合の各サイズについて、MAX_N_BEST個の最良の回帰を求めます。自由度調整済みの<i>R</i><sup>2</sup>かMallowsの<i>C</i><sub>p</sub>の基準を選択した場合は、全体でMAX_N_BEST個の回帰を求めます。デフォルト: 1</p>
+            <h3 class="Keyword"><a name="MAX_N_GOOD"></a>MAX_N_GOOD (optional)</h3>
+            <p>最良の回帰を求めるときに保存する、部分集合の各サイズのよい回帰の最大数。MAX_N_GOODキーワードは、MAX_N_BEST以上である必要があります。通常、MAX_N_GOODは10以下にしてください。どの部分集合のサイズでも、部分集合の最大数より大きくする必要はありません。必要な計算時間は、MAX_N_GOODに反比例します。デフォルト: 10</p>
+            <h3 class="Keyword"><a name="MAX_SUBSET"></a>MAX_SUBSET (optional)</h3>
+            <p><i>R</i><sup>2</sup>の基準を使い、部分集合のサイズ1, 2, ..., MAX_SUBSETを調べます。このオプションがデフォルトで、MAX_SUBSET = N_ELEMENTS (<i>x</i>(0, *))です。MAX_SUBSET、ADJ_R_SQUARED、MALLOWS_CPの各キーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p><i>x</i>の各行の重みを含む、長さN_ELEMENTS (<i>x</i>(*, 0))の1次元配列。デフォルト: (*) = 1</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ALLBEST.html">https://www.nv5geospatialsoftware.com/docs/IMSL_ALLBEST.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ALLBEST.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

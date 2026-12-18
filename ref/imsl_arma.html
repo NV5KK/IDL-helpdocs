@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_ARMA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_ARMA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_ARMA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_ARMA</h1>
+            <p>IMSL_ARMA関数は、非季節IMSL_ARMAモデルのパラメータの、モーメント法または最小二乗法による推定値を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_ARMA関数は、観測値の標本{<i>Z</i><sub>t</sub>}（<i>t</i> = 1, 2, ..., <i>n</i>、<i>n</i> = N_ELEMENTS(<i>Z</i>)）から、非季節IMSL_ARMAモデルのパラメータの推定値を計算します。モーメント法と最小二乗法のどちらかを選べます。デフォルトはモーメント法です。</p>
+            <p>モーメント法のアルゴリズムは、<i>MOMENTS</i>キーワードで選びます。LSQを指定すると、最小二乗法のアルゴリズムが使われます。最小二乗法のアルゴリズムを使う場合、デフォルトでは予備推定値はモーメント法による推定値です。それ以外の場合は、INIT_EST_ARキーワードとINIT_EST_MAキーワードを指定して初期推定値を入力できます。次の表は、モーメント法と最小二乗法のアルゴリズムのそれぞれに適したキーワードの一覧です。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>モーメント法のみ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>最小二乗法のみ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>モーメント法と最小二乗法の両方</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>MOMENTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LSQ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ERR_REL</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>CONSTANT (or NO_CONSTANT)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ITMAX</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>AR_LAGS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>MEAN_ESTIMATE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>MA_LAGS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>AUTOCOV</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>LGTH_BACKCAST</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>FORECAST</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>TOL_BACKCAST</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>N_PREDICT</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>INIT_EST_AR</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>CONFIDENCE</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>RESIDUAL</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>BACKWARD_ORIGIN</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>INIT_EST_MA</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PARAM_EST_COV</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>SS_RESIDUAL</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">モーメント法による推定</h2>
+            <p>時系列{Z<sub>t</sub>}が、次の形式のIMSL_ARMA(<i>p, q</i>)モデルで生成されるとします。</p>
+            <p>φ(B )Z<sub>t</sub> = θ<sub>0</sub> + θ(<i>B</i> )A<sub>t</sub></p>
+            <p>ただし、</p>
+            <p>t ∈ {0, ±1, ±2, ... }</p>
+            <p>ここで、</p>
+            <p>µˆ = <i>Mean_Est</i></p>
+            <p>を時系列{Z<sub>t</sub>}の平均µの推定値とします。ここで:</p>
+            <p>µˆ</p>
+            <p>は次に等しくなります。</p>
+            <p>
+                <img src="../img/1a470580709d4971.jpg" alt="">
+            </p>
+            <p>自己共分散関数は、次の式で推定されます。</p>
+            <p>
+                <img src="../img/b9b59729f0b49da3.jpg" alt="">
+            </p>
+            <p>（<i>k</i> = 0, 1, ..., <i>K</i>、<i>K</i> = <i>p + q</i> + 1）。次のことに注意してください。</p>
+            <p>
+                <img src="../img/4f072cab21ddd64f.jpg" alt="">
+            </p>
+            <p>は、標本分散の推定値です。</p>
+            <p>標本の自己共分散が与えられると、この関数は、拡張したユール・ウォーカー方程式を使って、自己回帰パラメータのモーメント法による推定値を次のように計算します。</p>
+            <p>
+                <img src="../img/ff29ea63d06b152e.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/45ce592b65327997.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/5f1d21290ebfbbcb.jpg" alt="">
+            </p>
+            <p>全体の定数θ<sub>0</sub>は、次の式で推定されます。</p>
+            <p>
+                <img src="../img/88791f0b40544bcf.jpg" alt="">
+            </p>
+            <p>移動平均パラメータは、K = p + q + 1個の自己共分散σ(k)（k = 1, ..., K）とp個の自己回帰パラメータφi（i = 1, ..., p）が与えられた非線形方程式系に基づいて推定されます。</p>
+            <p>Z't = φ(B)Ztとします。導出した移動平均過程Z't = θ(B)Atの自己共分散は、次の関係で推定されます。</p>
+            <p>
+                <img src="../img/6a1421a6447abf71.jpg" alt="">
+            </p>
+            <p>移動平均パラメータを決める反復の手順は、次の関係に基づいています。</p>
+            <p>
+                <img src="../img/1cce86a61b844dca.jpg" alt="">
+            </p>
+            <p>ここで、σ(k)は元のZt過程の自己共分散関数です。</p>
+            <p>τ = (τ0, τ1, ..., τq)T、f = (f0, f1, ..., fq)Tとし、Tを(q + 1) x (q + 1)の行列とします。ここで、τj、fj、Tは次のとおりです。</p>
+            <p>
+                <img src="../img/97e696951e7adea8.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/bb244251bad1e412.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/63cc7be51d4dd81a.jpg" alt="">
+            </p>
+            <p>このとき、(i + 1)回目の反復でのτの値は、次の式で決まります。</p>
+            <p>τ <i>i</i> <sup>+ 1</sup> = τ <i>i</i> – (<i>T</i> <i>i</i>)<sup>–1</sup> <i>f</i> <sup>i</sup></p>
+            <p>推定の手順は、次の初期値から始まります。</p>
+            <p>
+                <img src="../img/f9a507d499719511.jpg" alt="">
+            </p>
+            <p>|f i|がErr_Relより小さくなるか、iがItmaxに等しくなった反復iで終了します。移動平均パラメータの推定値は、τの最終的な推定値から次のように設定して得られます。</p>
+            <p>
+                <img src="../img/9a627257ee4b910d.jpg" alt="">
+            </p>
+            <p>（j = 1, ..., q）。ランダム誤差の分散は、次の式で推定されます。</p>
+            <p>
+                <img src="../img/68c2cc145f023925.jpg" alt="">
+            </p>
+            <p>同様の計算を行う関数の説明については、Box and Jenkins（1976、pp. 498–500）を参照してください。</p>
+            <h2 class="API">最小二乗法による推定</h2>
+            <p>時系列{Zt}が、次の形式の非季節IMSL_ARMAモデルで生成されるとします。</p>
+            <p>φ(<i>B</i> )(Z<sub>t</sub> – µ ) = θ(<i>B</i>)A<sub>t</sub> ,&nbsp;&nbsp;&nbsp;&nbsp;for&nbsp;&nbsp;&nbsp;&nbsp;t ∈ {0, ±1, ±2, …}</p>
+            <p>ここで、<i>B</i>は後退シフト演算子、µはZ<sub>t</sub>の平均です。また:</p>
+            <p>
+                <img src="../img/f1c523d4fd6603dc.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/b3cc2cd8ac2b107e.jpg" alt="">
+            </p>
+            <p><i>p</i>個の自己回帰パラメータと<i>q</i>個の移動平均パラメータを持ちます。一般性を失うことなく、次を仮定します。</p>
+            <p>
+                <img src="../img/a9c1be6336fb867d.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/b93ed5b0dfa8cd65.jpg" alt="">
+            </p>
+            <p>したがって、非季節IMSL_ARMAモデルの次数は(<i>p', q'</i>)です。ここで:</p>
+            <p>p′ = lφ(p ) and q′ = l<sub>θ</sub>(q)</p>
+            <p>通常の階層モデルでは、次を仮定することに注意してください。</p>
+            <p>
+                <img src="../img/27e61eb1a31aec87.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/6c1bc4cc980571f2.jpg" alt="">
+            </p>
+            <p>次の平方和関数を考えます。</p>
+            <p>
+                <img src="../img/7f70b493d2670f3f.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/d9174fd924ef795d.jpg" alt="">
+            </p>
+            <p>ここで、T = Lgth_Backcastは、系列の先頭からのバックキャストの長さです。ランダム誤差{At }は、独立かつ同一にN(0, σA2)に従う確率変数と仮定します。したがって、対数尤度関数は次の式で与えられます。</p>
+            <p>
+                <img src="../img/c13028e9f52df28a.jpg" alt="">
+            </p>
+            <p>ここで、<i>f</i> (µ, φ, θ)はµ、φ、θの関数です。</p>
+            <p>T = 0の場合、対数尤度関数は、モデルの初期化に必要なZtとAtの両方の過去の値を条件とします。これらの初期値を選ぶ方法は、通常、モデルに一時的な偏りをもたらします（Box and Jenkins 1976、pp. 210–211）。T = 無限大の場合、この依存性はなくなり、推定の問題は、条件なしの対数尤度関数の最大化になります。Box and Jenkins（1976、p. 213）は、次のように論じています。</p>
+            <p>S  (µ, φ, θ) (⁄ 2σ2 )</p>
+            <p><img src="../img/984c5446490f9cd4.jpg" alt="">は<img src="../img/4fd2d3c5723d0c3e.jpg" alt="">より支配的です</p>
+            <p>平方和関数を最小化するパラメータの推定値は、最小二乗推定値と呼ばれます。nが大きい場合、条件なしの最小二乗推定値は、最尤推定値にほぼ等しくなります。</p>
+            <p>実際には、Tを有限の値にすると、条件なしの平方和関数を十分に近似できます。条件なしの平方和を計算するのに必要な[At]の値は、バックキャストで得たZtの初期値を使って反復して計算されます。残差（バックキャストを含む）、ランダム誤差の分散の推定値、最終的なパラメータの推定値の共分散行列も計算されます。ARIMAのパラメータは、<a href="imsl_difference.html">IMSL_DIFFERENCE</a>をIMSL_ARMAと一緒に使って計算できます。</p>
+            <h2 class="API">予測のオプション</h2>
+            <p>非季節IMSL_ARMAモデルのBox-Jenkinsの予測とその信頼区間は、<i>n</i> = N_ELEMENTS(<i>z</i>)個の標本{Z<sub>t</sub>}（<i>t</i> = 1, 2, ..., <i>n</i>）から計算されます。</p>
+            <p>時系列{Zt}が、次の形式の非季節IMSL_ARMAモデルで生成されるとします。</p>
+            <p>φ (<i>B</i>) Z<sub>t</sub> = θ0 + θ (<i>B</i>) <i>A</i><sub>t</sub></p>
+            <p>for t ∈ { 0, ±1, ±2, … }</p>
+            <p>ここで、<i>B</i>は後退シフト演算子、θ<sub>0</sub>は定数です。また:</p>
+            <p>
+                <img src="../img/b25143dd10135b80.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/fed8003e2155e3b9.jpg" alt="">
+            </p>
+            <p><i>p</i>個の自己回帰パラメータとq個の移動平均パラメータを持ちます。一般性を失うことなく、次を仮定します。</p>
+            <p>
+                <img src="../img/1dc518f948bf7ce0.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/d59dd2f87c2b9d09.jpg" alt="">
+            </p>
+            <p>したがって、非季節IMSL_ARMAモデルの次数は(p', q')です。ここで:</p>
+            <p><img src="../img/8c10782cbf03cf33.jpg" alt="">、<img src="../img/71926441068d3c08.jpg" alt=""></p>
+            <p>通常の階層モデルでは、次を仮定することに注意してください。</p>
+            <p>
+                <img src="../img/5eb0a7f776ee1bda.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/46905e95d39331f9.jpg" alt="">
+            </p>
+            <p>原点t、リードタイムlでのZt + lのBox-Jenkinsの予測は、次の差分方程式で定義されます。</p>
+            <p>
+                <img src="../img/d02b5640f572c8cd.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/bbe2b5a8303eb039.jpg" alt="">
+            </p>
+            <p>ここで、次が成り立ちます。</p>
+            <p>
+                <img src="../img/b94f7367b3ea5d77.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/4c874b42eaee5d62.jpg" alt="">
+            </p>
+            <p>Zt + lの100(1 – α)パーセントの信頼区間は、次の式で与えられます。</p>
+            <p>
+                <img src="../img/e400a16912c4a67d.jpg" alt="">
+            </p>
+            <p>ここで、<sup>z</sup>(1 – α ⁄ 2 )は標準正規分布の100 (1 – α / 2)パーセント点、σAはランダム誤差の標準偏差です。ψjは次のように定義されます。</p>
+            <p>
+                <img src="../img/5c38c00dd1e54a6d.jpg" alt="">
+            </p>
+            <p>この式では、i &gt; pについてφi = 0、j &gt; qについてθj = 0です。予測は、原点t = (n – b), (n – b + 1), ..., nでのリードタイムl = 1, 2, ..., Lについて計算されることに注意してください。ここで、L = N_Predict、b = Backward_Originです。</p>
+            <p>Box-Jenkinsの予測は、平均二乗誤差を最小化します。</p>
+            <p>
+                <img src="../img/344d9c87e21f1c8f.jpg" alt="">
+            </p>
+            <p>また、予測は次の式で簡単に更新できます。</p>
+            <p>
+                <img src="../img/f5b61543bb37f4a1.jpg" alt="">
+            </p>
+            <p>この手法とその他の手法については、Box and Jenkins（1976）の第5章で論じられています。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>Wolferの太陽黒点データ（Anderson 1971、p. 660）を考えます。これは、1749年から1924年までの各年に観測された太陽黒点の数です。この例のデータセットは、1770年から1869年までに観測された太陽黒点の数で、次の図に示します。モーメント法による推定値</p>
+            <p><img src="../img/3862fec207580c0c.jpg" alt="">と<img src="../img/5d4e8610cde577d5.jpg" alt=""></p>
+            <p>（IMSL_ARMA(2,1)モデル）は、次のとおりです。</p>
+            <p>
+                <img src="../img/d8eb9ae75bc45885.jpg" alt="">
+            </p>
+            <p>ここで、Ztは「生の」データで、誤差Atは、独立かつ同一に平均0、分散σ2Aの正規分布に従います。</p>
+            <p class="Code">temp = IMSL_STATDATA(2)</p>
+            <p class="Code">; Get the Wolfer Sunspot Data. z = TEMP(21:120, 1)</p>
+            <p class="Code">; Use only 100 observations, 1770-1869. years = FINDGEN(100) + 1770</p>
+            <p class="Code">PLOT, years, z, XStyle = 1, Psym	= -6, $</p>
+            <p class="Code_Indented">Title	= 'Wolfer Sunspot Data', XTitle = 'Year', $</p>
+            <p class="Code_Indented">YTitle = 'Number of Sunspots'</p>
+            <p class="Code">; Plot the data. p = 2</p>
+            <p class="Code">q = 1</p>
+            <p class="Code">parameters = IMSL_ARMA(z, p, q)</p>
+            <p class="Code">; Perform time-series analysis.</p>
+            <p class="Code">PRINT, 'AR estimates:', parameters(1), parameters(2) PRINT, 'MA estimate :', parameters(3)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">AR estimates:&nbsp;&nbsp;&nbsp;1.24426&nbsp;&nbsp;&nbsp;-0.575149</p>
+            <p class="Code">MA estimate :&nbsp;-0.124094</p>
+            <p>Wolferの太陽黒点データのプロットを次に示します。</p>
+            <p>
+                <img src="../img/c9d95f21060ef7ed.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例のデータは、最初の例と同じです。デフォルトでモーメント法による予備推定値を計算し、最小二乗法を使って最終的な推定値を求めます。</p>
+            <p class="Code">temp = IMSL_STATDATA(2)</p>
+            <p class="Code">; Get the Wolfer Sunspot Data.</p>
+            <p class="Code">z = TEMP(21:120, 1)</p>
+            <p class="Code">; Use only 100 observations, 1770-1869.</p>
+            <p class="Code">parameters = IMSL_ARMA(z, 2, 1, /Lsq)</p>
+            <p class="Code">; Perform time-series analysis using method of moments. The</p>
+            <p class="Code">; warning error can be ignored in this case.</p>
+            <p class="Code">PRINT, 'AR estimates:', parameters(1), parameters(2) PRINT, 'MA estimate :', parameters(3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">AR estimates: 1.39257 -0.732948</p>
+            <p class="Code">MA estimate : -0.137512</p>
+            <h3>例3</h3>
+            <p>Wolferの太陽黒点データ（Anderson 1971、p. 660）を考えます。これは、1749年から1924年までの各年に観測された太陽黒点の数です。この例のデータセットは、1770年から1869年までに観測された太陽黒点の数です。IMSL_ARMAは、モーメント法のオプションを指定してIMSL_ARMAで当てはめたIMSL_ARMA(2, 1)モデルについて、</p>
+            <p>予測と、予測の95パーセントの信頼限界を計算します。Backward_Origin = 3の場合、Forecastの列0〜3は、</p>
+            <p>それぞれ1866年、1867年、1868年、1869年までのデータに基づく予測です。列5は信頼限界を計算するための予測からの偏差、列6はpsiの重みで、さらにデータが得られたときに予測を更新するのに使えます。たとえば、</p>
+            <p>100番目の観測値（1869年）までのデータに基づく102番目の観測値（1871年）の予測は77.21で、95パーセントの信頼限界は次の式で与えられます。</p>
+            <p>
+                <img src="../img/746201b6290b8aa2.jpg" alt="">
+            </p>
+            <p>観測値101（1870年のZ101）が得られた後は、次の式を使って予測を更新できます。</p>
+            <p>
+                <img src="../img/2c2b8ff19015687d.jpg" alt="">
+            </p>
+            <p>psiの重み（ψ1 = 1.37）と観測値101の1期先の予測誤差（Z101 – 83.72）を使うと、次のようになります。</p>
+            <p>77.21 + 1.37 x (Z<sub>101</sub> – 83.72)</p>
+            <p>この更新した予測は1期先なので、95パーセントの信頼限界は、次の予測で与えられます。</p>
+            <p>
+                <img src="../img/a6357d97b96b442e.jpg" alt="">
+            </p>
+            <p>まず、結果を出力するプロシージャを定義します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, parameters, forecast</p>
+            <p class="Code_Indented">PRINT, 'Method-of-moments initial estimates:'</p>
+            <p class="Code_Indented">PRINT, 'AR estimates:', parameters(1), parameters(2)</p>
+            <p class="Code_Indented">PRINT, 'MA estimate :', parameters(3) </p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">lead_time = INDGEN(12) + 1</p>
+            <p class="Code_Indented">forecast = [[lead_time], [forecast]] PRINT, 'Forecasts from ...'</p>
+            <p class="Code_Indented">PRINT, 'lead time', ' 1866', ' 1867', $</p>
+            <p class="Code_Indented2">' 1868', ' 1869', ' Deviat.', ' Psi' </p>
+            <p class="Code_Indented">PM, forecast, FORMAT = '(i6, 3x, 6f9.4)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">temp = IMSL_STATDATA(2)</p>
+            <p class="Code">; Get the Wolfer Sunspot Data. z = TEMP(21:120, 1)</p>
+            <p class="Code">; Use only 100 observations, 1770-1869.</p>
+            <p class="Code">parameters = IMSL_ARMA(z, 2, 1, Itmax = 0, Err_Rel = 0.0, $ </p>
+            <p class="Code_Indented">Forecast = forecast, N_Predict = 12, Backward_Origin = 3)</p>
+            <p class="Code">; Perform time-series analysis using method-of-moments. print_results, parameters, forecast</p>
+            <p class="Code">years = INDGEN(100) + 1770</p>
+            <p class="Code">PLOT, years, z, $</p>
+            <p class="Code_Indented">Psym	= -6, Symsize = .5, XStyle = 1, XRange = [1770, 1885], $ </p>
+            <p class="Code_Indented">YRange = [-50, 175], Title	= 'Wolfer Sunspot Data', $</p>
+            <p class="Code_Indented">XTitle = 'Year', YTitle = 'Number of Sunspots'</p>
+            <p class="Code">; Plot the data along with the forecasted values with confidence</p>
+            <p class="Code">; intervals.</p>
+            <p class="Code">OPLOT, INDGEN(10) + 1870, forecast(*, 3), Psym	= 4, Symsize = .5</p>
+            <p class="Code">ERRPLOT, indgen(10) + 1870, forecast(*, 3) - forecast(*, 4), $</p>
+            <p class="Code_Indented">forecast(*, 3) + forecast(*, 4), Width	= .005</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Method-of-moments initial estimates:</p>
+            <p class="Code_Indented">AR estimates:&nbsp;&nbsp;&nbsp;1.24426&nbsp;&nbsp;&nbsp;-0.575149</p>
+            <p class="Code_Indented">MA estimate :	-0.124094</p>
+            <p class="Code">Forecasts from ...</p>
+            <p class="Code_Indented">lead time	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1866&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1867&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1868&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1869&nbsp;&nbsp;&nbsp;&nbsp;Deviat.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Psi</p>
+            <p class="Code_Indented">&nbsp;&nbsp;1	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;18.283317&nbsp;&nbsp;16.615039&nbsp;&nbsp;55.189412&nbsp;&nbsp;83.719757&nbsp;&nbsp;33.217915&nbsp;&nbsp;&nbsp;1.3683475</p>
+            <p class="Code_Indented">&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;28.918200&nbsp;&nbsp;32.018780&nbsp;&nbsp;62.760752&nbsp;&nbsp;77.209372&nbsp;&nbsp;56.297996&nbsp;&nbsp;&nbsp;1.1274273</p>
+            <p class="Code_Indented">&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;41.010032&nbsp;&nbsp;45.827463&nbsp;&nbsp;61.892359&nbsp;&nbsp;63.460946&nbsp;&nbsp;67.616755&nbsp;&nbsp;&nbsp;0.61580541</p>
+            <p class="Code_Indented">&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;49.938738&nbsp;&nbsp;54.149566&nbsp;&nbsp;56.457199&nbsp;&nbsp;50.098805&nbsp;&nbsp;70.643218&nbsp;&nbsp;&nbsp;0.11778113</p>
+            <p class="Code_Indented">&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;54.093735&nbsp;&nbsp;56.562346&nbsp;&nbsp;50.193916&nbsp;&nbsp;41.380262&nbsp;&nbsp;70.751476&nbsp;&nbsp;-0.20763025</p>
+            <p class="Code_Indented">&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;54.128279&nbsp;&nbsp;54.778011&nbsp;&nbsp;45.526807&nbsp;&nbsp;38.217379&nbsp;&nbsp;71.086853&nbsp;&nbsp;-0.32608735</p>
+            <p class="Code_Indented">&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;51.781516&nbsp;&nbsp;51.170129&nbsp;&nbsp;43.322048&nbsp;&nbsp;39.296405&nbsp;&nbsp;71.907382&nbsp;&nbsp;-0.28631823</p>
+            <p class="Code_Indented">&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;48.841669&nbsp;&nbsp;47.707253&nbsp;&nbsp;43.263044&nbsp;&nbsp;42.458123&nbsp;&nbsp;72.533638&nbsp;&nbsp;-0.16870463</p>
+            <p class="Code_Indented">&nbsp;&nbsp;9&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;46.533482&nbsp;&nbsp;45.473615&nbsp;&nbsp;44.457696&nbsp;&nbsp;45.771514&nbsp;&nbsp;72.7498028&nbsp;-0.045236178</p>
+            <p class="Code_Indented">&nbsp;10&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;45.352355&nbsp;&nbsp;44.686066&nbsp;&nbsp;45.978087&nbsp;&nbsp;48.075765&nbsp;&nbsp;72.765319&nbsp;&nbsp;&nbsp;0.040744961</p>
+            <p class="Code_Indented">&nbsp;11&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;45.210281&nbsp;&nbsp;44.990828&nbsp;&nbsp;47.182741&nbsp;&nbsp;49.037151&nbsp;&nbsp;72.777905&nbsp;&nbsp;&nbsp;0.076714812</p>
+            <p class="Code_Indented">&nbsp;12&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;45.712830&nbsp;&nbsp;45.822990&nbsp;&nbsp;47.807189&nbsp;&nbsp;48.908074&nbsp;&nbsp;72.822506&nbsp;&nbsp;&nbsp;0.072018548</p>
+            <p>1869年からの予測と信頼限界のプロットを次に示します。</p>
+            <p>
+                <img src="../img/555de4e17a656eb3.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_ARMA(<i>Z, P, Q</i> [, <a href="#AR_LAGS">AR_LAGS</a>=<i>array</i>] [, <a href="#AUTOCOV">AUTOCOV</a>=<i>variable</i>] [, <a href="#BACKWARD_ORIGIN">BACKWARD_ORIGIN</a>=<i>value</i>] [, <a href="#CONFIDENCE">CONFIDENCE</a>=<i>value</i>] [, <a href="#CONSTANT">CONSTANT</a>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ERR_REL">ERR_REL</a>=<i>value</i>] [, <a href="#FORECAST">FORECAST</a>=<i>variable</i>] [, <a href="#INIT_EST_AR">INIT_EST_AR</a>=<i>array</i>] [, <a href="#INIT_EST_MA">INIT_EST_MA</a>=<i>array</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, /<a href="#LSQ">LSQ</a>] [, <a href="#LGTH_BACKCAST">LGTH_BACKCAST</a>=<i>value</i>] [, <a href="#MA_LAGS">MA_LAGS</a>=<i>array</i>] [, <a href="#MEAN_EST">MEAN_EST</a>=<i>value</i>] [, /<a href="#MOMENTS">MOMENTS</a>] [, <a href="#N_PREDICT">N_PREDICT</a>=<i>value</i>] [, <a href="#NO_CONSTANT">/NO_CONSTANT</a>] [, <a href="#PARAM_EST_COV">PARAM_EST_COV</a>=<i>variable</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#SS_RESIDUAL">SS_RESIDUAL</a>=<i>variable</i>] [, <a href="#TOL_BACKCAST">TOL_BACKCAST</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>推定した定数、AR、MAのパラメータを含む、長さ1 + <i>P</i> + <i>Q</i>の配列。NO_CONSTANTを指定した場合、この配列の<i style="text-decoration: underline;">0</i>番目の要素は0.0です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">P</h3>
+            <p>自己回帰パラメータの数。</p>
+            <h3 class="Argument">Q</h3>
+            <p>移動平均パラメータの数。</p>
+            <h3 class="Argument">Z</h3>
+            <p>観測値を含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="AR_LAGS"></a>AR_LAGS (optional)</h3>
+            <p>0でない自己回帰パラメータの次数を含む、長さ<i>P</i>の1次元配列。AR_LAGSの要素は1以上である必要があります。デフォルト: [1, 2, ..., <i>P</i>]</p>
+            <h3 class="Keyword"><a name="AUTOCOV"></a>AUTOCOV (optional)</h3>
+            <p>時系列<i>Z</i>の分散と自己共分散を含む、長さ<i>P</i> + <i>Q</i> + 2の配列を格納する名前付き変数。AUTOCOV(0)には、系列<i>Z</i>の分散が入ります。AUTOCOV(k)には、ラグ<i>k</i>の自己共分散が入ります（k = 1, ..., <i>P</i> + <i>Q</i> + 1）。</p>
+            <h3 class="Keyword"><a name="BACKWARD_ORIGIN"></a>BACKWARD_ORIGIN (optional)</h3>
+            <p>後退原点の最大値。BACKWARD_ORIGINは、0以上、N_ELEMENTS(z) – (max(maxar, maxma))以下である必要があります。ここで、maxar = max(AR_LAGS)、maxma = max(MA_LAGS)です。</p>
+            <p>原点N_ELEMENTS(<i>Z</i>) – BACKWARD_ORIGINからN_ELEMENTS(z)までの予測が生成されます。デフォルト: 0</p>
+            <h3 class="Keyword"><a name="CONFIDENCE"></a>CONFIDENCE (optional)</h3>
+            <p>予測の信頼水準を指定する、開区間(0, 100)の値。典型的な値は90.0、95.0、99.0です。デフォルト: 95.0</p>
+            <h3 class="Keyword"><a name="CONSTANT"></a>CONSTANT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、時系列は平均を中心にします。CONSTANTキーワードとNO_CONSTANTキーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ERR_REL"></a>ERR_REL (optional)</h3>
+            <p>モーメント法と最小二乗法の両方のアルゴリズムで使う、非線形方程式のソルバの停止基準。デフォルト: 100 x ε（εはマシン精度）</p>
+            <h3 class="Keyword"><a name="FORECAST"></a>FORECAST (optional)</h3>
+            <p>N_PREDICTステップ先までの予測と、信頼区間を得るのに必要な情報を含む、長さN_PREDICT x (BACKWARD_ORIGIN + 3)の配列を格納する名前付き変数。FORECASTキーワードとN_PREDICTキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="INIT_EST_AR"></a>INIT_EST_AR (optional)</h3>
+            <p>自己回帰パラメータの予備推定値を含む、長さ<i>P</i>の配列。INIT_EST_MAキーワードとINIT_EST_ARキーワードは、一緒に使う必要があり、LSQも存在して0以外の場合にだけ適用されます。</p>
+            <h3 class="Keyword"><a name="INIT_EST_MA"></a>INIT_EST_MA (optional)</h3>
+            <p>移動平均パラメータの予備推定値を含む、長さqの配列。INIT_EST_MAキーワードとINIT_EST_ARキーワードは、一緒に使う必要があり、LSQも存在して0以外の場合にだけ適用されます。</p>
+            <p style="font-style: italic;">次のキーワードは、N_PREDICTステップ先までの予測と、信頼区間を得るのに必要な情報に使います。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>モーメント法と最小二乗法の両方のアルゴリズムで使う、非線形方程式のソルバで許される反復の最大数。デフォルト: 200</p>
+            <h3 class="Keyword"><a name="LSQ"></a>LSQ (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、自己回帰パラメータと移動平均パラメータを最小二乗法の手順で推定します。MOMENTSキーワードとLSQキーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="LGTH_BACKCAST"></a>LGTH_BACKCAST (optional)</h3>
+            <p>バックキャストの最大の長さを指定します。0以上である必要があります。LGTH_BACKCASTキーワードとTOL_BACKCASTキーワードは、一緒に使う必要があります。デフォルト: 10</p>
+            <h3 class="Keyword"><a name="MA_LAGS"></a>MA_LAGS (optional)</h3>
+            <p>0でない移動平均パラメータの次数を含む、長さ<i>Q</i>の1次元配列。MA_LAGSの要素は1以上である必要があります。デフォルト: [1, 2, ..., q]</p>
+            <h3 class="Keyword"><a name="MEAN_EST"></a>MEAN_EST (optional)</h3>
+            <p>時系列<i>Z</i>の平均の初期推定値。デフォルト:</p>
+            <p>
+                <img src="../img/e9954027b1032eac.jpg" alt="">
+            </p>
+            <h3 class="Keyword"><a name="MOMENTS"></a>MOMENTS</h3>
+            <p>このキーワードが存在して0以外の場合、自己回帰パラメータと移動平均パラメータをモーメント法の手順で推定します。MOMENTSキーワードとLSQキーワードは、同時に使えません。（デフォルト）</p>
+            <h3 class="Keyword"><a name="N_PREDICT"></a>N_PREDICT (optional)</h3>
+            <p>予測の最大のリードタイム。値は0より大きい必要があります。FORECASTキーワードとN_PREDICTキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="NO_CONSTANT"></a>NO_CONSTANT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、時系列は平均を中心にしません。NO_CONSTANTキーワードとCONSTANTキーワードは、同時に使えません</p>
+            <h3 class="Keyword"><a name="PARAM_EST_COV"></a>PARAM_EST_COV (optional)</h3>
+            <p>最終的なパラメータの推定値の共分散行列を含む配列を格納する名前付き変数。配列のサイズは<i>np</i> x <i>np</i>で、<i>z</i>が平均を中心にしている場合は<i>np</i> = <i>p</i> + <i>q + 1</i>、<i>z</i>が中心にしていない場合は<i>np</i> = <i>p</i> + <i>q</i>です。PARAM_EST_COVでの変数の順序は、MEAN_EST、AR_LAGS、MA_LAGSです。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>最終的なパラメータの推定点での残差（バックキャストを含む）を最初のN_ELEMENTS(<i>Z</i>) – (max(AR_LAGS)) + <i>nb</i>個に含む、長さN_ELEMENTS(z) – (max(AR_LAGS)) + LGTH_BACKCASTの配列を格納する名前付き変数。ここで、<i>nb</i>はバックキャストした値の数です。</p>
+            <h3 class="Keyword"><a name="SS_RESIDUAL"></a>SS_RESIDUAL (optional)</h3>
+            <p>ランダム誤差の平方和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="TOL_BACKCAST"></a>TOL_BACKCAST (optional)</h3>
+            <p>バックキャストのアルゴリズムの収束を判定するのに使う許容誤差を指定します。通常、この値には、時系列の標準偏差の推定値の何分の1かを設定します。LGTH_BACKCASTキーワードとTOL_BACKCASTキーワードは、一緒に使う必要があります。デフォルト: 0.01 x <i>l</i>の標準偏差</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyE-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyD-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>TOL_CONVERGENCEキーワードを削除</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ARMA.html">https://www.nv5geospatialsoftware.com/docs/IMSL_ARMA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ARMA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_AUTOCORRELATION | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_AUTOCORRELATION.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_AUTOCORRELATION.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_AUTOCORRELATION</h1>
+            <p>IMSL_AUTOCORRELATION関数は、定常時系列の標本自己相関関数を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_AUTOCORRELATION関数は、<i>n</i> = N_ELEMENTS(X)個の観測値の標本{<i>X</i><sub>t</sub>}（<i>t</i> = 1, 2, ..., <i>n</i>）から、定常時系列の自己相関関数を推定します。</p>
+            <p>次のようにします。</p>
+            <p>
+                <img src="../img/538b2422028ce2ca.jpg" alt="">
+            </p>
+            <p>を時系列{<i>X</i><sub>t</sub>}の平均μの推定値とします。ここで:</p>
+            <p>
+                <img src="../img/64a3a659eae3a33a.jpg" alt="">
+            </p>
+            <p>自己共分散関数σ(k)は、次の式で推定されます。</p>
+            <p>
+                <img src="../img/846d3a8956638a36.jpg" alt="">
+            </p>
+            <p>ここで、<i>K</i> = <i>lagmax</i>です。次のことに注意してください。</p>
+            <p>σ(0)</p>
+            <p>は、標本分散の推定値です。自己相関関数σ(k)は、次の式で推定されます。</p>
+            <p>
+                <img src="../img/890140136960f5d4.jpg" alt="">
+            </p>
+            <p>次のことに注意してください。</p>
+            <p>ρ(0) = 1</p>
+            <p>これは定義によるものです。</p>
+            <p>標本自己相関の標準誤差は、出力のSeacキーワードについて、Se_Optionキーワードに従って計算することもできます。1つの方法（Bartlett 1946）は、独立かつ同一の正規分布に従う誤差を持つ定常時系列の、標本自己相関係数の分散についての一般的な漸近式に基づいています。理論式は次のとおりです。</p>
+            <p>
+                <img src="../img/cf82bad0e80f2ad8.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>ρ(k)</p>
+            <p>この式は、mが未知であると仮定しています。計算のために、自己相関ρ(k)は、次の推定値で置き換えられます。</p>
+            <p>ρ(k)</p>
+            <p>（|k| ≤ K）。|k| &gt; Kとなるすべてのkについてρ(k) = 0と仮定しているので、和の範囲は有界です。</p>
+            <p>もう1つの方法（Moran 1947）は、独立かつ同一の正規分布に従う誤差を持つランダム過程の、標本自己相関係数の分散についての正確な式を使います。理論式は次のとおりです。</p>
+            <p>
+                <img src="../img/287090b3890803ab.jpg" alt="">
+            </p>
+            <p>ここで、μは0に等しいと仮定します。この式は、自己相関関数に依存しないことに注意してください。</p>
+            <h2 class="API">例</h2>
+            <p>Wolferの太陽黒点データ（Anderson 1971、p. 660）を考えます。これは、1749年から1924年までの各年に観測された太陽黒点の数です。この例のデータセットは、1770年から1869年までに観測された太陽黒点の数です。IMSL_AUTOCORRELATION関数は、自己共分散の推定値、自己相関の推定値、自己相関の推定標準誤差を計算します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, xm, acv, result, seac</p>
+            <p class="Code_Indented">PRINT, ';Mean =', xm</p>
+            <p class="Code_Indented">PRINT, ';Variance =', acv(0)</p>
+            <p class="Code_Indented">PRINT, ';      Lag       ACV          AC         SEAC'</p>
+            <p class="Code_Indented">PRINT, ';       0', acv(0), result(0)</p>
+            <p class="Code_Indented">FOR j  =  1, 20 DO $</p>
+            <p class="Code_Indented2">PRINT, j, acv(j), result(j), seac(j - 1)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">lagmax = 20</p>
+            <p class="Code">data = IMSL_STATDATA(2)</p>
+            <p class="Code">x = data(21:120,1)</p>
+            <p class="Code">result = IMSL_AUTOCORRELATION(x, lagmax, ACV = acv, $</p>
+            <p class="Code_Indented">SE_OPTION = 1, SEAC = seac, XMEAN_OUT = xm)</p>
+            <p class="Code">print_results, xm, acv, result, seac</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Mean =      46.9760</p>
+            <p class="Code">Variance =      1382.91</p>
+            <p class="Code">Lag&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ACV&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;AC&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SEAC</p>
+            <p class="Code">0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1382.91&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.00000</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1115.03&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.806293&nbsp;&nbsp;&nbsp;0.0347834</p>
+            <p class="Code">20&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;592.004&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.428087&nbsp;&nbsp;&nbsp;0.0962420</p>
+            <p class="Code">30&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;95.2974&nbsp;&nbsp;&nbsp;&nbsp;0.0689109&nbsp;&nbsp;&nbsp;&nbsp;0.156783</p>
+            <p class="Code">40&nbsp;&nbsp;&nbsp;&nbsp;-235.952&nbsp;&nbsp;&nbsp;&nbsp;-0.170620&nbsp;&nbsp;&nbsp;&nbsp;0.205767</p>
+            <p class="Code">50&nbsp;&nbsp;&nbsp;&nbsp;-370.011&nbsp;&nbsp;&nbsp;&nbsp;-0.267560&nbsp;&nbsp;&nbsp;&nbsp;0.230956</p>
+            <p class="Code">60&nbsp;&nbsp;&nbsp;&nbsp;-294.255&nbsp;&nbsp;&nbsp;&nbsp;-0.212780&nbsp;&nbsp;&nbsp;&nbsp;0.228995</p>
+            <p class="Code">70&nbsp;&nbsp;&nbsp;&nbsp;-60.4423&nbsp;&nbsp;&nbsp;-0.0437067&nbsp;&nbsp;&nbsp;&nbsp;0.208622</p>
+            <p class="Code">80&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;227.633&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.164604&nbsp;&nbsp;&nbsp;&nbsp;0.178476</p>
+            <p class="Code">90&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;458.381&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.331462&nbsp;&nbsp;&nbsp;&nbsp;0.145727</p>
+            <p class="Code">100&nbsp;&nbsp;&nbsp;&nbsp;567.841&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.410613&nbsp;&nbsp;&nbsp;&nbsp;0.134406</p>
+            <p class="Code">110&nbsp;&nbsp;&nbsp;&nbsp;546.122&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.394908&nbsp;&nbsp;&nbsp;&nbsp;0.150676</p>
+            <p class="Code">120&nbsp;&nbsp;&nbsp;&nbsp;398.937&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.288477&nbsp;&nbsp;&nbsp;&nbsp;0.174348</p>
+            <p class="Code">130&nbsp;&nbsp;&nbsp;&nbsp;197.757&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.143001&nbsp;&nbsp;&nbsp;&nbsp;0.190619</p>
+            <p class="Code">140&nbsp;&nbsp;&nbsp;&nbsp;26.8911&nbsp;&nbsp;&nbsp;&nbsp;0.0194453&nbsp;&nbsp;&nbsp;&nbsp;0.195490</p>
+            <p class="Code">150&nbsp;&nbsp;&nbsp;-77.2807&nbsp;&nbsp;&nbsp;-0.0558828&nbsp;&nbsp;&nbsp;&nbsp;0.195893</p>
+            <p class="Code">160&nbsp;&nbsp;&nbsp;-143.733&nbsp;&nbsp;&nbsp;&nbsp;-0.103935&nbsp;&nbsp;&nbsp;&nbsp;0.196285</p>
+            <p class="Code">170&nbsp;&nbsp;&nbsp;&nbsp;202.048&nbsp;&nbsp;&nbsp;&nbsp;-0.146104&nbsp;&nbsp;&nbsp;&nbsp;0.196021</p>
+            <p class="Code">180&nbsp;&nbsp;&nbsp;-245.372&nbsp;&nbsp;&nbsp;&nbsp;-0.177432&nbsp;&nbsp;&nbsp;&nbsp;0.198716</p>
+            <p class="Code">190&nbsp;&nbsp;&nbsp;-230.816&nbsp;&nbsp;&nbsp;&nbsp;-0.166906&nbsp;&nbsp;&nbsp; 0.205359</p>
+            <p class="Code">200&nbsp;&nbsp;&nbsp;-142.879&nbsp;&nbsp;&nbsp;&nbsp;-0.103318&nbsp;&nbsp;&nbsp;&nbsp;0.209387</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_AUTOCORRELATION(x, lagmax [, <a href="#ACV">ACV</a>=<i>variable</i>] [, <a href="#DOUBLE">/DOUBLE</a>] [, <a href="#SE_OPTION">SE_OPTION</a>=<i>value</i>] [, <a href="#SEAC">SEAC</a>=<i>variable</i>] [, <a href="#XMEAN_IN">XMEAN_IN</a>=<i>value</i>] [, <a href="#XMEAN_OUT">XMEAN_OUT</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>時系列<i>X</i>の自己相関を含む、長さ<i>Lagmax</i> + 1の1次元配列。この配列の<i>0</i>番目の要素は1です。この配列の<i>k</i>番目の要素には、ラグ<i>k</i>の自己相関が入ります（<i>k</i> = 1, ..., <i>Lagmax</i>）</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Lagmax</h3>
+            <p>計算する自己共分散、自己相関、自己相関の標準誤差の最大のラグを含むスカラの整数。<i>Lagmax</i>は、1以上、N_ELEMENTS(<i>X</i>)未満である必要があります。</p>
+            <h3 class="Argument">X</h3>
+            <p>時系列を含む1次元配列。N_ELEMENTS(<i>X</i>)は2以上である必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ACV"></a>ACV (optional)</h3>
+            <p>時系列<i>X</i>の分散と自己共分散を含む、長さ<i>Lagmax</i> + 1の配列を格納する名前付き変数。この配列の<i>0</i>番目の要素は、時系列<i>X</i>の分散です。<i>k</i>番目の要素には、ラグ<i>k</i>の自己共分散が入ります（<i>k</i> = 1, ..., <i>Lagmax</i>）。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="SE_OPTION"></a>SE_OPTION (optional)</h3>
+            <p>自己相関の標準誤差の計算方法。SE_OPTIONキーワードとSEACキーワードは、一緒に使う必要があります。</p>
+            <ul>
+                <li>1: Bartlettの式を使って、自己相関の標準誤差を計算します。</li>
+                <li>2: Moranの式を使って、自己相関の標準誤差を計算します。</li>
+            </ul>
+            <h3 class="Keyword"><a name="SEAC"></a>SEAC (optional)</h3>
+            <p>時系列<i>X</i>の自己相関の標準誤差を含む、長さ<i>Lagmax</i>の配列を格納する名前付き変数。SE_OPTIONキーワードとSEACキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="XMEAN_IN"></a>XMEAN_IN (optional)</h3>
+            <p>時系列<i>X</i>の平均の推定値。</p>
+            <h3 class="Keyword"><a name="XMEAN_OUT"></a>XMEAN_OUT (optional)</h3>
+            <p>時系列<i>X</i>の平均の推定値を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_AUTOCORRELATION.html">https://www.nv5geospatialsoftware.com/docs/IMSL_AUTOCORRELATION.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_AUTOCORRELATION.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

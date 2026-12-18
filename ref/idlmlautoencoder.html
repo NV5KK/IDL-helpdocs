@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLmlAutoEncoder | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLml/IDLmlAutoEncoder.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLmlAutoEncoder.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLmlAutoEncoder</h1>
+            <p>IDLmlAutoEncoderクラスは、クラスタリングに使えるオートエンコーダのモデルを実装します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Read image dataset</p>
+            <p class="Code">File = filepath('rose.jpg', subdirectory=['examples', 'data'])</p>
+            <p class="Code">imgData = read_image(file)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Reform our image into a 3 by n-pixels array</p>
+            <p class="Code">Data = reform(imgData, 3, (imgData.dim)[1]*(imgData.dim)[2])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Normalize data</p>
+            <p class="Code">Normalizer = IDLmlVarianceNormalizer(data)</p>
+            <p class="Code">Normalizer.Normalize, data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define autoencoder. It contains 3 attributes (pixel RGB values) and we</p>
+            <p class="Code">; want to separate it into 5 different classes, so the inner layer is 5.</p>
+            <p class="Code">Classifier = IDLmlAutoEncoder([3, 5, 3], $</p>
+            <p class="Code_Indented">ACTIVATION_FUNCTIONS=[IDLmlafLogistic(), IDLmlafArcTan()])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Train the classifier</p>
+            <p class="Code">Optimizer = IDLmloptGradientDescent(0.001)</p>
+            <p class="Code">For i=0, 200 do loss=Classifier.Train(data, OPTIMIZER=optimizer)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Classify our image</p>
+            <p class="Code">Result = Classifier.Classify(data)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Display result</p>
+            <p class="Code">!null = Image(imgData, title='Original Image', layout=[2,1,1])</p>
+            <p class="Code">!null = Image(reform(result, (imgData.dim)[1], (imgData.dim)[2]), $</p>
+            <p class="Code_Indented">rgb_table=25, title='Clustered Image', layout=[2,1,2], /current)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLmlAutoEncoder(<i>LayerSizes</i> [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">LayerSizes</h3>
+            <p>オートエンコーダを定義する層のサイズの1次元配列を指定します。配列の最初の要素は、属性の数と等しくする必要があります。最後の要素も、属性の数と等しくする必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">ACTIVATION_FUNCTIONS (optional)</h3>
+            <p>このキーワードには、各層の活性化関数のオブジェクト（IDLmlac*）を設定します。指定する場合、この1次元配列の要素数は、<i>LayerSizes</i>配列で定義した層の数から1を引いた数と等しくする必要があります。デフォルトでは、常に<a href="idlmlaflogistic.html">IDLmlafLogistic</a>活性化関数を使います。</p>
+            <h3 class="Keyword">LAMBDA (optional)</h3>
+            <p>損失関数でのL2正則化の寄与を指定します。デフォルトは0です。この引数を大きくすると、モデルの過学習の問題を軽減できることがあります。</p>
+            <h3 class="Keyword">LOSS_FUNCTION (optional)</h3>
+            <p>モデルの損失関数のオブジェクト（IDLmllf*）を指定します。この関数は、学習中に最小化する関数を決めます。デフォルトでは、常に<a href="idlmllfmeansquarederror.html">IDLmllfMeanSquaredError</a>を使います。</p>
+            <h3 class="Keyword">OUTPUT_LAYER (optional)</h3>
+            <p>このキーワードには、ニューラルネットワークの出力として使う層のインデックスを設定します。デフォルトでは、最後の層が出力として使われます。</p>
+            <h3 class="Keyword">SEED (optional)</h3>
+            <p>（テストなどで）再現性が必要な場合は、このキーワードに、重みをランダムに初期化するときに使うシードの変数を設定します。</p>
+            <h2 class="API">プロパティ</h2>
+            <h3 class="Property">ACTIVATION_FUNCTIONS</h3>
+            <p>ニューラルネットワークを定義する活性化関数の配列。</p>
+            <h3 class="Property">CLASS_MAP</h3>
+            <p>モデルをカスタムのラベルで定義した場合に、内部の分類値を目的のラベルに対応付けるハッシュ。</p>
+            <h3>LAYER_SIZES</h3>
+            <p>ニューラルネットワークを定義する層のサイズの配列。</p>
+            <h3 class="Property">NATTRIBUTES</h3>
+            <p>モデルが必要とする入力の属性の数。</p>
+            <h3 class="Property">NLAYERS</h3>
+            <p>ニューラルネットワークの層の数。</p>
+            <h3 class="Property">NOUTPUTS</h3>
+            <p>取りうる出力の数。</p>
+            <h3 class="Property">OUTPUT_LAYER</h3>
+            <p>出力層として使う層のインデックス。</p>
+            <h3 class="Property">OUTPUTS</h3>
+            <p>取りうる出力の配列。</p>
+            <h3 class="Property">WEIGHTS</h3>
+            <p>ニューラルネットワークを構成する現在の重みの値。重みは、ネットワークのユニット間の結合の強さを表します。最初はランダムな数値の集まりですが、モデルの学習が進むにつれて、よりよく学習したモデルを反映するように重みが変化します。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li><a href="#Classify">IDLmlAutoEncoder::Classify</a></li>
+                <li><a href="#Restore">IDLmlAutoEncoder::Restore</a></li>
+                <li><a href="#Save">IDLmlAutoEncoder::Save</a></li>
+                <li><a href="#Train">IDLmlAutoEncoder::Train</a></li>
+            </ul>
+            <h1 class="ObjMethod"><a name="Classify"></a>IDLmlAutoEncoder::Classify</h1>
+            <p>IDLmlAutoEncoder::Classifyメソッドは、各サンプルを出力のクラスに割り当て、ラベルの結果の配列を返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Obj-&gt;[<i>IDLmlAutoEncoder::</i>]Classify(<i>Features</i>  [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>このメソッドは、指定したデータに対応するクラスの値の配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Features</h3>
+            <p>サイズが<i>n</i>×<i>m</i>の特徴量の配列を指定します。<i>n</i>は属性の数、<i>m</i>はサンプルの数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LOSS (optional)</h3>
+            <p>このキーワードには、損失の結果を格納する変数を設定します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。損失は、モデルの作成時にLOSS_FUNCTIONパラメータで指定した損失関数で計算した誤差の合計として定義されます。損失関数を指定しない場合のデフォルトは、平均二乗誤差です。</p>
+            <h1 class="ObjMethod"><a name="Restore"></a>IDLmlAutoEncoder::Restore</h1>
+            <p>IDLmlAutoEncoder::Restore静的メソッドは、ファイルからモデルを復元します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>IDLmlAutoEncoder</i>.Restore(<i>Filename</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>ファイルから復元したオブジェクトのインスタンスへの参照。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>復元するファイルの名前を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Save"></a>IDLmlAutoEncoder::Save</h1>
+            <p>IDLmlAutoEncoder::Saveメソッドは、モデルをファイルに保存します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Obj-&gt;[<i>IDLmlAutoEncoder::</i>]Save, <i>Filename</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Keyword">Filename</h3>
+            <p>保存するファイルの名前を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Train"></a>IDLmlAutoEncoder::Train</h1>
+            <p>IDLmlAutoEncoder::Trainメソッドは、モデルの学習を行い、損失を返します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。学習は反復的な処理で、モデルの学習が完了するまでに、Trainメソッドを数十回から数百回呼び出す必要がある場合があります。反復のたびに、このメソッドが返す損失を確認してください。損失が小さく安定した値に収束すれば、モデルの学習は完了しています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Obj-&gt;[<i>IDLmlAutoEncoder::</i>]Train(<i>Features</i> [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>このメソッドは損失を返します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。損失は、モデルの作成時にLOSS_FUNCTIONパラメータで指定した損失関数で計算した誤差の合計として定義されます。損失関数を指定しない場合のデフォルトは、平均二乗誤差です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Features</h3>
+            <p>サイズが<i>n</i>×<i>m</i>の特徴量の配列を指定します。<i>n</i>は属性の数、<i>m</i>はサンプルの数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CALLBACK_FUNCTION (optional)</h3>
+            <p>学習の反復のたびに呼び出すIDLの関数の名前を表す、省略可能な文字列。コールバック関数は、lossとstateの2つの引数を受け付ける必要があります。コールバック関数は、学習の反復を続ける場合は1（!true）を、学習を止める場合は0（!false）を返す必要があります。</p>
+            <h3 class="Keyword">OPTIMIZER (optional)</h3>
+            <p>学習で使うオプティマイザのオブジェクト（IDLmlopt*）を指定します。オプティマイザは、解に収束するように学習の過程を調整します。</p>
+            <h3 class="Keyword">TRAIN_STATE (optional)</h3>
+            <p>コールバック関数に渡す、省略可能なユーザデータを指定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idlmlfeedforwardneuralnetwork.html">IDLmlFeedForwardNeuralNetwork</a>, <a href="idlmlkmeans.html">IDLmlKMeans</a>, <a href="idlmlsoftmax.html">IDLmlSoftmax</a>, <a href="idlmlsupportvectormachineclassification.html">IDLmlSupportVectorMachineClassification</a>, <a href="idlmlsupportvectormachineregression.html">IDLmlSupportVectorMachineRegression</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLmlAutoEncoder.html">https://www.nv5geospatialsoftware.com/docs/IDLmlAutoEncoder.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLmlAutoEncoder.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

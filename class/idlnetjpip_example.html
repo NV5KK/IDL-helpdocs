@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLnetJPIPの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Network/IDLnetJPIP_Example.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_Example.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLnetJPIPの例</h1>
+            <p>次の例では、IDLnetJPIPオブジェクトクラスを使って、リモートのサーバのJPEG2000のデータにアクセスし、表示します。IDLワークベンチで（下の）コードをコンパイルする前に、<code> jpip_kakadu_server_test</code>のPROコードの2行を編集して、リモートのJPIPサーバの正しい情報を指定する必要があります（入力が必要な箇所は、コードのコメントに記してあります）。</p>
+            <p>&nbsp;</p>
+            <p class="Code">;;-------------------------------------------</p>
+            <p class="Code">FUNCTION jpip_progressive_updates, img, data</p>
+            <p class="Code_Indented" style="text-transform: uppercase;">compile_opt idl2</p>
+            <p class="Code_Indented">ON_ERROR, 2 &nbsp;                  ; Return errors to caller.</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Catch all errors and display an error dialog.</p>
+            <p class="Code_Indented">CATCH, errorStatus            &nbsp;</p>
+            <p class="Code_Indented">IF (errorStatus ne 0) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;CATCH, /CANCEL</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;PRINT, !error_state.msg</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;r = DIALOG_MESSAGE(!error_state.msg, TITLE='JPIP Error', $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DIALOG_PARENT=cwBase, /ERROR)</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;RETURN, 1</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PRINT, 'progressive update</p>
+            <p class="Code_Indented">;;HELP, img</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF (data NE 3) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;TV, img</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF (data EQ 3) then begin</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;TV, img, TRUE=1</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;;------------------------------------------------</p>
+            <p class="Code">FUNCTION jpip_status_msgs, msg, data</p>
+            <p class="Code_Indented" style="text-transform: uppercase;">compile_opt idl2</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;ON_ERROR, 2                   ; Return errors to caller.</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">           ; Catch all errors and display an error dialog.</p>
+            <p class="Code_Indented">CATCH, errorStatus            </p>
+            <p class="Code_Indented">IF (errorStatus NE 0) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">CATCH, /CANCEL</p>
+            <p class="Code_Indented2">PRINT, !error_state.msg</p>
+            <p class="Code_Indented2">r = Dialog_Message(!error_state.msg, TITLE='JPIP Error', $</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;&nbsp;DIALOG_PARENT=cwBase, /ERROR)</p>
+            <p class="Code_Indented2">RETURN, 1</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PRINT, msg</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">end</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;;-------------------------------------------------</p>
+            <p class="Code">PRO jpip_img_props, oJpip</p>
+            <p class="Code" style="text-transform: uppercase;">&nbsp;&nbsp;&nbsp;compile_opt idl2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; Catch all errors and display an error dialog.</p>
+            <p class="Code_Indented">CATCH, errorStatus            </p>
+            <p class="Code_Indented">IF (errorStatus NE 0) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented">CATCH, /CANCEL</p>
+            <p class="Code_Indented">PRINT, !error_state.msg</p>
+            <p class="Code_Indented">r = DIALOG_MESSAGE(!error_state.msg, TITLE='JPIP Error', $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;DIALOG_PARENT=cwBase, /ERROR)</p>
+            <p class="Code_Indented">RETURN</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PRINT, ''</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, BIT_DEPTH = BIT_DEPTH</p>
+            <p class="Code_Indented">PRINT, 'BIT_DEPTH         =', STRTRIM(STRING(BIT_DEPTH), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, COLOR_SPACE = COLOR_SPACE</p>
+            <p class="Code_Indented">PRINT, 'COLOR_SPACE       =', COLOR_SPACE</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, DIMENSIONS = DIMENSIONS</p>
+            <p class="Code_Indented">PRINT, 'DIMENSIONS        =', STRTRIM(STRING(DIMENSIONS), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, N_COMPONENTS = N_COMPONENTS</p>
+            <p class="Code_Indented">PRINT, 'N_COMPONENTS      =', STRTRIM(STRING(N_COMPONENTS), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, N_LAYERS = N_LAYERS</p>
+            <p class="Code_Indented">PRINT, 'N_LAYERS          =', STRTRIM(STRING(N_LAYERS), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, N_LEVELS = N_LEVELS</p>
+            <p class="Code_Indented">PRINT, 'N_LEVELS          =', STRTRIM(STRING(N_LEVELS), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, N_TILES = N_TILES</p>
+            <p class="Code_Indented">PRINT, 'N_TILES           =', STRTRIM(STRING(N_TILES), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, PROGRESSION = PROGRESSION</p>
+            <p class="Code_Indented">PRINT, 'PROGRESSION       =', PROGRESSION</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, REVERSIBLE = REVERSIBLE</p>
+            <p class="Code_Indented">PRINT, 'REVERSIBLE        =', STRTRIM(STRING(REVERSIBLE), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, SIGNED = SIGNED</p>
+            <p class="Code_Indented">PRINT, 'SIGNED            =', STRTRIM(STRING(SIGNED), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, TILE_DIMENSIONS = TILE_DIMENSIONS</p>
+            <p class="Code_Indented">PRINT, 'TILE_DIMENSIONS   =', STRTRIM(STRING(TILE_DIMENSIONS), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, TILE_RANGE = TILE_RANGE</p>
+            <p class="Code_Indented">PRINT, 'TILE_RANGE        =', STRTRIM(STRING(TILE_RANGE ), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip-&gt;GetProperty, YCC = YCC</p>
+            <p class="Code_Indented">PRINT, 'YCC               =', STRTRIM(STRING(YCC), 2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PRINT, ''</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">end</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;;----------------------------------------------</p>
+            <p class="Code">PRO jpip_kakadu_server_test</p>
+            <p class="Code_Indented" style="text-transform: uppercase;">compile_opt idl2</p>
+            <p class="Code_Indented">; To make this example work you must provide a</p>
+            <p class="Code_Indented">; valid JPIP server url and port number;</p>
+            <p class="Code_Indented">; valid path to an image on the server.</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">           ; Catch all errors and display an error dialog.</p>
+            <p class="Code_Indented">CATCH, errorStatus </p>
+            <p class="Code_Indented">IF (errorStatus NE 0) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">CATCH, /CANCEL</p>
+            <p class="Code_Indented2">PRINT, !error_state.msg</p>
+            <p class="Code_Indented2">r = DIALOG_MESSAGE(!error_state.msg, TITLE='JPIP Error', $</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;&nbsp;DIALOG_PARENT=cwBase, /ERROR)</p>
+            <p class="Code_Indented2">RETURN</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">oJpip = OBJ_NEW('IdlNetJpip')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented2">; *********************************************</p>
+            <p class="Code_Indented2">; YOU MUST EDIT THE NEXT TWO LINES</p>
+            <p class="Code_Indented2">; You must provide a valid JPIP server url and port number.</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, SERVER_NAME = '10.17.2.13'</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, SERVER_PORT = 82</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, STATUS_CALLBACK_FUNCTION = 'jpip_status_msgs'</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, STATUS_CALLBACK_DATA = 1001</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, PROGRESSIVE_CALLBACK_FUNCTION = 'jpip_progressive_updates'</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Open a dataset on the JPIP server.</p>
+            <p class="Code_Indented2">;**********************************************</p>
+            <p class="Code_Indented2">; YOU MUST EDIT THIS LINE</p>
+            <p class="Code_Indented2">; You must provide a valid path to an image on the server.</p>
+            <p class="Code_Indented2">oJpip-&gt;Open, 'jp2/utm.jp2</p>
+            <p class="Code_Indented2">region = [0, 0, 511, 511]</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">jpip_img_props, oJpip</p>
+            <p class="Code_Indented2">oJpip-&gt;GetProperty, N_COMPONENTS = ncomps</p>
+            <p class="Code_Indented2">oJpip-&gt;GetProperty, N_LAYERS = nlayers</p>
+            <p class="Code_Indented2">oJpip-&gt;SetProperty, PROGRESSIVE_CALLBACK_DATA = ncomps</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">img = oJpip-&gt;GetData(REGION=region, DISCARD_LEVELS=0, $</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;&nbsp;MAX_LAYERS=nlayers, STREAM_DIMENSIONS=strmdims)</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">IF (ncomps NE 3) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;&nbsp;TV, img</p>
+            <p class="Code_Indented2">ENDIF</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">IF (ncomps EQ 3) THEN&nbsp;BEGIN</p>
+            <p class="Code_Indented2">&nbsp;&nbsp;&nbsp;TV, img, TRUE=1</p>
+            <p class="Code_Indented2">ENDIF</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">oJpip-&gt;GetStatistics, AVAILABLE_BYTES=ab, BIT_RATE=br, BYTES_STREAMED=bs</p>
+            <p class="Code_Indented2">msg = 'Stats:        Available Bytes = ' +  STRTRIM(ab, 2) + ', Bit Rate = ' +  STRTRIM(br, 2) + ', Bytes Streamed = ' +  STRTRIM(bs, 2)</p>
+            <p class="Code_Indented2">PRINT, msg</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">OBJ_DESTROY, oJpip</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">PRINT, 'done'</p>
+            <p class="Code">&nbsp;</p>
+            <h2>関連項目</h2>
+            <p><a href="../ref/catch.html">CATCH</a>, <a href="../ref/dialog_message.html">DIALOG_MESSAGE</a>, <a href="idlnetjpip.html">IDLnetJPIP</a>, <a href="../ref/obj_destroy.html">OBJ_DESTROY</a>, <a href="../ref/obj_new.html">OBJ_NEW</a>, <a href="../ref/strtrim.html">STRTRIM</a>, <a href="../ref/tv_procedure.html">TV</a> <!--[CDATA[ ]]--></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_Example.html">https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_Example.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_Example.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

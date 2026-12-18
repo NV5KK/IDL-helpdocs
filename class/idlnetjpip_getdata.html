@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLnetJPIP::GetData | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Network/IDLnetJPIP_GetData.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_GetData.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLnetJPIP::GetData</h1>
+            <p>このメソッドを使って、リモートのJPIPサーバから画像データをストリーミングしたり、画像の任意の部分を取得したりします。このメソッドを非同期モードと同期モードのどちらで使っても、要求したすべての画像データをリモートのサーバから取得してローカルで展開するまで、このメソッドは戻りません。</p>
+            <p>GetDataを呼び出す前に、<a href="idlnetjpip_properties.html#SERVERNAME">SERVER_NAME</a>プロパティを設定し、<a href="idlnetjpip_open.html">Openメソッド</a>を呼び出す必要があります。GetDataを呼び出す前にOpenメソッドを呼び出さないと、IDLはエラーを発生させます。GetDataを何回も呼び出して、画像のさまざまな部分を取得できます。</p>
+            <p>GetDataには、非同期と同期の2つの動作モードがあります。デフォルトでは、GetDataは非同期モードで動作します。詳しくは、SYNCHRONOUSキーワードを参照してください。</p>
+            <p>非同期モードでは、GetDataは2種類のコールバックを行えます。1つ目のコールバックは、プログレッシブな画像の更新をユーザに提供します。2つ目のコールバックは、ステータスの更新をユーザに提供します。どちらのコールバックでも、GetDataの要求をキャンセルできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、失敗するとエラーを発生させます。エラーを捕捉するには、CATCHステートメントを使います。</p>
+            <h2 class="API">構文</h2>
+            <p><i>Result</i> = Obj-&gt;[IDLnetJPIP::]GetData( [, <a href="#COMPONENT">COMPONENT</a>=<i>value</i>] [, <a href="#DISCARDLEVELS">DISCARD_LEVELS</a>=<i>value</i>] [, <a href="#INTERVAL">INTERVAL</a>=<i>value</i>][, <a href="#MAXLAYERS">MAX_LAYERS</a>=<i>value</i>] [, <a href="#NCOMPONENTS">N_COMPONENTS</a>=<i>value</i>] [, <a href="#ORDER">ORDER</a>=<i>value</i>] [, <a href="#REGION">REGION</a>=<i>value</i>] [, <a href="#SYNCHRONOUS">SYNCHRONOUS</a>=<i>value</i>] )</p>
+            <h2 class="API">戻り値</h2>
+            <p>リモートのJPIPサーバからストリーミングした画像データを含む、2次元または3次元の配列。結果の次元は、3つのコンポーネントを要求した場合は[3, Width, Height]、1つのコンポーネントを要求した場合は[Width, Height]です。</p>
+            <p>結果のデータ型は、返されるコンポーネントのビット深度と符号付きのプロパティを使って自動で決まります。ビット深度が8以下の場合、結果はバイト型になります。ビット深度が9以上16以下の場合、結果は整数型またはuint型になります。ビット深度が異なるコンポーネントはサポートしていません。符号付きと符号なしのデータが混在するコンポーネントはサポートしていません。</p>
+            <h2 class="API">引数</h2>
+            <p>なし</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="COMPONENT"></a>COMPONENT</h3>
+            <p>このキーワードは、省略可能な整数の入力です。このキーワードには、返す最初のコンポーネントを設定します。デフォルトは0です。コンポーネントの数は、<a href="idlnetjpip_properties.html#NCOMPONENTS">N_COMPONENTS</a>プロパティの値で確認できます。</p>
+            <h3 class="Keyword"><a name="DISCARDLEVELS"></a>DISCARD_LEVELS</h3>
+            <p>このキーワードは、省略可能な整数の入力です。このキーワードには、目的のレベルを設定します。デフォルトは0で、データを破棄しないことを意味します。たとえば、要求した領域の寸法が1024×1024で、このキーワードが0の場合、返されるデータは1024×1024になります。要求した領域の寸法が1024×1024で、このキーワードが1の場合、返されるデータは512×512になります。要求した領域の寸法が1024×1024で、破棄するレベルが2の場合、返されるデータは256×256になります。</p>
+            <p>破棄するレベルの数は、<a href="idlnetjpip_properties.html#NLEVELS">N_LEVELS</a>プロパティの値で確認できます。</p>
+            <h3 class="Keyword"><a name="INTERVAL"></a>INTERVAL</h3>
+            <p>このキーワードは、省略可能な整数です。このキーワードは、プログレッシブのコールバック関数を呼び出す頻度をミリ秒単位で決めます。デフォルト値は1000（1秒）です。プログレッシブのコールバックを受け取るには、<a href="idlnetjpip_properties.html#PROGRESSIVECALLBACKFUNCTION">PROGRESSIVE_CALLBACK_FUNCTION</a>プロパティを設定する必要があります。プログレッシブのコールバック関数は、この間隔が経過し、新しいデータがある場合に呼び出されます。間隔が経過しても新しいデータがない場合、IDLはプログレッシブのコールバック関数を呼び出しません。<a href="#SYNCHRONOUS">SYNCHRONOUS</a>キーワードを設定した場合、IDLはコールバックを行いません。</p>
+            <h3 class="Keyword"><a name="MAXLAYERS"></a>MAX_LAYERS</h3>
+            <p>このキーワードは、省略可能な整数の入力です。このキーワードには、目的の最も高い画質のレイヤを設定します。デフォルトは<a href="idlnetjpip_properties.html#NLAYERS">N_LAYERS</a>プロパティの値で、IDLは利用できるすべてのレイヤを組み合わせます。たとえば、MAX_LAYERSキーワードが1の場合、IDLは最初のレイヤのデータだけを返します。MAX_LAYERSキーワードが3の場合、IDLは1つ目、2つ目、3つ目のレイヤのデータを組み合わせて、返すデータを作ります。</p>
+            <p>画像の画質のレイヤの数は、<a href="idlnetjpip_properties.html#NLAYERS">N_LAYERSプロパティ</a>の値で確認できます。</p>
+            <h3 class="Keyword"><a name="NCOMPONENTS"></a>N_COMPONENTS</h3>
+            <p>このキーワードは省略可能な整数で、値は1か3です。最初のコンポーネントは、<a href="#COMPONENT">COMPONENTキーワード</a>で設定します。</p>
+            <h3 class="Keyword"><a name="ORDER"></a>ORDER</h3>
+            <p>このキーワードは、省略可能な整数の入力です。JPEG2000の画像は上から下の順に格納されますが、IDLは通常、画像が下から上の順であるとみなします。デフォルト（ORDER = 0）では、GetDataは、IDLの下から上の順に合わせて、JPEG2000の画像データを自動で反転します。ORDERに0以外の値を設定すると、上下の反転を行わずに画像データを返します。</p>
+            <h3 class="Keyword"><a name="REGION"></a>REGION</h3>
+            <p>省略可能。このキーワードには、読み込む画像の矩形領域を含む4要素のベクタを設定します。領域は[StartX, StartY, Width, Height]で指定します。領域は画像の境界の中にある必要があります。そうでない場合、IDLはエラーを発生させます。REGIONを設定しない場合、StartXは0、StartYは0、Widthは画像の幅、Heightは画像の高さに設定されます。</p>
+            <h3 class="Keyword"><a name="SYNCHRONOUS"></a>SYNCHRONOUS</h3>
+            <p>このキーワードは、省略可能なブール型の入力で、デフォルトは0です。GetDataを非同期モードで動作させるにはSYNCHRONOUSに0を、同期モードで動作させるには1を設定します。このメソッドを非同期モードと同期モードのどちらで使っても、要求したすべての画像データをサーバから取得して展開するまで、このメソッドは戻りません。</p>
+            <p>非同期モードでは、GetDataは次の機能を提供できます。</p>
+            <ul>
+                <li>プログレッシブな画像のコールバック</li>
+                <li>ステータスのコールバック</li>
+                <li>要求のキャンセル</li>
+            </ul>
+            <p>同期モードでは、GetDataは上の機能（プログレッシブのコールバック、ステータスのコールバック、要求のキャンセル）を<b>どれも提供しません</b>。</p>
+            <h2 class="API">GetDataについての補足</h2>
+            <h3>GetDataのキャンセル</h3>
+            <p>GetDataは、コールバック関数の戻り値でキャンセルできます。詳しくは、下のコールバックの動作の説明を参照してください。</p>
+            <h3>ステータスのコールバックの動作</h3>
+            <p>このメソッドからステータスのコールバックを受け取るには、呼び出し元が<a href="idlnetjpip_properties.html#STATUSCALLBACKFUNCTION">STATUS_CALLBACK_FUNCTION</a>プロパティを設定する必要があります。GetDataは、非同期モードでだけコールバックを発行します。コールバックは、2つのIDLの変数を入力のパラメータとして受け取り、整数を返すPROコードの関数に対して行われます。</p>
+            <h4>PROコードのコールバックのプロトタイプ</h4>
+            <p class="Code">Function  Callback_Function_Name, StatusInfo, CallbackData</p>
+            <p class="Code">:		:</p>
+            <p class="Code">: 		:</p>
+            <p class="Code">return vCancelFlag</p>
+            <h4>コールバックのプロトタイプの詳細</h4>
+            <ul>
+                <li><b>Callback_Function_Name:</b> 呼び出すPROコードの関数の名前は、<a href="idlnetjpip_properties.html#STATUSCALLBACKFUNCTION">STATUS_CALLBACK_FUNCTION</a>プロパティで設定します。</li>
+                <li><b>Status_Info:</b> 1つ目の入力のパラメータは、GetDataについてのステータスの情報を含むIDLの文字列の配列です。呼び出し元がユーザインタフェース（UI）の場合、通常はこの文字列の配列をテキストウィジェットに表示します。</li>
+                <li><b>Callback_Data:</b> 2つ目の入力のパラメータは、GetDataを呼び出す前に設定できる<a href="idlnetjpip_properties.html#STATUSCALLBACKDATA">STATUS_CALLBACK_DATA</a>プロパティです。コールバックのデータのプロパティは、変更されずにコールバック関数に渡されます。コールバックのデータの内容は、ユーザが決めます。呼び出し元がUIの場合、コールバックのデータには通常、ステータスの情報の文字列を表示するのに必要なすべての情報を含む構造体へのポインタを入れます。コールバックのデータのプロパティを設定していない場合、コールバックのデータは0に設定した整数になります。</li>
+                <li><b>Return Value:</b> 戻り値は整数です。戻り値を使ってGetDataをキャンセルできます。戻り値が1の場合はGetDataが続行され、0の場合はGetDataがキャンセルされます。戻り値がGetDataのキャンセルを示している場合、このメソッドはリモートのサーバからのストリームをキャンセルします。呼び出し元がUIで、キャンセルボタンがある場合、UIはコールバックのたびにキャンセルのウィジェットイベントを確認できます。</li>
+            </ul>
+            <h3>プログレッシブのコールバックの動作</h3>
+            <p>このメソッドからプログレッシブのコールバックを受け取るには、呼び出し元が<a href="idlnetjpip_properties.html#PROGRESSIVECALLBACKFUNCTION">PROGRESSIVE_CALLBACK_FUNCTION</a>プロパティを設定する必要があります。GetDataは、非同期モードでだけコールバックを発行します。コールバックは、PROコードの関数に対して行われます。この関数は、2つのIDLの変数を入力のパラメータとして受け取り、整数を返します。</p>
+            <h4>PROコードのコールバックのプロトタイプ</h4>
+            <p class="Code">Function  Callback_Function_Name, ImageBuffer, CallbackData</p>
+            <p class="Code">:		:</p>
+            <p class="Code">: 		:</p>
+            <p class="Code">return vCancelFlag</p>
+            <h4>コールバックのプロトタイプの詳細</h4>
+            <ul>
+                <li><b>Callback_Function_Name:</b> 呼び出すPROコードの関数の名前を、<a href="idlnetjpip_properties.html#PROGRESSIVECALLBACKFUNCTION">PROGRESSIVE_CALLBACK_FUNCTION</a>プロパティに設定します。</li>
+                <li><b>ImageBuffer:</b> 1つ目の入力のパラメータは、要求したデータの現在の状態を含むImageBufferです。プログレッシブのコールバックのたびに、画像データは段階的に完全なものになっていきます。プログレッシブな画像の更新をUIに表示すると、リモートのJPIPサーバから画像データがストリーミングされるにつれて、画像が最終的な結果へと組み上がっていく様子をユーザが見られます。ImageBufferは、リモートのJPIPサーバからストリーミングした画像データを含む、2次元または3次元の配列です。結果の次元は、3つのコンポーネントを要求した場合は[3, Width, Height]、1つのコンポーネントを要求した場合は[Width, Height]です。ImageBufferのデータ型は、返されるコンポーネントのビット深度と符号付きのプロパティを使って自動で決まります。ビット深度が8以下の場合、結果はバイト型になります。ビット深度が9以上16以下の場合、結果は整数型またはuint型になります。ビット深度が異なるコンポーネントはサポートしていません。符号付きと符号なしのデータが混在するコンポーネントはサポートしていません。</li>
+                <li><b>Callback_Data:</b> 2つ目の入力のパラメータは、GetDataを呼び出す前に設定できる<a href="idlnetjpip_properties.html#PROGRESSIVECALLBACKDATA">PROGRESSIVE_CALLBACK_DATA</a>プロパティです。コールバックのデータのプロパティは、変更されずにコールバック関数に渡されます。コールバックのデータの内容は、ユーザが決めます。呼び出し元がUIの場合、コールバックのデータには通常、画像データを表示するのに必要なすべての情報を含む構造体へのポインタを入れます。コールバックのデータのプロパティを設定していない場合、コールバックのデータは0に設定した整数になります。</li>
+                <li><b>Return Value:</b> 戻り値は整数です。戻り値を使ってGetDataをキャンセルできます。戻り値が1の場合はGetDataが続行され、0の場合はGetDataがキャンセルされます。戻り値がGetDataのキャンセルを示している場合、このメソッドはリモートのサーバからのストリームをキャンセルします。呼び出し元がUIで、キャンセルボタンがある場合、UIはコールバックのたびにキャンセルのウィジェットイベントを確認できます。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 32px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.3</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_GetData.html">https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_GetData.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLnetJPIP_GetData.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

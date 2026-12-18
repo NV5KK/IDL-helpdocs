@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLmlSupportVectorMachineRegression | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLml/IDLmlSupportVectorMachineRegression.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLmlSupportVectorMachineRegression.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">IDLmlSupportVectorMachineRegression</h1>
+            <p>IDLmlSupportVectorMachineRegressionクラスは、回帰に使えるSVMのモデルを実装します。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">; Generate some data to regress.</p>
+            <p class="Code">n = 40</p>
+            <p class="Code">x = findgen(n) / (n-1) * 6 - 3</p>
+            <p class="Code">y = fltarr(n) + 1.0</p>
+            <p class="Code">xx = x # y</p>
+            <p class="Code">yy = transpose(xx)</p>
+            <p class="Code">zz = (yy^2 - xx^2)</p>
+            <p class="Code">orig_data = transpose([[reform(xx, xx.length)], [reform(yy, yy.length)]])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Make a copy that we can shuffle.</p>
+            <p class="Code">data = orig_data</p>
+            <p class="Code">scores = reform(zz, zz.length)</p>
+            <p class="Code">nExamples = scores.length</p>
+            <p class="Code">nAttributes = 2</p>
+            <p class="Code">IDLmlShuffle, data, scores</p>
+            <p class="Code">part = IDLmlPartition({train:20, test:80}, data, scores)</p>
+            <p class="Code">oModel = IDLmlSupportVectorMachineRegression(nAttributes)</p>
+            <p class="Code">loss = oModel.Train(part.train.data, SCORES=part.train.scores)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Now evaluate the entire dataset.</p>
+            <p class="Code">results = oModel.Evaluate(orig_data)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">results_2d = Reform(results, n, n)</p>
+            <p class="Code">!null = Surface(zz, color=[255,255,0], layout=[2,1,1], $</p>
+            <p class="Code_Indented">title='Original Data', window_title='SVM Regression', dimensions=[1100,500])</p>
+            <p class="Code">!null = Surface(results_2d, color=[0,255,0], layout=[2,1,1], /overplot)</p>
+            <p class="Code">!null = Surface(results_2d, color=[0,255,0],layout=[2,1,2], $</p>
+            <p class="Code_Indented">title='Regression Result', /current)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLmlSupportVectorMachineRegression(<i>Nattributes</i>  [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Nattributes</h3>
+            <p>入力データに必要な属性の数を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">KERNEL (optional)</h3>
+            <p>このキーワードには、SVMのいくつかのパラメータをまとめた有効なカーネルのオブジェクト（IDLmlSVM*Kernel）を設定します。有効なオプションは、<a href="idlmlsvmlinearkernel.html">IDLmlSVMLinearKernel</a>、<a href="idlmlsvmpolynomialkernel.html">IDLmlSVMPolynomialKernel</a>、<a href="idlmlsvmradialkernel.html">IDLmlSVMRadialKernel</a>（デフォルト）、<a href="idlmlsvmsigmoidkernel.html">IDLmlSVMSigmoidKernel</a>です。</p>
+            <h3 class="Keyword">PENALTY (optional)</h3>
+            <p>このキーワードには、ペナルティパラメータを示す値を設定します。デフォルト値は100.0です。最適な値はモデルによって大きく異なるので、ほとんどの場合は調整が必要です。Hsu、Chang、Lin（2010）で説明されているように、グリッドサーチを行ってパラメータを選んでください。</p>
+            <p><b>参考文献</b></p>
+            <p>Chih-Chung Chang and Chih-Jen Lin, LIBSVM: a library for support vector machines. ACM Transactions on Intelligent Systems and Technology, 2:27:1--27:27, 2011. Software available at http://www.csie.ntu.edu.tw/~cjlin/libsvm.</p>
+            <p>Hsu, C.-W., C.-C. Chang, and C.-J. Lin. (2010). A practical guide to support vector classification. National Taiwan University. http://ntu.csie.org/~cjlin/papers/guide/guide.pdf.</p>
+            <p>Wu, T.-F., C.-J. Lin, and R. C. Weng. (2004). Probability estimates for multi-class classification by pairwise coupling. Journal of Machine Learning Research, 5:975-1005, http://www.csie.ntu.edu.tw/~cjlin/papers/svmprob/svmprob.pdf.</p>
+            <h3 class="Keyword">PROBABILITY (optional)</h3>
+            <p>このキーワードを設定すると、確率の推定ができるようにモデルを学習させます。回帰の問題では、デフォルトは0です。</p>
+            <h3 class="Keyword">SHRINK (optional)</h3>
+            <p>このキーワードを設定すると、モデルで縮小ヒューリスティクスを使います。デフォルトは1です。</p>
+            <h2 class="API">プロパティ</h2>
+            <h3 class="Property">KERNEL</h3>
+            <p>モデルの定義に使うカーネルのオブジェクト。</p>
+            <h3 class="Property">NATTRIBUTES</h3>
+            <p>モデルが必要とする入力の属性の数。</p>
+            <h3 class="Property">NOUTPUTS</h3>
+            <p>取りうる出力の数。この種類のモデルでは、この値は常に1です。</p>
+            <h3 class="Property">PENALTY</h3>
+            <p>モデルで使うペナルティパラメータ。</p>
+            <h2 class="API">メソッド</h2>
+            <ul>
+                <li><a href="#Evaluate">IDLmlSupportVectorMachineRegression::Evaluate</a></li>
+                <li><a href="#Restore">IDLmlSupportVectorMachineRegression::Restore</a></li>
+                <li><a href="#Save">IDLmlSupportVectorMachineRegression::Save</a></li>
+                <li><a href="#Train">IDLmlSupportVectorMachineRegression::Train</a></li>
+            </ul>
+            <h1 class="ObjMethod"><a name="Evaluate"></a>IDLmlSupportVectorMachineRegression::Evaluate</h1>
+            <p>IDLmlSupportVectorMachineRegression::Evaluateメソッドは、いくつかの特徴量を評価し、各特徴量が各出力にどの程度よく一致するかを表すスコアの配列を返します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Obj-&gt;[<i>IDLmlSupportVectorMachineRegression::</i>]Evaluate(<i>Features</i>  [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>このメソッドは、特徴量に関連付けられたスコアを返します。スコアは、いくつかの入力に対してモデルが出した実際の数値の出力を表します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Features</h3>
+            <p>サイズが<i>n</i>×<i>m</i>の特徴量の配列を指定します。<i>n</i>は属性の数、<i>m</i>はサンプルの数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">LOSS (optional)</h3>
+            <p>このキーワードには、損失の結果を格納する変数を設定します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。</p>
+            <h3 class="Keyword">SCORES (optional)</h3>
+            <p>このキーワードには、特徴量に関連付けられた実際のスコアを含む、サイズ<i>m</i>の配列を設定します。<i>m</i>はサンプルの数です。損失を計算する場合は、このキーワードを使って、特徴量に関連付けられた実際のスコアを渡します。</p>
+            <h1 class="ObjMethod"><a name="Restore"></a>IDLmlSupportVectorMachineRegression::Restore</h1>
+            <p>IDLmlSupportVectorMachineRegression::Restore静的メソッドは、ファイルからモデルを復元します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>IDLmlSupportVectorMachineRegression</i>.Restore(<i>Filename</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>ファイルから復元したオブジェクトのインスタンスへの参照。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Filename</h3>
+            <p>復元するファイルの名前を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Save"></a>IDLmlSupportVectorMachineRegression::Save</h1>
+            <p>IDLmlSupportVectorMachineRegression::Saveメソッドは、モデルをファイルに保存します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Obj-&gt;[<i>IDLmlSupportVectorMachineRegression::</i>]Save, <i>Filename</i></p>
+            <h2 class="API">引数</h2>
+            <h3 class="Keyword">Filename</h3>
+            <p>保存するファイルの名前を指定します。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h1 class="ObjMethod"><a name="Train"></a>IDLmlSupportVectorMachineRegression::Train</h1>
+            <p>IDLmlSupportVectorMachineRegression::Trainメソッドは、モデルの学習を行い、損失を返します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。ほかのすべてのモデルと異なり、IDLmlSupportVectorMachineRegressionの学習は1回だけで済みます。このメソッドを何回も呼び出しても、よりよく学習したモデルにはなりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = Obj-&gt;[<i>IDLmlSupportVectorMachineRegression::</i>]Train(<i>Features</i> [, Keywords=<i>Value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>このメソッドは損失を返します。損失は、モデルが学習データにどの程度よく適合しているかを示す無次元の数値です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Features</h3>
+            <p>サイズが<i>n</i>×<i>m</i>の特徴量の配列を指定します。<i>n</i>は属性の数、<i>m</i>はサンプルの数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">CALLBACK_FUNCTION (optional)</h3>
+            <p>学習の反復のたびに呼び出すIDLの関数の名前を表す、省略可能な文字列。コールバック関数は、lossとstateの2つの引数を受け付ける必要があります。コールバック関数は、学習の反復を続ける場合は1（!true）を、学習を止める場合は0（!false）を返す必要があります。</p>
+            <h3 class="Keyword">SCORES (optional)</h3>
+            <p>特徴量に関連付けられた実際のスコアを含む、サイズ<i>m</i>の配列。<i>m</i>はサンプルの数です。</p>
+            <h3 class="Keyword">TRAIN_STATE (optional)</h3>
+            <p>コールバック関数に渡す、省略可能なユーザデータを指定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.7.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idlmlautoencoder.html">IDLmlAutoEncoder</a>, <a href="idlmlfeedforwardneuralnetwork.html">IDLmlFeedForwardNeuralNetwork</a>, <a href="idlmlkmeans.html">IDLmlKMeans</a>, <a href="idlmlsoftmax.html">IDLmlSoftmax</a>, <a href="idlmlsupportvectormachineclassification.html">IDLmlSupportVectorMachineClassification</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLmlSupportVectorMachineRegression.html">https://www.nv5geospatialsoftware.com/docs/IDLmlSupportVectorMachineRegression.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLmlSupportVectorMachineRegression.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

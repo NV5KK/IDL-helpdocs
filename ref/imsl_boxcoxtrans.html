@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_BOXCOXTRANS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_BOXCOXTRANS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_BOXCOXTRANS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_BOXCOXTRANS</h1>
+            <p>IMSL_BOXCOXTRANS関数は、Box-Cox（べき）変換またはその逆変換を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_BOXCOXTRANS関数は、</p>
+            <p>n = N_ELEMENTS(z)個の観測値{Zt}（t = 0, 1, ..., n–1）について、Box-Cox（べき）変換またはその逆変換を行います。</p>
+            <p>1.</p>
+            <p>順変換は、線形モデルや、正規でない誤差や一定でない分散を持つモデルの解析に役立ちます（Draper and Smith 1981、p. 222）。時系列の場合、適切な変換を適用してから系列の差分をとると、均質な定常自己回帰移動平均モデルのクラスで、モデルの同定とパラメータの推定を行えるようになります。予測や予測の予測限界など、解析の特定の結果に後から逆変換を適用して、結果を元のデータのスケールで表すことができます。時系列モデルでの変換の選び方についての短い注記は、Box and Jenkins（1976、p. 328）にあります。</p>
+            <p>Box and Cox（1964）で論じられているべき変換のクラスは、次のように定義されます。</p>
+            <p>
+                <img src="../img/b8f472f5bc8ab7d6.jpg" alt="">
+            </p>
+            <p>ここで、すべての<i>t</i>についてZ<sub>t</sub> + ξ &gt; 0です。次が成り立つので、</p>
+            <p>
+                <img src="../img/f03a98d1379ae981.jpg" alt="">
+            </p>
+            <p>べき変換の族は連続です。</p>
+            <p>λ = <i>power</i>、ξ = <i>S</i>とすると、IMSL_BOXCOXTRANSが使う計算式は次のとおりです。</p>
+            <p>
+                <img src="../img/dd58b185da96dc2a.jpg" alt="">
+            </p>
+            <p>ここで、すべてのtについてZ<sub>t</sub> + ξ &gt; 0です。計算式とBox-Coxの式は、変換したデータのスケールと原点だけが異なります。したがって、データの一般的な解析には影響しません（Draper and Smith 1981、p. 225）。</p>
+            <p>逆変換は、次の式で計算されます。</p>
+            <p>
+                <img src="../img/281f2757c00154cb.jpg" alt="">
+            </p>
+            <p>ここで、{Z<sub>t</sub>}は、パラメータλとξを使って元のデータを順変換したときにIMSL_BOXCOXTRANSが計算した結果を表します。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、10個のデータ点に対して、power = 2.0のBox-Cox変換を行います。</p>
+            <p class="Code">power	=	2.0</p>
+            <p class="Code">z	=	[1.0, 2.0, 3.0, 4.0, 5.0, 5.5, 6.5, 7.5, 8.0, 10.0]</p>
+            <p class="Code">; Transform Data using Box Cox Transform</p>
+            <p class="Code">x	=	IMSL_BOXCOXTRANS(z, power)</p>
+            <p class="Code">PM, x, Title = 'Transformed</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Data'Transformed Data</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">4.00000</p>
+            <p class="Code_Indented">9.00000</p>
+            <p class="Code_Indented">16.0000</p>
+            <p class="Code_Indented">25.0000</p>
+            <p class="Code_Indented">30.2500</p>
+            <p class="Code_Indented">42.2500</p>
+            <p class="Code_Indented">56.2500</p>
+            <p class="Code_Indented">64.0000</p>
+            <p class="Code_Indented">100.000</p>
+            <h3>例2</h3>
+            <p>この例は最初の例を拡張したものです。変換したデータに逆変換を適用して、元のデータの値に戻します。</p>
+            <p class="Code">power = 2.0</p>
+            <p class="Code">z	=	[1.0, 2.0, 3.0, 4.0, 5.0, 5.5, 6.5, 7.5, 8.0, 10.0]</p>
+            <p class="Code">x	=		IMSL_BOXCOXTRANS(z, power)</p>
+            <p class="Code">PM,	x, Title = 'Transformed Data'</p>
+            <p class="Code">Transformed Data</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">4.00000</p>
+            <p class="Code_Indented">9.00000</p>
+            <p class="Code_Indented">16.0000</p>
+            <p class="Code_Indented">25.0000</p>
+            <p class="Code_Indented">30.2500</p>
+            <p class="Code_Indented">42.2500</p>
+            <p class="Code_Indented">56.2500</p>
+            <p class="Code_Indented">64.0000</p>
+            <p class="Code_Indented">100.000</p>
+            <p class="Code">; Perform an Inverse Transform on the Transformed Data</p>
+            <p class="Code">y = IMSL_BOXCOXTRANS(x, power, /inverse)</p>
+            <p class="Code">PM, y, Title = 'Inverse Transformed Data'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Inverse Transformed Data</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">2.00000</p>
+            <p class="Code_Indented">3.00000</p>
+            <p class="Code_Indented">4.00000</p>
+            <p class="Code_Indented">5.00000</p>
+            <p class="Code_Indented">5.50000</p>
+            <p class="Code_Indented">6.50000</p>
+            <p class="Code_Indented">7.50000</p>
+            <p class="Code_Indented">8.00000</p>
+            <p class="Code_Indented">10.0000</p>
+            <h2 class="API">エラー</h2>
+            <h3>致命的なエラー</h3>
+            <p>STAT_ILLEGAL_SHIFT: <i>S</i> = #で、<i>z</i>の最小の要素は<i>z</i>(#) = #です。<i>S</i>と<i>z</i>(#)の和は#です。<i>i</i> = 1, ..., N_ELEMENTS(<i>z</i>)について、<i>S</i> + <i>z</i>(I)は0より大きい必要があります。N_ELEMENTS(<i>z</i>) = #です。</p>
+            <p>STAT_BCTR_CONTAINS_NAN: <i>z</i>の1つ以上の要素がNaN（非数）です。欠損値は使えません。NaNである<i>z</i>の要素の最小のインデックスは#です。</p>
+            <p>STAT_BCTR_F_UNDERFLOW: 順変換。<i>power</i> = #。<i>S</i> = #。<i>z</i>の最小の要素は<i>z</i>(#) = #です。(<i>z</i>(#)+ <i>S</i>) ^ <i>power</i>はアンダーフローします。</p>
+            <p>STAT_BCTR_F_OVERFLOW: 順変換。<i>power</i> = #。<i>S</i> = #。<i>z</i>の最大の要素は<i>z</i>(#) = #です。(<i>z</i>(#) + <i>S</i>) ^ <i>power</i>はオーバーフローします。</p>
+            <p>STAT_BCTR_I_UNDERFLOW: 逆変換。<i>power</i> = #。zの最小の要素はz(#) = #です。exp(z(#))はアンダーフローします。</p>
+            <p>STAT_BCTR_I_OVERFLOW: 逆変換。<i>power</i> = #。最大の要素<i>z</i>(#) = #です。exp(<i>z</i>(#))はオーバーフローします。</p>
+            <p>STAT_BCTR_I_ABS_UNDERFLOW: 逆変換。<i>power</i> = #。絶対値が最小の<i>z</i>の要素は<i>z</i>(#) = #です。<i>z</i>(#) ^ (1/<i>power</i>)はアンダーフローします。</p>
+            <p>STAT_BCTR_I_ABS_OVERFLOW: 逆変換。<i>power</i> = #。絶対値が最大の<i>z</i>の要素は<i>z</i>(#) = #です。<i>z</i>(#) ^ (1/ <i>power</i>)はオーバーフローします。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_BOXCOXTRANS(<i>Z, Power</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#INVERSE">/INVERSE</a>] [, <a href="#S">S</a>=parameter])</p>
+            <h2 class="API">戻り値</h2>
+            <p>変換したデータを含む1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Power</h3>
+            <p>Box-Cox（べき）変換の指数パラメータ。</p>
+            <h3 class="Argument">Z</h3>
+            <p>観測値を含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INVERSE"></a>INVERSE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、逆変換を行います。</p>
+            <h3 class="Keyword"><a name="S"></a>S (optional)</h3>
+            <p>Box-Cox（べき）変換のシフトパラメータ。シフトパラメータは、min (<i>z</i>(<i>i</i>)) + <i>S</i> &gt; 0の関係を満たす必要があります。デフォルト: 0.0</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BOXCOXTRANS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_BOXCOXTRANS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BOXCOXTRANS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_BSLSQ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_BSLSQ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_BSLSQ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_BSLSQ</h1>
+            <p>IMSL_BSLSQ関数は、1次元または2次元の最小二乗スプライン近似を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_BSLSQ関数は、重み付きのデータに対する最小二乗近似を計算し、1次元のBスプラインか2次元のテンソル積Bスプラインを返します。1次元と2次元のどちらのスプラインを返すかは、関数に渡す引数の数で決まります。</p>
+            <h2 class="API">1次元のBスプラインによる最小二乗近似</h2>
+            <p>次のように対応させます。</p>
+            <p><i>n</i> = N_ELEMENTS(xdata)</p>
+            <p><i>x</i> = Xdata</p>
+            <p><i>f</i> = Fdata</p>
+            <p><i>m</i> = xspacedim</p>
+            <p><i>k</i> = XOrder</p>
+            <p>便宜上、列xは増加しているとします（関数はこれを必要としませんが）。</p>
+            <p>デフォルトでは、<i>k</i> = 4で、選ばれるノット列は、異なる<i>x<sub>i</sub></i>'sにノットを均等に分布させます。具体的には、<i>m + k</i>個のノットが[<i>x<sub>0</sub></i>, <i>x<sub>n –</sub></i> <sub>1</sub> ]に生成され、両端の値にはそれぞれ<i>k</i>個のノットが積み重なります。内部のノットは、区間内に等間隔に置かれます。</p>
+            <p>ノット<b>t</b>と重み<i>w</i>が決まると（OPTIMIZEキーワードが設定されていないとすると）、関数は、次を満たすように線形の係数<i>a</i><sub>j</sub>について最小化して、データに対するスプラインの最小二乗当てはめを計算します。</p>
+            <p>
+                <img src="../img/1e71a014beb77d6b.jpg" alt="">
+            </p>
+            <p>ここで、<i>B</i><sub>j</sub>（<i>j</i> = 0, . . ., <i>m –</i> 1）は、スプラインの部分空間の（Bスプラインの）基底です。</p>
+            <p>XORDERキーワードを使うと、スプラインの当てはめの次数を選べます。XKNOTSキーワードを使うと、ノットを指定できます。IMSL_BSLSQの1次元の機能は、de Boor（1978、p. 255）のルーチンL2APPRに基づいています。</p>
+            <p>OPTIMIZEキーワードを使うと、関数は、<i>m</i>個の係数を持つ次数<i>k</i>のスプラインで、与えられたデータに対する最小二乗誤差を最小化する、最適なノットの配置を見つけようとします。この問題では、<i>m &gt; k</i>である必要があります。その後、汎関数の最小値を求めるには、次を使います。</p>
+            <p>
+                <img src="../img/78168e3978d4213e.jpg" alt="">
+            </p>
+            <p>ここで使う手法では、ノット列<b>t</b>を固定すると、<i>a</i>についての最小化は簡単に解ける線形最小二乗問題になることを利用しています。したがって、次のように設定すると、目的関数<i>F</i>は<b>t</b><span style="font-weight: bold"> </span>だけの関数になります。</p>
+            <p><i>G</i>(<b>t</b>) = min<i>F</i>(<i>a,</i> <b>t</b>)</p>
+            <p>その後、ガウス・ザイデル（巡回座標）法を使って、新しい目的関数<i>G</i>の値を小さくします。この局所的な方法に加えて、アルゴリズムには大域的なヒューリスティックが組み込まれており、データが滑らかな関数から得られる場合に役立ちます。このヒューリスティックは、de Boor（1978、pp. 184、258–261）のルーチンNEWNOTに基づいています。</p>
+            <p>ノット列の推測値<b>t</b>gは、ユーザが指定するか、デフォルトを使います。これは、次数<i>k</i>のスプラインの<i>有効な</i>ノット列で、次を満たす必要があります。</p>
+            <p>
+                <img src="../img/2dd875cad0c62ccd.jpg" alt="">
+            </p>
+            <p>また、<b>t</b>gは単調非減少で、<i>i</i> = 0, ..., <i>m </i>– 1について<b>t</b><i>g</i><sub>i</sub> &lt; <b>t</b><i>g</i><sub>i + k</sub>である必要があります。</p>
+            <p>実行速度については、この関数は単純な最小二乗当てはめより、数桁遅くなることがあります。</p>
+            <p>この関数の戻り値は、この関数が計算したスプライン（Bスプラインの形式で格納されます）を決めるためのすべての情報を含む構造体です。</p>
+            <p>次の図では、SQRT( |<i>x</i>| )に2つの3次スプラインを当てはめます。どちらのスプラインも、同じ<i>xspacedim</i> = 8の3次スプラインです。1つ目のスプラインはデフォルトの設定で計算し、2つ目のスプラインはOPTIMIZEキーワードを使ってノットの位置を最適化して計算します。</p>
+            <p>
+                <img src="../img/5be5d1be52c07781.gif" alt="">
+            </p>
+            <h2 class="API">2次元のBスプラインによる最小二乗近似</h2>
+            <p>2次元のテンソル積Bスプラインが必要な場合、IMSL_BSLSQ関数は、重み付きのテンソル積データに対する、テンソル積スプラインによる最小二乗近似を計算します。この関数への入力は、データのテンソル積グリッドを指定するデータベクトル、重みを含む2つのベクトル（省略可能、デフォルトは1）、グリッド上の曲面の値、テンソル積スプラインの指定（省略可能、デフォルトが選ばれます）です。グリッドは、長さがそれぞれ<i>n = </i>N_ELEMENTS(<i>Xdata</i>)と<i>m=&nbsp;</i>N_ELEMENTS(<i>Ydata</i>)の2つのベクトル<i>x</i> = <i>Xdata</i>と<i>y</i>&nbsp;= <i>Ydata</i>で指定します。2次元配列<i>f</i> = <i>Fdata</i>には、当てはめるデータの値が入ります。2つのベクトル<i>w<sub>x</sub></i> = XWEIGHTSと<i>w</i><sub>y</sub>&nbsp;=&nbsp;YWEIGHTSには、重み付き最小二乗問題の重みが入ります。近似するテンソル積スプラインの情報は、XORDER、YORDER、XKNOTS、YKNOTSの各キーワードで指定できます。この情報は、1つ目の変数のスプラインについては<i>k<sub>x</sub></i> = XORDER、<b>t</b><sub>x</sub> = XKNOTS、<i>n</i>&nbsp;= <i>Xspacedim</i>に、2つ目の変数のスプラインについては<i>k<sub>y</sub></i> = <i>YOrder</i>、<b>t</b><sub>y</sub> = <i>YKnots</i>、<i>m</i>&nbsp;=&nbsp;<i>yspacedim</i>に入ります。</p>
+            <p>この関数は、de Boor（1978、第17章）で論じられているように、テンソル積の形式の正規方程式を解いて、テンソル積スプラインの係数を計算します。詳しくは、Grosse（1980）の論文を参照してください。</p>
+            <p>計算が進むと、次を最小化する係数<i>c</i>が得られます。</p>
+            <p>
+                <img src="../img/6c128b75e20727ba.jpg" alt="">
+            </p>
+            <p>ここで、関数<i>B<sub>kl</sub></i>は、次数<i>k</i><sub>x</sub>と<i>k</i><sub>y</sub>の2つのBスプラインのテンソル積です。</p>
+            <p>
+                <img src="../img/e0eabb17ec993bd3.jpg" alt="">
+            </p>
+            <p>次のスプライン</p>
+            <p>
+                <img src="../img/9a2f8eac3ed7e447.jpg" alt="">
+            </p>
+            <p>とその偏導関数は、<a href="imsl_spvalue.html">IMSL_SPVALUE</a>を使って評価できます。</p>
+            <p>この関数の戻り値は、この関数が計算したスプラインを決めるためのすべての情報を含む構造体です。たとえば、次のコードでは、（構造体<i>sp</i>に格納された）このスプラインを<i> </i>(<i>x</i>, <i>y</i>)で評価し、値をvに返します。</p>
+            <p class="Code">v = IMSL_SPVALUE(x, y, sp)</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、次の三角多項式から生成したデータを当てはめます。</p>
+            <p>1 + sinx + 7sin3x + ε</p>
+            <p>ここで、εは範囲[–1, 1]の一様乱数です。データは、区間[0, 6]上の90個の等間隔の点でこの関数を評価して得ます。このデータを、自由度12（等間隔の8個の内部ノット）の3次スプラインで当てはめます。次の図に示すように、計算した当てはめと元のデータをプロットします。</p>
+            <p class="Code">n = 90</p>
+            <p class="Code">x = 6 * FINDGEN(n)/(n - 1)</p>
+            <p class="Code">f = 1 + SIN(x) + 7 * SIN(3 * x) + (1 - 2 * IMSL_RANDOM(n))</p>
+            <p class="Code">; Set up the data.</p>
+            <p class="Code">sp = IMSL_BSLSQ(x, f, 8)</p>
+            <p class="Code">; Compute the spline fit.</p>
+            <p class="Code">speval = IMSL_SPVALUE(x, sp)</p>
+            <p class="Code">; Evaluate the computed spline at the original data abscissa.</p>
+            <p class="Code">PLOT, x, speval</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">OPLOT, x, f, Psym = 6</p>
+            <p>
+                <img src="../img/8a110389df21d6a5.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例では、関数exsin (x + y) + ε（εは範囲(–1, 1)の一様乱数）から得られるノイズを含むデータを、長方形[0, 3] x [0, 5]上で当てはめます。この関数を50 x 25のグリッドでサンプリングし、次の図に示すように、元のデータと計算したスプラインを評価した値をプロットします。</p>
+            <p class="Code">nx = 50 ny = 25</p>
+            <p class="Code">; Generate noisy data on a 50 x 25 grid. x = 3 * FINDGEN(nx)/(nx - 1)</p>
+            <p class="Code">y = 5 * FINDGEN(ny)/(ny - 1)</p>
+            <p class="Code">f = FLTARR(nx, ny)</p>
+            <p class="Code">FOR i = 0, nx - 1 DO f(i, *) = EXP(x(i)) * $</p>
+            <p class="Code_Indented">SIN(x(i) + y) + 2 * IMSL_RANDOM(ny) - 1</p>
+            <p class="Code">sp = IMSL_BSLSQ(x, y, f, 5, 7)</p>
+            <p class="Code">; Call IMSL_BSLSQ to compute the least-squares fit. Notice that</p>
+            <p class="Code">; xspacedim = 5 and yspacedim = 7. speval = IMSL_SPVALUE(x, y, sp)</p>
+            <p class="Code">; Evaluate the fit on the original grid.</p>
+            <p class="Code">!P.Multi = [0, 1, 2]</p>
+            <p class="Code">WINDOW, XSize = 500, YSize = 800</p>
+            <p class="Code">; Plot the original data and the fit in the same window.</p>
+            <p class="Code">SURFACE, f, x, y, Ax = 45, XTitle = 'X', YTitle = 'Y'</p>
+            <p class="Code">SURFACE, speval, x, y, Ax = 45, XTitle = 'X', YTitle = 'Y'</p>
+            <p>
+                <img src="../img/d940a0be94c6d448.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_ILL_COND_LSQ_PROB: 最小二乗の行列の条件が悪くなっています。解が正確でない可能性があります。</p>
+            <p>MATH_SPLINE_LOW_ACCURACY: 最小二乗当てはめの精度が1桁未満の可能性があります。可能であれば、より高い精度を使ってみてください。</p>
+            <p>MATH_OPT_KNOTS_STACKED_1: 最適とされたノットが、Orderより多く積み重なっています。これは、より少ないノットで同じ誤差平方和が得られることを示しています。ノットはわずかに離されました。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_KNOT_MULTIPLICITY: ノットの重複度は、スプラインの次数を超えられません。</p>
+            <p>MATH_KNOT_NOT_INCREASING: ノットは単調非減少である必要があります。</p>
+            <p>MATH_SPLINE_LRGST_ELEMNT: データ配列<i>Xdata</i>と<i>Ydata</i>は、i = 1, ..., num_dataについてdatai ≤ tSpline_Space_Dimを満たす必要があります。</p>
+            <p>MATH_SPLINE_SMLST_ELEMNT: データ配列<i>Xdata</i>と<i>Ydata</i>は、i = 1, ..., num_dataについてdatai ≥ tOrder – 1を満たす必要があります。</p>
+            <p>MATH_NEGATIVE_WEIGHTS: すべての重みは0以上である必要があります。</p>
+            <p>MATH_DATA_DECREASING: <i>Xdata</i>の値は単調非減少である必要があります。</p>
+            <p>MATH_XDATA_TOO_LARGE: 配列<i>Xdata</i>は、i = 1, ..., ndataについてxdatai ≤ tndataを満たす必要があります。</p>
+            <p>MATH_XDATA_TOO_SMALL: 配列<i>Xdata</i>は、i = 1, ..., ndataについてxdatai ≥ tOrder – 1を満たす必要があります。</p>
+            <p>MATH_OPT_KNOTS_STACKED_2: 最適とされたノットが、Orderより多く積み重なっています。これは、より少ないノットで同じ誤差平方和が得られることを示しています。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_BSLSQ(<i>Xdata, Fdata, Xspacedim</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#OPTIMIZE">OPTIMIZE</a>=<i>value</i>] [, <a href="#SSE">SSE</a>=<i>variable</i>] [, <a href="#XKNOTS">XKNOTS</a>=<i>value</i>] [, <a href="#XORDER">XORDER</a>=<i>value</i>] [, <a href="#XWEIGHTS">XWEIGHTS</a>=<i>value</i>] [, <a href="#YKNOTS">YKNOTS</a>=<i>value</i>] [, <a href="#YORDER">YORDER</a>=<i>value</i>] [, <a href="#YWEIGHTS">YWEIGHTS</a>=<i>value</i>])
+</p>
+            <p>または</p>
+            <p><!--[CDATA[ ]]--><i>Result</i> = IMSL_BSLSQ(<i>Xdata, Ydata, Fdata, Xspacedim, Yspacedim</i> [, <a href="#DOUBLE">DOUBLE</a>=<i>value</i>] [, <a href="#OPTIMIZE">OPTIMIZE</a>=<i>value</i>] [, <a href="#SSE">SSE</a>=<i>variable</i>] [, <a href="#XKNOTS">XKNOTS</a>=<i>value</i>] [, <a href="#XORDER">XORDER</a>=<i>value</i>] [, <a href="#XWEIGHTS">XWEIGHTS</a>=<i>value</i>] [, <a href="#YKNOTS">YKNOTS</a>=<i>value</i>] [, <a href="#YORDER">YORDER</a>=<i>value</i>] [, <a href="#YWEIGHTS">YWEIGHTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>スプラインの当てはめを決めるためのすべての情報を含む構造体。</p>
+            <h2 class="API">引数</h2>
+            <p>1次元のBスプラインが必要な場合は、引数<i>Xdata</i>、<i>Fdata</i>、<i>Xspacedim</i>が必要です。2次元のテンソル積Bスプラインが必要な場合は、引数<i>Xdata</i>、<i>Ydata</i>、<i>Fdata</i>、<i>Xspacedim</i>、<i>Yspacedim</i>が必要です。</p>
+            <h3 class="Argument">Xdata</h3>
+            <p><i>x</i>方向のデータ点を含む1次元配列。</p>
+            <h3 class="Argument">Ydata</h3>
+            <p><i>y</i>方向のデータ点を含む1次元配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>近似する値を含む配列。1次元の近似を計算する場合、<i>Fdata</i>は1次元配列です。2次元の近似を計算する場合、<i>Fdata</i>は2次元配列で、<i>Fdata</i> (<i>i, j</i>)には(<i>Xdata</i> (<i>i</i>), <i>Ydata</i>(<i>j</i>))での値が入ります。</p>
+            <h3 class="Argument">Xspacedim</h3>
+            <p>x変数のスプラインの部分空間の線形次元。x方向のデータ点の数より小さく、x方向のスプラインの次数（デフォルト値は4）以上である必要があります。</p>
+            <h3 class="Argument">Yspacedim</h3>
+            <p>y変数のスプラインの部分空間の線形次元。y方向のデータ点の数より小さく、y方向のスプラインの次数（デフォルト値は4）以上である必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="OPTIMIZE"></a>OPTIMIZE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、ノットの関数としての最小二乗誤差を最小化しようとして、ノットの位置を最適化します。このキーワードは、1次元のスプラインを計算する場合にだけ有効です。</p>
+            <h3 class="Keyword"><a name="SSE"></a>SSE (optional)</h3>
+            <p>このキーワードには名前付き変数を設定します。この変数には、重み付きの誤差平方和が格納されます。</p>
+            <h3 class="Keyword"><a name="XKNOTS"></a>XKNOTS (optional)</h3>
+            <p>スプラインの定義を計算するときに使う、x方向のノットの配列を指定します。デフォルト: <i>x</i>方向に等間隔のノット。</p>
+            <h3 class="Keyword"><a name="XORDER"></a>XORDER (optional)</h3>
+            <p><i>x</i>方向のスプラインの次数を指定します。デフォルト: 4（つまり3次スプライン）。</p>
+            <h3 class="Keyword"><a name="XWEIGHTS"></a>XWEIGHTS (optional)</h3>
+            <p><i>x</i>方向に使う重みを含む配列。デフォルト: すべての重みが1。</p>
+            <h3 class="Keyword"><a name="YKNOTS"></a>YKNOTS (optional)</h3>
+            <p>スプラインの定義を計算するときに使う、y方向のノットの配列を指定します。デフォルト: <i>y</i>方向に等間隔のノット。</p>
+            <h3 class="Keyword"><a name="YORDER"></a>YORDER (optional)</h3>
+            <p>y方向のスプラインの次数を指定します。1次元のスプラインを計算する場合、YORDERは計算に影響しません。デフォルト: 4（つまり3次スプライン）。</p>
+            <h3 class="Keyword"><a name="YWEIGHTS"></a>YWEIGHTS (optional)</h3>
+            <p>y方向に使う重みを含む配列。1次元のスプラインを計算する場合、YWEIGHTSは計算に影響しません。デフォルト: すべての重みが1。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_spvalue.html">IMSL_SPVALUE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BSLSQ.html">https://www.nv5geospatialsoftware.com/docs/IMSL_BSLSQ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BSLSQ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

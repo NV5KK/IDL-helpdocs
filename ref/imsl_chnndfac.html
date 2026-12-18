@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CHNNDFAC | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CHNNDFAC.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CHNNDFAC.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_CHNNDFAC</h1>
+            <p>IMSL_CHNNDFAC関数は、実数の対称な非負定値の線形方程式系<i>Ax = b</i>を解きます。コレスキー因子が与えられたときの<i>Ax = b</i>の解を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>分解のアルゴリズムはHealy（1968）の研究に基づいており、列ごとに順に進みます。次の場合、<i>i</i>番目の列は、最初の<i>i</i> – 1個の列に線形従属であると判断されます。</p>
+            <p>
+                <img src="../img/ef2875e0fc873c3b.png" alt="">
+            </p>
+            <p>ここで、ε（TOLERANCEで指定）は設定できます。線形従属と判断されると、<i>R</i>の<i>i</i>番目の行（<i>L</i>の列）のすべての要素が0に設定されます。</p>
+            <p>非負定値でない行列をチェックするための、Farebrother and Berry（1974）とBarrett and Healy（1978）による修正も組み込まれています。IMSL_CHNNDFACプロシージャは、次のいずれかの条件を満たす場合に、Aが非負定値でないと判断してエラーメッセージを発行します。</p>
+            <p>
+                <img src="../img/654545e7971fc5d7.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>Healy（1968）のアルゴリズムとIMSL_CHNNDFACプロシージャでは、行列AとRが同じ記憶領域を使えます。Barrett and Healy（1978）は、その注釈でこの事実を見落としています。IMSL_CHNNDFACプロシージャは、この問題を解決するため、上の条件2で次を使います。</p>
+            <p>
+                <img src="../img/1bd340edaa45c5d8.png" alt="">
+                
+            </p>
+            <p>。</p>
+            <p>行列<i>A</i>の逆行列が必要で、行列が（数値的に）正定値でない場合、結果の逆行列は<i>A</i>の対称な<i>g<sub>2</sub></i>逆行列になります。行列<i>G</i>が行列<i>A</i>の<i>g<sub>2</sub></i>逆行列であるためには、<i>G</i>はムーア・ペンローズ逆行列の条件1と2を満たす必要がありますが、一般に条件3と4は満たしません。<i>G</i>が<i>A</i>のムーア・ペンローズ逆行列であるための4つの条件は、次のとおりです。</p>
+            <ol>
+                <li value="1">AGA = A</li>
+                <li value="2">GAG = G</li>
+                <li value="3">AGは対称です</li>
+                <li value="4">GAは対称です</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>IMSL_CHNNDSOLの最初の例の対称な非負定値行列を使って、最初のIMSL_CHNNDFACの呼び出しでだけ分解を計算します。その後、<i>LL<sup>T</sup></i>分解と右辺のベクトルの両方を入力としてIMSL_CHNNDSOLを呼び出し、解<i>x</i>を計算します。</p>
+            <p class="Code">RM, a, 4, 4</p>
+            <p class="Code">; Define the coefficient matrix.</p>
+            <p class="Code">row 0: 36 12 30 6</p>
+            <p class="Code">row 1: 12 20 2 10</p>
+            <p class="Code">row 2: 30 2 29 1</p>
+            <p class="Code">row 3: 6 10 1 14</p>
+            <p class="Code">IMSL_CHNNDFAC, a, fac</p>
+            <p class="Code">PM, fac, Title = 'Factor', Format = '(4f12.3)'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Factor</p>
+            <p class="Code_Indented">6.000 2.000 5.000 1.000</p>
+            <p class="Code_Indented">2.000 4.000 -2.000 2.000</p>
+            <p class="Code_Indented">5.000 -2.000 0.000 0.000</p>
+            <p class="Code_Indented">1.000 2.000 0.000 3.000</p>
+            <p class="Code">RM, b, 4, 1</p>
+            <p class="Code">; Define the right-hand side.</p>
+            <p class="Code">row 0: 18</p>
+            <p class="Code">row 1: 22</p>
+            <p class="Code">row 2: 7</p>
+            <p class="Code">row 3: 20</p>
+            <p class="Code">; Compute the solution and output.</p>
+            <p class="Code">x = IMSL_CHNNDSOL(b, Factor = fac)</p>
+            <p class="Code">PM, x, Title = 'Solution'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Solution</p>
+            <p class="Code_Indented">0.166667</p>
+            <p class="Code_Indented">0.500000</p>
+            <p class="Code_Indented">0.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_CHNNDFAC, <i>A</i>, <i>Fac</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#INVERSE">INVERSE</a>=<i>variable</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>係数行列を含む2次元行列。要素<i>A(i, j)</i>には、<i>i</i>番目の方程式の<i>j</i>番目の係数が入ります。</p>
+            <h3 class="Argument">Fac</h3>
+            <p><i>A</i>の<i> LL</i><sup style="font-style: italic;">T</sup>分解を含む行列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INVERSE"></a>INVERSE (optional)</h3>
+            <p>行列<i>A</i>の逆行列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>線形従属の判断に使う許容誤差。デフォルト: 100ε（εはマシン精度）。</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_INCONSISTENT_EQUATIONS_2: 線形方程式系が矛盾しています。</p>
+            <p>MATH_NOT_NONNEG_DEFINITE: 行列<i>A</i>が非負定値ではありません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_chnndsol.html">IMSL_CHNNDSOL</a>, <a href="#">IMSL_LINLSQ</a>, <a href="imsl_qrfac.html">IMSL_QRFAC</a>, <a href="imsl_svdcomp.html">IMSL_SVDCOMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CHNNDFAC.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CHNNDFAC.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CHNNDFAC.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

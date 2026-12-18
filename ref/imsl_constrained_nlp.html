@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CONSTRAINED_NLP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CONSTRAINED_NLP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CONSTRAINED_NLP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CONSTRAINED_NLP</h1>
+            <p>IMSL_CONSTRAINED_NLP関数は、逐次等式制約二次計画法を使って、一般的な非線形計画問題を解きます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CONSTRAINED_NLP関数は、Peter Spellucci（1998）が開発したコード、サブルーチンDONLP2のライセンス版へのインタフェースを提供します。この関数は、有効制約法による逐次等式制約二次計画法を使い、正則でない制約（たとえば「作業集合」での線形従属な勾配）の場合には、完全に正則化した混合制約の部分問題を代わりに使います。ラグランジアンのヘッセ行列にはPantoja-Mayneの更新をわずかに修正したものを使い、可変の双対スケーリングと、改良したアルミホ型のステップサイズのアルゴリズムを使います。変数の境界は、勾配射影の方法で扱われます。詳しくは、次の2つの論文を参照してください。</p>
+            <ul>
+                <li>Spellucci, P. "An SQP Method for General Nonlinear Programs Using Only Equality Constrained Subproblems." <i>Mathematical Programming</i> 82 (1998): 413-448.</li>
+                <li>Spellucci, P. "A New Technique for Inconsistent Problems in the SQP Method." <i>Mathematical Methods of Operations Research</i> 47 (1998): 355-500. Published by Physica Verlag, Heidelberg, Germany.</li>
+            </ul>
+            <p>問題は次のように表されます。</p>
+            <p class="indent">
+                <img src="../img/8153c3635659dd57.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p class="indent">
+                <img src="../img/d591631e1d780778.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/b0b56a863456d63b.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/1c89ad2ac279e58d.jpg" alt="">
+            </p>
+            <p>入力キーワードにはデフォルト値がありますが、問題によってはこれらの値を調整する必要があるかもしれません。IMSL_CONSTRAINED_NLPでは、キーワードを使って、問題の特性に合わせてアルゴリズムのいくつかのパラメータを調整できます。DONLP2の<i>Users Guide</i>には、これらのパラメータの詳しい説明と、アルゴリズムの性能を最大にするための戦略が記載されています。DONLP2の<i>Users Guide</i>は、製品のメインのインストールディレクトリの<code>manuals</code>サブディレクトリにあります。また、IMSL_CONSTRAINED_NLPを使うときには、次の指針を考慮してください。</p>
+            <ul>
+                <li>適切な初期の開始点は問題に強く依存するので、可能な限り呼び出し側のプログラムで指定してください。詳しくは、XGUESSキーワードを参照してください。</li>
+                <li>勾配の近似方法は、IMSL_CONSTRAINED_NLPの成否に影響することがあります。問題によっては、より高次の近似方法を選ぶ必要があるかもしれません。詳しくは、DIFFTYPEキーワードを参照してください。</li>
+                <li>If a two-sided constraint:
+        
+        <p class="indent"><img src="../img/8b02f45bf8c13436.jpg" alt=""></p><p>は、2つの制約に変換されます。</p><p class="indent"><img src="../img/333d94357df953f0.jpg" alt=""></p><p>その場合は、次を選びます。</p><p class="indent"><img src="../img/501634b37fcdb04a.jpg" alt=""></p><p>または、少なくともその値の推定値を指定するようにしてください。アルゴリズムの効率が上がります。詳しくは、DEL0キーワードを参照してください。</p></li>
+                <li>ユーザが指定する関数<i>f</i>へのインタフェースにあるパラメータ<i>ierr</i>は、評価が不可能または不適切な点での評価を要求された場合に非常に役立ちます。たとえば、要求された点で評価すると浮動小数点の例外が発生する場合は、<i>ierr</i>を1に設定し、評価を行わずに戻ると、例外を避けられます。そうすると、IMSL_CONSTRAINED_NLPはステップサイズを小さくして、ステップを再試行します。初期推定値で<i>ierr</i>を1に設定すると、エラーが発行されることに注意してください。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>次の問題</p>
+            <p class="indent"><i>min F(x) = (x<sub>1</sub> – 2)<sup>2</sup> + (x<sub>2</sub> – 1)<sup>2</sup></i></p>
+            <p>制約条件:</p>
+            <p class="indent"><i>g<sub>1</sub>(x) = x<sub>1</sub> – 2x<sub>2</sub> + 1 = 0</i>
+            </p>
+            <p class="indent"><i>g</i><sub style="font-style: italic;">2</sub><i>(x) = – x</i><sup style="font-style: italic;">2</sup><i>/4 – x</i><sup style="font-style: italic;">2</sup><sub style="font-style: italic;">2</sub><i> + 1 ≥ 0</i>
+            </p>
+            <p>を、最初は有限差分の勾配で、次に解析的な勾配で解きます。</p>
+            <p class="Code">PRO Nlp_grad, x, iact, result</p>
+            <p class="Code_Indented">CASE iact OF</p>
+            <p class="Code_Indented2">0:result = [ 2 * (x(0) - 2.), 2 * (x(1)-1.)]</p>
+            <p class="Code_Indented2">1:result = [1., -2. ]</p>
+            <p class="Code_Indented2">2:result = [-0.5*x(0), -2.0*x(1)]</p>
+            <p class="Code_Indented">ENDCASE</p>
+            <p class="Code_Indented">RETURN</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO Nlp_fcn, x, iact, result, ierr</p>
+            <p class="Code_Indented">tmp1 = x(0)-2.</p>
+            <p class="Code_Indented">tmp2 = x(1) - 1.</p>
+            <p class="Code_Indented">CASE iact OF</p>
+            <p class="Code_Indented2">0:result = tmp1^2 + tmp2^2</p>
+            <p class="Code_Indented2">1:result = x(0) -2.*x(1) + 1.</p>
+            <p class="Code_Indented2">2:result = -(x(0)^2)/4. - x(1)^2 + 1.</p>
+            <p class="Code_Indented">ENDCASE</p>
+            <p class="Code_Indented">ierr = 0</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Ex #1, Finite difference gradients</p>
+            <p class="Code">ans1 = IMSL_CONSTRAINED_NLP('nlp_fcn', 2, 2, MEQ = 1)</p>
+            <p class="Code">PM, ans1, title='X with finite difference gradient'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Ex #2, Analytic gradients</p>
+            <p class="Code">ans2 = IMSL_CONSTRAINED_NLP('nlp_fcn', 2, 2, MEQ = 1, $ </p>
+            <p class="Code_Indented">GRAD = 'nlp_grad')</p>
+            <p class="Code">PM, ans2, title='X with Analytic gradient'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">X with finite difference gradient</p>
+            <p class="Code_Indented">0.822877</p>
+            <p class="Code_Indented">0.911439</p>
+            <p class="Code">X with Analytic gradient</p>
+            <p class="Code_Indented">0.822877</p>
+            <p class="Code_Indented">0.911438</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CONSTRAINED_NLP (<i>f</i>, <i>m</i>, <i>n</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#DEL0">DEL0</a>=<i>value</i>] [, <a href="#DELMIN">DELMIN</a>=<i>string</i>] [, <a href="#DIFFTYPE">DIFFTYPE</a>=<i>value</i>] [, <a href="#EPSDIF">EPSDIF</a>=<i>value</i>] [, <a href="#EPSFCN">EPSFCN</a>=<i>value</i>] [, <a href="#GRAD">GRAD</a>=<i>value</i>] [, <a href="#IBTYPE">IBTYPE</a>=<i>string</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#MEQ">MEQ</a>=<i>value</i>] [, <a href="#OBJ">OBJ</a>=<i>value</i>] [, <a href="#SCFMAX">SCFMAX</a>=<i>string</i>] [, <a href="#SMALLW">SMALLW</a>=<i>string</i>] [, <a href="#TAU0">TAU0</a>=<i>value</i>] [, <a href="#TAUBND">TAUBND</a>=<i>value</i>] [, <a href="#XGUESS">XGUESS</a>=<i>array</i>] [, <a href="#XLB">XLB</a>=<i>variable</i>] [, <a href="#XSCALE">XSCALE</a>=vector] [, <a href="#XUB">XUB</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>非線形計画問題の解。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">f</h3>
+            <p>与えられた点で目的関数と制約を評価する、ユーザが指定するプロシージャを指定するスカラの文字列。入力パラメータは次のとおりです。</p>
+            <ul>
+                <li><i>x</i>: 目的関数または制約を評価する1次元配列。</li>
+                <li><i>iact</i>: 目的関数の評価と制約の評価のどちらを要求するかを示す整数。<i>iact</i>が0の場合は、目的関数の評価を要求します。<i>iact</i>が0以外の場合、<i>iact</i>の値は評価する制約のインデックスを示します。</li>
+                <li><i>result</i>: <i>iact</i>が0の場合、<i>Result</i>は点<i>x</i>で計算した目的関数です。<i>iact</i>が0以外の場合、<i>Result</i>は点<i>x</i>での要求された制約の値です。</li>
+                <li><i>ierr</i>: 整数の変数。入力時、<i>ierr</i>は0に設定されています。評価中にエラーなどの望ましくない状態が発生した場合は、<i>ierr</i>を1に設定してください。<i>ierr</i>を1に設定すると、ステップサイズが小さくなり、ステップが再試行されます（XGUESSで<i>ierr</i>を1に設定すると、エラーが発行されます）。</li>
+            </ul>
+            <h3 class="Argument">m</h3>
+            <p>制約の総数。</p>
+            <h3 class="Argument">n</h3>
+            <p>変数の数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="DEL0"></a>DEL0 (optional)</h3>
+            <p>最小化の初期の段階では、次の場合に制約が拘束的であるとみなされます。</p>
+            <p>
+                <img src="../img/1b280c0f53cd20b2.jpg" alt="">
+            </p>
+            <p>適切な値は.01〜1.0です。DEL0が小さすぎると、拘束的な制約の正しい組の識別が遅れる可能性があります。逆に、DEL0が大きすぎると、手法がしばしば完全に正則化したSQP法に逃げてしまいます。この手法では、有効な各制約に個別のスラック変数を使うので、非常にコストがかかります。スケーリングが適切な問題では、DEL0 = 1.0が妥当です。デフォルト値は0.5* <i>TAU0</i>です。</p>
+            <h3 class="Keyword"><a name="DELMIN"></a>DELMIN (optional)</h3>
+            <p>最終的に受け入れる結果で許される制約違反を定義するスカラ。それぞれ、|g<sub>i</sub>(<i>x</i>)|がDELMIN以下の場合と、g<sub>i</sub>(<i>x</i>)が(-DELMIN)以上の場合に、制約が満たされます。デフォルト値は<i>min</i>(<i>DEL0</i>/10, <i>max</i>(<i>EPSDIF</i>, <i>min</i>(<i>DEL0</i>/10, <i>max</i>(1.E-6* <i>DEL0</i>, <i>SMALLW</i>))です。</p>
+            <h3 class="Keyword"><a name="DIFFTYPE"></a>DIFFTYPE (optional)</h3>
+            <p>使う数値微分の種類。デフォルト値は1です。</p>
+            <ul>
+                <li>1: 成分ごとの相対的な離散化ステップサイズ0.1(<i>EPSFCN<sup>1/2</sup></i>)の前進差分商を使います。</li>
+                <li>2: 成分ごとの相対的な離散化ステップサイズ0.1(<i>EPSFCN<sup>1/3</sup></i>)の対称差分商を使います。</li>
+                <li>3: 3つの対称差分商の値のリチャードソン補外を計算する、6次の近似を使います。離散化ステップサイズ0.01(<i>EPSFCN<sup>1/7</sup></i>)を使います。</li>
+            </ul>
+            <p>GRADキーワードを指定した場合、このキーワードは無効です。</p>
+            <h3 class="Keyword"><a name="EPSDIF"></a>EPSDIF (optional)</h3>
+            <p>勾配の相対精度。デフォルト値はマシン精度です。GRADキーワードを指定した場合、このキーワードは無効です。</p>
+            <h3 class="Keyword"><a name="EPSFCN"></a>EPSFCN (optional)</h3>
+            <p>関数を評価するルーチンの相対精度。デフォルト値はマシン精度です。GRADキーワードを指定した場合、このキーワードは無効です。</p>
+            <h3 class="Keyword"><a name="GRAD"></a>GRAD (optional)</h3>
+            <p>与えられた点で勾配を評価する、ユーザが指定するプロシージャを指定するスカラの文字列。GRADで指定するプロシージャのパラメータは次のとおりです。</p>
+            <ul>
+                <li><i>x</i>: 目的関数の勾配または制約の勾配を評価する1次元配列。</li>
+                <li><i>iact</i>: 目的関数の勾配の評価と制約の勾配の評価のどちらを要求するかを示す整数。<i>iact</i>が0の場合は、目的関数の評価を要求します。<i>iact</i>が0以外の場合、<i>iact</i>の値は評価する制約のインデックスを示します。</li>
+                <li><i>result</i>: <i>iact</i>が0の場合、<i>Result</i>は点<i>x</i>で計算した目的関数の勾配です。<i>iact</i>が0以外の場合、<i>Result</i>は点<i>x</i>での要求された制約の値の勾配です。</li>
+            </ul>
+            <h3 class="Keyword"><a name="IBTYPE"></a>IBTYPE (optional)</h3>
+            <p>変数の境界の種類を示すスカラ。</p>
+            <ul>
+                <li>0: ユーザがすべての境界を指定します。</li>
+                <li>1: すべての変数が負でない値です。</li>
+                <li>2: すべての変数が正でない値です。</li>
+                <li>3: ユーザは最初の変数の境界だけを指定します。その他のすべての変数は同じ境界を持ちます。</li>
+                <li>デフォルト: 境界を適用しません</li>
+            </ul>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>許される反復の最大数。デフォルト値は200です。</p>
+            <h3 class="Keyword"><a name="MEQ"></a>MEQ (optional)</h3>
+            <p>等式制約の数。デフォルト値は<i>m</i>です。</p>
+            <h3 class="Keyword"><a name="OBJ"></a>OBJ (optional)</h3>
+            <p>計算した解での目的関数の値を含むスカラを格納する変数の名前。</p>
+            <h3 class="Keyword"><a name="SCFMAX"></a>SCFMAX (optional)</h3>
+            <p>目的関数の内部の自動スケーリングの境界を含むスカラ。デフォルト値は1.0e4です。</p>
+            <h3 class="Keyword"><a name="SMALLW"></a>SMALLW (optional)</h3>
+            <p>乗数で許される誤差を含むスカラ。たとえば、不等式制約の負の乗数は、その絶対値がSMALLWより小さければ（0として）受け入れられます。デフォルト値は<i>exp</i>(2*<i>log</i>(<i>eps</i>/3))です。ここで、<i>eps</i>はマシン精度です。</p>
+            <h3 class="Keyword"><a name="TAU0"></a>TAU0 (optional)</h3>
+            <p>スケーリングしていないペナルティ項が0からどれだけずれてもよいかを表す普遍的な境界。IMSL_CONSTRAINED_NLPは、次で表される領域内では</p>
+            <p class="indent">
+                <img src="../img/6fdf5f652b345fde.jpg" alt="">
+            </p>
+            <p>すべての関数を安全に評価できると仮定します。ただし、初期推定値はこの要件を満たさなくてもかまいません。その場合、IMSL_CONSTRAINED_NLPは、そのような点が見つかるまで、初期の実行可能性の改善段階を実行します。TAU0の値が小さいと、反復が実行可能集合の境界に沿って進むので、IMSL_CONSTRAINED_NLPの効率が下がります。逆に、TAU0の値が大きいと、コードの信頼性が下がる可能性があります。デフォルト値は1.0です。</p>
+            <h3 class="Keyword"><a name="TAUBND"></a>TAUBND (optional)</h3>
+            <p>数値微分のときに境界を超えてもよい量。変数が境界上にあり、勾配の評価に有限差分を使う場合にだけ、（最大で）TAUBNDだけ境界を超えます。GRADキーワードを指定した場合、このキーワードは無効です。デフォルト値は1.0です。</p>
+            <h3 class="Keyword"><a name="XGUESS"></a>XGUESS (optional)</h3>
+            <p>計算する解の初期推定値を含む、<i>n</i>個の成分を持つ配列。デフォルト値は、境界を満たす||X||<sub>2</sub>の値が最小のXです。</p>
+            <h3 class="Keyword"><a name="XLB"></a>XLB (optional)</h3>
+            <p>変数の下限を含む、<i>n</i>個の成分を持つ1次元配列を含む名前付き変数（IBTYPE = 0の場合は入力、IBTYPE = 1または2の場合は出力、IBTYPE = 3の場合は入出力）。変数に下限がない場合は、対応するXLBの値を負のマシンの無限大に設定してください。デフォルトでは、変数に下限を適用しません。</p>
+            <h3 class="Keyword"><a name="XSCALE"></a>XSCALE (optional)</h3>
+            <p>変数の内部のスケーリングを設定する、長さ<i>n</i>のベクトル。ただし、指定する初期値と、目的関数と勾配の評価は、常にスケーリングしていない元の変数で行います。最初の内部の変数は、値<i>x</i>(<i>I</i>)をXSCALE(<i>I</i>)で割って得られます。GRADキーワードを指定した場合、このキーワードは無効です。ほかの情報がない場合は、すべての要素を1.0に設定してください。デフォルト: XSCALE(*) = 1.0</p>
+            <h3 class="Keyword"><a name="XUB"></a>XUB (optional)</h3>
+            <p>変数の上限を含む、<i>n</i>個の成分を持つ1次元配列を含む名前付き変数（IBTYPE = 0の場合は入力、IBTYPE = 1または2の場合は出力、IBTYPE = 3の場合は入出力）。変数に上限がない場合は、対応するXUBの値を正のマシンの無限大に設定してください。デフォルトでは、変数に上限を適用しません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONSTRAINED_NLP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CONSTRAINED_NLP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONSTRAINED_NLP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_BSINTERP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_BSINTERP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_BSINTERP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_BSINTERP</h1>
+            <p>IMSL_BSINTERP関数は、1次元または2次元のスプライン補間を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_BSINTERP関数は、入力データに対する1次元のスプライン補間か、2次元のテンソル積スプライン補間を計算するように設計されています。1次元と2次元のどちらのスプラインを計算するかは、関数に渡す引数の数で決まります。スプラインの次数と、スプラインに使うノットを指定するためのキーワードがあります。1次元のスプラインを計算する場合に使えるキーワードは、XORDERとXKNOTSです。2次元のスプラインを計算する場合は、XORDER、XKNOTS、YORDER、YKNOTSの各キーワードを使って、x方向やy方向の次数とノットを指定できます。</p>
+            <p>以下では、1次元と2次元のスプラインについて別々に説明します。</p>
+            <h3>1次元のBスプライン</h3>
+            <p>データ点<i>x</i> = <i>Xdata</i>、<i>f</i> = <i>Fdata</i>と、<i>Xdata</i>とF<i>data</i>の要素の数（<i>n</i>）が与えられると、IMSL_BSINTERPのデフォルトの動作では、<a href="imsl_bsknots.html">IMSL_BSKNOTS</a>関数が生成するデフォルトのノット列を使って、データに対する3次（<i>k</i> = 4）のスプライン補間<i>s</i>を計算します。</p>
+            <p>省略可能なXORDERキーワードを使うと、スプライン補間の次数<i>k</i>を選べます。省略可能なXKNOTSキーワードを使うと、ノットを指定できます。</p>
+            <p>IMSL_BSINTERP関数は、de Boor（1978、p. 204）のルーチンSPLINTに基づいています。</p>
+            <p>まず、IMSL_BSINTERPは<i>Xdata</i>ベクトルをソートし、結果を<i>x</i>に格納します。<i>Fdata</i>ベクトルの要素は適切に並べ替えられて<i>f</i>に格納され、等価なデータ(<i>x<sub>i</sub></i>, <i>f<sub>i</sub></i>)（<i>i</i> = 0〜<i>n</i> -1）が得られます。</p>
+            <p>データに対して、次の予備的なチェックが行われます。</p>
+            <p><i>x<sub>i</sub></i> &lt; <i>x<sub>i</sub></i> <sub>+ 1</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 0, ..., <i>n</i> - 2</p>
+            <p><b>t</b><sub>i</sub> &lt; <b>t</b><sub>i + k</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i = 0, ..., <i>n</i> – 1</p>
+            <p><b>t</b><sub>t</sub> £ <b>t</b><sub>i + 1</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i = 0, ..., <i>n</i> + <i>k</i> - 2</p>
+            <p>1つ目のテストでは、横座標が異なることを確認します。2つ目と3つ目の不等式では、有効なノット列が指定されていることを確認します。</p>
+            <p>補間行列が正則であるように、<i>i</i> = 0〜<i>n</i> - 1について<b>t</b><sub style="font-style: italic; font-weight: normal" class="cSubscriptItalic">k</sub><sub> – 1 </sub> £ <i>x</i><sub>i</sub> ≤ <b>t</b><sub>n </sub>もチェックされます。補間行列の要素を生成する方法では、x<sub>i</sub>での0でない可能性があるk個のBスプライン</p>
+            <p><i>B</i><sub style="font-style: italic">j – k + </sub><sub>1</sub>, ..., <i>B<sub>j</sub></i> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;where <i>j</i> satisfies <b>t</b><sub>j</sub> ≤ <i>x</i><sub>i</sub> &lt; <b>t</b><sub style="font-style: italic; font-weight: normal" class="cSubscriptItalic">j + </sub><sub>1 </sub></p>
+            <p>が適切に定義されている（つまり、<i>j</i> – <i>k</i> + 1 ≥ 0である）必要があるので、最後のチェックの1つ目の不等式が必要です。</p>
+            <p>スプライン補間の誤差の正確な挙動についての一般的な条件は知られていません。ただし、tとxが適切に選ばれ、データ点が滑らかな（たとえばC<sup>k</sup>の）関数<i>f</i>の値から得られる場合、つまりf<i>i</i> = f(x<i>i</i>)の場合、誤差は予測可能な挙動をします。最大の絶対誤差は、次を満たします。</p>
+            <p>
+                <img src="../img/41ef8e99228ffc56.jpg" alt="">
+            </p>
+            <p>ここで、次が成り立ちます。</p>
+            <p>
+                <img src="../img/e851851cdbd263bc.jpg" alt="">
+            </p>
+            <p>詳しくは、de Boor（1978、第13章）とその参考文献を参照してください。この関数は、<a href="imsl_csinterp.html">IMSL_CSINTERP</a>関数の代わりに使えます。</p>
+            <p>この関数の戻り値は構造体です。この構造体には、この関数が計算したスプライン（Bスプラインの線形結合として格納されます）を決めるためのすべての情報が含まれます。たとえば、次のコードでは、このスプラインをxで評価し、値をyに返します。</p>
+            <p class="Code">y = IMSL_SPVALUE(x, spline)</p>
+            <h3>2次元のテンソル積Bスプライン</h3>
+            <p>引数<i>xdata</i>、<i>ydata</i>、<i>fdata</i>をすべてIMSL_BSINTERP関数の呼び出しに含めると、この関数は2次元のテンソル積スプライン補間を計算します。データ{(<i>x<sub>i</sub></i>,&nbsp;<i>y</i><sub>j</sub>,&nbsp;<i>f<sub>ij</sub></i>)}（0 ≤ <i>i</i> ≤ <i>n</i><sub>x</sub> – 1、0 ≤ <i>j </i>≤ <i>n</i><sub>y</sub> - 1）に対するテンソル積スプライン補間は、次の形式です。</p>
+            <p>
+                <img src="../img/e0cc609906f1bf3f.jpg" alt="">
+            </p>
+            <p>ここで、<i>k<sub>x</sub></i>と<i>k</i><sub>y</sub>はスプラインの次数です。これらの数のデフォルトは4ですが、XORDERキーワードとYORDERキーワードを使って任意の正の整数に設定できます。同様に、<b>t</b><sub>x</sub>と<b>t</b><sub>y</sub>は、対応するノット列（XKNOTSとYKNOTS）です。これらの値のデフォルトは、<a href="imsl_bsknots.html">IMSL_BSKNOTS</a>関数が返すノットです。このアルゴリズムでは、次が成り立つ必要があります。</p>
+            <p><b>t</b><sub>x</sub> (<i>k</i><sub>x</sub> – 1) ≤ <i>x</i><sub>i</sub> ≤ <b>t</b><sub>x</sub> (<i>n</i><sub>x</sub>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0 ≤ <i>i </i>≤ <i>n<sub>x</sub></i> – 1</p>
+            <p><b>t</b><sub>y</sub> (<i>k</i><sub>y</sub> – 1) ≤ <i>y</i><sub>j </sub>≤ <b>t</b><sub>y</sub> (<i>n<sub>y</sub></i>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0 ≤ <i>j </i>≤ <i>n</i><sub>y</sub> - 1</p>
+            <p>2次元のテンソル積スプライン補間は、2つの1変数の補間問題を（繰り返し）解くことで、非常に効率よく計算できます。この計算は、次の観察に基づいています。</p>
+            <p>
+                <img src="../img/00a16fe5985f614f.jpg" alt="">
+            </p>
+            <p>次のように設定します。</p>
+            <p>
+                <img src="../img/266d6354aa869ba7.jpg" alt="">
+            </p>
+            <p><i>i</i>を0から<i>n<sub>x</sub></i> – 1までのいずれかに固定するごとに、次のように、同じ数の未知数を持つ<i>n</i><sub>y</sub>個の線形方程式があることに注意してください。</p>
+            <p>
+                <img src="../img/6672ebc3babfb8f8.jpg" alt="">
+            </p>
+            <p>前の式にも、同じ行列が現れます。</p>
+            <p>
+                <img src="../img/bcbe2bf5499a263e.jpg" alt="">
+            </p>
+            <p>したがって、この行列は1回だけ分解し、その分解を適用して<i>n<sub>x</sub></i>個の右辺について解きます。これが済んで<i>h</i><sub>mi</sub>が計算されたら、次の関係を使って係数<i>c<sub>nm</sub></i>を求めます。</p>
+            <p>
+                <img src="../img/f56cd74bc186daff.jpg" alt="">
+            </p>
+            <p>（<i>m</i>は0から<i>n<sub>y</sub></i> – 1まで）。これには、1回の分解と、異なる右辺についての<i>n</i><sub>y</sub>回の求解が含まれます。IMSL_BSINTERP関数のこの機能は、de Boor（1978、p.&nbsp;347）のルーチンSPLI2Dに基づいています。</p>
+            <p>戻り値は、この関数が計算したスプライン（Bスプラインの形式で格納されます）を決めるためのすべての情報を含む構造体です。たとえば、次のコードでは、このスプラインを(<i>x</i>,&nbsp;<i>y</i>)で評価し、値を<i>z</i>に返します。</p>
+            <p class="Code">z = IMSL_SPVALUE(x, y, spline)</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、次の図に示すように、関数の値に対する1次元のBスプライン補間を計算します。計算したスプラインを評価した値を、元のデータの値と一緒にプロットします。デフォルトの設定を使っているので、補間はnot-a-knot条件で決まります（de Boor 1978を参照）。</p>
+            <p class="Code">x = FINDGEN(11)/10</p>
+            <p class="Code">; Define data values. f = SIN(15 * x)</p>
+            <p class="Code">bs = IMSL_BSINTERP(x, f)</p>
+            <p class="Code">; Compute interpolant.</p>
+            <p class="Code">bsval = IMSL_SPVALUE(FINDGEN(100)/99, bs) PLOT, FINDGEN(100)/99, bsval</p>
+            <p class="Code">; Output results. OPLOT, x, f, Psym = 6</p>
+            <p>
+                <img src="../img/3aee14a73d6c7320.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例では、次の図に示すように、グリッドのデータに対する2次元のテンソル積Bスプライン補間を計算します。</p>
+            <p class="Code">x = FINDGEN(5)/4</p>
+            <p class="Code">; Define the abscissas in the x-direction.</p>
+            <p class="Code">y = FINDGEN(5)/4</p>
+            <p class="Code">; Define the abscissas in the y-direction.</p>
+            <p class="Code">f = FLTARR(5, 5)</p>
+            <p class="Code">; Define the sample function values.</p>
+            <p class="Code">FOR i = 0, 4 DO $</p>
+            <p class="Code_Indented">f(i, *) = SIN(2 * x(i)) - COS(5 * y)</p>
+            <p class="Code">bs = IMSL_BSINTERP(x, y, f)</p>
+            <p class="Code">; Compute the spline interpolant.</p>
+            <p class="Code">bsval = IMSL_SPVALUE(FINDGEN(20)/19, FINDGEN(20)/19, bs)</p>
+            <p class="Code">; Use IMSL_SPVALUE to evaluate the computed spline.</p>
+            <p class="Code">!P.Charsize = 1.5</p>
+            <p class="Code">!P.Multi = [0, 1, 2]</p>
+            <p class="Code">WINDOW, XSize = 400, YSize = 800</p>
+            <p class="Code">; Plot the original and computed surfaces in a tall window.</p>
+            <p class="Code">SURFACE, f, x, y</p>
+            <p class="Code">SURFACE, bsval, FINDGEN(20)/19, $ FINDGEN(20)/19</p>
+            <p>
+                <img src="../img/7c2f16f8ecc57643.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_ILL_COND_INTERP_PROB: 補間行列の条件が悪くなっています。解が正確でない可能性があります。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XDATA_VALUES: <i>Xdata</i>の値は異なる必要があります。</p>
+            <p>MATH_YDATA_NOT_INCREASING: <i>Ydata</i>の値は狭義単調増加である必要があります。</p>
+            <p>MATH_KNOT_MULTIPLICITY: ノットの重複度は、スプラインの次数を超えられません。</p>
+            <p>MATH_KNOT_NOT_INCREASING: ノットは単調非減少である必要があります。</p>
+            <p>MATH_KNOT_XDATA_INTERLACING: <i>Xdata</i>の<i>i</i>番目に小さい要素（<i>x<sub>i</sub></i>）は、<b>t</b><sub>i</sub> ≤ <i>x<sub>i</sub></i> &lt; <b>t</b><sub>i + Order</sub>を満たす必要があります。ここで、<b>t</b>はノット列です。</p>
+            <p>MATH_XDATA_TOO_LARGE: 配列<i>Xdata</i>は、<i>i</i> = 1, ..., <i>Ndata</i>について<i>Xdata</i><sub>i</sub> ≤ <b>t</b><sub>ndata</sub>を満たす必要があります。</p>
+            <p>MATH_XDATA_TOO_SMALL: 配列<i>Xdata</i>は、<i>i</i> = 1, ..., <i>Ndata</i>について<i>Xdata<sub>i</sub></i> ≤ <b>t</b><sub>ndata</sub>を満たす必要があります</p>
+            <p>MATH_KNOT_DATA_INTERLACING: データ配列<i>Xdata</i>と<i>Ydata</i>の<i> i</i>番目に小さい要素は、<b>t</b><sub style="font-weight: normal" class="cSubscriptItalic">i</sub> ≤ <i>data</i><sub>i + Order</sub>を満たす必要があります。ここで、<b>t</b>はノット列です。</p>
+            <p>MATH_DATA_TOO_LARGE: データ配列xdataとydataは、i = 1, ..., num_dataについてdatai ≤ tnum_dataを満たす必要があります。</p>
+            <p>MATH_DATA_TOO_SMALL: データ配列xdataとydataは、i = 1, ..., num_dataについてdatai ≥ tOrder – 1を満たす必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_BSINTERP(<i>Xdata, Fdata</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#XKNOTS">XKNOTS</a>=<i>value</i>] [, <a href="#XORDER">XORDER</a>=<i>value</i>] [, <a href="#YKNOTS">YKNOTS</a>=<i>value</i>] [, <a href="#YORDER">YORDER</a>=<i>value</i>])</p>
+            <p>または</p>
+            <p><i>Result</i> = IMSL_BSINTERP(<i>Xdata, Ydata, Fdata</i> [, <a href="#DOUBLE">DOUBLE</a>=<i>value</i>] [, <a href="#XKNOTS">XKNOTS</a>=<i>value</i>] [, <a href="#XORDER">XORDER</a>=<i>value</i>] [, <a href="#YKNOTS">YKNOTS</a>=<i>value</i>] [, <a href="#YORDER">YORDER</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>1次元または2次元のスプラインを定義する情報を含む構造体。</p>
+            <h2 class="API">引数</h2>
+            <p>1次元のスプラインが必要な場合は、引数<i>Xdata</i>と<i>Fdata</i>が必要です。2次元のテンソル積スプラインが必要な場合は、<i>Xdata</i>、<i>Ydata</i>、<i>Fdata</i>が必要です。</p>
+            <h3 class="Argument">Xdata</h3>
+            <p>補間問題の<i>x</i>方向の横座標を含む配列。</p>
+            <h3 class="Argument">Ydata</h3>
+            <p>補間問題の<i>y</i>方向の横座標を含む配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>補間問題の縦座標を含む配列。1次元のスプラインを計算する場合、<i>Fdata</i>(i)は<i>Xdata</i>(i)でのデータの値です。2次元のスプラインを計算する場合、<i>Fdata</i>は2次元配列で、<i>Fdata</i>(i, j)は(<i>Xdata</i>(i), <i>Ydata</i>(i))でのデータの値です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="XKNOTS"></a>XKNOTS (optional)</h3>
+            <p>スプラインの定義を計算するときに使う、<i>x</i>方向のノットの配列を指定します。デフォルト: IMSL_BSKNOTS関数がそのデフォルトを使って選んだノット。</p>
+            <h3 class="Keyword"><a name="XORDER"></a>XORDER (optional)</h3>
+            <p>x方向のスプラインの次数を指定します。デフォルト: 4（つまり3次スプライン）。</p>
+            <h3 class="Keyword"><a name="YKNOTS"></a>YKNOTS (optional)</h3>
+            <p>スプラインの定義を計算するときに使う、<i>y</i>方向のノットの配列を指定します。デフォルト: IMSL_BSKNOTS関数がそのデフォルトを使って選んだノット。</p>
+            <h3 class="Keyword"><a name="YORDER"></a>YORDER (optional)</h3>
+            <p><i>y</i>方向のスプラインの次数を指定します。1次元のスプラインを計算する場合、YORDERは計算に影響しません。デフォルト: 4（つまり3次スプライン）。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_bsknots.html">IMSL_BSKNOTS</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BSINTERP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_BSINTERP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_BSINTERP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

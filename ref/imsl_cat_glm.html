@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CAT_GLM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CAT_GLM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CAT_GLM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_CAT_GLM</h1>
+            <p>IMSL_CAT_GLM関数は、ロジスティック、プロビット、ポアソン、その他の一般化線形モデルを使って、カテゴリデータを解析します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CAT_GLM関数は、反復重み付き最小二乗法を使って、カテゴリ化されたデータを含む一部の一般化線形モデルについて、（拡張）最尤推定値を計算します。プロビット、ロジスティック、ポアソン、対数、負の二項の各モデルなど、いくつかのモデルのいずれかを当てはめられます。</p>
+            <p>データ行列の各行ベクトルは、1つの観測値を表すことも、<a href="#IFREQ">IFREQ</a>キーワードを使って複数の観測値を表すこともできることに注意してください。また、分類変数とその積は、通常の回帰型の指定でモデルに簡単に組み込めます。IMSL_CAT_GLMで使えるモデルは、次の表のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col style="width: 18px;" class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>モデル</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>応答変数の確率密度関数（PDF）</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>パラメータ化</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>f(y) = (λ<sub>y</sub>exp(-λ)) / y</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>λ = <i>N</i> x exp(ω + η)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>
+                                <img src="../img/09764439e4fc5fd1.jpg" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/0321b3b998590420.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>
+                                <img src="../img/1621642e51ead21d.jpg" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/e6f98cd08e6be87c.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>
+                                <img src="../img/d18f5e1633ea29e7.jpg" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/f91d4c2244e9602d.jpg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>
+                                <img src="../img/5b14d207b8266efd.jpg" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>θ = Φ (ω + η)</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>
+                                <img src="../img/cda0c22b3cf0b74f.jpg" alt="">
+                            </p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>θ = 1 − exp (−exp (ω + η) )</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>ここで、Φは累積正規分布を表します。<i>N</i>と<i>S</i>は既知の分布パラメータで、<a href="#IPAR">IPAR</a>キーワードで観測値ごとに指定します。ωは、観測値ごとに指定する、線形応答γ<sub style="font-style: italic;">i</sub>の固定パラメータ（省略可能）です（<a href="#IFIX">IFIX</a>キーワードを使わない場合、ωは0とみなされます）。log-logモデル（<i>Model</i> = 5）の確率は0.5に関して対称ではないので、この分布で「成功」と「失敗」の定義を入れ替えると、定量的にも定性的にも異なるモデルになります。このモデルと、θを含むその他のすべてのモデルでは、θは「成功」の確率とみなされます。</p>
+            <h3>計算の詳細</h3>
+            <p>計算は次のように進みます。</p>
+            <ol>
+                <li value="1">入力パラメータの一貫性と妥当性をチェックします。</li>
+                <li value="2">Estimates of the means of the "independent" or design variables are computed. The frequency or the observation in all but binomial distribution models is taken from vector frequencies. In binomial distribution models, the frequency is taken as the product of <i>n</i> = parameter (<i>i</i>) and frequencies (<i>i</i>). Means are computed as:
+        
+        <p class="indent"><img src="../img/34afd5a3584946ce.jpg" alt=""></p></li>
+                <li value="3">By default, unless the keyword <a href="#INIT_EST">INIT_EST</a> is used, initial estimates of the coefficients are obtained (based upon the observation intervals) as multiple regression estimates relating transformed observation probabilities to the observation design vector. For example, in the binomial distribution models, θ may be estimated as:
+        <p class="indent"><img src="../img/04ba0f935bea6c4d.jpg" alt=""></p><p>また、<i>Model</i>=3の場合、線形の関係は次の式で与えられます。</p><p class="indent"><img src="../img/906b0c102016c2c8.jpg" alt=""></p><p>一方、<i>Model</i> = 4の場合はΦ<sup>-1</sup> (θ) = Xβです。初期推定値を計算するときは、0による除算などの不正な演算を防ぐために、標準的な修正が加えられます。回帰推定値は、この時点でも後の時点でも、IMSL_MULTIREGRESSを使って得られます。</p></li>
+                <li value="4">Newton-Raphson iteration for the maximum likelihood estimates is implemented via iteratively reweighted least squares. Let:
+				
+		<p class="indent"><img src="../img/f8387707649d1ff9.jpg" alt=""></p><p>を、係数βについての<i>i</i>番目の観測値の確率の対数とします。最小二乗モデルでは、<i>i</i>番目の観測値の重みは、次の式の</p><p class="indent"><img src="../img/885849e5b54b2a51.jpg" alt=""></p><p>次の変数についての</p><p class="indent"><img src="../img/afca6b40d7fad0a6.jpg" alt=""></p><p>2階導関数の絶対値（に観測値の度数を掛けたもの）とします。従属変数は、γ<sub>i</sub>についての1階導関数Ψを、重みと度数の積の平方根で割ったものとします。ニュートンステップは次の式で与えられます。</p><p class="indent"><img src="../img/a6ceabcdc470050f.jpg" alt=""></p><p>ここで、すべての導関数はγの現在の推定値で評価され、βn+1 = β – ∆βです。このステップは、最小二乗モデルの推定回帰係数として計算されます。基準が確実に小さくなるように、必要に応じてステップの半減が使われます。</p></li>
+                <li value="5">ある反復から次の反復への係数の更新の最大の相対変化が<a href="#EPS">EPS</a>より小さい場合、またはある反復から次の反復への対数尤度の相対変化がEPS/100より小さい場合に、収束したとみなします。<a href="#ITMAX">ITMAX</a>回の反復の後や、ステップの半減でステップサイズが0.0001より小さくなり、対数尤度が増加しない場合にも、収束したとみなします。</li>
+                <li value="6">Residuals are computed according to methods discussed by Pregibon (1981). Let <i>l<sub>i</sub></i> (<i>γ<sub>i</sub></i>) denote the log-likelihood of the <i>i</i>-th observation evaluated at <i>γ<sub>i</sub></i>. Then, the standardized residual is computed as:
+        <p class="indent"><img src="../img/caecdd56dbecc86d.jpg" alt=""></p><p>ここで、</p><p class="indent"><img src="../img/ffb641ecf036bec7.jpg" alt=""></p><p>は、次の最適値で評価した<i>γ<sub>i</sub></i>の値です。</p><p class="indent"><img src="../img/f4d777cb33c02211.jpg" alt=""></p><p>この式の分母は「残差の標準誤差」として、分子は「生の」残差として使われます。Cook and Weisberg（1982）に従い、<i>i</i>番目の観測値の影響は次のように仮定します。</p><p class="indent"><img src="../img/f29c35520795aa7b.jpg" alt=""></p><p>これは、<i>i</i>番目の観測値を削除したときの推定値の変化の1ステップの近似です。ここで、偏導関数はβについてのものです。</p></li>
+            </ol>
+            <h3>プログラミングの注意</h3>
+            <ul>
+                <li>分類変数の指示（ダミー）変数は、DUMMY_METHODキーワードを1に設定した<a href="imsl_regressors.html">IMSL_REGRESSORS</a>を使って作成されます。</li>
+                <li>精度を高めるため、モデルに切片があり<i>N_observations</i> − <i>N_missing</i> &gt; 1の場合は、共変量の「中心化」が行われます。その際、各観測値をモデルに含める前に、計画変数の標本平均を引きます。収束すると、切片、その分散、残りの推定値との共分散は、中心化していない推定値に変換されます。</li>
+                <li>二項分布モデルを指定する方法は2つあります。1つ目の方法では、<a href="#IFREQ">IFREQ</a>に観測値の度数を入れ、<i>x</i>(<i>i</i>, <i>irt</i>-1)は観測値が成功か失敗かに応じて0か1にします。この場合、x(<i>i</i>, <i>n_Class</i> + <i>n_ Continuous</i>)は常に1です。モデルは繰り返しのベルヌーイ試行として扱われ、区間の観測値は使えません。二項モデルを指定する2つ目の方法は、parameter (<i>i</i>)回の試行での成功の数を表すのに使うことです。この場合、度数は通常1です。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <p>この例はPrentice（1976）によるもので、8種類の濃度の二硫化炭素に5時間さらした後の甲虫の死亡を扱います。次の表は、二硫化炭素の各濃度（<i>x</i>、対数の投与量で表します）にさらした甲虫の数（<i>N</i>）と、その結果死んだ数（<i>y</i>）の一覧です。データは次の表のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>対数の投与量</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>さらした甲虫の数</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>死んだ数</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>1.690</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>59</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>6</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>1.724</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>60</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>13</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>1.755</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>62</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>18</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>1.784</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>56</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>28</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>1.811</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>63</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>52</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>1.836</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="text-align: center;">
+                            <p>59</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2" style="text-align: center;">
+                            <p>53</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>1.861</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="text-align: center;">
+                            <p>62</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1" style="text-align: center;">
+                            <p>61</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2" style="text-align: center;">
+                            <p>1.883</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2" style="text-align: center;">
+                            <p>60</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2" style="text-align: center;">
+                            <p>60</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>各濃度での死んだ数を、logit（<i>Model</i> = 3）、probit（<i>Model</i> = 4）、log-log（<i>Model</i> = 5）の各モデルを使って、二項の応答として当てはめます。log-logモデルの対数尤度の絶対値（14.81）は、logitモデル（18.78）やprobitモデル（18.23）より小さくなることに注意してください。log-logモデルの応答曲線は非対称に見えますが、logitモデルとprobitモデルはどちらもθ = 0.5に関して対称なので、これは予想どおりです。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, cs, means, ca, crit, ls, cov</p>
+            <p class="Code_Indented">PRINT, '; Coefficient Statistics'</p>
+            <p class="Code_Indented">PRINT, ';                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Standard   Asymptotic   &nbsp;&nbsp;', $</p>
+            <p class="Code_Indented">';Asymptotic'</p>
+            <p class="Code_Indented">PRINT, ';  &nbsp;Coefficient&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Error&nbsp;&nbsp;Z-statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;', $</p>
+            <p class="Code_Indented">';P-value'</p>
+            <p class="Code_Indented">PM, cs, FORMAT = ';(4F13.2)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';Covariate Means = ', means, FORMAT = '(A18, F6.3)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Case Analysis'</p>
+            <p class="Code_Indented">PRINT, ';&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Residual&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;', $</p>
+            <p class="Code_Indented">';Standardized'</p>
+            <p class="Code_Indented">PRINT, ';&nbsp;&nbsp;&nbsp;Predicted&nbsp;&nbsp;&nbsp;&nbsp;Residual&nbsp;&nbsp;Std.&nbsp;Error&nbsp;&nbsp;&nbsp;&nbsp;Leverage', $</p>
+            <p class="Code_Indented">';&nbsp;&nbsp;&nbsp;&nbsp;Residual'</p>
+            <p class="Code_Indented">PM, ca, FORMAT = ';(5F12.3)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';Log-Likelihood = ', crit, FORMAT = '(A18, F9.5)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Last Step'</p>
+            <p class="Code_Indented">PRINT, ls</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ';Asymptotic Coefficient Covariance'</p>
+            <p class="Code_Indented">PM, cov, FORMAT = ';(2F12.4)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">model	 =		3</p>
+            <p class="Code">nobs	=	8</p>
+            <p class="Code">x	=	([[1.690, 1.724, 1.755, 1.784, 1.811, 1.836, 1.861, 1.883],$</p>
+            <p class="Code">&nbsp;&nbsp;[6, 13, 18, 28, 52, 53, 61, 60], $</p>
+            <p class="Code">&nbsp;&nbsp;[59, 60, 62, 56, 63, 59, 62, 60]])</p>
+            <p class="Code">ncoef	=	IMSL_CAT_GLM(0, 1,	model,	x, Ipar = 2, Eps = 1.0e-3, $</p>
+            <p class="Code">&nbsp;&nbsp;Coef_Stat = cs, Covariances = cov, $</p>
+            <p class="Code">&nbsp;&nbsp;Criterion = crit, Means = means, $</p>
+            <p class="Code">&nbsp;&nbsp;Case_Analysis = ca, Last_Step = ls, Obs_Status = os)</p>
+            <p class="Code">print_results, cs, means, ca, crit, ls, cov</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/f2c29322adde2425.jpg" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_TOO_MANY_HALVINGS: ステップの半減が多すぎます。収束したとみなします。</p>
+            <p>STAT_TOO_MANY_ITERATIONS: 反復が多すぎます。収束したとみなします。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_TOO_FEW_COEF: <a href="#INIT_EST">INIT_EST</a>が使われていて、<i>N_coef_input</i> = #です。指定したモデルには#個の係数が必要です。</p>
+            <p>STAT_MAX_CLASS_TOO_SMALL: 分類変数の異なる値の数が、<a href="#MAX_CLASS">MAX_CLASS</a> = #を超えています。</p>
+            <p>STAT_INVALID_DATA_8: <a href="#N_CLASS_VALS">N_CLASS_VALS</a>(#) = #です。各分類変数の異なる値の数は、1より大きい必要があります。</p>
+            <p>STAT_NMAX_EXCEEDED: 削除する観測値の数が、Lp_Max = #を超えました。別のモデルで再実行するか、作業領域を増やしてください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = CAT_GLM(<i>N_class</i>, <i>N_continuous</i>, <i>Model</i>, <i>X</i> [, <a href="#CASE_ANALYSIS">CASE_ANALYSIS</a>=<i>variable</i>] [, <a href="#CLASS_VALS">CLASS_VALS</a>=<i>variable</i>] [, <a href="#COVARIANCES">COVARIANCES</a>=<i>variable</i>] [, <a href="#COEF_STAT">COEF_STAT</a>=<i>variable</i>] [, <a href="#CRITERION">CRITERION</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#EPS">EPS</a>=<i>value</i>] [, <a href="#IFIX">IFIX</a>=<i>value</i>] [, <a href="#IFREQ">IFREQ</a>=<i>value</i>] [, <a href="#INDICES_EFFECTS">INDICES_EFFECTS</a>=<i>array</i>] [, <a href="#INIT_EST">INIT_EST</a>=<i>array</i>] [, <a href="#IPAR">IPAR</a>=<i>value</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#LAST_STEP">LAST_STEP</a>=<i>variable</i>] [, <a href="#MAX_CLASS">MAX_CLASS</a>=<i>value</i>] [, <a href="#MEANS">MEANS</a>=<i>variable</i>] [, <a href="#N_CLASS_VALS">N_CLASS_VALS</a>=<i>variable</i>] [, /<a href="#NO_INTERCEPT">NO_INTERCEPT</a>] [, <a href="#OBS_STATUS">OBS_STATUS</a>=<i>variable</i>] [, <a href="#VAR_EFFECTS">VAR_EFFECTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>モデルで推定した係数の数を示す整数値。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Model</h3>
+            <p>データの解析に使うモデル。次の表は、モデルの一覧です。「関係」の列は、パラメータθまたはλと、説明変数の線形モデルXβとの関係を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col style="width: 111px;" class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>モデル</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>関係</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>応答変数の確率密度関数（PDF）</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>指数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ポアソン</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ロジスティック</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>負の二項</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>ロジスティック</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>対数</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ロジスティック</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>二項</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>プロビット</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>二項</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>log-log</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>二項</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>応答変数の下限は、<i>Model</i> = 3の場合は1、その他のすべてのモデルでは0です。これらのモデルについて詳しくは、このトピックの冒頭の説明を参照してください。</p>
+            <h3 class="Argument">N_class</h3>
+            <p>分類変数の数。</p>
+            <h3 class="Argument">N_continuous</h3>
+            <p>連続変数の数。</p>
+            <h3 class="Argument">X</h3>
+            <p>独立変数、従属変数、省略可能なパラメータのデータを含む、サイズ<i>N_observations</i> × (<i>N_class</i> + <i>N_continuous</i>) + <i>m</i>の2次元配列。</p>
+            <p>列は、最初の<i>N_class</i>列にクラス変数のデータ、次の<i>N_continuous</i>列に連続変数のデータ、その次の列に応答変数が入るように並べる必要があります。最後の（省略可能な）<i>m</i> – 1列には、省略可能なパラメータが入ります。<a href="#IFREQ">IFREQ</a>、<a href="#IFIX">IFIX</a>、<a href="#IPAR">IPAR</a>の各キーワードを参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CASE_ANALYSIS"></a>CASE_ANALYSIS (optional)</h3>
+            <p>ケースの解析の2次元配列を含む名前付き変数。配列のサイズは[<i>N_observations</i>, 5]です。</p>
+            <ul>
+                <li>0: <i>Model</i> = 0の場合は、観測値の予測平均。それ以外の場合は、1回の試行での成功の確率。</li>
+                <li>1: 残差。</li>
+                <li>2: 残差の推定標準誤差。</li>
+                <li>3: 観測値の推定影響。</li>
+                <li>4: 標準化残差。</li>
+            </ul>
+            <p>ケースの統計量は、欠損値のために計算できない場合を除いて、すべての観測値について計算されます。</p>
+            <h3 class="Keyword"><a name="CLASS_VALS"></a>CLASS_VALS (optional)</h3>
+            <p>次の長さで、</p>
+            <p class="indent">
+                <img src="../img/db5c6996b35eff96.jpg" alt="">
+            </p>
+            <p>分類変数の異なる値を昇順に含む1次元配列を格納する名前付き変数。CLASS_VALSの最初の<a href="#N_CLASS_VALS">N_CLASS_VALS</a>(0)個の要素には、1番目の分類変数の値が入ります。次のN_CLASS_VALS(1)個の要素には、2番目の分類変数の値が入ります（以下同様）。</p>
+            <h3 class="Keyword"><a name="COVARIANCES"></a>COVARIANCES (optional)</h3>
+            <p>係数の推定漸近共分散行列を含む、サイズ[<i>N_coefficients</i>, <i>N_coefficients</i>]の2次元配列を格納する名前付き変数。<a href="#ITMAX">ITMAX</a> = 0の場合、これは初期パラメータ推定値で計算したヘッセ行列です。</p>
+            <h3 class="Keyword"><a name="COEF_STAT"></a>COEF_STAT (optional)</h3>
+            <p>パラメータの推定値と関連する統計量を含む、サイズ[<i>N_coefficients</i>, 4]の2次元配列を格納する名前付き変数。</p>
+            <ul>
+                <li>0: 係数の推定値。</li>
+                <li>1: 推定係数の推定標準偏差。</li>
+                <li>2: 係数が0であることを検定するための漸近正規スコア。</li>
+                <li>3: 列2の正規スコアに関連するp値。</li>
+            </ul>
+            <h3 class="Keyword"><a name="CRITERION"></a>CRITERION (optional)</h3>
+            <p>最適化した基準を格納する名前付き変数。最大化する基準は、定数と対数尤度の和です。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="EPS"></a>EPS (optional)</h3>
+            <p>収束基準。ある反復から次の反復への係数の推定値の最大の相対変化がEPSより小さい場合、またはある反復から次の反復への対数尤度（基準）の相対変化がEPS/100.0より小さい場合に、収束したとみなします。デフォルト値は0.001です。</p>
+            <h3 class="Keyword"><a name="IFIX"></a>IFIX (optional)</h3>
+            <p>モデルパラメータを計算する前に線形応答に加える、各観測値の固定パラメータを含む<i>X</i>の列番号<i>Ifix</i>。<code>fixed</code>パラメータを使うと、対数尤度を使ってパラメータについての仮説を検定できます。</p>
+            <h3 class="Keyword"><a name="IFREQ"></a>IFREQ (optional)</h3>
+            <p>各観測値の応答の度数を含む<i>X</i>の列番号<i>Ifreq</i>。</p>
+            <h3 class="Keyword"><a name="INDICES_EFFECTS"></a>INDICES_EFFECTS (optional)</h3>
+            <p>次の長さの1次元のインデックスの配列。</p>
+            <p>VAR_EFFECTS(0) + VAR_EFFECTS(1) + ... + VAR_EFFECTS(<i>N_effects</i> - 1)</p>
+            <p>最初のVAR_EFFECTS (0)個の要素は、1番目の効果の各変数の<i>X</i>の列番号です。次の要素は、2番目の効果の各変数の列番号です。最後の要素は、最後の効果の各変数の列番号です。INDICES_EFFECTSキーワードとVAR_EFFECTSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="INIT_EST"></a>INIT_EST (optional)</h3>
+            <p>パラメータの初期推定値を含む、長さ<i>N_coef_input</i>の1次元配列。<i>N_coef_input</i>は、<a href="imsl_regressors.html">IMSL_REGRESSORS</a>で求められます。デフォルトでは、重みなしの線形回帰を使って初期推定値を得ます。</p>
+            <h3 class="Keyword"><a name="IPAR"></a>IPAR (optional)</h3>
+            <p>各観測値の既知の分布パラメータの値を含む<i>X</i>の列番号IPAR。<i>X</i>(<i>i</i>, IPAR)は、<i>i</i>番目の観測値に関連付けられた既知の分布パラメータです。分布パラメータの意味は、次の表に示すように、使うモデルによって変わります。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col style="width: 16px;" class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col style="width: 269px;" class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>モデル</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>パラメータ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">パラメータ(i, IPAR)の意味</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">0</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">E</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ln(E)は、線形予測子に含める固定の切片（つまりオフセット）です。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">1</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">S</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">負の二項分布に必要な成功の数</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">2</td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">-</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">このモデルでは使われません</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">3-5</td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">N</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">二項分布に必要な試行の数</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>デフォルトの動作では、<i>Model</i> ≠ 2の場合、各観測値のパラメータの値は1とみなされます。<i>Model</i> = 2の場合、このパラメータは参照されません。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復の最大数。初期推定値でヘッセ行列（<a href="#COVARIANCES">COVARIANCES</a>に格納されます）とニュートンステップ（<a href="#LAST_STEP">LAST_STEP</a>に格納されます）を計算するには、0を使います。初期推定値を得るには、<a href="#INIT_EST">INIT_EST</a>キーワードを使います。デフォルト値は30です。</p>
+            <h3 class="Keyword"><a name="LAST_STEP"></a>LAST_STEP (optional)</h3>
+            <p>最後のパラメータの更新（ステップの半減を除く）を含む、長さ<i>N_coefficients</i>の1次元配列の形式の名前付き変数。ITMAX&nbsp;を0に設定した場合、LAST_STEPには、ヘッセ行列の逆行列と勾配ベクトルの積が入ります。これらはすべて初期パラメータ推定値で計算されます。</p>
+            <h3 class="Keyword"><a name="MAX_CLASS"></a>MAX_CLASS (optional)</h3>
+            <p>各分類変数がとる異なる値の数の合計の上限。デフォルト値は、<i>N_observations</i> × <i>N_class</i>です。</p>
+            <h3 class="Keyword"><a name="MEANS"></a>MEANS (optional)</h3>
+            <p>計画変数の平均を含む1次元配列の形式の名前付き変数。配列の長さは、<a href="#NO_INTERCEPT">NO_INTERCEPT</a>キーワードを使う場合は<i>N_coefficients</i>、それ以外の場合は<i>N_Coefficients</i> − 1です。</p>
+            <h3 class="Keyword"><a name="N_CLASS_VALS"></a>N_CLASS_VALS (optional)</h3>
+            <p>各分類変数がとる値の数を含む、長さ<i>N_class</i>の1次元配列の形式の名前付き変数。<i>i</i>番目の分類変数は、N_CLASS_VALS (<i>i</i>)個の異なる値を持ちます。</p>
+            <h3 class="Keyword"><a name="NO_INTERCEPT"></a>NO_INTERCEPT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、モデルに切片を含めません。デフォルトでは、切片は自動でモデルに含められます。</p>
+            <h3 class="Keyword"><a name="OBS_STATUS"></a>OBS_STATUS (optional)</h3>
+            <p>拡張尤度に含める観測値を示す、長さ<i>N_observations</i>の1次元配列を格納する名前付き変数。</p>
+            <ul>
+                <li>0: 観測値<i>i</i>は尤度に含まれます</li>
+                <li>1: 観測値<i>i</i>は、<i>X</i>に少なくとも1つの欠損値を含むので、尤度に含められません。</li>
+                <li>2: 観測値<i>i</i>は尤度に含まれません。その推定パラメータは無限大です。</li>
+            </ul>
+            <p>注</p>
+            <ul>
+                <li>分類変数のダミー変数は、次のように生成されます。各分類変数のすべての異なる値の昇順のリストを求め、CLASS_VALSに格納します。その後、これらの異なる値のうち最後の値を除く各値について、ダミー変数を生成します。各ダミー変数は、分類変数がそのダミー変数に対応するリストの値に等しい場合は1、それ以外は0です。<a href="imsl_regressors.html">IMSL_REGRESSORS</a>の入力キーワードDUMMY_METHOD = 1を参照してください。</li>
+                <li>分類変数と共変量の「積」は、分類変数に関連付けられた各ダミー変数と共変量の積に等しいダミー変数になります。</li>
+                <li>2つの分類変数の「積」は、通常の方法でダミー変数になります。1番目の分類変数に関連付けられた各ダミー変数に、2番目の分類変数に関連付けられた各ダミー変数を掛けます。結果のダミー変数は、2番目の分類変数のインデックスが最も速く変化するように並びます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="VAR_EFFECTS"></a>VAR_EFFECTS (optional)</h3>
+            <p>モデルの各効果に関連付けられた変数の数を含む、長さ<i>N_effects</i>の1次元配列。<i>N_effects</i>は、モデルの効果（変動の要因）の数です。VAR_EFFECTSキーワードとINDICES_EFFECTSキーワードは、一緒に使う必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CAT_GLM.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CAT_GLM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CAT_GLM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

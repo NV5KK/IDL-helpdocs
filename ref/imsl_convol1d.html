@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CONVOL1D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CONVOL1D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CONVOL1D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CONVOL1D</h1>
+            <p>IMSL_CONVOL1D関数は、2つの1次元配列の離散畳み込みを計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p><i>n</i><sub>x</sub>を<i>x</i>の長さ、<i>n</i><sub>y</sub>を<i>y</i>の長さとします。PERIODICキーワードを設定した場合は<i>n</i><sub>z</sub> = max{<i>n</i><sub>x</sub>, <i>n</i><sub>y</sub>}、それ以外の場合、<i>n</i><sub>z</sub>は、次の形式の、<i>n</i><sub>z</sub> ≥ <i>n</i><sub>x</sub> + <i>n</i><sub>y</sub> – 1を満たす最小の整数に設定されます。</p>
+            <p>
+                <img src="../img/fa10d499a1b16b34.jpg" alt="">
+            </p>
+            <p>その後、配列<i>x</i>と<i>y</i>を、長さ<i>n</i><sub>z</sub>まで0で埋めます。次に、次の値を計算します。</p>
+            <p>
+                <img src="../img/b774d07878cf2949.jpg" alt="">
+            </p>
+            <p>ここで、<i>x</i>のインデックスは、0から<i>n</i><sub>z</sub> – 1までの負でない数として解釈されます。</p>
+            <p><i>z</i><sub>i</sub>’sの計算に使う手法は、（複素離散）フーリエ変換が畳み込みを乗算に写すことに基づいています。したがって、<i>z</i>のフーリエ変換は次の式で与えられます。</p>
+            <p>
+                <img src="../img/61280550ed3b2d19.jpg" alt="">
+            </p>
+            <p>ここで、次の式が成り立ちます。</p>
+            <p>
+                <img src="../img/02550c7c0e9db7eb.jpg" alt="">
+            </p>
+            <p>ここで畳み込みの計算に使う手法では、xとyの離散フーリエ変換をとり、結果を成分ごとに掛け合わせて、その積の逆変換をとります。PERIODICを設定した場合は、nzが小さな素数の積であることを確認することが非常に重要です。<i>n</i><sub>z</sub>が小さな素数の積であれば、計算量は<i>n</i><sub>z</sub> log (<i>n</i><sub>z</sub>)に比例します。PERIODICを設定しない場合、nzは小さな素数の積になるように選ばれます。</p>
+            <p><i>x</i>と<i>y</i>が複素数でない場合は、実数の変換で上の複素変換を模擬できるので、<i>x</i>や<i>y</i>の複素変換はとらないことに注意してください。この方法は、複素変換を使う場合より6倍速く、必要な領域も少なくなります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、ノイズを含むデータに対する5点と25点の移動平均フィルタの、簡単な移動平均デジタルフィルタのプロットを計算します。結果は、例の後の図に示します。</p>
+            <p class="Code">PRO Convol1d_ex1</p>
+            <p class="Code_Indented">IMSL_RANDOMOPT, SET = 1234579L</p>
+            <p class="Code_Indented">; Set the random number seed. </p>
+            <p class="Code_Indented">ny = 100</p>
+            <p class="Code_Indented">t = FINDGEN(ny)/(ny-1)</p>
+            <p class="Code_Indented">y = SIN(2*!PI*t) + .5*IMSL_RANDOM(ny, /Uniform) -.25</p>
+            <p class="Code_Indented">; Define a 1-period sine wave with added noise.</p>
+            <p class="Code_Indented">win=0</p>
+            <p class="Code_Indented">FOR nfltr = 5, 25, 20 DO BEGIN</p>
+            <p class="Code_Indented2">nfltr_str = strcompress(nfltr,/Remove_All)</p>
+            <p class="Code_Indented2">fltr = fltarr(nfltr)</p>
+            <p class="Code_Indented2">fltr(*) = 1./nfltr</p>
+            <p class="Code_Indented2">; Define the NFLTR-point moving average array.</p>
+            <p class="Code_Indented2">z = IMSL_CONVOL1D(fltr, y, /Periodic)</p>
+            <p class="Code_Indented2">; Convolve filter and signal, using keyword Periodic.</p>
+            <p class="Code_Indented2">WINDOW, win++</p>
+            <p class="Code_Indented2">PLOT, y, LINESTYLE = 1, TITLE = nfltr_str + $</p>
+            <p class="Code_Indented3">'-point Moving Average'</p>
+            <p class="Code_Indented2">OPLOT, shift(z, -nfltr/2)</p>
+            <p class="Code_Indented">ENDFOR</p>
+            <p class="Code">END</p>
+            <p>
+                <img src="../img/b2bd4601ad324bcf.gif" alt="">
+            </p>
+            <p>
+                <img src="../img/ec567b87e762187c.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CONVOL1D(<i>X, Y</i> [, <a href="#DIRECT">DIRECT</a>=<i>value</i>] [, <a href="#PERIODIC">PERIODIC</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>xとyの離散畳み込みを含む1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DIRECT"></a>DIRECT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、渡したベクトルのサイズによらず、FFT法ではなく直接法で計算を行います。</p>
+            <h3 class="Keyword"><a name="PERIODIC"></a>PERIODIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、<i>循環畳み込み</i>を計算します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONVOL1D.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CONVOL1D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONVOL1D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

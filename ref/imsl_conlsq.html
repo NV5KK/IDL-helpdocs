@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CONLSQ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CONLSQ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CONLSQ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CONLSQ</h1>
+            <p>IMSL_CONLSQ関数は、制約付きの最小二乗スプライン近似を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CONLSQ関数は、スプラインの部分空間からデータへの、制約付きの重み付き最小二乗当てはめを生成します。1点、2点、または区間での積分を含む制約を使えます。</p>
+            <p>この関数がサポートする制約は、次の4種類です。</p>
+            <p>
+                <img src="../img/adfc417b62c952d1.jpg" alt="">
+            </p>
+            <p>これらの各制約には、区間<i>I</i><sub>p</sub>（点、有限区間、半無限区間のいずれでもよい）が関連付けられます。</p>
+            <p>この関数への入力は、データセット(<i>x</i><sub>i</sub><i>, f</i><sub>i</sub>)（<i>i</i> = 1, ..., <i>N</i>、<i>N</i> = N_ELEMENTS(<i>Xdata</i>)）、つまり当てはめるデータと、当てはめを計算するスプライン空間の次元<i>Spacedim</i>です。<i>Constraints</i>引数は、制約の指定に関係する点の横座標と、制約の種類と制約区間に関する情報を含む構造体の配列です。省略可能な引数<i>Nhard</i>を使うと、満たす必要がある制約と、当てはめを計算するために除いてもよい制約を指定できます。アルゴリズムはすべての制約を満たそうとしますが、制約が矛盾している場合は、矛盾のない制約の組が見つかるか、「ハード」な制約（<i>Constraints</i>(0), ..., <i>Constraints</i>(<i>Nhard</i> – 1)に関するもの）が矛盾していると判断されるまで、指定と逆の順に制約を除きます。</p>
+            <p><i>n</i><sub>f</sub>を、上で説明した実行可能な制約の数とします。この関数は、次の問題を解きます。</p>
+            <p class="indent">
+                <img src="../img/42c0a1d1bbfbd1b5.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p>
+                <img src="../img/04744d2015c72e5d.jpg" alt="">
+            </p>
+            <p>この線形制約付き最小二乗問題は、二次計画問題として扱われ、<a href="imsl_quadprog.html">IMSL_QUADPROG</a>を呼び出して解かれます。</p>
+            <p>重みの選び方は、問題のデータの不確かさによって変わります。データ点の誤差の推定値に基づいて、重みが自然に選べる場合もあります。</p>
+            <p>線形制約の実行可能性の判断は、数値的に敏感な作業です。問題が生じた場合の手早い解決策は、制約区間<i>I<sub>p</sub></i>を広げることです。</p>
+            <h2 class="API">例</h2>
+            <p>この例は、IMSL_CONLSQの簡単な応用です。関数<i>x</i>/2 + sin(<i>x</i>/2)にランダムなノイズを加えたデータを生成し、3次スプラインで当てはめます。この関数は増加関数なので、最小二乗当てはめも増加することが望まれます。<a href="imsl_bslsq.html">IMSL_BSLSQ</a>関数が生成する制約なしの最小二乗当てはめでは、そうなりません。そこで、15個の等間隔の点で導関数が0より大きくなるように強制し、IMSL_CONLSQを呼び出します。次の図に示すように、結果の曲線は単調になります。</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 234579</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set the random seed.</p>
+            <p class="Code">ndata = 15;</p>
+            <p class="Code">spacedim = 8;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Generate the data to be fit.</p>
+            <p class="Code">x = 10 * FINDGEN(ndata)/(ndata - 1)</p>
+            <p class="Code">y = .5 * (x) + SIN(.5 * (x)) + IMSL_RANDOM(ndata) - .5</p>
+            <p class="Code">sp1 = IMSL_BSLSQ(x, y, spacedim)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the unconstrained least-squares fit. </p>
+            <p class="Code">nconstraints = 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the constraints to be used by IMSL_CONLSQ.</p>
+            <p class="Code">constraints = REPLICATE({constraint, $</p>
+            <p class="Code_Indented">XVAL:0.0, DER:0L, TYPE:0L, BL:0.0, BU:0.0}, nconstraints)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define an array of constraint structures. Each element of the</p>
+            <p class="Code">; array contains one structure that defines a constraint.</p>
+            <p class="Code">constraints.XVAL = 10*FINDGEN(nconstraints)/(nconstraints-1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Put a constant at 15 equally spaced points.</p>
+            <p class="Code">FOR i = 0, nconstraints - 1 DO BEGIN &amp; $</p>
+            <p class="Code_Indented">constraints(i).DER	= 1 &amp; $</p>
+            <p class="Code_Indented">constraints(i).TYPE = 3 &amp; $</p>
+            <p class="Code_Indented">constraints(i).BL	= 0. &amp; $ </p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define constraints to force the second derivative to be greater</p>
+            <p class="Code">; than zero at the 15 equally spaced points. </p>
+            <p class="Code">sp2 = IMSL_CONLSQ(x, y, spacedim, constraints)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_CONLSQ.</p>
+            <p class="Code">nplot = 100</p>
+            <p class="Code">xplot = 10 * FINDGEN(nplot)/(nplot - 1)</p>
+            <p class="Code">yplot1 = IMSL_SPVALUE(xplot, sp1)</p>
+            <p class="Code">yplot2 = IMSL_SPVALUE(xplot, sp2)</p>
+            <p class="Code">PLOT, xplot, yplot1, Linestyle = 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">OPLOT, xplot, yplot2</p>
+            <p class="Code">OPLOT, x, y, Psym = 6</p>
+            <p class="Code">XYOUTS, 1, 4.5, 'IMSL_CONLSQ', Charsize = 2</p>
+            <p class="Code">XYOUTS, 1, 4, 'IMSL_BSLSQ', Charsize = 2</p>
+            <p class="Code">OPLOT, [5.0, 6.0], [4.6, 4.6]</p>
+            <p class="Code">OPLOT, [5.0, 6.0], [4.1, 4.1], Linestyle = 2</p>
+            <p>
+                <img src="../img/f6267a57bbee519d.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CONLSQ(<i>Xdata, Fdata, Spacedim, Constraints</i>[, <i>Nhard</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#KNOTS">KNOTS</a>=<i>value</i>] [, <a href="#ORDER">ORDER</a>=<i>value</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>スプラインの当てはめを表す構造体。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xdata</h3>
+            <p>最小二乗問題の横座標を含む1次元配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>最小二乗問題の縦座標を含む1次元配列。</p>
+            <h3 class="Argument">Spacedim</h3>
+            <p>スプラインの部分空間の線形次元。データ点の数より小さく、スプラインの次数（デフォルト値は4）以上である必要があります。</p>
+            <h3 class="Argument">Constraints</h3>
+            <p>当てはめを制約する横座標、制約するスプラインの導関数、制約の種類、下限や上限を含む構造体の配列。構造体のフィールドの説明は次のとおりです。</p>
+            <ul>
+                <li>XVAL: 当てはめを制約する点（float）。</li>
+                <li>DER: 制約するスプラインの導関数の値（long int）。</li>
+                <li>TYPE: 一般的な制約の種類（long int）。</li>
+                <li>BL: 一般的な制約の下限（float）。</li>
+                <li>BU: 一般的な制約の上限（float）。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>閉区間(<i>c</i>, <i>d</i>)でのスプラインの積分を制約するには、<i>Constraints</i>(<i>i</i>).XVAL = <i>c</i>、<i>Constraints</i>(<i>i</i> + 1).XVAL = <i>d</i>と設定します。一貫性のために、<i>Constraints</i>(<i>i</i>).TYPE = <i>Constraints</i>(<i>i</i> + 1).TYPE = 5、6、7、8のいずれかで、<i>c</i> ≤ <i>d</i>である必要があります。</p>
+            <h4><i>Constraints</i>(<i>i</i>).TYPE番目の制約</h4>
+            <p class="indent">
+                <img src="../img/733e8657a2ba19ae.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/14bbf7fadcca2a8f.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/72bfc7182408a007.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/fcd9276f18e65bc3.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/422ad9d7cc8108a6.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/c942d1618d611edc.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/dfc75a02141e5513.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/b2eb01835a06ecec.jpg" alt="">
+            </p>
+            <p>20 周期的な端点条件</p>
+            <p>99 この制約を無視する</p>
+            <p>2点の制約を使うには、<i>Constraints</i>(<i>i</i>).TYPE = <i>Constraints</i>(<i>i</i> + 1).TYPEである必要があります。</p>
+            <h4><i>Constraints</i>(<i>i</i>).TYPE <i>i</i>番目の制約</h4>
+            <p class="indent">
+                <img src="../img/e9da6394cfb802e7.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/9064de12d67547df.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/d2cd94e8b598d2af.jpg" alt="">
+            </p>
+            <p class="indent">
+                <img src="../img/6464d5e564e70f7a.jpg" alt="">
+            </p>
+            <h3 class="Argument">Nhard (optional)</h3>
+            <p>「ハード」な制約に関係する制約の要素の数。0 ≤ <i>Nhard</i> ≤ (SIZE (<i>Constraints</i>(1))であることに注意してください。デフォルトの<i>Nhard</i> = 0では常に当てはめが得られ、<i>Nhard</i> = (SIZE (<i>Constraints</i>(1))に設定すると、すべての制約を満たすことが強制されます。</p>
+            <p>「ハード」な制約は満たす必要があり、満たさない場合、関数は失敗を通知します。「ソフト」な制約は満たす必要はありませんが、満たそうとします。制約は、最も重要な制約を最初にして、優先順位の順に並べる必要があります。したがって、すべての「ハード」な制約は「ソフト」な制約より前に置く必要があります。「ソフト」な制約の中に実行不可能なものが見つかった場合、関数は、できるだけ多くの「ソフト」な制約を順に満たします。デフォルト値は0です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="KNOTS"></a>KNOTS (optional)</h3>
+            <p>スプラインの計算に使うノットの配列を指定します。デフォルト: 等間隔のノット。</p>
+            <h3 class="Keyword"><a name="ORDER"></a>ORDER (optional)</h3>
+            <p>スプラインの次数を指定します。デフォルト: 4（つまり3次スプライン）。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>使う重みを含む配列。デフォルト: すべての重みが1。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONLSQ.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CONLSQ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONLSQ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

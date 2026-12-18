@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CONT_TABLE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CONT_TABLE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CONT_TABLE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_CONT_TABLE</h1>
+            <p>IMSL_CONT_TABLEプロシージャは、一般的な連続分布から擬似乱数を生成するための表を設定します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CONT_TABLEは、<a href="imsl_rand_gen_cont.html">IMSL_RAND_GEN_CONT</a>が連続分布から擬似乱数を生成するのに使える表を設定します。分布は、その累積分布関数で指定します。累積分布関数は、tableに表の形式で指定するか、引数<i>F</i>で指定できます。手法の説明は、<a href="imsl_rand_gen_cont.html">IMSL_RAND_GEN_CONT</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、IMSL_RAND_GEN_CONTを使って、ベータ分布の擬似乱数を生成するための表を設定します。この分布のCDFは、ルーチン<a href="imsl_betacdf.html">IMSL_BETACDF</a>で計算します。表には、CDFを評価して補間に使う100個の点が入ります。この例の計算中に、2つの警告が発行されることに注意してください。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION cdf, x</p>
+            <p class="Code">return, IMSL_BETACDF(x, 3., 2.)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">iopt = 0</p>
+            <p class="Code">ndata = 100;</p>
+            <p class="Code">table = FLTARR(100, 5)</p>
+            <p class="Code">x = 0.0;</p>
+            <p class="Code">table(*,0) = FINDGEN(100)/100.</p>
+            <p class="Code">IMSL_CONT_TABLE, 'cdf', iopt, ndata, table</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">r = IMSL_RAND_GEN_CONT(5, table)</p>
+            <p class="Code">PM, r</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.92079391</p>
+            <p class="Code">0.46412855</p>
+            <p class="Code">0.76678398</p>
+            <p class="Code">0.65357975</p>
+            <p class="Code">0.81706959</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_CONT_TABLE, ( <i>F</i>, <i>Iopt</i>, <i>Ndata</i>, <i>Table</i> [, /<a href="#DOUBLE">DOUBLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>累積分布関数を計算する、ユーザが指定する関数を指定するスカラの文字列。関数への引数は、分布関数を評価する点です。</p>
+            <h3 class="Argument">Iopt</h3>
+            <p>IMSL_CONT_TABLEを呼び出す前に、tableをどこまで初期化したかを示す指示子。</p>
+            <ul>
+                <li>0: IMSL_CONT_TABLEは、tableの最後の4列を埋めます。tableの1列目には、CDFを評価する点を入力します。これらは昇順である必要があります。</li>
+                <li>1: IMSL_CONT_TABLEは、tableの最後の3列を埋めます。指定した関数fは使われず、ダミーの関数でもかまいません。代わりに、tableの最初の2列で累積分布関数を指定します。（1列目の）横座標は昇順である必要があり、関数は狭義単調増加である必要があります。</li>
+            </ul>
+            <h3 class="Argument">Ndata</h3>
+            <p>補間のためにCDFを評価する点の数。<i>Ndata</i>は4以上である必要があります。</p>
+            <h3 class="Argument">Table</h3>
+            <p>累積分布関数の補間に使う、<i>Ndata</i> × 5の表。tableの1列目には累積分布関数の横座標が昇順で、2列目にはCDFの値（狭義単調増加である必要があります）が入り、残りの列には補間に使う値が入ります。tableの最初の行は分布の台の左端に、最後の行は台の右端に対応します。つまり、table (0, 1) = 0.0、table(ndata – 1, 1) = 1.0です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_betacdf.html">IMSL_BETACDF</a>, <a href="imsl_rand_gen_cont.html">IMSL_RAND_GEN_CONT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONT_TABLE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CONT_TABLE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CONT_TABLE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

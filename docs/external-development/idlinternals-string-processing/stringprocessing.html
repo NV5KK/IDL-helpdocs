@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字列の処理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - String Processing/StringProcessing.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/StringProcessing.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>文字列の処理</h1>
+            <p><b>IDL_STRING</b>ディスクリプタの処理を簡単にする関数がいくつかあります。文字列を自分で管理する代わりにこれらの関数を使うと、よくある誤りの原因をなくせます。</p>
+            <p>この節には、次のトピックがあります。</p>
+            <ul>
+                <li><a href="#Accessin">IDL_STRINGの値へのアクセス</a></li>
+                <li><a href="#Copying">文字列のコピー - IDL_StrDup()</a></li>
+                <li><a href="#Deleting">文字列の削除 - IDL_StrDelete()</a></li>
+                <li><a href="#Setting">IDL_STRINGの値の設定 - IDL_StrStore()</a></li>
+                <li><a href="#Obtainin">指定した長さの文字列の取得 - IDL_StrEnsureLength()</a></li>
+            </ul>
+            <h2><a name="Accessin"></a>IDL_STRINGの値へのアクセス</h2>
+            <p>null文字列の場合（つまり、<b>slen</b>が0の場合）、<b>IDL_STRING</b>構造体のsフィールドには有効な文字列のポインタが入っていないことを理解しておくことが重要です。IDLのクラッシュの原因になりうるよくある誤りを、次のコードの断片で示します。</p>
+            <p class="Code">void print_str(IDL_STRING *s)</p>
+            <p class="Code">{</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;printf("%s", s-&gt;s);</p>
+            <p class="Code">}</p>
+            <p>このコードの問題は、引数sがNULL文字列を表す場合を考慮していないことです。このコードの正しい書き方は、次のとおりです。</p>
+            <p class="Code">void print str(IDL_STRING *s)</p>
+            <p class="Code">{</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;printf("%s", IDL_STRING_STR(s));</p>
+            <p class="Code">}</p>
+            <p>マクロ<b>IDL_STRING_STR</b>は、<b>IDL_STRING</b>構造体へのポインタを引数として受け取ります。文字列がnullの場合は長さ0のnull終端の文字列へのポインタを返し、そうでない場合は構造体の文字列のポインタを返します。このマクロを一貫して使うと、文字列に関する最もよくある種類の誤りを避けられます。</p>
+            <p>IDLのシステムルーチンでは、名前を指定する引数を受け付けることがよくあります。このような引数は、スカラの文字列か、要素が1つの文字列の配列である必要があります。このような引数を正しく処理するには、文字列以外の型や複数の要素を持つ配列を除外し、文字列のディスクリプタを見つけ、<b>IDL_STRING_STR()</b>マクロを使って、使えるNULL終端のCの文字列を取り出す必要があります。この目的には、<b>IDL_VarGetString()</b>を使います。この関数は、エラーの確認をすべてまとめて行い、常にNULL終端のCの文字列へのポインタを返します。それができない場合は、<b>IDL_Message()</b>関数で適切な<b>IDL_MSG_LONGJMP</b>のエラーをスローします。</p>
+            <p class="Code">char *IDL_VarGetString(IDL_VPTR v)</p>
+            <p>ここで、</p>
+            <h3>v</h3>
+            <p>文字列の値を取得する変数。</p>
+            <h2><a name="Copying"></a>文字列のコピー - IDL_StrDup()</h2>
+            <p>ある文字列を別の文字列にコピーする必要はよくあります。例えば、2つの文字列のディスクリプタ<b>s_src</b>と<b>s_dst</b>があり、<b>s_dst</b>には不定の値が入っているとします。<b>s_src</b>の内容を<b>s_dst</b>にコピーすれば、ほぼ十分です。これが完全には正しくないのは、両方のディスクリプタが同じ文字列へのポインタを持つことになるためです。このエイリアスは、奇妙な影響を引き起こすことがあり、2つのディスクリプタの一方を解放した後でもう一方の文字列にアクセスすると、IDLがクラッシュすることさえあります。</p>
+            <p><b>IDL_StrDup()</b>は、文字列の2つ目のコピーのためにメモリを割り当て、ディスクリプタの文字列のポインタを新しいコピーへのポインタに置き換えることで、この問題に対処します。当然、文字列のディスクリプタがNULL文字列のものであれば、何も行いません。</p>
+            <p class="Code">void IDL_StrDup(IDL_STRING *str, IDL_MEMINT n)</p>
+            <p>ここで、</p>
+            <h3>str</h3>
+            <p>文字列を複製する必要がある、1つ以上の<b>IDL_STRING</b>ディスクリプタへのポインタ。</p>
+            <h3>n</h3>
+            <p>ディスクリプタの数。文字列をコピーする正しい方法は、次のとおりです。</p>
+            <p class="Code">s_dst = s_src;	/* Copy the descriptor */ </p>
+            <p class="Code">IDL_StrDup(&amp;s_dst, 1L);	/* Duplicate the string */</p>
+            <h2><a name="Deleting"></a>文字列の削除 - IDL_StrDelete()</h2>
+            <p><b>IDL_STRING</b>を破棄または再利用する前に、それが使っている可能性のある動的メモリを解放することが重要です。文字列を削除するには、<b>IDL_StrDelete()</b>関数を使います。</p>
+            <p class="Code">void IDL_StrDelete(IDL_STRING *str, IDL_MEMINT n)</p>
+            <p>ここで、</p>
+            <h3>str</h3>
+            <p>内容を解放する必要がある、1つ以上の<b>IDL_STRING</b>ディスクリプタへのポインタ。</p>
+            <h3>n</h3>
+            <p>ディスクリプタの数。</p>
+            <p><b>IDL_StrDelete()</b>は、<b>IDL_STRING</b>が使っているすべての動的メモリを削除します。これを行った後は、ディスクリプタには不定の値が入っているので、その内容を使わないでください。</p>
+            <p><b>IDL_Deltmp()</b>関数は、<b>IDL_TYP_STRING</b>型の一時変数を返すときに<b>IDL_StrDelete()</b>を自動的に呼び出すので、この場合に<b>IDL_StrDelete()</b>を明示的に呼び出す必要はなく、呼び出すべきでもありません。</p>
+            <h2><a name="Setting"></a>IDL_STRINGの値の設定 - IDL_StrStore()</h2>
+            <p>null終端のCの文字列を<b>IDL_STRING</b>ディスクリプタに格納するには、<b>IDL_StrStore()</b>関数を使います。</p>
+            <p class="Code">void IDL_StrStore(IDL_STRING *s, char *fs)</p>
+            <p>ここで、</p>
+            <h3>s</h3>
+            <p><b>IDL_STRING</b>ディスクリプタへのポインタ。このディスクリプタには不定の値が入っていると見なされるので、そうでない場合は、先にこのディスクリプタに対して<b>IDL_StrDelete()</b>を呼び出してください。</p>
+            <h3>fs</h3>
+            <p>sにコピーするnull終端の文字列へのポインタ。</p>
+            <p><b>IDL_StrStore()</b>は、文字列の値を<b>IDL_STRING</b>に入れるのに便利です。この<b>IDL_STRING</b>は<b>VARIABLE</b>の構成要素である必要はないので、この関数は非常に柔軟です。</p>
+            <p>指定した値を持つ、<b>IDL_TYP_STRING</b>型の一時的なスカラの<b>VARIABLE</b>が必要になることはよくあります。関数<b>IDL_StrToSTRING()</b>は、この必要を満たします。</p>
+            <p class="Code">IDL_VPTR IDL_StrToSTRING(char *s)</p>
+            <p>ここで、</p>
+            <h3>s</h3>
+            <p>結果の一時変数にコピーするnull終端の文字列へのポインタ。</p>
+            <h2><a name="Obtainin"></a>指定した長さの文字列の取得 - IDL_StrEnsureLength()</h2>
+            <p><b>IDL_STRING</b>ディスクリプタの文字列が特定の長さを持つようにする必要がある場合があります。その場合は、<b>IDL_StrEnsureLength()</b>関数を使えます。</p>
+            <p class="Code">void IDL_StrEnsureLength(IDL_STRING *s, int n)</p>
+            <p>ここで、</p>
+            <h3>s</h3>
+            <p>長さを確認する<b>IDL_STRING</b>へのポインタ。</p>
+            <h3>n</h3>
+            <p>終端のNULL文字を含めずに、文字列が保持できる必要がある文字の数。</p>
+            <p>渡された<b>IDL_STRING</b>に、指定した数の文字を入れる領域がすでにある場合、再割り当ては行われません。そうでない場合は、既存の文字列が解放され、十分な長さの新しい文字列が割り当てられます。どちらの場合も、<b>IDL_STRING</b>のslenフィールドは、要求した長さに設定されます。</p>
+            <p>新しい動的な文字列が割り当てられた場合、<b>IDL_StrEnsureLength()</b>は指定したサイズのメモリを割り当てるだけで、値をコピーしないので、その文字列には不定の値が入っています。そのため、呼び出し元のルーチンで、新しい動的な文字列にnull終端の文字列をコピーする必要があります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/StringProcessing.html">https://www.nv5geospatialsoftware.com/docs/StringProcessing.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/StringProcessing.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

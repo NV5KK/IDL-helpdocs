@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIXのタイマのブロック | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Timers/BlockingUnixTimers.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BlockingUnixTimers.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>UNIXのタイマのブロック</h1>
+            <p>UNIXのオペレーティングシステムでは、（タイマの管理に使う）<b>SIGALRM</b>などのシグナルが送られると、システムコールが中断されることがあります。その場合、システムコールは<b>-1</b>のステータスを返し、グローバル変数<b>errno</b>は値<b>EINTR</b>に設定されます。この結果を確認し、それが起きたらシステムコールを再開するのは、呼び出し元の責任です。</p>
+            <p>システムコールを直接行う場合は、この場合に対処するのは簡単ですが、作者が割り込みは起きないと想定したために、この可能性に対して適切にコーディングされていないライブラリ（libcなど、システムが提供するものも含む）で問題が表面化することがあります。このようなライブラリについてエンドユーザができることは、これらのクリティカルセクションの間にシグナルが発生しないようにする手段を取ることくらいしかありません。</p>
+            <p>IDLのタイマのモジュールを使って非同期のイベントを送っている場合、<b>SIGALRM</b>の送信がこの種のライブラリのコードに干渉するのは避けられません。UNIXでは、タイマのシグナルの送信を一時停止するために<b>IDL_TimerBlock()</b>関数を使えます。これを使うと、タイマが作動しない時間の窓を作れます。タイマが永久に止まったままにならないように、このルーチンは常に対で呼び出してください。クリティカルな領域で（<b>IDL_MSG_LONGJMP</b>アクションコードを指定した<b>IDL_Message()</b>の呼び出しなどによる）<b>longjmp()</b>が起きないようにすることが重要です。また、この関数は再入可能ではありません。</p>
+            <p>タイマの送信をブロックすると、送信されないように、UNIXの<b>SIGALRM</b>シグナルがマスクされます。この時間の窓の間にタイマが作動した場合、シグナルはタイマのブロックが解除されるまで送られません。その時点で、タイマのモジュールは、1つの実際のUNIXのタイマの管理を再開します。その間、タイマの要求のキューへの登録と処理は、任意に遅延されます。</p>
+            <p>タイマを過度にブロックすると、タイマの性能が低下することがあるので、必要な場合にだけ、コードのできるだけ小さなクリティカルセクションで行ってください。シグナルのブロックと解除にはUNIXのカーネルとの間のコンテキストスイッチが必要で、計算のコストが比較的高い操作です。そのため、クリティカルなライブラリの呼び出しのたびにブロックと解除を行うよりも、コードのより長い部分をブロックするほうがよいでしょう。</p>
+            <p>この問題の影響は、UNIXのプラットフォームによって異なります。シグナルをブロックするかどうかは、経験に基づいて判断してください。</p>
+            <p class="Code">void IDL_TimerBlock(stop)</p>
+            <p>ここで、</p>
+            <h3>stop</h3>
+            <p>タイマを一時停止する場合はTRUE、再開する場合はFALSE。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BlockingUnixTimers.html">https://www.nv5geospatialsoftware.com/docs/BlockingUnixTimers.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BlockingUnixTimers.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

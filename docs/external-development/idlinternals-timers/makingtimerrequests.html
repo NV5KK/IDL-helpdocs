@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>タイマの要求 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Timers/MakingTimerRequests.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MakingTimerRequests.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>タイマの要求</h1>
+            <p><b>IDL_TimerSet()</b>関数は、タイマの要求を登録します。IDLのタイマの要求は、1回だけ作動するタイマです。タイマを繰り返し作動させるには、コールバック関数が呼び出されるたびに新しい要求を行い、次のタイマを設定する必要があります。</p>
+            <p class="Code">void IDL_TimerSet(length, callback, from_callback, context)</p>
+            <p>ここで、</p>
+            <h3>length</h3>
+            <p>アラームを発行するまでの遅延時間（マイクロ秒）。システムのほかの活動、タイマの管理にかかるオーバーヘッド、オペレーティングシステムがリアルタイムでないことなどにより、タイマの実際の時間が要求より長くなることがあります。</p>
+            <h3>callback</h3>
+            <p>UNIXの場合：</p>
+            <ul>
+                <li><b>callback</b>がNULLでない場合、タイマの要求はキューに入れられ、<b>IDL_TimerSet()</b>はすぐに戻ります。アラームの時刻になると、<b>callback</b>が指す関数が呼び出されます。</li>
+                <li><b>callback</b>がNULLの場合（かつ<b>from_callback</b>でない場合）、要求はキューに入れられ、<b>IDL_TimerSet()</b>は要求した時間が経過するまでブロックします。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>呼び出されたとき、コールバック関数はシグナルのスコープで実行されます。つまり、プログラムのほかの部分とは非同期に実行されるシグナルハンドラから呼び出されています。シグナルのスコープで実行されるコードでできることには、大きな制限があります。ほとんどの一般的なCライブラリの関数（printf()など）は使えません。詳しくは、UNIXのプログラミングの本やシステムのドキュメントを参照してください。</p>
+            <p>Windowsでは、<b>callback</b>は常にNULLにします。これらのプラットフォームでは、<b>IDL_TimerSet()</b>はブロックしないタイマをサポートしていません。</p>
+            <h3>from_callback</h3>
+            <p>この呼び出しが、以前に<b>IDL_TimerSet()</b>の呼び出しで設定したコールバック関数からのものである場合は、この引数をTRUEに設定します。最初の呼び出しの場合は、FALSEに設定します。つまり、この引数をTRUEにするのは、タイマのコールバックの中から<b>IDL_TimerSet()</b>を呼び出す場合だけです。</p>
+            <h3>context</h3>
+            <p>この引数は、タイマの要求を一意に識別する不透明なIDLのデータタイプ、<b>IDL_TIMER_CONTEXT</b>型の変数へのポインタです。最上位の要求の場合（<b>from_callback</b>がFALSEの場合）、指すコンテキストには、要求を識別する一意の値が代入されます。</p>
+            <p>同じタイマで別の要求を行うために、タイマのコールバックの中から要求する場合、指すコンテキストには、前の要求の値が入っている必要があります。</p>
+            <p><b>context</b>がNULLの場合、コンテキストの値は返されません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同じコールバックを使って複数の要求をキューに入れるのは誤りです。結果は未定義です。</p>
+            <p>タイマのモジュールが適切に機能するには、要求する時間が、呼び出される関数の実行時間に比べて十分に長い必要があります。非常に短い要求を繰り返しキューに入れ直すと、ほかの要求が処理されなくなります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MakingTimerRequests.html">https://www.nv5geospatialsoftware.com/docs/MakingTimerRequests.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MakingTimerRequests.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エラーメッセージの発行 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Error Handling/IssuingErrorMessages.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IssuingErrorMessages.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>エラーメッセージの発行</h1>
+            <p>エラーは、次のいずれかの関数を使って報告します。</p>
+            <ul>
+                <li><b>IDL_Message()</b></li>
+                <li><b>IDL_MessageFromBlock()</b></li>
+                <li><b>IDL_MessageSyscode()</b></li>
+                <li><b>IDL_MessageSyscodeFromBlock()</b></li>
+            </ul>
+            <p>これらの関数は、標準Cライブラリの<b>printf()</b>関数をモデルにしています。これらは実際には同じ関数で、違いは、どのメッセージブロックからエラーを発行するか（<b>FromBlock</b>の版ではブロックを指定できます）と、IDLのエラーに伴う可能性のあるシステムのエラーの報告（Syscodeの版ではシステムのエラーを指定できます）です。IDLのドキュメントでは、<b>IDL_Message()</b>と書いていることがよくあります。これは、これら4つの関数のいずれかを総称して指していると理解してください。</p>
+            <p class="Code">void IDL_Message(int code, int action, ...)</p>
+            <p class="Code">void IDL_MessageFromBlock(IDL_MSG_BLOCK block,int code, int action, ...)</p>
+            <p class="Code">void IDL_MessageSyscode(int code, IDL_MSG_SYSCODE_T syscode_type, int syscode, int action, ...)</p>
+            <p class="Code">void IDL_MessageSyscodeFromBlock(IDL_MSG_BLOCK block, int code, IDL_MSG_SYSCODE_T syscode_type, int syscode, int action, ...)</p>
+            <h2 class="API">引数</h2>
+            <h3>block</h3>
+            <p>エラーを発行するIDLのメッセージブロックへのポインタ。blockがNULLポインタの場合は、デフォルトのIDLのコアのブロック（<b>IDL_MBLK_CORE</b>）が使われます。</p>
+            <h3>code</h3>
+            <p>発行するエラーメッセージに関連付けられたエラーコード。デフォルトのIDLのコアのブロック（<b>IDL_MBLK_CORE</b>）には、IDLにシステムルーチンを追加するプログラマが使えるエラーコードが2つあります。これらのコードの使い方は、後で説明します。後の<a href="#Error">「エラーコード」</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのシステムルーチンに関わる本格的な開発では、コードを動的ロード可能モジュール（DLM）としてパッケージ化し、コアのブロックのGENERICのメッセージを使う代わりに、DLMでエラーを入れるメッセージブロックを定義することをお勧めします。</p>
+            <h3>syscode_type</h3>
+            <p><b>IDL_Message()</b>は、常に、IDLから見た問題を説明する1行のエラーメッセージを発行します。しかし、多くの場合、エラーにはその根底にあるシステム上の理由もあり、何が問題だったかをユーザに完全に伝えるには、それも表示する必要があります。例えば、IDLから見た問題は「Unable to open file」でも、根底にあるシステム上のエラーの理由は「no such directory」ということがあります。<b>IDL_MessageSyscode()</b>の関数を使うと、関連するシステムのエラーコードを含め、出力の2行目としてIDLのメッセージに組み込めます。指定できるシステムのエラーコードには、いくつかの異なるタイプがあります。<b>syscode_type</b>引数は、どのタイプのシステムのエラーがあるかを<b>IDL_MessageSyscode()</b>に伝えるのに使います。</p>
+            <h4>IDL_MSG_SYSCODE_NONE</h4>
+            <p>システムのエラーがないことを示します。この場合、<b>syscode</b>引数は無視され、<b>IDL_MessageSyscode()</b>は機能的に<b>IDL_Message()</b>と同じです。</p>
+            <h4>IDL_MSG_SYSCODE_ERRNO</h4>
+            <p>UNIXのオペレーティングシステムは、システムレベルのエラーを伝えるのに、システムが提供する<b>errno</b>という名前のグローバル変数を使います。システム関数の呼び出しが失敗すると、-1の値を返し、失敗の理由を示すエラーコードを<b>errno</b>に入れます。標準Cライブラリが提供するものなど、ほかの関数は<b>errno</b>を設定しません。どの関数が<b>errno</b>を設定し、どの関数が設定しないか、またその値の解釈の規則は、システムのドキュメント（manページ）で説明されています。</p>
+            <p><b>IDL_MSG_SYSCODE_ERRNO</b>を指定するのは、対象のプラットフォームでerrnoを設定するとドキュメントに書かれている関数が失敗した結果として<b>IDL_MessageSyscode()</b>を呼び出す場合だけにしてください。そうでない場合、<b>errno</b>に無関係な不定の値が入っていて、誤ったエラーメッセージになることがあります。<b>IDL_MSG_SYSCODE_ERRNO</b>を指定する場合は、errnoの現在の値を<b>IDL_MessageSyscode()</b>のsyscode引数として渡してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Microsoft Windowsのオペレーティングシステムには、Cのプログラマの期待との互換性のために<b>errno</b>がありますが、通常は設定されません。このオペレーティングシステムでは、<b>IDL_MSG_SYSCODE_ERRNO</b>を指定しても効果がない場合があります。</p>
+            <h4>IDL_MSG_SYSCODE_WIN（Microsoft Windowsのみ）</h4>
+            <p>Microsoft Windowsのシステムのエラーコード。<b>IDL_MessageSyscode()</b>の<b>syscode</b>引数に渡す値は、Windowsの<b>GetLastError()</b>システム関数が返すシステムのエラーコードにします。</p>
+            <h4>IDL_MSG_SYSCODE_WINSOCK（Microsoft Windowsのみ）</h4>
+            <p>Microsoft Windowsのwinsockのエラーコード。<b>IDL_MessageSyscode()</b>の<b>syscode</b>引数に渡す値は、Windowsの<b>WSAGetLastError()</b>システム関数が返すシステムのエラーコードにします。</p>
+            <h3>syscode</h3>
+            <p>報告するシステムのエラーコードの値。値が0の場合や、<b>syscode_type</b>が<b>IDL_MSG_SYSCODE_NONE</b>の場合、この引数は無視されます。それ以外の場合は、<b>syscode_type</b>で指定したタイプのエラーコードとして解釈され、指定したシステムのエラーのテキストが、IDLのメッセージとともに別の2行目に出力されます。</p>
+            <h3>action</h3>
+            <p><b>IDL_Message()</b>は、エラーメッセージを発行した後、さまざまな動作を行えます。行う動作は、action引数で指定します。</p>
+            <h4>IDL_MSG_RET</h4>
+            <p>エラーメッセージを発行した後、<b>IDL_Message()</b>を呼び出し元に戻らせるには、この引数を使います。この場合、呼び出し元のルーチンは、適切に判断して、処理を続けるかインタープリタに戻るかを選べます。</p>
+            <h4>IDL_MSG_INFO</h4>
+            <p>エラーではなく、情報を伝えるためのメッセージを発行するには、この引数を使います。メッセージが出力され、<b>IDL_Message()</b>は呼び出し元に戻ります。通常、<b>IDL_Message()</b>はIDLの<a href="../../creating-idl-programs/appendices/error_handling_system_va.html#ERROR_STATE">!ERROR_STATE</a>システム変数の値を設定しますが、この場合は設定しません。</p>
+            <h4>IDL_MSG_EXIT</h4>
+            <p>メッセージを発行した後、IDLのプロセスを終了させるには、この引数を使います。このコードは、システム関数やプロシージャでは決して使わないでください。システムのほかの部分で使うためのものです。</p>
+            <h4>IDL_MSG_LONGJMP</h4>
+            <p>メッセージを発行した後、<b>IDL_Message()</b>から直接インタープリタに戻らせるには、この引数を使います。この場合、<b>IDL_Message()</b>は呼び出し元に戻りません。結果の<b>longjmp()</b>の呼び出しが無効になるため、IDLのインタープリタから呼び出されないコードでこのアクションコードを使うとエラーになります。</p>
+            <h4>IDL_MSG_IO_LONGJMP</h4>
+            <p>このアクションコードは、入出力のエラーに対して発行される点を除き、<b>IDL_MSG_LONGJMP</b>とまったく同じです。このコードは、入出力のモジュールでだけ使います。ユーザが書くシステムルーチンでは既存の入出力のルーチンを使うので、このアクションを使う必要はありません。</p>
+            <h3>修飾コード</h3>
+            <p>さらに、次の修飾コードをアクションコードとORで組み合わせられます。これらのコードは、<b>IDL_Message()</b>の通常の動作を変更します。</p>
+            <h4>IDL_MSG_ATTR_NOPRINT</h4>
+            <p>エラーメッセージの出力を抑止しますが、それ以外はすべて通常どおりに行います。</p>
+            <h4>IDL_MSG_ATTR_MORE</h4>
+            <p>出力の表示に、UNIXのmoreコマンドのようなページングを使います。このオプションは主にIDLのコンパイラが使うためのもので、システムルーチンの作者にはあまり関係ありません。</p>
+            <h4>IDL_MSG_ATTR_NOPREFIX</h4>
+            <p>通常、<b>IDL_Message()</b>は、IDLの<a href="../../creating-idl-programs/appendices/error_handling_system_va.html#!MSG_PREFIX">!MSG_PREFIX</a>システム変数に含まれる文字列を出力のメッセージの先頭に付けます。<b>IDL_MSG_ATTR_NOPREFIX</b>は、この接頭辞の文字列を抑止します。</p>
+            <h4>IDL_MSG_ATTR_QUIET</h4>
+            <p><b>IDL_MSG_INFO</b>アクションを指定し、このビットマスクを含めていて、IDLのユーザがIDLの<a href="../../creating-idl-programs/appendices/idl_environment_system_v.html#sysvars_272074529_997106">!QUIET</a>システム変数を設定している場合、<b>IDL_Message()</b>はメッセージを発行せずに戻ります。</p>
+            <h4>IDL_MSG_ATTR_NOTRACE</h4>
+            <p>エラーメッセージのトレースバックの部分を抑止するには、このコードを設定します。</p>
+            <h4>IDL_MSG_ATTR_BELL</h4>
+            <p>メッセージを出力するときにベルを鳴らすには、このコードを設定します。</p>
+            <p>&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メッセージのフォーマット文字列は、エラーメッセージに使うフォーマット文字列を指定します。このフォーマット文字列は、標準Cライブラリの<b>printf()</b>関数で使うものとまったく同じです。<b>action</b>の後の引数は、すべてこのフォーマット文字列の引数として扱われます。</p>
+            <h2><a name="Error"></a>エラーコード</h2>
+            <p>前に述べたように、2つのエラーコードが、システムルーチンの作者が使うために予約されています。次のものです。</p>
+            <h4>IDL_M_GENERIC</h4>
+            <p>このメッセージコードは、「%s」のフォーマット文字列を指定します。<b>action</b>の後の最初の引数は、フォーマット文字列に置き換えて入れるnull終端の文字列として扱われます。例えば、次のCのステートメントでは、</p>
+            <p class="Code">IDL_Message(IDL_M_GENERIC, IDL_MSG_LONGJMP, "Error! Help!")</p>
+            <p>IDLは現在のルーチンを中止し、次のメッセージを発行します。</p>
+            <p class="Code">% Error! Help!</p>
+            <h4>IDL_M_NAMED_GENERIC</h4>
+            <p>このメッセージコードは、エラーの文字列の前にシステムルーチンの名前を出力する点を除き、上のものとまったく同じです。例えば、ルーチンの名前がMY_PROCだとすると、次のCのステートメントでは、</p>
+            <p class="Code">IDL_Message(IDL_M_NAMED_GENERIC, IDL_MSG_LONGJMP, "Error! Help!")</p>
+            <p>IDLは現在のルーチンを中断し、次のメッセージを発行します。</p>
+            <p class="Code">% MY PROC: Error! Help!</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IssuingErrorMessages.html">https://www.nv5geospatialsoftware.com/docs/IssuingErrorMessages.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IssuingErrorMessages.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

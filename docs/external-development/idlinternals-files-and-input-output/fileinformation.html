@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ファイルの情報 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Files and Input Output/FileInformation.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FileInformation.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ファイルの情報</h1>
+            <p>IDLはファイルテーブルを管理していて、<b>IDL_FileOpen()</b>で開いた各ファイルのファイルディスクリプタをそこに保持しています。このテーブルのインデックスは、ファイルの論理ユニット番号（LUN）です。これは、IDLのユーザが使うLUNと同じです。</p>
+            <p>ファイルの情報を取得するには、<b>IDL_FileStat()</b>関数を使います。</p>
+            <h2 class="API">IDL_FileStat()</h2>
+            <p class="Code">void IDL_FileStat(int unit, IDL_FILE_STAT *stat_blk)</p>
+            <h3>unit</h3>
+            <p>確認するファイルユニットの論理ユニット番号（LUN）。この関数は、開いていることが分かっているファイルユニットに対してだけ呼び出してください。</p>
+            <h3>stat_blk</h3>
+            <p>ファイルの情報を入れる<b>IDL_FILE_STAT</b>構造体へのポインタ。返される情報は、ファイルが開いている間だけ有効です。参照するファイルを閉じた後は、<b>IDL_FILE_STAT</b>のフィールドにアクセスしないでください。この構造体の定義は次のとおりです。</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code_Indented">char *name; </p>
+            <p class="Code_Indented">short access;</p>
+            <p class="Code_Indented">IDL_SFILE_FLAGS_T flags;</p>
+            <p class="Code_Indented">FILE *fptr;</p>
+            <p class="Code">} IDL_FILE_STAT;</p>
+            <p>この構造体のフィールドを、次に示します。</p>
+            <h4>name</h4>
+            <p>ファイルを開いたときの名前を含む、null終端の文字列へのポインタ。</p>
+            <h4>access</h4>
+            <p>ファイルに許されているアクセスを表すビットマスク。使えるビットの値は次のとおりです。</p>
+            <ul>
+                <li>IDL_OPEN_R: ファイルは入力用に開かれています。</li>
+                <li>IDL_OPEN_W: ファイルは出力用に開かれています。</li>
+                <li>IDL_OPEN_TRUNC: ファイルは、開くときに切り詰められました。これは、<b>IDL_OPEN_W</b>も設定されていることを意味します。</li>
+                <li>IDL_OPEN_APND: ファイルは、ファイルポインタをファイルのデータの最後のバイトの直後に設定して開かれました（ファイルは追加用に開かれています）。</li>
+            </ul>
+            <h4>flags</h4>
+            <p>ファイルについての特別な情報を示すビットマスク。定義されているビットは次のとおりです。</p>
+            <ul>
+                <li><b>IDL_F_ISATTY</b>: ファイルは端末です。</li>
+                <li><b>IDL_F_ISAGUI</b>: ファイルはグラフィカルユーザインターフェイスです。</li>
+                <li><b>IDL_F_NOCLOSE</b>: CLOSEコマンドは、このファイルを閉じることを拒否します。</li>
+                <li><b>IDL_F_MORE</b>: ファイルが端末の場合、出力はUNIXのmoreコマンドに似たページャを通じて送られます。このページャの詳細はこのドキュメントには含まれていないので、一般には使えません。</li>
+                <li><b>IDL_F_XDR</b>: ファイルは、XDR（eXternal Data Representation）を使って読み書きされます。</li>
+                <li><b>IDL_F_DEL_ON_CLOSE</b>: ファイルは、閉じたときに削除されます。</li>
+                <li><b>IDL_F_SR</b>: ファイルはSAVE/RESTOREのファイルです。</li>
+                <li><b>IDL_F_SWAP_ENDIAN</b>: ファイルのバイト順は、現在のシステムと逆です。</li>
+                <li><b>IDL_F_VAX_FLOAT</b>: バイナリのfloatとdoubleは、VAXのF形式とD形式です。</li>
+                <li><b>IDL_F_COMPRESS</b>: ファイルは、圧縮されたgzip形式です。<b>IDL_F_SR</b>が設定されている（ファイルがSAVE/RESTOREのファイルである）場合、ファイルにはzlibで圧縮されたデータが含まれます。</li>
+                <li><b>IDL_F_UNIX_F77</b>: ファイルは、UNIXのFortran（f77）のコンパイラが書式なしのバイナリのデータに使う形式で読み書きされます。</li>
+                <li><b>IDL_F_PIPE</b>: ファイルは、IDLと、SPAWNプロシージャで作成した子プロセスをつなぐ、双方向のデータの経路です。</li>
+                <li><b>IDL_F_UNIX_RAWIO</b>: ファイルに対してアプリケーションのレベルのバッファリングは行われず、すべてのデータの転送は、処理のためにオペレーティングシステムに直接渡されます（例えば、UNIXではread()とwrite()のシステムコール、MS WindowsではWindowsのシステムレベルのAPI）。オペレーティングシステムがデータをバッファリングすることがあるので、このビットを設定しても、データがすぐにファイルに書き込まれることは保証されないことに注意してください。このビットの値は、以前は<b>IDL_F_UNIX_NOSTDIO</b>と呼ばれていました。<b>IDL_F_UNIX_RAWIO</b>が推奨される形式ですが、どちらの名前もサポートされています。</li>
+                <li><b>IDL_F_UNIX_SPECIAL</b>: ファイルは、パイプなどのUNIXのデバイススペシャルファイルです。SPAWNプロシージャ（<a href="../miscellaneous-edg-topics/usingspawnandpipes.html">SPAWNとパイプの使い方</a>を参照）で開いたものだけでなく、任意のファイルに当てはまる点が、<b>IDL_F_PIPE</b>とは異なります。</li>
+                <li><b>IDL_F_STDIO</b>: ほかに使われる可能性のあるネイティブのOSのAPIの代わりに、Cの標準入出力ライブラリ（stdio）を使って、このファイルの入出力を行います。自分のコードからIDLのファイルにアクセスする場合、外部のコードからstdioのストリームとしてファイルにアクセスするのであれば、このフラグを指定してください。</li>
+                <li><b>IDL_F_SOCKET</b>: ファイルはインターネットのTCP/IPのソケットです。</li>
+            </ul>
+            <h4>fptr</h4>
+            <p>ファイルへのstdioのストリームのファイルポインタ。このフィールドを標準ライブラリの関数で使って、入出力を行えます。このフィールドは常に有効ですが、ファイルがXDRのファイルの場合は使わないでください。これは、flagsフィールドの<b>IDL_F_XDR</b>ビットを調べて確認できます。</p>
+            <p>ファイルが<b>IDL_F_STDIO</b>フラグを指定して開かれていない場合、IDLがファイルの入出力にstdioを使っていないことを反映して、fptrが使えないNULLポインタとして返されることがあります。アプリケーションで有効なfptrにアクセスすることが重要な場合は、<b>IDL_FileOpen</b>の<b>extra_flags</b>引数に<b>IDL_F_STDIO</b>を指定するか、IDLのユーザレベルでファイルを開く場合は<b>OPEN</b>の<b>STDIO</b>キーワードを使ってください。</p>
+            <p><b>IDL_F_STDIO</b>フラグを設定する必要があることに加えて、IDLはstdioのパッケージより上の層で入出力をバッファリングすることに注意してください。IDLのユーザレベルからも書き込んでいるファイルに、コードで直接入出力を行うと、IDLのバッファのために、期待とは異なる順序でデータがファイルに書き込まれることがあります。これを防ぐには、いくつかの方法があります。</p>
+            <ul>
+                <li>IDLのユーザレベルでファイルを開き、BUFSIZEキーワードに-1を指定して、IDLにバッファリングを行わないように指示します。</li>
+                <li>stdioのsetbuf()関数を呼び出して、stdioのバッファリングを無効にします。</li>
+                <li><a href="flushbuffdata.html">バッファリングしたデータのフラッシュ</a>で説明しているように、入出力を行う前に、必ずIDLのバッファをフラッシュします。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FileInformation.html">https://www.nv5geospatialsoftware.com/docs/FileInformation.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FileInformation.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLとシグナル | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - UNIX Signals/IDLandSignals.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLandSignals.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLとシグナル</h1>
+            <p>シグナルは、UNIXのプログラマが直面する難しい課題の1つです。一見単純ですが、いくつかの変種があり、その意味は微妙で、不便で、混同しやすいため、移植性の面で厄介な問題です。これらの問題は、IDLのように複数のスレッドを使うプログラムでシグナルを使うと、さらに大きくなります。IDLは、処理を行うためにシグナルに関して必要なことは何でも行ってきましたが、IDLのシグナルについての前提は、IDLにリンクされたユーザが書いたコードにも影響することがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この説明は、主にUNIXのIDLを対象にしています。Microsoft Windowsでは、これらの問題を解決するのに別の仕組みを使います。</p>
+            <p>UNIXのシグナルに固有の問題と矛盾を、次に簡単に挙げます。より詳しい説明は、W. Richard Stevens著『<i>Advanced Programming in the UNIX Environment</i>』の第10章を参照してください。</p>
+            <ul>
+                <li>POSIXのシグナル（sigaction）は、シグナルを統一して単純にすることを約束していますが、すべてのプラットフォームが完全にサポートしているわけではありません。</li>
+                <li>各シグナルに登録できるシグナルハンドラの関数は1つだけです。つまり、プログラムのある部分がシグナルを使う場合、プログラムの残りの部分はそのシグナルに手を出さないようにする必要があります。</li>
+                <li>もともと異なるUNIXのシステム（AT&amp;T System V、BSD、Posix）で開発されたプログラムの必要を満たすため、ほとんどのUNIXの実装には、シグナルの関数のパッケージが複数あります。通常、1つのプログラムで使えるのは、これらのライブラリの1つだけです。プログラマが、IDL自体が使うものとは異なるライブラリやシグナルのオプションを選ぶコードをIDLにリンクすると、予期しない結果になることがあります。</li>
+                <li>一部のシグナルの数と正確な意味は、バージョンによって異なります。</li>
+                <li>シグナルのブロックの詳細は異なります。</li>
+                <li>System Vのシグナルの実装の中には信頼性の低いものがあり、プロセスで発生したシグナルが失われることがあります。</li>
+                <li>古いSystem Vのシステムの中には、ハンドラを呼び出す前に、処理の動作を<b>SIG_DFL</b>にリセットするものがあります。これにより、2つのシグナルが続けて発生するとプロセスが終了させられる時間の隙間ができます。また、シグナルハンドラは、呼び出されるたびに自身を設定し直す必要があります。</li>
+                <li>ほとんどのプラットフォームでは、シグナルがブロックされている間に複数回発生すると、2回目以降は失われます。つまり、ほとんどのUNIXの実装では、シグナルはキューに入れられません。</li>
+            </ul>
+            <p>これらは、ほとんどのライブラリがシグナルを避け、その使用をプログラマに任せている理由の一部です。しかし、IDLが正しく機能するには、シグナルを使う必要があります。ユーザがシグナルを使いながら自分のコードをIDLにリンクできるように、IDLは、対象のプラットフォームがサポートするシグナルの仕組みの上に構築した、シグナルのAPIを提供しています。IDLのシグナルのAPIには、次の特徴があります。</p>
+            <ul>
+                <li><b>SIGTRAP</b>と<b>SIGFPE</b>の使用を認めません。これらのシグナルは、IDLのために予約されています。</li>
+                <li><b>SIGALRM</b>の使用を認めません。<b>SIGALRM</b>のほとんどの用途は、IDLのタイマのAPIで提供されています。</li>
+                <li>IDLが現在使っていないものを含め、ほかのすべてのシグナルで動作するので、インターフェイスが時間とともに変わることはありません。</li>
+                <li>各シグナルに複数のシグナルハンドラを登録できるので、IDLとほかのコードが同じシグナルを同時に使えます。</li>
+                <li>下層のシステムのシグナルの仕組みに対して、動作が分かっている安定した一貫したインターフェイスを提供することで、シグナルのインターフェイスを統一します。</li>
+                <li>どのシグナルのパッケージをどのように使うかは、IDLが管理します。</li>
+            </ul>
+            <p>これは完璧な解決策ではなく、IDLの必要と、IDLとコードをリンクしたいプログラマの必要の間の妥協です。通常は、IDLのシグナルの抽象化で十分ですが、次の制限があります。</p>
+            <ul>
+                <li>呼び出し元のプログラムは、直接、またはこれらのシグナルを使って目的を達成するライブラリのルーチンを通じて、<b>SIGTRAP</b>や<b>SIGFPE</b>を捕捉しようとしてはなりません。さらに、IDLのシグナルの抽象化では、呼び出し元がこれらのシグナルを捕捉することはできないので、プログラムは例外の処理をIDLに任せる必要があります。</li>
+                <li>呼び出し元は、シグナルのパッケージの選択と、シグナルのいくつかの細かい機能を制御できなくなります。</li>
+                <li>あるシグナルに複数のシグナルハンドラのルーチンがあると、1つのハンドラが、ほかのハンドラに問題を起こすこと（シグナルマスクの変更や<b>longjmp()</b>など）をする可能性が生じます。このような問題を最小限にするため、IDLにリンクしたユーザのコードは、実際のシステムのシグナルのルーチンを呼び出してはならず、シグナルハンドラからlongjmp()で抜けてもなりません。これは通常は認められている手法ですが、IDLのシグナルの状態に深刻な損害を与えます。</li>
+                <li>あるシグナルに複数のシグナルハンドラが登録されている可能性があるので、システムのシグナルの機能を直接使える場合とは異なり、呼び出し元は<b>SIG_IGN</b>や<b>SIG_DFL</b>のシグナルの処理方法を直接使えません。</li>
+            </ul>
+            <p>これらの制限がアプリケーションにとって厳しすぎる場合、そのコードはおそらくIDLと互換性がなく、別のプロセスで実行すべきです。その場合は、IDLを別のプロセスで実行し、RPCなどのプロセス間通信の仕組みを使うことを検討してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLandSignals.html">https://www.nv5geospatialsoftware.com/docs/IDLandSignals.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLandSignals.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLと入出力 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Files and Input Output/IDLandIO.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLandIO.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLと入出力</h1>
+            <p>IDLは、ユーザレベルで豊富な入出力の機能を提供しています。内部では、標準Cライブラリのストリームパッケージ（stdio）に加えて、ネイティブの入出力の機能（UNIXのシステムコールやWindowsのシステムAPI）を使っています。どの機能を使うかは、対象のプラットフォームと、ファイルに要求される機能に基づいて選ばれます。</p>
+            <p>IDLとリンクするほとんどの外部のコード（CALL_EXTERNAL（<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>を参照）、システムルーチンなど）では、次の理由から、入出力を直接行うべきではありません。</p>
+            <ul>
+                <li>IDLの考え方の一部として、入出力はIDLが提供する専用の入出力の機能で処理し、計算のコードはIDLの変数からデータを受け取って同じ方法で結果を返すべきだというものがあります。これにより、コードのユーザは、IDLのコアの入出力の機能がサポートする多くの形式のいずれかでデータを保存する自由と柔軟性が得られ、また、複雑で誤りを起こしやすい入出力のコードを書く必要がなくなります。</li>
+                <li>IDLの入出力の機能を使うと、入出力の動作のプラットフォーム固有の違いに対処するコードを書く必要がなくなります。</li>
+                <li>C以外の言語からの入出力では、多くの場合、プログラムの起動時に、コードより前にランタイムライブラリのサポートのコードを実行しないと入出力を正常に行えません。例えば、Fortranの入出力は、Fortranのランタイムのサブシステムが初期化されていることに依存する場合があります。IDLはCのプログラムなので、このようなほかの言語のライブラリの初期化を行いません。Fortranのシステムについて十分に知っていれば、足りない初期化の呼び出しを補えることもよくありますが、そのような回避策は通常は十分に文書化されておらず、本質的にプラットフォームに固有です。</li>
+            </ul>
+            <p>上の理由から、IDLの内部から使える入出力の機能は最小限で、しかも標準Cのstdioライブラリを明示的に使うファイルに限られます。そのため、アプリケーションでIDLが管理するファイルに直接入出力を行う必要がある場合は、<b>IDL_FileOpen()</b>に<b>IDL_F_STDIO</b>フラグを指定して、標準Cライブラリのストリームパッケージ（stdio）を使う必要があります。標準Cライブラリの入出力のパッケージに関連するほとんどのルーチンは、通常の方法で使えます。</p>
+            <h2 class="API">使ってはならないCライブラリのルーチンと、それに対応するIDLのルーチン</h2>
+            <p>次の表に示すCライブラリのルーチンは使わないでください。代わりに、IDL固有の関数を使ってください。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Cライブラリの関数</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>IDLの関数</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody><tr class="TableStyle-Description-Body-Body1">
+                    <td class="TableStyle-Description-BodyE-Column1-Body1">
+                        <p>fclose()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body1">
+                        <p>IDL_FileClose()（<a href="closefiles.html">IDL_FileClose()によるファイルのクローズ</a>を参照）</p>
+                    </td>
+                </tr>
+                <tr class="TableStyle-Description-Body-Body2">
+                    <td class="TableStyle-Description-BodyE-Column1-Body2">
+                        <p>fdopen()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body2">
+                        <p>IDL_FileOpen()（<a href="openfiles.html">IDL_FileOpen()によるファイルのオープン</a>を参照）</p>
+                    </td>
+                </tr>
+                <tr class="TableStyle-Description-Body-Body1">
+                    <td class="TableStyle-Description-BodyE-Column1-Body1">
+                        <p>feof()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body1">
+                        <p>IDL_FileEOF()（<a href="detecteof.html">IDL_FileEOF()によるファイルの終わりの検出</a>を参照）</p>
+                    </td>
+                </tr>
+                <tr class="TableStyle-Description-Body-Body2">
+                    <td class="TableStyle-Description-BodyE-Column1-Body2">
+                        <p>fflush()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body2">
+                        <p>IDL_FileFlushUnit()（<a href="flushbuffdata.html">バッファリングしたデータのフラッシュ</a>を参照）</p>
+                    </td>
+                </tr>
+                <tr class="TableStyle-Description-Body-Body1">
+                    <td class="TableStyle-Description-BodyE-Column1-Body1">
+                        <p>fopen()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body1">
+                        <p>IDL_FileOpen()（<a href="openfiles.html">IDL_FileOpen()によるファイルのオープン</a>を参照）</p>
+                    </td>
+                </tr>
+                <tr class="TableStyle-Description-Body-Body2">
+                    <td class="TableStyle-Description-BodyE-Column1-Body2">
+                        <p>freopen()</p>
+                    </td>
+                    <td class="TableStyle-Description-BodyD-Column1-Body2">
+                        <p>IDL_FileOpen()（<a href="openfiles.html">IDL_FileOpen()によるファイルのオープン</a>を参照）</p>
+                    </td>
+                </tr>
+            </tbody></table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このように<b>IDL_FileOpen()</b>で開いたファイルにアクセスするには、<b>IDL_FileOpen()</b>のextra_flags引数の一部として<b>IDL_F_STDIO</b>を指定して、stdioと互換性があるようにする必要があります。これを行わないと、コードは期待どおりに実行されません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLandIO.html">https://www.nv5geospatialsoftware.com/docs/IDLandIO.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLandIO.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引数の確認 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Error Handling/CheckingArguments.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CheckingArguments.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>引数の確認</h1>
+            <p>IDLでは、ユーザはシステム関数やプロシージャに、任意の型の引数を任意の数だけ渡せます。IDLは引数の数が有効かどうかを確認しますが、型が有効かどうかはルーチン自身が確認する必要があります。この作業では、ルーチンの<b>argv</b>引数を調べ、各引数のtypeとflagsのフィールドが適切かどうかを確認します。書き込み専用の引数の確認には、<b>IDL_StoreScalar()</b>関数（「Storing Scalar Values」を参照）がとても役立ちます。</p>
+            <p>変数の属性の検査を簡単にするマクロがいくつかあります。これらのマクロは、いずれも1つの引数、つまり対象の引数への<b>VPTR</b>を受け取ります。マクロは、目的の条件を確認し、引数の型が合わない場合は、<b>IDL_MSG_LONGJMP</b>アクションを指定した<b>IDL_Message()</b>関数を使ってインタープリタに戻ります。これらのマクロには、重なっているものや矛盾するものがあります。各引数について、要件を満たす最小の組み合わせを選んでください。これらのマクロの1つを使う例については、「Example: A Complete Numerical Routine Example (FZ_ROOTS2)」を参照してください。</p>
+            <h3>IDL_EXCLUDE_UNDEF</h3>
+            <p>引数は<b>IDL_TYP_UNDEF</b>型であってはなりません。この条件は、通常、引数がルーチンに何らかの入力の情報を提供するためのものである場合に課します。</p>
+            <h3>IDL_EXCLUDE_CONST</h3>
+            <p>引数は定数であってはなりません。ルーチンで引数の値を変更する場合は、この条件を指定します。</p>
+            <h3>IDL_EXCLUDE_EXPR</h3>
+            <p>引数は定数や一時変数であってはなりません（つまり、引数は名前付きの変数である必要があります）。引数で値を返す場合は、この条件を指定します。一時変数はルーチンが完了するとすぐにインタープリタによってスタックから取り除かれ、再利用のために解放されるので、一時変数で値を返しても意味がありません。</p>
+            <p><b>IDL_VarCopy()</b>関数と<b>IDL_StoreScalar()</b>関数は、格納先を自動的に確認し、それが式の場合はエラーを出します。そのため、これらの関数のいずれかを使って引数の変数に新しい値を書き込む場合は、先にこの確認を行う必要はありません。</p>
+            <h3>IDL_EXCLUDE_FILE</h3>
+            <p>引数は、IDLのASSOC関数が返すようなファイルの変数であってはなりません。ほとんどのシステムルーチンでは、ファイルの変数を除外します。ファイルの変数は、既存の少数のルーチンで処理されます。この確認は、構造体の変数も除外する<b>IDL_ENSURE_SIMPLE</b>マクロでも行われます。</p>
+            <h3>IDL_EXCLUDE_STRUCT</h3>
+            <p>引数は構造体であってはなりません。</p>
+            <h3>IDL_EXCLUDE_COMPLEX</h3>
+            <p>引数は<b>IDL_TYP_COMPLEX</b>であってはなりません。</p>
+            <h3>IDL_EXCLUDE_STRING</h3>
+            <p>引数は<b>IDL_TYP_STRING</b>であってはなりません。</p>
+            <h3>IDL_EXCLUDE_SCALAR</h3>
+            <p>引数はスカラであってはなりません。</p>
+            <h3>IDL_ENSURE_ARRAY</h3>
+            <p>引数は配列である必要があります。</p>
+            <h3>IDL_ENSURE_OBJREF</h3>
+            <p>引数はオブジェクト参照のヒープ変数である必要があります。</p>
+            <h3>IDL_ENSURE_PTR</h3>
+            <p>引数はポインタのヒープ変数である必要があります。</p>
+            <h3>IDL_ENSURE_SCALAR</h3>
+            <p>引数はスカラである必要があります。</p>
+            <h3>IDL_ENSURE_STRING</h3>
+            <p>引数は<b>IDL_TYP_STRING</b>である必要があります。</p>
+            <h3>IDL_ENSURE_SIMPLE</h3>
+            <p>引数は、ファイルの変数、構造体の変数、ポインタのヒープ変数、オブジェクト参照のヒープ変数であってはなりません。</p>
+            <h3>IDL_ENSURE_STRUCTURE</h3>
+            <p>引数は<b>IDL_TYP_STRUCT</b>である必要があります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CheckingArguments.html">https://www.nv5geospatialsoftware.com/docs/CheckingArguments.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CheckingArguments.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

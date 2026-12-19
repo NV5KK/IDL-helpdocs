@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メッセージブロック | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Error Handling/MessageBlocks.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/MessageBlocks.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>メッセージブロック</h1>
+            <p>IDLは、メッセージブロックと呼ばれる不透明なデータ構造でメッセージを管理しています。メッセージブロックには、論理的に関連する分野のすべてのメッセージが含まれます。</p>
+            <p>IDLの起動時には、IDLのコア製品で定義されたすべてのメッセージを含む、<b>IDL_MBLK_CORE</b>という名前のブロックだけが定義されています。通常、動的ロード可能モジュール（DLM）は、ロードされたときに、それぞれのエラーメッセージのためのメッセージブロックを定義します（DLMについては、<a href="../adding-system-routines/dlm.html">動的ロード可能モジュール</a>を参照してください）。</p>
+            <p>IDLのメッセージモジュールの関数には、2つの版があることがよくあります。名前がFromBlockで終わるものは、メッセージブロックを明示的に指定する必要があります。FromBlockで終わらない版は、<b>IDL_MBLK_CORE</b>メッセージブロックを使います。</p>
+            <h2>メッセージブロックの定義</h2>
+            <p>メッセージブロックを定義するには、<b>IDL_MSG_DEF</b>構造体の配列を用意する必要があります。</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *name; </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *format;</p>
+            <p class="Code">} IDL_MSG_DEF;</p>
+            <p>ここで、</p>
+            <h3>name</h3>
+            <p>メッセージの名前を指定する文字列。すべてのエラーコードに、一貫した固有の接頭辞を使うことをお勧めします。IDLで定義済みのメッセージコードは、すべて接頭辞<b>IDL_M_</b>で始まります。不要な名前の衝突を避けるため、ブロックに名前を付けるときは、この接頭辞を使わないでください。</p>
+            <h3>format</h3>
+            <p><b>printf(3)</b>形式のフォーマット文字列。printfのフォーマットコードには、拡張が1つあります。フォーマットの最初の2文字が「%N」の場合、このメッセージを発行するときに、IDLは現在実行中のIDLのプロシージャまたは関数の名前（ある場合）と、その後にコロンとスペースを置き換えて入れます。例:</p>
+            <p class="Code">IDL&gt; print, undefined_var</p>
+            <p class="Code">% PRINT: Variable is undefined: UNDEFINED_VAR.</p>
+            <h2>IDL_MessageDefineBlock()</h2>
+            <p>新しいメッセージブロックを定義するには、<b>IDL_MessageDefineBlock()関数</b>を使います。</p>
+            <p class="Code">IDL_MSG_BLOCK IDL_MessageDefineBlock</p>
+            <p class="Code">(char *block_name, int n, IDL_MSG_DEF *defs)</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">block_name</h3>
+            <p>メッセージブロックの名前。任意の文字列を指定できますが、大文字に変換されます。1つの単語を使うことをお勧めします。ほかのアプリケーションで使われそうにない名前を選ぶことが重要です。<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>が定義するブロックは、すべて接頭辞<b>IDL_MBLK_</b>で始まります。不要な混乱を避けるため、ブロックに名前を付けるときは、この接頭辞を使わないでください。</p>
+            <h3 class="Argument">n</h3>
+            <p>defsが指すメッセージの定義の数。</p>
+            <h3 class="Argument">defs</h3>
+            <p>メッセージの定義の構造体の配列。それぞれが、メッセージの名前と<b>printf(3)</b>形式のフォーマット文字列を提供します。この配列が使うメモリは、それが指す文字列も含めて、永続的に割り当てられた読み取り専用の記憶域にある必要があります。IDLはこのメモリをコピーせず、そのまま使います。</p>
+            <p>可能であれば、新しいメッセージブロックが定義され、それへの不透明なポインタが返されます。このポインタは、その後の「FromBlock」のメッセージモジュールの関数の呼び出しに渡して、エラーを発行するメッセージブロックを示すのに使います。メッセージブロックを定義できない場合、この関数はNULLを返します。</p>
+            <p>メッセージの関数には、メッセージブロックのポインタと、発行する特定のメッセージの負のインデックスが必要です。そのため、メッセージコードは0から始まり、負の方向に増えていきます。覚えやすくするため、エラーコードを表すプリプロセッサマクロを定義するのが標準的なやり方です。</p>
+            <h2>例: メッセージブロックの定義</h2>
+            <p>次のコードは、2つのメッセージを含む、TESTMODULEという名前のメッセージブロックを定義します。</p>
+            <p class="Code">static IDL_MSG_DEF msg_arr[] =</p>
+            <p class="Code">{</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;#define M_TM_INPRO 0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;{	"M_TM_INPRO",	"%NThis is from a loadable module procedure."</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;},</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;#define M_TM_INFUN -1</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;{	"M_TM_INFUN",	"%NThis is from a loadable module function."</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;},</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">msg_Block = IDL_MessageDefineBlock("TestModule", $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;sizeof(rosg_arr)/sizeof(rosg_arr[O]), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;rosg_arr);</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/MessageBlocks.html">https://www.nv5geospatialsoftware.com/docs/MessageBlocks.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/MessageBlocks.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

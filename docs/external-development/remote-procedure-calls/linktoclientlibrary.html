@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クライアントライブラリへのリンク | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Remote Procedure Calls/LinkToClientLibrary.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/LinkToClientLibrary.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>クライアントライブラリへのリンク</h1>
+            <p>IDLのRPCの機能を使うには、次のことを行う必要があります。</p>
+            <ul>
+                <li>アプリケーションでファイル<code>idl_rpc.h</code>をインクルードします。</li>
+                <li>クライアントのアプリケーションをコンパイルするときに、インクルードパスに<code>idl_export.h</code>のコピーを置きます。</li>
+                <li>クライアントのアプリケーションを、IDLのクライアントの共有オブジェクトライブラリ（<b>libidl_rpc</b>）にリンクします。</li>
+                <li>クライアントのライブラリを共有オブジェクトとしてリンクする場合は、IDLのクライアントのライブラリを含むディレクトリが含まれるように、<b>LD_LIBRARY_PATH</b>環境変数を設定する必要があります。この変数が正しく設定されていないと、クライアントのプログラムを起動したときに、システムのローダがエラーメッセージを出します。</li>
+            </ul>
+            <p>クライアントのプログラムをコンパイルし、IDLのRPCクライアントのライブラリにリンクするコマンドは、次の形式に従います。</p>
+            <p class="Code">% cc -o example $(PRE_FLAGS) example.o -lidl_rpc</p>
+            <p class="Code">$(POST_FLAGS)</p>
+            <p>ここで、<b>PRE_FLAGS</b>と<b>POST_FLAGS</b>はプラットフォームに依存します。IDLがサポートする各UNIXのオペレーティングシステムに適したフラグは、IDLのメインのディレクトリのexternalサブディレクトリにあるrpcサブディレクトリの、Makefileというファイルに記述されています。</p>
+            <h2>IDLのRPCクライアントのAPIの例</h2>
+            <p>IDLのクライアント側のAPIを使うには、次の一連の手順を実行します。</p>
+            <ol>
+                <li value="1"><b>IDL_RPCInit()</b>を呼び出して、サーバに接続します</li>
+                <li value="2">サーバで操作を行います（変数の取得と設定、IDLのコマンドの実行など）</li>
+                <li value="3"><b>IDL_RPCCleanup()</b>を呼び出して、サーバとの接続を切断します。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ループバックインターフェイスで登録されたRPCサーバにクライアントが接続する必要がある場合は、<b>IDL_RPC_InitWithLoopback</b>関数を呼び出します。</p>
+            <p>次の図に示すコードは、RPCの機能を使ってIDLのリモートセッションを設定するのに使える例です。このCのプログラムは、提供されている共有ライブラリ<b>libidl_rpc</b>にリンクする必要があることに注意してください。このコードは、<code>idldir/external/rpc</code>ディレクトリに<code>example.c</code>として含まれています。</p>
+            <p>&nbsp;</p>
+            <p class="Code">#include "idl_rpc.h" int main()</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">CLIENT *pClient;</p>
+            <p class="Code_Indented">char	cmdBuffer[512];</p>
+            <p class="Code_Indented">int	result;</p>
+            <p class="Code_Indented">/* Connect to the server */</p>
+            <p class="Code_Indented">if( (pClient = IDL_RPCInit(0, (char*)NULL)) == (CLIENT*)NULL){ fprintf(stderr, "Can't register with IDL server\n"); exit(1);</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">/* Start a loop that will read commands and then send them to idl */</p>
+            <p class="Code_Indented">for(;;){</p>
+            <p class="Code_Indented">printf("RMTIDL&gt; "); cmdBuffer[0]='\0'; gets(cmdBuffer);</p>
+            <p class="Code_Indented">if( cmdBuffer[0] == '\n' || cmdBuffer[0] == '\0')</p>
+            <p class="Code_Indented">break;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">result = IDL_RPCExecuteStr(pClient, cmdBuffer);</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">/* Now disconnect from the server and kill it. */</p>
+            <p class="Code_Indented">if(!IDL_RPCCleanup(pClient, 1))</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;fprintf(stderr, "IDL_RPCCleanup: failed\n");</p>
+            <p class="Code_Indented">exit(0);</p>
+            <p class="Code">}</p>
+            <p><a href="#">クライアントライブラリへのリンク</a>で説明するように、お使いのプラットフォームに適したフラグを指定して<code>example.c </code>をコンパイルします。この例をコンパイルしたら、次のコマンドを使って実行します。</p>
+            <p class="Code">% idlrpc</p>
+            <p>次に、別のプロセスで次のようにします。</p>
+            <p class="Code">% example</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/LinkToClientLibrary.html">https://www.nv5geospatialsoftware.com/docs/LinkToClientLibrary.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/LinkToClientLibrary.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パラメータの受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/PassingParameters.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PassingParameters.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>パラメータの受け渡し</h1>
+            <p>IDLは、IDLの移植可能な呼び出し規約を使って、共有ライブラリの中のルーチンを呼び出します。この規約では、ルーチンに2つの引数が渡されます。</p>
+            <p><b>argc</b></p>
+            <p>ルーチンに渡す引数の数</p>
+            <p><b>argv</b></p>
+            <p><b>argc</b>個のメモリポインタの配列。<b>CALL_EXTERNAL</b>に渡す引数の型と、その関数のVALUEキーワードの設定によって、引数のアドレス（参照渡し）か引数の実際の値（値渡し）になります。どの型のデータも参照で渡せますが、値で渡せるデータタイプには、<a href="../../../ref/call_external.html">CALL_EXTERNAL</a>のドキュメントで説明する制限があります。</p>
+            <p>IDLは、コンパイル言語で書かれたほかのプログラムと同じく、実行時に任意の関数の呼び出しを生成できないので、<b>CALL_EXTERNAL</b>の移植可能な規約が必要です。呼び出せるのは、IDLがコンパイルされたときに分かっていたインターフェイスだけです。当然ながら、既存のCの関数のほとんどは、このインターフェイスを使うように書かれていません。そのような関数を呼び出すには、通常、IDLのユーザがグルー関数を書く必要があります。グルー関数の唯一の目的は、移植可能な規約で<b>CALL_EXTERNAL</b>から呼び出され、受け取った引数を、本来の対象の関数にその関数の自然なインターフェイスで渡すことです。<b>CALL_EXTERNAL</b>の<b>AUTO_GLUE</b>キーワードを使うと、ユーザの手を介さずに、このようなグルールーチンを必要に応じて自動的に生成し、コンパイルし、読み込めます。Auto Glueについては、<a href="usingautoglue.html">Auto Glueの使い方</a>で説明しています。<b>AUTO_GLUE</b>によって移植可能な規約が不要になったり使われなくなったりするわけではありませんが、IDLのユーザがそれを明示的に扱う必要はなくなります。最終的に、既存の関数のインターフェイスを、より簡単に、より誤りなく呼び出せるようになります。</p>
+            <p>移植可能な規約で<b>CALL_EXTERNAL</b>から呼び出されるルーチンは、次のようなプロトタイプで定義します。</p>
+            <p class="Code">return_type example(int argc; void *argv[])</p>
+            <p>ここで、return_typeは、<b>CALL_EXTERNAL</b>が返せるデータタイプの1つです。このreturn_typeがIDL_LONGでない場合は、<b>CALL_EXTERNAL</b>の呼び出しでキーワードを使って、結果の実際の型を示す必要があります。</p>
+            <p>パラメータargcは、<b>CALL_EXTERNAL</b>が<b>argv</b>配列で外部のルーチンに渡す引数の数を示し、<b>argv</b>は引数を含む配列です。引数は、値または参照で渡されます。値で渡される引数は、argv配列に直接コピーされます。ただし、スカラの文字列は例外で、null終端の文字列へのポインタがargv[i]に置かれます。配列はすべて参照で渡されます。参照で渡される（デフォルト）スカラの項目は、そのデータへのポインタを<b>argv[i]</b>に置きます。参照で渡される文字列と文字列の配列は、<b>IDL_STRING</b>構造体へのポインタを<b>argv[i]</b>に置きます。この構造体は、次のように定義されています。</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code_Indented">IDL_STRING_SLEN_T slen;	/* Length of string */</p>
+            <p class="Code_Indented">short stype;	/* type of string:	(0) static, (!0) dynamic */</p>
+            <p class="Code_Indented">char *s;	/* Addr of string, invalid if slen == 0.	*/</p>
+            <p class="Code">} IDL_STRING;</p>
+            <p>値によるパラメータの受け渡しについて詳しくは、<a href="../../../ref/call_external.html">CALL_EXTERNAL</a>を参照してください。</p>
+            <p>IDLの整数の変数は、16ビットの整数（Cのsigned short整数）に対応することに注意してください。例えば、IDLのルーチンで、整数の変数を次のように定義できます。</p>
+            <p class="Code">IDL&gt; A = 5	;default type of integer, not LONG</p>
+            <p>この変数は、<b>CALL_EXTERNAL</b>の呼び出しで参照によって渡せます。呼び出されるCのルーチンでの宣言とキャストのステートメントは、次のようになります。</p>
+            <p class="Code">short *a;</p>
+            <p class="Code">a = (short *) argv[0];</p>
+            <p>または</p>
+            <p class="Code">IDL_INT *a;</p>
+            <p class="Code">a = (IDL_INT *) argv[0];</p>
+            <p>IDL_INTはCのshort（16ビットの整数）に対応するので、どちらの形式も正しいです。Fortranでの対応する型は、INTEGER*2です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PassingParameters.html">https://www.nv5geospatialsoftware.com/docs/PassingParameters.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PassingParameters.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

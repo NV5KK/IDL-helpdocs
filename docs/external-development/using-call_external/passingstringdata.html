@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字列データの受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/PassingStringData.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PassingStringData.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>文字列データの受け渡し</h1>
+            <p>IDLは、内部で文字列を<b>IDL_STRING</b>ディスクリプタとして表します。IDL_STRINGについて詳しくは、<a href="../idlinternals-variables/idlinternalvariables.html">IDLと内部の変数</a>と<a href="../idlinternals-string-processing/stringprocessing.html">文字列の処理</a>を参照してください。これらのディスクリプタは、Cの言語で次のように定義されています。</p>
+            <p class="Code">typedef struct { IDL_STRING_SLEN_T slen; </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;unsigned short stype; </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *s;</p>
+            <p class="Code">} IDL_STRING;</p>
+            <p>文字列を参照で渡す場合、IDLはその<b>IDL_STRING</b>ディスクリプタのアドレスを渡します。文字列を値で渡す場合は、文字列のポインタ（ディスクリプタのsフィールド）を渡します。IDLの文字列を操作するときは、次の点に注意してください。</p>
+            <ul>
+                <li>呼び出されたコードは、渡された<b>IDL_STRING</b>ディスクリプタの情報と文字列そのものを読み取り専用として扱い、これらの値を変更しないでください。</li>
+                <li><b>slen</b>フィールドには、すべてのCの文字列の末尾に必要なNULL終端を含めない、文字列の長さが入っています。</li>
+                <li>stypeフィールドは、文字列のメモリをどのように確保したかを記録するためにIDLが内部で使うもので、<b>CALL_EXTERNAL</b>のユーザは無視してください。</li>
+                <li><b>s</b>は、ディスクリプタが表す実際のCの文字列へのポインタです。文字列がNULLの場合、IDLはそれを、空のnull終端の文字列へのポインタではなく、NULL（0）ポインタで表します。そのため、文字列のポインタを想定する呼び出されたコードは、参照を外す前に、NULLポインタかどうかを確認する必要があります。</li>
+                <li><b>IDL_STRING</b>のメモリを割り当てるには、<a href="../idlinternals-string-processing/stringprocessing.html">文字列の処理</a>で説明する関数を使う必要があります。動的メモリを割り当ててIDL_STRINGディスクリプタに代入して、これを直接行おうとするのは、<a href="callextfn.html#Common">CALL_EXTERNALのよくある落とし穴</a>で説明するよくある誤りです。</li>
+            </ul>
+            <h2 class="API">文字列の値を返す</h2>
+            <p>文字列の値を返すときは、関数はそれを保持するメモリを割り当てる必要があります。戻るときに、IDLはこの文字列をコピーします。静的なバッファか動的メモリを使えますが、自動（スタックベースの）変数のアドレスは返さないでください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、この用途で動的に割り当てたメモリを解放しません。</p>
+            <h2 class="API">例</h2>
+            <p><code> string_array.c</code>にある次のルーチンは、外部のコードで文字列の変数を扱う方法を示しています。このルーチンは、文字列または文字列の配列を入力として受け取り、受け取った中で最も長い文字列のコピーを返します。このルーチンは戻り値として静的なchar配列を使っていることに注意してください。これによってメモリリークの可能性を避けられますが、配列は、アプリケーションが必要とする最も長い文字列を扱える長さにする必要があります。これは、自然なCのインターフェイスを持つ関数と、IDLの移植可能な規約を実装する2つ目のグルールーチンとして実装されていて、グルールーチンは自然なインターフェイスを持つほうの関数を使って実際の処理を行います。</p>
+            <p>&nbsp;</p>
+            <p class="Code"> #include &lt;stdio.h&gt;</p>
+            <p class="Code"> #include &lt;string.h&gt;</p>
+            <p class="Code"> #include "idl_export.h"</p>
+            <p class="Code_Indented"> /*</p>
+            <p class="Code_Indented">	* IDL_STRING is declared in idl_export.h like this:</p>
+            <p class="Code_Indented">	*	typedef struct {</p>
+            <p class="Code_Indented">	*	IDL_STRING_SLEN_T slen;	Length of string, 0 for null</p>
+            <p class="Code_Indented">	*	short stype;	Type of string, static or dynamic</p>
+            <p class="Code_Indented">	*	char *s;	Address of string</p>
+            <p class="Code_Indented">	* } IDL_STRING;</p>
+            <p class="Code_Indented">	* However, you should rely on the definition in idl_export.h instead</p>
+            <p class="Code_Indented">	* of declaring your own string structure.</p>
+            <p class="Code_Indented">	*/</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	char* string_array_natural(IDL_STRING *str_descr, IDL_LONG n)</p>
+            <p class="Code">	{</p>
+            <p class="Code_Indented">	/*</p>
+            <p class="Code_Indented">	* IDL will make a copy of the string that is returned (if it is</p>
+            <p class="Code_Indented">	* not NULL). One way to avoid a memory leak is therefore to return</p>
+            <p class="Code_Indented">	* a pointer to a static buffer containing a null terminated string.</p>
+            <p class="Code_Indented">	* IDL will copy the contents of the buffer and drop the reference</p>
+            <p class="Code_Indented">	* to our buffer immediately on return.</p>
+            <p class="Code_Indented">	*/</p>
+            <p class="Code">	#define MAX_OUT_LEN 511	/* truncate any string</p>
+            <p class="Code">	longer than this */</p>
+            <p class="Code">	static char result[MAX_OUT_LEN+1];	/* leave a space for a ’\0’</p>
+            <p class="Code">	on the longest string */</p>
+            <p class="Code">	int max_index;	/* index of longest string */</p>
+            <p class="Code">	int max_sofar;	/* length of longest string*/</p>
+            <p class="Code">	int i;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	/*	Check the size of the array passed in. n should be &gt; 0.*/</p>
+            <p class="Code">	if (n &lt; 1) return (char *) 0;</p>
+            <p class="Code">	max_index = 0;</p>
+            <p class="Code">	max_sofar = 0;</p>
+            <p class="Code">	for(i=0; i &lt; n; i++) {</p>
+            <p class="Code_Indented">	if (str_descr[i].slen &gt; max_sofar) {</p>
+            <p class="Code_Indented">	max_index = i;</p>
+            <p class="Code_Indented">	max_sofar = str_descr[i].slen;</p>
+            <p class="Code">	}</p>
+            <p class="Code">	}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">/*</p>
+            <p class="Code_Indented">* If all strings in the array are empty, the longest</p>
+            <p class="Code_Indented">* will still be a NULL string.</p>
+            <p class="Code_Indented">*/</p>
+            <p class="Code">if (str_descr[max_index].s == NULL) return (char *) 0;</p>
+            <p class="Code_Indented">/*</p>
+            <p class="Code_Indented">* Copy the longest string into the buffer, up to MAX_OUT_LEN</p>
+            <p class="Code_Indented">* characters.</p>
+            <p class="Code_Indented">* Explicitly store a NULL byte in the last byte of the buffer,</p>
+            <p class="Code_Indented">* because strncpy() does not NULL terminate if the string copied</p>
+            <p class="Code_Indented">* is truncated.</p>
+            <p class="Code_Indented">*/</p>
+            <p class="Code">strncpy(result, str_descr[max_index].s, MAX_OUT_LEN);</p>
+            <p class="Code">result[sizeof(result)-1] = ’\0’;</p>
+            <p class="Code">return(result);</p>
+            <p class="Code">#undef MAX_OUT_LEN</p>
+            <p class="Code">}</p>
+            <p class="Code">char* string_array(int argc, void* argv[])</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">/*</p>
+            <p class="Code_Indented">* Make sure there are the correct	# of arguments.</p>
+            <p class="Code_Indented">* IDL will convert the NULL into an empty string (’’).</p>
+            <p class="Code_Indented">*/</p>
+            <p class="Code">if (argc != 2) return (char *) NULL;</p>
+            <p class="Code">return string_array_natural((IDL_STRING *) argv[0], (IDL_LONG) argv[1]);</p>
+            <p class="Code">}</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PassingStringData.html">https://www.nv5geospatialsoftware.com/docs/PassingStringData.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PassingStringData.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

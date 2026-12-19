@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLの構成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/External Development Overview/IDLOrganization.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLOrganization.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLの構成</h1>
+            <p>IDLとリンクするコードを正しく書くには、IDLの内部の動作について少し理解しておく必要があります。この節では、以降の内容を理解するのに十分な背景を説明します。</p>
+            <p>従来のインタープリタ型の言語は、次のアルゴリズムに従って動作します。</p>
+            <p class="Code">while (statements remaining) { </p>
+            <p class="Code_Indented">Get next statement.</p>
+            <p class="Code_Indented">Perform lexical analysis and parse statement. </p>
+            <p class="Code_Indented">Execute statement.</p>
+            <p class="Code">}</p>
+            <p>この説明は概念のレベルでは正確で、初期のインタープリタのほとんどは、まさにこの方法で処理を行っていました。しかし、この方式は次の理由で非効率です。</p>
+            <ul>
+                <li>各ステートメントの意味は、そのステートメントに出会うたびに、字句解析、構文解析、意味解析という比較的コストのかかる操作によって決定されます。</li>
+                <li>各ステートメントは個別に扱われるので、プログラムの別の場所へジャンプする必要があるステートメントでは、ジャンプ先の場所をコストをかけて探す必要があります。通常、この検索はファイルの先頭から始まり、ジャンプ先が見つかるまで先に進みます。</li>
+            </ul>
+            <p>これらの問題を避けるため、IDLは、コンパイルと解釈を分けた2段階の処理を使います。</p>
+            <p>システムの中核は、インタープリタです。インタープリタは、各命令がIDLの言語のプリミティブに対応する、単純なスタックベースの後置記法の言語を実装しています。この内部の形式は、IDLの言語のルーチンをコンパクトなバイナリにしたものです。IDLの言語で書かれたルーチンは、エグゼクティブコマンド.RUNを実行したときや、ほかのコマンドで新しいルーチンを実行する必要があるときに、IDLのコンパイラによってこの内部の形式にコンパイルされます。IDLのルーチンをコンパイルすると、元のバージョンは無視され、ルーチンへの参照はすべてコンパイルしたバージョンへの参照になります。</p>
+            <p>この構成の利点には、次のようなものがあります。</p>
+            <ul>
+                <li>コストのかかるコンパイルの処理は、結果のコードを何回実行しても、1回しか行われません。</li>
+                <li>ステートメントは個別に扱われないので、コンパイラは、プログラムの新しい場所へのジャンプを高速にするのに必要な情報を記録しておきます。</li>
+                <li>バイナリの内部の形式は、元の形式よりもずっと高速に解釈できます。</li>
+                <li>内部の形式はコンパクトなので、メインメモリを有効に使え、コンピュータが使うメモリキャッシュにより多くのコードを収められます。</li>
+            </ul>
+            <h2>インタープリタのスタック</h2>
+            <p>インタープリタの主なデータ構造は、スタックです。スタックには変数へのポインタが格納されていて、変数は<b>IDL_VARIABLE</b>構造体で実装されています（<a href="../idlinternals-variables/idlvariablestructure.html">IDL_VARIABLE構造体</a>を参照してください）。<b>IDL_VARIABLEs</b>へのポインタは、<b>IDL_VPTRs</b>と呼ばれます。インタープリタの命令のほとんどは、スタックから決められた数の要素を取り除き、その機能を実行してから、結果の<b>IDL_VARIABLE</b>への<b>IDL_VPTR</b>をスタックに戻すことで動作します。</p>
+            <p>取り除かれた項目は命令の引数で、新しい要素は結果を表します。この意味で、IDLのインタープリタは、ほかの後置記法の言語のインタープリタと変わりません。IDLのルーチンをコンパイルするとき、コンパイラは、各システムルーチンに渡す引数の数を、ルーチンの内部の表に指定された最小と最大の数と照らし合わせ、引数の数が無効であればエラーを出します。</p>
+            <p>実行時には、システムのプロシージャと関数を実行するインタープリタの命令は、次のように動作します。</p>
+            <ol>
+                <li value="1">要求されたルーチンを、ルーチンの内部の表で探します。</li>
+                <li value="2">目的のルーチンを実装しているルーチンを実行します。</li>
+                <li value="3">スタックから引数を取り除きます。</li>
+                <li value="4">ルーチンが関数の場合は、その結果をスタックに積みます。</li>
+            </ol>
+            <p>このように、コンパイラは引数の数が正しいかを確認し、インタープリタはスタックへの要素の積み下ろしに関するすべての処理を行います。呼び出された関数は、その操作を実行して結果を返すことだけを考えればよいのです。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLOrganization.html">https://www.nv5geospatialsoftware.com/docs/IDLOrganization.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLOrganization.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

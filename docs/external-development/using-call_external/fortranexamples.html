@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortranの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/FORTRANExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/FORTRANExamples.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Fortranの例</h1>
+            <h2 class="API">例: Cのインターフェイスルーチンを使ったFortranのルーチンの呼び出し</h2>
+            <p>Fortranの呼び出しはCの呼び出しと似ていますが、大きな違いは、Fortranのコードは、すべての引数が（Cのデフォルトである）値ではなく、参照で渡されることを想定している点です。つまり、引数そのものではなく、引数のアドレスが渡されます。この問題については、<a href="passingparameters.html">パラメータの受け渡し</a>で説明しています。</p>
+            <p>Cのインターフェイスルーチンでは、argv配列から引数のアドレスを簡単に取り出し、合計を計算する実際のルーチンに渡せます。引数f、n、sは、値で渡されるポインタです。Fortranは、すべての引数が参照で渡されること、つまりすべての引数がアドレスであることを想定しています。Cがポインタ（アドレス）を値で渡せば、Fortranはそれを引数のアドレスとして正しく解釈します。次のコードの断片は、これを示しています。<code>example_c2f.c </code>ファイルには、上で示したようにコンパイルするCのインターフェイスルーチンが含まれています。example.fファイルには、実際に配列の合計を求めるFortranのルーチンが含まれています。</p>
+            <p>これらの例では、Fortranのコンパイラの出力に合わせて、Fortranのサブルーチンのオブジェクト名は<code>sum_array1_</code>になります。<code>example_c2f.c</code>とexample.fの内容は、次のとおりです。</p>
+            <p class="Code">#include &lt;stdio.h&gt;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void sum_array(int argc, void *argv[])</p>
+            <p class="Code">{</p>
+            <p class="Code"> extern void sum_array1_();/* Fortran routine */</p>
+            <p class="Code"> int *n;</p>
+            <p class="Code">	float *s, *f;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	f = (float *) argv[0];	/* Array pntr */</p>
+            <p class="Code">	n = (int *) argv[1];	/* Get # of elements */</p>
+            <p class="Code">	s = (float *) argv[2];	/* Pass back result a parameter */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	sum_array1_(f, n, s);	/* Compute sum */</p>
+            <p class="Code">}</p>
+            <p>&nbsp;</p>
+            <p>f77</p>
+            <p>&nbsp;</p>
+            <p class="Code">c This subroutine is called by SUM_ARRAY and has no IDL-specific code.</p>
+            <p class="Code">c</p>
+            <p class="Code">SUBROUTINE sumarray1(array, n, sum)</p>
+            <p class="Code">INTEGER*4 n</p>
+            <p class="Code">REAL*4 array(n), sum</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> sum=0.0</p>
+            <p class="Code"> DO i=1,n</p>
+            <p class="Code"> sum = sum + array(i)</p>
+            <p class="Code"> PRINT *, sum, array(i)</p>
+            <p class="Code"> ENDDO</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> RETURN</p>
+            <p class="Code"> END</p>
+            <p>&nbsp;</p>
+            <p>この例は、上のCの例と同じような方法でコンパイルしてリンクします。お使いのプラットフォームでのコンパイルとリンクについて詳しくは、IDLのディストリビューションの<code>external/call_external/Fortran</code>サブディレクトリにあるREADMEファイルを参照してください。このディレクトリには、UNIXのプラットフォームでこの例をビルドするmakefileもあります。IDLの中から例のプログラムを呼び出すには、次のようにします。</p>
+            <p class="Code">;Make an array. X = FINDGEN(10)</p>
+            <p class="Code">;A floating result</p>
+            <p class="Code">SUM = 0.0</p>
+            <p class="Code">S = CALL_EXTERNAL('example.so', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'sum_array', X, N_ELEMENTS(X), sum)</p>
+            <p>この例で、example.soは共有イメージのファイルの名前、sum_arrayはエントリポイントの名前で、<b>X</b>と<b>N_ELEMENTS(X)</b>はパラメータとして呼び出されるルーチンに渡されます。戻り値は、変数sumに格納されます。</p>
+            <h2 class="API">隠れた引数</h2>
+            <p>Cのnull終端の文字列をFortranのルーチンに渡すときは、Cの関数は文字列の長さも渡す必要があります。この追加のパラメータは、Cの関数の中でFortranのルーチンの呼び出しの末尾に追加されますが、Fortranのルーチンには明示的には現れません。</p>
+            <p>例えば、Cでは次のようにします。</p>
+            <p class="Code">char * str1= 'IDL';</p>
+            <p class="Code">char * str2= 'ITT';</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">int len1=3;</p>
+            <p class="Code">int len2=3;</p>
+            <p class="Code">double data, info;</p>
+            <p class="Code">/* Call a Fortran sub-routine named example1 */</p>
+            <p class="Code">example1_(str1, data, str2, info, len1, len2)</p>
+            <p>Fortranでは次のようにします。</p>
+            <p class="Code">SUBROUTINE EXAMPLE1(STR1, DATA, STR2, INFO) CHARACTER*(*)STR1, STR2</p>
+            <p class="Code">DOUBLE PRECISIONDATA, INFO</p>
+            <h2 class="API">例: Fortranのインターフェイスルーチンを使ったFortranのルーチンの呼び出し</h2>
+            <p>Fortranの呼び出しはCの呼び出しと似ていますが、大きな違いは、Fortranはすべての引数が参照で渡されることを想定している点です。つまり、引数そのものではなく、引数のアドレスが渡されます。</p>
+            <p>argv配列から引数のアドレスを取り出し、合計を計算する実際のルーチンに渡すFortranのインターフェイスルーチンを書くことができます。各argvの要素の内容を値で渡すと、パラメータを通常のFortranのパラメータに変換するのと同じ効果があります。</p>
+            <p>この方法では、FortranのOpenVMSの拡張機能である%LOCと%VALを使います。</p>
+            <p>Fortranのコンパイラの中には、これらの拡張機能をサポートしていないものもあります。お使いのコンパイラがサポートしていない場合は、前の節で説明した、Cのインターフェイスルーチンを使ってFortranを呼び出す方法を使ってください。</p>
+            <p>example1.fファイルの内容を、次の図に示します。この例は、上のCの例と同じような方法でコンパイル、リンクし、呼び出します。お使いのプラットフォームでのコンパイルとリンクについて詳しくは、IDLのディストリビューションのexternal/fortranサブディレクトリにあるREADMEファイルを参照してください。このディレクトリには、UNIXのプラットフォームでこの例をビルドするmakefileもあります。</p>
+            <p>&nbsp;</p>
+            <p class="Code">f77</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> SUBROUTINE SUM_ARRAY(argc, argv)	!Called by IDL</p>
+            <p class="Code"> INTEGER*8 argc, argv(*)	!Argc and Argv are integers</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> j = LOC(argc)	!Obtains the number of arguments (argc)</p>
+            <p class="Code">	!Because argc is passed by VALUE.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> c Call subroutine SUM_ARRAY1, converting the IDL parameters</p>
+            <p class="Code"> c to standard Fortran, passed by reference arguments:</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> CALL SUM_ARRAY1(%VAL(argv(1)), %VAL(argv(2)), %VAL(argv(3)))</p>
+            <p class="Code"> RETURN</p>
+            <p class="Code"> END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> c This subroutine is called by SUM_ARRAY and has no</p>
+            <p class="Code"> c IDL specific code.</p>
+            <p class="Code"> c</p>
+            <p class="Code"> SUBROUTINE SUM_ARRAY1(array, n, sum)</p>
+            <p class="Code"> INTEGER*4 n</p>
+            <p class="Code"> REAL*8 array(n), sum</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code"> sum=0.0</p>
+            <p class="Code"> DO i=1,n</p>
+            <p class="Code"> sum = sum + array(i)</p>
+            <p class="Code"> ENDDO</p>
+            <p class="Code"> RETURN</p>
+            <p class="Code"> END</p>
+            <p>&nbsp;</p>
+            <p>IDLの中から例のプログラムを呼び出すには、次のようにします。</p>
+            <p class="Code">X = FINDGEN(10) ; Make an array. sum = 0.0</p>
+            <p class="Code">S = CALL_EXTERNAL('example1.so', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;'sum_array_', X, N_ELEMENTS(X), sum)</p>
+            <p>この例で、example1.soは共有イメージのファイルの名前、sum_array_はエントリポイントの名前で、<b>X</b>と<b>N_ELEMENTS(X)</b>はパラメータとして呼び出されるルーチンに渡されます。戻り値は、変数sumに格納されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Fortranのコンパイラが生成するエントリポイントの名前は、Cのコンパイラが生成するものと異なる場合があります。生成された名前を調べる最善の方法の1つは、オブジェクトファイルに対してUNIXのnmユーティリティを使うことです。詳しくは、お使いのシステムのnmのmanページを参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/FORTRANExamples.html">https://www.nv5geospatialsoftware.com/docs/FORTRANExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/FORTRANExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

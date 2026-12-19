@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列データの受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/PassingArrayData.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PassingArrayData.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>配列データの受け渡し</h1>
+            <p>IDLの配列をCALL_EXTERNALのルーチン（<a href="call_external.html">CALL_EXTERNAL()の使い方</a>を参照）に渡すと、そのルーチンは配列の最初のメモリ位置へのポインタを受け取ります。配列を処理するには、外部のルーチンは、配列のサイズや次元数などの、さらに多くの情報が必要です。<b>CALL_EXTERNAL</b>では、この情報を追加の引数として明示的にルーチンに渡す必要があります。</p>
+            <p>多次元配列を扱うには、Cはコンパイル時に配列のサイズを知っている必要があります。ほとんどの場合、これは、IDLから渡された多次元配列を1次元配列として扱う必要があるということです。ただし、Cで配列を多次元であるかのようにアクセスするための添字を、自分で組み立てることはできます。例えば、次のIDLの配列の添字は、</p>
+            <p class="Code">array[x,y]</p>
+            <p>CALL_EXTERNALのルーチンでは、次のように表せます。</p>
+            <p class="Code">array_ptr[x + x_size*y];</p>
+            <p>sum_2d_array.cにある次のルーチンは、2次元配列の部分領域の合計を計算します。これは、自然なCのインターフェイスを持つ関数と、IDLの移植可能な規約を実装する2つ目のグルールーチンとして実装されていて、グルールーチンは自然なインターフェイスを持つほうの関数を使って実際の処理を行います。</p>
+            <p>&nbsp;</p>
+            <p class="Code"> #include &lt;stdio.h&gt;</p>
+            <p class="Code">	#include "idl_export.h"</p>
+            <p class="Code">	double sum_2d_array_natural(double *arr, IDL_LONG x_start, IDL_LONG x_end,</p>
+            <p class="Code">	IDL_LONG x_size, IDL_LONG y_start,</p>
+            <p class="Code">	IDL_LONG y_end, IDL_LONG y_size)</p>
+            <p class="Code">	/* Since we didn’t know the dimensions of the array at compile time, we</p>
+            <p class="Code">	* must treat the input array as if it were a one dimensional vector. */</p>
+            <p class="Code">	IDL_LONG x,y;</p>
+            <p class="Code">	double result = 0.0;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	/* Make sure that we don’t go outside the array.strictly speaking, this</p>
+            <p class="Code">	*is redundant since identical checks are performed in the IDL wrapper</p>
+            <p class="Code">	* routine.IDL_MIN() and IDL_MAX() are macros from idl_export.h */</p>
+            <p class="Code">	x_start = IDL_MAX(x_start,0);</p>
+            <p class="Code">	y_start = IDL_MAX(y_start,0);</p>
+            <p class="Code">	x_end = IDL_MIN(x_end,x_size-1);</p>
+            <p class="Code">	y_end = IDL_MIN(y_end,y_size-1);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	/* loop through the subsection */</p>
+            <p class="Code">	for (y = y_start;y &lt;= y_end;y++)</p>
+            <p class="Code">	for (x = x_start;x &lt;= x_end;x++)</p>
+            <p class="Code">	result += arr[x + y*x_size]; /* build the 2d index: arr[x,y] */</p>
+            <p class="Code">	return result;</p>
+            <p class="Code">	}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">	double sum_2d_array(int argc,void* argv[])</p>
+            <p class="Code">	{</p>
+            <p class="Code">	if (argc != 7) return 0.0;</p>
+            <p class="Code">	return sum_2d_array_natural((double *) argv[0], (IDL_LONG) argv[1],</p>
+            <p class="Code">	(IDL_LONG) argv[2], (IDL_LONG) argv[3],</p>
+            <p class="Code">	(IDL_LONG) argv[4], (IDL_LONG) argv[5],</p>
+            <p class="Code">	(IDL_LONG) argv[6]);</p>
+            <p class="Code">	}</p>
+            <p>IDLのシステムルーチンのインターフェイスでは、IDLの配列の変数を操作するための、さらに多くのサポートが提供されています。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PassingArrayData.html">https://www.nv5geospatialsoftware.com/docs/PassingArrayData.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PassingArrayData.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

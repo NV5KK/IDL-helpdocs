@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブリッジセッションのトラブルシューティング | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/TroubleshootingYourBridgeSession.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TroubleshootingYourBridgeSession.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Troubleshooting_Your_Bridge_Session"></a>ブリッジセッションのトラブルシューティング</h1>
+            <p>IDL-Javaブリッジは、特定の種類の操作についてエラーメッセージを出します。これらのメッセージを使うと、エラーがいつ、どのように発生したか、どのような解決策を適用できるかを判断できます。以下の節では、操作の種類ごとに、これらのエラーメッセージとその解決策を説明します。</p>
+            <ul>
+                <li><a href="#Calling_System.exit">System.exitの呼び出し</a></li>
+                <li><a href="#Errors_When_Initializing_the_Bridge">ブリッジの初期化のときのエラー</a></li>
+                <li><a href="#Errors_When_Creating_Objects">オブジェクトの作成のときのエラー</a></li>
+                <li><a href="#Errors_When_Calling_Methods">メソッドの呼び出しのときのエラー</a></li>
+                <li><a href="#Errors_When_Accessing_Data_Members">データメンバへのアクセスのときのエラー</a></li>
+            </ul>
+            <h2><a name="Calling_System.exit"></a>System.exitの呼び出し</h2>
+            <p>Javaの<i>System.exit</i>メソッドは、Java Virtual Machineが実行されているプロセスを終了します。Java Virtual MachineがIDLによって初期化されている場合、そのプロセスを終了すると、IDLも終了します。</p>
+            <h2><a name="Errors_When_Initializing_the_Bridge"></a>ブリッジの初期化のときのエラー</h2>
+            <p>IDL-Javaブリッジは、IDLで最初のJavaオブジェクトを作成したときに初期化されます。ブリッジが正しく設定されていない場合は、エラーメッセージが出て、IDLが停止します。次のエラーは、IDL-Javaブリッジがシステム上のJava Virtual Machineを見つけられないために発生します。UNIXではIDLJAVAB_LIB_LOCATION環境変数を、WindowsではIDLJAVAB_LIB_LOCATION環境変数を確認してください。この環境変数がシステムにない場合は、作成して、システム上のJava Virtual Machineの場所を設定します。詳しくは、<a href="initializingtheidl-javabridge.html#Location_of_the_Bridge_Configuration_File">ブリッジの設定ファイルの場所</a>を参照してください。</p>
+            <ul>
+                <li><i>Bad JVM Home</i> value: '<i>path</i>'。<i>path</i>は、システム上のJava Virtual Machineの場所です。</li>
+                <li><i>JVM shared lib</i> not found in path '<i>JVM LibLocation</i>'。<i>JVM shared lib</i>はJava Virtual Machineの共有ライブラリの場所、<i>JVM LibLocation</i>はIDLJAVAB_LIB_LOCATION環境変数の値です。</li>
+                <li><i>No valid JVM shared library exists at location pointed to by $IDLJAVAB_LIB_LOCATION</i></li>
+                <li><i>idljavab.jar not found in path</i> '<i>path</i>'。<i>path</i>は、IDLのディストリビューションの<i>/resource/bridges/import/java</i>ディレクトリの場所です。</li>
+                <li><i>Bridge cannot determine which JVM to run</i></li>
+                <li><i>Java virtual machine failed to start</i></li>
+                <li><i>Failure loading JVM</i>: <i>path/JVM shared lib</i> name。<i>path</i>はJava Virtual Machineの場所、<i>JVM shared lib</i> nameはJavaのメインの共有ライブラリの名前で、通常、UNIXでは<i>libjvm.so</i>、Windowsでは<i>jvm.dll</i>です。</li>
+            </ul>
+            <p>IDLがエラーを捕捉して処理を続けた場合、その後でブリッジを呼び出そうとすると、次のメッセージが出ます。</p>
+            <ul>
+                <li><i>IDL-Java bridge is not running</i></li>
+            </ul>
+            <p>このメッセージが出た場合は、エラーを修正してIDLを起動し直してください。</p>
+            <h2><a name="Errors_When_Creating_Objects"></a>オブジェクトの作成のときのエラー</h2>
+            <p>IDLでJavaオブジェクトを作成するときに、次のエラーメッセージが出ることがあります。考えられる解決策も示します。</p>
+            <ul>
+                <li><i>Wrong number of parameters</i>: OBJ_NEWのパラメータが2つ以上ない場合に発生します。クラス名を2回指定していることを確認してください。1つはIDL用に、大文字にしてピリオドをアンダースコアに置き換えたもの、もう1つはJava用に、ピリオドを使ったものです。詳しくは、<a href="creatingidl-javaobjects.html#Java_Class_Names_in_IDL">IDLでのJavaのクラス名</a>を参照してください。</li>
+                <li><i>Second parameter must be the Java class name</i>: 2番目のパラメータがIDLの文字列でない場合に発生します。OBJ_NEWを使うときは、Javaのクラス名のパラメータがIDLの文字列であることを確認してください。つまり、クラス名の前後に一重引用符があることを確認します。詳しくは、<a href="creatingidl-javaobjects.html#Java_Class_Names_in_IDL">IDLでのJavaのクラス名</a>を参照してください。</li>
+                <li><i>Class classname not found</i>（classnameは、OBJ_NEWの最初の2つのパラメータで指定したクラス名）: IDL-Javaブリッジが指定したクラス名を見つけられない場合に発生します。各クラス名のパラメータの綴りを確認し、IDL用に指定したクラス名が、Javaのクラス名で指定したものと同じ種類のオブジェクトを参照していることを確認してください。パラメータが正しい場合は、IDL-Javaブリッジの設定ファイルのClasspathの設定を確認してください。Classpathが、<i>classname</i>クラスを含むクラスファイルの正しいパスに設定されていることを確認します。詳しくは、<a href="initializingtheidl-javabridge.html#Location_of_the_Bridge_Configuration_File">ブリッジの設定ファイルの場所</a>を参照してください。</li>
+                <li><i>Class classname is not a public class</i>（<i>classname</i>は、OBJ_NEWの最初の2つのパラメータで指定したクラス名）: 指定したクラスがpublicのクラスでない場合に発生します。Javaのコードを編集して、アクセスしたいクラスがpublicになるようにしてください。</li>
+                <li><i>Constructor class::class(signature) not found</i>（<i>class</i>はクラス名）: IDL-Javaブリッジが、指定したパラメータを持つクラスのコンストラクタを見つけられない場合に発生します。指定したパラメータの綴りを確認し、作成しようとしているクラスに正しい引数を指定しているかどうか、Javaのコードを調べてください。また、IDLのデータを、Javaのシグネチャのデータタイプに昇格できることも確認してください。詳しくは、<a href="creatingidl-javaobjects.html#Java_Class_Names_in_IDL">IDLでのJavaのクラス名</a>を参照してください。</li>
+                <li><i>Illegal IDL value in parameter n</i>（<i>n</i>はパラメータの位置）: 不正な型のパラメータを指定した場合に発生します。例えば、IDLの構造体は、IDLjavaObjectのパラメータとして使えません。</li>
+                <li><i>Exception thrown</i>: Javaで例外が発生した場合に発生します。Javaの例外を修正するか、処理してください。Javaの例外は、IDLJavaBridgeSessionオブジェクトで確認できます。詳しくは、<a href="theidljavabridgesessionobject.html#The_IDL_Java_Bridge_Session_Object">IDLJavaBridgeSessionオブジェクト</a>を参照してください。</li>
+            </ul>
+            <h2><a name="Errors_When_Calling_Methods"></a>メソッドの呼び出しのときのエラー</h2>
+            <p>IDLでJavaオブジェクトのメソッドを呼び出すときに、次のエラーメッセージが出ることがあります。考えられる解決策も示します。</p>
+            <ul>
+                <li><i>Illegal IDL value in parameter n</i>（<i>n</i>はパラメータの位置）: 不正な型のパラメータを指定した場合に発生します。例えば、IDLの構造体は、IDLjavaObjectのパラメータとして使えません。</li>
+                <li><i>class::method(signature) is a void method</i>. Must be called as a procedure（<i>class</i>はクラス名、<i>method</i>はメソッド名）: voidのJavaのメソッドをIDLの関数として呼び出した場合に発生します。メソッドの呼び出しの構文を変更してください。詳しくは、<a href="methodcallsonidl-javaobjects.html#Method_Calls_On_IDL-Java_Objects">IDL-Javaオブジェクトのメソッドの呼び出し</a>を参照してください。</li>
+                <li><i>Exception thrown</i>: Javaで例外が発生した場合に発生します。Javaの例外を修正するか、処理してください。Javaの例外は、IDLJavaBridgeSessionオブジェクトで確認できます。詳しくは、<a href="theidljavabridgesessionobject.html#The_IDL_Java_Bridge_Session_Object">IDLJavaBridgeSessionオブジェクト</a>を参照してください。</li>
+            </ul>
+            <h2><a name="Errors_When_Accessing_Data_Members"></a>データメンバへのアクセスのときのエラー</h2>
+            <p>IDLでJavaオブジェクトのデータメンバにアクセスするときに、次のエラーメッセージが出ることがあります。考えられる解決策も示します。</p>
+            <ul>
+                <li><i>Illegal IDL value in parameter n</i>（<i>n</i>はパラメータの位置）: 不正な型のパラメータを指定した場合に発生します。例えば、IDLの構造体は、IDLjavaObjectのパラメータとして使えません。</li>
+                <li><i>Class class has no data member named property</i>（<i>class</i>はクラス名、<i>property</i>はJavaのデータメンバにアクセスしようとしたときに指定したデータメンバの名前）: 指定した名前のデータメンバが存在しない場合に発生します。プロパティ名の綴りを確認してください。また、Javaのクラスのソースファイルにあるデータメンバの名前と、IDLでアクセスするときに指定したプロパティ名を比べてください。詳しくは、<a href="managingidl-javaobjectproperties.html#Managing_IDL-Java_Object_Properties">IDL-Javaオブジェクトのプロパティの管理</a>を参照してください。</li>
+                <li><i>Property class::property of type type not found</i>（<i>class</i>はクラス名、<i>property</i>は指定したデータメンバの名前、<i>type</i>はJavaのデータメンバにアクセスしようとしたときの<i>property</i>のデータタイプ）: IDL-Javaブリッジが、指定した型のJavaのデータメンバを見つけられない場合に発生します。Javaのデータメンバのデータタイプを確認し、IDLで同様の型を使おうとしていることを確認してください。詳しくは、<a href="managingidl-javaobjectproperties.html#Getting_and_Setting_Properties">プロパティの取得と設定</a>を参照してください。</li>
+                <li><i>Exception thrown</i>: Javaで例外が発生した場合に発生します。Javaの例外を修正するか、処理してください。Javaの例外は、IDLJavaBridgeSessionオブジェクトで確認できます。詳しくは、<a href="theidljavabridgesessionobject.html#The_IDL_Java_Bridge_Session_Object">IDLJavaBridgeSessionオブジェクト</a>を参照してください。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TroubleshootingYourBridgeSession.html">https://www.nv5geospatialsoftware.com/docs/TroubleshootingYourBridgeSession.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TroubleshootingYourBridgeSession.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

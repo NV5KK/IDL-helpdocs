@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造体の受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/PassingStructures.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PassingStructures.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>構造体の受け渡し</h1>
+            <p>IDLの構造体の変数は、Cと同じレイアウトでメモリに格納されます。そのため、IDLの構造体のレイアウトが分かっていれば、IDLの構造体の変数を<b>CALL_EXTERNAL</b>のルーチンに渡せます。外部のルーチンからIDLの構造体にアクセスするには、処理したいIDLの構造体とまったく同じレイアウトを持つ、Cの構造体の定義を作成する必要があります。</p>
+            <p>例えば、次のように定義されたIDLの構造体の場合、</p>
+            <p class="Code">s = {ASTRUCTURE,zero:0B,one:0L,two:0.0,three:0D,four: intarr(2)}</p>
+            <p>対応するCの構造体は、次のようになります。</p>
+            <p class="Code">typedef struct { unsigned char zero; IDL_LONG one;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;float two; double three; short four[2];</p>
+            <p class="Code">} ASTRUCTURE;</p>
+            <p>次に、次のようにして、argvのポインタを構造体の型にキャストします。</p>
+            <p class="Code">ASTRUCTURE* mystructure;</p>
+            <p class="Code">mystructure = (ASTRUCTURE*) argv[0];</p>
+            <p><code>incr_struct.c</code>にある次のルーチンは、<b>ASTRUCTURE</b>型のIDLの構造体の各フィールドをインクリメントします。これは、自然なCのインターフェイスを持つ関数と、IDLの移植可能な規約を実装する2つ目のグルールーチンとして実装されていて、グルールーチンは自然なインターフェイスを持つほうの関数を使って実際の処理を行います。</p>
+            <p>&nbsp;</p>
+            <p class="Code">#include &lt;stdio.h&gt;</p>
+            <p class="Code">#include "idl_export.h"</p>
+            <p class="Code_Indented">/*</p>
+            <p class="Code_Indented">* C definition for the structure that this routine accepts.The</p>
+            <p class="Code_Indented">* corresponding IDL structure definition would look like this:</p>
+            <p class="Code_Indented">*	s = {zero:0B,one:0L,two:0.,three:0D,four: intarr(2)}</p>
+            <p class="Code_Indented">*/</p>
+            <p class="Code_Indented">typedef struct { unsigned char zero; IDL_LONG one;</p>
+            <p class="Code_Indented">float two; double three; short four[2];</p>
+            <p class="Code_Indented">} ASTRUCTURE;</p>
+            <p class="Code_Indented">int incr_struct_natural(ASTRUCTURE *mystructure, IDL_LONG n)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented">/* for each structure in the array, increment every field */</p>
+            <p class="Code_Indented">for (; n--; mystructure++) { mystructure-&gt;zero++; mystructure-&gt;one++; mystructure-&gt;two++; mystructure-&gt;three++; mystructure-&gt;four[0]++; mystructure-&gt;four[1]++;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">return 1;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">int incr_struct(int argc, void *argv[])</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented">if (argc != 2) return 0;</p>
+            <p class="Code_Indented">return incr_struct_natural((ASTRUCTURE*) argv[0], (IDL_LONG)</p>
+            <p class="Code_Indented">argv[1]);</p>
+            <p class="Code">}</p>
+            <p><b>CALL_EXTERNAL</b>のインターフェイスでは、任意の定義を持つ構造体にアクセスすることはできません。<a href="../adding-system-routines/addingsystroutines.html">システムルーチンの追加</a>で説明するシステムルーチンのインターフェイスでは、実行時に構造体のレイアウトを判断する機能がサポートされています。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PassingStructures.html">https://www.nv5geospatialsoftware.com/docs/PassingStructures.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PassingStructures.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

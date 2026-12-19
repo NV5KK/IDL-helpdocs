@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>グレースケール画像へのアクセスの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/AccessingGrayscaleImagesExample.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/AccessingGrayscaleImagesExample.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Accessing_Grayscale_Images_Example"></a>グレースケール画像へのアクセスの例</h1>
+            <p>この例では、<i>GreyBandsImage.java</i>という名前のファイルにあるJavaのクラスの中で、グレースケールのランプ画像を作成します。次に、IDLは、<i>showgreyimage.pro</i>ファイルにあるShowGreyImageルーチンを使って、このデータにアクセスします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>これらのファイルは、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにあります。IDLのコマンドプロンプトでshowgreyimageと入力してこの例のプロシージャを実行するか、<i>.EDIT showgreyimage.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <p><i>GreyBandsImage.java</i>ファイルには、Javaでグレースケール画像を作成するための次のテキストが含まれています。</p>
+            <p class="Code">import java.awt.*;</p>
+            <p class="Code">import java.awt.image.*;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">public class GreyBandsImage extends BufferedImage</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// Members</p>
+            <p class="Code_Indented">private int m_height;</p>
+            <p class="Code_Indented">private int m_width;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">// ctor</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">public GreyBandsImage()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">super(100, 100, BufferedImage.TYPE_INT_ARGB);</p>
+            <p class="Code_Indented" style="text-indent: 20px;">generateImage();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">m_height = 100;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">m_width = 100;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">// private method to generate the image</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">private void generateImage()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">Color c;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int width	= getWidth();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int height = getHeight();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">WritableRaster raster = getRaster();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">ColorModel model = getColorModel();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int BAND_PIXEL_WIDTH = 5;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int nBands = width/BAND_PIXEL_WIDTH;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int greyDelta = 255 / nBands;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">for (int i=0 ; i &lt; nBands; i++)</p>
+            <p class="Code_Indented" style="text-indent: 20px;">{</p>
+            <p class="Code_Indented" style="text-indent: 40px;">c = new Color(i*greyDelta, i*greyDelta, i*greyDelta);</p>
+            <p class="Code_Indented" style="text-indent: 40px;">int argb = c.getRGB();</p>
+            <p class="Code_Indented" style="text-indent: 40px;">Object colorData = model.getDataElements(argb, null);</p>
+            <p class="Code_Indented" style="text-indent: 40px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 40px;">for (int j=0; j &lt; height; j++)</p>
+            <p class="Code_Indented" style="text-indent: 60px;">for (int k=0; k &lt; BAND_PIXEL_WIDTH; k++)</p>
+            <p class="Code_Indented" style="text-indent: 80px;">raster.setDataElements(j, (i*5)+k, colorData);</p>
+            <p class="Code_Indented" style="text-indent: 20px;">}</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">// mutators</p>
+            <p class="Code_Indented">//</p>
+            <p class="Code_Indented">public int[] getRawData()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">Raster oRaster = getRaster();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">Rectangle oBounds = oRaster.getBounds();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">int[] data = new int[m_height * m_width * 4];</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">data = oRaster.getPixels(0,0,100,100, data);</p>
+            <p class="Code_Indented" style="text-indent: 20px;">return data;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">public int getH()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">return m_height;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">public int getW()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">return m_width;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">}</p>
+            <p><i>showgreyimage.pro</i>ファイルには、IDLの中でグレースケール画像にアクセスするための次のテキストが含まれています。</p>
+            <p class="Code">PRO ShowGreyImage</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Construct the GreyBandImage in Java. This is a sub-class of BufferedImage.</p>
+            <p class="Code_Indented">; It is actually a 4 band image that happens to display bands in greyscale.</p>
+            <p class="Code_Indented">; It is 100x100 pixels.</p>
+            <p class="Code_Indented">oGrey = OBJ_NEW('IDLjavaObject$GreyBandsImage', 'GreyBandsImage')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Get the 4 byte pixel values.</p>
+            <p class="Code_Indented">data = oGrey -&gt; GetRawData()</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Get the height and width.</p>
+            <p class="Code_Indented">h = oGrey -&gt; GetH()</p>
+            <p class="Code_Indented">w = oGrey -&gt; GetW()</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Display the graphic in an IDL window</p>
+            <p class="Code_Indented">WINDOW, 0, XSIZE = 100, YSIZE = 100</p>
+            <p class="Code_Indented">TV, REBIN(data, h, w)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Cleanup</p>
+            <p class="Code_Indented">OBJ_DESTROY, oGrey</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>上のファイル（Javaの<i>GreyBandsImage.java</i>とIDLの<i>showgreyimage.pro</i>）を保存してコンパイルすると、IDLでShowGreyImageルーチンを実行できます。このルーチンは、次の画像を出力します。</p>
+            <p>
+                <img src="../../../img/0b86b9f3f3b12f90.png" alt="">
+            </p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/AccessingGrayscaleImagesExample.html">https://www.nv5geospatialsoftware.com/docs/AccessingGrayscaleImagesExample.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/AccessingGrayscaleImagesExample.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

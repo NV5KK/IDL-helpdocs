@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cの基本的な例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/BasicCExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/BasicCExamples.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Cの基本的な例</h1>
+            <p>この節の例のすべてのコードは、IDLのディストリビューションの<code>/external/call_external/C </code>サブディレクトリにあります。例の実行方法について詳しくは、そのディレクトリにあるREADMEファイルを読んでください。多くの場合、そのディレクトリのファイルは、ここに示すものよりも詳しく、コメントも充実しています。また、そのディレクトリの例には、必要なCALL_EXTERNALの呼び出し（<a href="call_external.html">CALL_EXTERNAL()の使い方</a>を参照）を行うIDLのラッパルーチンが用意されていますが、ここに示す例では、使い方を説明するために<b>CALL_EXTERNAL</b>を直接使っています。ここに示すコードに加えて、そのディレクトリにある.cファイルとIDLの.proファイルの内容も読んでおく価値があります。</p>
+            <h2>例: IDLへの参照によるパラメータの受け渡し</h2>
+            <p><code>simple_vars.c</code>にある次のルーチンは、IDLの基本的なデータタイプのいくつかを引数として受け取ります。パラメータは参照で渡され、数値を2乗した新しい値がIDLに返されます。これは、自然なCのインターフェイスを持つ関数と、</p>
+            <p>IDLの移植可能な規約を実装する2つ目のグルールーチンとして実装されていて、グルールーチンは自然なインターフェイスを持つほうの関数を使って実際の処理を行います。</p>
+            <p>&nbsp;</p>
+            <p class="Code">#include &lt;stdio.h&gt;</p>
+            <p class="Code">#include "idl_export.h"	/* IDL external definitions */</p>
+            <p class="Code_Indented">int simple_vars_natural(char *byte_var, short *short_var, </p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;IDL_LONG *long_var, float *float_var, double *double_var)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented">/* Square each variable. */</p>
+            <p class="Code_Indented">*byte_var	*= *byte_var;</p>
+            <p class="Code_Indented">*short_var	*= *short_var;</p>
+            <p class="Code_Indented">*long_var	*= *long_var;</p>
+            <p class="Code_Indented">*float_var	*= *float_var;</p>
+            <p class="Code_Indented">*double_var	*= *double_var;</p>
+            <p class="Code_Indented">return 1;</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">int simple_vars(int argc, void* argv[])</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented">/* Insure that the correct number of arguments were passed in */</p>
+            <p class="Code_Indented">if(argc != 5) return 0;</p>
+            <p class="Code_Indented">return simple_vars_natural((char *) argv[0], (short *) argv[1], (IDL_LONG *) argv[2], (float *) argv[3],</p>
+            <p class="Code_Indented">(double *) argv[4]);</p>
+            <p class="Code">}</p>
+            <p>&nbsp;</p>
+            <p>IDLからsimple_vars()関数を呼び出すのに必要なIDLのステートメントは、次のように書けます。</p>
+            <p class="Code">B=2B &amp; I=3 &amp; L=3L &amp; F=0.0 &amp; D=0.0D</p>
+            <p class="Code">R = CALL_EXTERNAL(GET_CALLEXT_EXLIB(), ’simple_vars’, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;b,i,l,f,d, /CDECL)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GET_CALLEXT_EXLIB()は、CALL_EXTERNALの例と一緒に提供される関数です。外部のCのコードの必要な共有ライブラリをビルドし、結果としてそのライブラリへのパスを返します。</p>
+            <p><b>CALL_EXTERNAL</b>の<b>AUTO_GLUE</b>キーワードを使うと、自然なCのインターフェイスを持つ関数を直接呼び出せます。</p>
+            <p class="Code">B=2B &amp; I=3 &amp; L=3L &amp; F=0.0 &amp; D=0.0D</p>
+            <p class="Code">R = CALL_EXTERNAL(GET_CALLEXT_EXLIB(), ’simple_vars_natural’, $</p>
+            <p class="Code"> &nbsp;&nbsp;b,i,l,f,d, /CDECL, /AUTO_GLUE)</p>
+            <h2>例: 計算を行うCのルーチンの呼び出し</h2>
+            <p>次の例は、浮動小数点の配列の合計を返す外部の関数を示しています。機能は、IDLの<a href="../../../ref/total.html">TOTAL</a>関数に似ています。この例のコードは、IDLのディストリビューションのsum_array.cファイルにあります。前の例と同じく、この関数は、自然なCのインターフェイスを持つ関数で実装されていて、IDLの移植可能な呼び出し規約を自然なインターフェイスに合わせる2つ目のグルー関数が用意されています。</p>
+            <p class="Code">#include &lt;stdio.h&gt;</p>
+            <p class="Code">#include "idl_export.h"</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">float sum_array_natural(float *fp, IDL_LONG n)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented">float s = 0.0;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">	while (n--) s += *fp++;</p>
+            <p class="Code_Indented">	return(s);</p>
+            <p class="Code_Indented">	}</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">	float sum_array(int argc, void *argv[])</p>
+            <p class="Code_Indented">	{</p>
+            <p class="Code_Indented">	return sum_array_natural((float *) argv[0], (IDL_LONG) argv[1]);</p>
+            <p class="Code">	}</p>
+            <p>IDLから<b>sum_array()</b>関数を呼び出すのに必要なIDLのステートメントは、次のように書けます。</p>
+            <p class="Code">X = FINDGEN(10)</p>
+            <p class="Code">S = CALL_EXTERNAL(GET_CALLEXT_EXLIB(), ’sum_array’$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;X, N_ELEMENTS(X),VALUE=[0,1], /F_VALUE, /CDECL)</p>
+            <p>&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GET_CALLEXT_EXLIB()は、CALL_EXTERNALの例と一緒に提供される関数です。外部のCのコードの必要な共有ライブラリをビルドし、結果としてそのライブラリへのパスを返します。</p>
+            <p><b>AUTO_GLUE</b>キーワードを使うと、自然なCのインターフェイスを持つ関数を直接呼び出せます。</p>
+            <p class="Code">X = FINDGEN(10)</p>
+            <p class="Code">S = CALL_EXTERNAL(GET_CALLEXT_EXLIB(), ’sum_array_natural’$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;X, N_ELEMENTS(X),VALUE=[0,1], /F_VALUE,/CDECL,$</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/AUTO_GLUE)</p>
+            <p>この例で、sum_arrayとsum_array_naturalは外部の関数のエントリポイントの名前で、<b>X</b>と<b>N_ELEMENTS(X)</b>はパラメータとして呼び出されるルーチンに渡されます。<b>F_VALUE</b>キーワードは、戻り値が<b>IDL_LONG</b>ではなく浮動小数点数であることを指定します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/BasicCExamples.html">https://www.nv5geospatialsoftware.com/docs/BasicCExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/BasicCExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

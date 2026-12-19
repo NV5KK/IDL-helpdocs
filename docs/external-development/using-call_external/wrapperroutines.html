@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラッパルーチン | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/WrapperRoutines.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/WrapperRoutines.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ラッパルーチン</h1>
+            <p><b>CALL_EXTERNAL</b>のルーチンは、受け取る引数の数と型に非常に敏感です。<b>CALL_EXTERNAL</b>のルーチンを、間違った数や間違った型の引数で呼び出すと、IDLがクラッシュすることがあります。そのため、実際の<b>CALL_EXTERNAL</b>の呼び出しを行うIDLのラッパルーチンを用意するのがよい方法です。IDLの言語で書くこのラッパの役割は、外部のコードに渡す引数の数と型が常に正しくなるようにすることです。次のIDLのプロシージャは、前の節のsimple_vars()の例（<a href="passingparameters.html">パラメータの受け渡し</a>）で使うラッパです。</p>
+            <h2 class="API">コード例</h2>
+            <p>このファイル<code>simple_vars.pro</code>は、IDLのインストール先の<code>external/call_external/C</code></p>
+            <p>サブディレクトリにあります。</p>
+            <p>&nbsp;</p>
+            <p class="Code"> PRO SIMPLE_VARS, b, i, l, f, d, AUTO_GLUE=auto_glue, DEBUG=debug, $</p>
+            <p class="Code_Indented">	VERBOSE=verbose</p>
+            <p class="Code_Indented">	if ~ (KEYWORD_SET(debug)) THEN ON_ERROR,2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">	; Type checking: Any missing (undefined) arguments will be set</p>
+            <p class="Code_Indented">	; to a default value. All arguments will be forced to a scalar</p>
+            <p class="Code_Indented">	; of the appropriate type, which may cause errors to be thrown</p>
+            <p class="Code_Indented"> ; if structures are passed in. Local variables are used so that</p>
+            <p class="Code_Indented">	; the values and types of the user supplied arguments don’t change.</p>
+            <p class="Code_Indented">	b_l = (SIZE(b,/TYPE) EQ 0) ? 2b	: byte(b[0])</p>
+            <p class="Code_Indented">	i_l = (SIZE(i,/TYPE) EQ 0) ? 3	: fix(i[0])</p>
+            <p class="Code_Indented">	l_l = (SIZE(l,/TYPE) EQ 0) ? 4L	: long(l[0])</p>
+            <p class="Code_Indented">	f_l = (SIZE(f,/TYPE) EQ 0) ? 5.0	: float(f[0])</p>
+            <p class="Code_Indented">	d_l = (SIZE(d,/TYPE) EQ 0) ? 6.0D : double(d[0])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">	PRINT, ’Calling simple_vars with the following arguments:’</p>
+            <p class="Code_Indented">	HELP, b_l, i_l, l_l, f_l, d_l</p>
+            <p class="Code_Indented">	func = keyword_set(auto_glue) ? ’simple_vars_natural’ : ’simple_vars’</p>
+            <p class="Code_Indented">	IF (CALL_EXTERNAL(GET_CALLEXT_EXLIB(VERBOSE=verbose), func, $</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;b_l, i_l, l_l, f_l, d_l, /CDECL, $</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;AUTO_GLUE=auto_glue, VERBOSE=verbose, $</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;SHOW_ALL_OUTPUT=verbose) EQ 1) then BEGIN</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT,’After calling simple_vars:’</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HELP, b_l, i_l, l_l, f_l, d_l</p>
+            <p class="Code_Indented">	&nbsp;&nbsp;&nbsp;ENDIF ELSE MESSAGE,’External call to simple_vars failed’</p>
+            <p class="Code"> END</p>
+            <p>&nbsp;</p>
+            <p>ルーチン<code>simple_vars.pro</code>は、システムルーチン<b>SIZE()</b>を使って、ユーザがsimple_varsルーチンに渡した引数を調べます。引数のいずれかが未定義の場合は、外部のルーチンの呼び出しでデフォルトの値が使われます。それ以外の場合は、引数は適切な型のスカラに変換されます。</p>
+            <p><b>GET_CALLEXT_EXLIB()</b>は、<b>CALL_EXTERNAL</b>の例と一緒に提供される関数です。外部のCのコードの必要な共有ライブラリをビルドし、結果としてそのライブラリへのパスを返します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/WrapperRoutines.html">https://www.nv5geospatialsoftware.com/docs/WrapperRoutines.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/WrapperRoutines.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

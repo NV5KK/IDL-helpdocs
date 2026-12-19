@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Glueの使い方 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Using CALL_EXTERNAL/UsingAutoGlue.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/UsingAutoGlue.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Auto Glueの使い方</h1>
+            <p><b>CALL_EXTERNAL</b>のユーザは、（argc、argv）のインターフェイスを持つ<b>CALL_EXTERNAL</b>の移植可能な呼び出し規約を、呼び出したい既存の関数が提供する実際のインターフェイスに合わせることだけを目的とした、小さな関数をよく書きます。このような関数は、グルー関数と呼ばれることがよくあります。</p>
+            <p>グルー関数をいくつか書いたことがあれば、それらはたいしたものではなく、純粋に機械的な作業で作れることにすぐ気づくでしょう。この節の例を読むと、このような関数がたくさん出てきて、それらが本質的にすべて同じであることに気づくはずです。さらに調べれば、IDLは、<b>CALL_EXTERNAL</b>関数に指定した引数とキーワードという形で、人の手を介さずにこのような関数を生成するのに必要な情報をすでにすべて持っていることが納得できるでしょう。<b>CALL_EXTERNAL</b>ルーチンのインターフェイスを調べると、次のことが分かります。</p>
+            <ul>
+                <li><b>CALL_EXTERNAL</b>関数への引数の数と型は、対象の外部の関数の引数について同じ情報を提供します。</li>
+                <li><b>VALUE</b>キーワードと、引数を値で渡すか参照で渡すかを決める<b>CALL_EXTERNAL</b>の組み込みの規則によって、引数の渡し方が決まります。</li>
+                <li>Microsoft Windowsの場合、<b>CDECL</b>キーワードによって、使うシステムの呼び出し規約が分かります。</li>
+                <li><b>CALL_EXTERNAL</b>のキーワードによって、結果の型が決まります。</li>
+            </ul>
+            <p>さらに、呼び出すユーザの関数の実際の名前を除けば、これらのグルー関数は汎用的です。つまり、同じ型の引数を受け取って同じ型の結果を返す、任意の関数の呼び出しに使えます。</p>
+            <p><b>CALL_EXTERNAL</b>の<b>AUTO_GLUE</b>キーワードは、これらの事実を利用して、グルー関数を書いたり、コンパイルしたり、読み込んだりしなくても、自然なインターフェイスを持つ関数を呼び出せるようにします。唯一の要件は、IDLの<b>!MAKE_DLL</b>システム変数に記述されたコンパイラと互換性のあるCのコンパイラが、システムにインストールされていることです。外部のコードを呼び出したいのであれば、そのようなコードのコンパイルにはコンパイラが必要なので、ほとんどの場合、この要件は満たされています。</p>
+            <p><b>AUTO_GLUE</b>は、グルー関数のCのコードを自動的に書き、<b>MAKE_DLL</b>プロシージャを使ってそれを含む共有ライブラリをビルドし、そのライブラリを読み込んでから、対象の関数へのポインタとそのすべての引数を渡してグルー関数を呼び出します。以前にビルドしたグルー関数のキャッシュを保持していて、同じグルー関数を2回以上ビルドすることはありません。ユーザから見ると、あるグルー関数を最初に使うときに、わずかな間があります。その短い間に、<b>AUTO_GLUE</b>は上記の手順を実行してから、ユーザの関数を呼び出します。これはすべて、IDLのユーザからは見えないところで行われます。ユーザの操作は不要で、この処理による出力もありません。同じグルー関数のその後の呼び出しは、IDLが既存のグルー関数をビルドし直さずにMAKE_DLLのキャッシュから読み込むので、すぐに行われます。原理的には、IDLがIDLの言語のプログラムを必要に応じて自動的にコンパイルするのと似ていますが、IDLのコードではなくCのコードを扱う点が異なります。</p>
+            <p><b>AUTO_GLUE</b>の動作と、その使用を制御するオプションについて詳しくは、<a href="../../../ref/call_external.html">CALL_EXTERNAL</a>を参照してください。</p>
+            <h2 class="API">グルーを実行せずに生成する</h2>
+            <p><b>AUTO_GLUE</b>は、簡単で使いやすいので、自然なインターフェイスを持つ関数のほとんどの呼び出しで推奨される方法です。しかし、グルー関数は自動的に生成したいものの、生成されたCのコードを手に入れて変更したり、より大きなライブラリに組み込んだりしたい場合もあるでしょう。例えば、IDL固有のコードの大きなライブラリがあり、そのすべてに<b>AUTO_GLUE</b>のオーバーヘッドなしでIDLから呼び出せるインターフェイスを与えたい場合です。</p>
+            <p><b>CALL_EXTERNAL</b>のWRITE_WRAPPERキーワードを使うと、結果をコンパイルしたり使ったりせずに、このようなコードを生成できます。このキーワードについて詳しくは、<a href="../../../ref/call_external.html">CALL_EXTERNAL </a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/UsingAutoGlue.html">https://www.nv5geospatialsoftware.com/docs/UsingAutoGlue.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/UsingAutoGlue.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

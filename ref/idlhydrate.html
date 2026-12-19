@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLHydrate | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLHydrate.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLHydrate.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IDLHydrate</h1>
+            <p>IDLHydrate関数は、IDLのプリミティブの入力の引数を、目的の型に変換します。<a href="idldehydrate.html">IDLDehydrate</a>関数の戻り値をこの関数に渡すと、元の入力の複製が返されます。</p>
+            <p>IDLHydrateは、<code>Null</code>、<code>Structure</code>、<code>Pointer</code>を除く、すべての<a href="../docs/creating-idl-programs/components-of-the-idl-language/idl_data_types.html">IDLのデータタイプ</a>をサポートしています。Hydrate静的関数メソッドを実装しているオブジェクトもサポートしています。</p>
+            <p>IDLHydrateは、入力に応じて次のものを返します。</p>
+            <ul>
+                <li>スカラと配列のIDLのプリミティブの入力では、TYPEがプリミティブの型と互換性があれば、同じ値を返します。</li>
+                <li>スカラのIDLのプリミティブの値の入れ子になったリストは、同じ入れ子のレベルのすべてのリストで、その次元の要素数が一致していれば、プリミティブの値の配列に変換されます。</li>
+                <li>プリミティブでない型のリストの入力には、オブジェクトを記述するハッシュか、そのリストだけを含める必要があります。</li>
+                <li>TYPEキーワードで指定したクラスの、想定されるデハイドレートした形式のハッシュの入力。クラスは、ハッシュを受け付けてオブジェクトを返す静的なHydrate関数を実装している必要があります。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <h4>スカラの数値のハイドレート</h4>
+            <p class="Code">PRINT, IDLHydrate(!DPI, TYPE='DOUBLE'), /IMPLIED</p>
+            <p>IDLの出力:</p>
+            <p class="Code">3.1415926535897931</p>
+            <h4>スカラの複素数を記述するハッシュのハイドレート</h4>
+            <p class="Code">value = HASH('real', 1.0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'imaginary', 2.0)</p>
+            <p class="Code">PRINT, IDLHydrate(value, TYPE='COMPLEX'), /IMPLIED</p>
+            <p>IDLの出力:</p>
+            <p class="Code">(       1.0000000,       2.0000000)</p>
+            <h4>リストを記述するハッシュのハイドレート</h4>
+            <p class="Code">value = HASH('elements', LIST(HASH('type', 'STRING', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dehydratedForm', 'one'), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HASH('type', 'FLOAT', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dehydratedForm', 2.0), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HASH('type', 'INT', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dehydratedForm', 3), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HASH('type', 'LONG', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dehydratedForm', 4), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;HASH('type', 'COMPLEX', $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'dehydratedForm',HASH('real', 5.0, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'imaginary', 6.0))))</p>
+            <p class="Code">PRINT, IDLHydrate(value, TYPE='LIST'), /IMPLIED</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[</p>
+            <p class="Code_Indented">"one",</p>
+            <p class="Code_Indented">2.0000000,</p>
+            <p class="Code_Indented">3,</p>
+            <p class="Code_Indented">4,</p>
+            <p class="Code_Indented">(       5.0000000,       6.0000000)</p>
+            <p class="Code">]</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IDLHydrate(<i>dehydratedForm</i>, TYPE=type [, ERROR=error])</p>
+            <h2 class="API">戻り値</h2>
+            <p>TYPEキーワードに合ったスカラまたは配列の値を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">DehydratedForm</h3>
+            <p><i>dehydratedForm</i>引数には、スカラのIDLのプリミティブの値、IDLのプリミティブの値の配列またはリスト、IDLのプリミティブの形式でオブジェクトのすべてのプロパティを記述するハッシュ、またはこれらのハッシュのリストを指定できます。すべてのハッシュの入力には、記述するオブジェクトを作成するために呼び出す関数を参照する「factory」キーが必要です。想定されるDehydratedFormは、<a href="idldehydrate.html">IDLDehydrate</a>を使って確認できます。</p>
+            <p>&nbsp;</p>
+            <p>LISTを復元する場合、入力は次のキーを持つハッシュです。</p>
+            <table class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">キー</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">elements</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">必須。元のリストの各要素を記述する、別々のハッシュを含むリスト。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">type</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2"><code>elements</code>の下の各ハッシュで必須。現在のリストの要素の型を示す文字列の値。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">dehydratedForm</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1"><code>elements</code>の下の各ハッシュで必須。現在のリストの要素に対して<a href="idldehydrate.html">IDLDehydrate</a>を呼び出した結果。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>HASHを復元する場合、入力は次のキーを持つハッシュです。</p>
+            <table class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">キー</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">fold_case</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">出力のハッシュのオブジェクトを作成するときに、FOLD_CASEキーワードに渡すブール値。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">elements</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">必須。同じキーを使って元のハッシュの各要素を記述する、別々のハッシュを含むキーと値のペアのハッシュ。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">type</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1"><code>elements</code>の下の各ハッシュで必須。現在のハッシュの要素の型を示す文字列の値。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">dehydratedForm</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2"><code>elements</code>の下の各ハッシュで必須。現在のハッシュの要素に対して<a href="idldehydrate.html">IDLDehydrate</a>を呼び出した結果。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>COMPLEXのスカラまたは配列を復元する場合、入力は次のキーを持つハッシュです。</p>
+            <table class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">キー</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">real</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">必須。出力のCOMPLEXの値の実部である、FLOATのスカラまたは配列。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">imaginary</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">出力のCOMPLEXの値の虚部である、FLOATのスカラまたは配列。省略した場合、すべてのCOMPLEXの出力の虚部は0になります。この値は、<code>real</code>の値と同じ次元である必要があります。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>DCOMPLEXのスカラまたは配列を復元する場合、入力は次のキーを持つハッシュです。</p>
+            <table class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">キー</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">説明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">real</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">必須。出力のDCOMPLEXの値の実部である、DOUBLEのスカラまたは配列。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">imaginary</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">出力のDCOMPLEXの値の虚部である、DOUBLEのスカラまたは配列。省略した場合、すべてのDCOMPLEXの出力の虚部は0になります。この値は、<code>real</code>の値と同じ次元である必要があります。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword">TYPE</h3>
+            <p>ユーザが期待する戻り値の型を示すスカラの文字列。TYPEキーワードは、有効なIDLの型を参照するスカラの文字列か、作成するオブジェクトのクラス名である必要があります。</p>
+            <h3 class="Keyword">ERROR</h3>
+            <p>このキーワードには、実行中に出されたエラーメッセージを格納する名前付き変数を設定します。エラーが起きなかった場合、変数ERRORは空文字列（<code>''</code>）に設定されます。</p>
+            <p>このキーワードを設定せずにエラーが起きた場合、関数は呼び出し元に戻り、実行は停止します。この場合、エラーメッセージは!ERROR_STATE&nbsp;に入り、IDLのCATCH&nbsp;ルーチンで捕捉できます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>8.5.2</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="idldehydrate.html">IDLDehydrate</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLHydrate.html">https://www.nv5geospatialsoftware.com/docs/IDLHydrate.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLHydrate.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

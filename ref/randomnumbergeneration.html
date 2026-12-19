@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乱数の生成の概要 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/RandomNumberGeneration.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/RandomNumberGeneration.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>乱数の生成の概要</h1>
+            <p>この節では、モンテカルロ法やシミュレーションの研究のアプリケーションで使う、乱数の生成の関数について説明します。乱数の生成器を使う前に、シード（開始の値）を選んで生成器を初期化する必要があります。これには、<a href="imsl_randomopt.html">IMSL_RANDOMOPT</a>を使います。シードを選ばない場合は、システムの時計を使ってシードが生成されます。2つ以上の別々の乱数のストリームを維持する場合を除き、シードはプログラムの中で1回だけ選べば済みます。この節のユーティリティの関数を使うと、シミュレーションを再開するために基本の生成器の形式を選んだり、別々のシミュレーションのストリームを維持したりできます。</p>
+            <p>次の節では、<i>random numbers</i>、<i>random deviates</i>、<i>deviates</i>、<i>variates</i>という語（いずれも「乱数」）を区別せずに使います。生成された数が決定論的な過程から得られるため実際にはランダムではないことを強調するために、擬似乱数という語を使うこともあります。擬似乱数が役立つのは、擬似乱数の標本が、統計的な意味で、指定した分布からの観測の標本に似ているためです。つまり、擬似乱数は決定論的で再現可能ですが、独立で同一の分布に従う確率変数の実現値をシミュレートします。</p>
+            <h3>基本の一様乱数の生成器</h3>
+            <p>IMSL_RANDOM関数のデフォルトの動作は、(0, 1)の一様乱数の生成です。この関数は、同じシードを与えれば、すべてのコンピュータとコンパイラの環境で同じ数列を生成するという意味で、移植性があります。</p>
+            <p>この章の乱数の生成器は、乗算合同法か、一般化フィードバックシフトレジスタ（GFSR）法を使います。生成器の種類は、IMSL_RANDOMOPTを呼び出して選びます。明示的に選ばない場合は、乗算型の生成器（乗数16807）が使われます。どの分布をシミュレートする場合でも、まず(0, 1)の一様乱数が生成され、必要に応じて変換されます。これらのルーチンは、同じシードと同じ種類の生成器を与えれば、すべてのコンピュータとコンパイラの環境で同じ数列を生成するという意味で、移植性があります。後で説明する方法のプログラムを開発するときは、ほかにも多くの問題を考慮する必要があります（Gentle 1981、1990を参照）。</p>
+            <h3>乗算合同法の生成器</h3>
+            <p>乗算合同法の生成器の形式は次のとおりです。</p>
+            <p>x<sub>i</sub> ≡ cx<sub>i-1</sub>mod (2<sup>31</sup> - 1)</p>
+            <p>各<i>x<sub>i</sub></i>は、単位区間(0, 1)にスケーリングされます。乗数<i>c</i>が2<sup>31</sup> - 1（素数）を法とする原始根であれば、生成器の周期は最大の2<sup>31</sup> - 2になります。ただし、ほかにも考慮すべき点がいくつかあります。一般的な説明については、Knuth（1981）を参照してください。生成器のcに指定できる値は、16807、397204094、950706376です。選択はIMSL_RANDOMOPTで行います。16807を選ぶと実行時間が最も短くなりますが、ほかの証拠からは、この3つの選択肢の中で950706376の性能が最もよいことが示唆されています（Fishman and Moore 1982）。明示的に選ばない場合、関数は、以前から使われている乗数16807を使います（Lewis et al. 1969）。</p>
+            <h3>シャッフルした生成器</h3>
+            <p>IMSL_RANDOMOPTを使って、これらの生成器のシャッフルした版を選ぶこともできます。シャッフルした生成器は、Learmonth and Lewis（1973）による方式を使います。この方式では、単純な乗算合同法の生成器から得られた最初の128個の(0, 1)の一様乱数で表を埋めます。次に、単純な生成器からの各<i>x<sup>i</sup></i>について、<i>x<sup>i</sup></i>の下位のビットを使って、1～128のランダムな整数<i>j</i>を選びます。そして、表の<i>j</i>番目のエントリを乱数として返し、単位区間にスケーリングした<i>x<sup>i</sup></i>を表の<i>j</i>番目の位置に入れます。この方式はBays and Durham（1976）の方式に似ており、その分析はこの方式にも当てはまります。</p>
+            <h3>一般化フィードバックシフトレジスタの生成器</h3>
+            <p>GFSRの生成器は、漸化式X<sub>t</sub> = X<sub>t-1563</sub> ⊕ X<sub>t-96</sub>を使います。この生成器は、以前のGFSRの生成器とは異なり、Fushimi（1990）が提案したものです。Fushimiは、生成器の背景にある理論を説明し、いくつかの実証的なテストについて報告しています。この種の生成器の背景の説明は、Kennedy and Gentle（1980）の150～162ページにあります。</p>
+            <h3>シードの設定</h3>
+            <p>生成器のシードは、IMSL_RANDOMOPTを使って設定したり取得したりできます。この節の生成器を呼び出す前に、IMSL_RANDOMOPTを呼び出してシードを初期化できます。シードは、1～2147483647の値を持つ整数の変数です。IMSL_RANDOMOPTで初期化しない場合は、システムの時計からランダムなシードが得られます。一度初期化すれば、シードを再び設定する必要はありません。</p>
+            <p>シミュレーションを再開するには、IMSL_RANDOMOPTを使って、ある実行の最後のシードの値を取得し、次の実行の開始の値として使えます。また、1回の実行で2つの乱数のストリームを同時に使いたい場合は、各ストリームの生成器の呼び出しの前後でIMSL_RANDOMOPTを使えます。</p>
+            <p>シャッフルした生成器やGFSRの生成器を使う場合は、シードのリセットに加えて、表のいくつかの値もリセットする必要があります。シャッフルした生成器では、<a href="imsl_random_table.html">IMSL_RANDOM_TABLE</a>ルーチンを使ってリセットします。シャッフルした生成器の表は単精度と倍精度で別々なので、プログラムで精度が混在する場合は、シャッフルした生成器では精度ごとに別々に管理する必要があります。</p>
+            <h3>一様分布以外の分布</h3>
+            <p>一様でない生成器は、さまざまな変換の手順を使います。使う変換は、すべて（数学的に）厳密です。最も直接的な変換は逆CDF法ですが、採択・棄却法や混合法を含むほかの方法より効率が悪いことがよくあります。これらの方法やほかの方法の説明については、Kennedy and Gentle（1980）を参照してください。</p>
+            <p>この節の一様でない生成器の多くは、分布のパラメータの値に応じて異なるアルゴリズムを使います。これは、離散分布の生成器で特に当てはまります。Schmeiser（1983）は、離散分布から乱数を生成する方法の概要を示しています。</p>
+            <p>前に述べたように、一様乱数の生成器は異なるコンピュータで同じ数列を生成しますが、採択・棄却法を使う一様でない生成器は、丸めのため、コンピュータとコンパイラの環境によってまれに異なる数列を生成することがあります。</p>
+            <p>一様でない分布の生成器は高速なアルゴリズムを使いますが、固定した分布から非常に多くの乱数を生成する場合は、<a href="imsl_rand_gen_cont.html">IMSL_RAND_GEN_CONT</a>ルーチンと<a href="imsl_rand_gen_discr.html">IMSL_RAND_GEN_DISCR</a>ルーチンで実装されている、表によるサンプリングの方法を検討する価値があるかもしれません。</p>
+            <h3>構文についての追加の注意</h3>
+            <p>連続分布の生成器は、単精度と倍精度の両方の版があります。これは単に便宜のためで、多変量分布の場合を除き、倍精度の版のほうが「正確」だと考えるべきではありません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/RandomNumberGeneration.html">https://www.nv5geospatialsoftware.com/docs/RandomNumberGeneration.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/RandomNumberGeneration.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

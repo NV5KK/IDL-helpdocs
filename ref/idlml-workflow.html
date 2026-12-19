@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLの機械学習のフレームワーク | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IDLml/IDLml Workflow.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLml_Workflow.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLの機械学習のフレームワーク</h1>
+            <p>IDLの機械学習のフレームワークは、数値データに対して機械学習のアプリケーションを実行するための、強力で柔軟な方法を提供します。モデルを作成して学習させ、分類、クラスタリング、回帰のアプリケーションに適用できます。</p>
+            <p>IDLの機械学習フレームワークを使って、手書きの数字を認識するモデルを学習させる詳しい例については、IDLのインストールディレクトリの<code>examples/machine_learning</code>ディレクトリにある<code>classify_digits.pro</code>をコンパイルして実行してください。</p>
+            <p>このトピックでは、IDLの機械学習を始めるための基本的な概念とワークフローを説明します。ここでは、次の手順を説明します。</p>
+            <ul>
+                <li><b>データの準備:</b> 機械学習で使うためにデータを準備する方法。</li>
+                <li><b>分類:</b> 例を使って、離散的な出力のクラス（有限の数の出力だけが可能）を予測するモデルを学習させます。</li>
+                <li><b>クラスタリング:</b> 例を使って、データセットを指定した数のグループ（クラスタ）に分けるモデルを学習させます。</li>
+                <li><b>回帰:</b> 例を使って、連続的な出力の値（無限の数の出力の値が可能）を予測するモデルを学習させます。</li>
+            </ul>
+            <h2><a name="PrepareData"></a>データの準備</h2>
+            <p>機械学習の最初の手順は、入力データを特定することです。入力データは、モデルに与えて出力を生成する、一連の数値の属性です。データを準備するときは、次の2つの重要な点を考慮します。</p>
+            <ol>
+                <li value="1"><b>データの正規化:</b> 機械学習のアルゴリズムは、データが[0～1]または[-1～1]の範囲に制限されていると最もよく機能します。この作業には、後の例で説明するノーマライザを使います。ノーマライザには、<a href="idlmllinearnormalizer.html">IDLmlLinearNormalizer</a>、<a href="idlmlrangenormalizer.html">IDLmlRangeNormalizer</a>、<a href="idlmltanhnormalizer.html">IDLmlTanHNormalizer</a>、<a href="idlmlunitnormalizer.html">IDLmlUnitNormalizer</a>、<a href="idlmlvariancenormalizer.html">IDLmlVarianceNormalizer</a>があります。</li>
+                <li value="2"><b>データの分割:</b> 2つのグループのデータを用意します。一方のグループはモデルの学習に使い、もう一方は精度のテストに使います。学習とテストに同じデータを使わないことをお勧めします。データの読み込み方に応じて、2つの補助のルーチン<a href="idlmlshuffle.html">IDLmlShuffle</a>と<a href="idlmlpartition.html">IDLmlPartition</a>でデータを分割できます。シャッフルは、特徴量と値の順序をランダムにします。分割は、データを2つ以上のグループに分け、各グループには特定の数の要素が含まれます。</li>
+            </ol>
+            <p>これらの手順を示すために、まずデータを読み込みます。</p>
+            <p class="Code">read_seeds_example_data, features, labels</p>
+            <p>このルーチンは、IDLに付属するCSVファイルを読み込み、FeaturesとLabelsの2つの配列を返します。Featuresは7×210の要素の配列です。各列は異なる属性（面積、周長、コンパクトさ、長さ、幅、非対称の係数、種子の溝の長さ）を表し、210個の異なるインスタンスがあります。Labelsは、種子の種類（Kama、Rosa、Canadian）を含む、210個の要素の文字列の配列です。</p>
+            <p>次に、CSVファイルの（210行のうち）13行のプレビューを示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Property_Table" cellspacing="0">
+                <colgroup><col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                <col class="TableStyle-Property_Table-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>面積</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>周長</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>コンパクトさ</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>種子の<br>長さ</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>種子の<br>幅</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>非対称の<br>係数</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>種子の<br>溝の長さ</p>
+                        </td>
+                        <td style="font-weight: bold;" class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>種子の<br>種類</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>15.26</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>14.84</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>0.871</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>5.763</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>3.312</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>2.221</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>5.22</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p>Kama</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>14.88</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>14.57</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>0.8811</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>5.554</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>3.333</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>1.018</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>4.956</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body2">
+                            <p>Kama</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>14.29</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>14.09</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>0.905</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>5.291</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>3.337</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>2.699</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>4.825</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body2">
+                            <p>Kama</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>13.84</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>13.94</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>0.8955</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>5.324</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>3.379</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>2.259</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>4.805</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Kama</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>13.07</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>13.92</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>0.848</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>5.472</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>2.994</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>5.304</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>5.395</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body2">
+                            <p>Canadian</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>13.32</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>13.94</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>0.8613</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>5.541</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>3.073</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>7.035</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>5.44</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body2">
+                            <p>Canadian</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>13.34</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>13.95</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>0.862</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>5.389</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>3.074</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>5.995</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>5.307</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Canadian</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>12.22</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>13.32</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>0.8652</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>5.224</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>2.967</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>5.469</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>5.221</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p>Canadian</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>21.18</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>17.21</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>0.8989</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>6.573</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>4.033</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>5.78</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body2">
+                            <p>6.231</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body2">
+                            <p>Rosa</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>20.88</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>17.05</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>0.9031</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>6.45</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>4.032</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>5.016</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body1">
+                            <p>6.321</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body1">
+                            <p>Rosa</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body1">
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>20.1</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>16.99</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>0.8746</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>6.581</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>3.785</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>1.955</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyE-Column1-Body1">
+                            <p>6.449</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyD-Column1-Body1">
+                            <p>Rosa</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>18.76</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>16.2</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>0.8984</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>6.172</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>3.796</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>3.12</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyH-Column1-Body2">
+                            <p>6.053</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyG-Column1-Body2">
+                            <p>Rosa</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Property_Table-Body-Body2">
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>18.81</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>16.29</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>0.8906</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>6.272</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>3.693</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>3.237</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyB-Column1-Body2">
+                            <p>6.053</p>
+                        </td>
+                        <td class="TableStyle-Property_Table-BodyA-Column1-Body2">
+                            <p>Rosa</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Features配列を出力すると、次のようになります。この例では、出力の最初の10行だけを示しています。</p>
+            <p class="Code">IDL&gt; print, features</p>
+            <p class="Code_Indented">15.260000&nbsp;&nbsp;&nbsp;&nbsp;14.840000&nbsp;&nbsp;&nbsp;&nbsp;0.87100000&nbsp;&nbsp;&nbsp;&nbsp;5.7630000&nbsp;&nbsp;&nbsp;&nbsp;3.3120000&nbsp;&nbsp;&nbsp;&nbsp;2.2210000&nbsp;&nbsp;&nbsp;&nbsp;5.2200000</p>
+            <p class="Code_Indented">14.880000&nbsp;&nbsp;&nbsp;&nbsp;14.570000&nbsp;&nbsp;&nbsp;&nbsp;0.88110000&nbsp;&nbsp;&nbsp;&nbsp;5.5540000&nbsp;&nbsp;&nbsp;&nbsp;3.3330000&nbsp;&nbsp;&nbsp;&nbsp;1.0180000&nbsp;&nbsp;&nbsp;&nbsp;4.9560000</p>
+            <p class="Code_Indented">14.290000&nbsp;&nbsp;&nbsp;&nbsp;14.090000&nbsp;&nbsp;&nbsp;&nbsp;0.90500000&nbsp;&nbsp;&nbsp;&nbsp;5.2910000&nbsp;&nbsp;&nbsp;&nbsp;3.3370000&nbsp;&nbsp;&nbsp;&nbsp;2.6990000&nbsp;&nbsp;&nbsp;&nbsp;4.8250000</p>
+            <p class="Code_Indented">13.840000&nbsp;&nbsp;&nbsp;&nbsp;13.940000&nbsp;&nbsp;&nbsp;&nbsp;0.89550000&nbsp;&nbsp;&nbsp;&nbsp;5.3240000&nbsp;&nbsp;&nbsp;&nbsp;3.3790000&nbsp;&nbsp;&nbsp;&nbsp;2.2590000&nbsp;&nbsp;&nbsp;&nbsp;4.8050000</p>
+            <p class="Code_Indented">16.140000&nbsp;&nbsp;&nbsp;&nbsp;14.990000&nbsp;&nbsp;&nbsp;&nbsp;0.90340000&nbsp;&nbsp;&nbsp;&nbsp;5.6580000&nbsp;&nbsp;&nbsp;&nbsp;3.5620000&nbsp;&nbsp;&nbsp;&nbsp;1.3550000&nbsp;&nbsp;&nbsp;&nbsp;5.1750000</p>
+            <p class="Code_Indented">14.380000&nbsp;&nbsp;&nbsp;&nbsp;14.210000&nbsp;&nbsp;&nbsp;&nbsp;0.89510000&nbsp;&nbsp;&nbsp;&nbsp;5.3860000&nbsp;&nbsp;&nbsp;&nbsp;3.3120000&nbsp;&nbsp;&nbsp;&nbsp;2.4620000&nbsp;&nbsp;&nbsp;&nbsp;4.9560000</p>
+            <p class="Code_Indented">14.690000&nbsp;&nbsp;&nbsp;&nbsp;14.490000&nbsp;&nbsp;&nbsp;&nbsp;0.87990000&nbsp;&nbsp;&nbsp;&nbsp;5.5630000&nbsp;&nbsp;&nbsp;&nbsp;3.2590000&nbsp;&nbsp;&nbsp;&nbsp;3.5860000&nbsp;&nbsp;&nbsp;&nbsp;5.2190000</p>
+            <p class="Code_Indented">14.110000&nbsp;&nbsp;&nbsp;&nbsp;14.100000&nbsp;&nbsp;&nbsp;&nbsp;0.89110000&nbsp;&nbsp;&nbsp;&nbsp;5.4200000&nbsp;&nbsp;&nbsp;&nbsp;3.3020000&nbsp;&nbsp;&nbsp;&nbsp;2.7000000&nbsp;&nbsp;&nbsp;&nbsp;5.0000000</p>
+            <p class="Code_Indented">16.630000&nbsp;&nbsp;&nbsp;&nbsp;15.460000&nbsp;&nbsp;&nbsp;&nbsp;0.87470000&nbsp;&nbsp;&nbsp;&nbsp;6.0530000&nbsp;&nbsp;&nbsp;&nbsp;3.4650000&nbsp;&nbsp;&nbsp;&nbsp;2.0400000&nbsp;&nbsp;&nbsp;&nbsp;5.8770000</p>
+            <p class="Code_Indented">16.440000&nbsp;&nbsp;&nbsp;&nbsp;15.250000&nbsp;&nbsp;&nbsp;&nbsp;0.88800000&nbsp;&nbsp;&nbsp;&nbsp;5.8840000&nbsp;&nbsp;&nbsp;&nbsp;3.5050000&nbsp;&nbsp;&nbsp;&nbsp;1.9690000&nbsp;&nbsp;&nbsp;&nbsp;5.5330000</p>
+            <p class="Code_Indented">15.260000&nbsp;&nbsp;&nbsp;&nbsp;14.850000&nbsp;&nbsp;&nbsp;&nbsp;0.86960000&nbsp;&nbsp;&nbsp;&nbsp;5.7140000&nbsp;&nbsp;&nbsp;&nbsp;3.2420000&nbsp;&nbsp;&nbsp;&nbsp;4.5430000&nbsp;&nbsp;&nbsp;&nbsp;5.3140000</p>
+            <p>次の手順で、この節の後の分類の例で使うデータを準備します。</p>
+            <p>データを準備するには、まずデータを正規化します。</p>
+            <p class="Code">Normalizer = IDLmlVarianceNormalizer(features)</p>
+            <p class="Code">Normalizer.Normalize, features</p>
+            <p>次に、データをシャッフルし、2つのグループに分けます。一方のグループにはサンプルの80%（学習用）を、もう一方のグループにはサンプルの20%（テスト用）を入れます。</p>
+            <p class="Code">IDLmlShuffle, features, labels</p>
+            <p class="Code">part = IDLmlPartition({train:80, test:20}, features, labels)</p>
+            <p>これで、次の変数を使えます。</p>
+            <p class="indent"><code style="font-style: italic;">part.train.features</code>: 学習に使う、7×168の特徴量の配列。</p>
+            <p class="indent"><code style="font-style: italic;">part.train.labels</code>: 学習に使う、168個のラベルの文字列の配列。</p>
+            <p class="indent"><code style="font-style: italic;">part.test.features</code>: テストに使う、7×42の特徴量の配列。</p>
+            <p class="indent"><code style="font-style: italic;">part.test.labels</code>: テストに使う、42個のラベルの文字列の配列。</p>
+            <h2>分類</h2>
+            <p>IDLには、分類に使える3つのモデルがあります。</p>
+            <ul>
+                <li><a href="idlmlfeedforwardneuralnetwork.html">IDLmlFeedForwardNeuralNetwork</a></li>
+                <li><a href="idlmlsoftmax.html">IDLmlSoftmax</a></li>
+                <li><a href="idlmlsupportvectormachineclassification.html">IDLmlSupportVectorMachineClassification</a></li>
+            </ul>
+            <p>次に、サポートベクタマシンのモデルを使って分類を行う簡単な例を示します。</p>
+            <p>前に説明したようにデータを読み込んで準備したら、次の手順は分類器の定義です。データの説明から、入力の属性は7つで、文字列の出力は3つあり得るので、モデルを次のように定義します。</p>
+            <p class="Code">Classifier = IDLmlSupportVectorMachineClassification(7, ['Kama', 'Rosa', 'Canadian'])</p>
+            <p>モデルを学習させるには、Trainメソッドを呼び出し、学習用の特徴量とラベルを渡します。</p>
+            <p class="Code">loss = Classifier.Train(part.train.features, LABELS=part.train.labels)</p>
+            <p>SVMは、Trainメソッドを1回呼び出すだけで済む点で、モデルの中で独特であることに注意してください。ほかの分類器では、ループで繰り返し学習させる必要があります。例えば、Softmaxの分類器では次のようにします。</p>
+            <p class="Code">SoftmaxClassifier = IDLmlSoftmax(7, ['Kama', 'Rosa', 'Canadian'])</p>
+            <p class="Code">p = Plot(Fltarr(2), title='Loss')</p>
+            <p class="Code">Loss = List()</p>
+            <p class="Code">for i=1, 200 do begin</p>
+            <p class="Code_Indented">Loss.Add, SoftmaxClassifier.Train(part.train.features, $</p>
+            <p class="Code_Indented2">LABELS=part.train.labels)</p>
+            <p class="Code_Indented">p.SetData, Loss.ToArray()</p>
+            <p class="Code">endfor</p>
+            <p>ループの中で、Lossの値を確認できます。可能な限り低い値で安定したら、モデルは十分に学習しています。</p>
+            <p>分類のために学習させたモデルの品質を評価するには、テスト用に割り当てたデータの部分を、別の補助の関数<a href="idlmltestclassifier.html">IDLmlTestClassifier</a>に通します。これは、モデルの性能の精度を示すいくつかの指標を返します。</p>
+            <p class="Code">confMatrix = IDLmlTestClassifier(Classifier, $</p>
+            <p class="Code_Indented3">part.test.features, part.test.labels, $</p>
+            <p class="Code_Indented3">ACCURACY=accuracy)</p>
+            <p class="Code_Indented3">print, accuracy</p>
+            <p>結果は0.928571で、テストデータを使った分類の精度が92.8%であることを示しています。</p>
+            <p>これで、モデルを使ってデータを分類できます。</p>
+            <p class="Code">print, Classifier.Classify(part.test.features[*,0])</p>
+            <p>将来のIDLのセッションで、モデルを学習し直さずに使うには、モデルをファイルに保存します。データも正規化し直す必要があるので、ノーマライザも保存してください。</p>
+            <p class="Code">Classifier.Save, 'c:\tmp\myclassifier.sav'</p>
+            <p class="Code">Normalizer.Save, 'c:\tmp\mynormalizer.sav'</p>
+            <p>将来のIDLのセッションでこれらを復元するには、次のようにします。</p>
+            <p class="Code">Classifier = IDLmlModel.Restore('c:\tmp\myclassifier.sav')</p>
+            <p class="Code">Normalizer = IDLmlNormalizer.Restore('c:\tmp\mynormalizer.sav')</p>
+            <h2><a name="Clustering"></a>クラスタリング</h2>
+            <p>IDLには、クラスタリングに使える2つのモデルがあります。</p>
+            <ul>
+                <li><a href="idlmlautoencoder.html">IDLmlAutoEncoder</a></li>
+                <li><a href="idlmlkmeans.html">IDLmlKMeans</a></li>
+            </ul>
+            <p>この節では、オートエンコーダを使ってクラスタリングを行う簡単な例を示します。オートエンコーダは、データの表現の学習に特化したニューラルネットワークの一種で、データセットを少数のカテゴリにグループ化（クラスタリング）するのに使えます。</p>
+            <p>この例では小さなJPEGファイルを使い、RGBのピクセルの値に基づいて、画像を5つの異なるカテゴリにクラスタリングします。画像を読み込むには、次のようにします。</p>
+            <p class="Code">file = Filepath('rose.jpg', subdirectory=['examples', 'data'])</p>
+            <p class="Code">data = Read_Image(file)</p>
+            <p>IDLの機械学習のアルゴリズムでは、入力データを<i>n</i>×<i>m</i>のサイズの2次元の配列に格納する必要があります。ここで、<i>n</i>は属性の数、<i>m</i>は例の数です。この例には3つの属性（各ピクセルの赤、緑、青の値）があり、例の数は画像のピクセルの総数です。データは3×227×149の配列で、次のようにして3つの属性×33823個の例に形を変えられます。</p>
+            <p class="Code">features = Reform(data, 3, (data.dim)[1]*(data.dim)[2])</p>
+            <p><a href="#PrepareData">データの準備</a>で説明したように、データを変換するノーマライザを定義します。どのノーマライザでも使えます。この例では、IDLmlVarianceNormalizerを使います。</p>
+            <p class="Code">Normalizer = IDLmlVarianceNormalizer(features)</p>
+            <p class="Code">Normalizer.Normalize, features</p>
+            <p>次に、オートエンコーダを定義し、使う層の数を決めます。この例では、2つの層を使います。属性が3つあるので、最初と最後の層のサイズは3である必要があります。5つのカテゴリにクラスタリングするので、中間の層のサイズは5にします。</p>
+            <p class="Code">Classifier = IDLmlAutoEncoder([3, 5, 3])</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オートエンコーダを細かく調整するには、各層に活性化関数を定義できます。詳しくは、<a href="#ActivationFunctions">活性化関数の定義</a>を参照してください。</p>
+            <p>次に、モデルを学習させます。学習中に、オートエンコーダは特徴量に基づいて入力画像を生成する方法を学習します。これらの内部の特徴量が、実質的にクラスタリングした画像になります。</p>
+            <p class="Code">Optimizer = IDLmloptGradientDescent(0.01)</p>
+            <p class="Code">p = Plot(Fltarr(2), title='Loss')</p>
+            <p class="Code">Loss = List()</p>
+            <p class="Code">for i=1, 300 do begin</p>
+            <p class="Code_Indented">Loss.Add, Classifier.Train(features, OPTIMIZER=Optimizer)</p>
+            <p class="Code_Indented">p.SetData, Loss.ToArray()</p>
+            <p class="Code">endfor</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ニューラルネットワークの学習には、オプティマイザを使う必要があります。オプティマイザは、モデルが解にどれだけ速く収束するかに基づいて、学習中にニューラルネットワークが学習率を調整するのに役立ちます。オプティマイザには、<a href="idlmloptadam.html">IDLmloptAdam</a>、<a href="idlmloptgradientdescent.html">IDLmloptGradientDescent</a>、<a href="idlmloptmomentum.html">IDLmloptMomentum</a>、<a href="idlmloptrmsprop.html">IDLmloptQuickProp</a>、<a href="idlmloptrmsprop.html">IDLmloptRMSProp</a>があります。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>オプティマイザのインスタンスを、別のモデルの学習に再利用しないでください。</p>
+            <p>クラスタリングした画像を得るには、入力データを分類します。</p>
+            <p class="Code">result = Classifier.Classify(features)</p>
+            <p>元の画像とクラスタリングの結果を並べて表示します。</p>
+            <p class="Code">!null = Image(data, title='Original Image', layout=[2,1,1])</p>
+            <p class="Code">!null = Image(Reform(result, (data.dim)[1], (data.dim)[2]), $</p>
+            <p class="Code_Indented">rgb_table=25, title='Clustered Image', layout=[2,1,2], /current)</p>
+            <p>結果は、次のような画像になります。</p>
+            <p>
+                <img src="../img/e8d3ee40a559e517.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <h2><a name="Regression"></a>回帰</h2>
+            <p>IDLには、回帰に使える3つのクラスがあります。</p>
+            <ul>
+                <li><a href="idlmlfeedforwardneuralnetwork.html">IDLmlFeedForwardNeuralNetwork</a></li>
+                <li><a href="idlmlsoftmax.html">IDLmlSoftmax</a></li>
+                <li><a href="idlmlsupportvectormachineregression.html">IDLmlSupportVectorMachineRegression</a></li>
+            </ul>
+            <p>この節では、フィードフォワードニューラルネットワークのモデルを使って回帰を行う簡単な例を示します。</p>
+            <p>まず、2つの属性（xとy）を持つ配列と、モデルが<i>学習</i>する特定の形を定義します。</p>
+            <p class="Code">size = 100</p>
+            <p class="Code">x = Findgen(size) / (size-1) * 4 - 2</p>
+            <p class="Code">y = Fltarr(size) + 1.0</p>
+            <p class="Code">xx = x # y</p>
+            <p class="Code">yy = Transpose(xx)</p>
+            <p class="Code">zz = 2.0/(exp((xx-0.5)^2+yy^2))-2.0/(exp((xx+0.5)^2+yy^2))</p>
+            <p class="Code">s = Surface(zz)</p>
+            <p>
+                <img src="../img/7fcff51bb0b91ace.png" alt="">
+            </p>
+            <p>IDLの機械学習のアルゴリズムでは、入力データを<i>n</i>×<i>m</i>のサイズの2次元の配列に格納する必要があります。ここで、<i>n</i>は属性の数、<i>m</i>は例の数です。次の例では、属性の数は2（xとyの成分）で、例の数は配列の値の総数です。次のようにして、xx配列とyy配列を2次元の配列にまとめます。</p>
+            <p class="Code">features = Transpose([[Reform(xx, size^2)], [Reform(yy, size^2)]])</p>
+            <p class="Code">scores = Reform(zz, size^2)</p>
+            <p>次に、データをシャッフルして2つのグループに分けます。一方のグループは学習に、もう一方はテストに使います。グループは同じサイズにします。</p>
+            <p class="Code">IDLmlShuffle, features, scores</p>
+            <p class="Code">part = IDLmlPartition({train:50, test:50}, features, scores)</p>
+            <p><a href="#PrepareData">データの準備</a>で説明したように、データを変換するノーマライザを定義します。どのノーマライザでも使えます。この例では、IDLmlVarianceNormalizerを使います。</p>
+            <p class="Code">Normalizer1 = IDLmlVarianceNormalizer(features)</p>
+            <p class="Code">Normalizer1.Normalize, features</p>
+            <p>モデルの出力にも同じことが当てはまります。出力が有限で固定された集合である分類とは異なり、回帰の出力は連続的なので、正規化しておくことが重要です。</p>
+            <p class="Code">Normalizer2 = IDLmlVarianceNormalizer(scores)</p>
+            <p class="Code">Normalizer2.Normalize, scores</p>
+            <p>次に、ニューラルネットワークを定義し、使う層の数を決めます。この例では、3つの層を使います。属性が3つあるので、最初の層のサイズは3である必要があります。回帰の問題では、異なるクラスに分類するわけではないので、最後の層のサイズは1にします。</p>
+            <p class="Code">Model = IDLmlFeedForwardNeuralNetwork([2, 7, 7, 1], $</p>
+            <p class="Code_Indented">ACTIVATION_FUNCTIONS=[IDLmlafArcTan(), IDLmlafArcTan(), $</p>
+            <p class="Code_Indented2">IDLmlafArcTan()])</p>
+            <h3><a name="ActivationFunctions"></a>活性化関数の定義</h3>
+            <p>活性化関数は、機械学習で重要です。活性化関数により、（それ自体は線形のシステムにすぎない）ニューラルネットワークに非線形性を導入し、より複雑な関数をモデル化できるようになります。IDLには、次の活性化関数があります。</p>
+            <p>
+                <img src="../img/a0a72d45cc91e1d9.png" alt="">
+            </p>
+            <p>各層に適切な活性化関数を選ぶことは、ニューラルネットワークの精度にとって非常に重要です。指針はほとんどないので、多くの場合、試行錯誤で選びます。</p>
+            <p class="Code">Optimizer = IDLmloptAdam(0.1)</p>
+            <p class="Code">Loss = List()</p>
+            <p class="Code">p = Plot(Fltarr(10), title='Loss')</p>
+            <p class="Code">for i=1, 300 do begin</p>
+            <p class="Code_Indented">Loss.Add, Model.Train(part.train.features, $</p>
+            <p class="Code_Indented2">SCORES=part.train.scores, OPTIMIZER=Optimizer)</p>
+            <p class="Code_Indented">p.SetData, Loss.ToArray()</p>
+            <p class="Code">endfor</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ニューラルネットワークの学習には、オプティマイザを使う必要があります。オプティマイザは、モデルが解にどれだけ速く収束するかに基づいて、学習中にニューラルネットワークが学習率を調整するのに役立ちます。次のオプティマイザを使えます: <a href="idlmloptadam.html">IDLmloptAdam</a>、<a href="idlmloptgradientdescent.html">IDLmloptGradientDescent</a>、<a href="idlmloptmomentum.html">IDLmloptMomentum</a>、<a href="idlmloptquickprop.html">IDLmloptQuickProp</a>、<a href="idlmloptrmsprop.html">IDLmloptRMSProp</a>。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>あるモデルの学習に使ったオプティマイザを、別のモデルの学習に再利用しないでください。</p>
+            <p>次に、x、yのデータセット全体をモデルに通し、学習しようとしたデータに出力がどれだけ似ているかを確認します。</p>
+            <p class="Code">data = Transpose([[Reform(xx, size^2)], [Reform(yy, size^2)]])</p>
+            <p class="Code">Normalizer1.Normalize, data</p>
+            <p class="Code">result = Model.Evaluate(data)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">result2D = Reform(result, size, size)</p>
+            <p class="Code">!null = Surface(result2D, xx, yy, color=[255,0,0], style='mesh')</p>
+            <p>
+                <img src="../img/8edf0b353d3fb885.png" alt="">
+            </p>
+            <p>Evaluateメソッドを使って、テストデータに対するモデルの精度を評価することもできます。精度はLOSSキーワードで返され、計算結果と実際のスコアを比べたRMSE（二乗平均平方根誤差）になります。</p>
+            <p class="Code">!null = Model.Evaluate(part.test.features, SCORES=part.test.scores, $</p>
+            <p class="Code_Indented">LOSS=loss)</p>
+            <p class="Code">print, loss</p>
+            <p>結果は0.0981930です。</p>
+            <p>将来のIDLのセッションで、モデルを学習し直さずに使うには、モデルをファイルに保存します。データも正規化し直す必要があるので、ノーマライザも保存してください。</p>
+            <p class="Code">Model.Save, 'c:\tmp\model.sav'</p>
+            <p class="Code">Normalizer1.Save, 'c:\tmp\normalizer.sav'</p>
+            <p>将来のIDLのセッションでこれらを復元するには、次のようにします。</p>
+            <p class="Code">Model = IDLmlModel.Restore('c:\tmp\model.sav')</p>
+            <p class="Code">Normalizer = IDLmlNormalizer.Restore('c:\tmp\normalizer.sav')</p>
+            <h2>関連項目</h2>
+            <p><a href="../docs/reference-material/functional-list/machine-learning.html">IDLの機械学習</a>のルーチンの一覧</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLml_Workflow.html">https://www.nv5geospatialsoftware.com/docs/IDLml_Workflow.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLml_Workflow.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動的ロード可能モジュール | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Adding System Routines/DLM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DLM.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>動的ロード可能モジュール</h1>
+            <p>この節では、次のトピックについて説明します。</p>
+            <ul>
+                <li><a href="#DLM">DLMの概念</a></li>
+                <li><a href="#How">DLMの仕組み</a></li>
+                <li><a href="#The">モジュール記述（.dlm）ファイル</a></li>
+                <li><a href="#The2">IDL_Load()関数</a></li>
+                <li><a href="#DLM2">DLMの例</a></li>
+                <li><a href="#Packagin">DLMのパッケージ化とインストール</a></li>
+            </ul>
+            <h2><a name="DLM"></a>DLMの概念</h2>
+            <p><a href="registerroutines.html">ルーチンの登録</a>で説明した<b>IDL_SYSFUN_DEF2</b>構造体には、IDLがあるシステムルーチンの呼び出しをコンパイルするのに必要なすべての情報が含まれています。</p>
+            <ul>
+                <li>ルーチンのシグネチャ（名前、引数の最小数と最大数、ルーチンがキーワードを受け付けるかどうか）。</li>
+                <li>標準のIDLのシステムルーチンのインターフェイス（<code>argc, argv, argk</code>）を提供し、目的の操作を実装する、コンパイル言語（通常はC）の関数へのポインタ。</li>
+            </ul>
+            <p>IDLは、ルーチンが呼び出されるまで、関数を実装する実際のコードを必要としません。シグネチャだけに基づいて、それを参照するほかのルーチンやステートメントをコンパイルできます。</p>
+            <p>DLMは、この事実を利用して、システムルーチンを「必要に応じて」ロードします。DLMのルーチンは、ユーザがそのいずれかを呼び出さない限り、IDLにロードされません。DLMは2つのファイルで構成されます。</p>
+            <ol>
+                <li value="1">IDLが実行を開始するときに読み込む、モジュール記述ファイル（人が読めるテキスト）。このファイルは、ロード可能なモジュールに含まれるすべてのシステムルーチンのシグネチャをIDLに伝えます。</li>
+                <li value="2">実際のシステムルーチンを実装する共有ライブラリ。このライブラリは、ユーザが介入しなくても必要なときにIDLが自動的にロードできるように、IDLが定める特定のインターフェイス（後で説明します）を提供するようにコーディングする必要があります。</li>
+            </ol>
+            <p>DLMは、IDLの組み込みのシステムルーチンを拡張する強力な方法です。この形式のパッケージ化には、多くの利点があります。</p>
+            <ul>
+                <li>LINKIMAGE（<a href="linkimage.html">LINKIMAGEによるシステムルーチンの追加</a>を参照）とは異なり、IDLは起動時に、ユーザが介入しなくても自動的にDLMを見つけます。そのため、インストールが簡単です。2つのファイルを、IDLが探すシステムのディレクトリにコピーするだけです。</li>
+                <li>DLMのルーチンは、標準の組み込みのルーチンとまったく同じように動作し、区別できません。ユーザは、それを参照するコードをコンパイルする前に、（例えばLINKIMAGEを使って）ロードする必要はありません。</li>
+                <li>IDLに追加するコードの量が増えると、このように共有ライブラリを使うことで、無関係なコンパイル済みのコードで名前が衝突し、リンカが誤ったコードを一緒にリンクしてしまうのを防げます。そのため、DLMは無関係なコードの間のファイアウォールとして機能します。例えば、無関係なルーチンが両方とも共通のサードパーティのライブラリを使っていても、そのライブラリの異なるバージョンを必要とする場合があります。具体的な例として、IDLのHDFのサポートには、独自のバージョンのNetCDFライブラリが必要です。NetCDFのサポートでは、同じ名前を持つ、互換性のない別のバージョンのこのライブラリを使います。DLMを使うと、各モジュールは、そのようなコードの専用のコピーとリンクできます。</li>
+                <li>DLMはIDLのプログラムから独立しているので、IDLのリリースとは関係なく、独自のスケジュールでビルドして配布できます。</li>
+                <li>DLMとしてパッケージ化したシステムルーチンは、IDLに組み込まれたルーチンと事実上区別できません。</li>
+            </ul>
+            <h2><a name="How"></a>DLMの仕組み</h2>
+            <p>IDLは、次の方法でDLMを管理します。</p>
+            <ol>
+                <li value="1">
+                    <p>IDLは起動すると、現在の作業ディレクトリでモジュール定義（.dlm）ファイルを探します。見つかったファイルを読み込み、定義されているルーチンと構造体の定義を、内部のルーチンと構造体の検索テーブルに「スタブ」として追加します。システムルーチンのディスパッチテーブルでは、スタブは、ルーチンが存在することをIDLに伝えるものの、呼び出す実際のコンパイル済みの関数を持たないエントリです。スタブには、IDLがルーチンの呼び出しを正しくコンパイルするのに十分な情報は含まれていますが、実際に呼び出すための情報はありません。同様に、構造体の定義のテーブルのスタブのエントリにより、IDLはDLMがその構造体の定義を提供することを知りますが、実際の定義はありません。</p>
+                    <p>現在の作業ディレクトリを探した後、IDLは<b>!DLM_PATH</b>で.dlmファイルを探し、同じ方法でテーブルに追加します。!DLM_PATHのデフォルトの値は、IDLのディストリビューションの中で、バイナリの実行ファイルが置かれているディレクトリ（bin/bin.platform）です。このデフォルトは、IDL_DLM_PATHの環境設定を定義して変更できます（これは、<b>IDL_PATH</b>の環境設定と<b>!PATH</b>の関係に似ています）。</p>
+                    <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><a href="../../creating-idl-programs/appendices/prefs_directory.html#preferences_2247882535_1025503">IDL_DLM_PATH</a>の環境設定を定義し直す場合は、必ず<code>&lt;IDL_DEFAULT&gt;</code>トークンを含めてください。デフォルトのDLMのディレクトリが<a href="../../creating-idl-programs/appendices/idl_environment_system_v.html#!DLM_PATH">!DLM_PATH</a>に含まれていないと、IDLは正しく動作しません。</p>
+                    <p>IDLがプラットフォームごとに共有ライブラリを選ぶ方法について詳しくは、<a href="#Packagin">DLMのパッケージ化とインストール</a>を参照してください。</p>
+                </li>
+                <li value="2">その後、IDLのセッションは、ロード可能なモジュールのルーチンが呼び出されるまで、通常どおりに続きます。その時点で、IDLのインタープリタはルーチンがスタブであることに気付き、そのルーチンを提供するロード可能なモジュールの共有ライブラリをロードします。次に、ライブラリの中に存在する必要がある<a href="#The2">IDL_Load()</a>という名前の関数を探して呼び出します。IDL_Loadの役割は、（IDL_SysRtnAdd（<a href="registerroutines.html">ルーチンの登録</a>を参照）を使って）そのモジュールのスタブを実際のエントリに置き換え、そのほかにもモジュールを使う準備をすることです。</li>
+                <li value="3">モジュールがロードされると、インタープリタは、ロードの原因になったルーチンをもう一度探します。まだスタブの場合は、モジュールのロードに失敗したので、エラーが出されます。通常は、完全なルーチンのエントリが見つかり、インタープリタはルーチンを正常に呼び出します。</li>
+                <li value="4">この時点で、モジュールは完全にロードされ、IDLのコンパイル済みの部分と区別できなくなります。モジュールがロードされるのは1回だけで、モジュールのルーチンのその後の呼び出しや構造体の定義へのアクセスは、追加のロードなしにすぐに行われます。</li>
+            </ol>
+            <h2><a name="The"></a>モジュール記述（.dlm）ファイル</h2>
+            <p>モジュール記述ファイルは、IDLの起動時や!DLM_PATH変数の変更時にIDLが読み込む、単純なテキストファイルです。モジュール記述ファイルのファイルの拡張子は.dlmです。.dlmファイルの情報は、ロード可能なモジュールが提供するルーチンについて、IDLが知る必要のあるすべてのことを伝えます。この情報により、IDLはこれらのルーチンの呼び出しをコンパイルでき、実際のルーチンを含んでいるかのように動作できます。ロード可能なモジュール自体は、そのルーチンのいずれかが呼び出されるか、ユーザが<a href="../../../ref/dlm_load.html">DLM_LOAD</a>プロシージャを呼び出してモジュールを強制的にロードするまで、ロードされないままです。</p>
+            <p>DLMファイルには、空の行を入れられます。コメントは#文字で示します。#から行末までのテキストはすべてコメントで、IDLは無視します。</p>
+            <p>ほかのすべての行は、伝える情報の種類を示すキーワードで始まり、その後に引数が続く場合があります。各行の構文は、キーワードによって異なります。使える行は次のとおりです。</p>
+            <h3>MODULE Name</h3>
+            <p>DLMの名前を指定します。これは常に、.dlmファイルのコメント以外の最初の行にします。これは、<a href="../../../ref/dlm_load.html">DLM_LOAD</a>でモジュールを手動でロードするのに使う名前で、<a href="../../../ref/help.html">HELP, /DLM</a>で表示されます。MODULEの行は1つだけです。</p>
+            <p class="Code">MODULE JPEG</p>
+            <h3>DESCRIPTION DescriptiveText</h3>
+            <p>モジュールの目的を説明する、短い1行の説明を指定します。この情報も、<code>HELP, /DLM</code>で表示されます。この行は省略できます。</p>
+            <p class="Code">DESCRIPTION IDL JPEG support</p>
+            <h3>VERSION VersionString</h3>
+            <p>IDLのユーザが、どのバージョンのモジュールが使われるかを判断するのに使えるバージョンの文字列を指定します。IDLはこの文字列を解釈せず、<code>HELP, /DLM</code>の一部として表示するだけです。この行は省略できます。</p>
+            <p class="Code">VERSION 6a</p>
+            <h3>BUILD_DATE DateString</h3>
+            <p>指定した場合、IDLはこの情報を<code>HELP, /DLM</code>の出力の一部として表示します。この行は省略できます。</p>
+            <p class="Code">BUILD_DATE JAN 8 1998</p>
+            <h3>SOURCE SourceString</h3>
+            <p>モジュールを提供する人や組織を説明する、短い1行の説明。この行は省略できます。</p>
+            <p class="Code">SOURCE My Company Name</p>
+            <h3>CHECKSUM CheckSumValue</h3>
+            <p>このディレクティブは、IDLのリリースに含まれるDLMの真正性を署名するために、IDLが内部で使います。ユーザが書くDLMでは必要ありません。</p>
+            <h3>STRUCTURE StructureName</h3>
+            <p>ロード可能なモジュールが提供する名前付きの構造体の定義ごとに、DLMファイルに1つのSTRUCTUREの行が必要です。DLMがロードされる前にそのような構造体を参照すると、IDLはこの情報を使ってDLMをロードさせます。DLMの<b>IDL_Init()</b>関数が構造体を定義します。</p>
+            <h3>GLOBAL_SYMBOLS</h3>
+            <p>この行は省略できます。DLMファイルにこの行を含めると、共有ライブラリは、すべてのシンボル（関数やプロシージャ）を、ローカルではなくグローバルにアクセスできるものとしてロードします。シンボルがグローバルにアクセスできる場合、後でロードされるライブラリがそのシンボルにアクセスできます。実際には、DLMファイルにこの行を追加すると、IDLはモジュールをロードするためにdlopen()オペレーティングシステム関数を呼び出すときに、<b>RTLD_GLOBAL</b>フラグを設定します。</p>
+            <p>Microsoft WindowsとmacOSのシステムでは、シンボルは自動的にグローバルとしてロードされます。DLMファイルのGLOBAL_SYMBOLSの行は、何も通知されずに無視されます。</p>
+            <p>DLMのシンボルをグローバルにアクセスできるようにする場合は、注意してください。DLMのシンボルの名前を慎重に付けると、DLMがエクスポートするシンボルが、ほかのライブラリのシンボルと名前空間で衝突しないようにできます。</p>
+            <h3>FUNCTION RtnName [MinArgs] [MaxArgs] [Options...]</h3>
+            <h3>PROCEDURE RtnName [MinArgs] [MaxArgs] [Options...]</h3>
+            <p>ロード可能なモジュールが提供するIDLのルーチンごとに、DLMファイルに1つのFUNCTIONまたはPROCEDUREの行が必要です。これらの行は、モジュールがロードされる前に、これらのルーチンの呼び出しをコンパイルするのに必要な情報をIDLに与えます。</p>
+            <h4>RtnName</h4>
+            <p>ルーチンのIDLのユーザレベルの名前。ルーチンの名前は、単純なプロシージャや関数の名前（例えば<code>MY_PROCEDURE</code>や<code>MY_FUNCTION</code>）か、オブジェクトのメソッドの名前（例えば<code>MY_OBJECT::PROCEDURE_METHOD</code>や<code>MY_OBJECT::FUNCTION_METHOD</code>）にできます。</p>
+            <h4>MinArgs</h4>
+            <p>このルーチンが受け付ける引数の最小数。指定しない場合は、0と見なされます。</p>
+            <h4>MaxArgs</h4>
+            <p>このルーチンが受け付ける引数の最大数。指定しない場合は、0と見なされます。</p>
+            <h4>オプション</h4>
+            <p>次の0個以上。</p>
+            <p>OBSOLETE: このルーチンが呼び出され、!WARN.OBS_ROUTINEが設定されている場合、IDLは警告メッセージを出します。</p>
+            <p>KEYWORDS: このルーチンは、通常の引数に加えてキーワードを受け付けます。例えば、最小で1つ、最大で3つの引数を受け付け、キーワード引数も受け付けるREAD_JPEGという名前のプロシージャは、.dlmファイルで次のように定義します。</p>
+            <p class="Code">PROCEDURE	READ_JPEG	1	3	KEYWORDS</p>
+            <h2><a name="The2"></a>IDL_Load()関数</h2>
+            <p>ロード可能なモジュールの共有ライブラリは、それぞれ<b>IDL_Load()</b>という1つのシンボルをエクスポートする必要があります。IDLはモジュールをロードするときにこの関数を呼び出します。この関数は、モジュールが提供するルーチンの実際の定義をロードし、モジュールを使う準備をするのに必要なすべての作業を行うことが期待されています。これには、少なくとも1回のIDL_SysRtnAdd()（<a href="registerroutines.html">ルーチンの登録</a>を参照）の呼び出しが常に必要です。モジュールがメッセージを定義する場合は、通常、IDL_MessageDefineBlock()（<a href="../idlinternals-error-handling/messageblocks.html">メッセージブロック</a>を参照）の呼び出しも必要です。ほかに必要な初期化も、ここで行います。</p>
+            <p class="Code">int IDL_Load(void)</p>
+            <p>この関数は引数を取りません。成功した場合はTrue（0以外）を、初期化の手順が失敗した場合はFalse（0）を返します。</p>
+            <h2><a name="DLM2"></a>DLMの例</h2>
+            <p>この例では、TESTMODULEという名前のロード可能なモジュールを作成します。この例のコードは、IDLのインストール先の<code>external/dlm</code>サブディレクトリに</p>
+            <p>含まれています。TESTMODULEは、2つのルーチンを提供します。</p>
+            <h3>TESTFUN</h3>
+            <p>呼び出されたことを示すメッセージを出し、文字列「TESTFUN」を返す関数。この関数は0～IDL_MAXPARAMS個の引数を受け付けますが、それらを何にも使いません。</p>
+            <h3>TESTPRO</h3>
+            <p>呼び出されたことを示すメッセージを出すプロシージャ。このプロシージャは0～IDL_MAX_ARRAY_DIM個の引数を受け付けますが、それらを何にも使いません。</p>
+            <p>この例の目的は、DLMを書くのに必要なサポートのコードを示すことです。TESTFUNとTESTPROをほかのルーチンに置き換えれば、この枠組みを実際のモジュールに簡単に応用できます。</p>
+            <p>最初の手順は、TESTMODULEのモジュール定義ファイル<code>testmodule.dlm</code>を作成することです。</p>
+            <p class="Code">MODULE testmodule</p>
+            <p class="Code">DESCRIPTION Test code for loadable modules</p>
+            <p class="Code">VERSION 1.0</p>
+            <p class="Code">SOURCE <span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span></p>
+            <p class="Code">BUILD_DATE JAN	8 1998</p>
+            <p class="Code">FUNCTION TESTFUN 0 IDL_MAXPARAMS </p>
+            <p class="Code">PROCEDURE TESTPRO 0 IDL_MAX_ARRAY_DIM</p>
+            <p>次の手順は、共有ライブラリ<code>testmodule.c</code>のコードを書くことです。</p>
+            <p>&nbsp;</p>
+            <p class="Code">#include &lt;stdio.h&gt;</p>
+            <p class="Code">#include "idl_export.h"</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Define message codes and their corresponding printf(3) format strings. Note that message codes start at zero and each one is one less that the previous one. Codes must be monotonic and</p>
+            <p class="Code">contiguous. */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">static IDL_MSG_DEF msg_arr[] = {</p>
+            <p class="Code">#define M_TM_INPRO	0</p>
+            <p class="Code">{ "M_TM_INPRO",	"%NThis is from a loadable module procedure.” },</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">#define M_TM_INFUN	-1</p>
+            <p class="Code">{ "M_TM_INFUN”,	"%NThis is from a loadable module function.” },</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* The load function fills in this message block handle with the opaque handle to the message block used for this module. Th other routines can then use it to throw errors from this </p>
+            <p class="Code">block. */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">static IDL_MSG_BLOCK msg_block;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Implementation of the TESTPRO IDL procedure */</p>
+            <p class="Code">static void testpro(int argc, IDL_VPTR *argv)</p>
+            <p class="Code">{ IDL_MessageFromBlock(msg_block, M_TM_INPRO, IDL_MSG_RET); }</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Implementation of the TESTFUN IDL function */</p>
+            <p class="Code">static IDL_VPTR testfun(int argc, IDL_VPTR *argv)</p>
+            <p class="Code">{</p>
+            <p class="Code">IDL_MessageFromBlock(msg_block, M_TM_INFUN, IDL_MSG_RET);</p>
+            <p class="Code">return IDL_StrToSTRING("TESTFUN");</p>
+            <p class="Code">}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">int IDL_Load(void)</p>
+            <p class="Code">{</p>
+            <p class="Code">/* These tables contain information on the functions and procedures</p>
+            <p class="Code">that make up the TESTMODULE DLM. The information contained in these tables must be identical to that contained in testmodule.dlm.</p>
+            <p class="Code">*/</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">static IDL_SYSFUN_DEF2 function_addr[] = {</p>
+            <p class="Code">{ testfun, "TESTFUN”, 0, IDL_MAXPARAMS, 0, 0},</p>
+            <p class="Code">};</p>
+            <p class="Code">static IDL_SYSFUN_DEF2 procedure_addr[] = {</p>
+            <p class="Code">{ (IDL_SYSRTN_GENERIC) testpro, "TESTPRO”, 0, IDL_MAX_ARRAY_DIM, 0, 0},</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Create a message block to hold our messages. Save its handle where the other routines can access it. */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">if (!(msg_block = IDL_MessageDefineBlock("Testmodule”,</p>
+            <p class="Code">IDL_CARRAY_ELTS(msg_arr),</p>
+            <p class="Code">msg_arr))) return IDL_FALSE;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Register our routine. The routines must be specified exactly the same as in testmodule.dlm. */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">return IDL_SysRtnAdd(function_addr, TRUE,</p>
+            <p class="Code">IDL_CARRAY_ELTS(function_addr))</p>
+            <p class="Code">&amp;&amp; IDL_SysRtnAdd(procedure_addr, FALSE,</p>
+            <p class="Code">IDL_CARRAY_ELTS(procedure_addr));</p>
+            <p class="Code">}</p>
+            <p class="Code">&nbsp;</p>
+            <p>Microsoft Windows用のDLMをビルドする場合は、リンカの定義ファイル（<code>testmodule.def</code>）も必要です。これらのファイルはすべて、モジュールをビルドするのに必要なコマンドとともに、IDLのディストリビューションのexternalディレクトリの<code>dlm</code>サブディレクトリにあります。</p>
+            <p>ロード可能なモジュールをビルドしたら、次のいずれかを行って、IDLにそれを見つけさせることができます。</p>
+            <ul>
+                <li>モジュールの.dlmと共有ライブラリを含むディレクトリに移動します。</li>
+                <li>IDL_DLM_PATHの環境設定を定義して、そのディレクトリを含めます。IDLを実行して、作成したモジュールを示します。</li>
+            </ul>
+            <p class="Code">IDL&gt; HELP,/DLM,’testmodule’</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">** TESTMODULE - Test code for loadable modules (not loaded) Version:1.0,Build Date:JAN 8 1998,Source:<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>.</p>
+            <p class="Code">Path: /home/user/testmodule/external/testmodule.so</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; testpro</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">% Loaded DLM: TESTMODULE.</p>
+            <p class="Code">% TESTPRO: This is from a loadable module procedure. IDL&gt; HELP,/DLM,’testmodule’</p>
+            <p class="Code">** TESTMODULE - Test code for loadable modules (loaded) Version:1.0,Build Date:JAN 8 1998,Source:<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>.</p>
+            <p class="Code">Path: /home/user/testmodule/external/testmodule.so</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL&gt; print, testfun()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">% TESTFUN: This is from a loadable module function. </p>
+            <p class="Code">TESTFUN</p>
+            <p>最初のHELPの出力は、モジュールが最初はロードされていないことを示しています。TESTPROを呼び出すと、モジュールがロードされます。IDLはモジュールをロードするとき、その旨を表示します（ユーザのルーチンの呼び出しを満たすために自動的にコンパイルした.proファイルを表示するのと同じです）。モジュールがロードされると、その後のHELPの呼び出しで、モジュールがあることが示されます。このモジュールのルーチンを呼び出しても、モジュールが再ロードされることはありません（TESTFUNを呼び出してもロードの表示が出なかったことに注目してください）。</p>
+            <h2><a name="Packagin"></a>DLMのパッケージ化とインストール</h2>
+            <p>共有ライブラリ（.soまたは.dll）とモジュール記述（.dlm）ファイルを作成したら、IDLがライブラリを見つけてロードできる場所にファイルがインストールされるようにする必要があります。</p>
+            <h3>単一のプラットフォームのDLM</h3>
+            <p>モジュールを単一のアーキテクチャのコンピュータにだけインストールする場合は、次の手順を使います。</p>
+            <ol>
+                <li value="1">共有ライブラリのファイルを作成します。ファイルの拡張子は、Microsoft Windowsのプラットフォームでは.dll、UNIX系のプラットフォーム（MacとLinux）では.soです。</li>
+                <li value="2">（上の）「The Module Description (.dlm) File」で説明したように、モジュール記述ファイル（.dlm）を作成します。</li>
+                <li value="3">共有ライブラリのファイルとモジュール記述ファイルの両方を、IDLの<b>IDL_DLM_PATH</b>の環境設定に含まれるディレクトリに置きます。補足は、「Installing DLMs Using the IDL Workbench Update Mechanism」を参照してください。</li>
+                <li value="4">IDLを再起動します。</li>
+            </ol>
+            <p>モジュールが1つのプラットフォームだけをサポートする場合でも、「How IDL Selects the Correct Sharable Library File」で説明している命名規則に従うことを検討してください。複数のプラットフォーム向けの命名規則を使っても性能は落ちず、将来ほかのプラットフォームをサポートすることになった場合に手間を省けることがあります。</p>
+            <h3>複数のプラットフォームのDLM</h3>
+            <p>モジュールを異なるアーキテクチャのコンピュータにインストールする場合は、アーキテクチャごとに固有の共有ライブラリのファイルを作成する必要があります。ユーザのマシンにDLMをインストールするには、次の方法があります。</p>
+            <h4>プラットフォーム固有のインストールを作成する</h4>
+            <p>アーキテクチャごとに別のインストールパッケージを作成する場合、複数のプラットフォームのDLMの作成は、基本的に、プラットフォームごとに1つずつ、一連の単一のプラットフォームのDLMを作成することです。エンドユーザが複数のプラットフォームのバージョンのDLMをインストールした場合に、異なるプラットフォームのモジュール記述ファイルと共有ライブラリのファイルが正しいディレクトリにインストールされるようにする必要があるので、この方法には注意してください。</p>
+            <h4>複数のプラットフォームのインストールを作成する</h4>
+            <p>共有ライブラリのファイルを作成するときに簡単な命名規則に従えば、複数のアーキテクチャをサポートする1つのインストールパッケージを作成できます。複数のプラットフォームのインストールパッケージを作成するには、次のようにします。</p>
+            <ol>
+                <li value="1">（後の）「How IDL Selects the Correct Sharable Library File」で説明する命名規則に従って、プラットフォームごとに共有ライブラリのファイルを作成します。</li>
+                <li value="2">「The Module Description (.dlm) File」で説明したように、1つのモジュール記述ファイル（.dlm）を作成します。</li>
+                <li value="3">モジュール記述ファイルとすべての共有ライブラリを、IDLの<b>IDL_DLM_PATH</b>の環境設定に含まれる1つのディレクトリに置きます。補足は、「Installing DLMs Using the IDL Workbench Update Mechanism」を参照してください。</li>
+                <li value="4">IDLを再起動します。</li>
+            </ol>
+            <h3>IDLが正しい共有ライブラリのファイルを選ぶ方法</h3>
+            <p>IDLは起動すると、（上の）「How DLMs Work」で説明したように、IDLの<b>IDL_DLM_PATH</b>の環境設定に含まれるディレクトリでDLMを探します。モジュール記述ファイルを見つけると、DLMで定義されたルーチンと構造体の定義を、内部のルーチンと構造体の検索テーブルに追加します。</p>
+            <p>IDLが実際に共有ライブラリをロードするのは、後でユーザがDLMで定義されたルーチンを呼び出したときです。この時点で、IDLは現在のプラットフォーム向けにビルドされた共有ライブラリのファイルを探します。</p>
+            <p>IDLは、次の手順で共有ライブラリのファイルを探します。</p>
+            <ol>
+                <li value="1">IDLは、モジュール定義ファイルの名前から<code>.dlm</code>の拡張子を取り除いて、ライブラリのファイルのベース名を作ります。</li>
+                <li value="2">
+                    <p>IDLは、ライブラリのベース名に、プラットフォーム固有の文字列を付け加えます。具体的な文字列を、次の表に示します。この文字列は、プラットフォーム固有のbinのサブディレクトリの名前に、Windowsのシステムでは拡張子<code>.dll</code>、すべてのUNIX系のシステムでは<code>.so</code>をつなげたものです。</p>
+                    <p>例えば、DLMファイルの名前が次の場合、</p>
+                    <p class="Code">my_module.dlm</p>
+                    <p>64ビットのLinuxのプラットフォームでのプラットフォーム固有の共有ライブラリのファイル名は、次のようになります。</p>
+                    <p class="Code">my_module.linux.x86_64.so</p>
+                </li>
+                <li value="3">IDLは、モジュール定義ファイルを含むディレクトリで、プラットフォーム固有の共有ライブラリのファイル名を持つライブラリのファイルを探します。一致するファイルが見つかると、ライブラリをロードし、ユーザが呼び出したルーチンを実行します。</li>
+                <li value="4">
+                    <p>プラットフォーム固有のライブラリのファイルが見つからない場合、IDLは、モジュール定義ファイルを含むディレクトリで、モジュール定義ファイルと同じベース名で、<code>.dlm</code>の拡張子を<code>.dll</code>または<code>.so</code>に置き換えた名前のライブラリのファイルを探します。</p>
+                    <p>例えば、DLMファイルの名前が次の場合、</p>
+                    <p class="Code">my_module.dlm</p>
+                    <p>汎用の名前の共有ライブラリのファイル名は、</p>
+                    <p class="Code">my_module.dll</p>
+                    <p>Windowsのシステムでは次のようになり、</p>
+                    <p class="Code">my_module.so</p>
+                    <p>UNIXのシステムでは次のようになります。</p>
+                    <p>汎用の名前の共有ライブラリのファイルが見つかると、IDLはライブラリをロードし、ユーザが呼び出したルーチンを実行しようとします。汎用の名前のライブラリのファイルが現在のプラットフォーム向けにビルドされている場合にだけ、IDLはライブラリを正常にロードできることに注意してください。</p>
+                </li>
+                <li value="5">
+                    <p>プラットフォーム固有の共有ライブラリのファイルも、汎用の名前のライブラリのファイルも見つからない場合、IDLは次のいずれかのエラーメッセージを出します。</p>
+                    <p>別のプラットフォーム用のプラットフォーム固有の共有ライブラリのファイルが同じディレクトリにある場合、エラーメッセージは次のとおりです。</p>
+                    <p>Dynamically loadable module is unavailable on this platform:</p>
+                    <p class="Code">my_module.</p>
+                    <p>どのプラットフォーム用のプラットフォーム固有の共有ライブラリのファイルもない場合、エラーメッセージは次のとおりです。</p>
+                    <p class="Code">Dynamically loadable module failed to load: my_module.</p>
+                    <p>最初のメッセージは、DLMは存在するが、現在のプラットフォームではサポートされていないことを示し、2つ目のメッセージは、.dlmファイルはあるのに、DLMが存在しないことを示します。</p>
+                    <p>このファイルの命名と探索の手順の利点の1つは、複数のプラットフォーム用のライブラリのファイルを1つのディレクトリに含むDLMのパッケージを配布できることです。IDLは、エンドユーザのプラットフォームに合った共有ライブラリをロードするか、プラットフォームがサポートされていない場合は分かりやすいエラーメッセージを出します。</p>
+                </li>
+            </ol>
+            <h3>プラットフォーム固有の共有ライブラリのファイルの拡張子</h3>
+            <p>IDLがサポートするプラットフォームの、プラットフォーム固有のファイルの拡張子は次のとおりです。</p>
+            <p>Windows 64ビット: <code>.x86_64.dll</code></p>
+            <p>Linux 64ビット: <code>.linux.x86_64.so</code></p>
+            <p>macOS Intel 64ビット: <code>.darwin.x86_64.so</code></p>
+            <p>macOS Mシリーズ（arm64）: <code>.darwin.arm64.so</code></p>
+            <h3>DLMの配布の例</h3>
+            <p>例えば、my_cool_moduleという名前の動的ロード可能モジュールを作成し、Windows（64ビット）とLinux（64ビット）用の共有ライブラリは作成したが、macOS用は作成していないとします。DLMのインストールディレクトリには、次のファイルが含まれます。</p>
+            <p class="Code">my_cool_module.dlm</p>
+            <p class="Code">my_cool_module.x86.dll</p>
+            <p class="Code">my_cool_module.x86_64.dll</p>
+            <p class="Code">my_cool_module.linux.x86_64.so</p>
+            <p>macOSのシステムのユーザが<code>my_cool_module</code>のDLMのルーチンを呼び出そうとすると、ほかのプラットフォーム用の共有ライブラリが存在することから、IDLは、そのDLMが意図的にそのプラットフォームをサポートしていないことを知ります。サポートされていないプラットフォームのユーザがDLMの機能を使おうとすると、IDLは次のメッセージを出します。</p>
+            <p class="Code">Dynamically loadable module is unavailable on this platform:</p>
+            <p class="Code">my_cool_module.</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DLM.html">https://www.nv5geospatialsoftware.com/docs/DLM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DLM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

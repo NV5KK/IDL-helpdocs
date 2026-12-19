@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動的メモリ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Miscellaneous/DynamicMemory.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DynamicMemory.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>動的メモリ</h1>
+            <p>IDLは、内部で使っている動的メモリの割り当てのルーチンへのアクセスを提供しています。可能な場合は、<b>malloc()/free()</b>などのシステムが提供するルーチンではなく、これらのルーチンを使ってください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この節で説明するIDLのメモリの割り当てのルーチンが返すメモリのポインタは、<b>malloc()/free()</b>の呼び出しや、ほかのシステムのメモリの割り当てのパッケージに直接対応するとは限りません。メモリの割り当てのパッケージを混在させないように注意してください。あるAPIで割り当てたメモリは、そのAPIが提供する対応する解放の呼び出しでしか解放できません。例えば、IDLのメモリの割り当てのルーチンで割り当てたメモリは、IDLの<b>IDL_MemFree()</b>関数でしか解放できません。<b>malloc()</b>で割り当てたメモリは、<b>free()</b>でしか解放できません。この規則に従わないと、メモリが破損し、IDLのプログラムがクラッシュすることもあります。</p>
+            <p>CALL_EXTERNAL（<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>を参照）で呼び出すコードや、システムルーチンとして（<a href="../adding-system-routines/linkimage.html">LINKIMAGEによるシステムルーチンの追加</a>、<a href="../adding-system-routines/dlm.html">動的ロード可能モジュール</a>）呼び出すコードでは、IDLの動的メモリのルーチンを使わないでください。代わりに、エラーの状況でメモリが失われるのを防ぐ<b>IDL_GetScratch()</b>（「Getting Dynamic Memory」を参照）を使ってください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>経験から言うと、<b>IDL_GetScratch()</b>が適切な状況でほかのメモリの割り当ての仕組みを使っている場合、それはコードに何か問題があることをプログラマに警告するものと考えるべきです。そのような状況で<b>malloc()/free()</b>を直接呼び出すのが妥当なことは、まずありません。正しく動作しているように見えても、<b>IDL_GetScratch()</b>が自動的に提供するエラー処理の機能を自分で提供するのに苦労することになるか、そのような状況でコードがメモリをリークすることになります。</p>
+            <h2 class="API">IDL_MemAlloc()</h2>
+            <p><b>IDL_MemAlloc()</b>は、動的メモリを割り当てるのに使います。</p>
+            <p class="Code">void *IDL_MemAlloc(IDL_MEMINT n, char *err_str, int action)</p>
+            <p>ここで、</p>
+            <h3>n</h3>
+            <p>割り当てるバイト数。</p>
+            <h3>err_str</h3>
+            <p>NULL、または割り当てるメモリを説明するnull終端のテキスト文字列。</p>
+            <h3>action</h3>
+            <p><b>IDL_MemAlloc()</b>が目的のメモリを割り当てられず、<b>err_str</b>がNULLでない場合に、<b>IDL_Message()</b>に渡すactionのパラメータ。</p>
+            <p><b>IDL_MemAlloc()</b>は、目的の量のメモリの割り当てを試みます。要求した量が割り当てられると、そのメモリへのポインタが返されます。メモリは、どのオブジェクトにも適するように厳密にアラインメントされています。</p>
+            <p>メモリの割り当てに失敗し、err_strがNULLでない場合、<b>IDL_Message()</b>は次のように呼び出されます。</p>
+            <p class="Code">IDL_Message(IDL_M_CNTGETMEM, action, err_str)</p>
+            <p><b>IDL_Message()</b>が戻った場合、またはerr_strがNULLで<b>IDL_Message()</b>が呼び出されない場合、<b>IDL_MemAlloc()</b>は失敗を示すNULLポインタを返します。</p>
+            <h2 class="API">IDL_MemFree()</h2>
+            <p><b>IDL_MemAlloc()</b>で割り当てたメモリは、<b>IDL_MemFree()</b>でだけ返してください。</p>
+            <p class="Code">void IDL_MemFree(REGISTER void *m, char *err_str, int action)</p>
+            <h3>m</h3>
+            <p>以前に<b>IDL_MemAlloc()</b>で割り当てたメモリへのポインタ。</p>
+            <h3>err_str</h3>
+            <p>NULL、または解放するメモリを説明するnull終端のテキスト文字列。</p>
+            <h3>action</h3>
+            <p>メモリを解放できず、err_strがNULLでない場合に、<b>IDL_Message()</b>に渡すactionのパラメータ。</p>
+            <p><b>IDL_MemFree()</b>は、指定したメモリの解放を試みます。メモリの解放に失敗し、<b>err_str</b>がNULLでない場合、<b>IDL_Message()</b>は次のように呼び出されます。</p>
+            <p class="Code">IDL_Message(IDL_M_CNTFREMEM, action, err_str)</p>
+            <p>次の操作の結果は未定義なので、行わないでください。</p>
+            <ul>
+                <li><b>IDL_MemAlloc()</b>以外から割り当てたメモリを返すこと。</li>
+                <li>同じ割り当てを複数回解放すること。</li>
+                <li>解放した後のメモリを参照すること。</li>
+            </ul>
+            <h3>IDL_MemAllocPerm()</h3>
+            <p>再利用のために返されない動的メモリを割り当てるために、別のメモリの割り当てのルーチン<b>IDL_MemAllocPerm()</b>があります。<b>IDL_MemAllocPerm()</b>は、ある程度大きな単位でメモリを割り当て、そのブロックを切り分けて要求に応えます。このルーチンを使うと、メモリの断片化の影響を最小限にできます。</p>
+            <p class="Code">void *IDL_MemAllocPerm(IDL_MEMINT n, char *err_str, int action)</p>
+            <p><b>IDL_MemAllocPerm()</b>は<b>IDL_MemAlloc()</b>と同じ引数を取り、割り当てたメモリがプロセスの終了まで解放されない点だけが異なります。<b>IDL_MemAllocPerm()</b>で割り当てたメモリを解放しようとしないでください。その結果は未定義です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DynamicMemory.html">https://www.nv5geospatialsoftware.com/docs/DynamicMemory.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DynamicMemory.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

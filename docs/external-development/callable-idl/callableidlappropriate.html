@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callable IDLが適している場合 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Callable IDL/CallableIDLAppropriate.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CallableIDLAppropriate.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>Callable IDLが適している場合</h1>
+            <p>Callable IDLは非常に強力で便利ですが、ほかのプログラムとの通信の方法として常に最適とは限りません。ある問題を解決するのに、より簡単な方法があるかもしれません。代わりの方法については、<a href="../external-development-overview/interlanguagecommunication.html">サポートされている言語間の通信の手法</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、すべてのプログラムと統合できるわけではありません。このトピックは、Callable IDLが適している場合と適していない場合を判断するのに役立ちます。</p>
+            <h2 class="API">Callable IDLに関する技術的な問題</h2>
+            <p>IDLは、ユーザがコンピュータと対話するレベルを上げることで、計算を容易にしています。ほかのプログラムからIDLを呼び出しても同じ効果があると考えるのは自然で、適切な状況ではそのとおりです。しかし、Callable IDLを使うのは、IDLを使うほど簡単ではありません。</p>
+            <p>ユーザレベルでIDLを強力にしているのと同じことが、ほかのプログラムにIDLを組み込むのを難しくすることがあります。対話型のインタープリタ言語であるIDLは、プロセスに追加するには決して単純なものではありません。単純な数学のサブルーチンとは異なり、IDLにはコンパイラ、言語のインタープリタ、関連するコードが含まれていて、呼び出し元はそれらに対処する必要があります。対話型のプログラムとして、IDLはプロセスを高度に制御する必要があり、それが呼び出し元の望みと衝突することがあります。</p>
+            <p>次のリストでは、遭遇する可能性のある問題のいくつかに触れます。</p>
+            <h3>UNIXのIDLのシグナルのAPI</h3>
+            <p>IDLは、例外の処理、ユーザの割り込み、子プロセスなど、多くの機能を管理するのにUNIXのシグナルを使います。使われる正確なシグナルとその使い方は、IDLのリリースによって変わることがあります。IDLのシグナルのAPI（<a href="../idlinternals-unix-signals/signalhandlers.html">シグナルハンドラ</a>で説明しています）を使うと、IDLと互換性のある方法でシグナルを使えますが、その結果の制約のために、コードの変更が必要になることがあります。</p>
+            <h3>IDLのタイマのAPI</h3>
+            <p>IDLはプロセスのタイマを使うので、標準のシステムルーチンではなく、IDLのタイマのAPIを使う必要があります。この制限のために、一部のプログラムの変更が必要になることがあります。UNIXでは、タイマのモジュールがシステムコールを中断することがあります。タイマについては、<a href="../idlinternals-timers/idlandtimers.html">IDLとタイマ</a>で説明しています。</p>
+            <h3>GUIに関する考慮事項</h3>
+            <p>ほとんどのアプリケーションは、IDLを呼び出し、IDLのグラフィックスをIDLのウィンドウに表示します。しかし、プログラマは、グラフィカルユーザインターフェイス（GUI）を自分で作成し、IDLが作成していないウィンドウにIDLでグラフィックスを描画するアプリケーションを書きたい場合もあります。次に説明する理由から、IDLが作成していないウィンドウにIDLが描画できるとは限りません。</p>
+            <h4>X Windows</h4>
+            <p>IDLのX Windowsのグラフィックスドライバは、ウィンドウがIDLのディスプレイ接続と互換性がある限り、自分が作成していないウィンドウにも描画できます。しかし、IDLのX Windowsのドライバの設計上、独自のディスプレイ接続を開き、独自のイベントループを実行する必要があります。プログラムが別のディスプレイ接続をサポートできない場合や、2つのイベントループの間で時間を分けることが許容できない場合は、次の方法を検討してください。</p>
+            <ul>
+                <li>IDLを別のプロセスで実行し、プロセス間通信（例えば<a href="../remote-procedure-calls/idlandrpc.html">IDLとRPC</a>）を使って制御します。</li>
+                <li>Callable IDLを使う場合は、<a href="../adding-external-widgets-to-idl/externalwidgets.html">IDLへの外部ウィジェットの追加</a>で説明しているIDLのウィジェットのスタブのインターフェイスを使ってIDLのディスプレイ接続を取得し、自分のディスプレイ接続を作成する代わりに、その接続を使ってGUIを作成します。IDLのイベントループは、IDLのイベントとともにユーザのイベントもディスパッチするので、よく統合されたシステムになります。</li>
+            </ul>
+            <h4>Microsoft Windows</h4>
+            <p>現時点では、WindowsのIDLのグラフィックスドライバは、IDLが作成していないウィンドウに描画できません。</p>
+            <h3>プログラムのサイズに関する考慮事項</h3>
+            <p>プリエンプティブなマルチタスクをサポートするシステムでは、1つの巨大なプログラムは、システムの機能の使い方として好ましくありません。そのようなプログラムは、オペレーティングシステムに任せたほうがよい原始的なタスクのスケジューリングの仕組みを、結局実装することになります。</p>
+            <h3>トラブルシューティング</h3>
+            <p>IDLを呼び出すアプリケーションのトラブルシューティングとデバッグは、非常に難しいことがあります。標準のIDLでは、プログラムの誤動作は明らかに<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>の責任で、再現可能なバグレポートがあれば、速やかに修正するよう努めます。IDLとほかのコードを組み合わせたプログラムでは、問題がどこにあるかを判断するのが困難です。そのようなトラブルシューティングで当社が提供できるサポートは、ごく限られています。問題の原因を突き止めるのはプログラマの責任です。問題がIDLにある場合は、当社が問題に対処する前に、問題を示す簡単なプログラムを提供していただく必要があります。</p>
+            <h3>スレッド</h3>
+            <p>IDLは、マルチCPUのハードウェアで数値計算を高速化するのに使うスレッドプールの機能を実装するために、スレッドを使っています。それにもかかわらず、IDLは本質的にシングルスレッドのプログラムで、スレッドを使うアプリケーションの異なるスレッドから呼び出されるようには設計されていません。メインスレッド以外のスレッドからIDLを使おうとするのはサポートされておらず、予測できない結果になることがあります。</p>
+            <h3>言語間の呼び出し規約</h3>
+            <p>IDLは、標準のANSI Cで書かれています。ほかの言語から呼び出すこともできますが、対象のマシンとコンパイラの言語間の呼び出し規約を理解するのは、プログラマの責任です。</p>
+            <h2 class="API">Callable IDLの適切な用途</h2>
+            <p>Callable IDLは、次の状況で最も適しています。</p>
+            <ul>
+                <li>作成するプログラムが、IDLに別のインターフェイスを提供するフロントエンドになる場合は、Callable IDLが明らかに正しい選択です。例えば、IDLが直接サポートしていないRPCのプロトコルを使うRPCサーバにIDLを変えたり、分散システムのモジュールとしてIDLを使ったりできます。</li>
+                <li>Callable IDLは、呼び出し元のプログラムとIDLのどちらか一方が、もう一方を関与させずに、グラフィカルユーザインターフェイスを含むすべてのグラフィックスを扱う場合に適しています。中間的な状況も可能ですが、より難しくなります。特に、2つのイベント／メッセージのループを持とうとすることには注意してください。</li>
+                <li>Callable IDLは、呼び出し元のプログラムがシグナル、タイマ、例外の処理をほとんどまたはまったく使わない場合や、IDLが課す制約の中で動作できる場合に適しています。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CallableIDLAppropriate.html">https://www.nv5geospatialsoftware.com/docs/CallableIDLAppropriate.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CallableIDLAppropriate.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

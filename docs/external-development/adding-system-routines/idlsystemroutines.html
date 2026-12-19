@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLとシステムルーチン | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Adding System Routines/IDLSystemRoutines.htm","versions":["9.3"],"exists":["9.3"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLSystemRoutines.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span>
+<h1>IDLとシステムルーチン</h1>
+            <p>IDLのシステムルーチンとは、IDLの言語自体で書くのではなく、IDL固有のインターフェイスを持つコンパイル言語で書いてIDLにリンクした、IDLのプロシージャまたは関数です。IDLのシステムルーチンを作成する最良の方法は、ルーチンをコンパイルして共有ライブラリにリンクし、実行時にLINKIMAGEプロシージャ（<a href="linkimage.html">LINKIMAGEによるシステムルーチンの追加</a>を参照）を使うか、ルーチンを<a href="dlm.html">動的ロード可能モジュール</a>（DLM）の一部にして、IDLにルーチンを追加することです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>可能な場合は常に、LINKIMAGEではなく動的ロード可能モジュールを使うことをお勧めします。</p>
+            <h2 class="API">システムルーチンのデバッグ</h2>
+            <p>システムルーチンとDLMをデバッグするには、ライブラリのコードを実行しているIDLのプロセスにデバッガをアタッチする必要があります。IDL 8.0以降では、デバッガをアタッチするプロセスは、IDLを実行しているアプリケーションとプラットフォームによって異なります。</p>
+            <p>IDL 9.2でアタッチする実行ファイルを、次の表に示します。</p>
+            <table style="width: 100%; border-left-style: solid; border-left-width: 1px; border-right-style: solid; border-right-width: 1px; border-top-style: solid; border-top-width: 1px; border-bottom-style: solid; border-bottom-width: 1px;">
+                <colgroup><col style="width: 33%;">
+                <col style="width: 33%;">
+                <col style="width: 33%;">
+                </colgroup><thead>
+                    <tr>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">メインのアプリケーション</th>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">プラットフォーム</th>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDLの実行ファイル</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDL Command Line</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_machine.exe</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDLワークベンチ</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_engine</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_engine.exe</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDL Extension for VS Code</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_machine</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_machine.exe</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDL_IDLBridge</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_opserver</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl_opserver.exe</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">IDL Runtime</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idl</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">idlrt.exe</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2" style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Task Engine</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">LinuxとMac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">taskengine</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">taskengine.exe</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>IDLを実行するプロセスは、メインのアプリケーションの子プロセスの場合があります。例えば、WindowsのIDLワークベンチの場合、親プロセスは「idlde.exe」で、実際にIDLを実行しているプロセスは「idl_engine.exe」です。どの場合も、IDLを実行するプロセスは、パーサ、インタープリタ、エグゼクティブなどを含むIDLのライブラリにリンクしています。</p>
+            <h2 class="API">デバッグのツール</h2>
+            <p>プロセスのデバッグと調査のためのツールを、次の表に示します。</p>
+            <table style="width: 100%; border-left-style: solid; border-left-width: 1px; border-right-style: solid; border-right-width: 1px; border-top-style: solid; border-top-width: 1px; border-bottom-style: solid; border-bottom-width: 1px; border-collapse: separate;">
+                <colgroup><col style="width: 118px;">
+                <col style="width: 176px;">
+                <col style="width: 819px;">
+                </colgroup><thead>
+                    <tr>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">プラットフォーム</th>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">デバッガ</th>
+                        <th style="background-color: #dcdcdc;border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">その他のツール</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Linux</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">gdb、VS Code</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">プロセスのコールスタックを取得するには、「pstack」または「gstack」を使います。開いているファイルの一覧を取得するには、「lsof」を使います。どの共有ライブラリが使われているかを調べるには、「ldd」を使います。</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Mac</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">lldb、VS Code、Xcode</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">プロセスの開いているファイルの一覧とコールスタックのスナップショットを取得するには、「Activity Monitor」を使います。クラッシュレポートを取得するには、「Console」アプリケーションを使います。オブジェクトが使う共有ライブラリを調べるには、「otool -L &lt;object-file&gt;」を使います。</td>
+                    </tr>
+                    <tr>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Windows</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">Visual Studio、VS Code</td>
+                        <td style="border-left-style: solid;border-left-width: 1px;border-right-style: solid;border-right-width: 0px;border-top-style: solid;border-top-width: 1px;border-bottom-style: solid;border-bottom-width: 0px;">デバッグには「WinDbg」の使用を検討してください。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">Macとコード署名</h2>
+            <p>Macでは、IDLの実行ファイルとライブラリはコード署名されているので、デバッガは簡単にはアタッチできません。次の例は、発生する可能性のあるエラーを示しています。</p>
+            <p class="Code">% cd /Users/&lt;user&gt;/Applications/NV5/idl92/bin/bin.darwin.arm64</p>
+            <p class="Code">% lldb ./idl</p>
+            <p class="Code">(lldb) target create "./idl"</p>
+            <p class="Code">Current executable set to '/Users/&lt;user&gt;/Applications/NV5/idl92/bin/bin.darwin.arm64/idl' (arm64).</p>
+            <p class="Code">(lldb) run</p>
+            <p class="Code">error: process exited with status -1 (attach failed (Not allowed to attach to process.  Look in the console messages (Console.app), near the debugserver entries, when the attach failed.  The subsystem that denied the attach permission will likely have logged an informative message about why it was denied.))</p>
+            <p class="Code">(lldb)</p>
+            <p><code>lldb</code>にIDLへのアタッチを許可するには、次のコマンドを実行します。</p>
+            <p class="Code">% codesign --force -s - ./idl</p>
+            <p><code>codesign</code>ユーティリティを入手するには、Xcodeのコマンドラインユーティリティのインストールが必要な場合があることに注意してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLSystemRoutines.html">https://www.nv5geospatialsoftware.com/docs/IDLSystemRoutines.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLSystemRoutines.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

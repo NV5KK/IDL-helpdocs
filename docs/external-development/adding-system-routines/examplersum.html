@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例: ルーチンの設計の反復（RSUM） | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Adding System Routines/ExampleRSUM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ExampleRSUM.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>例: ルーチンの設計の反復（RSUM）</h1>
+            <p>この例は、単純なルーチンを段階的に開発する方法を示しています。RSUMは、1つの入力の引数の値の累積和を返す関数です。このルーチンの3つの版を示します。それぞれが、機能と柔軟性の改善を表しています。</p>
+            <p>3つの版はすべて、「Creating A Temporary Variable Using Another Variable As A Template」で説明した関数<b>IDL_MakeTempFromTemplate()</b>を使います。RSUMの結果は、常に入力の引数と同じ全体の形と次元を持ちます。<b>IDL_MakeTempFromTemplate()</b>は、入力の引数をテンプレートとして使って、目的の型と形の一時変数を作成する作業をまとめたものです。</p>
+            <h2>累積和（例1）</h2>
+            <p>RSUMの最初の例は、非常に単純です。配列の入力の累積和を計算します。結果は、同じ次元の浮動小数点の配列です。</p>
+            <h3>呼び出し方</h3>
+            <p class="Code">Result = RSUM1(Array)</p>
+            <h3>引数</h3>
+            <h4>配列</h4>
+            <p>累積和を計算する配列。</p>
+            <p>これは最小限の設計で、IDLの</p>
+            <p>システムルーチンが通常備えている、いくつかの重要な特徴を欠いています。</p>
+            <ul>
+                <li>スカラの入力を扱えません。</li>
+                <li>入力の型に柔軟性がありません。IDLのルーチンは、通常、どの入力の型でも扱えるようにし、必要な型の変換を行います。</li>
+                <li>結果の型は、常に単精度浮動小数点です。IDLのルーチンは、通常、入力の引数の型で計算を行い、同じ型の値を返します。</li>
+            </ul>
+            <p>この後の例で、この設計を改善していきます。RSUM1を実装するコードを、次の図に示します。行番号はコードの一部ではなく、説明を分かりやすくするために付けています。このルーチンの各行について、次に説明します。</p>
+            <p>&nbsp;</p>
+            <p class="Code">/*1*/ IDL_VPTR IDL_rsum1(int argc, IDL_VPTR argv[])</p>
+            <p class="Code">/*2*/ {</p>
+            <p class="Code">/*3*/ IDL_VPTR v; </p>
+            <p class="Code">/*4*/ IDL_VPTR r; </p>
+            <p class="Code">/*5*/ float *f_src; </p>
+            <p class="Code">/*6*/ float *f_dst; </p>
+            <p class="Code">/*7*/ IDL_MEMINT n;</p>
+            <p class="Code">/*8*/ </p>
+            <p class="Code">/*9*/ </p>
+            <p class="Code">/*10*/ v = argv[0];</p>
+            <p class="Code">/*11*/ if (v-&gt;type != IDL_TYP_FLOAT) </p>
+            <p class="Code">/*12*/ &nbsp;&nbsp;&nbsp;IDL_Message(IDL_M_NAMED_GENERIC, IDL_MSG_LONGJMP,</p>
+            <p class="Code">/*13*/ &nbsp;&nbsp;&nbsp;"argument must be float"); </p>
+            <p class="Code">/*14*/ IDL_ENSURE_ARRAY(v);</p>
+            <p class="Code">/*15*/ IDL_EXCLUDE_FILE(v);</p>
+            <p class="Code">/*16*/ </p>
+            <p class="Code">/*17*/ f_dst = (float *)</p>
+            <p class="Code">/*18*/ &nbsp;&nbsp;&nbsp;IDL_VarMakeTempFromTemplate(v, IDL_TYP_FLOAT, </p>
+            <p class="Code">/*19*/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(IDL_StructDefPtr) 0, &amp;r, FALSE);</p>
+            <p class="Code">/*20*/ f_src = (float *) v-&gt;value.arr-&gt;data;</p>
+            <p class="Code">/*21*/ n = v-&gt;value.arr-&gt;n_elts - 1;</p>
+            <p class="Code">/*22*/ *f_dst++ = *f_src++;/* First element */</p>
+            <p class="Code">/*23*/ for (; n--; f_dst++) *f_dst = *(f_dst - 1) + *f_src++;</p>
+            <p class="Code">/*24*/ </p>
+            <p class="Code">/*25*/ return r;</p>
+            <p class="Code">/*26*/ }</p>
+            <p>&nbsp;</p>
+            <p>1 - キーワードを受け付けないIDLのシステム関数の標準のシグネチャ。</p>
+            <p>3 - この変数は、入力の引数に便利にアクセスするのに使います。</p>
+            <p>4 - この<b>IDL_VPTR</b>は、結果を返すのに使います。</p>
+            <p>5–6 - 累積和を計算するとき、<b>f_src</b>は入力のデータを指し、f_dstは出力のデータを指します。</p>
+            <p>7 - 入力の要素の数。</p>
+            <p>10 - argv[0]から入力の変数のポインタを取得します。</p>
+            <p>11 - 入力が単精度浮動小数点でない場合は、エラーをスローして終了します。これは厳しすぎます。実際のIDLのルーチンでは、入力の型を変換するか、入力の型で計算を行います。</p>
+            <p>14 - この版は配列しか扱えません。ユーザがスカラを渡すと、エラーをスローします。</p>
+            <p>15 - このルーチンは、ASSOCのファイルの変数を扱えません。ほとんどのIDLのルーチンは、処理するデータを含まないので、このような変数を除外します。ASSOCの変数のデータは、通常、一時変数を生成する式の結果としてルーチンに渡されます（例えば、TMP = RSUM(MY_ASSOC_VAR(2))）。</p>
+            <p>17 - 入力の変数と同じサイズの単精度浮動小数点の一時変数を作成し、そのデータ領域へのポインタを取得します。</p>
+            <p>20 - 入力の変数のデータ領域へのポインタを取得します。この時点で、この変数は常に浮動小数点の配列であることが分かっています。</p>
+            <p>21 - 入力のデータの要素の数。</p>
+            <p>22-23 - 累積和の計算。</p>
+            <h2>累積和（例2）</h2>
+            <p><b>RSUM</b>の2つ目の例では、最初の例をいくつかの点で改善します。</p>
+            <ul>
+                <li>RSUM2はスカラの入力を受け付けます。</li>
+                <li>入力が浮動小数点型でない場合は、エラーをスローする代わりに型を変換します。</li>
+                <li>入力が正しい型の一時変数の場合は、追加の一時変数を作成する代わりに、その場で累積和を計算し、入力を結果の変数として返します。この最適化により、メモリの使用量が減り、動的メモリの断片化にも良い影響があります。</li>
+            </ul>
+            <p>この例は、入力の累積和を計算します。結果は、同じ構造の浮動小数点の変数です。</p>
+            <h3>呼び出し方</h3>
+            <p class="Code">Result = RSUM2(Input)</p>
+            <h3>引数</h3>
+            <h4>入力</h4>
+            <p>累積和を計算する、任意の数値型のスカラまたは配列のデータ。</p>
+            <h3>サンプルコード</h3>
+            <p>&nbsp;</p>
+            <p class="Code">/*1*/ IDL_VPTR IDL_rsum2(int argc, IDL_VPTR argv[])</p>
+            <p class="Code">/*2*/ {</p>
+            <p class="Code">/*3*/ IDL_VPTR v; </p>
+            <p class="Code">/*4*/ IDL_VPTR r; </p>
+            <p class="Code">/*5*/ float *f_src; </p>
+            <p class="Code">/*6*/ float *f_dst; </p>
+            <p class="Code">/*7*/ IDL_MEMINT n;</p>
+            <p class="Code">/*8*/ </p>
+            <p class="Code">/*9*/ </p>
+            <p class="Code">/*10*/ v = IDL_BasicTypeConversion(1, argv, IDL_TYP_FLOAT);</p>
+            <p class="Code">/*11*/ /* IDL_BasicTypeConversion calls IDL_ENSURE_SIMPLE, so skip /*12*/ it here. */</p>
+            <p class="Code">/*13*/ IDL_VarGetData(v, &amp;n, (char **) &amp;f_src, FALSE);</p>
+            <p class="Code">/*14*/ </p>
+            <p class="Code">/*15*/ /* Get a result var, reusing the input if possible */</p>
+            <p class="Code">/*16*/ if (v-&gt;flags &amp; V_TEMP) {</p>
+            <p class="Code">/*17*/ r = v;</p>
+            <p class="Code">/*18*/ f_dst = f_src;</p>
+            <p class="Code">/*19*/ } else {</p>
+            <p class="Code">/*20*/ f_dst = (float *)</p>
+            <p class="Code">/*21*/ IDL_VarMakeTempFromTemplate(v, IDL_TYP_FLOAT, </p>
+            <p class="Code">/*22*/ (IDL_StructDefPtr) 0, &amp;r, FALSE);</p>
+            <p class="Code">/*23*/ }</p>
+            <p class="Code">/*24*/</p>
+            <p class="Code">/*25*/ *f_dst++ = *f_src++;/* First element */</p>
+            <p class="Code">/*26*/ n--;</p>
+            <p class="Code">/*27*/ for (; n--; f_dst++) *f_dst = *(f_dst - 1) + *f_src++;</p>
+            <p class="Code">/*28*/ </p>
+            <p class="Code">/*29*/ return r;</p>
+            <p class="Code">/*30*/ }</p>
+            <p>&nbsp;</p>
+            <p>10 - 入力の型が誤っている場合は、正しい型のものを取得します。すでに正しい型の場合、<b>IDL_BasicTypeConversion()</b>は一時変数を割り当てずに入力の値を返します。そのため、それを明示的に確認する必要はありません。また、入力の引数を目的の型に変換できない場合（例えば、構造体やファイルの変数の場合）、<b>IDL_BasicTypeConversion()</b>はエラーをスローします。そのため、この関数の結果は、追加の確認をしなくても目的のものになることが分かります。</p>
+            <p>13 - <b>IDL_VarGetData()</b>は、変数のデータへのポインタを要素の数とともに取得する、より洗練された方法です。さらに、スカラの変数を自動的に扱うので、RSUM1の制限がなくなるという利点もあります。</p>
+            <p>15–23 - 入力の変数が一時変数の場合は、その場で計算を行い、入力を返します。そうでない場合は、目的の型の一時変数を作成して結果にします。</p>
+            <p><b>IDL_BasicTypeConversion()</b>がargv[0]として渡された値以外へのポインタを返した場合、その値は一時変数で、このコードによって関数の結果になることに注意してください。そのため、<b>IDL_BasicTypeConversion()</b>の値を解放することはありません。</p>
+            <h2>累積和（例3）</h2>
+            <p>RSUM2はRSUM1を大きく改善していますが、すべての計算を1つのデータタイプで行うという問題がまだあります。実際のIDLのシステムルーチンは、常に、引数が示す最も上位の型で計算を行おうとします。RSUMのように引数が1つの場合、それは、入力のデータタイプが何であれ、その型で計算を行うことを意味します。最後の版のRSUM3は、この欠点を解決します。</p>
+            <p>この例は、入力の累積和を計算します。結果は、入力と同じ型と構造の変数です。</p>
+            <h3>呼び出し方</h3>
+            <p class="Code">Result = RSUM3(Input)</p>
+            <h3>引数</h3>
+            <h4>入力</h4>
+            <p>累積和を計算する、任意の数値型のスカラまたは配列のデータ。</p>
+            <p>&nbsp;</p>
+            <h3>サンプルコード</h3>
+            <p>&nbsp;</p>
+            <p class="Code">/*1*/ cx_public IDL_VPTR IDL_rsum3(int argc, IDL_VPTR argv[])</p>
+            <p class="Code">/*2*/ {</p>
+            <p class="Code">/*3*/ IDL_VPTR v, r;</p>
+            <p class="Code">/*4*/ union {</p>
+            <p class="Code">/*5*/ char *sc;	/* Standard char */ </p>
+            <p class="Code">/*6*/ UCHAR *c;	/* IDL_TYP_BYTE */ </p>
+            <p class="Code">/*7*/ IDL_INT *i;	/* IDL_TYP_INT */ </p>
+            <p class="Code">/*8*/ IDL_UINT *ui;	/* IDL_TYP_UINT */ </p>
+            <p class="Code">/*9*/ IDL_LONG *l;	/* IDL_TYP_LONG */ </p>
+            <p class="Code">/*10*/ IDL_ULONG *ul;	/* IDL_TYP_ULONG */ </p>
+            <p class="Code">/*11*/ IDL_LONG64 *l64;	/* IDL_TYP_LONG64 */ </p>
+            <p class="Code">/*12*/ IDL_ULONG64 *ul64;	/* IDL_TYP_ULONG64 */ </p>
+            <p class="Code">/*13*/ float *f;	/* IDL_TYP_FLOAT */ </p>
+            <p class="Code">/*14*/ double *d;	/* IDL_TYP_DOUBLE */ </p>
+            <p class="Code">/*15*/ IDL_COMPLEX *cmp;	/* IDL_TYP_COMPLEX */ </p>
+            <p class="Code">/*16*/ IDL_DCOMPLEX *dcmp;	/* IDL_TYP_DCOMPLEX */</p>
+            <p class="Code">/*17*/ } src, dst; </p>
+            <p class="Code">/*18*/ IDL_LONG n;</p>
+            <p class="Code">/*19*/ </p>
+            <p class="Code">/*20*/ </p>
+            <p class="Code">/*21*/ v = argv[0];</p>
+            <p class="Code">/*22*/ if (v-&gt;type == IDL_TYP_STRING)</p>
+            <p class="Code">/*23*/ v = IDL_BasicTypeConversion(1, argv, IDL_TYP_FLOAT); </p>
+            <p class="Code">/*24*/ IDL_VarGetData(v, &amp;n, &amp;(src.sc), TRUE);</p>
+            <p class="Code">/*25*/ n--;	/* First is a special case */</p>
+            <p class="Code">/*26*/ </p>
+            <p class="Code">/*27*/ /* Get a result var, reusing the input if possible */</p>
+            <p class="Code">/*28*/ if (v-&gt;flags &amp; IDL_V_TEMP) {</p>
+            <p class="Code">/*29*/ r = v;</p>
+            <p class="Code">/*30*/ dst = src;</p>
+            <p class="Code">/*31*/ } else {</p>
+            <p class="Code">/*32*/ dst.sc = IDL_VarMakeTempFromTemplate(v, v-&gt;type, </p>
+            <p class="Code">/*33*/ &nbsp;&nbsp;&nbsp;(IDL_StructDefPre) 0, &amp;r, FALSE);</p>
+            <p class="Code">/*34*/ }</p>
+            <p class="Code">/*35*/ </p>
+            <p class="Code">/*36*/ #define DOCASE(type, field) \</p>
+            <p class="Code">/*37*/ case type: for (*dst.field++ = *src.field++; n--;\</p>
+            <p class="Code">/*38*/ dst.field++)\</p>
+            <p class="Code">/*39*/ *dst.field = *(dst.field - 1) + *src.field++; break</p>
+            <p class="Code">/*40*/ </p>
+            <p class="Code">/*41*/ #define DOCASE_CMP(type, field) case type: \</p>
+            <p class="Code">/*42*/ for (*dst.field++ = *src.field++; n--; \</p>
+            <p class="Code">/*43*/ dst.field++, src.field++) { \</p>
+            <p class="Code">/*44*/ dst.field-&gt;r = (dst.field - 1)-&gt;r + src.field-&gt;r; \</p>
+            <p class="Code">/*45*/ dst.field-&gt;i = (dst.field - 1)-&gt;i + src.field-&gt;i; } \</p>
+            <p class="Code">/*46*/ break</p>
+            <p class="Code">/*47*/ </p>
+            <p class="Code">/*48*/ switch (v-&gt;type) { </p>
+            <p class="Code">/*49*/ DOCASE(IDL_TYP_BYTE, c); </p>
+            <p class="Code">/*50*/ DOCASE(IDL_TYP_INT, i); </p>
+            <p class="Code">/*51*/ DOCASE(IDL_TYP_LONG, l); </p>
+            <p class="Code">/*52*/ DOCASE(IDL_TYP_FLOAT, f); </p>
+            <p class="Code">/*53*/ DOCASE(IDL_TYP_DOUBLE, d); </p>
+            <p class="Code">/*54*/ DOCASE_CMP(IDL_TYP_COMPLEX, cmp); </p>
+            <p class="Code">/*55*/ DOCASE_CMP(IDL_TYP_DCOMPLEX, dcmp); </p>
+            <p class="Code">/*56*/ DOCASE(IDL_TYP_UINT, ui); </p>
+            <p class="Code">/*57*/ DOCASE(IDL_TYP_ULONG, ul); </p>
+            <p class="Code">/*58*/ DOCASE(IDL_TYP_LONG64, l64); </p>
+            <p class="Code">/*59*/ DOCASE(IDL_TYP_ULONG64, ul64);</p>
+            <p class="Code">/*60*/ default: IDL_Message(IDL_M_NAMED_GENERIC, IDL_MSG_LONGJMP, </p>
+            <p class="Code">/*61*/ &nbsp;&nbsp;&nbsp;"unexpected type");</p>
+            <p class="Code">/*62*/ }</p>
+            <p class="Code">/*63*/ #undef DOCASE</p>
+            <p class="Code">/*64*/ #undef DOCASE_CMP</p>
+            <p class="Code">/*65*/ </p>
+            <p class="Code">/*66*/ return r;</p>
+            <p class="Code">/*67*/ }</p>
+            <p>&nbsp;</p>
+            <p>17 - <b>f_src</b>と<b>f_dst</b>は、floatへのポインタではなくなりました。任意のIDLの型のデータを指せる<b>IDL_ALLPTR</b>型になっています。この範囲の変更を反映して、先頭の<b>f_接頭辞</b>は削除しました。</p>
+            <p>22-23 - 変換が必要な入力の型は、文字列だけになりました。ほかの型は、計算をサポートしているか、計算をサポートする型に変換できないかのいずれかです。</p>
+            <p>36-39 - 累積和の計算のコードは、複素数以外のすべてのデータタイプで論理的に同じで、違いは各型に使う<b>IDL_ALLPTR</b>のフィールドだけです。これにマクロを使うと、式を1回入力するだけで済み、Cのコンパイラが各データタイプの異なる部分を自動的に補います。これは、各型について式を手で入力するよりも誤りが起きにくく、コードも読みやすくなります。これは、マクロによって信頼性と読みやすさが向上するまれな場合の1つです。</p>
+            <p>41-46 - 2つの複素数の型のためのマクロ。</p>
+            <p>46-59 - 上で定義したマクロを使って、すべての可能な型で累積和を計算するswitchステートメント。defaultの場合に注目してください。これは、構造体の累積和を計算しようとする試みを捕捉します。</p>
+            <p>60-61 - 上のswitchステートメントで使ったマクロが、この関数の範囲を超えて定義されたままにならないようにします。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ExampleRSUM.html">https://www.nv5geospatialsoftware.com/docs/ExampleRSUM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ExampleRSUM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

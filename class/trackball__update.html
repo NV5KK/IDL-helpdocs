@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrackBall::Update | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Object Classes/Miscellaneous/TrackBall__Update.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TrackBall__Update.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjMethod">TrackBall::Update</h1>
+            <p>TrackBall::Update関数メソッドは、入力のウィジェットイベント構造体に含まれる情報に基づいて、TrackBallオブジェクトの状態を更新します。イベントの結果として変換行列が計算された場合、戻り値は0以外になり、それ以外の場合は0になります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = <i>Obj</i>-&gt;[<a href="trackball.html">TrackBall</a>::]Update( <i>sEvent </i>[,&nbsp;<a href="#objects_misc_904195448_1004192">MOUSE</a>={1 | 2 | 4}] [,&nbsp;<a href="#objects_misc_904195448_1004197">TRANSFORM</a>=<i>variable</i>] [,&nbsp;/<a href="#objects_misc_904195448_1004199">TRANSLATE</a>] )</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">sEvent</h3>
+            <p>ウィジェットイベント構造体。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="objects_misc_904195448_1004192"></a><a name="objects_misc_904195448_1004192_Keywords_TrackBall"></a>MOUSE</h3>
+            <p>トラックボールのイベントに使うマウスボタンを示す整数値を、このキーワードに設定します。有効な値は次のとおりです。</p>
+            <ul>
+                <li>1 = 左マウスボタン（デフォルト）</li>
+                <li>2 = 中央マウスボタン</li>
+                <li>4 = 右マウスボタン</li>
+            </ul>
+            <h3 class="Keyword"><a name="objects_misc_904195448_1004197"></a><a name="objects_misc_904195448_1004197_Keywords_TrackBall"></a>TRANSFORM</h3>
+            <p>ウィジェットイベントの結果として新しい変換行列が計算された場合に、4 x 4要素の浮動小数点数配列を格納する名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="objects_misc_904195448_1004199"></a><a name="objects_misc_904195448_1004199_Keywords_TrackBall"></a>TRANSLATE</h3>
+            <p>トラックボールの動きを、軸の周りの回転ではなく、<i>X-Y</i>平面内の平行移動に制限することを示すには、このキーワードを設定します。</p>
+            <h2 class="API"><a name="objects_misc_904195448_1004202"></a><a name="objects_misc_904195448_1340180_PageTOC_TrackBall"></a>例</h2>
+            <p>次のコード例は、TrackBallオブジェクトを使ってグラフィックスの向きを対話的に変更する、ウィジェットベースのアプリケーションの骨組みを示しています。</p>
+            <p>512x512ピクセルの描画領域を中心とするトラックボールと、操作するモデルを含むビューを作成します。</p>
+            <p class="Code">xdim = 512</p>
+            <p class="Code">ydim = 512</p>
+            <p class="Code">wBase = WIDGET_BASE()</p>
+            <p class="Code">wDraw = WIDGET_DRAW(wBase, XSIZE=xdim, YSIZE=ydim, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;GRAPHICS_LEVEL=2, /BUTTON_EVENTS, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;/MOTION_EVENTS, /EXPOSE_EVENTS, RETAIN=0 )</p>
+            <p class="Code">WIDGET_CONTROL, wBase, /REALIZE</p>
+            <p class="Code">WIDGET_CONTROL, wDraw, GET_VALUE=oWindow</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">oTrackball = OBJ_NEW('Trackball', [xdim/2.,ydim/2.], xdim/2.)</p>
+            <p class="Code">oView = OBJ_NEW('IDLgrView')</p>
+            <p class="Code">oModel = OBJ_NEW('IDLgrModel')</p>
+            <p class="Code">oView-&gt;Add, oModel</p>
+            <p class="Code">XMANAGER, 'TrackEx', wBase</p>
+            <p>トラックボールの更新は、ウィジェットのイベント処理コードで扱う必要があります。トラックボールの変換が変わったら、モデルオブジェクトの変換を更新し、ビューを再描画します。</p>
+            <p class="Code">PRO TrackEx_Event, sEvent</p>
+            <p class="Code">...</p>
+            <p class="Code">bHaveXform = oTrackball-&gt;Update( sEvent, TRANSFORM=TrackXform )</p>
+            <p class="Code">IF (bHaveXform) THEN BEGIN</p>
+            <p class="Code">oModel-&gt;GetProperty, TRANSFORM=ModelXform</p>
+            <p class="Code">oModel-&gt;SetProperty, TRANSFORM=ModelXform # TrackXform</p>
+            <p class="Code">oWindow-&gt;Draw, oView</p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">...</p>
+            <p class="Code">END</p>
+            <p>完全な例については、IDLのディストリビューションの<code>examples/doc/objects </code>サブディレクトリにあるファイル<code>surf_track.pro</code>を参照してください。IDLのコマンドプロンプトで<code>surf_track</code>と入力して例のプロシージャを実行するか、<code>.EDIT surf_track.pro</code>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <p>SURF_TRACKプロシージャは、IDLのウィジェットを使ってオブジェクトツリーへのグラフィカルユーザインターフェイスを作成し、ユーザが指定したデータ（指定しない場合はデフォルトのデータ）からサーフェスオブジェクトを作成して、IDLのドローウィジェットに配置します。SURF_TRACKのインターフェイスでは、プルダウンメニューを使ってオブジェクト階層のいくつかの属性を指定できます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;margin-left: 0;margin-right: auto;" class="TableStyle_VersionTable TableStyle-VersionTable" cellspacing="0">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>5.0</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TrackBall__Update.html">https://www.nv5geospatialsoftware.com/docs/TrackBall__Update.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TrackBall__Update.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

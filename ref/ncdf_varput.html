@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCDF_VARPUT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/N/NetCDF Routines/NCDF_VARPUT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/NCDF_VARPUT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine"><a name="netCDF_2618656010_1007819"></a><a name="netCDF_2618656010_78210"></a>NCDF_VARPUT</h1>
+            <p>NCDF_VARPUTプロシージャは、NetCDF変数に値のハイパースラブを書き込みます。このプロシージャを使うには、NetCDFファイルが<i>データ</i>モードである必要があります。</p>
+            <h2 class="API"><a name="netCDF_2618656010_997635_PageTOC_NCDF_VARPUT_"></a>例</h2>
+            <p>100x100のバイト（0 &amp; 1）のチェッカーボードを作成するとします。</p>
+            <p class="Code">; Create offsets for even and odd rows:</p>
+            <p class="Code">offset_even = [0,0] &amp; offset_odd = [1,1]</p>
+            <p class="Code">; Create count and stride values:</p>
+            <p class="Code">count = [50,50] &amp; stride = [2,2]</p>
+            <p class="Code">; Make the "black" spaces of the checker board:</p>
+            <p class="Code">black = BYTARR(50,50, /NOZERO) &gt; 1B</p>
+            <p class="Code">; Create the NetCDF file:</p>
+            <p class="Code">id = NCDF_CREATE('checker.nc', /CLOBBER)</p>
+            <p class="Code">; Fill the file with BYTE zeros:</p>
+            <p class="Code">NCDF_CONTROL, id, /FILL</p>
+            <p class="Code">; Define the X dimension:</p>
+            <p class="Code">xid = NCDF_DIMDEF(id, 'x', 100)</p>
+            <p class="Code">; Define the Y dimension:</p>
+            <p class="Code">yid = NCDF_DIMDEF(id, 'y', 100)</p>
+            <p class="Code">; Define the Z dimension, UNLIMITED:</p>
+            <p class="Code">zid = NCDF_DIMDEF(id, 'yy', /UNLIMITED)</p>
+            <p class="Code">; Define a variable with the name "board":</p>
+            <p class="Code">vid = NCDF_VARDEF(id, 'board', [yid, xid], /BYTE)</p>
+            <p class="Code">; Rename 'yy' to 'z' as the zid dimension name:</p>
+            <p class="Code">NCDF_DIMRENAME, id, zid, 'z'</p>
+            <p class="Code">; Put the file into data mode:</p>
+            <p class="Code">NCDF_CONTROL, id, /ENDEF</p>
+            <p class="Code">; Use NCDF_DIMID and NCDF_DIMINQ to verify the name and size </p>
+            <p class="Code">; of the zid dimension:</p>
+            <p class="Code">check_id = NCDF_DIMID(id,'z')</p>
+            <p class="Code">NCDF_DIMINQ, id, check_id, dim_name, dim_size</p>
+            <p class="Code">HELP, check_id, dim_name, dim_size</p>
+            <p>IDLの出力:</p>
+            <p class="Code">CHECK_ID&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">DIM_NAME&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;STRING&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;'z'</p>
+            <p class="Code">DIM_SIZE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;LONG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;0</p>
+            <p>この次元にはまだレコードが書き込まれていないので、DIM_SIZEは0であることに注意してください。</p>
+            <p class="Code">NCDF_VARPUT, id, vid, black, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COUNT=count, STRIDE=stride, OFFSET=offset_even</p>
+            <p class="Code">NCDF_VARPUT, id, vid, black, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COUNT=count, STRIDE=stride, OFFSET=offset_odd</p>
+            <p class="Code">; Get the full image:</p>
+            <p class="Code">NCDF_VARGET, id, vid, output</p>
+            <p class="Code">; Create a window for displaying the image:</p>
+            <p class="Code">WINDOW, XSIZE=100, YSIZE=100</p>
+            <p class="Code">; Display the image:</p>
+            <p class="Code">TVSCL, output</p>
+            <p class="Code">; Make stride larger than possible:</p>
+            <p class="Code">stride = [2,3]</p>
+            <p class="Code">; As an experiment, attempt to write to an array larger than </p>
+            <p class="Code">; the one we previously allocated with NCDF_VARDEF:</p>
+            <p class="Code">NCDF_VARPUT, id, vid, black, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;COUNT=count, STRIDE=stride, OFFSET=offset_odd</p>
+            <p>IDLの出力:</p>
+            <p class="Code">% NCDF_VARPUT: Requested write is larger than the available data area.</p>
+            <p>OFFSET/COUNT/STRIDEを変更するか、変数の次元を定義し直す必要があります。100の配列の150個の要素にアクセスしようとしました。</p>
+            <p class="Code">NCDF_CLOSE, id ; Close the NetCDF file.</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">NCDF_VARPUT, <i>Cdfid, Varid, Value </i>[,&nbsp;<a href="#netCDF_2618656010_1007874">COUNT</a>=<i>vector</i>] [,&nbsp;<a href="#netCDF_2618656010_1007877">OFFSET</a>=<i>vector</i>] [,&nbsp;<a href="#netCDF_2618656010_1007880">STRIDE</a>=<i>vector</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Cdfid</h3>
+            <p><a href="ncdf_open.html#netCDF_2618656010_1007165">NCDF_OPEN</a>、<a href="ncdf_create.html#netCDF_2618656010_1006152">NCDF_CREATE</a>、または<a href="ncdf_groupdef.html#netCDF_2618656010_1006704">NCDF_GROUPDEF</a>を前に呼び出したときに返されたNetCDF ID。</p>
+            <h3 class="Argument">Varid</h3>
+            <p>NCDF_VARDEFまたはNCDF_VARIDを前に呼び出したときに返されたNetCDF変数ID、または変数の名前。</p>
+            <h3 class="Argument">Value</h3>
+            <p>NetCDFファイルに書き込むデータ値。<i>Value</i>のデータタイプがNetCDF変数のデータタイプと一致しない場合は、書き込む前に正しいデータタイプに変換されます。<i>Value</i>の次元数は、書き込む変数の次元数以下である必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="netCDF_2618656010_1007874"></a><a name="netCDF_2618656010_997627_Keywords_NCDF_VARPUT_"></a>COUNT</h3>
+            <p><i>Value</i>の書き込みに使う個数を格納する、省略可能なベクトル。COUNTは、書き込むデータの各次元に1つの要素を持つ、1から始まるベクトルです。個数は、<i>Value</i>の次元と一致している必要はありません。デフォルトの個数のベクトルは、<i>Value</i>の次元です。</p>
+            <h3 class="Keyword"><a name="netCDF_2618656010_1007877"></a><a name="netCDF_2618656010_997630_Keywords_NCDF_VARPUT_"></a>OFFSET</h3>
+            <p>書き込みの開始位置を格納する、省略可能なベクトル。デフォルトの開始位置は[0, 0, ...]です。</p>
+            <h3 class="Keyword"><a name="netCDF_2618656010_1007880"></a><a name="netCDF_2618656010_997633_Keywords_NCDF_VARPUT_"></a>STRIDE</h3>
+            <p>NetCDF変数の書き込む値の間のストライド（書き込み間隔）を格納する、省略可能なベクトル。デフォルトのストライドのベクトルは、連続した書き込みの[1, 1, ...]です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>4.0より前</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="ncdf_varget.html#netCDF_2618656010_1007409">NCDF_VARGET</a>, <a href="ncdf_varget1.html#netCDF_2618656010_1007518">NCDF_VARGET1</a>, <a href="ncdf_varid.html#netCDF_2618656010_1007608">NCDF_VARID</a>, <a href="ncdf_varinq.html#netCDF_2618656010_1007741">NCDF_VARINQ</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/NCDF_VARPUT.html">https://www.nv5geospatialsoftware.com/docs/NCDF_VARPUT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/NCDF_VARPUT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

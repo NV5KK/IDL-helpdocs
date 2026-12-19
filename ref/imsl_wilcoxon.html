@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_WILCOXON | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_WILCOXON.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_WILCOXON.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_WILCOXON</h1>
+            <p>IMSL_WILCOXON関数は、Wilcoxonの順位和検定またはWilcoxonの符号付き順位検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <h2 class="API">位置引数を2つ指定した場合</h2>
+            <p>IMSL_WILCOXON関数は、母集団の分布関数が同一であることについて、Wilcoxonの順位和検定を行います。Wilcoxon検定は、Mann-WhitneyのU検定の線形変換です。2つの母集団の違いが位置の違いだけによるとみなせる場合、Wilcoxon検定は母平均（または中央値）が等しいことの検定になり、2標本t検定に相当するノンパラメトリック検定になります。IMSL_WILCOXON関数は、まずデータから欠損値を取り除いてから、併合した標本での順位を求めます。次に、x1標本の順位の和として順位和統計量を計算します。</p>
+            <p>同順位の扱いには、3つの方法を使います。（2つの観測値の差がFUZZ以内の場合に、同順位として数えます。）方法1では、最も小さい標本の同順位の観測値に、可能な最大の順位を使います。方法2では、これらの観測値に、可能な最小の順位を使います。これにより、可能な順位和の範囲が得られます。標本間の同順位の観測値を扱う方法3では、同順位の観測値の平均順位を使います。平均順位を使う場合は、（同順位について調整した分散に基づいて）Wスコアの漸近的な標準正規スコアを計算します（Conover 1980, p. 217を参照）。次に、両側の対立仮説に関連付けられた確率を計算します。</p>
+            <h3>仮説検定</h3>
+            <p>次に示す各検定で、1行目は下の仮定1～3の下での仮説（とその対立仮説）を、2行目は仮定4も成り立つ場合の仮説を示します。棄却域はどちらの仮説でも同じで、同順位を扱う方法3で示しています。同順位を別の方法で扱いたい場合は、別の出力統計量（Stats(0)またはStats (3)）を使ってください。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>検定</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>帰無仮説</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>対立仮説</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="padding: 0px;">
+                            <p><i>H</i><sub>0</sub> : <i>Pr</i>(X1 &lt; X2) = 0.5</p>
+                            <p><i>H</i><sub>0</sub> : <i>E</i>(X1) = <i>E</i>(X2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1" style="padding: 0px;">
+                            <p><i>H</i><sub>1</sub> : <i>Pr</i>(X1 &lt; X2) ≠ 0.5</p>
+                            <p>(<i>H</i><sub>1</sub> : <i>E</i>(X1) ≠ <i>E</i>(X2))</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>STATS (6)が検定の有意水準より小さい場合に棄却します。また、STATSが大きすぎるか小さすぎる場合に帰無仮説を棄却することもできます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="padding: 0px;">
+                            <p><i>H</i><sub>0</sub> : <i>Pr</i>(X1 &lt; X2) ≤ 0.5</p>
+                            <p><i>H</i><sub>0</sub> : <i>E</i>(X1) ≥ <i>E</i>(X2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2" style="padding: 0px;">
+                            <p><i>H</i><sub>1</sub> : <i>Pr</i>(X1 &lt; X2) &gt; 0.5</p>
+                            <p><i>H</i><sub>1</sub> : <i>E</i>(X1) &lt; <i>E</i>(X2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>STATS (6)が小さすぎる場合に棄却します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1" style="padding: 0px;">
+                            <p><i>H</i><sub>0</sub> : <i>Pr</i>(X1 &lt; X2) ≥ 0.5</p>
+                            <p><i>H</i><sub>0</sub> : <i>E</i>(X1) ≤ <i>E</i>(X2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1" style="padding: 0px;">
+                            <p><i>H</i><sub>1</sub> : <i>Pr</i>(X1 &lt; X2) &lt; 0.5</p>
+                            <p><i>H</i><sub>1</sub> : E(X1) &gt; <i>E</i>(X2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>STATS (6)が大きすぎる場合に棄却します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>仮定</h3>
+            <ol>
+                <li value="1"><!--[CDATA[ ]]--><i>X1</i>と<i>X2</i>には、それぞれの母集団からの無作為標本が入っています。</li>
+                <li value="2">すべての観測値は互いに独立です。</li>
+                <li value="3">測定尺度は少なくとも順序尺度です（つまり、観測値の間に、より小さい、より大きい、等しいという順序があります）。</li>
+                <li value="4"><i>f</i>(<i>x</i>)と<i>g</i>(<i>y</i>)が<i>x</i>と<i>y</i>の分布関数である場合、ある定数<i>c</i>について<i>g</i>(y) = <i>f</i>(x + <i>c</i>)です（つまり、yの分布は、最悪でも<i>x</i>の分布を平行移動したものです）。</li>
+            </ol>
+            <p>小さい標本についてのW統計量の臨界値の表は、参考文献に載っています。</p>
+            <h2 class="API">位置引数を1つ指定した場合</h2>
+            <p>IMSL_WILCOXON関数は、0についての対称性のWilcoxonの符号付き順位検定を行います。1標本では、この検定は、母集団の中央値が0であることの検定とみなせます。対応のある標本では、まず差のスコアを計算すると、2つの母集団の中央値が等しいことの検定を計算できます。その差のスコアを、IMSL_WILCOXONへの入力として使います。使う手法の一般的な参考文献はConover (1980)です。</p>
+            <p>IMSL_WILCOXONルーチンは、0の観測値と同順位の観測値を扱う2つの方法について、統計量を計算します。最初の方法では、0からFUZZ以内の観測値は数えず、同順位の観測値には平均順位を使います。（互いにFuzz以内にある観測値を、同順位であるといいます。）2番目の方法では、0からFUZZ以内の観測値に正または負の符号を無作為に割り当て、同順位の観測値の順位を無作為に並べ替えます。</p>
+            <p>W+統計量とW–統計量は、それぞれ正の観測値の順位の和と、負の観測値の順位の和として計算します。漸近確率は、標準的な手法で計算します（たとえば、Conover 1980, page 282を参照）。</p>
+            <h3>仮説検定</h3>
+            <p>W+統計量とW–統計量は、中央値<i>M</i>についての次の仮説の検定に使えます。帰無仮説を棄却するかどうかを判断するときに、同順位を扱う方法2を使いたい場合は、角かっこ内の統計量を使ってください。考えられる帰無仮説と対立仮説は次のとおりです。</p>
+            <p><i>H</i><sub>0</sub> : M ≤  0</p>
+            <p><i>H</i><sub>1</sub> : M &gt; 0</p>
+            <p><i>stats</i>(0) [またはstats(4)]が大きすぎる場合に棄却します。</p>
+            <p><i>H</i><sub>0</sub> : M ≥ 0</p>
+            <p><i>H</i><sub>1</sub> : M &lt; 0</p>
+            <p><i>stats</i>(1) [またはstats(5)]が大きすぎる場合に棄却します。</p>
+            <p><i>H</i><sub>0</sub> : M = 0</p>
+            <p><i>H</i><sub>1</sub> : M ≠ 0</p>
+            <p><i>stats</i>(2) [またはstats(6)]が小さすぎる場合に棄却します。また、漸近的な検定を行いたい場合は、2*<i>stats</i>(3) [または2*<i>stats</i>(7)]が有意水準より小さい場合に棄却します。</p>
+            <p>検定統計量の表の値は、参考文献に載っています。可能であれば、表の値を使ってください。0でない観測値の数が大きすぎる場合は、IMSL_WILCOXONが計算した漸近確率を使えます。</p>
+            <h3>仮定</h3>
+            <p>仮説の検定に必要な仮定は次のとおりです。</p>
+            <ol>
+                <li value="1">1. 各Xiの分布は対称です。</li>
+                <li value="2">2. <i>X</i><sub>i</sub>は互いに独立です。</li>
+                <li value="3">3. すべての<i>X</i><sub>i</sub>の中央値は同じです。</li>
+                <li value="4">4. 観測値の間に順序があります（つまり、<i>X</i><sub>1</sub> &gt; <i>X</i><sub>2</sub>かつ<i>X</i><sub>2</sub> &gt; <i>X</i><sub>3</sub>ならば、<i>X</i><sub>1</sub> &gt; <i>X</i><sub>3</sub>です）。</li>
+            </ol>
+            <p>ほかの仮定を置くと、より制限の強い（または弱い）関連する仮説を検定できます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例は、Conover (1980, p. 224)から取ったものです。ある種類の生地を合計10バッチ（各機械に5バッチずつ）使った、2台の混合機の混合時間に関するものです。帰無仮説は、有意水準5パーセントで棄却されません。同順位が1つ以上検出されると、常に警告エラーが出力されます。</p>
+            <p class="Code">x1 = [7.3, 6.9, 7.2, 7.8, 7.2]</p>
+            <p class="Code">x2 = [7.4, 6.8, 6.9, 6.7, 7.1]</p>
+            <p class="Code">p = IMSL_WILCOXON(x1, x2, Stats = stats) PRINT, 'p-Value = ', p</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">p-Value =	0.141238</p>
+            <h3>例2</h3>
+            <p>次の例では、前の例と同じデータを使います。今度は、すべての統計量を配列STATSに出力します。まず、結果を出力するプロシージャを定義します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, stats</p>
+            <p class="Code_Indented">PRINT, 'Wilcoxon W Statistic .....', stats(0)</p>
+            <p class="Code_Indented">PRINT, '2*E(W) - W ...............', stats(1)</p>
+            <p class="Code_Indented">PRINT, 'P-Value .....................', stats(2)</p>
+            <p class="Code_Indented">PRINT, 'Adjusted Wilcoxon Statistic..', stats(3)</p>
+            <p class="Code_Indented">PRINT, 'Adjusted 2*E(W) - W .........', stats(4)</p>
+            <p class="Code_Indented">PRINT, 'Adjusted P-Value ............', stats(5)</p>
+            <p class="Code_Indented">PRINT, 'W Statistics for Averaged Ranks ..', stats(6)</p>
+            <p class="Code_Indented">PRINT, 'Std Error of W (Averaged Ranks) ..', stats(7)</p>
+            <p class="Code_Indented">PRINT, 'Std Normal Score of W (Averaged Ranks)..', stats(8)</p>
+            <p class="Code_Indented">PRINT, 'Two-Sided P-Value of W (Averaged Ranks) ..', stats(9)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x1 = [7.3, 6.9, 7.2, 7.8, 7.2]</p>
+            <p class="Code">x2 = [7.4, 6.8, 6.9, 6.7, 7.1]</p>
+            <p class="Code">p = IMSL_WILCOXON(x1, x2, Stats = stats)</p>
+            <p class="Code">print_results, stats</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">Wilcoxon W Statistic .................... 34.0000</p>
+            <p class="Code_Indented">2*E(W) - W .............................. 21.0000</p>
+            <p class="Code_Indented">P-Value ................................ 0.110072</p>
+            <p class="Code_Indented">Adjusted Wilcoxon Statistic ............. 35.0000</p>
+            <p class="Code_Indented">Adjusted 2*E(W) - W ..................... 20.0000</p>
+            <p class="Code_Indented">Adjusted P-Value ...................... 0.0745036</p>
+            <p class="Code_Indented">W Statistics for Averaged Ranks ......... 34.5000</p>
+            <p class="Code_Indented">Std Error of W (Averaged Ranks) ......... 4.75803</p>
+            <p class="Code_Indented">Std Normal Score of W (Averaged Ranks)... 1.47120</p>
+            <p class="Code_Indented">Two-Sided P-Value of W (Averaged Ranks). 0.141238</p>
+            <h3>例3</h3>
+            <p>この例では、2つの対応のある標本（対応のある組）{X1 = 223, 216, 211, 212, 209, 205, 201; X2 = 208, 205, 202, 207, 206, 204, 203}の差についての検定に、Wilcoxonの符号付き順位検定を適用します。IMSL_WILCOXONを呼び出す前に各差から10.0を引いて、差の中央値が（0.0ではなく）10.0であることの検定を行います。出力から分かるように、帰無仮説は棄却されます。警告エラーの出力をオフにしない限り、観測値の数が50以下の場合は常に警告エラーが出力されます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO output_results, stats</p>
+            <p class="Code">PRINT, 'Statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Method 1&nbsp;&nbsp;Method2'</p>
+            <p class="Code">PRINT, 'W+ ....................', stats(0), stats(4)</p>
+            <p class="Code">PRINT, 'W- ....................', stats(1), stats(5)</p>
+            <p class="Code">PRINT, 'Standardized Minimum...', stats(2), stats(6)</p>
+            <p class="Code">PRINT, 'p-value ...............', stats(3), stats(7)</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, 'Number of zeros .......', stats(8)</p>
+            <p class="Code">PRINT, 'Number of ties ........', stats(9)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x = [-25.0, -21.0, -19.0, -15.0, -13.0, -11.0, -8.0]</p>
+            <p class="Code">p = IMSL_WILCOXON(x, Fuzz = 0.0001, Stats = stats)</p>
+            <p class="Code">OUTPUT_RESULTS, stats</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Method 1&nbsp;&nbsp;&nbsp;&nbsp;Method 2</p>
+            <p class="Code">W+ .......................0.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000</p>
+            <p class="Code">W- ......................28.0000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;28.0000</p>
+            <p class="Code">Standardized Minimum ... -2.36643&nbsp;&nbsp;&nbsp;&nbsp;-2.36643</p>
+            <p class="Code">p-value ................. 0.00898023&nbsp;&nbsp;0.00898024</p>
+            <p class="Code">Number of zeros ..........0.00000</p>
+            <p class="Code">Number of ties ...........0.00000</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_AT_LEAST_ONE_TIE: 標本間に同順位が少なくとも1つ検出されました。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_ALL_X_Y_MISSING: x1、x2、またはその両方のすべての要素が欠損値NaN（非数）です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_WILCOXON( <i>X1</i> [ , <i>X2</i> ] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FUZZ">FUZZ</a>=<i>value</i>] [, <a href="#STATS">STATS</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>Wilcoxonの順位和検定を行う場合は、同順位に平均順位を使って計算したWilcoxonの順位和統計量の両側p値を返します。</p>
+            <p>Wilcoxonの符号付き順位検定を行う場合は、次の値を格納する長さ2の配列を返します。</p>
+            <ul>
+                <li>0.0について分布が対称であるという帰無仮説の下で、方法1を使って（漸近分散が1.0になるように）標準化した(W+, W–)の最小値を超えない漸近確率。</li>
+                <li>および、0.0について分布が対称であるという帰無仮説の下で、方法2を使って（漸近分散が1.0になるように）標準化した(W+, W–)の最小値を超えない漸近確率。</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X1</h3>
+            <p>1つ目の標本を格納する1次元配列。</p>
+            <h3 class="Argument">X2 (optional)</h3>
+            <p>2つ目の標本を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FUZZ"></a>FUZZ (optional)</h3>
+            <p>併合した標本で順位を計算するときに同順位の判定に使う、負でない定数。併合した標本の2つの観測値が互いにFuzz以内にある場合に、同順位と判定します。デフォルト: Wilcoxonの順位和検定では100 x ε x max { |xi 1|, |xj 2|}（εはマシン精度）、Wilcoxonの符号付き順位検定ではFUZZ = 0.0。</p>
+            <h3 class="Keyword"><a name="STATS"></a>STATS (optional)</h3>
+            <p>次の統計量を含む、長さ10の1次元配列を格納する名前付き変数。Wilcoxonの順位和検定を行う場合:</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>行</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>統計量</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Wが最小になるように同順位について調整した、WilcoxonのW統計量（xの観測値の順位の和）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>2 x E (W) – W。ここで、E (W)はWの期待値</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>min {W, 2 x E (W) – W}以下の統計量が得られる確率</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Wが最大になるように同順位について調整したW統計量</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>2 x E (W) – W。ここで、E (W)は、Wが最大になるように同順位について調整したWの期待値</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Wが最大になるように同順位について調整した、min {W, 2 x E (W) – W}以下の統計量が得られる確率</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>同順位に平均順位を使ったW統計量</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>差がないという帰無仮説の下でのStats (6)の推定標準誤差</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Stats (6)に関連付けられた標準正規スコア</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>9</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>Stats (6)に関連付けられた両側p値</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Wilcoxonの符号付き順位検定を行う場合:</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>行</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>統計量</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>方法1を使った正の順位和W+。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>方法1を使った負の順位和W–の絶対値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>方法1を使って（漸近分散が1.0になるように）標準化した(W+, W–)の最小値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>0.0について分布が対称であるという帰無仮説の下で、stats(2)を超えない漸近確率。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>方法2を使った正の順位和W+。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>方法2を使った負の順位和W–の絶対値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>方法2を使って（漸近分散が1.0になるように）標準化した(W+, W–)の最小値。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>0.0について分布が対称であるという帰無仮説の下で、stats(6)を超えない漸近確率。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>0の観測値の数。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>9</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>同順位で、かつ0からfuzz以内にない観測値の総数。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_WILCOXON.html">https://www.nv5geospatialsoftware.com/docs/IMSL_WILCOXON.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_WILCOXON.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

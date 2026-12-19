@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODBCの構成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"DataMiner/ODBCConfiguration.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ODBCConfiguration.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ODBCの構成</h1>
+            <p>ODBCの初期化ファイルは、ODBCのドライバマネージャとODBCのドライバが使います。ODBCの初期化の情報はWindowsとUNIXのどちらのシステムにもありますが、Windowsのシステムでは情報はレジストリにあり、<a href="connecttodatabase.html">データベースオブジェクトの作成</a>で説明しているように、変更はすべてWindowsのODBCアドミニストレータ（Windowsのコントロールパネルの<b>ODBC Data Sources</b>のアイコンをクリックして起動します）を使って行います。</p>
+            <p>UNIXのシステムでは、ODBCの初期化ファイルはテキストファイルで、環境で使えるデータソースを反映するように手動で変更する必要があります。IDLのインストールの過程で、odbc.iniという名前の初期化ファイルのテンプレートが<code><i>IDL_DIR</i>/resource/dm/os/ directory</code>にインストールされます。ここで、<code style="font-style: italic;">IDL_DIR</code>はIDLのディストリビューションのルートディレクトリ、osは使っているオペレーティングシステムにちなんだ名前のディレクトリです。このファイルには、DataMinerとともにインストールされたODBCのドライバについての情報が含まれています。</p>
+            <p>ODBCの初期化ファイルを、システムのデータソースの構成を反映するように変更し、システムのすべてのIDL DataMinerのユーザが使えるようにする必要があります。次のようにします。</p>
+            <ol>
+                <li value="1">テンプレートの<code><i>IDL_DIR</i>/resource/dm/os/odbc.ini</code>ファイルのバックアップのコピーを、<code>odbc.ini.orig</code>という名前で作成します。</li>
+                <li value="2">テンプレートのodbc.iniファイルを、システムのデータソースの構成を反映するように変更します。初期化ファイルの形式は、後の「ODBC Initialization File Format」で説明しています。サイトで使っている特定のODBCのドライバについての情報を取得する方法は、<a href="connecttodatabase.html">データベースオブジェクトの作成</a>を参照してください。</li>
+                <li value="3">
+                    <p>初期化ファイルを、IDL DataMinerのユーザが使えるようにします。これは、次のいずれかの方法で行えます。</p>
+                    <ul>
+                        <li>
+                            <p>各IDL DataMinerのユーザの環境に、初期化ファイルへのパスを含むODBCINIという名前の環境変数を作成します。この方法は、すべてのIDL DataMinerのユーザが同じデータソースの構成を使う場合に便利です。</p>
+                            <p>変更したodbc.iniファイルを、ファイル名を.odbc.ini（先頭のドットに注意してください）にして、各IDL DataMinerのユーザのホームディレクトリにコピーします。この方法は、IDL DataMinerのユーザごとに異なるデータソースの構成を使う場合に便利です。</p>
+                        </li>
+                    </ul>
+                </li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL DataMinerは、起動すると、まず<code>ODBCINI</code>環境変数を探します。この変数が存在する場合、DataMinerはそれが参照するファイルを使い、ユーザの<code>$HOME</code>ディレクトリにある<code>.odbc.ini</code>ファイルは無視します。</p>
+            <h2>デフォルトのODBCの構成</h2>
+            <p>デフォルトの<code><i>IDL_DIR</i>/resource/dm/os/odbc.ini</code>ファイルには、IDLがシステムにインストールしたODBCのドライバについての情報は含まれますが、特定のデータソースについては何も含まれません。少なくとも、ODBCの初期化ファイルにデータソースの名前を追加する必要があります。インストールによっては、データベースのホスト名やデータベースのインスタンス名などの詳細を追加する必要がある場合もあります。また、ログインやパスワードの情報を指定して、データベースへのアクセスをより便利にすることもできます。</p>
+            <h2>ODBCの構成の変更</h2>
+            <p>IDL DataMinerを使っている間にODBCの初期化ファイルの値を変更した場合、変更を反映させるには、既存のデータベースオブジェクトを破棄して接続し直す必要があります。データベースオブジェクトの破棄について詳しくは、「Destroy a Database Object」を参照してください。</p>
+            <h2><a name="FileFormat"></a>ODBCの初期化ファイルの形式</h2>
+            <p>ODBCの初期化ファイルは、次の節で構成されています。</p>
+            <ul>
+                <li><b>ODBC Data Sources:</b> この節には、各データソースの名前が並び、関連するドライバが説明されています。</li>
+                <li><b>Data Source Specification:</b> ODBC Data Sourcesの節に挙げたデータソースごとに、そのデータソースについての追加の情報を含む節があります。</li>
+                <li><b>Default Data Source Specification:</b> この節は省略可能で、データソースが指定されていない場合に使うデフォルトのデータソースを指定します。</li>
+                <li><b>ODBC Options:</b> この節は、ODBCのルートディレクトリと、有効または無効にできるODBCのオプションを指定します。</li>
+            </ul>
+            <h2>ODBC Data Sources</h2>
+            <p>ODBC Data Sourcesの節の各エントリには、データソースと、それが使うドライバの説明が書かれています。この節のエントリの形式は次のとおりです。</p>
+            <p class="Code">data_source_name = driver_description</p>
+            <p><code>data_source_name</code>は、ドライバが接続するデータソースを識別します。この名前は自分で決めます。このフィールドは必須です。</p>
+            <p><code>driver_description</code>は、データソースが接続するドライバを説明します。このフィールドは省略できます。</p>
+            <p>例えば、SYBASE SQL Server 10のドライバを使うAgenciesというデータソースを定義する場合、ODBCの初期化ファイルのエントリは次のようになります。</p>
+            <p class="Code">[ODBC Data Sources]</p>
+            <p class="Code">Agencies=Sybase SQL Server 10</p>
+            <h2>Data Source Specification</h2>
+            <p>ODBC Data Sourcesの節に挙げた各データソースには、それぞれのデータソースの指定の節があります。この節の形式は次のとおりです。</p>
+            <p class="Code">[Data_source_name]</p>
+            <p class="Code">Driver=path_specification</p>
+            <p class="Code">Attribute=keyword_value</p>
+            <p><code>data_source_name</code>は、ODBCの初期化ファイルのODBC Data Sourcesの節で定義した名前です。</p>
+            <p><code>path_specification</code>は、ドライバの共有ライブラリへの完全なパスです。</p>
+            <p>Attributeとkeyword_valueの各組は、ドライバ固有のキーワードの値を指定します。ドライバごとに、独自のキーワードのセットがあります。ドライバ固有のキーワードと属性については、ODBC DriverSet Referenceの章を参照してください。Data Source Specificationには、Attribute/keywordの組をいくつでも含められます。</p>
+            <p>例えば、Agenciesというデータソースは、dmsyb13.soという名前のUNIX用のSybase SQL Server 10のドライバに接続します。Agenciesがアクセスするデータベースもagenciesという名前で、SYBASE10サーバにあります。Agenciesのデータソースのデータソースの指定のエントリは、次のようになります。</p>
+            <p class="Code">[Agencies]</p>
+            <p class="Code">Driver=<i>IDL_DIR</i>/bin/bin.platform/dm/drivers/dmsyb13.so</p>
+            <p class="Code">Server=SYBASE10</p>
+            <p class="Code">Database=agencies</p>
+            <p class="Code">UID=marvin</p>
+            <p>ここで、<code style="font-style: italic;">IDL_DIR</code>はIDLのディストリビューションのルートディレクトリ、platformはプラットフォーム固有のbinのディレクトリ（例えば<code>solaris2.sparc</code>）です。</p>
+            <p>この例では、Sybaseのドライバのドライバ固有のキーワードは、Server、Database、UIDです。</p>
+            <h2>Default Data Source Specification</h2>
+            <p>この節は省略できます。Default Data Source Specificationには、デフォルトのデータソースについての情報が含まれます。このデータソースはDefaultという名前で、ほかのデータソースの指定の節と同じ形式です。ただし、Defaultのデータソースは、ODBC Data Sourcesの節には挙げません。</p>
+            <p>次の例は、Oracle7のデータベースのDefaultのデータソースの指定のエントリを示しています。</p>
+            <p class="Code">[Default]</p>
+            <p class="Code">Driver=<i>IDL_DIR</i>/bin/bin.platform/dm/drivers/dmor713.so</p>
+            <p class="Code">Server=t:mickey:customers</p>
+            <p class="Code">UID=marvin</p>
+            <p>ここで、<code style="font-style: italic;">IDL_DIR</code>はIDLのディストリビューションのルートディレクトリ、platformはプラットフォーム固有のbinのディレクトリ（例えば<code>solaris2.sparc</code>）です。</p>
+            <p>この例では、Oracle7のドライバのドライバ固有のキーワードは、ServerとUIDです。Serverキーワードは、customersという名前のORACLE7サーバへのSQL*Netの接続文字列を識別します。</p>
+            <h2>ODBC Options</h2>
+            <p>ODBC Optionsの節（[ODBC]）は、ODBCのルートディレクトリを指定し、トレースが有効か無効かを示します。トレースを使うと、アプリケーションが行うすべてのODBCの関数の呼び出しを、指定したトレースファイルに記録できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ドライバマネージャがメッセージのファイルを見つけられるように、ODBCの初期化ファイルにはこの節を含めることをお勧めします。ドライバマネージャは、この節を使ってCursor LibraryとConnection Dialog Libraryもロードします。少なくとも、[ODBC]の節には、DriverSetがインストールされているパスを値に設定したInstallDirキーワードを含める必要があります。</p>
+            <p>この節の形式は次のとおりです。</p>
+            <p class="Code">InstallDir=odbc_path</p>
+            <p class="Code">Trace= 1 or 0</p>
+            <p class="Code">TraceFile=log_path</p>
+            <p class="Code">TraceDll=<i>odbc_path</i>/odbctrac.so</p>
+            <p><code style="font-style: italic;"> odbc_path</code>は、ODBCのルートディレクトリへの完全なパスです。</p>
+            <p>TRACEキーワードを0に設定すると、トレースは無効になります。TRACEキーワードを1に設定すると、トレースは有効になります。</p>
+            <p><code style="font-style: italic;">log_path</code>は、ODBCの関数の呼び出しを記録する、指定したトレースファイルへの完全なパスです。トレースファイルを指定せずにトレースを有効にした場合、記録の情報は現在のディレクトリにあるsql.logファイルに書き込まれます。</p>
+            <p>TraceDllキーワードは、ODBCの追跡のシステムを含む共有ライブラリを示します。</p>
+            <p class="Code">[ODBC]</p>
+            <p class="Code">InstallDir=<i>IDL_DIR</i>/bin/bin.platform/dm</p>
+            <p class="Code">Trace=1</p>
+            <p class="Code">TraceFile=<i>IDL_DIR</i>/bin/bin.platform/dm/drivers/trace.log</p>
+            <p class="Code">TraceDll=<i>IDL_DIR</i>/bin/bin.platform/dm/lib/odbctrac.so</p>
+            <p>ここで、<code style="font-style: italic;">IDL_DIR</code>はIDLのディストリビューションのルートディレクトリ、platformはプラットフォーム固有のbinのディレクトリ（例えばsolaris2.sparc）です。</p>
+            <h2>ODBCの初期化ファイルの例</h2>
+            <p>次の例は、UNIXのODBCの初期化ファイルを示しています。</p>
+            <p class="Code">[ODBC Data Sources]</p>
+            <p class="Code">Informix9=INTERSOLV 3.11 Informix 9 Driver</p>
+            <p class="Code">Text=INTERSOLV 3.11 Text Driver</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">[Text]</p>
+            <p class="Code">Driver=<i>IDL_DIR</i>/bin/bin.platform/dm/lib/dmtxt13.so</p>
+            <p class="Code">Description=Text driver</p>
+            <p class="Code">Database=/home/kirk/dmtest</p>
+            <p class="Code">AllowUpdateAndDelete=1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">[Informix9]</p>
+            <p class="Code">Driver=<i>IDL_DIR</i>/bin/bin.platform/dm/lib/dminf913.so</p>
+            <p class="Code">Description=Informix9</p>
+            <p class="Code">Database=odbc</p>
+            <p class="Code">HostName=informixhost</p>
+            <p class="Code">LogonID=odbc01</p>
+            <p class="Code">Password=odbc01</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">[ODBC]</p>
+            <p class="Code">InstallDir=<i>IDL_DIR</i>/bin/bin.platform/dm</p>
+            <p class="Code">Trace=1</p>
+            <p class="Code">TraceFile=<i>IDL_DIR</i>/bin/bin.platform/dm/drivers/trace.log</p>
+            <p class="Code">TraceDll=<i>IDL_DIR</i>/bin/bin.platform/dm/lib/odbctrac.so</p>
+            <p>ここで、<code style="font-style: italic;">IDL_DIR</code>はIDLのディストリビューションのルートディレクトリ、platformはプラットフォーム固有のbinのディレクトリ（例えば<code>solaris2.sparc</code>）です。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ODBCConfiguration.html">https://www.nv5geospatialsoftware.com/docs/ODBCConfiguration.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ODBCConfiguration.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

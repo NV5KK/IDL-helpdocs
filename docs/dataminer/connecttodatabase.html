@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースオブジェクトの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"DataMiner/ConnectToDatabase.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ConnectToDatabase.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>データベースオブジェクトの作成</h1>
+            <p>データベースに接続するには、まず<a href="../../ref/obj_new.html">OBJ_NEW</a>関数を使って、IDLのDatabaseオブジェクトを作成する必要があります。</p>
+            <p class="Code">objDB = OBJ_NEW('IDLdbDatabase')</p>
+            <p>新しく作成したデータベースオブジェクトは、データソースへの接続を表します。このオブジェクトは、IDLのDatabaseオブジェクトのConnectメソッドか<a href="api/dialog_dbconnect.html">DIALOG_DBCONNECT</a>関数でデータソースに接続するまで、有効とは見なされません。</p>
+            <p>Databaseオブジェクトを作成したら、次のような操作を行えます。</p>
+            <ul>
+                <li>
+                    <p>データベースへの接続</p>
+                </li>
+                <li>
+                    <p>使えるデータベースの確認</p>
+                </li>
+                <li>
+                    <p>特定のデータベースが使えるかどうかの確認</p>
+                </li>
+                <li>
+                    <p>データベースオブジェクトのプロパティの取得</p>
+                </li>
+            </ul>
+            <h2>使えるデータベースの確認</h2>
+            <p>使えるデータベースを確認するには、次のようにデータベースオブジェクトの<code>GetDatasources</code>メソッドを使います。</p>
+            <p class="Code">sources = objDB-&gt;GetDatasources()</p>
+            <p>結果は、使えるすべてのデータソースのデータソース名と説明を含む、IDLの構造体の配列です。詳しくは、<a href="api/idldbdatabase__getdataso.html">IDLdbDatabase::GetDatasources</a>を参照してください。</p>
+            <h2>特定のデータベースの確認</h2>
+            <p>特定のデータベースが使えるかどうかを確認するには、<code>GetDatasources</code>メソッドが返すデータソースの一覧を調べます。次のIDLのコマンドは、データソースの配列に"Informix"があるかどうかを確認し、ある場合は「Yes」という語をIDLのコマンドログに出力します。</p>
+            <p class="Code">index = WHERE(sources.datasource EQ 'Informix', nmatch) IF(nmatch ge 1) THEN PRINT, 'Yes'</p>
+            <p>目的のデータベースが使えると報告された場合、そのデータベースのドライバはシステムにインストールされています。データベースに接続できるようにするには、さらに、ドライバが正しく構成されていることを確認する必要があります。</p>
+            <h1>データベースへの接続</h1>
+            <p>Databaseオブジェクトを作成したら、データベースに接続できます。IDL DataMinerには、データベースにアクセスするための2つの方法があります。</p>
+            <ul>
+                <li><a href="api/dialog_dbconnect.html">DIALOG_DBCONNECT</a>関数とODBCのダイアログボックス</li>
+                <li><a href="api/idldbdatabase__connect.html">IDLdbDatabase::Connect</a>メソッド</li>
+            </ul>
+            <h2>DIALOG_DBCONNECT関数による接続</h2>
+            <p>DIALOG_DBCONNECTは、ODBCのダイアログボックスを使ってデータベースに接続するための関数です。これらのダイアログでは、目的のデータベースに接続するのに必要な情報の入力を求められます。</p>
+            <p>DIALOG_DBCONNECT関数を使ってデータベースに接続するには、IDLのプロンプトで次のように入力します。</p>
+            <p class="Code">status = DIALOG_DBCONNECT(objDB)</p>
+            <p>Select Data Sourcesダイアログボックスが表示されます。このダイアログボックスには、現在定義されているデータソースが表示されます。次に例を示します。</p>
+            <p>
+                <img src="../../img/523d07e6bab34e32.png" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Motifのライブラリの不整合のために、一部のUNIXのシステムでは、このダイアログが失敗することがあります。</p>
+            <p>次のいずれかの操作を行えます。</p>
+            <ul>
+                <li>目的のデータソースを選び、<b>OK</b>をクリックします。このボタンを選んだ後、データベースオブジェクトがデータソースに接続すると、「true」の値が返されます。</li>
+                <li><b>Cancel</b>ボタンをクリックして、操作を取り消します。このボタンを選んだ後、「false」の値が返され、データベースオブジェクトはデータソースに接続しません。</li>
+                <li>
+                    <p>Windowsのシステムでは、<b>New</b>ボタンをクリックして、システムの新しいデータソースを定義します。（このボタンは、Motifのシステムでは使えません。）Create New Data Sourceウィザードが表示されます。</p>
+                    <ol>
+                        <li value="1">
+                            <p>ウィザードで、一覧から新しいデータソースに使うODBCのドライバを選び、<b>Next</b>ボタンをクリックします。</p>
+                        </li>
+                        <li value="2">
+                            <p>選択を確認し、<b>Finish</b>ボタンをクリックします。</p>
+                        </li>
+                        <li value="3">
+                            <p>ウィザードで、手順に従ってName、Description、Server IDを入力し、残りの手順に従って接続を完了します。</p>
+                        </li>
+                    </ol>
+                </li>
+            </ul>
+            <h2>IDLのDatabaseオブジェクトのConnectメソッドによる接続</h2>
+            <p>データベースオブジェクトのConnectメソッドを使ってデータベースに接続するには、IDLのプロンプトで次のように入力します。</p>
+            <p class="Code">objDB-&gt;Connect, datasource = source_name</p>
+            <p>ここで、<code>source_name</code>はデータソースの名前です。データソースの名前を指定する方法の1つは、IDLのコマンドで作成したデータソース名の配列へのインデックスを指定することです。例えば、使えるデータソースの一覧の最初のデータソースに接続する場合は、次のIDLのコマンドを使えます。</p>
+            <p class="Code">sources = objDB-&gt;GetDatasources() mysource = sources[0].datasource objDB-&gt;Connect, datasource = mysource</p>
+            <p>データベースに接続したら、IDL DataMinerのメソッドを使って、次のようないくつかの操作を行えます。</p>
+            <ul>
+                <li>
+                    <p>データソースで使えるテーブルの確認</p>
+                </li>
+                <li>
+                    <p>データソースの特定のテーブルの検索</p>
+                </li>
+                <li>
+                    <p>テーブルの作成や削除などの操作を行うSQLのステートメントの実行</p>
+                </li>
+                <li>
+                    <p>データベースのプロパティの取得</p>
+                </li>
+                <li>
+                    <p>Recordsetの作成とテーブルへの接続</p>
+                </li>
+                <li>
+                    <p>テーブルのデータの取得と操作</p>
+                </li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ConnectToDatabase.html">https://www.nv5geospatialsoftware.com/docs/ConnectToDatabase.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ConnectToDatabase.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

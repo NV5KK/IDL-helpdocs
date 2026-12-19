@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL 5.2.1で廃止されたインターフェイス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Obsolete Internal Interfaces/Obs521.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Obs521.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL 5.2.1で廃止されたインターフェイス</h1>
+            <p>ランタイムとCallable IDLからIDLのシステムルーチンを有効化・無効化する機能を実装するために、変更が必要になりました。IDL_SYSFUN_DEF構造体とIDL_AddSystemRoutine()関数を互換性のない方法で変更する代わりに、新しい作業を行うための新しい構造体（IDL_SYSFUN_DEF2）と新しい関数（IDL_SysRtnAdd()）を作成し、古い構造体と関数は廃止しました。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この節で説明するインターフェイスは、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>が引き続きサポートしていますが、機能的には廃止されたものと見なされます。この節は、古いコードを保守する人の助けとして提供しています。新しいコードは、<a href="../adding-system-routines/registerroutines.html">ルーチンの登録</a>の情報を使って書いてください。</p>
+            <h2>ルーチンの登録</h2>
+            <p>IDL_AddSystemRoutine()関数は、IDLの内部のシステム関数とシステムプロシージャのテーブルに、システムルーチンを追加します。ルーチンを追加したバージョンのIDLをリンクする場合は、プログラマはこの関数を直接呼び出す必要があります。ただし、これは非常にまれで、保守性の理由からよい方法とは見なされていません。より一般的には、動的ロード可能モジュール（DLM）のIDL_Load()関数でIDL_AddSystemRoutine()を使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>LINKIMAGE（<a href="../adding-system-routines/linkimage.html">LINKIMAGEによるシステムルーチンの追加</a>を参照）やDLM（<a href="../adding-system-routines/dlm.html">動的ロード可能モジュール</a>を参照）は、別のIDLのプログラムをビルドする必要がないので、IDLにシステムルーチンを追加する方法として推奨されます。これらの仕組みについては、以降の節で説明します。</p>
+            <p class="Code">int IDL_AddSystemRoutine(IDL_SYSFUN_DEF *defs, int is_function, int cnt);</p>
+            <p>ルーチンの追加に成功した場合はTrueを、エラーが発生した場合はFalseを返します。</p>
+            <h3>defs</h3>
+            <p>宣言するルーチンごとに1つずつの、IDL_SYSFUN_DEF構造体の配列。IDLはこの配列へのポインタを保持するので、この配列はCの言語のstaticの記憶域クラスで定義する必要があります。defsは、ルーチン名の辞書順の昇順で並べ替えておく必要があります。</p>
+            <h3>is_function</h3>
+            <p>defsのルーチンが関数の場合はこのパラメータをIDL_TRUEに、プロシージャの場合はIDL_FALSEに設定します。</p>
+            <h3>cnt</h3>
+            <p>defs配列に含まれるIDL_SYSFUN_DEF構造体の数。IDL_SYSFUN_DEFの定義は次のとおりです。</p>
+            <p class="Code">typedef IDL_VARIABLE *(* IDL_FUN_RET)();</p>
+            <p class="Code">typedef struct { IDL_FUN_RET funct_addr; char *name;</p>
+            <p class="Code">UCHAR arg_min;</p>
+            <p class="Code">UCHAR arg_max; UCHAR flags</p>
+            <p class="Code">} IDL_SYSFUN_DEF;</p>
+            <h3>funct_addr</h3>
+            <p>システムルーチンを実装する関数のアドレス。</p>
+            <h3>name</h3>
+            <p>IDLの中からルーチンを呼び出すときの名前。null終端の文字列へのポインタにする必要があります。名前は大文字にしてください。ルーチンがオブジェクトのメソッドの場合は、名前を完全修飾にする必要があります。つまり、先頭にクラス名、その後に2つの連続したコロン、その後にメソッド名を含めます（例えばCLASS::METHOD）。</p>
+            <h3>arg_min</h3>
+            <p>ルーチンに許される引数の最小数。</p>
+            <h3>arg_max</h3>
+            <p>ルーチンで使える引数の最大数。ルーチンが引数の数に上限を設けない場合は、IDL_MAXPARAMSの値を使います。</p>
+            <h3>flags</h3>
+            <p>ルーチンについての追加の情報を提供するビットマスク。この値は、次の値の任意の組み合わせ（複数を一度に指定するには、ビット単位のORを取ります）か、オプションが不要な場合は0にできます。</p>
+            <p>IDL_SYSFUN_DEF_F_OBSOLETE</p>
+            <p>このルーチンが呼び出され、</p>
+            <p>!WARN.OBS_ROUTINEが設定されている場合、IDLは警告メッセージを出します。</p>
+            <p>IDL_SYSFUN_DEF_F_KEYWORDS</p>
+            <p>このルーチンは、通常の引数に加えてキーワードを受け付けます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Obs521.html">https://www.nv5geospatialsoftware.com/docs/Obs521.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Obs521.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

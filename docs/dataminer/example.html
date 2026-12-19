@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データベースオブジェクトの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"DataMiner/Example.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Example.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>データベースオブジェクトの例</h1>
+            <p>次の例では、データベースオブジェクトの作成、データソースへの接続、テーブルの作成、データベースとIDLの間でのデータの移動の手順を順に説明します。この例では<code>SQLAnywhere</code>というサーバを使っています。SQLAnywhereサーバへの参照は、自分の特定のデータベースサーバへの参照に置き換える必要があります。この例を試すには、データベースサーバに接続し、ログオンできる必要があります。</p>
+            <p>データベースオブジェクトを作成します。IDLのコマンドプロンプトで、次のように入力します。</p>
+            <p class="Code">oDB = obj_new('IDLDBDatabase')</p>
+            <p>GetDatasourcesメソッドを使って、システムで使えるデータソースの名前を調べ、その一覧をコマンドログウィンドウに出力します。</p>
+            <p class="Code">sources = oDB-&gt;GetDatasources()</p>
+            <p class="Code">PRINT, sources.datasource, FORMAT=’(a)’</p>
+            <p>IDLは、次のような内容を出力します。</p>
+            <p class="Code">SybaseDBLib</p>
+            <p class="Code">Sybase</p>
+            <p class="Code">SQLAnywhere</p>
+            <p class="Code">Oracle</p>
+            <p class="Code">Ingres</p>
+            <p class="Code">Informix</p>
+            <p class="Code">MSSQLServer</p>
+            <p>SQLAnywhereサーバに接続します。（自分のデータソース、ユーザ名、パスワードに置き換えてください。）</p>
+            <p class="Code">oDB-&gt;Connect, DataSource = 'SQLAnywhere', $</p>
+            <p class="Code">&nbsp;&nbsp;user=username, password=passwd</p>
+            <p>使えるテーブルの一覧を取得します。</p>
+            <p class="Code">tables = oDB-&gt;GetTables()</p>
+            <p class="Code">PRINT, tables.name, FORMAT=’(a)’</p>
+            <p>IDLは、次のような内容を出力します。</p>
+            <p class="Code">sysalternates sysarticles syscolumns syspublications sysreferences systypes sysusers</p>
+            <p class="Code">mydata</p>
+            <p>SQLのコマンドを使って、「im_info」という名前の新しいテーブルを作成します。</p>
+            <p class="Code">oDB-&gt;ExecuteSQL, $</p>
+            <p class="Code">&nbsp;&nbsp;"create table im_info (id integer, x integer," + $</p>
+            <p class="Code">&nbsp;&nbsp;"y integer, data image, name char(50))"</p>
+            <p>次に、Recordsetオブジェクトを作成し、作成したばかりのテーブルに接続します。</p>
+            <p class="Code">oRS = obj_new('IDLdbRecordSet', oDB, table='im_info')</p>
+            <p>オブジェクトにレコードを追加します。このレコードには、画像を記述する4つのフィールド（画像の幅、画像の高さ、画像のデータ自体、画像の名前）が含まれます。</p>
+            <p class="Code">oRS-&gt;AddRecord, 1, 400, 400, BYTSCL(DIST(400)), 'first image'</p>
+            <p>テーブルの現在の位置（カーソルの位置）を最初の行に移動します。</p>
+            <p class="Code">status = oRS-&gt;MoveCursor(/FIRST)</p>
+            <p>変数statusの値を確認して、移動が成功したかどうかを報告できます。</p>
+            <p class="Code">IF(status NE 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;PRINT, 'Error moving database cursor' RETURN</p>
+            <p class="Code">&nbsp;&nbsp;ENDIF</p>
+            <p>このレコードの情報を、IDLの変数に取得します。</p>
+            <p class="Code">X = oRS-&gt;GetField(1)X size of image</p>
+            <p class="Code">Y = oRS-&gt;GetField(2)Y size of image</p>
+            <p class="Code">image = oRS-&gt;GetField(3)Image</p>
+            <p class="Code">data name = oRS-&gt;getField(4)Image name</p>
+            <p>画像を表示するIDLのウィンドウを作成します。</p>
+            <p class="Code">WINDOW, COLORS=-5, TITLE=name, XSIZE=x, YSIZE=y</p>
+            <p>画像を2次元に変形します（ODBCのデータは、1次元のバイトのストリームとして格納されます）。</p>
+            <p class="Code">image = REFORM(image, 400, 400)</p>
+            <p>画像を表示します。</p>
+            <p class="Code">TVSCL, image</p>
+            <p>im_infoテーブルを削除し、データベースオブジェクトを破棄します。</p>
+            <p class="Code">oDB-&gt;ExecuteSQL, 'drop table im_info' OBJ_DESTROY, oDB</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Example.html">https://www.nv5geospatialsoftware.com/docs/Example.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Example.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

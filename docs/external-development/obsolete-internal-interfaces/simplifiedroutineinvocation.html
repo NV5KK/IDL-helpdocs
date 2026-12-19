@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>簡略化したルーチンの呼び出し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Obsolete Internal Interfaces/SimplifiedRoutineInvocation.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SimplifiedRoutineInvocation.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>簡略化したルーチンの呼び出し</h1>
+            <p>この節で説明する関数と手法は、現在ではあまり使われておらず、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>が引き続きサポートしていますが、機能的には廃止されたものと見なされます。この節は、古いコードを保守する人の助けとして提供しています。新しいコードは、<a href="../adding-system-routines/addingsystroutines.html">システムルーチンの追加</a>の情報を使って書いてください。</p>
+            <p>IDLのシステムルーチンを書く作業の多くは、位置引数の確認、タイプと構造の不正な組み合わせの除外、目的のタイプへの変換です。IDL_EzCall()関数は、この作業を処理する簡略化した方法を提供します。この関数は、各位置引数に適用する処理を記述したIDL_EZ_ARG構造体の配列を処理します。</p>
+            <p>IDL_EzCall()関数は、IDL_KWGetParams()がキーワード引数について提供する機能に似ています。</p>
+            <p class="Code">void IDL_EzCall(int argc, IDL_VPTR argv[], IDL_EZ_ARG arg_struct[]);</p>
+            <p>ここで、</p>
+            <h3>argc</h3>
+            <p>ある位置引数の数。</p>
+            <h3>argv</h3>
+            <p>位置引数へのポインタの配列。</p>
+            <h3>arg_struct</h3>
+            <p>可能な各引数に求める特性を定義する、IDL_EZ_ARG構造体の配列。この配列には、その引数が現在の呼び出しにあるかどうかにかかわらず、可能なすべてのパラメータの定義が必要なことに注意してください。IDL_EZ_ARG構造体の順序は、呼び出しで引数を指定する順序と同じです。（「The IDL_EZ_ARG struct」を参照してください。）</p>
+            <p>IDL_EzCall()を使う場合:</p>
+            <ul>
+                <li>IDL_EzCall()は、（ASSOC関数で作成したものなどの）ファイルの変数を自動的に除外するので、そのような変数を除外するために特別な処理をする必要はありません。</li>
+                <li>IDL_EzCall()の呼び出しごとに、実行がインタープリタに戻る前に、対応するIDL_EzCallCleanup()の呼び出しが必要です。</li>
+                <li>IDL_EzCall()は、キーワード引数を処理しません。呼び出し元のルーチンがキーワード引数を受け付ける場合は、IDL_KWGetParams()を使って自分でキーワードを処理し（「IDL Internals: Keyword Processing」を参照）、位置引数だけを含むargvをIDL_EzCall()に渡す必要があります。</li>
+                <li>変数を書き込み専用にした場合、uargvやvalueのフィールドに有用な内容が入っていることを当てにしないでください。そのため、postフィールドでIDL_EZ_POST_WRITEBACKを設定するのはよくありません。代わりに、新しい一時変数を割り当て、目的の値を入れ、IDL_VarCopy()関数を使ってその値を元のargvのエントリに自分で書き戻す必要があります。</li>
+            </ul>
+            <p>&nbsp;</p>
+            <p>IDL_EZ_POST_WRITEBACKが役立つのは、accessフィールドがIDL_EZ_ACCESS_RWに設定されている場合だけです。</p>
+            <h2>IDL_EZ_ARG構造体</h2>
+            <p>IDL_EZ_ARG構造体の定義は次のとおりです。</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code">short allowed_dims; short allowed_types; short access;</p>
+            <p class="Code">short convert; short pre; short post;</p>
+            <p class="Code">IDL_VPTR to_delete; IDL_VPTR uargv; IDL_ALLTYPES value;</p>
+            <p class="Code">} IDL_EZ_ARG;</p>
+            <p>ここで、</p>
+            <h3>allowed_dims</h3>
+            <p>使える次元を指定するビットマスク。ビット0はスカラ、ビット1は1次元などを意味します。特定のビットを指定するには、IDL_EZ_DIM_MASKマクロを使えます。このマクロは、受け付ける次元の数を指定する1つの引数を受け取り、その数を表すビットの値を返します。例えば、引数がスカラか2次元であることを指定するには、次のようにします。</p>
+            <p>IDL_EZ_DIM_MASK(0) | IDL_EZ_DIM_MASK(2)</p>
+            <p>さらに、よくある場合を書きやすくするために、次の定数が定義されています。</p>
+            <p>IDL_EZ_DIM_ARRAY</p>
+            <p>スカラ以外をすべて許可します。</p>
+            <p>IDL_EZ_DIM_ANY</p>
+            <p>すべてを許可します。</p>
+            <h3>allowed_types</h3>
+            <p>引数に使えるデータタイプを定義するビットマスク。タイプコードを適切なビットに変換するには、BitMask = 2のTypeCode乗という式を使うか、IDL_TYP_MASKマクロを使います。</p>
+            <p>convertフィールドに値を指定する場合は、ここでIDL_TYP_B_ALLかIDL_TYP_B_SIMPLEを指定するとよいでしょう。タイプの変換で問題が捕捉され、ルーチンがより柔軟になります。</p>
+            <h3>access</h3>
+            <p>引数に許可するアクセスの種類を記述するビットマスク。適切な値を設定するには、次の定数のORを取ります。</p>
+            <p>IDL_EZ_ACCESS_R</p>
+            <p>引数の値をシステムルーチンが使います。</p>
+            <p>IDL_EZ_ACCESS_W</p>
+            <p>引数の値をシステムルーチンが変更します。つまり、（定数や式ではなく）名前付きの変数である必要があります。</p>
+            <p>IDL_EZ_ACCESS_RW</p>
+            <p>IDL_EZ_ACCESS_R | IDL_EZ_ACCESS_Wと同じです。</p>
+            <h3>convert</h3>
+            <p>引数の変換先のタイプのタイプコード。</p>
+            <p>IDL_TYP_UNDEFの値は、変換を適用しないことを意味します。</p>
+            <h3>pre</h3>
+            <p>IDL_EzCall()が変数に行う特別な目的の処理を指定するビットマスク。これらのビットは、次の定数で指定します。</p>
+            <p>IDL_EZ_PRE_SQMATRIX</p>
+            <p>引数は正方行列である必要があります。</p>
+            <p>IDL_EZ_PRE_TRANSPOSE</p>
+            <p>引数を転置します。</p>
+            <p>この処理は、convertで指定したタイプの変換の後に行われ、accessフィールドでIDL_EZ_ACCESS_Rビットが設定されている場合にだけ行われます。</p>
+            <h3>post</h3>
+            <p>IDL_EzCallCleanup()が変数に行う特別な目的の処理を指定するビットマスク。これらのビットは、次の定数で指定します。</p>
+            <p>IDL_EZ_POST_WRITEBACK</p>
+            <p>uargvフィールドの内容を実際の引数に書き戻します。</p>
+            <p>IDL_EZ_POST_TRANSPOSE</p>
+            <p>uargvの内容を実際の引数に書き戻す前に、uargvを転置します。この処理は、accessフィールドでIDL_EZ_ACCESS_Wビットが設定されている場合にだけ行われます。IDL_EZ_POST_WRITEBACKがない場合、ほかの操作は無駄な作業になるので、いずれも考慮されません。</p>
+            <h3>to_delete</h3>
+            <p>このフィールドは使わないでください。このフィールドは、EZモジュールが使うために予約されています。convertフィールドで指定した変換の要件を満たすためにIDL_EzCall()が一時変数を割り当てた場合、その一時変数へのIDL_VPTRが、IDL_EzCallCleanup()で使うためにここに保存されます。</p>
+            <h3>uargv</h3>
+            <p>IDL_EzCall()を呼び出した後、uargvには、引数であるIDL_VARIABLEへのポインタが入ります。これは、ルーチンが使うべきIDL_VPTRです。必要なタイプの変換によって、実際の引数の場合もあれば、元の引数を変換したものを含む一時変数の場合もあります。accessフィールドでIDL_EZ_ACCESS_Rビットが設定されていない場合、このフィールドには有用な内容は入りません。</p>
+            <h3>値</h3>
+            <p>uargvが指すIDL_VARIABLEのvalueフィールドのコピー。スカラの変数では値が入り、配列では配列ブロックを指します。このフィールドは、読み取り専用の変数の読み込みを速くするためにあります。これはuargvからのコピーにすぎず、変更してもuargvの実際のvalueフィールドは更新されないことに注意してください。</p>
+            <h2>クリーンアップ</h2>
+            <p>IDL_EzCall()の呼び出しは、必ずIDL_EzCallCleanup()の呼び出しと組にする必要があります。</p>
+            <p class="Code">void IDL_EzCallCleanup(int argc, IDL_VPTR argv[], IDL_EZ_ARG arg_struct[]);</p>
+            <p>引数は、IDL_EzCall()に渡したものとまったく同じです。</p>
+            <h3>例: IDL_EzCall()の使用</h3>
+            <p>次の関数の骨組みは、組み込みのSVD（特異値分解）関数の古いバージョンで、簡略化したインターフェイスを使って引数の処理を行う方法を示しています。SVDは、次の位置引数を（この順序で）受け付けます。</p>
+            <h4>A</h4>
+            <p>m×nの行列（入力、必須）。</p>
+            <h4>w</h4>
+            <p>n個の要素のベクトル（出力、必須）。</p>
+            <h4>U</h4>
+            <p>n×mの行列（出力、省略可能）</p>
+            <h4>V</h4>
+            <p>n×nの行列（出力、省略可能）</p>
+            <p>&nbsp;</p>
+            <p class="Code">void nr_svdcmp(int argc, IDL_VPTR argv[])</p>
+            <p class="Code">{</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">static IDL_EZ_ARG arg_struct[] = {</p>
+            <p class="Code">{ IDL_EZ_DIM_MASK(2), IDL_TYP_B_SIMPLE, IDL_EZ_ACCESS_R, IDL_TYP_FLOAT, 0, 0 }, /* A */</p>
+            <p class="Code">{ IDL_EZ_DIM_ANY, IDL_TYP_B_ALL,</p>
+            <p class="Code">IDL_EZ_ACCESS_W, 0, 0, 0 }, /* w */</p>
+            <p class="Code">{ IDL_EZ_DIM_ANY, IDL_TYP_B_ALL, IDL_EZ_ACCESS_W, 0, 0, 0 }, /* U */</p>
+            <p class="Code">{ IDL_EZ_DIM_ANY, IDL_TYP_B_ALL, IDL_EZ_ACCESS_W, 0, 0, 0 } /* V */</p>
+            <p class="Code">};</p>
+            <p class="Code">IDL_EzCall(argc, argv, arg_struct);</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">/* Do the SVD calculation and prepare temporary variables to be returned as w, U, and V */</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">IDL_EzCallCleanup(argc, argv, arg_struct);</p>
+            <p class="Code">}</p>
+            <p>&nbsp;</p>
+            <p>通常の引数の処理の観点から見たこのプロシージャの注目すべき点を、行番号ごとに示します。</p>
+            <p>7～8 - 最初の位置引数（A）に対するIDL_EZ_ARG構造体の各フィールドの設定は、次を指定しています。</p>
+            <ul>
+                <li>allowed_dims。引数は2次元である必要があります。</li>
+                <li>allowed_types。任意の単純なタイプにできます。タイプとタイプコードについては、「IDL Internals: Types」で説明しています。</li>
+                <li>access ルーチンは引数の値を調べますが、変更しようとはしません。</li>
+                <li>convert 必要な場合、引数はIDL_TYP_FLOATに変換されます。</li>
+                <li>pre 前処理は不要です。</li>
+                <li>post 後処理は不要です。</li>
+            </ul>
+            <p>残りのフィールドは、上の設定に応じて、すべてIDL_EzCall()が設定します。</p>
+            <p>9～14 - 2番目から4番目の引数は、任意の次元数と任意のタイプにできます。これは、ルーチンがそれらを調べるつもりはなく、変更するだけだからです。同じ理由で、convertフィールドには0（IDL_TYP_UNDEF）を指定して、タイプの変換が不要なことを示しています。前処理と後処理は指定していません。</p>
+            <p>17 - 位置引数を処理します。</p>
+            <p>26 - クリーンアップします。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SimplifiedRoutineInvocation.html">https://www.nv5geospatialsoftware.com/docs/SimplifiedRoutineInvocation.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SimplifiedRoutineInvocation.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

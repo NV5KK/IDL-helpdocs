@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_Initialize()による初期化 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Callable IDL/Initialization.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Initialization.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL_Initialize()による初期化</h1>
+            <p>Callable IDLの準備には、<b>IDL_Initialize()</b>関数を使います。より単純な状況では、便宜上、この目的に<b>IDL_Init()</b>関数も使えます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、1つのプロセスで1回だけ初期化できます。1つのプロセスでIDLの初期化の関数を複数回呼び出すと、エラーになります。すでに実行中のIDLのセッションを初期化し直す必要がある場合は、<code>IDL_ExecuteStr(".reset_session");</code>を使うことを検討してください。</p>
+            <h2>IDL_Initialize()</h2>
+            <p><b>IDL_Initialize()</b>関数は、Callable IDLを使う準備をするための主要な関数です。これは、最初に呼び出すIDLのルーチンである必要があります。</p>
+            <p class="Code">int IDL_Initialize(IDL_INIT_DATA *init_data)</p>
+            <p><b>IDL_Initialize()</b>は、IDLが正常に初期化された場合はTRUEを、そうでない場合はFALSEを返します。</p>
+            <h3>init_data</h3>
+            <p>初期化のオプションを指定するのに使う、<b>IDL_INIT_DATA</b>構造体へのポインタ。初期化のデータが不要な場合は、NULLポインタを渡せます。</p>
+            <p><b>IDL_INIT_DATA</b>の定義には、次のフィールドが含まれます。</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_INIT_DATA_OPTIONS_T options;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;struct {	/* options &amp; IDL_INIT_CLARGS */</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int argc;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;char **argv;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;} clargs;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;void *hwnd;	/* options &amp; IDL_INIT_HWND */</p>
+            <p class="Code">} IDL_INIT_DATA;</p>
+            <p><b>IDL_INIT_DATA</b>のoptionsフィールドには、後で説明する<b>IDL_INIT_*</b>の値の任意の組み合わせを設定できます。これらの値のほとんどはブールのオプションで、ほかのデータは必要ありません。しかし、比較的少数のオプションでは、追加の情報が必要です。この追加の情報は、<b>IDL_INIT_DATA</b>構造体のほかのフィールドのいずれかで提供します。詳しくは後で説明します。</p>
+            <p><b>IDL_Initialize()</b>は、この構造体のoptionsフィールドの値を常に調べます。ほかのフィールドは、optionsの値でそれが必要な場合にだけ調べます。それ以外の場合、ほかのフィールドは使われず、初期化しないままにしても問題ありません。この構成により、<span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>は、新しい機能を必要としない古いアプリケーションのソースコードを変更しなくても、新しいバージョンのIDLに初期化のオプションを追加できます。</p>
+            <p><b>IDL_INIT_DATA</b>のoptionsフィールドに使える値は、次のとおりです。</p>
+            <h4>IDL_INIT_BACKGROUND</h4>
+            <p>便宜上のオプションで、<b>IDL_INIT_NOCMDLINE</b>と<b>IDL_INIT_NOTTYEDIT</b>の両方のオプションを設定するのと同じです。</p>
+            <h4>IDL_INIT_CLARGS</h4>
+            <p>Cのプログラムの実行は、<b>main()</b>関数が呼び出されたときに始まります。コマンドラインの引数は、標準の<b>argc</b>と<b>argv</b>の引数を通じて<b>main()</b>関数に渡されます。これらのコマンドラインの引数を処理のためにIDLに渡すには、<b>IDL_INIT_DATAのclargs.argc</b>と<b>clargs.argv</b>のフィールドにこれらの値を設定し、optionsで<b>IDL_INIT_CLARGS</b>ビットを設定します。戻ったとき、IDLは理解した引数を取り除き、残りの項目の数を反映するように<b>clargs.argc</b>の値を変更します。</p>
+            <p>渡す<b>argc/argv</b>の組は、<b>argv[0]</b>がプログラムを実行したときの名前で、追加の値がそのプログラムに渡された引数であるという、通常の規約に従う必要があります。</p>
+            <h4>IDL_INIT_GUI</h4>
+            <p>IDLに、標準のttyベースのインターフェイスではなく、IDLワークベンチのGUIのインターフェイスを通じてアクセスしていることを示します。</p>
+            <h4>IDL_INIT_GUI_AUTO（UNIXのみ）</h4>
+            <p>IDLは、IDLワークベンチのGUIを使おうとします。それに失敗すると、標準のttyのインターフェイスを使います。</p>
+            <h4>IDL_INIT_HWND（Windowsのみ）</h4>
+            <p>Windowsでは、IDLを呼び出すアプリケーションは、通常、IDLにアプリケーションのメインウィンドウを自分のものとして使わせたいと考えます。このオプションは、アプリケーションのメインウィンドウのハンドルをIDLに渡すのに使います。optionsフィールドで<b>IDL_INIT_HWND</b>を設定するのに加えて、<code>hwnd</code>フィールドに使うウィンドウのハンドルの値を設定する必要があります。</p>
+            <h4>IDL_INIT_NOCMDLINE</h4>
+            <p>IDLがほかのプログラムによってバックグラウンドのモードで使われ、ユーザの入力のコマンドの処理をIDLが制御しないことをIDLに示します。この主な効果は、IDLがコマンドラインからユーザの入力を求めることがなく、そのような状況で実行が停止することがないことです。代わりに、IDLは目的の読み込みがファイルの終わり（EOF）を返したかのように動作し、呼び出し元に戻ります。関連するもう1つの効果として、<b>XMANAGER</b>は、ウィジェットのイベントを処理するためのアクティブなコマンドラインの機能が使えないことを認識します。そのため、<b>XMANAGER</b>は、呼び出されたときにすぐに戻るのではなく、ブロックしてイベントを管理します。</p>
+            <h4>IDL_INIT_NOTTYEDIT（UNIXのみ）</h4>
+            <p>通常、UNIXでは、stdinとstdoutがttyであることを検出すると、IDLはttyをrawモードにし、termcap/terminfoを使ってコマンドラインの編集を処理します。ttyへの入出力を行わないバックグラウンドのプロセスでCallable IDLを使う場合、termcapの初期化によって、（シェルのジョブ制御のために）<code>“Stopped (tty output) idl”</code>のようなメッセージとともにプロセスがブロックすることがあります。このオプションを設定すると、ttyの編集機能がすべて無効になり、termcapの呼び出しが行われなくなります。その場合、ttyへの入出力は単純な<code>fgets()/printf()</code>で行われます。このオプションは、UNIXのttyを使っている場合にだけ意味があります。UNIX以外のプラットフォームや、<b>IDL_INIT_GUI</b>ビットが設定されている場合は無視されます。</p>
+            <h4>IDL_INIT_QUIET</h4>
+            <p>このビットを設定すると、起動時の告知と今日のメッセージの表示が抑止されます。</p>
+            <h4>IDL_INIT_RUNTIME</h4>
+            <p>このビットを設定すると、IDLは通常のライセンスではなく、ランタイムのライセンスをチェックアウトします。その後、<b>IDL_RuntimeExec()</b>を使って、Save/Restoreファイルから復元したIDLのアプリケーションを実行します。</p>
+            <h2>IDL_Init()</h2>
+            <p><b>IDL_Init()</b>関数は、<b>IDL_Initialize()</b>の簡略化したインターフェイスを提供します。</p>
+            <p>可能な場合、Callable IDLのプログラムは、IDL_Initialize()を呼び出して初期化の操作を行ってください。ただし、<b>IDL_Initialize()</b>では、<b>IDL_INIT_DATA</b>構造体の型が定義されている必要があります。この定義は、IDLに付属する<code>idl_export.h</code>ヘッダファイルにあり、CやC++の言語からは使えますが、Fortranなどの言語からは直接使えません。<b>IDL_Init()</b>は<b>IDL_INIT_DATA</b>構造体を使わないので、そのような場合により便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほとんどのMicrosoft Windowsのアプリケーションでは、メインウィンドウのハンドル（HWND）をIDLに渡す必要があります。これは<b>IDL_Initialize()</b>ではできますが、<b>IDL_Init()</b>ではできません。そのため、<b>IDL_Init()</b>が主に役立つのはUNIXの環境です。</p>
+            <p class="Code">int IDL_Init(int options, int *argc, char *argv[]);</p>
+            <p><b>IDL_Init()</b>は、IDLが正常に初期化された場合はTRUEを、そうでない場合はFALSEを返します。</p>
+            <p><b>IDL_Init()</b>は、<b>IDL_Initialize()</b>を使って書いた単純な便宜上のラッパにすぎません。この2つのルーチンの関係を理解する助けとして、それを実装するコードを次に示します。</p>
+            <h3>options</h3>
+            <p>初期化のオプションを指定するのに使うビットマスク。これは、<b>IDL_Initialize()</b>関数を使う場合に、<b>IDL_INIT_DATA</b>構造体のoptionsフィールドに目的のオプションの値を設定するのと同じです。optionsに使える値は、「Initialization」にあります。</p>
+            <h3>argc, argv</h3>
+            <p>オペレーティングシステムがプログラムの<b>main()</b>関数に渡すコマンドラインの引数。これらの引数をNULL以外の値に設定するのは、<b>IDL_Initialize()</b>を使った次の3つの手順と同じです。</p>
+            <ol>
+                <li value="1"><b>IDL_INIT_DATA</b>構造体の<b>clargs.argc</b>フィールドに、argcで示されるargv配列の項目の数を設定します。</li>
+                <li value="2"><b>IDL_INIT_DATA</b>構造体の<b>clargs.argv</b>フィールドに、<b>argv</b>の値を設定します。</li>
+                <li value="3">その構造体のoptionsフィールドの<b>IDL_INIT_CLARGS</b>ビットを設定します。</li>
+            </ol>
+            <h3>IDL_Init()の使用例</h3>
+            <p class="Code">int IDL_Init(int options, int *argc, char *argv[])</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">IDL_INIT_DATA init_data;</p>
+            <p class="Code_Indented">int r;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">init_data.options = options;</p>
+            <p class="Code_Indented">if (argc) {</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;init_data.options |= IDL_INIT_CLARGS;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;init_data.clargs.argc = *argc;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;init_data.clargs.argv = argv;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;}</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">r = IDL_Initialize(&amp;init_data);</p>
+            <p class="Code_Indented">if (argc) *argc = init_data.clargs.argc;</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">return r;</p>
+            <p class="Code">}</p>
+            <h2>Microsoft Windowsの初期化のよくある問題</h2>
+            <p>Microsoft Windowsで実行するCallable IDLのアプリケーションでは、よく次の問題に直面します。</p>
+            <ul>
+                <li>Windowsでは、通常、ほかのプログラムからのIDLの使用は対話型ではありません。デフォルトでは、IDLはユーザと直接やり取りする対話型の環境を想定しています。これを変えるには、<b>IDL_INIT_NOCMDLINE</b>オプションを設定する必要があります。</li>
+                <li>ほとんどのMicrosoft Windowsのアプリケーションには、IDLに使わせたいメインウィンドウがあります。このウィンドウのハンドルは、<b>IDL_Initialize()</b>に指定する必要があります。</li>
+            </ul>
+            <p>次に示す関数<b>MyAppInitIDL()</b>は、<b>IDL_Initialize()</b>にこの情報を指定する方法を示しています。この関数は2つの引数を受け取ります。optionsでは、呼び出し元がプログラムに必要なほかのIDL_INIT_のオプションの値を指定でき、hwndでは、アプリケーションのメインウィンドウとして使うウィンドウのハンドルを指定できます。</p>
+            <p class="Code">int MyAppInitIDL(int options, HWND hwnd)</p>
+            <p class="Code">{</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_INIT_DATA init_data;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;/* Combine any other IDL init options with NOCMDLINE */</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;init_data.options = options | IDL_INIT_NOCMDLINE;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* If we have a non-NULL HWND, tell IDL to use it */</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;if (hwnd) {</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;init_data.options |= IDL_INIT_HWND;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;init_data.hwnd = hwnd;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;return IDL_Initialize(&amp;init_data);</p>
+            <p class="Code">}</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Initialization.html">https://www.nv5geospatialsoftware.com/docs/Initialization.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Initialization.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内部のコールバック関数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Adding External Widgets to IDL/InternalCallbackFn.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/InternalCallbackFn.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>内部のコールバック関数</h1>
+            <p>（IDLのウィジェットの基盤である）実際のウィジェットのツールキットは、イベント駆動型です。Cの言語のプログラムは、特定のイベントが発生したときに呼び出されるコールバック関数を提供することで、そのイベントへの関心を登録します。最も基本的なウィジェット以外は、すべてイベントを生成できます。</p>
+            <p>IDLのスタブウィジェットにIDLのイベントを生成させるには、CALL_EXTERNAL（<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>を参照）を使って、関心のあるイベントについて実際のウィジェットのイベントのコールバックを設定するコードを呼び出す必要があります。この設定は、最初のWIDGET_STUB（<a href="idlexternalwidgets.html">IDLと外部ウィジェット</a>を参照）の呼び出しの後に、実際のウィジェットを作成する処理の一部として行えます。これらのコールバックは、IDL_WidgetIssueStubEvent()を呼び出してIDLのイベントを発行します。</p>
+            <p>Cの言語のウィジェットのツールキットのコールバック関数は、次のテンプレートをモデルにしてください。引数と戻り値の型は使うウィジェットのツールキットによって異なるので、ここでは示せないことに注意してください。</p>
+            <p class="Code">stub_widget_call()</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">char *idl_widget; </p>
+            <p class="Code_Indented">IDL_WidgetStubLock(TRUE);</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;/* Get the IDL user-level identifier for this widget */</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;if (idl_widget = IDL_WidgetStubLookup(id)) {</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Do whatever work is required */</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;...</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Optionally, issue an IDL event */ </p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IDL_WidgetIssueStubEvent(idl_widget, value)</p>
+            <p class="Code_Indented">} </p>
+            <p class="Code_Indented">IDL_WidgetStubLock(FALSE);</p>
+            <p class="Code">}</p>
+            <h2 class="API">上の例についての解説</h2>
+            <p>ウィジェットを操作するクリティカルセクションを保護するのに、<b>IDL_WidgetStubLock()</b>を使っていることに注意してください。</p>
+            <p>コールバックは、IDLでスタブウィジェットを作成したときに<b>WIDGET_STUB</b>が返したユーザレベルの整数を、何らかの方法で見つけられる必要があります。通常、これは次の2つの方法のいずれかで行います。</p>
+            <ul>
+                <li>コールバックを登録するときに、解釈されずにコールバックに渡される値を指定できる場合があります。例えば、X Windowsの<b>XtAddCallback()</b>関数は、<b>client_data</b>という名前の引数を取ります。この値はコールバックに渡され、ユーザレベルの識別子を提供するのに使えます。</li>
+                <li>ウィジェットのツールキットの中には、各ウィジェットとともに保持する一連の属性を持つものがあります。X WindowsのXtツールキットでは、これらの属性はリソースと呼ばれます。Xtのウィジェットには、通常、1つの整数またはメモリのアドレスを保持できるリソースがあります。このリソースを使って、ユーザレベルの識別子を提供できます。</li>
+            </ul>
+            <p><b>IDL_WidgetStubLookup()</b>は、ユーザレベルのウィジェットの識別子をメモリのポインタに変換するのに使います。この関数がNULLを返した場合、存在しないウィジェットのIDLのイベントを発行するのは致命的なエラーになるので、それ以上のイベントの処理は行いません。</p>
+            <p>イベントは、<b>IDL_WidgetIssueStubEvent()</b>で発行します。この手順は必須ではありません。IDLのウィジェットのタイプの多くは、必ずしもIDLのウィジェットのイベントの送信にはつながらないコールバックを通じて、実際のウィジェットのイベントを処理します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/InternalCallbackFn.html">https://www.nv5geospatialsoftware.com/docs/InternalCallbackFn.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/InternalCallbackFn.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

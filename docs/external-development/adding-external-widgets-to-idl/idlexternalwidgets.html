@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLと外部ウィジェット | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Adding External Widgets to IDL/IDLExternalWidgets.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLExternalWidgets.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLと外部ウィジェット</h1>
+            <p>このトピックでは、IDLのメインのオンラインヘルプでは説明していないIDLのウィジェットのタイプ、スタブウィジェットについて説明します。スタブウィジェットを使うと、CALL_EXTERNAL、LINKIMAGE、DLM、Callable IDLのユーザ（それぞれ<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>、<a href="../adding-system-routines/linkimage.html">LINKIMAGEによるシステムルーチンの追加</a>、<a href="../adding-system-routines/dlm.html">動的ロード可能モジュール</a>、<a href="../callable-idl/usingcallableidl.html">Callable IDLの使い方</a>を参照）は、IDLのウィジェットの階層に自分のウィジェットを追加できます。</p>
+            <p>この機能は、IDLが使うウィンドウシステムのライブラリ（特にUNIXではMotifのライブラリ）が、システムで共有ライブラリとして提供されていることに依存します。ウィンドウシステムのライブラリと静的にリンクしたバージョンのIDLでは動作しません。</p>
+            <p>次の2つの節では、IDLの<b>WIDGET_STUB</b>関数と、<b>WIDGET_STUB</b>とともに使う場合の<b>WIDGET_CONTROL</b>の変更点について説明します。後の「Functions for Use with Stub Widgets」では、外部のコードからスタブウィジェットを操作するために呼び出せるサポートの関数について説明します。後の「Internal Callback Functions」では、スタブウィジェットにIDLのウィジェットのイベントを生成させる方法を説明します。後の「UNIX WIDGET_STUB Example: WIDGET_ARROWB」では、外部のプログラムでのスタブウィジェットの使い方を示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><b>WIDGET_STUB</b>はWindowsでも使えますが、この機能が主に役立つのはUNIXのシステムです。</p>
+            <h2>WIDGET_STUB</h2>
+            <p><b>WIDGET_STUB</b>関数は、実際の下層のウィジェットを含まないウィジェットのレコードを作成します。スタブウィジェットは、外部のウィジェットのタイプをIDLに統合するためのプレースホルダです。そうしたウィジェットからのイベントは、IDLのウィジェットシステムのほかの部分と一貫した方法で処理できます。</p>
+            <p>まず、プログラマは<b>WIDGET_STUB</b>を呼び出してウィジェットを作成し、次にCALL_EXTERNAL（<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>を参照）を使って、残りを処理する追加の独自のコードを呼び出します。この独自のコードからウィジェットを操作するために、いくつかの内部の関数が用意されています。詳しくは、「Functions for Use with Stub Widgets」を参照してください。</p>
+            <p>この関数の戻り値は、新しく作成したスタブウィジェットのウィジェットIDです。</p>
+            <h3>呼び出し方</h3>
+            <p>&nbsp;</p>
+            <p class="Code">Result = WIDGET_STUB(Parent)</p>
+            <h3>引数</h3>
+            <h4>Parent</h4>
+            <p>親のウィジェットのウィジェットID。スタブウィジェットの親にできるのは、ベースかほかのスタブウィジェットだけです。</p>
+            <h3>キーワード</h3>
+            <p>次のキーワードは<b>WIDGET_STUB</b>で使え、ほかのウィジェットの作成の関数と同じように動作します。</p>
+            <ul>
+                <li>EVENT_FUNC</li>
+                <li>EVENT_PRO</li>
+                <li>FUNC_GET_VALUE</li>
+                <li>GROUP_LEADER</li>
+                <li>KILL_NOTIFY</li>
+                <li>NO_COPY</li>
+                <li>PRO_SET_VALUE</li>
+                <li>SCR_XSIZE</li>
+                <li>UVALUE</li>
+                <li>XOFFSET</li>
+                <li>XSIZE</li>
+                <li>YOFFSET</li>
+                <li>YSIZE</li>
+            </ul>
+            <h2>WIDGET_CONTROL/WIDGET_STUB</h2>
+            <p><b>WIDGET_CONTROL</b>プロシージャには、<b>WIDGET_STUB</b>とともに使う場合に、次に説明するいくつかの違いと制限があります。</p>
+            <h3>キーワード</h3>
+            <p>スタブウィジェットとともに<b>WIDGET_CONTROL</b>を使う場合は、最も一般的なキーワードだけが使えます。ほかのキーワードはすべて無視されます。スタブウィジェットを含むすべてのウィジェットで同じように動作するキーワードの一覧は、次のとおりです。</p>
+            <ul>
+                <li>BAD_ID</li>
+                <li>CLEAR_EVENTS</li>
+                <li>EVENT_FUNC</li>
+                <li>EVENT_PRO</li>
+                <li>FUNC_GET_VALUE</li>
+                <li>GET_UVALUE</li>
+                <li>GROUP_LEADER</li>
+                <li>HOURGLASS</li>
+                <li>ICONIFY</li>
+                <li>KILL_NOTIFY</li>
+                <li>MANAGED</li>
+                <li>NO_COPY</li>
+                <li>PRO_SET_VALUE</li>
+                <li>RESET</li>
+                <li>SET_UVALUE</li>
+                <li>SHOW</li>
+                <li>TIMER</li>
+                <li>TLB_GET_OFFSET</li>
+                <li>TLB_GET_SIZE</li>
+                <li>TLB_SET_TITLE</li>
+                <li>TLB_SET_XOFFSET</li>
+                <li>TLB_SET_YOFFSET</li>
+                <li>XOFFSET</li>
+                <li>YOFFSET<br></li>
+            </ul>
+            <p>次のキーワードもスタブウィジェットで使えますが、補足が必要です。</p>
+            <h4>DESTROY</h4>
+            <p>スタブウィジェットを含むウィジェットの階層を破棄すると、次の手順が行われます。</p>
+            <ul>
+                <li>システムのツールキットを扱う下位のレベルのコードが、スタブウィジェットが現在使っている実際のウィジェットを破棄します。</li>
+                <li>IDLのウィジェットのレコードは、すべて再利用のために空きリストに追加されます。</li>
+                <li>要求された<b>KILL_NOTIFY</b>のコールバックが呼び出されます。</li>
+            </ul>
+            <p><b>KILL_NOTIFY</b>のコールバックは、各ウィジェットのサブツリーの最上位のスタブウィジェットに登録してください。コールバックが発行される前に実際のウィジェットはなくなっているので、それにアクセスしようとしないでください。ただし、コールバックは、ウィジェットが使っていた関連するリソースをクリーンアップする機会になります。</p>
+            <h4>MAP、REALIZE、SENSITIVE</h4>
+            <p>これらのキーワードは、IDLのウィジェットの実装の、ツールキット固有の下位の層を呼び出させます。指定した要求を満たす処理の中で、スタブウィジェットが使っている実際のウィジェットは、スタブでないウィジェットが作成したものとともに、通常の方法で処理されます。追加の処理は、CALL_EXTERNAL（<a href="../using-call_external/call_external.html">CALL_EXTERNAL()の使い方</a>を参照）で提供する必要があります。</p>
+            <h4>XSIZE、SCR_XSIZE、YSIZE、SCR_YSIZE</h4>
+            <p>これらのキーワードは、スタブウィジェットがどのくらいの大きさになると想定されるかをIDLに伝えます。この情報は、IDLが周りのウィジェットのサイズとオフセットを計算するのに必要です。</p>
+            <p>IDLはこれらの要求に対して妥当な処理を行おうとしますが、実際に操作されるウィジェットについての知識がないので、結果が満足のいくものにならない可能性があります。その場合は、IDL_WidgetStubSetSizeFunc()を使って、スタブウィジェットに必要なサイズの設定を行うためにIDLが呼び出せるルーチンを指定できます。</p>
+            <h2>スタブウィジェットで使う関数</h2>
+            <p>次の関数は、スタブウィジェットのクラスへの非常に簡略化したインターフェイスを提供します。このインターフェイスにより、ユーザは、実際の実装の詳細を隠したまま、スタブウィジェットを動作させるのに十分なだけIDLのウィジェットの内部にアクセスできます。</p>
+            <h3>IDL_WidgetStubLock()</h3>
+            <h4>構文</h4>
+            <p class="Code">void IDL_WidgetStubLock(int set);</p>
+            <p>IDLのイベントの処理は非同期に行われるので、ウィジェットを操作するコードは、保護された領域で実行する必要があります。この関数は、そのような領域を作成するのに使います。ウィジェットを操作するコードは、次のように<b>IDL_WidgetStubLock()</b>の2つの呼び出しで囲む必要があります。</p>
+            <p class="Code">IDL_WidgetStubLock(TRUE);</p>
+            <p class="Code">/* Do your widget stuff */ </p>
+            <p class="Code">IDL_WidgetStubLock(FALSE);</p>
+            <h3>IDL_WidgetStubLookup()</h3>
+            <h4>構文:</h4>
+            <p class="Code">char *IDL_WidgetStubLookup(IDL_ULONG id);</p>
+            <p>IDLは、ウィジェットを作成すると、ウィジェットの作成の関数の呼び出し元に整数値を返します。しかし、内部では、IDLのウィジェットはメモリへのポインタで表されます。<b>IDL_WidgetStubLookup()</b>は、ユーザレベルの整数値をこのメモリのポインタに変換するのに使います。ほかの内部のルーチンは、すべてメモリのポインタを使ってウィジェットを参照します。</p>
+            <p><code>Id</code>は、ユーザレベルで返された整数です。CALL_EXTERNALの呼び出しでは、この整数をCのレベルのコードに渡し、整数をポインタに変換する<b>IDL_WidgetStubLookup()</b>で使います。</p>
+            <p>指定したidが有効なIDLのウィジェットを表していない場合、この関数はNULLを返します。この状況は、ウィジェットが破棄されたのに、その整数のハンドルがどこかに残っている場合に起こることがあります。</p>
+            <h3>IDL_WidgetIssueStubEvent()</h3>
+            <h4>構文:</h4>
+            <p class="Code">void IDL_WidgetIssueStubEvent(char *rec, LONG value);</p>
+            <p><b>IDL_WidgetStubLookup()</b>で取得したIDLのウィジェットへのハンドルを指定すると、この関数は<b>WIDGET_STUB_EVENT</b>をキューに入れます。このようなイベントは、3つの標準のフィールド（<code>ID</code>、<code>TOP</code>、<code>HANDLER</code>）と、指定した値を含む<code>VALUE</code>という名前の追加のフィールドを含む構造体です。</p>
+            <p><code>VALUE</code>を使うと、例えば情報へのメモリのアドレスを提供することで、ウィジェットについての追加の情報にアクセスする方法を提供できます。</p>
+            <h3>IDL_WidgetSetStubIds()</h3>
+            <h4>構文:</h4>
+            <p class="Code">void IDL_WidgetSetStubIds(char *rec, unsigned long t_id, unsigned long b_id);</p>
+            <p>IDLのウィジェットは、1つ以上の実際のウィジェットで構成されます。IDLのウィジェットには、そのIDLのウィジェットの最上位と最下位の実際のウィジェットを見つけるのに使う2つのポインタがあります。この関数を使うと、後で使うために、スタブウィジェットにこれらの最上位と最下位のポインタを設定できます。</p>
+            <p>実際のポインタの型はツールキットによって異なるので、この関数は、<code>t_id</code>（最上位の実際のウィジェット）と<code>b_id</code>（最下位の実際のウィジェット）を、どのポインタも安全に保持できる大きさの整数のデータタイプであるunsigned longとして宣言しています。違いを処理するには、Cのキャスト演算子を使います。</p>
+            <p><b>WIDGET_STUB</b>を呼び出してIDLのスタブウィジェットを作成した後、<b>CALL_EXTERNAL</b>を使って、スタブを表す実際のウィジェットを作成する追加のコードを呼び出す必要があります。それが済んだら、<b>IDL_WidgetSetStubIds()</b>を使って、最上位と最下位のウィジェットのポインタを保存します。</p>
+            <h3>IDL_WidgetGetStubIds()</h3>
+            <h4>構文:</h4>
+            <p class="Code">void IDL_WidgetGetStubIds(char *rec, unsigned long *t_id, unsigned long *b_id);</p>
+            <p>この関数は、指定した任意のウィジェット（スタブウィジェットに限りません）の、最上位（<code>t_id</code>）と最下位（<code>b_id</code>）の実際のウィジェットのポインタを返します。スタブでないウィジェットでこれらの値を使う場合、IDLが作成したウィジェットを決して損なわないようにするのは、呼び出し元の責任です。</p>
+            <h3>IDL_WidgetStubSetSizeFunc()</h3>
+            <h4>構文:</h4>
+            <p class="Code">void IDL_WidgetStubSetSizeFunc(char *rec, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_WIDGET_STUB_SET_SIZE_FUNC func)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">typedef void (* IDL_WIDGET_STUB_SET_SIZE_FUNC); </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;(IDL_ULONG id, int width, int height);</p>
+            <p>IDLがスタブウィジェットのサイズを設定する必要がある場合、最下位の実際のウィジェットのサイズを必要な寸法に設定しようとします。多くの場合はこれが望ましい動作ですが、サイズの設定を別の方法で処理したほうがよい場合もあります。その場合は、<b>IDL_WidgetStubSetSizeFunc()</b>を使って、実際のサイズの設定を行うためにIDLが呼び出す関数を登録します。</p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLExternalWidgets.html">https://www.nv5geospatialsoftware.com/docs/IDLExternalWidgets.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLExternalWidgets.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

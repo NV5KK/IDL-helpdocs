@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL 5.5で廃止されたインターフェイス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/Obsolete Internal Interfaces/Obs55.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Obs55.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL 5.5で廃止されたインターフェイス</h1>
+            <p>IDL 5.5では次の分野が変更され、新しいインターフェイスが導入され、一部の古いインターフェイスが廃止されました。これらの古いインターフェイスはIDLに残っていて、ユーザのコードで使えます。ただし、新しいコードではこれらを使わないでください。古いコードは、通常の保守の一環として移行すると利点があるかもしれません。</p>
+            <ul>
+                <li>IDL_Message()のIDL_MSG_ATTR_SYS属性は廃止され、より汎用的なIDL_MessageSyscode()関数に置き換えられました。</li>
+                <li>IDL_MessageErrno()関数とIDL_MessageErrnoFromBlock()関数は廃止され、より汎用的なIDL_MessageSyscode()関数とIDL_MessageSyscodeFromBlock()関数に置き換えられました。</li>
+                <li>IDLのキーワードのAPIは、使いやすく理解しやすく、また再入可能になるように設計し直されました。</li>
+            </ul>
+            <h2>IDL_MSG_ATTR_SYS</h2>
+            <p>IDL_MSG_ATTR_SYSは、IDL_Message()関数のaction引数に含められる属性の値の1つです。その目的は、プロセスのグローバル変数errnoに現在含まれているシステムのエラーをIDL_Message()に報告させることでした。この機能は、現在では、「Issuing Error Messages」で説明しているIDL_MessageSyscode()関数とIDL_MessageSyscodeFromBlock()関数で、より汎用的で便利な形で使えます。</p>
+            <p>IDL_Message()は、常に、IDLから見た問題を説明する1行のエラーメッセージを発行します。しかし、多くの場合、エラーにはその根底にあるシステム上の理由もあり、何が問題だったかをユーザに完全に伝えるには、それも表示する必要があります。例えば、IDLから見た問題は「Unable to open file」でも、根底にあるシステム上のエラーの理由は「no such directory」ということがあります。</p>
+            <p>UNIXのシステムは、このようなシステムレベルのエラーを伝えるために、errnoという名前のグローバル変数を提供しています。システム関数の呼び出しが失敗すると、-1を返し、失敗の理由を示すエラーコードをerrnoに入れます。標準Cライブラリが提供するものなど、ほかの関数はerrnoを設定しません。これらの関数はerrnoを設定します。</p>
+            <p>IDL_MSG_ATTR_SYSを指定すると、IDL_Message()はerrnoを確認し、それが0でなければ、システムのエラーメッセージのテキストを含む2行目を出します。</p>
+            <p>IDL_MSG_ATTR_SYSを指定するのは、UNIXのシステムコールが失敗した結果としてIDL_Message()を呼び出す場合だけにしてください。そうでない場合、errnoに無関係な不定の値が入っていて、誤ったエラーメッセージになることがあります。</p>
+            <p>Microsoft Windowsのオペレーティングシステムには、Cのプログラマの期待との互換性のためにerrnoがありますが、通常は設定されません。これらのオペレーティングシステムでは、IDL_MSG_ATTR_SYSを指定することはできますが、効果はありません。</p>
+            <h2>errnoの明示的な指定: IDL_MessageErrno()</h2>
+            <p>IDL_MessageErrno()関数とIDL_MessageErrnoFromBlock()関数を使うと、UNIX/POSIXのグローバル変数errnoのシステムのエラーを含むエラーメッセージをスローできます。これらの関数は、IDL_MessageSyscode()とIDL_MessageSyscodeFromBlock()に置き換えられました。これらの関数は、UNIX/Posixのエラーをスローできるのに加えて、ほかの種類のシステムのエラーもスローできます。</p>
+            <p>IDL_Message()のaction引数にIDL_MSG_ATTR_SYS修飾コードを指定するだけでは不十分な場合があります。この状況は、通常、オペレーティングシステムの呼び出しが失敗したときに、IDL_Message()を呼び出す前に、コードが何らかのクリーンアップの操作を行おうとし、そのクリーンアップのコードがerrnoの値を変える可能性がある場合に起こります。その場合は、IDL_MessageErrno()関数またはIDL_MessageErrnoFromBlock()関数を使ってメッセージを発行するほうが適しています。</p>
+            <p class="Code">void IDL_MessageErrno(int code, int errno, int action, …)</p>
+            <p class="Code">void IDL_MessageErrnoFromBlock(IDL_MSG_BLOCK block, int code, int errno, int action, ...)</p>
+            <p>これらの関数は、IDL_Message()と次の2点で異なります。</p>
+            <p>1. errnoの値を指定するのに使う追加の引数があります。errnoとその使い方について詳しくは、「IDL_MSG_ATTR_SYS」のerrnoの説明を参照してください。</p>
+            <p>2. action引数のIDL_MSG_ATTR_SYS修飾コードは無視されます。</p>
+            <h2>IDL_KWGetParams()によるキーワードの処理</h2>
+            <p>以前のバージョンのIDLでは、IDL_KWGetParams()関数とIDL_KWCleanup()関数を中心としたキーワードのAPIを使っていました。このAPIは使い方が分かりにくく（IDL_KWCleanup()をいつ呼び出すべきかを知るのが困難でした）、再入可能ではありませんでした（一部のIDLのシステムルーチンでは、大量の誤りやすいコードが必要でした）。IDL_KWProcessByOffset()とIDL_KW_FREEを使う新しいAPIは、これらの問題を解決し、書きやすく保守しやすいコードになります。</p>
+            <p>古いAPIから新しいAPIへの変換をすばやく行えるように、新しいAPIは古いAPIと同じデータ構造のほとんどを使っています（顕著な例外は、IDL_KW_ARR_DESC_Rに置き換えられたIDL_KW_ARR_DESCです）。</p>
+            <p>この節では、元のAPIのドキュメントのうち、現在のAPIと異なる部分を再掲します。現在のAPIについては、<a href="../idlinternals-keyword-processing/idlkeywordprocessing.html">キーワードの処理</a>で説明しています。</p>
+            <h2>IDL_KW_PAR構造体</h2>
+            <p>IDL_KW_PARは、古いキーワードのAPIでも、<a href="../idlinternals-keyword-processing/idlkeywordprocessing.html">キーワードの処理</a>で説明している現在のAPIとほぼ同じように使われます。主な違いは、specifiedとvalueのフィールドの内容が、新しいAPIのようにKW_RESULT構造体の中のオフセットではなく、静的な変数のアドレスであることです。</p>
+            <h3>specified</h3>
+            <p>ルーチンがキーワードを指定して呼び出されたかどうかに応じて、TRUE（0以外）またはFALSE（0）に設定されるCのint型の変数のアドレス。この情報が不要な場合は、このフィールドをNULL（(int *) 0）に設定します。</p>
+            <h3>値</h3>
+            <p>キーワードが読み取り専用のスカラの場合、このフィールドは、正しい型（IDL_LONG、IDL_ULONG、IDL_LONG64、IDL_ULONG64、float、double、IDL_STRING）のCの変数へのポインタです。</p>
+            <p>読み取り専用の配列の場合、valueはIDL_KW_ARR_DESCへのポインタです。これについては、<a href="../idlinternals-keyword-processing/idl_kw_arr_desc.html">IDL_KW_ARR_DESC_R</a>で説明しています。出力の変数の場合（つまり、IDL_KW_OUTフラグが設定されている場合）、このフィールドは、IDL_KWGetParams()がキーワード引数のアドレスを入れるIDL_VPTRを指す必要があります。</p>
+            <h2>IDL_KW_ARR_DESC構造体</h2>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL_KW_ARR_DESC構造体は、現在のAPIではIDL_KW_ARR_DESC_Rに置き換えられました。この変更の理由は、IDL_KW_ARR_DESCのnフィールドがIDL_KWGetParams()の呼び出しによって変更されるため、IDL_KW_ARR_DESC構造体を静的なメモリに定義する必要があり、再入可能でなくなるためです。</p>
+            <p>キーワードを読み取り専用の配列として指定する（つまり、IDL_KW_ARRAYフラグを設定する）場合は、IDL_KW_PAR構造体のvalueフィールドが、IDL_KW_ARR_DESC構造体を指すように設定する必要があります。この構造体は、次のように定義されています。</p>
+            <p class="Code">typedef struct { char *data; IDL_MEMINT nmin; IDL_MEMINT nmax; IDL_MEMINT n;</p>
+            <p class="Code">} IDL_KW_ARR_DESC;</p>
+            <p>ここで、</p>
+            <h3>data</h3>
+            <p>データを受け取るCの配列のアドレス。この配列は、IDL_KW_PAR構造体のtypeフィールドが対応するCの型である必要があります。例えば、IDL_TYP_LONGは、CのIDL_LONGに対応します。配列には、nmax個の要素が必要です。</p>
+            <h3>nmin</h3>
+            <p>許される要素の最小数。</p>
+            <h3>nmax</h3>
+            <p>許される要素の最大数。</p>
+            <h3>n</h3>
+            <p>実際にある要素の数。ほかのフィールドとは異なり、このフィールドはIDL_KWGetParams()によって設定されます。</p>
+            <h2>キーワードの処理</h2>
+            <p>IDL_KWGetParams()関数は、キーワードを処理するのに使います。IDL_KWGetParams()は、呼び出し元のシステムルーチンに代わって、次の操作を行います。</p>
+            <ul>
+                <li>ルーチンに渡されたキーワードが、すべてそのルーチンで許されているものであることを確認します。</li>
+                <li>各キーワードに必要な型の確認と変換を行います。</li>
+                <li>argvの中でキーワード引数の間に散らばっている位置引数（キーワードでない引数）を見つけ、順にplain_args配列にコピーします。</li>
+                <li>plain_argsにコピーした通常の引数の数を返します。</li>
+            </ul>
+            <p>IDL_KWGetParams()の形式は、次のとおりです。</p>
+            <p class="Code">int IDL_KWGetParams(int argc, IDL_VPTR *argv,char *argk, IDL_KW_PAR *kw_list, IDL_VPTR plain_args[], int mask)</p>
+            <p>ここで、</p>
+            <h3>argc</h3>
+            <p>呼び出し元に渡された引数の数。これは、すべてのシステムルーチンの最初のパラメータです。</p>
+            <h3>argv</h3>
+            <p>呼び出し元に渡された、引数へのIDL_VPTRの配列。これは、すべてのシステムルーチンの2番目のパラメータです。</p>
+            <h3>argk</h3>
+            <p>呼び出し元に渡されたキーワードのリストへのポインタ。これは、キーワード引数を受け付けるすべてのシステムルーチンの3番目のパラメータです。</p>
+            <h3>kw_list</h3>
+            <p>このルーチンで受け付けるキーワードを指定する、IDL_KW_PAR構造体の配列（<a href="../idlinternals-keyword-processing/idlkeywordprocessing.html">キーワードの処理</a>と<a href="../idlinternals-keyword-processing/idl_kw_par.html">IDL_KW_PAR</a>を参照）。この配列の終わりは、最後の構造体のkeywordフィールドをNULL（(char *) 0）に設定して示します。</p>
+            <h3>plain_args</h3>
+            <p>位置引数のIDL_VPTRをコピーするIDL_VPTRの配列。この配列には、IDL_SYSFUN_DEF2で定義した位置引数の最大数を保持できるだけの要素が必要です。「Registering Routines」を参照してください。</p>
+            <h3>mask</h3>
+            <p>有効化のマスク。この変数と、kw_listで指定した配列の各IDL_KW_PAR構造体のmaskフィールドのANDを取ります。結果が0以外であれば、そのキーワードは、呼び出されたシステムルーチンの有効なキーワードとして受け付けられます。結果が0の場合、キーワードは無視されます。</p>
+            <h2>キーワードの処理の高速化</h2>
+            <p>上で述べたように、IDL_KWGetParams()のkw_list引数は、IDL_KW_PAR構造体のnull終端のリストです。キーワードの配列の各項目を走査し、必要なフィールド（specifiedのフィールドと、IDL_KW_ZEROが設定されたvalueのフィールド）を0にするのに必要な時間は、特にキーワードの配列の要素が数個（例えば5～10個）を超えると、無視できなくなることがあります。</p>
+            <p>高速化するには、キーワードの配列の最初の要素としてIDL_KW_FAST_SCANを指定します。IDL_KW_FAST_SCANがキーワードの配列の最初の要素の場合、キーワードの配列は、最初に使われたときに、IDL_KWGetParams()によってより効率的な形式にコンパイルされます。その後の呼び出しではこの効率的な形式が使われ、キーワードの処理が大幅に速くなります。IDL_KW_FAST_SCANの使用は任意で、小さなリストでは使う価値はありません。しかし、長いリストでは、速度の向上が目に見えて分かります。例えば、次のリストは高速走査を使っていません。</p>
+            <p class="Code">static IDL_KW_PAR	kw_pars[] = {</p>
+            <p class="Code">{ "DOUBLE", IDL_TYP_DOUBLE, 1, 0, &amp;d_there, CHARA(d) },</p>
+            <p class="Code">{ "FLOAT", IDL_TYP_FLOAT, 1, IDL_KW_ZERO, 0, CHARA(f) },</p>
+            <p class="Code">{ NULL }</p>
+            <p class="Code">};</p>
+            <p>高速走査を使うには、次のように書きます。</p>
+            <p class="Code">static IDL_KW_PAR	kw_pars[] = { IDL_KW_FAST_SCAN,</p>
+            <p class="Code">{ "DOUBLE", IDL_TYP_DOUBLE, 1, 0, &amp;d_there, CHARA(d) },</p>
+            <p class="Code">{"FLOAT", IDL_TYP_FLOAT, 1, IDL_KW_ZERO, 0, CHARA(f) },</p>
+            <p class="Code">{ NULL }</p>
+            <p class="Code">};</p>
+            <p>&nbsp;</p>
+            <h2>クリーンアップ</h2>
+            <p>IDL_KWCleanup()関数は、システムルーチンで使えるキーワードに、IDL_TYP_STRING型の入力専用のキーワードが含まれる場合や、キーワードのIDL_KW_PAR構造体のいずれかでIDL_KW_VINフラグが使われている場合に必要です。このようなキーワードでは、キーワードの処理で一時変数が割り当てられることがあり、不要になったらクリーンアップする必要があります。IDL_KWCleanup()は次のように呼び出します。</p>
+            <p class="Code">void IDL_KWCleanup(int fcn)</p>
+            <p>ここで、fcnは行う操作を指定し、次のいずれかの値である必要があります。</p>
+            <h3>IDL_KW_MARK</h3>
+            <p>次のステートメントを</p>
+            <p class="Code">IDL_KWCleanup(IDL_KW_MARK);</p>
+            <p>IDL_KWGetParams()の呼び出しの上に置いて、スタックをマークします。さらに、最後にIDL_KW_CLEANを指定して呼び出す必要があります。</p>
+            <h3>IDL_KW_CLEAN</h3>
+            <p>次の行を</p>
+            <p class="Code">IDL_KWCleanup(IDL_KW_CLEAN);</p>
+            <p>returnステートメントのすぐ上に置いて、最後のIDL_KWGetParams()の呼び出しの後片付けをします。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Obs55.html">https://www.nv5geospatialsoftware.com/docs/Obs55.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Obs55.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

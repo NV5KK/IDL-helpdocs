@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像フィルタのシェーダ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/ImageFilterShaders.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ImageFilterShaders.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>画像フィルタのシェーダ</h1>
+            <p>画像のシェーダのプログラムは、特に簡単に作成できます。</p>
+            <ul>
+                <li><a href="../../../class/idlgrimage.html">IDLgrImage</a>オブジェクトは、テクスチャマッピングした多角形を使って画像を描画します。ほとんどの画像フィルタは画像のサイズや形を変えないので、多角形の頂点を変更する必要はありません。そのため、ごく簡単な頂点シェーダの構成要素だけで済みます。</li>
+                <li>画像の各ピクセルの色は、照明やシェーディングの効果なしに、画像フィルタの計算だけで決まります。そのため、シェーダのプログラムで照明やシェーディングの計算を適用することを気にする必要はありません。これにより、シェーダのプログラムがさらに簡単になります。</li>
+            </ul>
+            <p>画像処理のアプリケーションにシェーダの機能を組み込む方法はいくつかあります。定義済みのシェーダオブジェクト（<a href="../../../class/idlgrshaderbytscl.html">IDLgrShaderBytscl</a>または<a href="../../../class/idlgrshaderconvol3.html">IDLgrShaderConvol3</a>）のいずれかを使うことも、独自のシェーダのプログラムを作成することもできます。独自のシェーダを設計する場合は、<a href="../../../class/idlgrfilterchain.html">IDLgrFilterChain</a>オブジェクトを使って複数のシェーダをつなぎ、画像データに順に適用するなどのオプションも使えます。サンプルのアプリケーションについては、次のトピックを参照してください。</p>
+            <ul>
+                <li><a href="libraryshaderobj.html">定義済みのシェーダオブジェクトのライブラリ</a>: 定義済みのIDLgrShaderBytsclオブジェクトとIDLgrShaderConvol3オブジェクトについての情報を提供します。バイトスケーリングや畳み込みのフィルタ処理の機能が必要で、独自のGLSLのシェーダのプログラムを書きたくない場合に最適です。</li>
+                <li><a href="../../../class/idlgrshader.html#Altering">シェーダを使ったRGBのレベルの変更</a>: RGBの画像の赤、緑、青のレベルを対話的に変更できる、簡単なシェーダのプログラムを作成します。</li>
+                <li><a href="applylutshaders.html">シェーダを使ったルックアップテーブルの適用</a>: シェーダのプログラムがテクスチャマップとして効率よくアクセスできるように、LUTを1次元の画像オブジェクトに読み込みます。</li>
+                <li><a href="highprecisionimages.html">高精度の画像</a>: データの完全な精度を使って16ビットと11ビットの画像を表示する方法と、コントラストを調整するLUTを使って11ビットの画像を表示する方法を示します。</li>
+                <li><a href="filterchainshaders.html">フィルタチェーンのシェーダ</a>: 1つの画像オブジェクトに一連のシェーダを適用できます。</li>
+            </ul>
+            <h2>シェーダのソフトウェアによる代替の提供</h2>
+            <p>適切なグラフィックスハードウェアのサポートがない場合、（シェーダのプログラムをIDLgrImageに関連付けているときは）画像処理のアプリケーションにソフトウェアによる代替を提供できます。</p>
+            <p>IDLが画像を描画するときにハードウェアのシェーダのサポートがない場合、画像の描画時にIDLgrShader::Filterメソッドが自動的に呼び出されます。（このメソッドを直接呼び出すことはありません。）このメソッドには、シェーダのプログラムに対するハードウェアのサポートが十分でない場合に使う、シェーダのプログラムの機能に相当するソフトウェアのコードを追加します。グラフィックスカードの要件については、「Hardware Requirements for Shaders」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ソフトウェアによる代替を開発するときは、シェーダオブジェクトの初期化時にFORCE_FILTERプロパティを使うと、ハードウェアのサポートが十分にある場合でも、ソフトウェアによる代替を強制的に試せます。</p>
+            <p>ソフトウェアによる代替を指定しない場合、アプリケーションはシェーダのプログラムがないものとして実行を続けます。また、シェーダを画像以外のオブジェクトに関連付けた場合、ソフトウェアによる代替は使えません。</p>
+            <h2>シェーダの結果のキャッシュ</h2>
+            <p>シェーダオブジェクトをIDLgrImageオブジェクトに関連付けた場合、IDLgrShaderのCACHE_RESULTプロパティを設定して、Drawを呼び出すたびにシェーダのプログラムを実行するかどうかを決められます。このプロパティを1に設定すると、シェーダのプログラムを実行した後で画像がキャッシュされ、シェーダのプログラムのパラメータが変わるまで、以降の描画ではキャッシュした画像が使われます。このプロパティを0（デフォルト）に設定すると、シェーダのプログラムの実行結果はキャッシュされません。CACHE_RESULTの各設定がどのような場合に役立つかについては、プロパティの説明を参照してください。ソフトウェアによる代替を使う場合、結果は常にキャッシュされます。</p>
+            <h2>シェーダの実行中の画像データの取得</h2>
+            <p>画像データに1つ以上のシェーダのプログラムを適用する場合、IDLgrImageのReadFilteredDataメソッドを使って、画像のフィルタ処理のシェーダの操作の結果を取得できます。このメソッドを使うと、タイル化した画像の一部を取得したり、1つのシェーダを適用した後の画像を取得したり、フィルタチェーンの一連の任意の数のシェーダを適用した後の画像を取得したりできます。詳しくは、<a href="../../../class/idlgrimage__readfiltered.html">IDLgrImage::ReadFilteredData</a>を参照してください。データを読み込んだ後で、新しい画像オブジェクトに入れて、結果を印刷したり表示したりできます。</p>
+            <h2>シェーダを使ったRGBのレベルの変更</h2>
+            <p>このシェーダのプログラムの例では、画像を表示するときに、色のレベルの補正を対話的に適用できます。画像データそのものは変更しません。この例では、元の画像データをIDLgrImageオブジェクトに入れ、SHADERプロパティを使って独自のシェーダオブジェクトを結び付けます。次に、色のレベルを変更できる簡単なユーザインタフェースを作成し、名前付きのuniform変数でこれらの値をシェーダのプログラムに渡します。Filterメソッドは、ソフトウェアによる代替の処理を実装します。適切なグラフィックスのハードウェアがない場合、IDLは自動的にFilterメソッドを呼び出します。</p>
+            <h3>コード例</h3>
+            <p>完全に動作する例は、IDLのディストリビューションのexamples/doc/shadersサブディレクトリにあるshader_rgb_doc__define.proを参照してください。例を実行するには、IDLのコマンドプロンプトでorgbshader=OBJ_NEW('shader_rgb_doc')を使ってオブジェクトのインスタンスを作成します。IDLエディタのウィンドウでファイルを表示するには、.EDIT shader_rgb_doc__define.proと入力します。</p>
+            <p>分かりやすくするため、例のコードはここで示すものと少し異なります。動作する例にはユーザインタフェースの操作をサポートするのに必要なコードが含まれていますが、次の節では、シェーダのプログラムの構成要素を目立たせるために、そのような変更を省いています。</p>
+            <h2>基本的なRGBのシェーダのオブジェクトクラス</h2>
+            <p>まず、IDLgrShaderを継承する基本的なオブジェクトクラスを作成します。</p>
+            <p class="Code">; Initialize object.</p>
+            <p class="Code">FUNCTION shader_rgb_doc::Init, _EXTRA=_extra</p>
+            <p class="Code">&nbsp;&nbsp;IF NOT self-&gt;IDLgrShader::Init(_EXTRA=_extra) THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;RETURN, 0</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;RETURN, 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Clean up.</p>
+            <p class="Code">PRO shader_rgb_doc::Cleanup</p>
+            <p class="Code">&nbsp;&nbsp;self-&gt;IDLgrShader::Cleanup</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Filter method for software fallback option.</p>
+            <p class="Code">FUNCTION shader_rgb_doc::Filter, Image</p>
+            <p class="Code">&nbsp;&nbsp;RETURN, Image</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Class definition.</p>
+            <p class="Code">PRO shader_rgb_doc__define</p>
+            <p class="Code">COMPILE_OPT hidden</p>
+            <p class="Code">&nbsp;&nbsp;struct = { shader_rgb_doc, $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;INHERITS IDLgrShader $</p>
+            <p class="Code">&nbsp;&nbsp;}</p>
+            <p class="Code">END</p>
+            <h2>RGBの値のuniform変数</h2>
+            <p>この例では、uniform変数に赤、緑、青のレベルの値が入っています。uniform変数は、シーンを描画する前ならいつでも設定や変更ができ、その値は再び変更するまで有効です。この種の変数は、画像フィルタを少し調整してから画像を表示し、結果が満足できるかどうかを確認するのに最適です。始める前に、まずuniform変数を[1,1,1]のような妥当なデフォルトの値に設定してください。そうしないと、シェーダのプログラムのデフォルトの[0,0,0]によって画像が暗く見えます。</p>
+            <p>Init関数に次の行を追加します。</p>
+            <p class="Code">self-&gt;SetUniformVariable, 'scl', [1.0, 1.0, 1.0]</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのほとんどの変数名とは異なり、uniform変数の名前は大文字と小文字を区別します。</p>
+            <p>この例では、スライダを使って色のレベルを変更できます。GUIからスライダの値を読み取り、いつでもuniform変数を変更できます。shader_rgb_docオブジェクトのインスタンスをoShaderRGBとし、red、green、blueを浮動小数点の値とすると、uniform変数の値は次のように更新します。</p>
+            <p class="Code">oShaderRGB-&gt;SetUniformVariable, 'scl', [red, green, blue]</p>
+            <p>必要な要素を定義したら、シェーダオブジェクトを（前に定義した）画像オブジェクト</p>
+            <p>oImageに関連付けます。</p>
+            <p class="Code">oImage-&gt;SetProperty, SHADER=self</p>
+            <p>シェーダオブジェクトを画像に関連付けると、SetUniformVariableメソッドを呼び出すたびに、シェーダのプログラムによって表示が更新されます。</p>
+            <h2>RGBのシェーダのソフトウェアによる代替</h2>
+            <p>グラフィックスハードウェアがシェーダの機能をサポートしていない場合、IDLはFilterメソッドを呼び出します。ソフトウェアによる代替の提供は必須ではなく、十分なハードウェアが常に使えることが分かっていれば、提供しなくてもかまいません。</p>
+            <p>ただし、適切なハードウェアのないマシンでアプリケーションが実行される場合に備えて、このメソッドを書いておくことをお勧めします。</p>
+            <p>Filterメソッドでは、GetUniformVariableを使ってuniform変数の値を取得し、変更した画像データのコピーを返します。</p>
+            <p class="Code">Function shader_rgb_doc::Filter, Image</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">newImage=Image</p>
+            <p class="Code">self-&gt;GetUniformVariable, 'scl', s</p>
+            <p class="Code">newImage[0,*,*] *= s[0]</p>
+            <p class="Code">newImage[1,*,*] *= s[1]</p>
+            <p class="Code">newImage[2,*,*] *= s[2]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">RETURN, newImage</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>IDLは、常にRGBAの浮動小数点のピクセルインターリーブの形式で画像をFilterメソッドに渡すので、多くの入力データの組み合わせを気にする必要はありません。また、IDLはこの関数が返すデータを[0.0, 1.0]の範囲に制限し、表示デバイスに合った正しいピクセルの範囲（通常は[0, 255]）にスケーリングします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>uniform変数は、ある意味でIDLgrShaderスーパークラスの自由形式のプロパティです。Filterメソッドの中で、スケールのベクトルをuniform変数から取得すると、ハードウェアのシェーダが取得するのと同じ場所なので、一貫性が保たれます。これにより、混乱の可能性が減ります。</p>
+            <p>これで、データをIDLgrImageオブジェクトに読み込み、shader_rgb_docオブジェクトのインスタンスを作成し、IDLgrImageのSHADERプロパティにシェーダのオブジェクト参照を設定してフィルタを画像オブジェクトに関連付ける、簡単な表示プログラムを書いて、作業を試せます。また、シェーダのハードウェアがある場合でもフィルタの代替が実行されるように、クラスの初期化時にFORCE_FILTERプロパティを設定する必要があります。代替の使用は、シェーダオブジェクトを作成するときに強制するか、</p>
+            <p class="Code">oShaderRGB = OBJ_NEW('shader_rgb_doc', /FORCE_FILTER)</p>
+            <p>シェーダオブジェクトのInitメソッドで明示的に強制します。</p>
+            <p class="Code">FUNCTION shader_rgb_doc::Init, _EXTRA=_extra</p>
+            <p class="Code">IF NOT self-&gt;IDLgrShader::Init(_EXTRA=_extra, /FORCE_FILTER) $</p>
+            <p class="Code"> &nbsp;THEN $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;RETURN, 0</p>
+            <p class="Code">...</p>
+            <h2><a name="HardwareShaderProgram"></a>RGBのシェーダのハードウェアのシェーダのプログラム</h2>
+            <p>OpenGL Shading Language（GLSL）は、専門家のレベルでプログラミングするには広範な学習が必要な大きなテーマで、ここで扱うことはできません。ただし、この例は比較的簡単なので、シェーダのプログラムの頂点シェーダとフラグメントシェーダの部分に必要なコードは、簡単に理解できるでしょう。すべてのシェーダのプログラムには、頂点プログラムとフラグメントプログラムが必要です。</p>
+            <h3>RGBの頂点シェーダのプログラム</h3>
+            <p>次の頂点シェーダは、画像のフィルタ処理のシェーダのプログラムでよく使われるものです。次のコードを、Init関数の最後に追加します。</p>
+            <p class="Code">vertexProgram = $</p>
+            <p class="Code">[ $</p>
+            <p class="Code">'void main (void) {', $</p>
+            <p class="Code">' gl_TexCoord[0] = gl_MultiTexCoord0;', $</p>
+            <p class="Code">' gl_Position = ftransform();', $</p>
+            <p class="Code">'}' ]</p>
+            <p>main()の後の最初の行は、OpenGLのテクスチャユニット0のテクスチャ座標を、現在のテクスチャ座標の定義済みの変数に移します。IDLは矩形にテクスチャマップを適用して画像を描画するので、テクスチャ座標を渡す必要があることを思い出してください。IDLは、画像を描画するときに常にテクスチャユニット0を使います。gl_TexCoord[0]は、頂点プログラムからフラグメントシェーダのプログラムにデータを渡すvarying変数です。</p>
+            <p>プログラムの次の行は、現在のOpenGLのModelViewProjectionの変換を頂点に適用し、画面上の正しい位置に配置します。</p>
+            <h3>RGBのフラグメントシェーダのプログラム</h3>
+            <p>画像のフィルタ処理のシェーダのプログラムでは、すべての処理はフラグメントプログラムで行われます。次のコードも、Init関数に追加します。</p>
+            <p class="Code">fragmentProgram = $</p>
+            <p class="Code">[ $</p>
+            <p class="Code">'uniform sampler2D _IDL_ImageTexture;', $</p>
+            <p class="Code">'uniform vec3 scl;', $</p>
+            <p class="Code">'void main(void) {', $</p>
+            <p class="Code">'vec4 c = texture2D(_IDL_ImageTexture, gl_TexCoord[0].xy);', $</p>
+            <p class="Code">' c.rgb *= scl;', $</p>
+            <p class="Code">' gl_FragColor = c;', $</p>
+            <p class="Code">'}' ]</p>
+            <p>このGLSLのコードは、比較的簡単に読み解けます。IDLgrImageは、テクスチャを使って画像データを描画します。基本画像のデータに関連付けられたテクスチャマップには、基本画像に対して自動的に作成される、IDLの予約されたuniform変数_IDL_ImageTextureでアクセスします。上のプログラムの6行目は、画像のテクスチャから画像のピクセル（テクスチャのテクセル）を取得し、RGBAのチャンネルのデータを表す4つの要素のベクトルcに格納します。次の行で、4行目で宣言したuniform変数sclを使って、テクセルの色を変更します。最後に、gl_FragColorを設定して、画面上のこのピクセルの新しい色をOpenGLに伝えます。OpenGLは、ピクセルの色の値をディスプレイに適した範囲に制限します。</p>
+            <p>このフラグメントプログラムは、画像が覆う画面上のピクセル（フラグメント）ごとに1回実行されます。</p>
+            <h3>RGBのシェーダのプログラムのシェーダオブジェクトへの割り当て</h3>
+            <p>必要なときにグラフィックスカードがプログラムのコードを使えるように、シェーダオブジェクトにコードを渡す必要があります。そのためには、シェーダオブジェクトのVERTEX_PROGRAM_STRINGプロパティとFRAGMENT_PROGRAM_STRINGプロパティを使って、インラインのシェーダのプログラムの構成要素をシェーダオブジェクトに関連付けます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>より複雑な（長い）シェーダのプログラムでは、シェーダのプログラムの構成要素を別々のファイルに置くほうが簡単な場合があります。その場合は、VERTEX_PROGRAM_FILEプロパティとFRAGMENT_PROGRAM_FILEプロパティを使って、シェーダのプログラムの要素をシェーダオブジェクトに関連付けます。</p>
+            <p>このコードを、Init関数の最後に追加します。</p>
+            <p class="Code">self-&gt;IDLgrShader::SetProperty, $</p>
+            <p class="Code">VERTEX_PROGRAM_STRING=STRJOIN(vertexProgram, STRING(10B)), $</p>
+            <p class="Code">FRAGMENT_PROGRAM_STRING=STRJOIN(fragmentProgram, STRING(10B))</p>
+            <p>シェーダのプログラムのコンパイラがプログラムを1つの長い行ではなく、多くのソースコードの行を含む1つの長い文字列として扱うように、改行（STRING(10B)）を追加します。改行を入れておくと、コンパイル時のエラーが起きたときに、シェーダのコンパイラがエラーの起きた行を示してくれます。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ソフトウェアによる代替を試していた場合は、初期化の関数からFORCE_FILTERキーワードを削除します。次の画像は、バラの画像のRGBのレベルを変更した結果を示しています。</p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ImageFilterShaders.html">https://www.nv5geospatialsoftware.com/docs/ImageFilterShaders.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ImageFilterShaders.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOES-16のデータの地図投影法での表示 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"GuideMe/ImageGuideMe/image_goes16.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/image_goes16.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>GOES-16のデータの地図投影法での表示</h1>
+            <p>次の例は、GOES-16のデータを地図に表示する方法を示しています。</p>
+            <p>例のデータは、IDLのインストール先の<code>examples/data</code>ディレクトリにあります。このデータは、2017年8月21日のレベル1bの放射輝度のデータを示しています。ワイオミング州の上の暗い円は日食の影で、黄色い星はMST（山岳部標準時）11:48の日食の中心を示しています。</p>
+            <p>
+                <img src="../../../img/4cb68df224c88c4f.png" alt="">
+            </p>
+            <p>次のコードで、上のグラフィックスを作成します。ブロック全体をコピーし、IDLのコマンドラインに貼り付けて実行できます。</p>
+            <p class="Code">; Data courtesy NOAA GOES-16 Amazon S3 Bucket</p>
+            <p class="Code">; Original filename:</p>
+            <p class="Code">; OR_ABI-L1b-RadC-M3C01_G16_s20172331747188_e20172331749561_c20172331750006.nc</p>
+            <p class="Code">file = FILEPATH('GOES16_L1b-RadC_2017-8-21.nc', $</p>
+            <p class="Code_Indented">SUBDIR=['examples', 'data'])</p>
+            <p class="Code">data = NCDF_Parse(file, /READ_DATA)</p>
+            <p class="Code">print, 'Time start = ', data['time_coverage_start', '_DATA']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Extract the center longitude and radiance data</p>
+            <p class="Code">center_lon = data['geospatial_lat_lon_extent', $</p>
+            <p class="Code_Indented">'geospatial_lon_nadir', '_DATA']</p>
+            <p class="Code">radiance = data['Rad','_DATA']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the X/Y pixel locations in radians</p>
+            <p class="Code">xscale = data['x', 'scale_factor', '_DATA']</p>
+            <p class="Code">xoffset = data['x', 'add_offset', '_DATA']</p>
+            <p class="Code">x_radians = data['x', '_DATA']*DOUBLE(xscale) + xoffset</p>
+            <p class="Code">yscale = data['y', 'scale_factor', '_DATA']</p>
+            <p class="Code">yoffset = data['y', 'add_offset', '_DATA']</p>
+            <p class="Code">y_radians = data['y', '_DATA']*DOUBLE(yscale) + yoffset</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Use the GOES-R (GOES-16) map projection</p>
+            <p class="Code">i = IMAGE(HIST_EQUAL(radiance), x_radians, y_radians, $</p>
+            <p class="Code_Indented">RGB_TABLE=15, $</p>
+            <p class="Code_Indented">LIMIT=[15,-120, 50, -60], MARGIN=[0.1,0.02,0.08,0.02], $</p>
+            <p class="Code_Indented">MAP_PROJECTION='GOES-R', GRID_UNITS='meters', $</p>
+            <p class="Code_Indented">CENTER_LONGITUDE=center_lon, $</p>
+            <p class="Code_Indented">DIMENSIONS=[1000,600], $</p>
+            <p class="Code_Indented">TITLE='GOES-16 Level 1b Radiance 2017-8-21')</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">mg = i.MapGrid</p>
+            <p class="Code">mg.label_position = 0</p>
+            <p class="Code">mg.clip = 0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">mc = MAPCONTINENTS(/COUNTRIES)</p>
+            <p class="Code">mc = MAPCONTINENTS(/US)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Solar eclipse center at 11:48 MST, 21 Aug 2017</p>
+            <p class="Code">s = SYMBOL(-104.14, 42.355, 'Star', /DATA, $</p>
+            <p class="Code_Indented">/SYM_FILLED, SYM_COLOR='yellow', SYM_SIZE = 2)</p>
+            <p>画像はすでにGOES-16の投影法になっているので、投影法の名前（GOES-R）、グリッドの単位（メートル）、中心の経度を指定する必要があります。</p>
+            <p><a href="../../../ref/ncdf_parse.html">NCDF_PARSE</a>関数を使って、すべてのデータを<a href="../../../ref/orderedhash.html">OrderedHash</a>に読み込みます。次に、「角かっこ」の表記を使って、入れ子になったハッシュからデータを取り出します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>xとyの座標は、実際にはGOES-16の「ラジアン」ですが、単位には「meters」を指定します。</p>
+            <h2 class="API">関連情報</h2>
+            <ul>
+                <li><a href="../propchanges.html"></a><a href="../../reference-material/functional-list/graphics.html">IDLのグラフィックス関数</a></li>
+                <li><a href="mapprojections.html">地図投影法</a></li>
+                <li><a href="../propchanges.html">グラフィックスのプロパティの変更</a></li>
+                <li><a href="saveimage.html">グラフィックスの保存</a></li>
+                <li><a href="../../../ref/image.html">IMAGE </a></li>
+                <li><a href="../../../ref/map.html">MAP </a></li>
+                <li><a href="../../../ref/ncdf_parse.html">NCDF_PARSE</a><!--[CDATA[ ]]--></li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/image_goes16.html">https://www.nv5geospatialsoftware.com/docs/image_goes16.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/image_goes16.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

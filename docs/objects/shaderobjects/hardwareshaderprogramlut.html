@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUTのシェーダのハードウェアのシェーダのプログラム | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/HardwareShaderProgramLUT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HardwareShaderProgramLUT.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>LUTのシェーダのハードウェアのシェーダのプログラム</h1>
+            <p>この例では、テキストファイルからシェーダのソースを読み込みます。頂点シェーダ（<code>examples/doc/shaders</code>にある<code>LUTShaderVert.txt</code>）には、次のコードが含まれています。</p>
+            <p>void main (void)</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">gl_TexCoord[0] = gl_MultiTexCoord0;</p>
+            <p class="Code_Indented">gl_Position = ftransform();</p>
+            <p class="Code">}</p>
+            <p>この基本的な頂点プログラムは、テクスチャ座標を渡し、頂点に変換を適用して画面上の正しい位置に配置します。<code>gl_TexCoord[0]</code>は、頂点プログラムからフラグメントシェーダのプログラムにデータを渡すvarying変数です。</p>
+            <p>フラグメントシェーダ（<code>examples/doc/shaders</code>にある<code>LUTShaderFrag.txt</code>）には、次のコードが含まれています。</p>
+            <p class="Code">uniform sampler2D _IDL_ImageTexture;</p>
+            <p class="Code">uniform sampler1D lut;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void)</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">float i = texture2D(_IDL_ImageTexture, gl_TexCoord[0].xy).r;</p>
+            <p class="Code_Indented">gl_FragColor = texture1D(lut, i);</p>
+            <p class="Code">}</p>
+            <p>ルックアップはフラグメントシェーダで行われます。IDLのアプリケーションでSetUniformVariableを使って定義したuniform変数lutには、（GLSLの型sampler1Dの）1次元のテクスチャのルックアップテーブルが入っています。前に説明したように、LUTは</p>
+            <p>効率のためにテクスチャマップに読み込まれます。</p>
+            <p><code>_IDL_ImageTexture</code>変数は、（GLSLの型sampler2Dの）2次元の基本画像にアクセスするための予約されたuniform変数です。シェーダオブジェクトをIDLgrImageオブジェクトに関連付け、IDLのアプリケーションでSetUniformVariableを使ってuniform変数を定義しない場合、基本画像のオブジェクト（矩形にテクスチャマッピングした画像）は、<code>_IDL_ImageTexture</code>という名前の予約されたuniform変数に格納されます。基本画像は、シェーダを関連付けたIDLgrImageです。シェーダを複数の画像に関連付けた場合、基本画像は現在シェーディングしている画像です。基本画像以外の画像は、SetUniformVariableを使ってシェーダのプログラムに渡す画像です。</p>
+            <p>画像の描画には複数のテクスチャ（<code>_IDL_ImageTexture</code>の基本画像のテクスチャとLUTのテクスチャ）を使うので、これはマルチテクスチャリングと呼ばれます。</p>
+            <p>GLSLの<code> texture2D</code>プロシージャの呼び出しは、現在のテクスチャ座標のテクセルを読み込みます。このプロシージャは、通常、（赤、緑、青、アルファの値を含む）4つの要素の浮動小数点のベクトルを返します。しかし、グレースケールの画像では赤、緑、青の値が同じなので、末尾に<i>.r</i>を付けて赤のチャンネルだけを残し、浮動小数点の<i> i</i>に代入します。</p>
+            <p>GLSLの<code>texture1D</code>プロシージャは、<i> lut</i>と<i> i</i>（どのテクセルをサンプリングするかを指示するテクスチャ座標）の2つのパラメータを取ります。この値の範囲は、通常0.0～1.0です（0.0が最初のテクセル、1.0が最後のテクセル）。画像から<i> i</i>に読み込んだ値の範囲も通常0.0～1.0なので、これをそのままテクスチャ座標として使ってルックアップできます。</p>
+            <p>CPUでルックアップを行う場合は、ピクセルの値をインデックスとして使って、LUTの配列に直接アクセスします。ピクセルの値0はLUTの最初のエントリに、ピクセルの値255は最後のエントリに対応します。</p>
+            <p>しかし、シェーダのプログラムでテクスチャ座標によるルックアップができるのは、ピクセルがフラグメントシェーダに届く前に、OpenGLによって浮動小数点に変換されるためです。8ビットのグレースケールの画像の場合、範囲は0.0～1.0です。つまり、値0のピクセルは0.0に、255は1.0になります。GPUでテクスチャ座標によるルックアップを行う場合、texture1Dプロシージャは変換したピクセルの値を使ってルックアップします。ピクセルの値0はLUTの最初のエントリに、（255から変換した）ピクセルの値1.0は最後のエントリに対応します。</p>
+            <h2>LUTのシェーダのプログラムのシェーダオブジェクトへの割り当て</h2>
+            <p>必要なときにグラフィックスカードがプログラムのコードを使えるように、シェーダオブジェクトにコードを渡す必要があります。そのためには、シェーダオブジェクトのVERTEX_PROGRAM_FILEプロパティとFRAGMENT_PROGRAM_FILEプロパティを使って、外部のシェーダのプログラムの構成要素をシェーダオブジェクトに関連付けます。</p>
+            <p>次のコードを、Init関数の最後に追加します。</p>
+            <p class="Code">vertexFile=filepath('LUTShaderVert.txt', $</p>
+            <p class="Code_Indented">SUBDIRECTORY=['examples','doc', 'shaders'])</p>
+            <p class="Code">fragmentFile=filepath('LUTShaderFrag.txt', $</p>
+            <p class="Code_Indented">SUBDIRECTORY=['examples','doc', 'shaders'])</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">self-&gt;IDLgrShader::SetProperty, $</p>
+            <p class="Code_Indented">VERTEX_PROGRAM_FILENAME=vertexFile, $</p>
+            <p class="Code_Indented">FRAGMENT_PROGRAM_FILENAME=fragmentFile</p>
+            <p>これで、画像を表示するコードをプログラムに簡単に追加して、LUTのシェーダを試せます。IDLの定義済みのカラーテーブルの1つを適用した結果を、次の図に示します。</p>
+            <p>
+                <img src="../../../img/0230203542ed586b.png" alt="">
+            </p>
+            <h2>LUTのシェーダのソフトウェアによる代替</h2>
+            <p>次のコードは、LUTのルックアップを行います。シェーダのハードウェアのサポートが十分でない場合や、初期化時にFORCE_FILTERキーワードを設定した場合、カラーテーブルの変更は、シェーダのプログラムではなく次のコードによって行われます。パフォーマンスはかなり低下するでしょう。</p>
+            <p class="Code">Function shader_lut_doc::Filter, Image</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Allocate return array of same dimension and type.</p>
+            <p class="Code">sz = SIZE(Image)</p>
+            <p class="Code">newImage = FLTARR(sz[1:3], /NOZERO)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Get the LUT uniform variable.</p>
+            <p class="Code">self-&gt;GetUniformVariable, 'lut', oLUT</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Read the LUT data from the 1-D image.</p>
+            <p class="Code">oLUT-&gt;GetProperty, DATA=lut</p>
+            <p class="Code_Indented">FOR y=0, sz[3]-1 DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;FOR x=0, sz[2]-1 DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Read from the image.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;idr = Image[0,x,y]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Convert from 0.0-1.0 back to 0-255.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;idr *= 255</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;; Get the number of image channels.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;szlut = SIZE(lut)</p>
+            <p class="Code_Indented">&nbsp;&nbsp;IF szlut[0] EQ 1 THEN BEGIN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;; Greyscale LUT, only 1 channel.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;grey = lut[idr]</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;fgrey = FLOAT(grey) / 255.0</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[0,x,y] = fgrey</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[1,x,y] = fgrey</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[2,x,y] = fgrey</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[3,x,y] = 1.0</p>
+            <p class="Code_Indented">&nbsp;&nbsp;ENDIF ELSE BEGIN</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;;; RGB LUT.</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;rgb = lut[*, idr]</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;frgb = FLOAT(rgb) / 255.0</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[0:2,x,y] = frgb</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;&nbsp;newImage[3,x,y] = 1.0</p>
+            <p class="Code_Indented">&nbsp;&nbsp;ENDELSE</p>
+            <p class="Code">&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">RETURN, newImage</p>
+            <p class="Code">END</p>
+            <p>IDLは、常にRGBAの浮動小数点のピクセルインターリーブの形式で画像をFilterメソッドに渡すので、多くの入力データの組み合わせを気にする必要はありません。また、IDLはこの関数が返すデータを[0.0, 1.0]の範囲に制限し、表示デバイスに合った正しいピクセルの範囲（通常は[0, 255]）にスケーリングします。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>uniform変数は、ある意味でIDLgrShaderスーパークラスの自由形式のプロパティです。Filterメソッドの中で、lutのテクスチャマップをuniform変数から取得すると、ハードウェアのシェーダが取得するのと同じ場所なので、一貫性が保たれます。これにより、混乱の可能性が減ります。</p>
+            <p>これで、データをIDLgrImageオブジェクトに読み込み、<code> shader_lut_doc</code>オブジェクトのインスタンスを作成し、IDLgrImageのSHADERプロパティにシェーダのオブジェクト参照を設定してLUTを画像オブジェクトに関連付ける、簡単な表示プログラムを書いて、作業を試せます。また、シェーダのハードウェアがある場合でもフィルタの代替が実行されるように、クラスの初期化時にFORCE_FILTERプロパティを設定する必要があります。</p>
+            <p class="Code">oLUTshader = OBJ_NEW('shader_lut_doc', /FORCE_FILTER)</p>
+            <p>&nbsp;</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HardwareShaderProgramLUT.html">https://www.nv5geospatialsoftware.com/docs/HardwareShaderProgramLUT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HardwareShaderProgramLUT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

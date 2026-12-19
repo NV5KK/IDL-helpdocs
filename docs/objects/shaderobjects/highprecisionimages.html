@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高精度の画像 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/HighPrecisionImages.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HighPrecisionImages.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>高精度の画像</h1>
+            <p>古いグラフィックスカードとモニタで表示できる色深度は、最大でチャンネルあたり8ビットでした。その場合、チャンネルあたり8ビットを超える高精度の画像は、表示のために8ビットに変換する必要があります。これはIDLの<a href="../../../ref/bytscl.html">BYTSCL</a>関数を使って行い、CPUの処理能力に制限されていました。現在では、この変換をGPUで行えます。完全な精度の画像をビデオカードのメモリに一度渡すと、描画するときに変換されます。</p>
+            <p>詳しい情報と例のコードについては、<a href="highprecisionimagesexamples.html">高精度の画像の扱いの例</a>を参照してください。</p>
+            <h2>OpenGLでの画像データからテクスチャデータへの変換</h2>
+            <p>シェーダのプログラムを書く前に、OpenGLが高精度の画像をテクスチャマップに変換する方法を理解することが重要です。どの形式をサポートするかは、最終的にはグラフィックスカードのベンダが決めます。<a href="../../../class/idlgrimage.html">IDLgrImage</a>のINTERNAL_DATA_TYPEプロパティを使って、テクスチャを格納する形式をOpenGLに指示します。次の表は、OpenGLの型とINTERNAL_DATA_TYPEプロパティの値の関係を示しています。</p>
+            <p>
+                <img src="../../../img/629b9c48601c6540.png" alt="">
+            </p>
+            <p>IDLgrImageは、BYTE、UINT、INT、FLOATの型のデータを受け付けます。テクスチャマップを作成すると、IDLgrImageのデータは、INTERNAL_DATA_TYPEで指定した型に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>画像データが浮動小数点の場合は、gl_FragColorに書き込む前にフラグメントシェーダで0.0～1.0の範囲にスケーリングするか、IDLgrImageに設定する前に0.0～1.0の範囲にスケーリングする必要があります。</p>
+            <p>INTERNAL_DATA_TYPEを浮動小数点（INTERNAL_DATA_TYPEが2または3）に設定した場合、OpenGLは画像データを次のように変換します。ここで、<i>c</i>は変換する色の成分です。</p>
+            <p>
+                <img src="../../../img/10131e4ee9a45464.png" alt="">
+            </p>
+            <p>INTERNAL_DATA_TYPEが1（8ビットの符号なしバイト）の場合、画像データは符号なしバイトにスケーリングされます。これは、型の範囲全体（例えば0～65535）から符号なしバイト（0～255）への線形の<a href="../../../ref/bytscl.html">BYTSCL</a>と同じです。</p>
+            <p>注</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>デフォルトのINTERNAL_DATA_TYPEの0では、画像データを拡大縮小せずにバイトに変換して、以前のバージョンとの互換性を保ちます。</p>
+            <p>変換時のデータの損失を避けるには、画像データを保持するのに十分な精度を持つ内部のデータ型を選びます。例えば、0～65535の範囲全体を使う16ビットのUINTの画像で、INTERNAL_DATA_TYPEを2（16ビットの浮動小数点）に設定した場合、画像は0.0～1.0の範囲に変換されますが、（16ビットの浮動小数点の仮数部は10ビットしかないため）精度が一部失われます。より高い精度が必要な場合は、INTERNAL_DATA_TYPEを3（32ビットの浮動小数点）に設定します。ただし、カードによっては、精度を上げるとパフォーマンスが低下することがあり、32ビットの浮動小数点を要求すると、必ずより多くのメモリが必要になります。</p>
+            <p>画像をテクスチャマップに変換すると、シェーダでサンプリングできます。GLSLのプロシージャ<code>texture2D</code>は、サンプリングしたテクセルを浮動小数点（0.0〜1.0）で返します。そのため、INTERNAL_DATA_TYPEが1（符号なしバイト）の場合、テクセルは返される前に、<i>c</i>/(2<sup>8</sup> - 1)を使って浮動小数点に変換されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HighPrecisionImages.html">https://www.nv5geospatialsoftware.com/docs/HighPrecisionImages.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HighPrecisionImages.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高精度の画像の扱いの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/HighPrecisionImagesExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/HighPrecisionImagesExamples.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>高精度の画像の扱いの例</h1>
+            <p>次の例は、<a href="../../../class/idlgrimage.html">IDLgrImage</a>のINTERNAL_DATA_TYPEプロパティの設定方法と、それを支えるフラグメントシェーダのコードを含め、さまざまな種類の画像データを読み込むための指針を示しています。ただし、IDLのディストリビューションのサイズの制限のため、高精度の画像は含まれていません。動作する例を作成するには、自分のデータを使う必要があります。次の節を参照してください。</p>
+            <ul>
+                <li><a href="#16Bit">16ビットのUINTの画像の表示</a></li>
+                <li><a href="#11BitUINT">11ビットのUINTの画像の表示</a></li>
+                <li><a href="#11BitContrast">コントラストを調整した11ビットのUINTの画像の表示</a></li>
+            </ul>
+            <h2><a name="16Bit"></a>16ビットのUINTの画像の表示</h2>
+            <p>この例の入力画像（uiImageData）は、0～65535の範囲全体を使う16ビットの符号なし整数のグレースケールの画像です。目標は、線形のバイトスケールを使って範囲全体を表示することです。従来は、データをIDLgrImageオブジェクトに読み込む前に、IDLのBYTSCL関数を使っていました。</p>
+            <p class="Code">ScaledImData = BYTSCL(uiImageData, MIN=0, MAX=65535)</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', ScaledImData, /GREYSCALE)</p>
+            <p>GPUで拡大縮小を行うには、拡大縮小していない画像データをIDLgrImageに読み込み、INTERNAL_DATA_TYPEを3（32ビットの浮動小数点）に設定します。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">&nbsp;&nbsp;INTERNAL_DATA_TYPE=3, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは非常に簡単です。ここで、予約されたuniform変数<code> _IDL_ImageTexture</code>は、IDLの基本画像を表します。</p>
+            <p class="Code">uniform sampler2D _IDL_ImageTexture;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void)</p>
+            <p class="Code">{</p>
+            <p class="Code">gl_FragColor = texture2D(_IDL_ImageTexture, gl_TexCoord[0].xy);</p>
+            <p class="Code">}</p>
+            <p>texture2Dでテクセルを読み込み、<code>gl_FragColor</code>に設定しているだけです。OpenGLが処理するので、バイトへの明示的な変換がないことに気づくでしょう。gl_FragColorに書き込む値は、GLSLの型vec4（RGBAの4つの浮動小数点の値）です。OpenGLは、各浮動小数点の値を0.0～1.0の範囲に制限し、0.0を0に、1.0を255に対応させて符号なしバイトに変換します。そのため、<code>_IDL_ImageTexture</code>からテクセルの値を読み込んで、<code>gl_FragColor</code>に設定するだけで済みます。</p>
+            <h2><a name="11BitUINT"></a>11ビットのUINTの画像の表示</h2>
+            <p>11ビットの符号なし整数の画像は、通常、16ビットのUINTの配列に格納されますが、使われる値は2048（2<sup>11</sup>）個だけです。この例では、最小値は0、最大値は2047です。従来は、次のようにしてバイトに変換していました。</p>
+            <p class="Code">ScaledImData = BYTSCL(uiImageData, MIN=0, MAX=2047)</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', ScaledImData, /GREYSCALE)</p>
+            <p>GPUで拡大縮小するには、ここでも元のデータで画像を読み込みます。今回は、11ビットの符号なし整数のデータを精度を失わずに保持できるので、INTERNAL_DATA_TYPEを2（16ビットの浮動小数点）にできます。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">&nbsp;&nbsp;INTERNAL_DATA_TYPE=2, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは次のようになります。ここで、_IDL_ImageTextureはIDLの基本画像を表します。</p>
+            <p class="Code">uniform sampler2D _IDL_ImageTexture;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void)</p>
+            <p class="Code">{</p>
+            <p class="Code">gl_FragColor = texture2D(_IDL_ImageTexture, $</p>
+            <p class="Code">&nbsp;&nbsp;gl_TexCoord[0].xy) *(65535.0 / 2047.0);</p>
+            <p class="Code">}</p>
+            <p>この11ビットの例と前の16ビットの例の唯一の違いは、各テクセルのスケーリングです。16ビットのUINTの画像を浮動小数点に変換するときは、65535が1.0に対応するように、式c/(2<sup>16</sup> - 1)が使われます。しかし、11ビットの画像の最大値は2047で、浮動小数点に変換すると0.031235になります。バイトへの変換時に2047（画像の最大値）を255（最大の強度）に対応させたい場合は、<code> gl_FragColor</code>に代入する前に、これを1.0にスケーリングする必要があります。（<code>gl_FragColor</code>の値1.0は255に対応することを思い出してください。）</p>
+            <p>バイトスケールの機能全体をGPUで実装し、入力の最小値と最大値の範囲をuniform変数として渡して、ユーザが対話的に指定できるようにすることもできます。GPUで行うと、画像データを一度読み込むだけで済み、バイトスケールのパラメータはuniform変数を変更して変えられるので、パフォーマンスの面で有利です。詳しくは、<a href="../../../class/idlgrshaderbytscl.html">IDLgrShaderBytscl</a>を参照してください。</p>
+            <h2><a name="11BitContrast"></a>コントラストを調整した11ビットのUINTの画像の表示</h2>
+            <p>前の例では、11ビットのデータに線形のスケーリングを適用して、表示用に8ビットに変換しました。表示デバイス（モニタ、LCD、プロジェクタなど）の非線形の応答を補正するコントラストの調整を行うために、8ビットに変換するときに非線形の関数を適用すると便利なことがあります。</p>
+            <p>11ビットの画像の場合は、各エントリが8ビットの値を持つ2048エントリのLUTを使って実現できます。これは11ビット入力、8ビット出力のLUTと呼ばれることもあり、11ビットの値でLUTを参照して8ビットの値を返します。</p>
+            <p>これは、GPUで比較的簡単に実装できます。まず、2048個のエントリを持つコントラスト強調のLUTを作成し、テクスチャマップとしてシェーダに渡すIDLgrImageに読み込みます（詳しくは、<a href="applylutshaders.html">シェーダを使ったルックアップテーブルの適用</a>を参照）。</p>
+            <p class="Code">x = 2*!PI/256 * FINDGEN(256) ;; 0 to 2 pi</p>
+            <p class="Code">lut = BYTE(BINDGEN(256) - SIN(x)*30)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Stretch to 2048 entry LUT.</p>
+            <p class="Code">lut = CONGRID(lut, 2048)</p>
+            <p class="Code">oLUT = OBJ_NEW('IDLgrImage', lut, /IMAGE_1D, /GREYSCALE)</p>
+            <p class="Code">oShader-&gt;SetUniformVariable, 'lut', oLUT</p>
+            <p>画像は前と同じように作成します。</p>
+            <p class="Code">oImage = OBJ_NEW('IDLgrImage', uiImageData, $</p>
+            <p class="Code">&nbsp;&nbsp;INTERNAL_DATA_TYPE=2, /GREYSCALE, SHADER=oShader)</p>
+            <p>フラグメントシェーダは次のようになります。ここで、<code>_IDL_ImageTexture</code>はIDLの基本画像を表し、<i> lut</i>はルックアップテーブルです。</p>
+            <p class="Code">uniform sampler2D _IDL_ImageTexture;</p>
+            <p class="Code">uniform sampler1D lut;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void main(void)</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">float i = texture2D(_IDL_ImageTexture, $</p>
+            <p class="Code_Indented">&nbsp;&nbsp;gl_TexCoord[0].xy).r * (65535.0/2048.0);</p>
+            <p class="Code_Indented">gl_FragColor = texture1D(lut, i);</p>
+            <p class="Code">}</p>
+            <p>テクセルの値は、LUTのインデックスとして使う前にスケーリングされます。次の図は、11ビットから8ビットへのLUTのインデックスの付け方を示しています。入力データの範囲のごく一部（使える0～65535のうち0～2047）だけが使われます。最大値は2047（浮動小数点に変換すると0.0312）なので、これがLUTの最上位のエントリを指す必要があります。そのため、32.015を掛けて1.0にスケーリングします。これで、画像の値の範囲（0～2047）が、LUTのエントリの範囲全体を指すようになります。</p>
+            <p>
+                <img src="../../../img/0e0a6d4e217c331d.png" alt="">
+            </p>
+            <p>これはCPUでも行えますが、GPUで行うほうがはるかに効率的です。画像データを一度読み込むだけで済み、LUTを保持する<a href="../../../class/idlgrimage.html">IDLgrImage</a>のデータを変更して、表示の補正曲線を変えられるためです。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/HighPrecisionImagesExamples.html">https://www.nv5geospatialsoftware.com/docs/HighPrecisionImagesExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/HighPrecisionImagesExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

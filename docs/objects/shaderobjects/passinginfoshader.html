@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シェーダのプログラムへの情報の受け渡し | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/PassingInfoShader.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/PassingInfoShader.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>シェーダのプログラムへの情報の受け渡し</h1>
+            <p>シェーダによって処理能力が上がるので、オブジェクトのパラメータが変わったときに表示をすばやく更新できます。この一方向の通信では、色の更新などのオブジェクトのパラメータだけでなく、OpenGLに相当するものがない時間などのほかの変数も渡せます。パラメータの更新によってカラーバッファや深度バッファが変わりますが、呼び出し元のアプリケーションには何も出力が返されません。</p>
+            <p>シェーダのプログラムと通信する主な方法は、「uniform変数」と「attribute変数」を使う2つです。IDLは、関連付けた<a href="../../../class/idlgrshader.html">IDLgrShader</a>オブジェクトを持つグラフィックスオブジェクトを含むシーンをアプリケーションが描画するときに、シェーダのプログラムを起動します。IDLは、SetUniformVariableメソッドとSetVertexAttributeDataメソッドで設定したuniform変数や頂点属性データを、シェーダのプログラムに渡します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのほとんどの変数名とは異なり、uniform変数とattribute変数の名前は大文字と小文字を区別します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>シェーダのプログラムのサポートが十分でない場合、IDLはシェーダオブジェクトがないものとしてシーンを描画します。</p>
+            <h2>uniform変数</h2>
+            <p>uniform変数には、あまり変わらない少量のデータが入ります。<a href="../../../class/idlgrshader.html">IDLgrShader</a>オブジェクトのGetUniformVariableメソッドとSetUniformVariableメソッドを使って、名前付きのuniform変数を取得したり、シェーダのプログラムに渡したりします。</p>
+            <h3>予約されたuniform変数</h3>
+            <p>IDLgrShader、またはIDLgrShaderのサブクラスのオブジェクトを、画像、サーフェス、多角形のオブジェクトに関連付けると、IDLはいくつかの予約されたuniform変数を設定します。予約されたuniform変数の名前は、すべて「_IDL_」で始まります。</p>
+            <ul>
+                <li>_IDL_ImageStep: このuniform変数は、GLSLの型vec2です。値[1/width, 1/height]が入っています。これらの値は、畳み込みのカーネルの計算のために隣接するテクセルを見つける必要がある畳み込みのフィルタに役立ち、<a href="../../../class/idlgrshaderconvol3.html">IDLgrShaderConvol3</a>で使われます。このuniform変数は、シェーダを<a href="../../../class/idlgrimage.html">IDLgrImage</a>に関連付けた場合にだけ設定されます。</li>
+                <li>_IDL_ImageTexture: このuniform変数は、GLSLの型sampler2Dです。シェーダをIDLgrImageに関連付けると、この変数にはIDLgrImageオブジェクトに関連付けられたテクスチャマップのデータが入ります。<a href="../../../class/idlgrpolygon.html">IDLgrPolygon</a>や<a href="../../../class/idlgrsurface.html">IDLgrSurface</a>に関連付けたシェーダでは、TEXTURE_MAPプロパティを使って設定した画像データです。シェーダのプログラムでは、GLSLのtexture2D関数を使ってテクスチャのデータにアクセスします。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLは、<a href="../../../class/idlgrimage.html">IDLgrImage</a>オブジェクトの描画に使うテクスチャの格納に、常にOpenGLのテクスチャユニット0を使います。また、IDLgrPolygonとIDLgrSurfaceのTEXTURE_MAPプロパティに関連付けたテクスチャにも、テクスチャユニット0を使います。シェーダのプログラムでsampler2Dのuniform変数を定義し、IDLのアプリケーションでSetUniformVariableメソッドを使って初期化しない場合、OpenGLはそのsampler2Dのuniform変数をテクスチャユニット0に関連付けます。この自動の関連付けにより、GLSLのサンプラが正しいテクスチャを参照するので、正しく動作します。この機能は、外部のシェーダのプログラムを使う場合に役立つことがあります。例えば、ある種の画像のフィルタ処理を行うシェーダのプログラムをインターネットから入手した場合、そのプログラムはおそらくimageのような名前のsampler2Dのuniform変数を定義しています。IDLとOpenGLがIDLgrImageのデータをsampler2Dのuniform変数に正しく関連付けるので、シェーダのプログラムを変更せずに使え、IDLのコードでimageというuniform変数を設定する必要もありません。ただし、上で説明したように、IDLの予約されたuniform変数_IDL_ImageTextureを使って、シェーダのプログラムがIDLのテクスチャを使っていることを明示すると、よい書き方になり、コード自体が説明になります。</p>
+            <p>データはこれらのuniform変数に自動的に関連付けられ、シェーダのプログラムで使えるようになりますが、シェーダのプログラムの中からデータにアクセスするには、やはりシェーダのプログラムでuniform変数を定義する必要があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>サーフェスや多角形に複数のテクスチャを重ねる場合、予約されたuniform変数と独自のuniform変数の管理方法については、「Uniform Variables and Multi-Texture Shaders」を参照してください。</p>
+            <h2>attribute変数</h2>
+            <p>attribute変数には、頂点シェーダのプログラムに渡す頂点ごとのデータが入ります。この種のデータは頻繁に（多くの場合、頂点ごとに）変わります。オブジェクトの頂点を変更すると、シーンの中の動きを表示できます。例えば、頂点ごとの速度のベクトルを含むattribute変数に、時間の値を含むuniform変数を掛けると、各頂点のオフセットの位置が生成されます。この頂点プログラムを時間の値を増やしながら繰り返し実行すると、各頂点が独自の移動方向を表す速度のベクトルを持つ一連の頂点の動きをシミュレートできます。このような頂点プログラムを使って、移動する粒子の経路を可視化できます。</p>
+            <p>グラフィックスオブジェクトのGetVertexAttributeDataメソッドとSetVertexAttributeDataメソッドを使って、名前付きのattribute変数を取得したり、シェーダのプログラムに渡したりします（頂点データはオブジェクトの頂点と密接に関係するので、シェーダオブジェクトのメソッドではありません）。例については、「Vertex Shaders」を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>GLSLのプログラムの中では、varying変数が頂点シェーダからフラグメントシェーダにデータを渡します。これらの変数は各頂点で定義され、グラフィックスオブジェクト全体で補間されて、各フラグメントで透視補正された値になります。この種の変数には、IDLから直接アクセスすることはできません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/PassingInfoShader.html">https://www.nv5geospatialsoftware.com/docs/PassingInfoShader.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/PassingInfoShader.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

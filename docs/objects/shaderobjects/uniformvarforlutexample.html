@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUTの例のuniform変数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Objects/ShaderObjects/UniformVarForLUTExample.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/UniformVarForLUTExample.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>LUTの例のuniform変数</h1>
+            <p>この例では、lutという名前のuniform変数に、256個の要素のカラーテーブルの値の配列が入っています。これは、強調したグレースケールのカラーテーブルのような独自のLUTでも、IDLの定義済みのLUTの1つでもかまいません。</p>
+            <p>次のコードは、線形のランプではなく曲線で定義した、暗い部分をより暗く、明るい部分をより明るくするグレースケールのLUTを作成します。256個のエントリのLUTは、1次元の画像（IMAGE_1Dプロパティを設定したIDLgrImageオブジェクト）に読み込むことに注意してください。このIDLgrImageは、シェーダで使うために、自動的にテクスチャマップに変換されます。シェーダがLUTを含むテクスチャマップにアクセスできるように、uniform変数の名前と値（画像オブジェクト）を指定してSetUniformVariableを呼び出します。</p>
+            <p class="Code">; Create enhanced grayscale LUT and store in 1-D IDLgrImage.</p>
+            <p class="Code">x = 2*!PI/256 * FINDGEN(256) ;; 0 to 2 pi</p>
+            <p class="Code">lut = BYTE(BINDGEN(256) - SIN(x)*30) ;; Create 256 entry</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">oLUT = OBJ_NEW('IDLgrImage', lut, /IMAGE_1D)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Store LUT in uniform variable named lut.</p>
+            <p class="Code">self-&gt;SetUniformVariable, 'lut', oLUT</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのほとんどの変数名とは異なり、uniform変数の名前は大文字と小文字を区別します。</p>
+            <p>LUTをuniform変数の配列ではなくテクスチャマップに読み込むのは、テクスチャに入っているほうがLUTの読み込みとインデックスによる参照が効率的なためです。また、LUTがテクスチャマップに入っていれば、状況によっては、バイリニアのフィルタリングを使ってLUTの値の間を補間できます。</p>
+            <p>テクスチャマップを使うことの副作用は、テクスチャの最大サイズ（IDLgrWindow::GetDeviceInfoのMAX_TEXTURE_DIMENSIONS）に制限されることです。現在のほとんどのハードウェアでは、これは4096×4096ピクセルなので、LUTがこれより大きい場合は、この制限を回避する必要があります（2次元のテクスチャマップを使うのが1つの解決策です）。また、テクスチャマップのサイズは2のべき乗（128、256、512、1024など）である必要があるので、次に大きい2のべき乗にスケーリングされないように、LUTのサイズを2のべき乗にしてください。</p>
+            <p>パレットを使う画像を表示したり、グレースケールの画像に色を付けたりするには、グレースケールのLUTではなく、RGBのLUTを1次元のIDLgrImageに読み込みます。シェーダのコードはまったく同じです。（shader_lut_doc__define.proプログラムでは、強調したグレースケールか、IDLの定義済みのカラーテーブルのいずれかを適用できます。）</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/UniformVarForLUTExample.html">https://www.nv5geospatialsoftware.com/docs/UniformVarForLUTExample.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/UniformVarForLUTExample.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

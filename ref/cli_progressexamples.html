@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI_Progressの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/C/CLI_ProgressExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CLI_ProgressExamples.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="ObjClass">CLI_Progressの例</h1>
+            <p>次の例は、<a href="cli_progress.html">CLI_Progress</a>のバーの使い方を示しています。</p>
+            <h2 class="API">簡単な進行状況バー</h2>
+            <p>デフォルトのプロパティを使って、進行状況バーを開始し、更新し、終了します。</p>
+            <p class="Code">cli_progress.initialize</p>
+            <p class="Code">for i = 0, 100 do begin</p>
+            <p class="Code_Indented">wait, 0.02 &amp; $ ; your code here</p>
+            <p class="Code_Indented">cli_progress.update, i</p>
+            <p class="Code">endfor</p>
+            <p>IDLのコンソールまたはターミナルに進行状況バーが表示され、100%まで埋まります。</p>
+            <p class="Code">100% [########################################]</p>
+            <h2 class="API">プロパティの設定と使用</h2>
+            <p>プロパティは、<a href="cli_progress.html#Initialize">CLI_Progress.Initialize</a>のキーワードを使うか、ドット（.）演算子を使うかの、2つの方法のいずれかで設定します。次に例を示します。</p>
+            <p class="Code">pro cli_example</p>
+            <p class="Code_Indented">LengthOfLoop = 1000</p>
+            <p class="Code_Indented">; Using Initialize to set Properties</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, width = 10, maximum = LengthOfLoop</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">for i = 0, LengthOfLoop do begin</p>
+            <p class="Code_Indented2">; Using the dot operator to set a property</p>
+            <p class="Code_Indented2">if i eq LengthOfLoop then begin</p>
+            <p class="Code_Indented3">CLI_Progress.complete_char = "X"</p>
+            <p class="Code_Indented2">endif</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented2">wait, 0.002 ; your code here</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code">end</p>
+            <p>IDLのコンソールまたはターミナルに幅10の進行状況バーが表示され、100%まで埋まります。</p>
+            <p>100%に達すると、すべての文字がXに変わります</p>
+            <p class="Code">100.0% [XXXXXXXXXX]</p>
+            <h2 class="API">ピンポンバーの使用</h2>
+            <p>ピンポンバーは、COMPLETE_CHARの文字列を読み込みのバーの長さに沿って往復させる、マーキー型のローダです。次に例を示します。</p>
+            <p class="Code">CLI_Progress.Initialize, ping_pong = !true, complete_char = "&lt;IDL&gt;"</p>
+            <p class="Code">for i = 0,114 do begin </p>
+            <p class="Code_Indented">CLI_Progress.Update</p>
+            <p class="Code_Indented">wait, 0.02</p>
+            <p class="Code">endfor</p>
+            <p>&lt;IDL&gt;という語が往復します。</p>
+            <p class="Code">[-----------------------------------&lt;IDL&gt;-----]</p>
+            <p>&nbsp;</p>
+            <p>次の例では、ピンポンのテキストが右から左に戻るときに向きを反転させます。</p>
+            <p class="Code">CLI_Progress.Initialize, ping_pong = !true, complete_char = "--+"</p>
+            <p class="Code">cli_Progress.reverse = !true</p>
+            <p class="Code">cli_Progress.incomplete_char = "."</p>
+            <p class="Code">for i = 0,114 do begin</p>
+            <p class="Code_Indented">CLI_Progress.Update</p>
+            <p class="Code_Indented">wait, 0.02</p>
+            <p class="Code">endfor</p>
+            <p>IDLの出力:</p>
+            <p class="Code">[...................................--+.....]</p>
+            <p>&nbsp;</p>
+            <p>通常、ピンポンバーには最大値がないので、パーセントを表示しません。しかし、最大値を追加すれば、パーセントを表示できます。</p>
+            <p class="Code">CLI_Progress.Initialize, ping_pong = !true, complete_char = "&lt;IDL&gt;", maximum = 114, /percent</p>
+            <p class="Code">for i = 0,114 do begin</p>
+            <p class="Code_Indented">CLI_Progress.Update</p>
+            <p class="Code_Indented">wait, 0.02</p>
+            <p class="Code">endfor</p>
+            <p>IDLの出力:</p>
+            <p class="Code">100.0% [----------------------------------&lt;IDL&gt;------]</p>
+            <h2 class="API">途中での終了とメッセージの出力</h2>
+            <p>通常、CLI_Progressは進行状況バーを出力するためにカーソルを確保します。途中でメッセージを表示したい場合や、完了する前に進行状況バーを中止したい場合は、<a href="cli_progress.html#Erase">CLI_Progress::Erase</a>メソッドや<a href="cli_progress.html#NewLine">CLI_Progress::Newline</a>メソッドを使います。</p>
+            <p>&nbsp;</p>
+            <p>コンソールをデフォルトの構成に戻したいだけの場合は、<a href="cli_progress.html#NewLine">CLI_Progress::Newline</a>を使います。</p>
+            <p class="Code">pro cli_example_newline</p>
+            <p class="Code_Indented">LengthOfLoop = 1000</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, width = 10, maximum = LengthOfLoop</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">for i = 0, LengthOfLoop do begin</p>
+            <p class="Code_Indented2">;Here we are going to abandon our progress bar due to an "error"</p>
+            <p class="Code_Indented2">if i eq 500 then begin</p>
+            <p class="Code_Indented3">CLI_Progress.Newline</p>
+            <p class="Code_Indented3">print, "ERROR!"</p>
+            <p class="Code_Indented3">break</p>
+            <p class="Code_Indented2">endif</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented2">wait, 0.002</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code">end</p>
+            <p>幅10の進行状況バーが表示され、49%まで埋まります。次に、IDLが新しい行に「ERROR!」と出力します。</p>
+            <p class="Code">&nbsp;49.9% [####------]</p>
+            <p class="Code">ERROR!</p>
+            <p>&nbsp;</p>
+            <p>進行状況バーを中止せずに、その上に出力したい場合は、<a href="cli_progress.html#Erase">CLI_Progress::Erase</a>を使います。これにより、現在の行が消去され、通常の出力ができるようになります。その後、通常どおりに出力できます。通常の出力が済んだら、<a href="cli_progress.html#Update">CLI_Progress::Update</a>でカーソルを再び確保し、進行状況バーを続けます。</p>
+            <p class="Code">pro cli_example_erase</p>
+            <p class="Code_Indented">LengthOfLoop = 1000</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, width = 10, maximum = LengthOfLoop</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">for i = 0, LengthOfLoop do begin</p>
+            <p class="Code_Indented2">;Here we are going to print a warning</p>
+            <p class="Code_Indented2">if i eq 500 then begin</p>
+            <p class="Code_Indented3">CLI_Progress.Erase</p>
+            <p class="Code_Indented3">print,"WARNING!"</p>
+            <p class="Code_Indented2">endif</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented2">wait,.002</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code">end</p>
+            <p>進行状況バーが49%まで埋まると「warning」が出力され、その後バーが続きます。次のようになります。</p>
+            <p class="Code">WARNING</p>
+            <p class="Code">100.0% [##########]</p>
+            <h2 class="API">FinishとAUTO_FINISH</h2>
+            <p>デフォルトでは、現在の更新のステップがMAXIMUMプロパティの値に等しくなると、CLI_Progressは自動的に終了します。代わりに、この機能を無効にして手動で終了することもできます。次に例を示します。</p>
+            <p class="Code">pro cli_example_finish</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, preset = "retro", auto_finish = !false</p>
+            <p class="Code_Indented">; Here, we will hit 100% multiple times, which would normally cause finish to be called.</p>
+            <p class="Code_Indented">array = [[1:100],1,100,1,100]</p>
+            <p class="Code_Indented">foreach element, array do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update, element</p>
+            <p class="Code_Indented2">wait,.1</p>
+            <p class="Code_Indented">endforeach</p>
+            <p class="Code_Indented">; Instead, we need to manually call Finish</p>
+            <p class="Code_Indented">CLI_Progress.Finish</p>
+            <p class="Code">end</p>
+            <p>進行状況バーが100%まで埋まり、終了する前に、次の表示が</p>
+            <p class="Code">[|] 100% [========================================]</p>
+            <p>また、</p>
+            <p class="Code">[|]   1% [----------------------------------------]</p>
+            <p>交互に点滅します。</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span><a href="cli_progress.html#Finish">CLI_Progress::Finish</a>は、auto_finishが有効なままでも、いつでも呼び出せます。バーはその時点の位置で終了します。</p>
+            <h2 class="API">完了と未完了の文字列での複数の文字の使用</h2>
+            <p>WIDTH、COMPLETE_CHAR、INCOMPLETE_CHARは、互いを考慮しません。これらのいずれかを複数の文字にした場合は、ほかのプロパティもそれに合わせて調整する必要があることがあります。次に例を示します。</p>
+            <p class="Code">pro cli_example_multi</p>
+            <p class="Code_Indented">CLI_Progress.Initialize</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">;These can be done in Initialize but for fun let's change them using dot operators.</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; I want each step of my progress bar to fill using "+-"</p>
+            <p class="Code_Indented">CLI_Progress.complete_char = "+-"</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Because of this each instance of INCOMPLETE_CHAR will be replaced with "+-"</p>
+            <p class="Code_Indented">; So I will need to compensate by using two dots</p>
+            <p class="Code_Indented">CLI_Progress.incomplete_char = ".."</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; I will also have to compensate WIDTH as it just places instances of COMPLETE/INCOMPLETE_CHAR</p>
+            <p class="Code_Indented">; 20 = 40 / 2 (length of our "Char's")</p>
+            <p class="Code_Indented">CLI_Progress.width = 20</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">for i = 0,100 do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update</p>
+            <p class="Code_Indented2">wait,.02</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Same example but set all the properties on the Initialize call.</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, complete_char = "+-", incomplete_char = "..", width = 20</p>
+            <p class="Code_Indented">for i = 0,100 do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update</p>
+            <p class="Code_Indented2">wait,.02</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code">end</p>
+            <p>出力は次のようになります。</p>
+            <p class="Code">100% [+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-]</p>
+            <p class="Code">14% [+-+-....................................]</p>
+            <h2 class="API"><a name="REMAININGEX"></a>REMAININGの使用</h2>
+            <p>REMAININGを使うと、完了までの推定時間を追加できます。</p>
+            <p class="Code">pro cli_example_remaining</p>
+            <p class="Code_Indented">CLI_PROGRESS.INITIALIZE, /REMAINING</p>
+            <p class="Code_Indented">store = []</p>
+            <p class="Code_Indented">for i = 0,100 do begin</p>
+            <p class="Code_Indented2">CLI_PROGRESS.UPDATE</p>
+            <p class="Code_Indented2">wait,.5</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code">end</p>
+            <p>出力は次のようになります。</p>
+            <p class="Code"> 15% [######----------------------------------] 42s Remaining</p>
+            <h2 class="API"><a name="OUTPUTEX"></a>OUTPUTの使用</h2>
+            <p>OUTPUTを使うと、出力を表示する代わりに取得できます。名前付きの変数を渡す必要があります。</p>
+            <p class="Code">pro cli_example_output</p>
+            <p class="Code_Indented">CLI_Progress.Initialize</p>
+            <p class="Code_Indented">store = []</p>
+            <p class="Code_Indented">for i = 0,100 do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update, output = progressOut</p>
+            <p class="Code_Indented2">wait,.02</p>
+            <p class="Code_Indented2">store = [store, progressOut]</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">print,store, /implied</p>
+            <p class="Code">end</p>
+            <h2 class="API">複雑な例</h2>
+            <p>次は、CLI_Progressのバーのツールのいくつかの機能を一度に示す、架空の読み込みの処理です。</p>
+            <p class="Code">pro fakeLoadMapStack</p>
+            <p class="Code_Indented">CLI_Progress.Initialize, maximum = 100, width = 30, complete_char = "=-",incomplete_char = "__", $</p>
+            <p class="Code_Indented2">title = "Loading Modules Please wait...", auto_finish = !false</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">for i=0,100 do begin</p>
+            <p class="Code_Indented2">if i gt 30 then cli_progress.title = "Prepping textures..."</p>
+            <p class="Code_Indented2">cli_Progress.update, i</p>
+            <p class="Code_Indented2">wait,.03</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">CLI_Progress.auto_finish = !True</p>
+            <p class="Code_Indented">CLI_Progress.spinner = 4</p>
+            <p class="Code_Indented">CLI_Progress.title = "Loading to Map"</p>
+            <p class="Code_Indented">for i=0,100 do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">if i eq 70 then begin</p>
+            <p class="Code_Indented3">CLI_Progress.Newline</p>
+            <p class="Code_Indented3">print, "ERROR: MapStack not initialized"</p>
+            <p class="Code_Indented3">print, "Aborting and trying secondary image"</p>
+            <p class="Code_Indented3">print, "Abort successful"</p>
+            <p class="Code_Indented3">wait,.5</p>
+            <p class="Code_Indented3">break</p>
+            <p class="Code_Indented2">endif</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">wait,.03</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">CLI_Progress.initialize, title = "Finalizing", ping_pong = !true, complete_char = "&lt;O&gt;"</p>
+            <p class="Code_Indented">for i=0,300 do begin</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented2">wait,.01</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">CLI_Progress.finish, text = "[SUCCESS]"</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">CLI_Progress.initialize, title = "Resolving and installing", auto_finish = !false</p>
+            <p class="Code_Indented">for i=0,100 do begin</p>
+            <p class="Code_Indented2">wait,.03</p>
+            <p class="Code_Indented2">if i eq 30 then begin</p>
+            <p class="Code_Indented3">CLI_Progress.Erase</p>
+            <p class="Code_Indented3">print, "Warning: Non-Standard MapStack"</p>
+            <p class="Code_Indented3">print, "This might have unintended consequences."</p>
+            <p class="Code_Indented2">endif</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">CLI_Progress.Update, i</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">CLI_Progress.finish, text = "[SUCCESS]"</p>
+            <p class="Code">end</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>9.1</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="cli_progress.html">CLI_Progress</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CLI_ProgressExamples.html">https://www.nv5geospatialsoftware.com/docs/CLI_ProgressExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CLI_ProgressExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

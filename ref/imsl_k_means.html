@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_K_MEANS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_K_MEANS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_K_MEANS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_K_MEANS</h1>
+            <p>IMSL_K_MEANS関数は、<i>K</i>平均法（重心法）のクラスタ分析を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_K_MEANS関数は、Hartigan and Wong (1979)のAlgorithm AS 136の実装です。この関数は、K個のクラスタの平均の初期推定値から始めて、入力行列について、K平均法（重心法）のユークリッド距離によるクラスタを計算します。IMSL_K_MEANS関数では、NaN（非数）で表した欠損値と、重みと度数を使えます。</p>
+            <p><i>p</i> = N_ELEMENTS(x (0, *))を、観測値間のユークリッド距離の計算に使う変数の数とします。<i>K</i>平均法のクラスタ分析の考え方は、クラスタ内の平方和の合計が最小になるように、観測値のクラスタリング（グループ分け）を見つけることです。この場合、各クラスタ内の平方和の合計は、各変数の欠損していないすべての値についての、中心化した平方和の和として計算します。つまり、次のようになります。</p>
+            <p>
+                <img src="../img/61e3de2e12010a7e.jpg" alt="">
+            </p>
+            <p>ここで、ν<sub style="font-style: italic">im </sub>は、行列<i>X</i>での、<i>i</i>番目のクラスタの<i>m</i>番目の観測値の行インデックスを表します。<i>n</i><sub>i </sub>は、グループ<i>i</i>に割り当てた<i>X</i>の行数です。<i>f</i>は観測値の度数、<i>w </i>はその重みを表します。<span style="font-family: Symbol" class="cSymbol">d </span>は、観測値ν<sub style="font-style: italic">im </sub>の<i>j</i>番目の変数が欠損している場合は0、それ以外の場合は<span style="font-family: Symbol" class="cSymbol">d </span>は1です。また、</p>
+            <p>
+                <img src="../img/f4b9686406b3dfa1.jpg" alt="">
+            </p>
+            <p>は、グループ<i>i</i>の変数<i>j</i>について、欠損していない観測値の平均です。この手法では、各観測値を順に処理し、別のクラスタに割り当て直すとクラスタ内の平方和の合計が減る場合は、割り当て直します。詳しくは、Hartigan and Wong (1979)またはHartigan (1975)を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、<a href="imsl_statdata.html">IMSL_STATDATA</a>で取得するFisherのアヤメのデータについて、<i>K</i>平均法のクラスタ分析を行います。アヤメの各品種のクラスタの初期シードには、その品種であることが分かっている観測値を使います。</p>
+            <p class="Code">seeds = MAKE_ARRAY(3,4)</p>
+            <p class="Code">x = IMSL_STATDATA(3)</p>
+            <p class="Code">seeds(0, *) = x(0, 1:4)</p>
+            <p class="Code">seeds(1, *) = x(50, 1:4)</p>
+            <p class="Code">seeds(2, *) = x(100, 1:4)</p>
+            <p class="Code">; Use Columns 1, 2, 3, and 4 of data matrix x, only.</p>
+            <p class="Code">cluster_group = IMSL_K_MEANS(x(*, 1:4), seeds, $</p>
+            <p class="Code_Indented">Means_Cluster = means_cluster, Ssq_Cluster= ssq_cluster, $</p>
+            <p class="Code_Indented">Counts_Cluster = counts_cluster) FORMAT = '(a, 10i4)'</p>
+            <p class="Code">FOR i = 0, 140, 10 DO BEGIN &amp;$</p>
+            <p class="Code_Indented">PRINT, 'observation: ',i + INDGEN(10)+1, $</p>
+            <p class="Code_Indented">FORMAT = format &amp;$</p>
+            <p class="Code_Indented">PRINT, 'cluster: ', cluster_group(i:i+9), $</p>
+            <p class="Code_Indented">FORMAT = format &amp;$</p>
+            <p class="Code_Indented">PRINT &amp;$</p>
+            <p class="Code">END</p>
+            <p class="Code">; Print cluster membership in groups of 10.</p>
+            <p class="Code">observation:&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;3&nbsp;&nbsp;&nbsp;4&nbsp;&nbsp;&nbsp;5&nbsp;&nbsp;&nbsp;6&nbsp;&nbsp;&nbsp;7&nbsp;&nbsp;&nbsp;8&nbsp;&nbsp;&nbsp;9&nbsp;&nbsp;10</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">observation:&nbsp;11&nbsp;&nbsp;12&nbsp;&nbsp;13&nbsp;&nbsp;14&nbsp;&nbsp;15&nbsp;&nbsp;16&nbsp;&nbsp;17&nbsp;&nbsp;18&nbsp;&nbsp;19&nbsp;&nbsp;20</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">observation:&nbsp;21&nbsp;&nbsp;22&nbsp;&nbsp;23&nbsp;&nbsp;24&nbsp;&nbsp;25&nbsp;&nbsp;26&nbsp;&nbsp;27&nbsp;&nbsp;28&nbsp;&nbsp;29&nbsp;&nbsp;30</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">observation:&nbsp;31&nbsp;&nbsp;&nbsp;32&nbsp;&nbsp;33&nbsp;&nbsp;34&nbsp;&nbsp;35&nbsp;&nbsp;36&nbsp;&nbsp;37&nbsp;&nbsp;38&nbsp;&nbsp;39&nbsp;&nbsp;40</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">observation:&nbsp;41&nbsp;&nbsp;&nbsp;42&nbsp;&nbsp;43&nbsp;&nbsp;44&nbsp;&nbsp;45&nbsp;&nbsp;46&nbsp;&nbsp;47&nbsp;&nbsp;48&nbsp;&nbsp;49&nbsp;&nbsp;50</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: 1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;1</p>
+            <p class="Code">observation:&nbsp;51&nbsp;&nbsp;&nbsp;52&nbsp;&nbsp;53&nbsp;&nbsp;54&nbsp;&nbsp;55&nbsp;&nbsp;56&nbsp;&nbsp;57&nbsp;&nbsp;58&nbsp;&nbsp;59&nbsp;&nbsp;60</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">observation:&nbsp;61&nbsp;&nbsp;&nbsp;62&nbsp;&nbsp;63&nbsp;&nbsp;64&nbsp;&nbsp;65&nbsp;&nbsp;66&nbsp;&nbsp;67&nbsp;&nbsp;68&nbsp;&nbsp;69&nbsp;&nbsp;70</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">observation:&nbsp;71&nbsp;&nbsp;&nbsp;72&nbsp;&nbsp;73&nbsp;&nbsp;74&nbsp;&nbsp;75&nbsp;&nbsp;76&nbsp;&nbsp;77&nbsp;&nbsp;78&nbsp;&nbsp;79&nbsp;&nbsp;80</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">observation:&nbsp;81&nbsp;&nbsp;&nbsp;82&nbsp;&nbsp;83&nbsp;&nbsp;84&nbsp;&nbsp;85&nbsp;&nbsp;86&nbsp;&nbsp;87&nbsp;&nbsp;88&nbsp;&nbsp;89&nbsp;&nbsp;90</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">observation:&nbsp;91&nbsp;&nbsp;&nbsp;92&nbsp;&nbsp;93&nbsp;&nbsp;94&nbsp;&nbsp;95&nbsp;&nbsp;96&nbsp;&nbsp;97&nbsp;&nbsp;98&nbsp;&nbsp;99&nbsp;100</p>
+            <p class="Code_Indented">cluster&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2&nbsp;&nbsp;&nbsp;2</p>
+            <p class="Code">PM, [[INDGEN(3) + 1],[means_cluster]], Title = 'Cluster Means:',$</p>
+            <p class="Code_Indented">FORMAT = '(i3, 5x, 4f8.4)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Cluster	Means:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5.0060&nbsp;&nbsp;3.4280&nbsp;&nbsp;1.4620&nbsp;&nbsp;0.2460</p>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5.9016&nbsp;&nbsp;2.7484&nbsp;&nbsp;4.3935&nbsp;&nbsp;1.4339</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6.8500&nbsp;&nbsp;3.0737&nbsp;&nbsp;5.7421&nbsp;&nbsp;2.0711</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, [[INDGEN(3) + 1],[ssq_cluster]], $</p>
+            <p class="Code_Indented">Title = 'Cluster Sums of Squares:', FORMAT = '(i3, 5x, f8.4)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Cluster Sums of Squares:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;15.1510</p>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;39.8210</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;&nbsp;23.8795</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, [[INDGEN(3) + 1],[counts_cluster]], Title = $</p>
+            <p class="Code_Indented">'Number of Observations per Cluster:'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Number of Observations per Cluster:</p>
+            <p class="Code">1&nbsp;&nbsp;&nbsp;&nbsp;50</p>
+            <p class="Code">2&nbsp;&nbsp;&nbsp;&nbsp;62</p>
+            <p class="Code">3&nbsp;&nbsp;&nbsp;&nbsp;38</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_NO_CONVERGENCE: 収束しませんでした。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_K_MEANS(<i>X, Seeds</i> [, COUNTS_CLUSTER=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#MEANS_CLUSTER">MEANS_CLUSTER</a>=<i>variable</i>] [, <a href="#SSQ_CLUSTER">SSQ_CLUSTER</a>=<i>variable</i>] [, <a href="#VAR_COLUMNS">VAR_COLUMNS</a>=<i>array</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>各観測値が属するクラスタを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Seeds</h3>
+            <p>クラスタのシード、つまりクラスタの中心の推定値を格納する2次元配列。<i>i</i>番目のシードの<i>j</i>番目の変数のシード値は、seeds (<i>i, j</i>)に格納します。</p>
+            <h3 class="Argument">X</h3>
+            <p>クラスタリングする観測値を格納する2次元配列。<i>j</i>番目の変数の<i>i</i>番目の観測値のデータ値は、<i>x</i>(<i>i, j</i>)に格納します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="COUNTS_CLUSTER"></a>COUNTS_CLUSTER (optional)</h3>
+            <p>各クラスタの観測値の数の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>行列xの各観測値の度数を格納する1次元配列。デフォルト: (*) = 1</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復回数の最大値。デフォルト: 30</p>
+            <h3 class="Keyword"><a name="MEANS_CLUSTER"></a>MEANS_CLUSTER (optional)</h3>
+            <p>クラスタの平均の2次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SSQ_CLUSTER"></a>SSQ_CLUSTER (optional)</h3>
+            <p>各クラスタ内の平方和の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="VAR_COLUMNS"></a>VAR_COLUMNS (optional)</h3>
+            <p>距離の計算に使う<i>x</i>の列を格納する1次元配列。列の番号は0, 1, 2, ..., N_ELEMENTS(x(0, *))です。デフォルト: VARS_COLUMNS(*) = 0, 1, 2, ..., N_ELEMENTS(x(0, *)) – 1</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>行列<i>x</i>の各観測値の重みを格納する1次元配列。デフォルト: 1</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_statdata.html">IMSL_STATDATA</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_K_MEANS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_K_MEANS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_K_MEANS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

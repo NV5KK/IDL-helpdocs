@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_MULTIREGRESS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_MULTIREGRESS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIREGRESS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_MULTIREGRESS</h1>
+            <p>IMSL_MULTIREGRESS関数は、最小2乗法を使って、切片あり、または切片なしの重回帰モデルをあてはめます。オプションで、回帰モデルの要約統計量も計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>デフォルトでは、重回帰モデルは次のとおりです。</p>
+            <p><i>y</i><sub>i</sub> = β<sub>0</sub> + β<sub>1</sub><i>x</i><sub>i1</sub> + β<sub>2</sub><i>x</i><sub>i2</sub> + ... + β<sub>k</sub><i>x</i><sub>ik</sub> + ε<sub>i</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 0, 2, ..., <i>n</i></p>
+            <p>ここで、<i>y</i><sub>i</sub>の観測値（<i>y</i>で入力）は応答、つまり従属変数の値です。<i>x</i><sub>i1</sub>, <i>x</i><sub>i2</sub>, ..., <i>x</i><sub>ik</sub>（<i>x</i>で入力）は<i>k</i>個の独立変数の設定値です。β<sub>0</sub>, β<sub>1</sub>, ..., β<sub>k</sub>は回帰係数で、その推定値がIMSL_MULTIREGRESSで出力されます。ε<sub>i</sub>は、それぞれ平均0、分散σ<sup>2</sup>の、独立に分布する正規誤差です。ここで、<i>n</i> = (N_ELEMENTS(<i>X</i>(*, 0)))です。デフォルトでは、β<sub>0</sub>がモデルに含まれることに注意してください。</p>
+            <p>IMSL_MULTIREGRESS関数は、観測した応答<i>y</i><sub>i</sub>のあてはめた応答からの偏差の重み付き平方和を最小化して、回帰係数の推定値を計算します。</p>
+            <p class="indent">
+                <img src="../img/f16d99cc5fb589c0.jpg" alt="">
+            </p>
+            <p><a name="SSE_Equation"></a>これは<i>n</i>個の観測値についてのものです。この重み付き最小平方和（誤差平方和）は、<a href="#ANOVA_TABLE">ANOVA_TABLE</a>キーワードを指定した場合に分散分析の統計量の1つとして出力され、次のように計算します。</p>
+            <p>
+                <img src="../img/1036efe9f6e4fa76.jpg" alt="">
+            </p>
+            <p>分散分析のもう1つの統計量は、総平方和です。デフォルトでは、重み付き総平方和は、<i>y</i><sub>i</sub>のその平均<img src="../img/edad1c7269078d76.jpg" class="VertCenter" alt="">からの偏差の重み付き平方和で、いわゆる修正総平方和です。この統計量は、次のように計算します。</p>
+            <p>
+                <img src="../img/f80bee4006896b6c.jpg" alt="">
+            </p>
+            <p><a href="#NO_INTERCEPT">NO_INTERCEPT</a>キーワードを指定した場合、重み付き総平方和は<i>y</i><sub>i</sub>の平方和で、いわゆる無修正の重み付き総平方和です。これは、次のように計算します。</p>
+            <p>
+                <img src="../img/3821b6702219df56.jpg" alt="">
+            </p>
+            <p>重回帰モデル、その分析、多くの例についての一般的な解説としては、Draper and Smith (1981)が適しています。</p>
+            <p>最小2乗解を計算するため、IMSL_MULTIREGRESSは、回帰変数の行列を上三角形に直交変換します。この変換は、高速Givens変換（Golub and Van Loan 1983, pp. 156–162; Gentleman 1974）を使って、拡大行列(<i>x</i>,<i>y</i>)の行を1回走査することに基づいています。この手法には、正規方程式で使う積和行列を作ることによる精度の低下を避けられるという利点があります。</p>
+            <p>デフォルトでは、精度を上げるため、従属変数と独立変数の現在の平均を使って、内部でデータを中心化します。<i>x</i><sub>j</sub>を、独立変数のデータの<i>j</i>番目の行を格納する列ベクトルとします。<img src="../img/0df46d266a4e608f.jpg" class="VertCenter" alt="">を、行0, 1,..., <i>i</i>のデータが与えられたときの独立変数の平均ベクトルとします。現在の平均ベクトルは、次のように定義されます。</p>
+            <p>
+                <img src="../img/bd926bb8e1220c00.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i><sub>j</sub>と<i>f</i><sub>j</sub>は重みと度数です。データの<i>i</i>番目の行から<img src="../img/0df46d266a4e608f.jpg" class="VertCenter" alt="">を引き、次の値を掛けます。</p>
+            <p>
+                <img src="../img/db836df4b25b2cc1.jpg" alt="">
+            </p>
+            <p>積和行列は計算しませんが、この中心化の操作が妥当であることは、次の平方和・積和の行列の式から分かります。</p>
+            <p>
+                <img src="../img/0519c71835213973.jpg" alt="">
+            </p>
+            <p>中心化した行列の直交変換を計算します。最終的な計算を行うときに、元の（中心化していない）データの統計量を反映するように、切片の推定値と、推定した係数の推定共分散行列の最初の行と列を更新します（<a href="#COEF_COVARIANCES">COEF_COVARIANCES</a>を指定した場合）。つまり、切片の推定値は、中心化していないデータについてのものです。</p>
+            <p>最終的な計算の一部として、IMSL_MULTIREGRESSは、線形従属な回帰変数がないかを確認します。具体的には、次の3つの条件のいずれかを満たす場合に、回帰変数が線形従属であると判断します。</p>
+            <ul>
+                <li>回帰変数が0に等しい。</li>
+                <li>2つ以上の回帰変数が定数である。</li>
+                <li>The expression:
+        <p><img src="../img/a2cb201066f16423.jpg" alt=""></p><p>がTolerance以下である。ここで、R<sub>i¥1</sub>, 2, ..., <i>i</i> – 1は、<i>i</i>番目の独立変数と最初の<i>i</i> – 1個の独立変数との重相関係数です。モデルに切片がない場合、「重相関」係数は平均を調整せずに計算します。</p></li>
+            </ul>
+            <p>最終的な計算が完了したときに、<i>i</i>番目の回帰変数が前の<i>i</i> – 1個の回帰変数に線形従属であると判断された場合は、<i>i</i>番目の係数の推定値と、推定した係数の推定分散共分散行列（COEF_COVARIANCESを指定した場合）の<i>i</i>番目の行と<i>i</i>番目の列のすべての要素を0に設定します。最後に、線形従属であると判断された場合は、モデルがフルランクでないことを示すエラーメッセージ（コードSTAT_RANK_DEFICIENT）を出します。</p>
+            <p>IMSL_MULTIREGRESS関数は、あてはめた一般線形モデルから要約統計量を計算するためにも使えます。モデルは<i>Y</i> = <i>X</i>β + εです。ここで、<i>Y</i>は応答の<i>n</i> x 1ベクトル、<i>X</i>は回帰変数の<i>n</i> x <i>p</i>行列、βは回帰係数の<i>p</i> x 1ベクトル、εは誤差の<i>n</i> x 1ベクトルで、その要素はそれぞれ平均0、分散σ<sup>2</sup>で独立に分布します。IMSL_MULTIREGRESS関数は、このあてはめの結果を使って、分散分析、逐次平方和、<i>t</i>検定、推定した回帰係数の推定分散共分散行列などの要約統計量を計算します。</p>
+            <p>一般線形モデルのいくつかの一般化を扱えます。εの<i>i</i>番目の要素の分散が次のとおりで、</p>
+            <p>
+                <img src="../img/e3d09be1e6a7a34f.jpg" alt="">
+            </p>
+            <p>モデルのあてはめに重み<i>w</i><sub>i</sub>を使う場合、IMSL_MULTIREGRESSは、重み付き最小2乗あてはめから要約統計量を作成します。より一般的に、εの分散共分散行列がσ<sup>2</sup><i>V</i>の場合、IMSL_MULTIREGRESSを使って、一般化最小2乗あてはめから要約統計量を作成できます。</p>
+            <p>IMSL_MULTIREGRESS関数では、<i>Y</i><sup>*</sup>を<i>X</i><sup>*</sup>に回帰させることで、一般化最小2乗あてはめを行えます。ここで、<i>Y</i><sup>*</sup> = (<i>T</i> <sup>–1</sup>)<sup>T</sup><i>Y</i>、<i>X</i><sup>*</sup> = (<i>T</i> –1)<sup>T</sup><i>X</i>で、<i>T</i>は<i>T</i><sup>T</sup>T = <i>V</i>を満たします。</p>
+            <p><i>i</i>番目の回帰パラメータの逐次平方和は、次の式で与えられます。</p>
+            <p class="indent">
+                <img src="../img/5daee5f5f140b50e.jpg" alt="">
+            </p>
+            <p>回帰平方和は、逐次平方和の和で与えられます。モデルに切片がある場合、回帰平方和は平均について調整されます。つまり、次の値は</p>
+            <p class="indent">
+                <img src="../img/5daee5f5f140b50e.jpg" alt="">
+            </p>
+            <p>和に含めません。</p>
+            <p>σ<sup>2</sup>の推定値は<i>s</i><sup>2</sup>（ANOVA_TABLE(7)に格納）で、<a href="#SSE_Equation">SSE</a>/DFEとして計算します。</p>
+            <p><i>R</i>が正則の場合、<img src="../img/606ec27e5cef1312.jpg" class="VertCenter" alt="">の推定分散共分散行列（Coef_Covariancesに格納）は、<i>s</i><sup>2</sup><i>R</i> <sup>–1</sup>(<i>R</i> <sup>–1</sup>)<i>T</i>で計算します。</p>
+            <p><i>R</i>が特異の場合、つまりrank(<i>X</i>) &lt; <i>p</i>の場合は、一般化逆行列を使います。行列<i>G</i>が行列<i>A</i>の<i>g</i><sub>i</sub>（<i>i</i> = 1、2、3、4）逆行列であるためには、<i>G</i>はムーア・ペンローズ逆行列の条件<i>j</i>（<i>j</i> ≤ <i>i</i>）を満たす必要がありますが、一般に条件<i>k</i>（<i>k</i> &gt; <i>i</i>）は満たしません。</p>
+            <p><i>G</i>が<i>A</i>のムーア・ペンローズ逆行列であるための4つの条件は、次のとおりです。</p>
+            <ol>
+                <li value="1"><i>AGA</i> = <i>A</i></li>
+                <li value="2"><i>GAG</i> = <i>G</i></li>
+                <li value="3"><i>AG</i>は対称</li>
+                <li value="4">
+                    <p><i>GA</i>は対称</p>
+                </li>
+            </ol>
+            <p><i>R</i>が特異の場合、COEF_COVARIANCESを求める方法は、Maindonald (1984, pp. 101–103)の説明に従います。<i>Z</i>を、次で定義される対角要素を持つ対角行列とします。</p>
+            <p>
+                <img src="../img/b801822ca899ffa2.jpg" alt="">
+            </p>
+            <p><i>G</i>を、<i>G</i>の<i>i</i>番目（{<i>i</i>:<i>r</i><sub>ii</sub> = 0}）の行を0にして得られる、<i>RG</i> = <i>Z</i>の解とします。COEF_COVARIANCESキーワードは<i>s</i><sup>2</sup><i>GG</i><sup>T</sup>に設定されます（<i>G</i>は<i>R</i>の<i>g</i><sub>3</sub>逆行列で、<i>R</i><sup>g3</sup>と表します。結果の<i>R</i><sup>g3</sup>R<sup>g3T</sup>は、<i>RTR</i> = <i>XTX</i>の対称な<i>g</i><sub>2</sub>逆行列です。Sallas and Lionti 1988を参照してください）。</p>
+            <p>COEF_COVARIANCESキーワードは、回帰係数の推定可能な関数の分散と共分散を得るためにだけ使えます。つまり、推定可能でない関数（<i>R</i>の0でない行で張られる空間にない回帰係数の線形結合）は使えません。推定可能な関数については、例えばMaindonald (1984, pp. 166–168)を参照してください。</p>
+            <p>推定した回帰係数の推定標準誤差（<a href="#T_TESTS">T_TESTS</a>の列1に格納）は、COEF_COVARIANCESの対応する対角要素の平方根として計算します。</p>
+            <p>モデルに切片がある場合は、<img src="../img/759dcfcb7c34691b.jpg" class="VertCenter" alt="">を、行列<i>R</i>から最初の行と列を削除したものとします。一般に、<i>i</i>番目の回帰係数の分散拡大係数（VIF）は、<i>R</i><sup>T</sup><i>R</i>の<i>i</i>番目の対角要素と、その計算した逆行列の<i>i</i>番目の対角要素の積として計算します。モデルに切片がある場合、切片に対応しない係数のVIFには、次の対角要素を使います。</p>
+            <p class="indent">
+                <img src="../img/1f54076ff411a77a.jpg" alt="">
+            </p>
+            <p>Maindonald (1984), p. 40を参照してください。</p>
+            <h3>注意</h3>
+            <p><i>R</i>が正則で、制約のない回帰のあてはめから得られたものである場合、COEF_COVARIANCESは推定した回帰係数の推定分散共分散行列で、COEF_COVARIANCES = (SSE/DFE) (<i>R</i><sup>T</sup><i>R</i>) – 1です。</p>
+            <p>それ以外の場合は、COEF_COVARIANCESを使って、回帰係数の推定可能な関数の分散と共分散を求められます。COEF_COVARIANCES = (SSE/DFE) (<i>GDG</i><sup>T</sup>)です。ここで、<i>D</i>は、<i>R</i>の対応する行が制約の場合は0、それ以外の場合は1を対角要素とする対角行列です。また、<i>G</i>は<i>R</i>の特定の一般化逆行列です。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の回帰モデル</p>
+            <p><i>y</i><sub>i</sub> = β<sub>0</sub> + β<sub>1</sub><i>x</i><sub>i1</sub> + β<sub>2</sub><i>x</i><sub>i2</sub> + ... + β<sub>3</sub><i>x</i><sub>i3</sub> + ε<sub>i</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 1, 2, ..., 9</p>
+            <p>を、Maindonald (1984, pp. 203–204)のデータにあてはめます。</p>
+            <p class="Code">RM, x, 9, 3</p>
+            <p class="Code">; Set up the data.</p>
+            <p class="Code">row 0: 7   5   6</p>
+            <p class="Code">row 1: 2 -1   6</p>
+            <p class="Code">row 2: 7   3   5</p>
+            <p class="Code">row 3: -3   1   4</p>
+            <p class="Code">row 4: 2 -1   0</p>
+            <p class="Code">row 5: 2   1   7</p>
+            <p class="Code">row 6: -3 -1   3</p>
+            <p class="Code">row 7: 2   1   1</p>
+            <p class="Code">row 8: 2   1   4</p>
+            <p class="Code">y = [7, -5, 6, 5, 5, -2, 0, 8, 3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_MULTIREGRESS to compute the coefficients.</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x, y)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Output the results.</p>
+            <p class="Code">PM, coefs, TITLE = 'Least-Squares Coefficients', $ </p>
+            <p class="Code">&nbsp;&nbsp;FORMAT = '(f10.5)'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Least-Squares Coefficients</p>
+            <p class="Code">7.73333</p>
+            <p class="Code">-0.20000</p>
+            <p class="Code">2.33333</p>
+            <p class="Code">-1.66667</p>
+            <h3>例2: 重み付き最小2乗あてはめ</h3>
+            <p>次のモデルと、</p>
+            <p><i>y</i><sub>i</sub> = β<sub>0</sub> + β<sub>1</sub><i>x</i><sub>i1</sub> + β<sub>2</sub><i>x</i><sub>i2</sub> + ε<sub>i</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 1, 2, ..., 4</p>
+            <p>Maindonald (1984, pp. 67–68)で論じられている重み1/<i>i</i><sup>2</sup>を使って、重み付き最小2乗あてはめを計算します。</p>
+            <p>この例では、<a href="#WEIGHTS">WEIGHTS</a>キーワードを指定します。この重み付き回帰での、変換していない元の回帰変数と応答による誤差の最小平方和は、次のとおりです。</p>
+            <p>
+                <img src="../img/45022752bdb9ddd6.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i><sub>i</sub> = 1/<i>i</i><sup>2</sup>で、Cのコードでは配列<i>w</i>で表されます。</p>
+            <p>分散分析の統計量を含む結果を出力するプロシージャを定義します。</p>
+            <p class="Code">PRO print_results, Coefs, Anova_Table</p>
+            <p class="Code">coef_labels = ['intercept', 'linear', 'quadratic']</p>
+            <p class="Code">PM, coef_labels, coefs, TITLE = $</p>
+            <p class="Code">&nbsp;&nbsp;'Least-Squares Polynomial Coefficients', $</p>
+            <p class="Code">&nbsp;&nbsp;FORMAT = '(3a20, /,3f20.4, // )'</p>
+            <p class="Code">anova_labels = ['degrees of freedom for regression', $</p>
+            <p class="Code">&nbsp;&nbsp;'degrees of freedom for error', $</p>
+            <p class="Code">&nbsp;&nbsp;'total (corrected) degrees of freedom', $</p>
+            <p class="Code">&nbsp;&nbsp;'sum of squares for regression', $</p>
+            <p class="Code">&nbsp;&nbsp;'sum of squares for error', $</p>
+            <p class="Code">&nbsp;&nbsp;'total (corrected) sum of squares', $</p>
+            <p class="Code">&nbsp;&nbsp;'regression mean square', $</p>
+            <p class="Code">&nbsp;&nbsp;'error mean square', 'F-statistic', $</p>
+            <p class="Code">&nbsp;&nbsp;'p-value', 'R-squared (in percent)', $</p>
+            <p class="Code">&nbsp;&nbsp;'adjusted R-squared (in percent)', $</p>
+            <p class="Code">&nbsp;&nbsp;'est. standard deviation of model error', $</p>
+            <p class="Code">&nbsp;&nbsp;'overall mean of y', $</p>
+            <p class="Code">&nbsp;&nbsp;'coefficient of variation (in percent)']</p>
+            <p class="Code">PM, '* * * Analysis of Variance * * * ', FORMAT = '(a50, /)'</p>
+            <p class="Code">FOR i = 0, 14 DO PM, anova_labels(i), $</p>
+            <p class="Code">&nbsp;&nbsp;anova_table(i), FORMAT = '(a40, f20.2)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">RM, x, 4, 2</p>
+            <p class="Code">; Input the values for x. </p>
+            <p class="Code">row 0: -2 0</p>
+            <p class="Code">row 1: -1 2</p>
+            <p class="Code">row 2: 2 5</p>
+            <p class="Code">row 3: 7 3</p>
+            <p class="Code">y = [-3.0, 1.0, 2.0, 6.0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the dependent variables.</p>
+            <p class="Code">weights = FLTARR(4)</p>
+            <p class="Code">FOR i = 0, 3 DO weights(i) = 1/((i + 1.0)^2)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the weights and print them.</p>
+            <p class="Code">PM, weights</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1.00000</p>
+            <p class="Code">0.250000</p>
+            <p class="Code">0.111111</p>
+            <p class="Code">0.0625000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x, y, WEIGHTS = weights, $</p>
+            <p class="Code">&nbsp;&nbsp;ANOVA_TABLE = anova_table)</p>
+            <p class="Code">print_results, coefs, anova_table</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/89c8b7dd6c2c60bb.jpg" alt="">
+            </p>
+            <h3>例3: 結果のプロット</h3>
+            <p>この例では、IMSL_MULTIREGRESSを使って、単回帰と2次回帰の両方でデータをあてはめます。結果を、信頼帯と残差プロットとともにプロットします。</p>
+            <p class="Code">PRO IMSL_MULTIREGRESS_ex</p>
+            <p class="Code">!P.MULTI = [0, 2, 2]</p>
+            <p class="Code">x = [1.0, 1.0, 2.0, 2.0, 3.0, 3.0, 4.0, 4.0, 5.0, 5.0]</p>
+            <p class="Code">y = [1.1, 0.1, -1.2, 0.3, 1.4, 2.6, 3.1, 4.2, 9.3, 9.6]</p>
+            <p class="Code">z = FINDGEN(120)/20</p>
+            <p class="Code">line = MAKE_ARRAY(120, VALUE = 0.0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Perform a simple linear regression.</p>
+            <p class="Code">Coefs = IMSL_MULTIREGRESS(x, y, PREDICT_INFO = predict_info)</p>
+            <p class="Code">y_hat = IMSL_MULTIPREDICT(predict_info, x, $</p>
+            <p class="Code">&nbsp;&nbsp;RESIDUAL = residual, Y = y)</p>
+            <p class="Code">y_hat = IMSL_MULTIPREDICT(predict_info, z, $</p>
+            <p class="Code">&nbsp;&nbsp;CI_PTW_NEW_SAMP = ci)</p>
+            <p class="Code">PLOT, x, y, Title = 'Simple linear regression', $ </p>
+            <p class="Code">&nbsp;&nbsp;PSYM = 4, XRANGE = [0.0, 6.0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the regression.</p>
+            <p class="Code">y2 = coefs(0) + coefs(1) * z</p>
+            <p class="Code">OPLOT, z, y2</p>
+            <p class="Code">OPLOT, z, ci(0, *), LINESTYLE = 1</p>
+            <p class="Code">OPLOT, z, ci(1, *), LINESTYLE = 1</p>
+            <p class="Code">PLOT, x, residual, PSYM = 4, TITLE = $</p>
+            <p class="Code">&nbsp;&nbsp;'Residual plot for simple linear regression', $</p>
+            <p class="Code">&nbsp;&nbsp;XRANGE = [0.0, 6.0], YRANGE = [-6, 6]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the residual. OPLOT, z, line</p>
+            <p class="Code">x2 = [[x], [x * x]]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the second-order regression.</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x2, y, PREDICT_INFO = predict_info)</p>
+            <p class="Code">y_hat = IMSL_MULTIPREDICT(predict_info, x2, $ RESIDUAL = residual, Y = y)</p>
+            <p class="Code">y_hat = IMSL_MULTIPREDICT(predict_info, $</p>
+            <p class="Code">&nbsp;&nbsp;[[z], [z * z]], CI_PTW_NEW_SAMP = ci)</p>
+            <p class="Code">PLOT, x, y, Title = '2nd order regression', $</p>
+            <p class="Code">&nbsp;&nbsp;PSYM = 4, XRANGE = [0.0, 6.0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the second-order regression and the residual.</p>
+            <p class="Code">y2 = coefs(0) + coefs(1) * z + coefs(2) * z * z OPLOT, z, y2</p>
+            <p class="Code">OPLOT, z, ci(0, *), LINESTYLE = 1</p>
+            <p class="Code">OPLOT, z, ci(1, *), LINESTYLE = 1</p>
+            <p class="Code">PLOT, x2, residual, PSYM = 4, TITLE = $</p>
+            <p class="Code">&nbsp;&nbsp;'Residual plot for 2nd order regression', $</p>
+            <p class="Code">XRANGE = [0.0, 6.0], YRANGE = [-6, 6]</p>
+            <p class="Code">OPLOT, z, line</p>
+            <p class="Code">END</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/03ccb696a01360ca.gif" alt="">
+            </p>
+            <h3>例4: 2変数の2次のあてはめ</h3>
+            <p>この例では、IMSL_MULTIREGRESSを使って、データに2変数の2次のあてはめを計算します。</p>
+            <p class="Code">PRO IMSL_MULTIREGRESS_ex</p>
+            <p class="Code">; Define the data. x1 = FLTARR(10, 5)</p>
+            <p class="Code">x1(*, 0) = [8.5, 8.9, 10.6, 10.2, 9.8, $</p>
+            <p class="Code">&nbsp;&nbsp;10.8, 11.6, 12.0, 12.5, 10.9]</p>
+            <p class="Code">x1(*, 1) = [2, 3, 3, 20, 22, 20, 31, 32, 31, 28]</p>
+            <p class="Code">x1(*, 2) = x1(*, 0) * x1(*, 1)</p>
+            <p class="Code">x1(*, 3) = x1(*, 0) * x1(*, 0)</p>
+            <p class="Code">x1(*, 4) = x1(*, 1) * x1(*, 1)</p>
+            <p class="Code">y = [30.9, 32.7, 36.7, 41.9, 40.9, 42.9, 46.3, 47.6, 47.2, 44.0]</p>
+            <p class="Code">nxgrid = 30</p>
+            <p class="Code">nygrid = 30</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set up vectors for surface plot. These will be (nxgrid x nygrid)</p>
+            <p class="Code">; elements each, evenly spaced over the range of the data</p>
+            <p class="Code">; in x1(*, 0)	and x1(*, 1).</p>
+            <p class="Code">ax1 = min(x1(*, 0)) + (max(x1(*, 0)) - $</p>
+            <p class="Code">&nbsp;&nbsp;min(x1(*, 0))) * FINDGEN(nxgrid)/(nxgrid - 1)</p>
+            <p class="Code">ax2 = MIN(x1(*, 1)) + (MAX(x1(*, 1)) - $</p>
+            <p class="Code">&nbsp;&nbsp;MIN(x1(*, 1))) * FINDGEN(nxgrid)/(nxgrid - 1)</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x1, y, RESIDUAL = resid)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute regression coefficients.</p>
+            <p class="Code">z = FLTARR(nxgrid, nygrid)</p>
+            <p class="Code">; Create two-dimensional array of evaluations of the regression</p>
+            <p class="Code">; model at points in grid established by ax1 and ax2.</p>
+            <p class="Code">FOR i = 0, nxgrid - 1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;FOR j = 0, nygrid-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;z(i,j) = Coefs(0) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Coefs(1) * ax1(i) + Coefs(2) * ax2(j) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Coefs(3) * ax1(i) * ax2(j) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Coefs(4) * ax1(i)^2 $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ Coefs(5) * ax2(j)^2</p>
+            <p class="Code">&nbsp;&nbsp;ENDFOR</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">!P.CHARSIZE = 2</p>
+            <p class="Code">SURFACE, z, ax1, ax2, /SAVE, XTITLE = 'X1', YTITLE = 'X2'</p>
+            <p class="Code">PLOTS, x1(*, 0), x1(*, 1), y, /T3D, PSYM = 4, SYMSIZE = 3</p>
+            <p class="Code">XYOUTS, .3, .9, /NORMAL, 'Two-Variable Second-Degree Fit'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">END</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/86f58dce0de0a319.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_RANK_DEFICIENT: モデルがフルランクではありません。一意の最小2乗解がありません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_MULTIREGRESS(<i>X</i>, <i>Y</i> [, <a href="#ANOVA_TABLE">ANOVA_TABLE</a>=<i>variable</i>] [, <a href="#COEF_COVARIANCES">COEF_COVARIANCES</a>=<i>variable</i>] [, <a href="#COEF_VIF">COEF_VIF</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, /<a href="#NO_INTERCEPT">NO_INTERCEPT</a>] [, <a href="#PREDICT_INFO">PREDICT_INFO</a>=<i>variable</i>] [, <a href="#RANK">RANK</a>=<i>variable</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#T_TESTS">T_TESTS</a>=<i>variable</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>] [, <a href="#XMEAN">XMEAN</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><a href="#NO_INTERCEPT">NO_INTERCEPT</a>キーワードを使わない場合、結果は、回帰係数の最小2乗解を格納する長さN_ELEMENTS (<i>X</i>(*, 0))の配列です。推定した切片は、配列の最初の要素です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>独立（説明）変数を格納する2次元行列。<i>j</i>番目の独立（説明）変数の<i>i</i>番目の観測値のデータ値は、要素<i>X</i>(<i>i</i>, j)に格納します。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属（応答）変数を格納する、大きさN_ELEMENTS(<i>X</i>(*,0))×従属変数の数の2次元行列。<i>y</i>の<i>i</i>番目の列には、<i>i</i>番目の従属変数を格納します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ANOVA_TABLE"></a>ANOVA_TABLE (optional)</h3>
+            <p>分散分析表を格納する名前付き変数。分散分析の統計量は次のとおりです。</p>
+            <ul>
+                <li>0: モデルの自由度</li>
+                <li>1: 誤差の自由度</li>
+                <li>2: （補正済みの）全自由度</li>
+                <li>3: モデルの平方和</li>
+                <li>4: 誤差の平方和</li>
+                <li>5: （補正済みの）全平方和</li>
+                <li>6: モデルの平均平方</li>
+                <li>7: 誤差の平均平方</li>
+                <li>8: 全体の<i>F</i>統計量</li>
+                <li>9: <i>p</i>値</li>
+                <li>10: R<sup>2</sup>（パーセント）</li>
+                <li>11: 自由度調整済みのR<sup>2</sup>（パーセント）</li>
+                <li>12: 標準偏差の推定値</li>
+                <li>13: <i>y</i>の全体の平均</li>
+                <li>14: 変動係数（パーセント）</li>
+            </ul>
+            <h3 class="Keyword"><a name="COEF_COVARIANCES"></a>COEF_COVARIANCES (optional)</h3>
+            <p>推定した回帰係数の推定分散と共分散を格納する<i>m</i> x <i>m</i> x <i>n_dependent</i>の配列を格納する名前付き変数。ここで、<i>m</i>はモデルの回帰係数の数です。NO_INTERCEPTを指定した場合は<i>m</i> = N_ELEMENTS(<i>X</i>(0, *))、それ以外の場合は<i>m</i> = (N_ELEMENTS(<i>X</i>(0, *)) + 1)です。</p>
+            <h3 class="Keyword"><a name="COEF_VIF"></a>COEF_VIF (optional)</h3>
+            <p>分散拡大係数を格納する、長さNPARの1次元配列の形の名前付き変数。NPARはパラメータの数です。(<i>i</i> + INTCEP)番目の要素が<i>i</i>番目の独立変数に対応します（<i>i</i> = 0, 1, 2,..., NPAR – 1）。INTCEPは、モデルに切片がある場合は1、それ以外の場合は0です。ほかのすべての回帰変数のあとの<i>i</i>番目の回帰変数の重相関係数の2乗は、Coef_Vifから次の式で求められます。</p>
+            <p>
+                <img src="../img/4b940fab78a92806.jpg" alt="">
+            </p>
+            <p>切片がない場合、または切片があって<i>i</i> = 0の場合は、重相関係数は平均について調整しません。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>各観測値の度数を格納する1次元配列。デフォルト: Frequencies(*) = 1。</p>
+            <h3 class="Keyword"><a name="NO_INTERCEPT"></a>NO_INTERCEPT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、切片項<img src="../img/82decf0796439aff.jpg" class="VertCenter" alt="">をモデルから除きます。デフォルトでは、観測値iのあてはめた値は次のとおりです。</p>
+            <p>
+                <img src="../img/eee045381db4888b.jpg" alt="">
+            </p>
+            <p>ここで、<i>k</i>は独立変数の数です。</p>
+            <h3 class="Keyword"><a name="PREDICT_INFO"></a>PREDICT_INFO (optional)</h3>
+            <p><a href="imsl_multipredict.html">IMSL_MULTIPREDICT</a>で必要な情報を格納する、1次元のバイト配列の形の名前付き変数。この配列のデータは暗号化された形式なので、その後のIMSL_MULTIPREDICTの呼び出しで使う前に変更しないでください。</p>
+            <h3 class="Keyword"><a name="RANK"></a>RANK (optional)</h3>
+            <p>あてはめたモデルのランクを格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>残差の配列を格納する変数。</p>
+            <h3 class="Keyword"><a name="T_TESTS"></a>T_TESTS (optional)</h3>
+            <p>回帰係数に関する統計量を格納するNPAR×4の配列を格納する名前付き変数。NPARはモデルのパラメータの数です。各行がモデルの係数に対応します。行<i>i</i> + INTCEPが<i>i</i>番目の独立変数に対応します（i = 0, 1, 2, ..., NPAR – 1）。INTCEPは、モデルに切片がある場合は1、それ以外の場合は0です。各列の統計量は次のとおりです。</p>
+            <ul>
+                <li>0: 係数の推定値</li>
+                <li>1: 係数の推定値の推定標準誤差</li>
+                <li>2: 係数が0であるという検定の<i>t</i>統計量</li>
+                <li>3: 両側<i>t</i>検定の<i>p</i>値</li>
+            </ul>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>線形従属性の判定に使う許容誤差。デフォルト値は100 x εです。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>各観測値の重みを格納する1次元配列。デフォルト: Weights(*) = 1。</p>
+            <h3 class="Keyword"><a name="XMEAN"></a>XMEAN (optional)</h3>
+            <p>独立変数の推定平均の配列を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIREGRESS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIREGRESS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIREGRESS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

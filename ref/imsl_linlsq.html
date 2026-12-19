@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_LINLSQ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_LINLSQ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_LINLSQ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_LINLSQ</h1>
+            <p>IMSL_LINLSQ関数は、線形制約付きの線形最小2乗問題を解きます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_LINLSQ関数は、線形制約付きの線形最小2乗問題を解きます。これは、次の形式の最小2乗方程式系です。</p>
+            <p>Ax ≅ b</p>
+            <p>制約条件:</p>
+            <p>b<sub>l</sub> ≤ Cx ≤ b<sub>u</sub></p>
+            <p>x<sub>l</sub> ≤ x ≤ x<sub>u</sub></p>
+            <p>ここで、<i>A</i>は最小2乗方程式の係数行列、<i>b</i>は右辺、<i>C</i>は制約の係数行列です。ベクトル<i>b</i><sub style="font-style: italic;">l</sub><i>, b</i><sub style="font-style: italic;">u</sub><i>, x</i><sub style="font-style: italic;">l</sub>と<i>x</i><sub style="font-style: italic;">u</sub>は、それぞれ制約と変数の下限と上限です。この系は、従属変数<i>y ≡ Cx</i>を定義し、<i>x</i>と<i>y</i>の下限と上限を付けた最小2乗系を解くことで解きます。方程式<i>Cx − y = 0</i>は、等式制約の集合です。これらの制約は、大きな重みを付けること、つまりペナルティ法で実現します（Hanson (1986, pp. 826-834)）。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、次の問題を最小2乗の意味で解きます。</p>
+            <p>
+                <img src="../img/a5168cdb3f94e24f.png" alt="">
+            </p>
+            <p class="Code">a = TRANSPOSE([[3.0, 2.0, 1.0], [4.0, 2.0, 1.0], $</p>
+            <p class="Code">[2.0, 2.0, 1.0], [1.0, 1.0, 1.0]])</p>
+            <p class="Code">b = [3.3, 2.3, 1.3, 1.0]</p>
+            <p class="Code">c = [[1.0], [1.0], [1.0]]</p>
+            <p class="Code">xub = [0.5, 0.5, 0.5]</p>
+            <p class="Code">xlb = [0.0, 0.0, 0.0]</p>
+            <p class="Code">contype = [1]</p>
+            <p class="Code">bc = [1.0]</p>
+            <p class="Code">; Note that only upper bound is set for contype =1.</p>
+            <p class="Code">sol = IMSL_LINLSQ(b, a, c, bc, bc, contype, Xlb = xlb, Xub = xub)</p>
+            <p class="Code">PM, sol, Title = 'Solution'</p>
+            <p class="Code_Indented">0.500000</p>
+            <p class="Code_Indented">0.300000</p>
+            <p class="Code_Indented">0.200000</p>
+            <h3>例2</h3>
+            <p>1つ目の例と同じ問題をもう一度解きます。今回は、近似解での最小2乗方程式の残差を返し、残差ベクトルのノルムを出力します。</p>
+            <p class="Code">a = TRANSPOSE([[3.0, 2.0, 1.0], [4.0, 2.0, 1.0], $</p>
+            <p class="Code">[2.0, 2.0, 1.0], [1.0, 1.0, 1.0]])</p>
+            <p class="Code">b = [3.3, 2.3, 1.3, 1.0]</p>
+            <p class="Code">c = [[1.0], [1.0], [1.0]]</p>
+            <p class="Code">xub = [0.5, 0.5, 0.5]</p>
+            <p class="Code">xlb = [0.0, 0.0, 0.0]</p>
+            <p class="Code">contype = [1]</p>
+            <p class="Code">bc = [1.0]</p>
+            <p class="Code">sol = IMSL_LINLSQ(b, a, c, bc, bc, contype, Xlb = xlb, $</p>
+            <p class="Code">Xub = xub, Residual = residual)</p>
+            <p class="Code">PM, sol, Title = 'Solution'</p>
+            <p class="Code">Solution</p>
+            <p class="Code_Indented">0.500000</p>
+            <p class="Code_Indented">0.300000</p>
+            <p class="Code_Indented">0.200000</p>
+            <p class="Code">PM, residual, Title = 'Residual'</p>
+            <p class="Code">Residual</p>
+            <p class="Code_Indented">-1.00000</p>
+            <p class="Code_Indented">0.500000</p>
+            <p class="Code_Indented">0.500000</p>
+            <p class="Code_Indented">0.00000</p>
+            <p class="Code">PRINT, 'Norm of Residual =', IMSL_NORM(residual)</p>
+            <p class="Code">Norm of Residual = 1.22474</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_LINLSQ( <i>B, A, C, Bl, Bu, Contype</i> [, <a href="#ABS_TOLE">ABS_TOLERANCE</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#REL_TOLE">REL_TOLERANCE</a>=<i>value</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#XLB">XLB</a>=<i>array</i>] [, <a href="#XUB">XUB</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>近似解を格納する、長さ<i>nca</i>の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>最小2乗方程式の係数を格納する、大きさ<i>nra</i>×<i>nca</i>の2次元配列。ここで、<i>nra</i>は最小2乗方程式の数、<i>nca</i>は変数の数です。</p>
+            <h3 class="Argument">B</h3>
+            <p>最小2乗方程式の右辺を格納する、長さ<i>nra</i>の1次元配列。</p>
+            <h3 class="Argument">C</h3>
+            <p>制約の係数を格納する、大きさ<i>ncon</i>×<i>nca</i>の2次元配列。ここで、<i>ncon</i>は制約の数です。</p>
+            <h3 class="Argument">Bl</h3>
+            <p>一般の制約の下限を格納する、長さnconの1次元配列。<i>i</i>番目の制約に下限がない場合、<i>bl(i)</i>は参照されません。</p>
+            <h3 class="Argument">Bu</h3>
+            <p>一般の制約の上限を格納する、長さnconの1次元配列。<i>i</i>番目の制約に上限がない場合、<i>bu(i)</i>は参照されません。</p>
+            <h3 class="Argument">Ccontype</h3>
+            <p>単純な上下限以外の制約の種類を示す、長さ<i>ncon</i>の1次元配列。CONTYPE(<i>i</i>) = 0、1、2、3は、それぞれ=、≤、≥、範囲の制約を示します。</p>
+            <p>
+                <img src="../img/c3b2d041faa1aae4.png" alt="">
+            </p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ABS_TOLE"></a>ABS_TOLERANCE (optional)</h3>
+            <p>使用する、ランク判定の絶対許容誤差。デフォルト: SQRT(machine epsilon)（マシンイプシロンの平方根）。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復回数の最大値を設定します。デフォルト: 5*max(<i>nra, nca</i>)</p>
+            <h3 class="Keyword"><a name="REL_TOLE"></a>REL_TOLERANCE (optional)</h3>
+            <p>使用する、ランク判定の相対許容誤差。デフォルト: SQRT(machine epsilon)（マシンイプシロンの平方根）。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>近似解での最小2乗方程式の残差<i>b − Ax</i>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="XLB"></a>XLB (optional)</h3>
+            <p>変数の下限を格納する、長さ<i>nca</i>の1次元配列。<i>i</i>番目の変数に下限がない場合は、<i>Xlb(i)</i>を1.0e30に設定してください。</p>
+            <h3 class="Keyword"><a name="XUB"></a>XUB (optional)</h3>
+            <p>変数の上限を格納する、長さ<i>nca</i>の1次元配列。<i>i</i>番目の変数に上限がない場合は、<i>XUB(i)</i>を−1.0e30に設定してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_chnndfac.html">IMSL_CHNNDFAC</a>, <a href="imsl_chnndsol.html">IMSL_CHNNDSOL</a>, <a href="imsl_qrfac.html">IMSL_QRFAC</a>, <a href="imsl_svdcomp.html">IMSL_SVDCOMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LINLSQ.html">https://www.nv5geospatialsoftware.com/docs/IMSL_LINLSQ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LINLSQ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

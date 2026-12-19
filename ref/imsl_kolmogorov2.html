@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_KOLMOGOROV2 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_KOLMOGOROV2.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV2.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_KOLMOGOROV2</h1>
+            <p>IMSL_KOLMOGOROV2関数は、Kolmogorov-Smirnovの2標本検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_KOLMOGOROV2関数は、2つの無作為標本に基づいて、2つの連続な累積分布関数（CDF）が同一であるかどうかを検定するための、Kolmogorov-Smirnovの2標本検定統計量を計算します。片側と両側の対立仮説を使えます。<i>n_observations_x</i> = N_ELEMENTS(<i>x</i>)、<i>n_observations_y</i> = N_ELEMENTS(<i>y</i>)とすると、<i>n_observations_x</i> * <i>n_observations_y</i>が10⁴より小さい場合は、両側検定の厳密な<i>p</i>値を計算します。</p>
+            <p><i>F</i><sub>n</sub>(<i>x</i>)を<i>X</i>標本の経験CDF、<i>G</i><sub>m</sub><i>(y</i>)を<i>Y</i>標本の経験CDFとします。ここで、<i>n</i> = <i>n_observations_x</i>- NMISSINGX、<i>m</i> = n_observations_y <span style="font-family: Symbol" class="cSymbol">–</span> NMISSINGYです。また、対応する母集団の分布関数をそれぞれ<i>F</i>(<i>x</i>)、<i>G</i>(<i>y</i>)とします。このとき、IMSL_KOLMOGOROV2で検定する仮説は次のとおりです。</p>
+            <ul>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) = <i>G</i> (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> :<i>F</i> (<i>x</i>) ≠ <i>G</i> (<i>x</i>)</li>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) ≥ <i>G</i> (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> : <i>F</i> (<i>x</i>) &lt; <i>G</i> (<i>x</i>)</li>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) ≤ <i>G</i> (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> : <i>F</i> (<i>x</i>) &gt; <i>G</i> (<i>x</i>)</li>
+            </ul>
+            <p>検定統計量は次のとおりです。</p>
+            <p>
+                <img src="../img/78c80d8ddbdf255b.jpg" alt="">
+            </p>
+            <p>漸近的に、次の統計量の分布は</p>
+            <p>
+                <img src="../img/9b820c05178a56f1.jpg" alt="">
+            </p>
+            <p>（<i>Result</i> (0)に返す）、Smirnov (1939)が示した分布に収束します。</p>
+            <p><i>m</i> * <i>n</i>が10<sup>4</sup>以下の場合は、Kim and Jennrich (1973;)のアルゴリズムに従って、両側検定の厳密な確率を計算します。<i>m</i> * <i>n</i>が10<sup>4</sup>より大きい場合は、Kim and Jennrichによる非常に良い近似を使って、両側<i>p</i>値を求めます。片側確率は、両側確率の半分とします。これは、<i>p</i>値が小さい場合（例えば0.10未満）は非常に良い近似ですが、<i>p</i>値が大きい場合はあまり良くありません。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、一様分布(0,1)からランダムに生成した2つの標本を使って、IMSL_KOLMOGOROV2ルーチンを説明します。2つの理論的な分布は同一なので、帰無仮説は棄却されないと予想されます。</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(100, /Uniform)</p>
+            <p class="Code">y	=	IMSL_RANDOM(60, /Uniform)</p>
+            <p class="Code">stats	=	IMSL_KOLMOGOROV2(x, y, DIFFERENCES = d, $</p>
+            <p class="Code_Indented">NMISSINGX = nmx, NMISSINGY = nmy)</p>
+            <p class="Code">PRINT, 'D	=', d(0)</p>
+            <p class="Code">PRINT, 'D+ =', d(1) PRINT, 'D- =', d(2)</p>
+            <p class="Code">PRINT, 'Z	=', stats(0)</p>
+            <p class="Code">PRINT, 'Prob greater D one sided =', stats(1)</p>
+            <p class="Code">PRINT, 'Prob greater D two sided =', stats(2)</p>
+            <p class="Code">PRINT, 'Missing X =', nmx</p>
+            <p class="Code">PRINT, 'Missing Y =', nmy</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">D	=&nbsp;&nbsp;&nbsp;&nbsp;0.180000</p>
+            <p class="Code">D+	=&nbsp;&nbsp;&nbsp;0.180000</p>
+            <p class="Code">D-	=&nbsp;&nbsp;&nbsp;0.0100001</p>
+            <p class="Code">Z	=&nbsp;&nbsp;&nbsp;&nbsp;1.10227</p>
+            <p class="Code">Prob greater D one sided =&nbsp;&nbsp;&nbsp;&nbsp;0.0720105</p>
+            <p class="Code">Prob greater D two sided =&nbsp;&nbsp;&nbsp;&nbsp;0.144021</p>
+            <p class="Code">Missing X =&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <p class="Code">Missing Y =&nbsp;&nbsp;&nbsp;&nbsp;0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = KOLMORGOROV2(<i>X, Y</i> [, <a href="#DIFFERENCES">DIFFERENCES</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#NMISSINGX">NMISSINGX</a>=<i>variable</i>] [, <a href="#NMISSINGY">NMISSINGY</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Z</i>、p<sub>1</sub>、p<sub>2</sub>を格納する長さ3の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>1つ目の標本の観測値を格納する1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>2つ目の標本の観測値を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DIFFERENCES"></a>DIFFERENCES (optional)</h3>
+            <p>D<sub>n</sub>、D<sub>n</sub>、D<sub>n</sub>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="NMISSINGX"></a>NMISSINGX (optional)</h3>
+            <p><i>x</i>標本の欠損値の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="NMISSINGY"></a>NMISSINGY (optional)</h3>
+            <p><i>y</i>標本の欠損値の数を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_kolmogorov1.html">IMSL_KOLMOGOROV1</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV2.html">https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV2.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV2.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

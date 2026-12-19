@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_MINCONGEN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_MINCONGEN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_MINCONGEN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_MINCONGEN</h1>
+            <p>IMSL_MINCONGEN関数は、線形の等式・不等式制約のもとで、一般の目的関数を最小化します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_MINCONGEN関数は、M.J.D. PowellのTOLMINに基づいています。TOLMINは、線形制約付きの最適化問題、つまり次の形式の問題を解きます。</p>
+            <p class="indent">min <i>f</i>(<i>x</i>)</p>
+            <p>制約条件:</p>
+            <p class="indent"><i>A</i><sub>1</sub><i>x</i> = <i>b</i><sub>1</sub></p>
+            <p class="indent"><i>A</i><sub>2</sub><i>x</i> ≤  b<sub>2</sub></p>
+            <p class="indent"><i>x</i><sub>l</sub> ≤ <i>x</i> ≤ <i>x</i><sub>u</sub></p>
+            <p>ここで、ベクトル<i>b</i><sub>1</sub>、b<sub>2</sub>、<i>x</i><sub>l</sub>、<i>x</i><sub>u</sub>と、行列<i>A</i><sub>1</sub>、<i>A</i><sub>2</sub>が与えられます。</p>
+            <p>アルゴリズムは、まず等式制約の不整合と冗長性を確認します。等式制約が整合していれば、初期推定値<i>x</i><sup>0</sup>を、次を満たすように修正します。</p>
+            <p class="indent"><i>A</i><sub>1</sub><i>x</i> = <i>b</i><sub>1</sub></p>
+            <p>次に、<i>x</i><sup>0</sup>を、単純な上下限と不等式制約を満たすように調整します。これは、制約または上下限の違反の和を最小化する、一連の2次計画部分問題を解くことで行います。</p>
+            <p>次に、実行可能な<i>x</i><sup>k</sup>での各反復について、<i>J</i><sub>k</sub>を、残差が小さい不等式制約のインデックスの集合とします。ここでは、単純な上下限も不等式制約として扱います。<i>I</i><sub>k</sub>を、有効な制約のインデックスの集合とします。次の2次計画問題</p>
+            <p class="indent">
+                <img src="../img/3b57ba8473e900a7.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p><i>a</i><sub>j</sub><i>d</i> = 0, <i>j</i> ∈ <i>I</i><sub>k</sub></p>
+            <p><i>a</i><sub>j</sub><i>d</i> ≤ 0, <i>j</i> ∈ <i>J</i><sub>k</sub></p>
+            <p>を解いて、(<i>d</i><sup>k</sup>, λ<i>k</i>)を求めます。ここで、<i>a</i><sub>j</sub>は、<i>A</i><sub>1</sub>または<i>A</i><sub>2</sub>の制約か、<i>x</i>の上下限の制約を表す行ベクトルです。後者の場合、上限の制約<i>x</i><sub>i</sub> ≤ (<i>x</i><sub>u</sub>)<i>i</i>では<i>a</i><sub>j</sub> = <i>e</i><sub>i</sub>、制約-<i>x</i><sub>i</sub> ≤ (<i>x</i><sub>l</sub>)<sub>i</sub>では<i>a</i><sub>j</sub> = -<i>e</i><sub>i</sub>です。ここで、<i>e</i><sub>i</sub>は、<i>i</i>番目の要素が1で、ほかが0のベクトルです。変数λ<i>k</i>はラグランジュ乗数、<i>B</i><sub>k</sub>は2階導関数∇<sup>2</sup> <i>f</i>(<i>x</i><sup>k</sup>)の正定値近似です。</p>
+            <p>探索方向<i>d</i><sup>k</sup>が得られたら、直線探索を行ってより良い点を探します。新しい点<i>x</i><sup>k+1</sup> = <i>x</i><sup>k</sup> +<i>α</i><sup>k</sup><i>d</i><sup>k</sup>は、次の条件を満たす必要があります。</p>
+            <p class="indent"><i>f</i>(<i>x</i><sup>k</sup> + <i>α</i><sup>k</sup><i>d</i><sup>k</sup>) ≤ <i>f</i>(<i>x</i><sup>k</sup>) + 0.1 * <i>α</i><sup>k</sup>(<i>d</i><sup>k</sup>)<sup>T</sup> ∇ <i>f</i>(<i>x</i><sup>k</sup>)</p>
+            <p>また:</p>
+            <p>(<i>d</i><sup>K</sup>)<sup>T</sup>∇ <i>f</i>(<i>x</i><sup>k</sup> + <i>α</i><sup>k</sup><i>d</i><sup>k</sup>) ≤ 0.7 * (<i>d</i><sup>k</sup>)<sup>T</sup>∇ <i>f</i>(<i>x</i><sup>K</sup>)</p>
+            <p>集合<i>J</i><sub>k</sub>を作るときの主な考え方は、いずれかの等式制約がステップ長<i>α</i><sub>k</sub>を制限する場合、そのインデックスを<i>J</i><sub>k</sub>に含めないというものです。これにより、小さいステップを避けやすくなります。</p>
+            <p>最後に、次の条件が成り立つ場合、2階導関数の近似<i>B</i><sup>K</sup>をBFGS公式で更新します。</p>
+            <p class="indent">(<i>d</i><sup>K</sup>)<sup>T</sup>∇ <i>f</i>(<i>x</i><sup>k</sup> + <i>α</i><sup>k</sup><i>d</i><sup>k</sup>) − ∇ <i>f</i>(<i>x</i><sup>k</sup>) &gt; 0</p>
+            <p><i>x</i><sup>k</sup> ← <i>x</i><sup>k</sup>+1として、次の反復を始めます。反復は、次の停止条件</p>
+            <p class="indent">|| ∇ <i>f</i>(<i>x</i><sup>k</sup>) - <i>A</i><sup>k</sup>λ<sup>K</sup>||2 ≤ <i>τ</i></p>
+            <p>を満たすまで繰り返します。ここで、<i>τ</i>は指定した許容誤差です。詳しくは、Powell (1988, 1989)を参照してください。</p>
+            <p>一部の単精度の計算では、勾配の近似に有限差分法を使うため、勾配の推定が不正確になり、アルゴリズムが臨界点でない点で終了することがあります。このような場合は、高精度の演算をお勧めします。また、勾配を簡単に指定できる場合は、入力キーワードGRADを使ってください。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、次の問題を</p>
+            <p>
+                <img src="../img/d8c6d00d3b19a615.jpg" alt="">
+            </p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn,	x</p>
+            <p class="Code">f	=	x(0)*x(0) + x(1)*x(1) + x(2)*x(2) + x(3)*x(3) + $</p>
+            <p class="Code">&nbsp;&nbsp;x(4)*x(4) - 2.0*x(1)*x(2) - 2.0*x(3) * x(4) - $</p>
+            <p class="Code">&nbsp;&nbsp;2.0*x(0) RETURN,	f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">meq = 2</p>
+            <p class="Code">a = TRANSPOSE([[1.0, 1.0, 1.0, 1.0, 1.0], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.0, 0.0, 1.0, -2.0, -2.0]])</p>
+            <p class="Code">b = [5.0, -3.0]</p>
+            <p class="Code">xlb = FLTARR(5)</p>
+            <p class="Code">xlb(*) = 0.0</p>
+            <p class="Code">xub = FLTARR(5)</p>
+            <p class="Code">xub(*) = 10.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set !QUIET to suppress note errors</p>
+            <p class="Code">!QUIET = 1</p>
+            <p class="Code">x	=	IMSL_MINCONGEN('fcn', a, b, xlb, xub, Meq = meq)</p>
+            <p class="Code">PM, x, Title = 'Solution'</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">Solution</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <h3>例2</h3>
+            <p>この例では、Schittkowski (1987)の次の問題を</p>
+            <p class="indent">min <i>f</i>(<i>x</i>) = -<i>x</i><sub>0</sub><i>x</i><sub>1</sub><i>x</i><sub>2</sub></p>
+            <p>制約条件: –<i>x</i><sub>0</sub> – 2<i>x</i><sub>1</sub> – 2<i>x</i><sub>2</sub> ≤ 0 <i>x</i>0 + 2<i>x</i><sub>1</sub> + 2x<sub>2</sub> ≤ 72</p>
+            <p class="indent">0 ≤   <i>x</i><sub>0</sub> ≤   20</p>
+            <p class="indent">0 ≤   <i>x</i><sub>1</sub> ≤   11</p>
+            <p class="indent">0 ≤   <i>x</i><sub>2</sub> ≤   42</p>
+            <p>初期推定値<i>x</i><sub>0</sub> = 10、<i>x</i><sub>1</sub> = 10、<i>x</i><sub>2</sub> = 10で解きます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn,  x</p>
+            <p class="Code">f	=	-x(0)*x(1)*x(2) RETURN,	f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION gradient, x</p>
+            <p class="Code">g	=	FLTARR(3)</p>
+            <p class="Code">g(0) = -x(1)*x(2)</p>
+            <p class="Code">g(1) = -x(0)*x(2)</p>
+            <p class="Code">g(2) = -x(0)*x(1)</p>
+            <p class="Code">RETURN, g</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">meq = 0</p>
+            <p class="Code">a = TRANSPOSE([[-1.0, -2.0, -2.0], [1.0, 2.0, 2.0]])</p>
+            <p class="Code">b = [0.0, 72.0]</p>
+            <p class="Code">xlb = FLTARR(3)</p>
+            <p class="Code">xlb(*) = 0.0</p>
+            <p class="Code">xub = [20.0, 11.0, 15.0]</p>
+            <p class="Code">xguess = FLTARR(3)</p>
+            <p class="Code">xguess(*) = 10.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set !QUIET to suppress note errors</p>
+            <p class="Code">!QUIET = 1</p>
+            <p class="Code">x	=	IMSL_MINCONGEN('fcn', a, b, xlb, xub, Meq = meq, $ </p>
+            <p class="Code">&nbsp;&nbsp;Grad = 'gradient', Xguess = xguess, Obj = obj)</p>
+            <p class="Code">PM, x, Title = 'Solution'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Solution</p>
+            <p class="Code_Indented">20.0000</p>
+            <p class="Code_Indented">11.0000</p>
+            <p class="Code_Indented">15.0000</p>
+            <p>続き:</p>
+            <p class="Code">PRINT, 'Objective value =', obj</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Objective value = -3300.00</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_MINCONGEN(f, A, B, xlb, xub [, <a href="#ACTIVE_CONST">ACTIVE_CONST</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#GRAD">GRAD</a>=<i>string</i>] [, <a href="#LAGRANGE_MULT">LAGRANGE_MULT</a>=<i>variable</i>] [, <a href="#MAX_FCN">MAX_FCN</a>=<i>value</i>] [, <a href="#MEQ">MEQ</a>=<i>value</i>] [, <a href="#NUM_ACTIVE">NUM_ACTIVE</a>=<i>variable</i>] [, <a href="#OBJ">OBJ</a>=<i>variable</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#XGUESS">XGUESS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>計算した解を格納する、長さ<i>nvar</i>の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">a</h3>
+            <p>最初の<a href="#MEQ">MEQ</a>行に等式制約の勾配、そのあとに不等式制約の勾配を格納する、大きさ<i>ncon</i>×<i>nvar</i>の2次元配列。ここで、<i>ncon</i>は線形制約の数（単純な上下限を除く）、<i>nvar</i>は変数の数です。等式制約の数の設定については、MEQキーワードを参照してください。</p>
+            <h3 class="Argument">b</h3>
+            <p>線形制約の右辺を格納する、大きさ<i>ncon</i>の1次元配列。具体的には、変数<i>x</i><sub>i</sub>（<i>i</i> = 0, <i>nvar</i> – 1）の制約は、<i>a</i><sub>k</sub>,0<i>x</i><sub>0</sub> + ... + a<sub>k,nvar–1</sub><i>x</i><sub>nvar–1</sub> = <i>b</i><sub>k</sub>（<i>k</i> = 0, ..., MEQ – 1）と<i>a</i>k,<sub>0</sub><i>x</i><sub>0</sub> + ... + <i>a</i><sub>k,nvar–1</sub><i>x</i><sub>nvar–1</sub> ≤ <i>b</i><sub>k</sub>（<i>k</i> = MEQ, ..., <i>ncon</i> – 1）です。等式制約を定義するデータは、不等式のデータより前に置くことに注意してください。</p>
+            <h3 class="Argument">f</h3>
+            <p>最小化する関数を評価する、ユーザが指定する関数を表すスカラの文字列。関数<i>f</i>は、関数を評価する点を格納する、長さ<i>n</i> = N_ELEMENTS(<i>x</i>)の1次元配列を受け取ります。この関数の戻り値は、<i>x</i>での関数値です。</p>
+            <h3 class="Argument">xlb</h3>
+            <p>変数の下限を格納する、長さ<i>nvar</i>の1次元配列。要素に下限がない場合は、絶対値の非常に大きい負の値を選んでください。<i>i</i>番目の変数を固定するには、<i>xlb</i>(<i>i</i>) = <i>xub</i>(<i>i</i>)とします。具体的には、これらの単純な上下限は、<i>i</i> = 0, ..., <i>nvar</i>–1について<i>xlb</i>(<i>i</i>) ≤ <i>x</i><sub>i</sub>です。</p>
+            <h3 class="Argument">xub</h3>
+            <p>変数の上限を格納する、長さ<i>nvar</i>の1次元配列。要素に上限がない場合は、非常に大きい正の値を選んでください。具体的には、これらの単純な上下限は、<i>i</i> = 0, <i>nvar</i> – 1について<i>x</i><sub>i</sub> ≤ <i>xub</i>(<i>i</i>)です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ACTIVE_CONST"></a>ACTIVE_CONST (optional)</h3>
+            <p>最終的な有効制約のインデックスを格納する、長さNUM_ACTIVEの1次元配列の形の名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="GRAD"></a>GRAD (optional)</h3>
+            <p>点<i>x</i>での勾配を計算する、ユーザが指定する関数の名前を表すスカラの文字列。GRAD関数は、長さ<i>nvar</i>の1次元配列を受け取ります。この関数の戻り値は、目的関数の勾配の値を格納する、長さ<i>nvar</i>の1次元配列です。</p>
+            <h3 class="Keyword"><a name="LAGRANGE_MULT"></a>LAGRANGE_MULT (optional)</h3>
+            <p>最終的な有効制約のラグランジュ乗数の推定値を格納する、長さNUM_ACTIVEの1次元配列の形の名前付き変数。</p>
+            <h3 class="Keyword"><a name="MAX_FCN"></a>MAX_FCN (optional)</h3>
+            <p>関数の評価回数の最大値。デフォルト値は400です。</p>
+            <h3 class="Keyword"><a name="MEQ"></a>MEQ (optional)</h3>
+            <p>線形の等式制約の数。デフォルト値は0です。</p>
+            <h3 class="Keyword"><a name="NUM_ACTIVE"></a>NUM_ACTIVE (optional)</h3>
+            <p>最終的な有効制約の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="OBJ"></a>OBJ (optional)</h3>
+            <p>目的関数の値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>計算した解での1階の条件に対する、非負の許容誤差。デフォルト値はSQRT(ε)です。εはマシンイプシロンです。</p>
+            <h3 class="Keyword"><a name="XGUESS"></a>XGUESS (optional)</h3>
+            <p>初期推定値を格納する、<i>nvar</i>個の要素を持つ1次元配列。デフォルト値は0です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MINCONGEN.html">https://www.nv5geospatialsoftware.com/docs/IMSL_MINCONGEN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MINCONGEN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

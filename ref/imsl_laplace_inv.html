@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_LAPLACE_INV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_LAPLACE_INV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_LAPLACE_INV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_LAPLACE_INV</h1>
+            <p>IMSL_LAPLACE_INV関数は、複素関数のラプラス逆変換を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_LAPLACE_INV関数は、複素数値関数のラプラス逆変換を計算します。<i>f</i>が負の実軸上で0になる関数の場合、<i>f</i>のラプラス変換は次のように定義されることを思い出してください。</p>
+            <p>
+                <img src="../img/46474d5a9ad59fcd.jpg" alt="">
+            </p>
+            <p><i>s</i>のある値で、被積分関数は絶対可積分であると仮定します。</p>
+            <p>ラプラス逆変換の計算は、Garbow et al. (1988)によるWeeksの手法（Weeks (1966)を参照）の修正版に基づいています。この手法は、<i>f</i>が[0, ∞)ですべての次数の連続な導関数を持つ場合に適しています。特に、複素数値関数<i>F</i>(<i>s</i>) = <i>L</i>[<i>f</i>] (<i>s</i>)が与えられると、<i>f</i>は、<i>F</i>によって係数が決まるラゲール級数に展開できます。これについては、Garbow et al. (1988)とLyness and Giunta (1986)で詳しく説明されています。</p>
+            <p>このアルゴリズムは、次を満たす<i>f</i>(<i>t</i>)の近似<i>g</i>(<i>t</i>)を返そうとします。</p>
+            <p>
+                <img src="../img/762f42783ecb33c2.jpg" alt="">
+            </p>
+            <p>ここで、ε = PSEUDO_ACC、σ = <i>Sigma</i> &gt; <i>sigma0</i>です。左辺の式を擬似誤差と呼びます。擬似誤差の推定値はERR_ESTで得られます。</p>
+            <p>この手法の最初のステップでは、Fをφに変換します。ここで、</p>
+            <p>
+                <img src="../img/04333c0db6415cfa.jpg" alt="">
+            </p>
+            <p>このとき、<i>f</i>が滑らかであれば、φは複素平面の単位円板で解析的であることが知られています。そのため、次のテイラ級数展開を持ちます。</p>
+            <p>
+                <img src="../img/04333c0db6415cfa.jpg" alt="">
+            </p>
+            <p>これは、絶対値が収束半径<i>R</i><sub>c</sub>より小さいすべての<i>z</i>で収束します。この数は、出力キーワードRで推定します。出力キーワードKを使って、次を満たす最小の数Kを推定します。</p>
+            <p>
+                <img src="../img/0141eb9842c90994.jpg" alt="">
+            </p>
+            <p>φのテイラ級数の係数を使って、<i>f</i>をラゲール級数に展開できます。</p>
+            <p>
+                <img src="../img/b56a549d406f3abd.jpg" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、関数(<i>s</i> – 1)⁻²のラプラス逆変換を計算し、5つの点で、計算した近似値、変換の真の値、その差を出力します。正しい逆変換はxeˣです。Abramowitz and Stegun (1964)によります。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn, x</p>
+            <p class="Code_Indented">; Return 1/(s - 1)**2</p>
+            <p class="Code_Indented">one	=	COMPLEX(1.0,	0.0)</p>
+            <p class="Code_Indented">f	=	one/((x - one)*(x - 1))</p>
+            <p class="Code_Indented">RETURN, f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">n	=	5</p>
+            <p class="Code">; Initialize t and compute inverse. t	=	FINDGEN(n) + 0.5</p>
+            <p class="Code">l_inverse	=	IMSL_LAPLACE_INV('fcn',	1.5,	t)</p>
+            <p class="Code">; Compute true inverse, relative difference. true_inverse = t*EXP(t)</p>
+            <p class="Code">relative_diff = ABS((l_inverse - true_inverse) / true_inverse)</p>
+            <p class="Code">PM, [[t(0:*)],	[l_inverse(0:*)],	[true_inverse(0:*)],	$</p>
+            <p class="Code_Indented">[relative_diff(0:*)]],	$</p>
+            <p class="Code_Indented">Title	=	' t	f_inv	true	diff'</p>
+            <p class="Code">END</p>
+            <p class="Code">t	f_inv	true	diff</p>
+            <p class="Code">0.500000	0.824348	0.824361	1.48223e-05</p>
+            <p class="Code">1.50000	6.72247	6.72253	1.01432e-05</p>
+            <p class="Code">2.50000	30.4562	30.4562	2.50504e-07</p>
+            <p class="Code">3.50000	115.906	115.904	1.84310e-05</p>
+            <p class="Code">4.50000	405.053	405.077	5.90648e-05</p>
+            <h3>例2</h3>
+            <p>この例では、e⁻¹ᐟˢ/sのラプラス逆変換を計算し、5つの点で、計算した近似値、変換の真の値、その差を出力します。また、逆変換を返し、逆変換の値に要求する精度を指定します。正しい逆変換は次のとおりです。</p>
+            <p class="Code">J0 (2   x)</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn, x</p>
+            <p class="Code_Indented">; Return (1/s)(exp(-1/s)</p>
+            <p class="Code_Indented">one	=	COMPLEX(1.0,	0.0)</p>
+            <p class="Code_Indented">s_inverse = one / x</p>
+            <p class="Code_Indented">f	=	s_inverse*EXP(-1*(s_inverse))</p>
+            <p class="Code_Indented">RETURN, f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">n	=	5</p>
+            <p class="Code">; Initialize t and compute inverse. t	=	FINDGEN(n) + 0.5</p>
+            <p class="Code">l_inverse	=	IMSL_LAPLACE_INV('fcn', 0.0, t, $</p>
+            <p class="Code_Indented">Pseudo_Acc = 1.0e-6, Indicator = indicator)</p>
+            <p class="Code">true_inverse = FLOAT(IMSL_BESSJ(0, 2.0*SQRT(t)))</p>
+            <p class="Code">relative_diff = ABS((l_inverse - true_inverse) / true_inverse)</p>
+            <p class="Code">FOR i	=	0, 4 DO BEGIN</p>
+            <p class="Code_Indented">IF (indicator(i) EQ 0) THEN BEGIN</p>
+            <p class="Code_Indented2">PM, t(i), l_inverse(i), true_inverse(i), $</p>
+            <p class="Code_Indented3">relative_diff(i), $</p>
+            <p class="Code_Indented3">Title = '	t	f_inv	true	diff'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">ENDIF ELSE BEGIN</p>
+            <p class="Code_Indented2">PRINT, 'Overflow or underflow noted.'</p>
+            <p class="Code_Indented">ENDELSE</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f_inv&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;true&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;diff</p>
+            <p class="Code_Indented">0.500000&nbsp;&nbsp;&nbsp;0.559134&nbsp;&nbsp;&nbsp;&nbsp;0.559134&nbsp;&nbsp;&nbsp;&nbsp;1.06602e-07</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f_inv&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;true&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;diff</p>
+            <p class="Code_Indented">1.50000&nbsp;&nbsp;&nbsp;-0.0229669&nbsp;&nbsp;&nbsp;-0.0229670&nbsp;&nbsp;4.21725e-06</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f_inv&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;true&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;diff</p>
+            <p class="Code_Indented">2.50000&nbsp;&nbsp;&nbsp;-0.310045&nbsp;&nbsp;&nbsp;-0.310045&nbsp;&nbsp;&nbsp;&nbsp;9.61226e-08</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f_inv&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;true&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;diff</p>
+            <p class="Code_Indented">3.50000&nbsp;&nbsp;&nbsp;-0.401115&nbsp;&nbsp;&nbsp;-0.401115&nbsp;&nbsp;&nbsp;&nbsp;2.22896e-07</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f_inv&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;true&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;diff</p>
+            <p class="Code_Indented">4.50000&nbsp;&nbsp;&nbsp;-0.370335&nbsp;&nbsp;&nbsp;-0.370336&nbsp;&nbsp;&nbsp;&nbsp;4.02369e-07</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_LAPLACE_INV(<i>F, Sigma0, T</i> [, <a href="#BIG_COEF_LOG">BIG_COEF_LOG</a>=<i>variable</i>] [, <a href="#BVALUE">BVALUE</a>=parameter] [, <a href="#COND_ERR">COND_ERR</a>=<i>variable</i>] [, <a href="#DISC_ERR">DISC_ERR</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ERR_EST">ERR_EST</a>=<i>variable</i>] [, <a href="#INDICATORS">INDICATORS</a>=<i>variable</i>] [, <a href="#K">K</a>=<i>variable</i>] [, <a href="#MTOP">MTOP</a>=<i>value</i>] [, <a href="#PSEUDO_ACC">PSEUDO_ACC</a>=<i>value</i>] [, <a href="#R">R</a>=<i>variable</i>] [, <a href="#SIGMA">SIGMA</a>=parameter] [, <a href="#SMALL_COEF_LOG">SMALL_COEF_LOG</a>=<i>variable</i>] [, <a href="#TRUNC_ERR">TRUNC_ERR</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>x</i>と<i>x</i>、または<i>x</i>を指定した場合は<i>x</i>と<i>x</i>の離散畳み込みを格納する1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>ラプラス逆変換を計算する、ユーザが指定する関数を表すスカラの文字列。</p>
+            <h3 class="Argument">Sigma0</h3>
+            <p>fの特異点の実部の最大値の推定値。不明な場合は、sigma0 = 0.0とします。</p>
+            <h3 class="Argument">T</h3>
+            <p>ラプラス逆変換を求める点を格納する、大きさnの1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BIG_COEF_LOG"></a>BIG_COEF_LOG (optional)</h3>
+            <p>減衰関数の最大の係数の対数を格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="BVALUE"></a>BVALUE (optional)</h3>
+            <p>ラゲール展開の2つ目のパラメータ。BVALUEが2.0*(Sigma − sigma0)より小さい場合は、2.5*(Sigma − sigma0)に設定し直します。デフォルト: 2.5*(Sigma − sigma0)</p>
+            <h3 class="Keyword"><a name="COND_ERR"></a>COND_ERR (optional)</h3>
+            <p>関数値の最小のノイズレベルに基づく、擬似条件誤差の推定値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DISC_ERR"></a>DISC_ERR (optional)</h3>
+            <p>擬似離散化誤差の推定値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ERR_EST"></a>ERR_EST (optional)</h3>
+            <p>擬似誤差の全体の推定値DISC_EST + TRUNC_ERR + COND_ERRを格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="INDICATORS"></a>INDICATORS (optional)</h3>
+            <p>計算した近似的なラプラス逆変換のオーバーフロー／アンダーフローの指標の、長さnの1次元配列を格納する名前付き変数。次の表に、変換を計算する<i>i</i>番目の点について、INDICATORS(i)の意味を示します。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Indicators(i)</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>意味</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>正常に終了しました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ラプラス逆変換の値が大きすぎて表現できません。結果のこの要素はNaNに設定されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ラプラス逆変換の値が小さすぎて表現できません。結果のこの要素は0.0に設定されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>級数展開の前の段階で、ラプラス逆変換の値が大きすぎて表現できないと推定されました。結果のこの要素はNaNに設定されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>級数展開の前の段階で、ラプラス逆変換の値が小さすぎて表現できないと推定されました。結果のこの要素は0.0に設定されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="K"></a>K (optional)</h3>
+            <p>減衰関数の係数を格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="MTOP"></a>MTOP (optional)</h3>
+            <p>ラゲール展開で計算する係数の数の上限。MTOPキーワードは4の倍数でなければなりません。デフォルト: 1024</p>
+            <h3 class="Keyword"><a name="PSEUDO_ACC"></a>PSEUDO_ACC (optional)</h3>
+            <p>係数とラプラス逆変換の値に要求する、絶対的な一様擬似精度。デフォルト: SQRT(ε)。εはマシンイプシロンです。</p>
+            <h3 class="Keyword"><a name="R"></a>R (optional)</h3>
+            <p>減衰関数の底を格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="SIGMA"></a>SIGMA (optional)</h3>
+            <p>ラゲール展開の1つ目のパラメータ。SIGMAがsigma0より大きくない場合は、sigma0+ 0.7に設定し直します。デフォルト: sigma0+ 0.7</p>
+            <h3 class="Keyword"><a name="SMALL_COEF_LOG"></a>SMALL_COEF_LOG (optional)</h3>
+            <p>減衰関数の0でない最小の係数の対数を格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="TRUNC_ERR"></a>TRUNC_ERR (optional)</h3>
+            <p>擬似打ち切り誤差の推定値を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LAPLACE_INV.html">https://www.nv5geospatialsoftware.com/docs/IMSL_LAPLACE_INV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LAPLACE_INV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

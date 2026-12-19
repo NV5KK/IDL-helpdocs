@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_MVAR_NORMALITY | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_MVAR_NORMALITY.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_MVAR_NORMALITY.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_MVAR_NORMALITY</h1>
+            <p>IMSL_MVAR_NORMALITY関数は、Mardiaの多変量の歪度と尖度の尺度を計算し、多変量正規性の検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_MVAR_NORMALITY関数は、Mardia (1970)による多変量の歪度と尖度の尺度b1,pとb2,pを、それぞれ</p>
+            <p>p = N_ELEMENTS(x(0,*))について計算します。これらの尺度を、</p>
+            <p>多変量正規性の検定の計算に使います。b1,pだけに基づく検定統計量、b2,pだけに基づく検定統計量、b1,pとb2,pから得られる正規スコアを組み合わせて作るオムニバス検定統計量の3つを計算します。Isogai (1983)の手法を使う場合、b1,pの計算に</p>
+            <p>はnp³のオーダーの演算が必要です。ここで、n = N_ELEMENTS(x(*,0))です。次の計算には、np²のオーダーの演算が必要です。</p>
+            <p>b2,p.</p>
+            <p>&nbsp;</p>
+            <p>次のようにします。</p>
+            <p>
+                <img src="../img/0cd4fac90e9713d4.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/d5f9712cad765b34.jpg" alt="">
+            </p>
+            <p><i>f</i><sub>i</sub>は<i>i</i>番目の観測値の度数、<i>w</i><sub>i</sub>はこの観測値の重みです（重み<i>w</i><sub>i</sub>は、<i>x</i><sub>i</sub>が多変量正規分布<i>N</i>(µ, Σ/<i>w</i><sub>i</sub>)に従うように定義されます。Σは共分散行列です）。Mardiaの多変量歪度統計量は、次のように定義されます。</p>
+            <p>
+                <img src="../img/d0ec3c7a6a71fdcd.jpg" alt="">
+            </p>
+            <p>また、Mardiaの尖度は次の式で与えられます。</p>
+            <p>
+                <img src="../img/dbaa53d1f4d7061e.jpg" alt="">
+            </p>
+            <p>どちらの尺度も、アフィン（行列）変換<i>AX</i> + <i>D</i>のもとで不変で、<i>p</i> = N_ELEMENTS(<i>X</i>(0,*)) = 1の場合は1変量の尺度になります。Mardia and Foster (1983)の式を使って、<i>b</i><sub>2,p</sub>の近似的な期待値、漸近標準誤差、漸近<i>p</i>値と、<i>b</i><sub>1,p</sub>統計量の近似的な期待値、漸近カイ2乗統計量、<i>p</i>値を計算します。</p>
+            <p>これらの統計量は、すべて多変量正規分布の帰無仮説のもとで計算します。さらに、標準正規スコア<i>W</i><sub>1</sub>(<i>b</i><sub>1,p</sub>)と<i>W</i><sub>2</sub>(<i>b</i><sub>2,p</sub>)（上の漸近正規統計量とカイ2乗統計量とは異なりますが、似ています）を計算します。</p>
+            <p>これらのスコアを組み合わせて、自由度2の漸近カイ2乗統計量を作ります。</p>
+            <p>
+                <img src="../img/fbcc3235b6675e31.jpg" alt="">
+            </p>
+            <p>このカイ2乗統計量は、多変量正規性の検定に使えます。カイ2乗統計量の<i>p</i>値も計算します。</p>
+            <h2 class="API">例</h2>
+            <p>次の例では、<a href="imsl_random.html">IMSL_RANDOM</a>ルーチンを使って、5次元の標準正規分布から150個の観測値を生成します。その後、これらの観測値について、歪度と尖度の統計量を計算します。</p>
+            <p class="Code">m	=	150</p>
+            <p class="Code">n	=	5</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	FLTARR(n, m)</p>
+            <p class="Code">x(*)	=	IMSL_RANDOM(m*n, /Normal)</p>
+            <p class="Code">x	=	TRANSPOSE(x)</p>
+            <p class="Code">stats = IMSL_MVAR_NORMALITY(x, Sum_Weights = sw, Sum_Freq = sf, $ </p>
+            <p class="Code">&nbsp;&nbsp;Means = means, R_Matrix = r_mat)</p>
+            <p class="Code">PRINT, 'Sum of Frequencies =', sf, FORMAT = '(A25, I4)'</p>
+            <p class="Code">PRINT, 'Sum of the weights =', sw, FORMAT = '(A25, F8.3)'</p>
+            <p class="Code">FOR i	=	0, 12 DO PM, i, stats(i), FORMAT = '(I5, F10.2)'</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p>
+                <img src="../img/7d6fbfa627e135f3.jpg" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_MVAR_NORMALITY(<i>X</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#MEANS">MEANS</a>=<i>variable</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, <a href="#R_MATRIX">R_MATRIX</a>=<i>variable</i>] [, <a href="#SUM_FREQS">SUM_FREQS</a>=<i>variable</i>] [, <a href="#SUM_WEIGHTS">SUM_WEIGHTS</a>=<i>variable</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>次の一覧に示す出力統計量を格納する、大きさ13の1次元配列。</p>
+            <ul>
+                <li>0: 推定した歪度</li>
+                <li>1: 多変量正規分布を仮定した場合の期待歪度</li>
+                <li>2: 多変量正規分布を仮定した場合の漸近カイ2乗統計量</li>
+                <li>3: より大きいカイ2乗値の確率</li>
+                <li>4: MardiaとFosterの歪度の標準正規スコア</li>
+                <li>5: 推定した尖度</li>
+                <li>6: 多変量正規分布を仮定した場合の期待尖度</li>
+                <li>7: 推定した尖度の漸近標準誤差</li>
+                <li>8: <i>Result</i>(5)〜<i>Result</i>(7)から得られる標準正規スコア</li>
+                <li>9: <i>Result</i>(8)に対応する<i>p</i>値</li>
+                <li>10: MardiaとFosterの尖度の標準正規スコア</li>
+                <li>11: <i>Result</i>(4)と<i>Result</i>(10)に基づくMardiaの<i>S</i><sub>W</sub>統計量</li>
+                <li>12: <i>Result</i>(11)の<i>p</i>値</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>データを格納する2次元配列。次のようになります。</p>
+            <ul>
+                <li>N_ELEMENTS(<i>X</i>(*,0))は、<i>X</i>の観測値の数（データの行数）です。</li>
+                <li>N_ELEMENTS(<i>X</i>(0,*))は、歪度と尖度を計算する多変量空間の次元（<i>X</i>の変数の数）です。</li>
+            </ul>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>度数を格納する1次元配列。度数は整数値でなければなりません。デフォルト値は、すべての度数について1です。</p>
+            <h3 class="Keyword"><a name="MEANS"></a>MEANS (optional)</h3>
+            <p>標本平均を格納する、長さN_ELEMENTS(X(0,*))の1次元配列の形の名前付き変数。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>欠損値（NaN）を含むXのデータの行数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="R_MATRIX"></a>R_MATRIX (optional)</h3>
+            <p>共分散行列のコレスキー分解RTRの上三角配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SUM_FREQS"></a>SUM_FREQS (optional)</h3>
+            <p>計算に使ったすべての観測値の度数の和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SUM_WEIGHTS"></a>SUM_WEIGHTS (optional)</h3>
+            <p>計算に使ったすべての観測値の、重みと度数の積の和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>重みを格納する1次元配列。重みは非負でなければなりません。デフォルト値は、すべての重みについて1です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MVAR_NORMALITY.html">https://www.nv5geospatialsoftware.com/docs/IMSL_MVAR_NORMALITY.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MVAR_NORMALITY.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

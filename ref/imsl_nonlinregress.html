@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_NONLINREGRESS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_NONLINREGRESS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINREGRESS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_NONLINREGRESS</h1>
+            <p>IMSL_NONLINREGRESS関数は、非線形回帰モデルをあてはめます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_NONLINREGRESS関数は、最小2乗法を使って非線形回帰モデルをあてはめます。非線形回帰モデルは次のとおりです。</p>
+            <p><i>y</i><sub>i</sub> = <i>f</i>(<i>x</i><sub>i</sub>;θ) + ε<sub style="font-style: italic;">i</sub>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; i = 1, 2, ..., n</p>
+            <p>ここで、<i>y</i><sub>i</sub>の観測値は応答、つまり従属変数の値です。既知の<i>x</i><sub>i</sub>は独立（説明）変数の値のベクトル、θは<i>p</i>個の回帰パラメータのベクトル、ε<sub style="font-style: italic;">i</sub>は平均0、分散σ<sup>2</sup>の、独立に分布する正規誤差です。このモデルでは、θの最小2乗推定値はθの最尤推定値でもあります。</p>
+            <p>モデルの残差は次のとおりです。</p>
+            <p><i>e</i><sub>i</sub>(θ) = <i>y</i><sub>i</sub> – <i>f</i>(<i>x</i><sub>i</sub>; θ)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i = 1, 2, ..., n</p>
+            <p>次の値を最小化するθの値が</p>
+            <p>
+                <img src="../img/2389e8f591c66a17.jpg" alt="">
+            </p>
+            <p>θの最小2乗推定値です。IMSL_NONLINREGRESSは、関数f(xi ; θ)の値を、ユーザが指定する関数で1つずつ計算するように設計されています。</p>
+            <p>IMSL_NONLINREGRESS関数は、Moré et al. (1980)によるMINPACKのルーチンLMDIFとLMDERに基づいています。これらのルーチンは、修正Levenberg-Marquardt法を使って、最小点への近似の列を生成します。次の値を</p>
+            <p>
+                <img src="../img/7d9234826ca37dd8.jpg" alt="">
+            </p>
+            <p>θの現在の推定値とします。新しい推定値は次の式で与えられます。</p>
+            <p>
+                <img src="../img/29c2615f1b1ce214.jpg" alt="">
+            </p>
+            <p>ここで、scは次の解です。</p>
+            <p>
+                <img src="../img/b58a6a1bc1cacd9e.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/5ed710347939e233.jpg" alt="">
+            </p>
+            <p>は、次の点で評価したヤコビ行列です。</p>
+            <p>
+                <img src="../img/7d9234826ca37dd8.jpg" alt="">
+            </p>
+            <p>このアルゴリズムは、ステップの上限をδ<sub>c</sub>とする「信頼領域」法を使います。まず、µ<sub>c</sub> = 0について解を求めます。次の場合、</p>
+            <p>
+                <img src="../img/fbc2663c67659039.jpg" alt="">
+            </p>
+            <p>この更新を受け入れます。それ以外の場合は、µ<sub>c</sub>を正の値に設定して、別の解を求めます。この手法は、Levenberg (1944)、Marquardt (1963)、Dennis and Schnabel (1983, pp. 129 –147, 218 –338)で論じられています。</p>
+            <p>Jacobianでユーザが指定する関数を指定した場合、ヤコビ行列は解析的に計算します。それ以外の場合は、前進有限差分を使ってヤコビ行列を数値的に推定します。後者の場合、特に単精度を使うと、ヤコビ行列の推定が非常に悪くなり、アルゴリズムが臨界点でない点で終了することがあります。このような場合は、ヤコビ行列の関数を指定するか、Doubleキーワードを使うか、その両方を行ってください。</p>
+            <h2 class="API">プログラミングの注意</h2>
+            <p>非線形回帰では、モデルの関数形を指定できるので、線形回帰よりもはるかに柔軟です。この柔軟性のために、ソフトウェアの制限を知らないユーザにとっては、予期しない収束の問題が起こることがあります。また、多くの場合、すぐには分からない対処法があります。次に、起こりうる収束の問題と、いくつかの対処法を示します。問題と対処法は1対1に対応していません。ある問題の対処法が、ほかの問題にも役立つことがあります。</p>
+            <ul>
+                <li>
+                    <p>極小点が見つかった。別の開始値を試してください。より簡単なモデルをあてはめると、良い開始値が得られることがよくあります。例えば、次の非線形関数の場合、</p>
+                    <p>
+                        <img src="../img/2013e1e95a98c9a4.jpg" alt="">
+                    </p>
+                </li>
+                <li>
+                    <p>推定した線形回帰係数から、良い開始値が得られます。</p>
+                    <p><img src="../img/82decf0796439aff.jpg" alt=""> and <img src="../img/06e9ad5e5fd7fdc3.jpg" alt=""></p>
+                </li>
+                <li>
+                    <p>これらは、ln yのxへの単回帰から得られます。この場合の非線形回帰の開始値は、次のようになります。</p>
+                    <p><img src="../img/7d6184180990931b.jpg" alt=""> and <img src="../img/82eb5f90b97e37e3.jpg" alt=""></p>
+                </li>
+                <li>近似的な線形モデルが明らかでない場合は、非線形回帰パラメータの数を減らしてモデルを簡単にしてください。例えば、良い開始値が分かっている非線形パラメータをその値に設定してモデルを簡単にし、残りのパラメータの開始値を計算できます。</li>
+                <li>θの推定値が、初期推定値と同じか、非常に近い値として誤って返された。これは、問題のスケーリングが悪いために、残差平方和がコンピュータの精度に比べて非常に大きいか非常に小さくなることでよく起こります。キーワードを使うと、スケーリングを制御できます。</li>
+                <li>モデルがθの関数として不連続である（関数<i>f</i>(<i>x</i>;θ)は、<i>x</i>の不連続な関数でもかまいません）。</li>
+                <li>計算中にオーバーフローが発生した。指定した関数が、θのどの値でもオーバーフローしないようにしてください。</li>
+                <li>θの推定値が無限大に向かっている。逆数を使って問題をパラメータ化すると、解決することがあります。</li>
+                <li>θの一部の要素が、既知の範囲の外にある。範囲の外で人為的に大きな残差を生成する関数を作ることで対処できる場合があります（ただし、これによってモデル関数に不連続性が生じます）。</li>
+            </ul>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例（Draper and Smith 1981, p. 518）では、次の非線形モデルをあてはめます。</p>
+            <p>
+                <img src="../img/296c0ffd3a819872.jpg" alt="">
+            </p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn, x, theta</p>
+            <p class="Code_Indented">RETURN, theta(0) + (0.49 - theta(0)) $</p>
+            <p class="Code_Indented2">*EXP(theta(1)*(x(0) - 8))</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x = [10, 20, 30, 40]</p>
+            <p class="Code">y = [0.48, 0.42, 0.40, 0.39]</p>
+            <p class="Code">n_parameters = 2</p>
+            <p class="Code">theta_hat = IMSL_NONLINREGRESS('fcn', n_parameters, x, y)</p>
+            <p class="Code">PRINT, 'Estimated Coefficients:', theta_hat</p>
+            <h3>例2</h3>
+            <p>Neter et al. (1983, pp. 475–478)で論じられている、次の非線形回帰モデルとデータセットを考えます。</p>
+            <p>
+                <img src="../img/a9cc0b000c4617ca.jpg" alt="">
+            </p>
+            <p>パラメータは2つ、独立変数は1つです。データセットは15個の観測値で構成されています。結果を次の図に示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn, x, theta</p>
+            <p class="Code_Indented">; Define function that defines nonlinear regression problem.</p>
+            <p class="Code_Indented">RETURN, theta(0) * EXP(x(0) * theta(1))</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION jac, x, theta</p>
+            <p class="Code_Indented">; Define the Jacobian function. fjac = theta</p>
+            <p class="Code_Indented">; The following assignment produces array of correct size to</p>
+            <p class="Code_Indented">; use as the return value of the Jacobian.</p>
+            <p class="Code_Indented">fjac[0] = exp(theta[1] * x[0])</p>
+            <p class="Code_Indented">fjac[1] = theta[0] * x[0] * EXP(theta[1] * x[0])</p>
+            <p class="Code_Indented">RETURN, fjac</p>
+            <p class="Code_Indented">; Compute the Jacobian.</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO nlnreg_ex</p>
+            <p class="Code_Indented">; Define x and y.</p>
+            <p class="Code_Indented">x = [2, 5, 7, 10, 14, 19, 26, 31, 34, 38, 45, 52, 53, 60, 65]</p>
+            <p class="Code_Indented">y = [54, 50, 45, 37, 35, 25, 20, 16, 18, 13, 8, 11, 8, 4, 6]</p>
+            <p class="Code_Indented">theta_hat = IMSL_NONLINREGRESS('fcn', 2, x, y, $</p>
+            <p class="Code_Indented2">Theta_Guess = [60, -0.03], $</p>
+            <p class="Code_Indented2">Grad_Eps = 0.001, Jacobian = 'jac')</p>
+            <p class="Code_Indented">PLOT, x, y, Psym = 4, Title = 'Nonlinear Regression'</p>
+            <p class="Code_Indented">; Plot original data.</p>
+            <p class="Code_Indented">xtmp = 80 * FINDGEN(200)/199</p>
+            <p class="Code_Indented">OPLOT, xtmp, theta_hat(0) * EXP(xtmp * theta_hat(1))</p>
+            <p class="Code_Indented">; Plot regression.</p>
+            <p class="Code">END</p>
+            <p>
+                <img src="../img/99cdfc2d7cb66899.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>情報のエラー</h3>
+            <p>STAT_STEP_TOLERANCE: スケーリングしたステップの許容値を満たしました。現在の点は近似的な局所解の可能性がありますが、アルゴリズムの進みが非常に遅く、解の近くにない可能性や、Step_Epsが大きすぎる可能性もあります。</p>
+            <h3>警告エラー</h3>
+            <p>STAT_LITTLE_FCN_CHANGE: 関数の実際の相対減少量と予測される相対減少量の両方が、関数の相対許容値以下です。</p>
+            <p>STAT_TOO_MANY_ITN: 反復回数が最大値を超えました。</p>
+            <p>STAT_TOO_MANY_FCN_EVAL: 関数の評価回数が最大値を超えました。</p>
+            <p>STAT_TOO_MANY_JACOBIAN_EVAL: ヤコビ行列の評価回数が最大値を超えました。</p>
+            <p>STAT_UNBOUNDED: 最大のステップ長で5回連続してステップを進めました。</p>
+            <p>STAT_FALSE_CONVERGENCE: 反復が臨界点でない点に収束しているようです。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_NONLINREGRESS(<i>Fcn, N_Parameters, X, Y</i> [, <a href="#ABS_EPS_SSE">ABS_EPS_SSE</a>=<i>value</i>] [, <a href="#DF">DF</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#JACOBIAN">JACOBIAN</a>=<i>string</i>] [, <a href="#GRAD_EPS">GRAD_EPS</a>=<i>value</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#MAX_JAC_EVALS">MAX_JAC_EVALS</a>=<i>value</i>] [, <a href="#MAX_SSE_EVALS">MAX_SSE_EVALS</a>=<i>value</i>] [, <a href="#MAX_STEP">MAX_STEP</a>=<i>value</i>] [, <a href="#N_DIGIT">N_DIGIT</a>=<i>value</i>] [, <a href="#PREDICTED">PREDICTED</a>=<i>variable</i>] [, <a href="#R_MATRIX">R_MATRIX</a>=<i>variable</i>] [, <a href="#R_RANK">R_RANK</a>=<i>variable</i>] [, <a href="#REL_EPS_SSE">REL_EPS_SSE</a>=<i>value</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#STEP_EPS">STEP_EPS</a>=<i>value</i>] [, <a href="#SSE">SSE</a>=<i>variable</i>] [, <a href="#THETA_GUESS">THETA_GUESS</a>=<i>array</i>] [, <a href="#THETA_SCALE">THETA_SCALE</a>=<i>array</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#TRUST_REGION">TRUST_REGION</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>非線形回帰係数の解θˆを格納する、長さ<i>N_Parameters</i>の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Fcn</h3>
+            <p>非線形回帰問題を定義する関数を評価する、ユーザが指定する関数の名前を表すスカラの文字列。関数fcnは、次の入力パラメータを受け取り、スカラのfloatを返します。</p>
+            <ul>
+                <li><i>x</i>: 関数を評価する点を格納する1次元配列。</li>
+                <li><i>theta</i>: 回帰係数の現在の値を格納する1次元配列。関数fcnは、点xでの予測値を返します。以下では、f(xi; θ)、または単にfiで、θの指定した値についての点xiでのこの関数の値を表します（xiとθはどちらも配列です）。</li>
+            </ul>
+            <h3 class="Argument">N_Parameters</h3>
+            <p>推定するパラメータの数。</p>
+            <h3 class="Argument">X</h3>
+            <p>独立（説明）変数の行列を格納する2次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属（応答）変数を格納する、長さN_ELEMENTS (<i>x</i>(*, 0))の1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ABS_EPS_SSE"></a>ABS_EPS_SSE (optional)</h3>
+            <p>SSE関数の絶対許容値。デフォルト: max(10⁻²⁰, ε²)、倍精度ではmax(10⁻⁴⁰, ε²)。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="DF"></a>DF (optional)</h3>
+            <p>自由度を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="JACOBIAN"></a>JACOBIAN (optional)</h3>
+            <p>ヤコビ行列の<i>i</i>番目の行を計算する、ユーザが指定する関数の名前を表すスカラの文字列。このキーワードは、次のパラメータを受け取ります。</p>
+            <ul>
+                <li><i>X</i>: <i>i</i>番目の行に対応するデータ値を格納する、長さN_ELEMENTS (<i>x</i>(0, *))の1次元配列。</li>
+                <li><i>Theta</i>: ヤコビ行列を評価する回帰係数を格納する、長さ<i>N_Parameters</i>の1次元配列。この関数の戻り値は、Thetaでの観測値iのヤコビ行列の、計算した<i>N_Parameters</i>個の要素の行を格納する、長さ<i>N_Parameters</i>の配列です。各導関数∂f(xi)/¹∂θjは、j = 1, 2, ..., n parametersについて、返す配列の要素(j – 1)に返す必要があることに注意してください。</li>
+            </ul>
+            <h3 class="Keyword"><a name="GRAD_EPS"></a>GRAD_EPS (optional)</h3>
+            <p>スケーリングした勾配の許容値。θでのスケーリングした勾配の<i>j</i>番目の成分は、次のように計算します。</p>
+            <p>
+                <img src="../img/ecb3f000af05b8b8.jpg" alt="">
+            </p>
+            <p>ここで、<img src="../img/41f12c5ce1791754.jpg" alt="">、<img src="../img/382cb2743d3233e7.jpg" alt="">、<img src="../img/5271b4b635918f78.jpg" alt="">です。</p>
+            <p>値<i>F</i>(θ)は、点θでの残差のベクトルです。デフォルト: <img src="../img/2c5c51912f1cbdc6.jpg" alt="">（倍精度）。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX</h3>
+            <p>反復回数の最大値。デフォルト: 100</p>
+            <h3 class="Keyword"><a name="MAX_JAC_EVALS"></a>MAX_JAC_EVALS (optional)</h3>
+            <p>ヤコビ行列の評価回数の最大値。デフォルト: 400</p>
+            <h3 class="Keyword"><a name="MAX_SSE_EVALS"></a>MAX_SSE_EVALS (optional)</h3>
+            <p>SSE関数の評価回数の最大値。デフォルト: 400</p>
+            <h3 class="Keyword"><a name="MAX_STEP"></a>MAX_STEP (optional)</h3>
+            <p>許容するステップの大きさの最大値。デフォルト: 1000&nbsp;max(ε<sub>1</sub>, ε<sub>2</sub>)。ここで、ε<sub>1</sub> = (<i>t</i><sup>T</sup>θ<sub>0</sub>)<sup>1/2</sup>、ε<sub>2</sub> = ||<i>t</i>||<sub>2</sub> &nbsp;、t = THETA_SCALE、θ<sub>0</sub> = THETA_GUESSです。</p>
+            <h3 class="Keyword"><a name="N_DIGIT"></a>N_DIGIT (optional)</h3>
+            <p>関数の有効桁数。デフォルト: マシンに依存</p>
+            <h3 class="Argument"><a name="PREDICTED"></a>PREDICTED</h3>
+            <p>近似解での予測値の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="R_MATRIX"></a>R_MATRIX (optional)</h3>
+            <p>ヤコビ行列の<i>QR</i>分解による<i>R</i>行列の、大きさ<i>N_Parameters</i> x <i>N_Parameters</i>の2次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="R_RANK"></a>R_RANK (optional)</h3>
+            <p>R行列のランクを格納する名前付き変数。ランクが<i>N_Parameters</i>より小さい場合は、モデルのパラメータが多すぎる可能性があります。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>近似解での残差の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="STEP_EPS"></a>STEP_EPS (optional)</h3>
+            <p>スケーリングしたステップの許容値。点θとθ′からのスケーリングしたステップの<i>j</i>番目の成分は、次のように計算します。</p>
+            <p>θ – θ′</p>
+            <p>--------------j-----------j---------- max( θj , 1 ⁄ tj )</p>
+            <p>ここで、<i>t</i> = THETA_SCALEです。デフォルト: ε²ᐟ³。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="SSE"></a>SSE</h3>
+            <p>残差平方和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="REL_EPS_SSE"></a>REL_EPS_SSE (optional)</h3>
+            <p>SSE関数の相対許容値。デフォルト: Rel_Eps_Sse = max(10⁻¹⁰, ε²ᐟ³)、倍精度ではmax (10⁻²⁰, ε²ᐟ³)。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="THETA_GUESS"></a>THETA_GUESS (optional)</h3>
+            <p>初期推定値を格納する、<i>N_Parameters</i>個の要素を持つ配列。デフォルト: THETA_GUESS(*) = 0</p>
+            <h3 class="Keyword"><a name="THETA_SCALE"></a>THETA_SCALE (optional)</h3>
+            <p>θのスケーリング配列を格納する、長さ<i>N_Parameters</i>の1次元配列。THETA_SCALEキーワードは主に、勾配と2点間の距離のスケーリングに使います。詳しくは、Grad_EpsキーワードとStep_Epsキーワードを参照してください。デフォルト: Theta_Scale(*) = 1</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>偽収束の許容値。デフォルト: 100 * ε。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="TRUST_REGION"></a>TRUST_REGION (optional)</h3>
+            <p>信頼領域の初期半径の大きさ。デフォルトは、スケーリングした最初のコーシーステップに基づきます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_nonlinopt.html">IMSL_NONLINOPT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINREGRESS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINREGRESS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINREGRESS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

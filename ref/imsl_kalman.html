@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_KALMAN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_KALMAN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_KALMAN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_KALMAN</h1>
+            <p>IMSL_KALMANプロシージャは、カルマンフィルタを実行し、状態空間モデルの尤度関数を評価します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_KALMANルーチンは、Kalman (1960)による再帰的なアルゴリズムに基づいています。このアルゴリズムは、カルマンフィルタとして知られるようになりました。基になるモデルは、状態空間モデルとして知られています。モデルは段階ごとに指定し、各段階は通常、観測値が得られる時点に対応します。IMSL_KALMANルーチンは、状態ベクトルを推定するために各段階の終わりにすべてのデータを処理する場合に必要になる、多くの計算と記憶領域を避けます。これは、前の計算を利用し、将来の観測値の処理に不可欠な項目だけを記憶領域に保持することで実現しています。</p>
+            <p>ここで使う表記は、Sallas and Harville (1981)の表記に従います。<i>y<sub>k</sub></i>（キーワード<i>Y</i>で入力）を、時刻<i>k</i>に得られる観測値の<i>n</i><sub>k</sub> × 1ベクトルとします。時系列では<i>t</i>を使うのが一般的ですが、ここでは添字<i>k</i>を使います。これは、モデルが段階<i>k</i> = 1, 2, ...で表現され、それらの段階が等間隔の時点に対応する必要がないことを強調するためです。実際には、どのような種類の時点にも対応する必要はありません。状態空間モデルの観測方程式は次のとおりです。</p>
+            <p>y<sub class="cSubscriptItalic">k</sub> = Z<sub class="cSubscriptItalic">k</sub>b<sub class="cSubscriptItalic">k</sub> + e<sub class="cSubscriptItalic">k</sub> k = 1, 2, ...</p>
+            <p>ここで、<i>Z<sub>k</sub></i>は<i>n<sub>k</sub></i> × <i>q</i>の既知の行列、<i>b<sub>k</sub></i>は<i>q</i> × 1の状態ベクトルです。状態ベクトル<i>b<sub>k</sub></i>は、次の状態方程式に従って時間とともに変化できます。</p>
+            <p>b<sub class="cSubscriptItalic">k</sub>+1 = T<sub class="cSubscriptItalic">k</sub>+1 b<sub class="cSubscriptItalic">k</sub> + w<sub class="cSubscriptItalic">k</sub>+1 k = 1, 2, ...。初期値は<i>b<sub>1</sub></i> = μ<sub>1</sub> + <i>w<sub>1</sub></i>です。</p>
+            <p>時刻<i>k</i>から<i>k</i> + 1への状態ベクトルの変化は、一部が遷移行列<i>T<sub>k+1</sub></i>（デフォルトは単位行列。オプションでキーワード<i>T_matrix</i>を使って入力）で説明されます。遷移行列は既知と仮定します。<i>q</i>次元の<i>w<sub>k</sub>s</i>（<i>k</i> = 1, 2, ... <i>K</i>）は平均ベクトル0、分散共分散行列σ<sup>2</sup><i>Q<sub>k</sub></i>の多変量正規分布に独立に従い、<i>n<sub>k</sub></i>次元の<i>e</i><sub>k</sub><i>s</i>（<i>k</i> = 1, 2, ... <i>K</i>）は平均ベクトル0、分散共分散行列σ<sup>2</sup><i>R<sub>k</sub></i>の多変量正規分布に独立に従い、<i>w<sub>k</sub>s</i>と<i>e<sub>k</sub>s</i>は互いに独立であると仮定します。ここで、μ<sub>1</sub>は<i>b<sub>1</sub></i>の平均で既知と仮定し、σ<sup>2</sup>は未知の正のスカラです。<i>Q<sub>k+1</sub></i>（<i>Q</i>で入力）と<i>R<sub>k</sub></i>（キーワード<i>R</i>で入力）は既知と仮定します。</p>
+            <p>観測値<i>y<sub>1</sub></i>, <i>y<sub>2</sub></i>, ..., <i>y<sub>j</sub></i>が与えられたときの、状態ベクトル<i>b<sub>k</sub></i>の実現値の推定量を次のように表します。</p>
+            <p>
+                <img src="../img/da91c0b35b9ddd08.jpg" alt="">
+            </p>
+            <p>定義により、次の平均2乗誤差行列は</p>
+            <p>
+                <img src="../img/da91c0b35b9ddd08.jpg" alt="">
+            </p>
+            <p>は、次のとおりです。</p>
+            <p>
+                <img src="../img/dfa2bfc3e9dab24f.jpg" alt="">
+            </p>
+            <p>k回目の呼び出しの時点では、次の値があります。</p>
+            <p>
+                <img src="../img/e80f828d80bfca5b.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/bd22847cc84e5b9b.jpg" alt="">
+            </p>
+            <p>これらは(<i>k-1</i>)回目の呼び出しで計算され、それぞれ<i>b</i>と<i>Covb</i>で入力されます。<i>k</i>回目の呼び出しでは、IMSL_KALMANルーチンは次のフィルタ推定値を計算します。</p>
+            <p>
+                <img src="../img/e80f828d80bfca5b.jpg" alt="">
+            </p>
+            <p>あわせてC<sub>k|k</sub>も計算します。これらの量は、次の更新方程式で与えられます。</p>
+            <p>
+                <img src="../img/2959dd54825f5e38.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/9fb1e1bfd2c930b7.jpg" alt="">
+            </p>
+            <p>また、ここで</p>
+            <p>
+                <img src="../img/d8ad8db19618ad44.jpg" alt="">
+            </p>
+            <p>ここで、<i>v</i><sub>k</sub>（<i>v</i>に格納）は1期先の予測誤差、σ<sup>2</sup><i>H</i><sub>k</sub>は<i>v</i><sub>k</sub>の分散共分散行列です。<i>H</i><sub>k</sub>はCOVVに格納します。IMSL_KALMANの最初の呼び出しで必要な「初期値」は次のとおりです。</p>
+            <p>
+                <img src="../img/ca2ccce45b791b72.jpg" alt="">
+            </p>
+            <p>とC<sub>1|0</sub> = <i>Q</i><sub>1</sub>で、それぞれ<i>b</i>と<i>Covb</i>で入力します。<i>k</i>回目の呼び出しの計算は、IMSL_KALMANが次の1期先の推定値を計算して完了します。</p>
+            <p>
+                <img src="../img/a689765b78933760.jpg" alt="">
+            </p>
+            <p>あわせて、次の予測方程式で与えられるC<sub>k+1|k</sub>も計算します。</p>
+            <p>
+                <img src="../img/cada68691b120de4.jpg" alt="">
+            </p>
+            <p>各時点でフィルタ推定値と1期先の推定値の両方が必要な場合は、各時点でIMSL_KALMANを2回呼び出せます。1回目はT_MATRIXとQ_MATRIXを指定せずに呼び出して次の値を求め、</p>
+            <p>
+                <img src="../img/82fc58376efbaf4f.jpg" alt="">
+            </p>
+            <p>C<sub>k|k</sub>も求めます。2回目はキーワード<i>Y</i>、<i>Z</i>、<i>R</i>を指定せずに呼び出して次の値を求め、</p>
+            <p>
+                <img src="../img/a689765b78933760.jpg" alt="">
+            </p>
+            <p>C<sub>k+1|k</sub>も求めます（T_MATRIXとQ_MATRIXを指定しない場合は、予測方程式を省略します。キーワード<i>Y</i>、<i>Z</i>、<i>R</i>を指定しない場合は、更新方程式を省略します）。</p>
+            <p>状態ベクトルの2期以上先の推定値、つまり次の推定値が</p>
+            <p>
+                <img src="../img/da91c0b35b9ddd08.jpg" alt="">
+            </p>
+            <p>必要になることがよくあります（<i>k</i> &gt; <i>j</i> + 1）。時刻<i>j</i>で、キーワード<i>Y</i>、<i>Z</i>、<i>R</i>を指定してIMSL_KALMANを呼び出し、次の値を計算します。</p>
+            <p>
+                <img src="../img/670a1cc22cdf08f8.jpg" alt="">
+            </p>
+            <p>その後、<i>Y</i>、<i>Z</i>、<i>R</i>を指定せずにIMSL_KALMANを呼び出すと、次の値を計算できます。</p>
+            <p>
+                <img src="../img/837400c895b105e6.jpg" alt="">
+            </p>
+            <p>次の値と</p>
+            <p>
+                <img src="../img/da91c0b35b9ddd08.jpg" alt="">
+            </p>
+            <p>C<sub>k|j</sub>の計算では、観測方程式と状態方程式の誤差の分散共分散行列が、未知の正のスカラ乗数σ<sup>2</sup>を除いて既知であると仮定します。観測値y<sub>1</sub>, y<sub>2</sub>, …, y<sub>m</sub>に基づくσ<sup>2</sup>の最尤推定値は、次の式で与えられます。</p>
+            <p>
+                <img src="../img/f7d9fbbb70939783.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/a0faf9e63d53ed66.jpg" alt="">
+            </p>
+            <p><i>N</i>と<i>SS</i>は、入出力の引数<i>n</i>と<i>ss</i>です。</p>
+            <p>σ<sup>2</sup>が既知の場合は、<i>R</i><sub>k</sub><i>s</i>と<i>Q</i><sub>k</sub><i>s</i>を分散共分散行列そのものとして入力できます。その場合、前の説明はσ<sup>2</sup> = 1として簡単になります。</p>
+            <p>実際には、行列<i>T</i><sub>k</sub>、<i>Q</i><sub>k</sub>、<i>R</i><sub>k</sub>は、一般に完全には分かっていません。それらは、未知のパラメータベクトルθの既知の関数である場合があります。この場合、IMSL_KALMANを最適化プログラム（<a href="imsl_fminv.html">IMSL_FMINV</a>を参照）と組み合わせて使うと、θの最尤推定値を求められます。y<sub>1</sub>, y<sub>2</sub>, ..., y<sub>m</sub>に対する尤度関数の自然対数は、次の式と加法定数の違いしかありません。</p>
+            <p>
+                <img src="../img/9d20d5bc1b2f0c05.jpg" alt="">
+            </p>
+            <p>（Harvey 1981, page 14, equation 2.21）</p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/fff65cbc4e9d6369.jpg" alt="">
+            </p>
+            <p>（<i>Alndet</i>に格納）は、<i>V</i>の行列式の自然対数です。ここで、σ<sup>2</sup><i>V</i>は観測値の分散共分散行列です。</p>
+            <p>すべてのθとσ<sup>2</sup>について-2L(θ, σ<sup>2</sup>; y<sub>1</sub>, y<sub>2</sub>, ..., ym)を最小化すると、最尤推定値が得られます。同等に、次の式を使って-2Lc(θ; y<sub>1</sub>, y<sub>2</sub>, ..., y<sub>m</sub>)を最小化すると、</p>
+            <p>
+                <img src="../img/56fd915bf3a17d9e.jpg" alt="">
+            </p>
+            <p>次の最尤推定値が得られます。</p>
+            <p>
+                <img src="../img/fc44c621e27d56ab.jpg" alt="">
+            </p>
+            <p>-2L(θ, σ<sup>2</sup>; y<sub>1</sub>, y<sub>2</sub>, ..., ym)の代わりに-2Lc(θ; y<sub>1</sub>, y<sub>2</sub>, ..., y<sub>m</sub>)を最小化すると、最小化問題の次元が1つ減ります。2つの最適化問題は、次の理由で等価です。</p>
+            <p>
+                <img src="../img/64711ad3309ecbea.jpg" alt="">
+            </p>
+            <p>はすべてのθについて-2L(θ, σ<sup>2</sup>; y<sub>1</sub>, y<sub>2</sub>, ..., y<sub>m</sub>)を最小化します。したがって、</p>
+            <p>
+                <img src="../img/d8100d0ad731c354.jpg" alt="">
+            </p>
+            <p>をL(θ, σ2; y<sub>1</sub>, y<sub>2</sub>, …, y<sub>m</sub>)のσ<sup>2</sup>に代入すると、Lc(θ; y<sub>1</sub>, y<sub>2</sub>, ..., y<sub>m</sub>)と加法定数の違いしかない関数が得られます。</p>
+            <p>前の説明では、Hkが正則であると仮定しました。Hkが特異の場合は、Rao (1973, pages 527–528)で説明されている、特異な分布のための修正を使います。前の説明の変更点は次のとおりです。</p>
+            <ol>
+                <li value="1">
+                    <p>次の値を</p>
+                    <p>
+                        <img src="../img/9ccae1243f7fe114.jpg" alt="">
+                    </p>
+                    <p>一般化逆行列で置き換えます。</p>
+                </li>
+                <li value="2">det(<i>H</i><sub>k</sub>)を、<i>H</i><sub>k</sub>の0でない固有値の積で置き換えます。</li>
+                <li value="3">
+                    <p><i>N</i>を次の値で置き換えます。</p>
+                    <p>
+                        <img src="../img/fff65cbc4e9d6369.jpg" alt="">
+                    </p>
+                </li>
+            </ol>
+            <p>カルマンフィルタのパラメータの最尤推定については、Sallas and Harville (1988)とHarvey (1981, pages 111–113)で論じられています。</p>
+            <h2 class="API">例</h2>
+            <p>IMSL_KALMANルーチンを使って、Harvey (1981, pages 116–117)で論じられているスカラの問題について、フィルタ推定値と1期先の推定値を計算します。観測方程式と状態方程式は次のとおりです。</p>
+            <p>
+                <img src="../img/267bf960f7559af7.jpg" alt="">
+            </p>
+            <p>ここで、e<sub>k</sub>は平均0、分散σ2の正規分布に独立に同一に従い、wkは平均0、分散4σ<sup>2</sup>の正規分布に独立に同一に従い、b1は平均4、分散16σ<sup>2</sup>の正規分布に従います。フィルタ推定値と1期先の推定値を計算するため、各時点でIMSL_KALMANを2回呼び出す必要があります。1回目の呼び出しでは、キーワードT_MATRIXとQ_MATRIXを使わないので、計算で予測方程式を省略します。2回目の呼び出しでは、計算で更新方程式を省略します。</p>
+            <p>この例では、1期先の予測誤差も計算します。Harvey (1981, page 117)では、v4の値が1.197と誤植されています。IMSL_KALMANでは、正しい値<i>v</i><sub>4</sub> = 1.003が計算されます。</p>
+            <p>この例はIDL Advanced Math and Statsのプロシージャの形になっており、プロシージャのあとに出力を示しています。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO EX_KALMAN</p>
+            <p class="Code_Indented">z = 1</p>
+            <p class="Code_Indented">r = 1</p>
+            <p class="Code_Indented">q = 4</p>
+            <p class="Code_Indented">t = 1</p>
+            <p class="Code_Indented">b = 4</p>
+            <p class="Code_Indented">covb = 16</p>
+            <p class="Code_Indented">ydata = [4.4, 4, 3.5, 4.6]</p>
+            <p class="Code_Indented">n = 0</p>
+            <p class="Code_Indented">ss = 0</p>
+            <p class="Code_Indented">alndet = 0</p>
+            <p class="Code_Indented">FORMAT = '(2I4, 2F8.3, I4, 4F8.3)'</p>
+            <p class="Code_Indented">PRINT, '	k	j	b	covb	n	ss	alndet	v covv'</p>
+            <p class="Code_Indented">FOR i = 0, 3 DO BEGIN</p>
+            <p class="Code_Indented2">y = ydata(i)</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Update</p>
+            <p class="Code_Indented2">IMSL_KALMAN, b, covb, n, ss, alndet, Y = y, Z = Z, R = r, $</p>
+            <p class="Code_Indented3">v = v, covv = covv</p>
+            <p class="Code_Indented2">PRINT, i, i, b, covb, n, ss, alndet, v, covv, $</p>
+            <p class="Code_Indented3">FORMAT = format</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented2">; Predict</p>
+            <p class="Code_Indented2">IMSL_KALMAN, b, covb, n, ss, alndet, t_matrix = t, q = q</p>
+            <p class="Code_Indented2">PRINT, i+1, i, b, covb, n, ss, alndet, v, covv, $</p>
+            <p class="Code_Indented3">FORMAT = format</p>
+            <p class="Code_Indented">END</p>
+            <p class="Code">END </p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/5a20fae073d109f8.png" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_KALMAN, <i>B, Covb, N, Ss, Alndet</i> [, <a href="#COVV">COVV</a>=<i>array</i>] [, <a href="#Q_MATRIX">Q_MATRIX</a>=<i>array</i>] [, <a href="#R">R</a>=<i>array</i>] [, <a href="#T_MATRIX">T_MATRIX</a>=<i>array</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#V">V</a>=<i>array</i>] [, <a href="#Y">Y</a>=<i>array</i>]</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Alndet</h3>
+            <p><i>P</i>の0でない固有値の積の自然対数を格納する名前付き変数。ここで、<i>P</i> * σ<sup>2</sup>は観測値の分散共分散行列です。<i>Alndet</i>は計算しますが、IMSL_KALMANは<i>P</i>を明示的に計算することは避けます。alndetは、IMSL_KALMANを最初に呼び出す前に0で初期化する必要があります。<i>P</i>が正則である通常の場合、<i>Alndet</i>は<i>P</i>の行列式の自然対数です。</p>
+            <h3 class="Argument">B</h3>
+            <p>推定した状態ベクトルを格納する1次元配列。入力は、時刻<i>k</i> – 1までの観測値が与えられたときの、時刻<i>k</i>での推定した状態ベクトルです。出力は、時刻<i>k</i>までの観測値が与えられたときの、時刻<i>k</i> + 1での推定した状態ベクトルです。IMSL_KALMANの最初の呼び出しでは、入力<i>b</i>は、その時刻での状態ベクトルの事前平均でなければなりません。</p>
+            <h3 class="Argument">Covb</h3>
+            <p>covb* σ<sup>2</sup>が<i>b</i>の平均2乗誤差行列になるような、大きさN_ELEMENTS(b)×N_ELEMENTS(b)の2次元配列。IMSL_KALMANを最初に呼び出す前は、covb* σ2が状態ベクトルの分散共分散行列に等しくなければなりません。</p>
+            <h3 class="Argument">N</h3>
+            <p>すべての観測値の分散共分散行列のランクを格納する名前付き変数。nは、IMSL_KALMANを最初に呼び出す前に0で初期化する必要があります。分散共分散行列が正則である通常の場合、nは、IMSL_KALMANの各呼び出しでのN_ELEMENTS(Y)の和に等しくなります。Yの定義については、下のキーワードの節を参照してください。</p>
+            <h3 class="Argument">Ss</h3>
+            <p>一般化平方和を格納する名前付き変数。ssは、IMSL_KALMANを最初に呼び出す前に0で初期化する必要があります。σ<sup>2</sup>の推定値は、次の式で与えられます。</p>
+            <p>
+                <img src="../img/f217036ac28c0cf3.jpg" alt="">
+            </p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="COVV"></a>COVV (optional)</h3>
+            <p>Covv * σ<sup>2</sup>が<i>v</i>の分散共分散行列になるような行列を格納する、大きさN_ELEMENTS(Y)×N_ELEMENTS(Y)の2次元配列。</p>
+            <h3 class="Keyword"><a name="Q_MATRIX"></a>Q_MATRIX (optional)</h3>
+            <p>Q_matrix * σ<sup>2</sup>が状態方程式の誤差ベクトルの分散共分散行列になるような、大きさN_ELEMENTS(b)×N_ELEMENTS(b)の2次元配列の行列。デフォルト: 状態方程式に誤差項はありません</p>
+            <h3 class="Keyword"><a name="R"></a>R (optional)</h3>
+            <p>R * σ<sup>2</sup>が観測方程式の誤差の分散共分散行列になるような行列を格納する、大きさN_ELEMENTS(Y)×N_ELEMENTS(Y)の2次元配列。キーワード<i>Y</i>、<i>Z</i>、<i>R</i>は更新ステップを示し、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="T_MATRIX"></a>T_MATRIX (optional)</h3>
+            <p>状態方程式の遷移行列を格納する、大きさN_ELEMENTS(b)×N_ELEMENTS(b)の2次元配列。デフォルト: 単位行列</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>線形従属性の判定に使う許容誤差。デフォルト: 100*eps。epsはマシン精度です。</p>
+            <h3 class="Keyword"><a name="V"></a>V (optional)</h3>
+            <p>1期先の予測誤差を格納する、長さN_ELEMENTS(Y)の1次元配列。</p>
+            <h3 class="Keyword"><a name="Y"></a>Y (optional)</h3>
+            <p>観測値を格納する1次元配列。キーワード<i>Y</i>、<i>Z</i>、<i>R</i>は更新ステップを示し、一緒に使う必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_fminv.html">IMSL_FMINV</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KALMAN.html">https://www.nv5geospatialsoftware.com/docs/IMSL_KALMAN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KALMAN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

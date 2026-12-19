@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_LNORMREGRESS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_LNORMREGRESS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_LNORMREGRESS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_LNORMREGRESS</h1>
+            <p>IMSL_LNORMREGRESS関数は、最小2乗以外の基準を使って、重回帰モデルをあてはめます。具体的には、IMSL_LNORMREGRESSでは、重回帰の手法として、最小絶対値（L1）、最小Lpノルム（Lp）、最小最大値（MinimaxまたはLinfinity）を選べます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <h2 class="API">最小絶対値基準</h2>
+            <p>IMSL_LNORMREGRESS関数は、重回帰モデルの回帰係数の推定値を計算します。LAVキーワード（デフォルト）の場合、満たす基準は、観測した応答<i>y</i><sub>i</sub>のあてはめた応答からの偏差の絶対値の和を最小化することです。</p>
+            <p>
+                <img src="../img/3c4feda6cdcd3498.jpg" alt="">
+            </p>
+            <p>これは、<i>n</i>個の観測値の集合についてのものです。<i>L</i><sub>1</sub>基準またはLAV（最小絶対値）基準と呼ばれるこの基準のもとで、回帰係数の推定値は次の値を最小化します。</p>
+            <p>
+                <img src="../img/a0ca840de641609c.jpg" alt="">
+            </p>
+            <p>この推定問題は、線形計画問題として定式化できます。ただし、問題の特殊な性質により、線形計画法の通常のシンプレックス法を修正することで、効率を大幅に上げられます。これらの修正については、Barrodale and Roberts (1973, 1974)で詳しく説明されています。</p>
+            <p>多くの場合、Lavキーワードを使う前に最小2乗解を計算しておくと、アルゴリズムを速くできます。これは、最小2乗解をすでに計算してある場合に特に役立ちます。手順は次のとおりです。</p>
+            <ol>
+                <li value="1">最小2乗法でモデルをあてはめ、このあてはめの残差を計算します。</li>
+                <li value="2">Lavキーワードを使って、ステップ1の残差をモデルの回帰変数にあてはめます。</li>
+                <li value="3">ステップ1と2で推定した2つの回帰係数ベクトルを加えます。その結果がL1解です。</li>
+            </ol>
+            <p>ある問題に複数の解がある場合、LAVオプションでは、コンピュータによって異なる回帰係数の推定値が得られることがあります。ただし、残差の絶対値の和は（丸めの違いの範囲内で）同じになるはずです。解が一意でないことを示す情報エラーは、丸め誤差の累積によって発生することがあります。逆に、丸めのために、問題に複数の解がある場合でもこのエラーが発生しないことがあります。</p>
+            <h2 class="API">L<sub>p</sub>ノルム基準</h2>
+            <p>LLPキーワードは、重回帰モデルy = Xβ + εの回帰係数の推定値を、<i>i</i> = 0, ... , n - 1について、観測した応答<i>y</i><sub>i</sub>のあてはめた応答からの偏差の<i>L</i><sub>p</sub>ノルムを最小化する基準のもとで計算します。</p>
+            <p>
+                <img src="../img/3c4feda6cdcd3498.jpg" alt="">
+            </p>
+            <p>これは、n個の観測値の集合とp ≥ 1についてのものです。WEIGHTSキーワードとFREQUENCIESキーワードを指定しない場合、推定した回帰係数ベクトル</p>
+            <p>βˆ</p>
+            <p>（Resultに出力）は、次の<i>L</i><sub>p</sub>ノルムを最小化します。</p>
+            <p>
+                <img src="../img/419ee73c893e2535.jpg" alt="">
+            </p>
+            <p><i>p</i> = 1を選ぶと、誤差がラプラス分布に従う場合のβの最尤推定値が得られます。<i>p</i> = 2は、誤差が正規分布に従う場合に最適です。Sposito (1989, pages 36−40)では、誤差の標本尖度に基づく、<i>p</i>のほかの妥当な選択肢が論じられています。</p>
+            <p>重みは、モデルの誤差の分散が既知で等しくない場合に役立ちます。</p>
+            <p>
+                <img src="../img/696509578d95319a.jpg" alt="">
+            </p>
+            <p>この場合、重みは次のようにします。</p>
+            <p>
+                <img src="../img/15002ccfe428f1d1.jpg" alt="">
+            </p>
+            <p>度数は、データセットに一部の観測値の繰り返しがある場合に役立ちます。データの1行が<i>n</i><sub>i</sub>個の観測値に対応する場合は、度数を<i>f</i><sub>i</sub> =<i>n</i><sub>i</sub>とします。一般に、Llpキーワードは次の<i>L</i><sub>p</sub>ノルムを最小化します。</p>
+            <p>
+                <img src="../img/1645d2208f733209.jpg" alt="">
+            </p>
+            <p>推定した回帰係数の漸近分散共分散行列は、次の式で与えられます。</p>
+            <p>
+                <img src="../img/79b06b8f1c7c95da.jpg" alt="">
+            </p>
+            <p>ここで、<i>R</i>は回帰変数の行列の<i>QR</i>分解から得られるもの（R_MATRIXキーワードに出力）で、λ2の推定値はSCALEキーワードに出力されます。</p>
+            <p>以下の説明では、まず度数と重みをすべて1とした場合のアルゴリズムを示します。そのあとで、1でない度数と重みを扱うための修正を示します。</p>
+            <p>LLPキーワードは、<i>p</i> &gt; 1.25の場合は直線探索付きのニュートン法を使い、<i>p</i> ≤ 1.25の場合はEkblom (1973, 1987)による修正を使います。この修正では、収束を保証し、収束の速さを上げるために、一連の摂動問題を解きます。カットオフ値1.25と、残りの説明で示す実装の詳細の一部は、CPU時間への影響についてSallas (1990)で調べられたものです。</p>
+            <p>どちらの場合も、最初の反復では、IMSL_MULTIREGRESSを使って回帰係数の最小2乗解を計算します。<i>p</i> = 2の場合は、これで計算が終わります。それ以外の場合は、<i>k</i>回目の反復の残差</p>
+            <p>
+                <img src="../img/4226603dca371985.jpg" alt="">
+            </p>
+            <p>を使って、<i>L</i><sub>p</sub>ノルムの<i>p</i>乗を最小化するための(<i>k</i> + 1)回目の反復のニュートンステップの勾配とヘッセ行列を計算します（反復中は、<i>L</i><sub>p</sub>ノルムの指数1/<i>p</i>を省略できます）。</p>
+            <p>その後の反復について、まずp &gt; 1.25の場合を説明します。<i>p</i> &gt; 1.25の場合、(<i>k</i> + 1)回目の反復での勾配とヘッセ行列は、次の値に依存します。</p>
+            <p>
+                <img src="../img/e0c776e785335075.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/971aad06c9d4a8cf.jpg" alt="">
+            </p>
+            <p>1.25 &lt; <i>p</i> &lt; 2で、次の場合、</p>
+            <p>
+                <img src="../img/9df971a0777fa7f2.jpg" alt="">
+            </p>
+            <p>とヘッセ行列は定義されないので、Merle and Spath (1974)の推奨に従います。具体的には、次の定義を</p>
+            <p>
+                <img src="../img/29de174f7bda1712.jpg" alt="">
+            </p>
+            <p>次のように変更します。</p>
+            <p>
+                <img src="../img/98775cce60ef77fb.jpg" alt="">
+            </p>
+            <p>ここで、τは、マシンイプシロンの100倍に、最小2乗あてはめの残差平均平方の平方根を掛けたものです。</p>
+            <p><i>V</i><sup>(k+1)</sup>を、次の対角要素を持つ対角行列とします。</p>
+            <p>
+                <img src="../img/02141c28bc4eec6e.jpg" alt="">
+            </p>
+            <p>また、<i>z</i><sup>(k+1)</sup>を、次の要素を持つベクトルとします。</p>
+            <p>
+                <img src="../img/9751e73090404892.jpg" alt="">
+            </p>
+            <p>(<i>k</i> + 1)回目の反復でのステップを計算するため、次の行列の<i>QR</i>分解の<i>R</i>を</p>
+            <p>[V<sup>(k+1)</sup>]<sup>1/2</sup>X</p>
+            <p>高速Givens変換を使って計算します。次の行列を</p>
+            <p>R<sup>(k+1)</sup></p>
+            <p>QR分解で得られる上三角行列とします。線形方程式系</p>
+            <p>[R<sup>(k+1)</sup>]TR<sup>(k+1)</sup>d<sup>(k+1)</sup> = XT z<sup>(k+1)</sup></p>
+            <p>を次の値について解きます。</p>
+            <p>d<sup>(k+1)</sup></p>
+            <p>ここで、R<sup>(k+1)</sup>は[V<sup>(k+1)</sup>]<sup>1/2</sup>XのQR分解から得られるものです。(<i>k</i> + 1)回目の反復で進むステップは次のとおりです。</p>
+            <p>
+                <img src="../img/242af4403ced556c.jpg" alt="">
+            </p>
+            <p>(k + 1)回目の反復で最初に試みるステップは、α(k+1) = 1とします。次の値が</p>
+            <p>
+                <img src="../img/c653504099e85ad8.jpg" alt="">
+            </p>
+            <p>すべて0でない場合、これはちょうどニュートンステップです。詳しくは、Kennedy and Gentle (1980, pages 528−529)を参照してください。</p>
+            <p>最初に試みたステップで、残差の<i>L</i><sub>p</sub>ノルムの<i>p</i>乗が、予測した減少量の少なくとも10分の1だけ減らない場合は、バックトラックの直線探索の処理を使います。バックトラックの処理では、1次元の2次モデルを使ってバックトラック定数<i>p</i>を推定します。<i>p</i>の値は、0.1以上に制約されます。<i>p</i>の近似的な上限は0.5です。10回連続でバックトラックを試みたあとでも、α(k) = p1p2... p10で十分に減少するステップが得られない場合、IMSL_LNORMREGRESSはエラーコード5のメッセージを出します。バックトラックの直線探索の処理について詳しくは、Dennis and Schnabel (1983, pages 126−127)を参照してください。</p>
+            <p>ある反復から次の反復への残差の相対変化の最大値がEPS以下になると、収束したとみなします。次の相対変化</p>
+            <p>
+                <img src="../img/cef2beebe69466a4.jpg" alt="">
+            </p>
+            <p>は、反復kから反復<i>k</i> + 1への<i>i</i>番目の残差について、次のように計算します。</p>
+            <p>
+                <img src="../img/fabd63da0dc854ec.jpg" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>ここで、sは、最初の反復での最小2乗あてはめの残差平均平方の平方根です。</p>
+            <p>1 ≤ <i>p</i> ≤ 1.25の場合について、Ekblom (1973)の結果を取り入れた、前の手順の修正を説明します。摂動定数<i>c</i>を順に小さくしながら、一連の摂動問題を解きます。最初の反復では、最小2乗問題を解きます。これは、<i>c</i>が無限大の場合に相当します。2つ目の問題では、<i>c</i>を、最小2乗あてはめの残差平均平方の平方根<i>s</i>に等しくします。その後、(<i>j</i> + 1)番目の問題では、<i>c</i>の値を、前の<i>c</i>の値から次のように計算します。</p>
+            <p>各問題は、次のように表されます。</p>
+            <p>
+                <img src="../img/1afc8c35aa3d86bf.jpg" alt="">
+            </p>
+            <p>各問題で、(k + 1)回目の反復での勾配とヘッセ行列は、次の値に依存します。</p>
+            <p>
+                <img src="../img/cbb3dffc2d200823.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/64b31a58583e98bf.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/1211b6ddfccb746a.jpg" alt="">
+            </p>
+            <p>線形方程式系[R<sup>(k+1)</sup>]TR<sup>(k+1)</sup>d<sup>(k+1)</sup> = XTz<sup>(k+1)</sup>をd<sup>(k+1)</sup>について解きます。ここで、R<sup>(k+1)</sup>は[V<sup>(k+1)</sup>]<sup>1/2</sup>Xの<i>QR</i>分解から得られるものです。(<i>k</i> + 1)回目の反復で進むステップは次のとおりです。</p>
+            <p>
+                <img src="../img/7159890891a15ce4.jpg" alt="">
+            </p>
+            <p>ここで、最初に試みるステップはα<sup>(k+1)</sup> = 1とします。必要な場合は、前に説明したバックトラックの直線探索の処理を使います。</p>
+            <p>各問題の収束は、収束のイプシロンをmax(EPS, 10⁻ʲ)とすることで、多少緩めます。ここで、<i>j</i> = 1, 2, 3, ...は問題のインデックスです（<i>j</i> = 0は最小2乗問題に相当します）。</p>
+            <p>特定の<i>c</i>について問題が収束したら、Ekblom (1987)の補外の手法を使って、新しい問題のβの初期推定値を計算します。<i>R</i><sup>(k)</sup>:</p>
+            <p>
+                <img src="../img/0a9e0fd7868d8e00.jpg" alt="">
+            </p>
+            <p>と<i>c</i>を、前の問題の最後の反復の値とします。次のようにします。</p>
+            <p>
+                <img src="../img/10c892cb09baf8e7.jpg" alt="">
+            </p>
+            <p>また、tを要素tiのベクトルとします。摂動定数0.01cの新しい問題のβの初期推定値は、次のとおりです。</p>
+            <p>
+                <img src="../img/0b1531dfdcaa0fbf.jpg" alt="">
+            </p>
+            <p>ここで、∆c = (0.01c - <i>c</i>) = -0.99cで、<i>d</i>は線形方程式系[R<sup>(k)</sup>]TR<sup>(k)</sup>d = X<sup>T</sup><i>t</i>の解です。</p>
+            <p>連続する問題の解の残差の相対差の最大値がEPSより小さくなると、一連の問題が収束したとみなします。</p>
+            <p>前の説明は、WEIGHTS(*) = 1かつFREQUENCIES(*) = 1、つまり重みと度数がすべて1の場合に限ったものでした。すべてが1ではない重みと度数を扱うための、前のアルゴリズムの修正は次のとおりです。</p>
+            <p>1. 次の値を置き換えます。</p>
+            <p>
+                <img src="../img/fa9d6864760542d9.jpg" alt="">
+            </p>
+            <p>置き換えるのは、次の定義と</p>
+            <p>
+                <img src="../img/fc11845667b0ee92.jpg" alt="">
+            </p>
+            <p>と<i>t</i><sub>i</sub>。</p>
+            <p>2. 次の値を置き換えます。</p>
+            <p>
+                <img src="../img/7ec95b123edc04c8.jpg" alt="">
+            </p>
+            <p>これらの置き換えは、<i>X</i>と<i>y</i>の<i>i</i>番目の行に次の値を掛け、</p>
+            <p>
+                <img src="../img/e68526417c46cca1.jpg" alt="">
+            </p>
+            <p>その行をfi回繰り返すのと同じ効果があります。ただし、IMSL_LNORMREGRESSが返す残差は、元の<i>y</i>と<i>X</i>に基づくものです。</p>
+            <p>最後に、<i>R</i>とλ<sup>2</sup>の推定値を計算します。実際には、出力時には<i>R</i>は最小2乗法の最初の<i>QR</i>分解の<i>R</i>に対応しているため、計算し直します。λ<sup>2</sup>の推定値の式は、<i>p</i>によって異なります。</p>
+            <p><i>p</i> = 1の場合、λ<sup>2</sup>の推定量は次の式で与えられます（McKean and Schrader 1987）。</p>
+            <p>
+                <img src="../img/3a4f035b98aaec75.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/6b5583d8e141a98b.jpg" alt="">
+            </p>
+            <p>ここで、z0.975は標準正規分布の97.5パーセント点です。また、</p>
+            <p>
+                <img src="../img/9343f0cf9b471cb4.jpg" alt="">
+            </p>
+            <p>は、順序付けた残差で、Rank個の0の残差は除きます。次のことに注意してください。</p>
+            <p>
+                <img src="../img/374b80e178e2c53f.jpg" alt="">
+            </p>
+            <p><i>p</i> = 2の場合、λ<sup>2</sup>の推定量は、次の式で与えられる通常の最小2乗推定量です。</p>
+            <p>
+                <img src="../img/8d1b28a00cd92025.jpg" alt="">
+            </p>
+            <p>1 &lt; <i>p</i> &lt; 2および<i>p</i> &gt; 2の場合、λ<sup>2</sup>の推定量は次の式で与えられます（Gonin and Money 1989）。</p>
+            <p>
+                <img src="../img/983790d797279314.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/ec228d0b648e6c0c.jpg" alt="">
+            </p>
+            <h2 class="API">最小最大値基準（ミニマックス）</h2>
+            <p>LMVキーワードは、重回帰モデルの回帰係数の推定値を計算します。満たす基準は、観測した応答<i>y</i><sub>i</sub>のあてはめた応答からの偏差の最大値を最小化することです。</p>
+            <p>
+                <img src="../img/3c4feda6cdcd3498.jpg" alt="">
+            </p>
+            <p>これは、n個の観測値の集合についてのものです。ミニマックス基準またはLMV（最小最大値）基準と呼ばれるこの基準のもとで、回帰係数の推定値は次の値を最小化します。</p>
+            <p>
+                <img src="../img/f633d15c72f054b3.jpg" alt="">
+            </p>
+            <p>この推定問題は、線形計画問題として定式化できます。双対シンプレックス法が適していますが、問題の特殊な性質により、最適解へより速く進むように双対シンプレックス法の反復を修正することで、効率を大幅に上げられます。これらの修正については、Barrodale and Phillips (1975)で詳しく説明されています。</p>
+            <p>ある問題に複数の解がある場合、LMVでは、コンピュータによって異なる回帰係数の推定値が得られることがあります。ただし、絶対値が最大の残差の絶対値は（丸めの違いの範囲内で）同じになるはずです。解が一意でないことを示す情報エラーは、丸め誤差の累積によって発生することがあります。逆に、丸めのために、問題に複数の解がある場合でもこのエラーが発生しないことがあります。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>LAV基準のもとで、データセットに直線をあてはめます。</p>
+            <p class="Code">PRO print_results, coefs, rank, sea, iters, nmissing</p>
+            <p class="Code_Indented">PRINT, 'B =	', coefs(0), coefs(1), $</p>
+            <p class="Code_Indented2">FORMAT = '(A6, F5.2, 5X, F5.2)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, 'Rank of Regressors Matrix	= ', rank, $</p>
+            <p class="Code_Indented2">FORMAT = '(A32, I3)'</p>
+            <p class="Code_Indented">PRINT, 'Sum Absolute Value of Error	= ', sea, $</p>
+            <p class="Code_Indented2">FORMAT = '(A32, F7.4)'</p>
+            <p class="Code_Indented">PRINT, 'Number of Iterations	= ', iters, $</p>
+            <p class="Code_Indented2">FORMAT = '(A32, I3)'</p>
+            <p class="Code_Indented">PRINT, 'Number of Rows Missing	= ', nmissing, $</p>
+            <p class="Code_Indented2">FORMAT = '(A32, I3)'</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/ade959282e570f55.png" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>pを1、1.5、2.0、2.5として、Lpノルムを最小化する基準のもとで、データセットにさまざまな直線をあてはめます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, coefs, residuals, p, resid_norm, rank, df, $</p>
+            <p class="Code">iters, nmissing, scale, rm</p>
+            <p class="Code">PRINT, 'Coefficients ', coefs, FORMAT = '(A13, 2F7.2)' PRINT, 'Residuals ', residuals, FORMAT = '(A10, 8F6.2)' PRINT</p>
+            <p class="Code">PRINT, 'p	', p, $ FORMAT = '(A33, F6.3)'</p>
+            <p class="Code">PRINT, 'Lp norm of the residuals	', resid_norm, $</p>
+            <p class="Code">FORMAT = '(A33, F6.3)'</p>
+            <p class="Code">PRINT, 'Rank of the matrix of regressors ', rank, $ FORMAT = '(A33, I6)'</p>
+            <p class="Code">PRINT, 'Degrees of freedom error	', df, $ FORMAT = '(A33, F6.3)'</p>
+            <p class="Code">PRINT, 'Number of iterations	', iters, $</p>
+            <p class="Code">FORMAT = '(A33, I6)'</p>
+            <p class="Code">PRINT, 'Number of missing values	', nmissing, $ FORMAT = '(A33, I6)'</p>
+            <p class="Code">PRINT, 'Square of the scale constant	', scale, $ FORMAT = '(A33, F6.3)'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PM, rm, FORMAT = '(2F8.3)', Title = '	R matrix' PRINT</p>
+            <p class="Code">PRINT, '------------------------------------------------'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">x  = [1.0, 4.0, 2.0, 2.0, 3.0, 3.0, 4.0, 5.0]</p>
+            <p class="Code">y  = [1.0, 5.0, 0.0, 2.0, 1.5, 2.5, 2.0, 3.0]</p>
+            <p class="Code">eps = 0.001</p>
+            <p class="Code">FOR i = 0, 3 DO BEGIN</p>
+            <p class="Code_Indented">p	=	1.0 + i*0.5</p>
+            <p class="Code_Indented">coefs	=	IMSL_LNORMREGRESS(x, y, /Llp, P = p, Eps = eps, $</p>
+            <p class="Code_Indented2">Nmissing = nmissing, Rank = rank, $</p>
+            <p class="Code_Indented2">Iters = iters, Scale = scale, $</p>
+            <p class="Code_Indented2">Df = df, R_Matrix = rm, Residuals = residuals, $</p>
+            <p class="Code_Indented2">Resid_Norm = resid_norm)</p>
+            <p class="Code_Indented">print_results, coefs, residuals, p, resid_norm, rank, df, $</p>
+            <p class="Code_Indented2">iters, nmissing, scale, rm</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/fd0d00ee2e2bf81d.png" alt="">
+            </p>
+            <h3>例3</h3>
+            <p>LMV基準のもとで、データセットに直線をあてはめます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, coefs, rank, rm, iters, nmissing</p>
+            <p class="Code_Indented">PRINT, 'B =	', coefs(0), coefs(1), $</p>
+            <p class="Code_Indented2">FORMAT = '(A6, F5.2, 5X, F5.2)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, 'Rank of Regressors Matrix	= ', rank, $</p>
+            <p class="Code_Indented2">FORMAT = '(A34, I3)'</p>
+            <p class="Code_Indented">PRINT, 'Magnitude of Largest Residual	= ', rm, $</p>
+            <p class="Code_Indented2">FORMAT = '(A34, F7.4)'</p>
+            <p class="Code_Indented">PRINT, 'Number of Iterations	= ', iters, $</p>
+            <p class="Code_Indented2">FORMAT = '(A34, I3)'</p>
+            <p class="Code_Indented">PRINT, 'Number of Rows Missing	= ', nmissing, $</p>
+            <p class="Code_Indented2">FORMAT = '(A34, I3)'</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/b18ddbf9ed16483a.png" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_LNORMREGRESS(<i>X, Y</i> [, <a href="#DF">DF</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#EPS">EPS</a>=<i>value</i>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#ITERS">ITERS</a>=<i>variable</i>] [, /<a href="#LAV">LAV</a> | /<a href="#LLP">LLP</a> | /<a href="#LMV">LMV</a>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, /<a href="#NO_INTERCEPT">NO_INTERCEPT</a>] [, <a href="#P">P</a>=<i>value</i>] [, <a href="#RANK">RANK</a>=<i>variable</i>] [, <a href="#R_MATRIX">R_MATRIX</a>=<i>variable</i>] [, <a href="#RESID_MAX">RESID_MAX</a>=<i>variable</i>] [, <a href="#RESID_NORM">RESID_NORM</a>=<i>variable</i>] [, <a href="#RESIDUALS">RESIDUALS</a>=<i>variable</i>] [, <a href="#SCALE">SCALE</a>=<i>variable</i>] [, <a href="#SEA">SEA</a>=<i>variable</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>回帰係数の最小絶対値解を格納する、長さ<i>n_independent</i> + 1の1次元配列。推定した切片は配列の最初の要素で、<i>i</i>番目の要素には<i>i</i>番目の従属変数の回帰係数を格納します。No_Interceptキーワードを使う場合は、(i-1)番目の要素に<i>i</i>番目の従属変数の回帰係数を格納します。入力キーワードで適切に指定した場合、IMSL_LNORMREGRESSは、回帰係数の<i>L</i><sub>p</sub>ノルム解または最小最大値解を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>独立（説明）変数を格納する、大きさn_rows×<i>n_independent</i>の2次元配列。ここで、<i>n_rows</i> = N_ELEMENTS(x(*,0))、<i>n_independent</i>は独立（説明）変数の数です。<i>x</i>の<i>i</i>番目の列には、<i>i</i>番目の独立変数を格納します。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属（応答）変数を格納する、大きさn_rowsの1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DF"></a>DF (optional)</h3>
+            <p>度数の和からRankを引いた値を格納する名前付き変数。最小2乗あてはめ（<i>p</i>=2）では、Dfは誤差の自由度と呼ばれます。DFキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="EPS"></a>EPS (optional)</h3>
+            <p>収束の基準。<i>k</i>回目から(<i>k</i>+1)回目の反復への残差の相対差の最大値がEPSより小さい場合に、収束したとみなします。EPSキーワードを使う場合は、LLPキーワードが必要です。デフォルト: 100 *（マシンイプシロン）。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>独立（説明）変数の度数を格納する、大きさn_rowsの1次元配列。FREQUENCIESキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="ITERS"></a>ITERS (optional)</h3>
+            <p>実行した反復回数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="LAV"></a>LAV (optional)</h3>
+            <p>デフォルトでは（またはLAVを使う場合は）、最小絶対値基準を使って重回帰モデルをあてはめます。LAV、LLP、LMVキーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="LLP"></a>LLP (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、IMSL_LNORMREGRESSは、<i>L</i><sub>p</sub>ノルム基準を使って重回帰モデルをあてはめます。LLPには、<i>P</i> ≥ 1の<i>P</i>キーワードが必要です。Lav、Llp、Lmvキーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="LMV"></a>LMV (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、IMSL_LNORMREGRESSは、ミニマックス基準を使って重回帰モデルをあてはめます。Lav、Llp、Lmvキーワードは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>従属変数または独立変数にNaN（非数）を含むデータの行数を格納する名前付き変数。データの行のいずれかの変数にNaNが含まれる場合、その行は計算から除外されます。</p>
+            <h3 class="Keyword"><a name="NO_INTERCEPT"></a>NO_INTERCEPT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、次の切片項を</p>
+            <p>βˆ 0</p>
+            <p>モデルから除き、回帰の戻り値は長さ<i>n_independent</i>の1次元配列になります。デフォルトでは、観測値<i>i</i>のあてはめた値は次のとおりです。</p>
+            <p>βˆ 0 + βˆ 1 x1 + ... + βˆ k xk</p>
+            <p>ここで、<i>k = n_independent</i>です。</p>
+            <h3 class="Keyword"><a name="P"></a>P (optional)</h3>
+            <p><i>L</i><sub>p</sub>ノルム基準の<i>p</i>（詳しくは、上の説明を参照してください）。<i>P</i>は1以上でなければなりません。<i>P</i>とLLPは一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="RANK"></a>RANK (optional)</h3>
+            <p>あてはめたモデルのランクを格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="R_MATRIX"></a>R_MATRIX (optional)</h3>
+            <p>回帰変数の行列のQR分解によるR行列を含む、次元（係数の数×係数の数）の上三角行列の2次元配列を格納する名前付き変数。R_MATRIXキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="RESID_MAX"></a>RESID_MAX (optional)</h3>
+            <p>最大の残差の大きさを格納する名前付き変数。RESID_MAXキーワードを使う場合は、LMVキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="RESID_NORM"></a>RESID_NORM (optional)</h3>
+            <p>残差の<i>L</i><sub>p</sub>ノルムを格納する名前付き変数。RESID_NORMキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="RESIDUALS"></a>RESIDUALS (optional)</h3>
+            <p>残差の1次元配列（長さは観測値の数）を格納する名前付き変数。RESIDUALSキーワードを使う場合は、LLPが必要です。</p>
+            <h3 class="Keyword"><a name="SCALE"></a>SCALE (optional)</h3>
+            <p><i>L</i><sub>p</sub>分析で使う尺度定数の2乗を格納する名前付き変数。回帰係数の推定した漸近分散共分散行列は、<i>Scale</i> * (R<sup>T</sup>R)<sup>-1</sup>です。SCALEキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="SEA"></a>SEA (optional)</h3>
+            <p>誤差の絶対値の和を格納する名前付き変数。SEAキーワードを使う場合は、LAVキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>線形従属性の判定に使う許容誤差。Toleranceキーワードを使う場合は、LLPキーワードが必要です。デフォルト: 100 *（マシンイプシロン）。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>独立（説明）変数の重みを格納する、大きさ<i>n_rows</i>の1次元配列。Weightsキーワードを使う場合は、LLPキーワードが必要です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LNORMREGRESS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_LNORMREGRESS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_LNORMREGRESS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

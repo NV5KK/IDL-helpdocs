@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_MULTIPREDICT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_MULTIPREDICT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIPREDICT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_MULTIPREDICT</h1>
+            <p>IMSL_MULTIPREDICT関数は、回帰モデルをあてはめたあとに、予測値、信頼区間、診断統計量を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_MULTIPREDICTで使う一般線形モデルは、次のとおりです。</p>
+            <p class="indent"><i>y</i> = <i>X</i>β + ε</p>
+            <p>ここで、<i>y</i>は応答の<i>n</i> x 1ベクトル、<i>X</i>は回帰変数の<i>n</i> x <i>p</i>行列、βは回帰係数の<i>p</i> x 1ベクトル、εは誤差の<i>n</i> x 1ベクトルです。εの要素は、平均0、次の分散の正規分布に独立に従います。</p>
+            <p class="indent">σ<sup>2</sup>/<i>w</i><sub>i</sub></p>
+            <p><i>w</i><sub>i</sub>を重みとして使った一般線形モデルのあてはめから、IMSL_MULTIPREDICTは、データセットを構成する個々のケースについて、信頼区間と統計量を計算します。<i>x</i><sub>i</sub>を、<i>X</i>の<i>i</i>番目の行の要素を格納する列ベクトルとします。<i>W</i> = diag(<i>w</i><sub>1</sub>, <i>w</i><sub>2</sub>, ..., <i>w</i><sub>n</sub>)とします。てこ比は、<i>h</i><sub>i</sub> = (<i>x</i><sup>T</sup> (<i>X</i><sup>T</sup><i>WX</i>)<sup>–</sup>) <i>x</i><sub>i</sub> <i>w</i><sub>i</sub>と定義されます。<i>D</i> = diag(<i>d</i><sub>1</sub>, d<sub>2</sub> , ..., d<sub>p</sub> )とします。ここで、<i>d</i><sub>j</sub>は、<i>R</i>の<i>j</i>番目の対角要素が正の場合は1、それ以外の場合は0です。</p>
+            <p>てこ比は、<i>h</i><sub>i</sub> = (<i>a</i><sup>T</sup><i>Da</i>)<i>w</i><sub>i</sub>として計算します。ここで、<i>a</i>は<i>R</i><sup>T</sup><i>a</i> = <i>x</i><sub>i</sub>の解です。次の値の推定分散は</p>
+            <p class="indent">
+                <img src="../img/af316838cf9e1715.jpg" alt="">
+            </p>
+            <p>次の式で与えられます。</p>
+            <p class="indent"><i>h</i><sub>i</sub><i>s</i><sup>2</sup>/<i>w</i><sub>i</sub>。ここで、<i>s</i><sup>2</sup> = SSE/DFEです。</p>
+            <p>残りのケース統計量は、それぞれの定義から簡単に計算できます。</p>
+            <p>入力行列<i>X</i>があてはめの情報（<i>Predict_info</i>引数に格納）と整合しない場合や、過度の丸めが発生した場合は、情報エラーが発生することがあります。警告エラーSTAT_NONESTIMABLEは、<i>X</i>に<i>R</i>の行で張られる空間にない行が含まれる場合に発生します。あてはめたモデルから推定できる回帰係数の線形結合だけを<i>X</i>に指定するには、あてはめたモデルと、診断統計量を計算する<i>X</i>を調べる必要があります。詳しくは、Maindonald (1984, pp. 166–168)とSearle (1971, pp. 180–188)の推定可能な関数についての説明を参照してください。</p>
+            <p>回帰のあてはめの計算に使わなかった独立変数の組み合わせについて、予測値と信頼区間が必要になることがよくあります。これは、新しいデータ行列を定義することで実現できます。モデルのあてはめについての情報は<i>Predict_info</i>で入力するので、あてはめの元の計算に使ったデータセットを渡す必要はありません。つまり、予測が必要な変数の組み合わせだけを<i>X</i>に入力すれば十分です。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、IMSL_MULTIREGRESSを呼び出したあとにIMSL_MULTIPREDICTを呼び出して、予測値を計算します。</p>
+            <p class="Code">x = MAKE_ARRAY(13, 4)</p>
+            <p class="Code">; Define the data set.</p>
+            <p class="Code">x(0, *) = [7, 26, 6, 60]</p>
+            <p class="Code">x(1, *) = [1, 29, 15, 52]</p>
+            <p class="Code">x(2, *) = [11, 56, 8, 20]</p>
+            <p class="Code">x(3, *) = [11, 31, 8, 47]</p>
+            <p class="Code">x(4, *) = [7, 52, 6, 33]</p>
+            <p class="Code">x(5, *) = [11, 55, 9, 22]</p>
+            <p class="Code">x(6, *) = [3, 71, 17, 6]</p>
+            <p class="Code">x(7, *) = [1, 31, 22, 44]</p>
+            <p class="Code">x(8, *) = [2, 54, 18, 22]</p>
+            <p class="Code">x(9, *) = [21, 47, 4, 26]</p>
+            <p class="Code">x(10, *) = [1, 40, 23, 34]</p>
+            <p class="Code">x(11, *) = [11, 66, 9, 12]</p>
+            <p class="Code">x(12, *) = [10, 68, 8, 12]</p>
+            <p class="Code">y = [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, $</p>
+            <p class="Code">&nbsp;&nbsp;102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4]</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x, y, Predict_Info = predict_info)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_MULTIREGRESS to compute the fit.</p>
+            <p class="Code">predicted = IMSL_MULTIPREDICT(predict_info, x)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_MULTIPREDICT to compute predicted values.</p>
+            <p class="Code">PM, predicted, Title = 'Predicted values'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">78.4952</p>
+            <p class="Code">72.7888</p>
+            <p class="Code">105.971</p>
+            <p class="Code">89.3271</p>
+            <p class="Code">95.6492</p>
+            <p class="Code">105.275</p>
+            <p class="Code">104.149</p>
+            <p class="Code">75.6750</p>
+            <p class="Code">91.7216</p>
+            <p class="Code">115.618</p>
+            <p class="Code">81.8090</p>
+            <p class="Code">112.327</p>
+            <p class="Code">111.694</p>
+            <h3>例2</h3>
+            <p>この例では、1つ目の例と同じデータセットを使い、さらにいくつかのキーワードを使って、IMSL_MULTIPREDICTから追加の情報を取得します。まず、結果を出力するプロシージャを定義します。</p>
+            <p class="Code">PRO print_results, anova_table, t_tests, y, $</p>
+            <p class="Code">&nbsp;&nbsp;predicted, ci_scheffe, residual, dffits</p>
+            <p class="Code">labels = ['df for among groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'df for within groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'total (corrected) df	', $</p>
+            <p class="Code">&nbsp;&nbsp;'ss for among groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'ss for within groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'total (corrected) ss	', $</p>
+            <p class="Code">&nbsp;&nbsp;'mean square among groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'mean square within groups	', $</p>
+            <p class="Code">&nbsp;&nbsp;'F-statistic	', $</p>
+            <p class="Code">&nbsp;&nbsp;'P-value	', $</p>
+            <p class="Code">&nbsp;&nbsp;'R-squared (in percent)	', $</p>
+            <p class="Code">&nbsp;&nbsp;'adjusted R-squared (in percent)', $</p>
+            <p class="Code">&nbsp;&nbsp;'est. std of within group error ', $</p>
+            <p class="Code">&nbsp;&nbsp;'overall mean of y	', $</p>
+            <p class="Code">&nbsp;&nbsp;'coef. of variation (in percent)	'] PRINT, ' * * Analysis of Variance * *'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print the analysis of variance table.</p>
+            <p class="Code">PM, [[labels], [STRING(anova_table, FORMAT = '(f11.4)')]]</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, 'Coefficient s.e.	t	p-value'</p>
+            <p class="Code">PM, t_tests, FORMAT = '(f7.2, 4x, 3f7.2)'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, ' observed predicted	lower upper residual dffits'</p>
+            <p class="Code">PM, [[y], [predicted], [transpose(ci_scheffe)], $ </p>
+            <p class="Code">&nbsp;&nbsp;[residual], [dffits]], FORMAT = '(6f10.2)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x = MAKE_ARRAY(13, 4)</p>
+            <p class="Code">; Define the data set.</p>
+            <p class="Code">x(0, *) = [7, 26, 6, 60]</p>
+            <p class="Code">x(1, *) = [1, 29, 15, 52]</p>
+            <p class="Code">x(2, *) = [11, 56, 8, 20]</p>
+            <p class="Code">x(3, *) = [11, 31, 8, 47]</p>
+            <p class="Code">x(4, *) = [7, 52, 6, 33]</p>
+            <p class="Code">x(5, *) = [11, 55, 9, 22]</p>
+            <p class="Code">x(6, *) = [3, 71, 17, 6]</p>
+            <p class="Code">x(7, *) = [1, 31, 22, 44]</p>
+            <p class="Code">x(8, *) = [2, 54, 18, 22]</p>
+            <p class="Code">x(9, *) = [21, 47, 4, 26]</p>
+            <p class="Code">x(10, *) = [1, 40, 23, 34]</p>
+            <p class="Code">x(11, *) = [11, 66, 9, 12]</p>
+            <p class="Code">x(12, *) = [10, 68, 8, 12]</p>
+            <p class="Code">y = [78.5, 74.3, 104.3, 87.6, 95.9, 109.2, $</p>
+            <p class="Code">&nbsp;&nbsp;102.7, 72.5, 93.1, 115.9, 83.8,113.3, 109.4]</p>
+            <p class="Code">coefs = IMSL_MULTIREGRESS(x, y, $ </p>
+            <p class="Code">&nbsp;&nbsp;Anova_Table	= anova_table, $ </p>
+            <p class="Code">&nbsp;&nbsp;T_Tests	= t_tests,	$ </p>
+            <p class="Code">&nbsp;&nbsp;Predict_Info	= predict_info, $ </p>
+            <p class="Code">&nbsp;&nbsp;Residual	= residual)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_MULTIREGRESS to compute the fit.</p>
+            <p class="Code">predicted = IMSL_MULTIPREDICT(predict_info, x,	$</p>
+            <p class="Code">&nbsp;&nbsp;Ci_scheffe = ci_scheffe, $</p>
+            <p class="Code">Y	= y,	$ Dffits	= dffits)</p>
+            <p class="Code">print_results, anova_table, t_tests, y, $</p>
+            <p class="Code">&nbsp;&nbsp;predicted, ci_scheffe, residual, dffits</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/807f75f07c7f494a.jpg" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_NONESTIMABLE: 事前に設定した許容誤差の範囲内で、回帰係数の線形結合が推定可能ではありません。</p>
+            <p>STAT_LEVERAGE_GT_1: 1.0よりはるかに大きいてこ比（= #）が計算されました。1.0に設定します。</p>
+            <p>STAT_DEL_MSE_LT_0: 0よりはるかに小さい、削除残差の平均平方（= #）が計算されました。0に設定します。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_NONNEG_WEIGHT_REQUEST_2: 行#の重みが#でした。重みは非負でなければなりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_MULTIPREDICT(<i>Predict_info</i>, <i>X</i> [, <a href="#CI_SCHEFFE">CI_SCHEFFE</a>=<i>variable</i>] [, <a href="#CI_PTW_POP_MEAN">CI_PTW_POP_MEAN</a>=<i>variable</i>] [, <a href="#CI_PTW_NEW_SAMP">CI_PTW_NEW_SAMP</a>=<i>variable</i>] [, <a href="#CONFIDENCE">CONFIDENCE</a>=<i>value</i>] [, <a href="#COOKS_D">COOKS_D</a>=<i>variable</i>] [, <a href="#DEL_RESIDUAL">DEL_RESIDUAL</a>=<i>variable</i>] [, <a href="#DFFITS">DFFITS</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#LEVERAGE">LEVERAGE</a>=<i>variable</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#STD_RESIDUAL">STD_RESIDUAL</a>=<i>variable</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>] [, <a href="#Y">Y</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>予測値を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Predict_info</h3>
+            <p>IMSL_MULTIREGRESSで計算し、<i>predict_info</i>キーワードで返された情報を格納する1次元のバイト配列。この配列のデータは暗号化された形式なので、IMSL_MULTIREGRESSから返されたあとに変更しないでください。</p>
+            <h3 class="Argument">X</h3>
+            <p>計算を行う独立変数の組み合わせを各行に格納する2次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CI_SCHEFFE"></a>CI_SCHEFFE (optional)</h3>
+            <p><i>X</i>の行に対応するScheffé信頼区間の、大きさ2×N_ELEMENTS (<i>X</i>(*, 0))の2次元配列を格納する名前付き変数。要素Ci_Scheffe (0, <i>i</i>)には<i>i</i>番目の信頼下限、Ci_Scheffe (1, <i>i</i>)には<i>i</i>番目の信頼上限を格納します。</p>
+            <h3 class="Keyword"><a name="CI_PTW_POP_MEAN"></a>CI_PTW_POP_MEAN (optional)</h3>
+            <p><i>X</i>の行に対応する、平均の両側区間推定の信頼区間を格納する、大きさ2×N_ELEMENTS (<i>X</i>(*, 0))の2次元配列の形の名前付き変数。要素(0,i)には<i>i</i>番目の信頼下限、要素(1,i)には<i>i</i>番目の信頼上限を格納します。</p>
+            <h3 class="Keyword"><a name="CI_PTW_NEW_SAMP"></a>CI_PTW_NEW_SAMP (optional)</h3>
+            <p><i>X</i>の行に対応する、両側予測区間の信頼区間を格納する、大きさ2×N_ELEMENTS (<i>X</i>(*, 0))の2次元配列の形の名前付き変数。要素(0,i)には<i>i</i>番目の信頼下限、要素(1,<i>i</i>)には<i>i</i>番目の信頼上限を格納します。</p>
+            <h3 class="Keyword"><a name="CONFIDENCE"></a>CONFIDENCE</h3>
+            <p>平均の両側区間推定と両側予測区間の両方の信頼水準（パーセント）。値は[0.0, 100.0)の範囲になければなりません。信頼水準c（50.0 ≤ <i>c</i> &lt; 100.0）の片側区間の場合は、CONFIDENCEを100.0 – 2.0 * (100.0 – <i>c</i>)に設定します。デフォルト値は95.0です。</p>
+            <h3 class="Keyword"><a name="COOKS_D"></a>COOKS_D (optional)</h3>
+            <p>Cookの<i>D</i>統計量を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。このキーワードを使う場合は、Yキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="DEL_RESIDUAL"></a>DEL_RESIDUAL (optional)</h3>
+            <p>削除残差を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。このキーワードを使う場合は、Yキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="DFFITS"></a>DFFITS (optional)</h3>
+            <p>DFFITS統計量を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。このキーワードを使う場合は、Yキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="LEVERAGE"></a>LEVERAGE (optional)</h3>
+            <p>てこ比を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>残差を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。このキーワードを使う場合は、Yキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="STD_RESIDUAL"></a>STD_RESIDUAL (optional)</h3>
+            <p>標準化残差を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の1次元配列の形の名前付き変数。このキーワードを使う場合は、Yキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p><i>X</i>の各行の重みを格納する1次元配列。計算する予測区間では、将来の応答の推定分散にSSE/(DFE * WEIGHTS(1))を使います。デフォルト: WEIGHTS(*) = 1。</p>
+            <h3 class="Keyword"><a name="Y"></a>Y (optional)</h3>
+            <p>観測した応答を格納する、長さN_ELEMENTS (<i>X</i>(*, 0))の配列。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIPREDICT.html">https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIPREDICT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_MULTIPREDICT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

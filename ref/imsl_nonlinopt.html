@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_NONLINOPT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_NONLINOPT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINOPT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_NONLINOPT</h1>
+            <p>IMSL_NONLINOPT関数は、逐次2次計画法（誤差の平方和SSE = Σ(yi − f(xi; θ))<sup>2</sup>に適用）と、有限差分による勾配またはユーザが指定する勾配を使って、データを（線形制約付きの場合もある）非線形モデルにあてはめます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_NONLINOPT関数は、M.J.D. PowellのTOLMINに基づいています。TOLMINは、線形制約付きの最適化問題、つまりmin f(θ), θ ∈ ℜの形式の問題を、次の制約条件のもとで解きます。</p>
+            <p>A<sub>1</sub>θ = b1</p>
+            <p>A ≤ b<sub>2</sub></p>
+            <p>θ <sub>I</sub> ≤ θ ≤ θ<sub>u</sub></p>
+            <p>ここで、ベクトルb<sub>1</sub>、b<sub>2</sub>、θ<sub>I</sub>、θ<sub>u</sub>と、行列A<sub>1</sub>、A<sub>2</sub>が与えられます。</p>
+            <p>アルゴリズムは、まず等式制約の不整合と冗長性を確認します。等式制約が整合していれば、指定した初期推定値θ0を、次を満たすように修正します。</p>
+            <p>A<sub>1</sub> θ = b<sub>1</sub></p>
+            <p>次に、θ<sup>0</sup>を、単純な上下限と不等式制約を満たすように調整します。これは、制約または上下限の違反の和を最小化する、一連の2次計画部分問題を解くことで行います。</p>
+            <p>次に、実行可能なθ<sup>k</sup>での各反復について、<i>J</i><sub>k</sub>を、残差が小さい不等式制約のインデックスの集合とします。ここでは、単純な上下限も不等式制約として扱います。<i>I</i><sub>k</sub>を、有効な制約のインデックスの集合とします。次の2次計画問題</p>
+            <p>
+                <img src="../img/22564a50be8e08db.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p>
+                <img src="../img/8a33e9252cf33a3c.jpg" alt="">
+            </p>
+            <p>を解いて、(d<sup>k</sup>, λ<sup>k</sup>)を求めます。ここで、ajは、<i>A</i><sub>1</sub>または<i>A</i><sub>2</sub>の制約か、θの上下限の制約を表す行ベクトルです。後者の場合、上限の制約θ<sub style="font-style: italic">i</sub> ≤ (θ<sub style="font-style: italic">u</sub>)<sub style="font-style: italic">i</sub>では<i>a</i><sub style="font-style: italic">j</sub> = <i>e</i><sub style="font-style: italic">i</sub>、制約θ<sub>i</sub> ≤ (θ<sub>l</sub><span style="font-family: Symbol">)</span><sub>i</sub>では<i>a</i><sub style="font-style: italic">j</sub> = <i>e<sub>i</sub></i>です。ここで、<i> e</i><sub>i</sub>は、<i> i</i>番目の要素が1で、ほかが0のベクトルです。λ<sup>k</sup>はラグランジュ乗数、<i>B</i><sup>k</sup>は2階導関数— <sup>2</sup> <i>f</i>(θ<sup>k</sup>)の正定値近似です。</p>
+            <p>探索方向dkが得られたら、直線探索を行ってより良い点を探します。新しい点θk+1 = θk + αkdkは、次の条件を満たす必要があります。</p>
+            <p>f (θ k + α kdk ) ≤ f (θ k) + 0.1α k (dk)T ∇ f (θ k)</p>
+            <p>また:</p>
+            <p>(dk)T∇ f (θ k + α kdk) ≥ 0.7 (dk)T∇ f (θ k)</p>
+            <p>&nbsp;</p>
+            <p>集合Jkを作るときの主な考え方は、いずれかの不等式制約がステップ長αkを制限する場合、そのインデックスをJkに含めないというものです。これにより、小さいステップを避けやすくなります。</p>
+            <p>最後に、次の条件が成り立つ場合、2階導関数の近似BkをBFGS公式で更新します。</p>
+            <p>(dk)T∇ f (θ k + α kdk) − ∇ f (θ k) &gt; 0</p>
+            <p>θk ← θk+1として、次の反復を始めます。反復は、次の停止条件</p>
+            <p>||∇ f (θ k) − Akλ k||2 ≤ τ</p>
+            <p>を満たすまで繰り返します。ここで、τはユーザが指定する許容誤差です。詳しくは、Powell (1988, 1989)を参照してください。</p>
+            <p>一部の単精度の計算では、勾配の推定に有限差分法を使うため、勾配の推定が不正確になり、アルゴリズムが臨界点でない点で終了することがあります。このような場合は、高精度の演算をお勧めします。また、厳密な勾配を簡単に指定できる場合は、オプションのJacobianキーワードを使って、IMSL_NONLINOPTに勾配を渡してください。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、データセットを次の非線形モデル関数にあてはめます。</p>
+            <p><a href="../img/4c3a2c0471c407b9.jpg"><img src="../img/4c3a2c0471c407b9.jpg" alt=""></a>
+            </p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION fcn, x, theta</p>
+            <p class="Code_Indented">res  =  SIN(theta(0)*x(0))</p>
+            <p class="Code_Indented">RETURN, res</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]</p>
+            <p class="Code">y = [0.05, 0.21, 0.67, 0.72, 0.98, 0.94, 1.00, 0.73, 0.44, $</p>
+            <p class="Code_Indented">0.36, 0.02]</p>
+            <p class="Code">n_parameters	=	1</p>
+            <p class="Code">theta_hat	=	IMSL_NONLINOPT('fcn', n_parameters, x, y)</p>
+            <p class="Code">PRINT, 'Theta Hat = ', theta_hat</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Theta Hat =	3.16143</p>
+            <h3>例2</h3>
+            <p>Draper and Smith (1981, p. 475)は、Smith and Dubeyによる問題を示しています（[H. Smith and S. D. Dubey (1964), “Some reliability problems in the chemical industry.” Industrial Quality Control, 21 (2), 1964, pp. 641470]）。ある製品は、製造時に50%の有効塩素を含んでいる必要があります。製造から8週間後に顧客に届くと、有効塩素の濃度は49%に低下しています。濃度は約30%で安定することが分かっていました。顧客のもとで化学物質がどのくらい持つかを予測するため、さまざまな時点でサンプルを分析しました。データには、次の非線形モデルがあてはまると仮定しました。</p>
+            <p>
+                <img src="../img/3fbc0b6c73a9e189.jpg" alt="">
+            </p>
+            <p>塩素の濃度は約30%で安定するので、theta1の初期推定値は0.30とします。最後のデータ点（<i>x</i> = 42、<i>y</i> = 0.39）、θ<sub>0</sub> = 0.30、上の非線形方程式を使うと、θ<sub>1</sub>の推定値0.02が得られます。</p>
+            <p>θ<sub>0</sub> ≥ 0とθ<sub>1</sub> ≥ 0という制約も課します。これは、有効塩素の濃度が常に正で、時間とともに増えないことを要求するのと同じです。</p>
+            <p>非線形モデルの方程式のヤコビ行列も使います。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code_Indented">FUNCTION fcn, x, theta</p>
+            <p class="Code_Indented">res = theta(0) + (0.49-theta(0))* exp(-theta(1)*(x(0) - 8.0)) RETURN, res</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION jacobian, x, theta</p>
+            <p class="Code_Indented">fjac	=	theta</p>
+            <p class="Code_Indented">fjac(*)	=	0</p>
+            <p class="Code_Indented">fjac(0)	=	-1.0 + exp(-theta(1)*(x(0) - 8.0));</p>
+            <p class="Code_Indented">fjac(1)	=	(0.49 - theta(0))*(x(0) - 8.0) * $</p>
+            <p class="Code_Indented2">exp(-theta(1)*(x(0) - 8.0));</p>
+            <p class="Code_Indented">RETURN, fjac</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x	=	[8.0, 8.0, 10.0, 10.0, 10.0, 10.0, 12.0, 12.0, 12.0, $</p>
+            <p class="Code_Indented">12.0, 14.0, 14.0, 14.0, 16.0, 16.0, 16.0, 18.0, 18.0, $</p>
+            <p class="Code_Indented">20.0, 20.0, 20.0, 22.0, 22.0, 22.0, 24.0, 24.0, 24.0, $</p>
+            <p class="Code_Indented">26.0, 26.0, 26.0, 28.0, 28.0, 30.0, 30.0, 30.0, 32.0, $</p>
+            <p class="Code_Indented">32.0, 34.0, 36.0, 36.0, 38.0, 38.0, 40.0, 42.0]</p>
+            <p class="Code">y	=	[0.49, 0.49, 0.48, 0.47, 0.48, 0.47, 0.46, 0.46, 0.45, $</p>
+            <p class="Code_Indented">0.43,	0.45,	0.43,	0.43,	0.44,	0.43,	0.43,	0.46,	0.45,	$</p>
+            <p class="Code_Indented">0.42,	0.42,	0.43,	0.41,	0.41,	0.40,	0.42,	0.40,	0.40,	$</p>
+            <p class="Code_Indented">0.41,	0.40,	0.41,	0.41,	0.40,	0.40,	0.40,	0.38,	0.41,	$</p>
+            <p class="Code_Indented">0.40, 0.40, 0.41, 0.38, 0.40, 0.40, 0.39, 0.39]</p>
+            <p class="Code">theta_guess	=	[0.3, 0.02] xlb	=	[0.0, 0.0] n_parameters	 =		2</p>
+            <p class="Code">theta_hat	=	IMSL_NONLINOPT('fcn', n_parameters, x, y, $</p>
+            <p class="Code_Indented">Theta_Guess = theta_guess, Xlb = xlb, $</p>
+            <p class="Code_Indented">Jacobian = 'jacobian', Sse = sse)</p>
+            <p class="Code">PRINT, 'Theta Hat =', theta_hat</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Theta Hat =	0.390143	0.101631</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'Residual Sum of Squares =', sse</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Residual Sum of Squares =	0.00500168</p>
+            <h2 class="API">エラー</h2>
+            <h3>致命的なエラー</h3>
+            <p>STAT_BAD_CONSTRAINTS_1: 等式制約が不整合です。</p>
+            <p>STAT_BAD_CONSTRAINTS_2: 等式制約と変数の上下限が不整合です。</p>
+            <p>STAT_BAD_CONSTRAINTS_3: すべての制約を満たすベクトル“theta”がありません。具体的には、現在の有効制約のために、制約の違反の和を減らすように“theta”を変更できません。</p>
+            <p>STAT_BAD_CONSTRAINTS_4: 変数が等式制約で決まっています。</p>
+            <p>STAT_TOO_MANY_ITERATIONS_1: 関数の評価回数が“maxfcn” = #を超えました。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_NONLINOPT(<i>F, N_Parameters, X, Y</i> [, <a href="#A_MATRIX">A_MATRIX</a>=<i>array</i>] [, <a href="#ACC">ACC</a>=<i>value</i>] [, <a href="#ACTIVE_CONST">ACTIVE_CONST</a>=<i>variable</i>] [, <a href="#B">B</a>=<i>array</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#JACOBIAN">JACOBIAN</a>=<i>string</i>] [, <a href="#LAGRANGE_MULT">LAGRANGE_MULT</a>=<i>variable</i>] [, <a href="#MAX_SSE_EVALS">MAX_SSE_EVALS</a>=<i>value</i>] [, <a href="#MEQ">MEQ</a>=<i>value</i>] [, <a href="#NUM_ACTIVE">NUM_ACTIVE</a>=<i>variable</i>] [, <a href="#PREDICTED">PREDICTED</a>=<i>variable</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#SSE">SSE</a>=<i>variable</i>] [, <a href="#STOP_INFO">STOP_INFO</a>=<i>variable</i>] [, <a href="#THETA_GUESS">THETA_GUESS</a>=<i>array</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>] [, <a href="#XLB">XLB</a>=<i>array</i>] [, <a href="#XUB">XUB</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>非線形回帰係数の解θˆを格納する、長さ<i>N_Parameters</i>の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>指定した点での非線形回帰問題を定義する、ユーザが指定する関数を表すスカラの文字列。引数<i>F</i>のパラメータは次のとおりです。</p>
+            <ul>
+                <li><i>xi</i>: 関数を評価する点の、長さ<i>n_independent</i>の1次元配列。</li>
+                <li><i>theta</i>: 回帰係数の現在の値を格納する、長さ<i>N_Parameters</i>の1次元配列。引数<i>F</i>は、点xiでの予測値を返します。以下では、f(<i>x</i><sub>i</sub>; θ)、または単に<i>f</i><sub>i</sub>で、θの指定した値についての点<i>x</i><sub>i</sub>でのこの関数の値を表します（<i>x</i><sub>i</sub>とθはどちらも配列です）。</li>
+            </ul>
+            <h3 class="Argument">N_Parameters</h3>
+            <p>推定するパラメータの数。</p>
+            <h3 class="Argument">X</h3>
+            <p>独立（説明）変数の行列を格納する、大きさ<i>n_observations</i>×<i>n_independent</i>の2次元配列。ここで、<i>n_observations</i>は観測値の数、<i>n_independent</i>は独立変数の数です。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属（応答）変数を格納する、長さ<i>n_observations</i>の1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="A_MATRIX"></a>A_MATRIX (optional)</h3>
+            <p>最初のMeq行に等式制約の勾配、そのあとに不等式制約の勾配を格納する、大きさn_constraints×<i>N_Parameters</i>の2次元配列。ここで、<i>n_constraints</i>は線形制約の総数（単純な上下限を除く）です。A_MATRIXキーワードとBキーワードは、一緒に使う必要があります。デフォルト: デフォルトの線形制約はありません。</p>
+            <h3 class="Keyword"><a name="ACC"></a>ACC (optional)</h3>
+            <p>計算した解での1階の条件に対する、非負の許容誤差。</p>
+            <h3 class="Keyword"><a name="ACTIVE_CONST"></a>ACTIVE_CONST (optional)</h3>
+            <p>最終的な有効制約のインデックスを格納する、長さNUM_ACTIVEの1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="B"></a>B (optional)</h3>
+            <p>線形制約の右辺を格納する、長さ<i>n_constraints</i>の1次元配列。A_MATRIXキーワードとBキーワードは、一緒に使う必要があります。デフォルト: デフォルトの線形制約はありません。</p>
+            <p>A_MATRIXとBは線形制約です。具体的には、θの制約は次のとおりです。</p>
+            <p>a<sub>i1</sub> <span style="font-family: Symbol; font-style: normal" class="cSymbol">q</span><sub style="font-style: italic"> 1</sub> + ... + a<sub>ij</sub> θ<sub>j</sub> = b<sub>i</sub></p>
+            <p>ここで、<i>i = 1</i>, <i>n_equality</i>、<i>j = 1</i>, <i>n_parameter</i>です。また、</p>
+            <p>a<sub>k1</sub> <span style="font-family: Symbol; font-style: normal" class="cSymbol">q </span><sub style="font-style: italic">1</sub> + ... + a<sub>kj</sub> θ<sub>j</sub> <span style="font-family: Symbol; font-style: oblique">£</span> b<sub>k</sub></p>
+            <p>ここで、<i> k</i> = <i>n_equality</i> + 1, <i>n_constraints</i>、<i>j</i> = 1, <i>n_parameter</i>です。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>各観測値の度数を格納する、長さn_observationsの1次元配列。デフォルト: Frequencies(*) = 1</p>
+            <h3 class="Keyword"><a name="JACOBIAN"></a>JACOBIAN (optional)</h3>
+            <p>ヤコビ行列の<i>i</i>番目の行を計算する、ユーザが指定する関数を表すスカラの文字列。Jacobianで指定する関数のパラメータは次のとおりです。</p>
+            <ul>
+                <li><i>Xi</i>: <i>i</i>番目の行に対応するn_independent個のデータ値を格納する1次元配列。（入力）</li>
+                <li><i>Theta</i>: ヤコビ行列を評価する回帰係数を格納する、長さ<i>N_Parameters</i>の1次元配列。（入力）</li>
+            </ul>
+            <p>この関数の戻り値は、Thetaでの観測値iのヤコビ行列の、計算したn_parameters個の要素の行を格納する1次元配列です。各導関数<i>f</i>(<i>x</i><sub>i</sub>)/θは、<i>j</i> = 1, 2, ..., <i>N_Parameters</i>について、返す配列の要素(<i>j</i> – 1)に返す必要があることに注意してください。さらに、もう1つの非線形ソルバ<a href="imsl_nonlinregress.html">IMSL_NONLINREGRESS</a>との一貫性を保つため、ヤコビ行列の値は、計算した導関数の符号を反転したものを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="LAGRANGE_MULT"></a>LAGRANGE_MULT (optional)</h3>
+            <p>最終的な有効制約のラグランジュ乗数の推定値を格納する、長さNUM_ACTIVEの1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="MAX_SSE_EVALS"></a>MAX_SSE_EVALS (optional)</h3>
+            <p>許容するSSEの評価回数の最大値。デフォルト: 400</p>
+            <h3 class="Keyword"><a name="MEQ"></a>MEQ (optional)</h3>
+            <p>A_Matrixの制約のうち、等式制約の数。残りの(<i>n_constraints</i> –MEQ)個の制約は不等式制約です。デフォルト: 0。</p>
+            <h3 class="Keyword"><a name="NUM_ACTIVE"></a>NUM_ACTIVE (optional)</h3>
+            <p>最終的な有効制約の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="PREDICTED"></a>PREDICTED (optional)</h3>
+            <p>近似解での予測値を格納する、長さ<i>n_observation</i>sの1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>近似解での残差を格納する、長さ<i>n_observation</i>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SSE"></a>SSE (optional)</h3>
+            <p>残差平方和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="STOP_INFO"></a>STOP_INFO (optional)</h3>
+            <p>ルーチンを終了した理由を示す、次のいずれかの整数値を格納する名前付き変数:</p>
+            <table style="caption-side: top;margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">STOP_INFO</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">ルーチンを終了した理由</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">1</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">θは実行可能で、ACCに依存する条件を満たしています。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">2</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">θは実行可能ですが、丸め誤差のためにそれ以上進めません。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">3</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">θは実行可能ですが、現在の勾配ベクトルでは減少が予測されるのに、sseが減少しません。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">4</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">A_MATRIXに含まれる制約が<i>n_constraints</i>個より少ないか、変数の下限が上限より大きいため、計算を始められません。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">5</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">等式制約が不整合です。これらの制約には、XLB(<i>i</i>)をXUB(<i>i</i>)に等しく設定して固定したθˆの要素も含まれます。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">6</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">等式制約と変数の上下限が不整合です。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">7</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">すべての制約を満たすθがありません。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">8</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">SSEの評価回数の最大値（MAX_SSE_EVALS）を超えました。</td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">9</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">θは等式制約で決まっています。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="THETA_GUESS"></a>THETA_GUESS (optional)</h3>
+            <p>初期推定値を格納する、n_parameters個の要素を持つ1次元配列。デフォルト: Theta_Guess(*) = 0</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>各観測値の重みを格納する、長さn_observationsの1次元配列。デフォルト: Weights(*) = 1</p>
+            <h3 class="Keyword"><a name="XLB"></a>XLB (optional)</h3>
+            <p>パラメータの下限を格納する、長さn_parametersの1次元配列。要素に下限がない場合は、絶対値の非常に大きい負の値を選んでください。<i>i</i>番目の変数を固定するには、XLB(<i>i</i>) = XUB(<i>i</i>)とします。デフォルト: すべてのパラメータの下限は–10⁶です。</p>
+            <h3 class="Keyword"><a name="XUB"></a>XUB (optional)</h3>
+            <p>パラメータの上限を格納する、長さn_parametersの1次元配列。要素に上限がない場合は、非常に大きい値を選んでください。<i>i</i>番目の変数を固定するには、XLB(<i>i</i>) = XUB(<i>i</i>)とします。デフォルト: すべてのパラメータの上限は10⁶です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_nonlinregress.html">IMSL_NONLINREGRESS</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINOPT.html">https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINOPT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NONLINOPT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

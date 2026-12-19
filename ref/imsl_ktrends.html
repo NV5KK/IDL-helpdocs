@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_KTRENDS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_KTRENDS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_KTRENDS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_KTRENDS</h1>
+            <p>IMSL_KTRENDS関数は、順序付きの対立仮説に対するk標本の傾向検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_KTRENDS関数は、順序付きの対立仮説に対する<i>k</i>標本の傾向検定を行います。等しいという帰無仮説に対する対立仮説は、<i>F</i><sub>1</sub>(X)&nbsp;&lt;&nbsp;<i>F</i><sub>2</sub>(X) &lt; <i>... F</i><sub>k</sub>(<i>X</i>)<i>, </i>です。ここで、<i>F</i><sub>1</sub>、<i>F</i><sub>2</sub>などは累積分布関数で、演算子&lt;は、<i>x</i>のすべての値で「より小さい」の関係が成り立つことを意味します。IMSL_KTRENDSで使う傾向検定では、背景の母集団が連続である必要がありますが、標本内で起こる同順位は、検定統計量や関連する確率に影響しません。ただし、標本間の同順位は重要です。標本間の同順位の扱いには、次の2つの方法を使います。</p>
+            <ol>
+                <li value="1">同順位をランダムに分けます（<i>Result</i>(0)）。</li>
+                <li value="2">同順位を、対立仮説に不利になるように数えます（<i>Result</i>(1)）。</li>
+            </ol>
+            <h2 class="API">計算の手順</h2>
+            <p>次の行列を考えます。</p>
+            <p>
+                <img src="../img/9403718af725d236.jpg" alt="">
+            </p>
+            <p>ここで、<i>X</i><sub>ki</sub><i> </i>は<i>k</i>番目の母集団の<i>i</i>番目の観測値、<i>X</i><sub>mj</sub>は<i>m</i>番目の母集団の<i> j</i>番目の観測値で、各行列<i>M</i><sup style="font-style: italic" class="cSuperscriptItalic">km</sup>は<i> n</i><sub>k</sub>×<i>n</i><sub>m</sub>です（<i>n</i><sub>i</sub><i> = n</i>(<i>i</i>)）。<i>S</i><sub>km</sub><i> </i>を<i>M</i><sup style="font-style: italic" class="cSuperscriptItalic">km</sup><i></i>のすべての要素の和とします。このとき、<i>Result</i>(1)は、<i>S</i><sub>km</sub><i></i>のすべての要素の和から、この和の期待値を引いたものとして計算します（期待値は、</p>
+            <p>
+                <img src="../img/42cb10e779296e0e.jpg" alt="">
+            </p>
+            <p>として計算します。これは、同順位がなく、すべての母集団の分布が等しい場合の値です）。<i>Result</i>(0)では、同順位をランダムに分け、和の要素は、同順位を分けた結果に応じて2.0または0.0とします。</p>
+            <p><i>Result</i>(2)と<i>Result</i>(3)は、<i>t</i>分布を使って計算します。返される確率は、<i>Result</i>(12)と<i>Result</i>(13)の<i>t</i>統計量に基づく漸近近似で、Jonckheere (1954, page 141)と同様に計算します。</p>
+            <p>同様に、<i>Result</i>(4)と<i>Result</i>(5)は、<i>Result</i>(2)と<i>Result</i>(3)を連続性補正したものである<i>Result</i>(14)と<i>Result</i>(15)の確率を返します。各<i>t</i>統計量の自由度（<i>Result</i>(16)）は、選んだ<i>t</i>分布が統計量の実際の分布にできるだけ近くなるように計算します（Jonckheere 1954, page 141を参照）。</p>
+            <p>検定統計量<i>Result</i>(0)の分散である<i>Result</i>(6)と、検定統計量の尖度である<i>Result</i>(7)は、Jonckheere (1954, page 138)と同様に計算します。<i>Result</i>(8)と<i>Result</i>(9)の順位相関係数は、グループが2つだけの場合は、Kendallの<span style="font-family: Symbol" class="cSymbol">t</span>統計量になります。</p>
+            <p>小標本での厳密な確率は、Jonckheere (1954)の表から求められます。ただし、<i>t</i>近似は良い近似のようです。</p>
+            <h2 class="API">仮定</h2>
+            <ol>
+                <li value="1">各標本の<i>X</i><sub>mi</sub>は、単一の連続分布に独立に同一に従います。</li>
+                <li value="2">標本は互いに独立です。</li>
+            </ol>
+            <h2 class="API">仮説検定</h2>
+            <p><i>H</i><sub>0</sub> : <i>F</i><sub>1</sub>(X) ≥ <i>F</i><sub>2</sub>(X) ≥ ... ≥ <i>F</i><sub>k</sub><i>(X) <br>H</i><sub>1</sub> : <i>F</i><sub>1</sub>(X) &lt; <i>F</i><sub>2</sub>(X) &lt; ... &lt; <i>F</i><sub>k</sub><i>(</i><i>X</i><i>) <br></i><i>Result</i>(2)（使う方法に応じて<i>Result</i>(3)、<i>Result</i>(4)、<i>Result</i>(5)）が大きすぎる場合に棄却します。</p>
+            <h2 class="API">例</h2>
+            <p>次の例は、Jonckheere (1954, page 135)から引用したものです。4つの独立な標本に、それぞれ4つの観測値があります。</p>
+            <p class="Code">y	=	[19.0, 20.0, 60.0, 130.0, 21.0, 61.0, 80.0, 129.0, $</p>
+            <p class="Code">40.0, 99.0, 100.0, 149.0, 49.0, 110.0, 151.0, 160.0]</p>
+            <p class="Code">n  = [4, 4,  4,  4]</p>
+            <p class="Code">rlabel = ['stat(0) - Test Statistic (random) .............', $</p>
+            <p class="Code_Indented">'stat(1) - Test Statistic (null hypothesis) ....', $</p>
+            <p class="Code_Indented">'stat(2) - p-value for stat(0) .................', $</p>
+            <p class="Code_Indented">'stat(3) - p-value for stat(1) .................', $</p>
+            <p class="Code_Indented">'stat(4) - Continuity corrected for stat(2) ....', $</p>
+            <p class="Code_Indented">'stat(5) - Continuity corrected for stat(3) ....', $</p>
+            <p class="Code_Indented">'stat(6) - Expected mean .......................', $</p>
+            <p class="Code_Indented">'stat(7) - Expected kurtosis ...................', $</p>
+            <p class="Code_Indented">'stat(8) - Total sample size ...................', $</p>
+            <p class="Code_Indented">'stat(9) - Rank corr. coef. based on stat(0) ...', $</p>
+            <p class="Code_Indented">'stat(10)- Rank corr. coef. based on stat(1) ...', $</p>
+            <p class="Code_Indented">'stat(11)- Total number of ties ................', $</p>
+            <p class="Code_Indented">'stat(12)- t-statistic associated w/stat(2) ....', $</p>
+            <p class="Code_Indented">'stat(13)- t-statistic associated w/stat(3) ....', $</p>
+            <p class="Code_Indented">'stat(14)- t-statistic associated w/stat(4) ....', $</p>
+            <p class="Code_Indented">'stat(15)- t-statistic associated w/stat(5) ....', $</p>
+            <p class="Code_Indented">'stat(16)- Degrees of freedom ..................']</p>
+            <p class="Code">s  = IMSL_KTRENDS(n, y)</p>
+            <p class="Code">FOR i = 0, 16 DO PM, rlabel(i), s(i), FORMAT = '(A45, F10.5)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">stat(0) - Test Statistic (random) ............  46.00000</p>
+            <p class="Code">stat(1) - Test Statistic (null hypothesis) ...  46.00000</p>
+            <p class="Code">stat(2) - p-value for stat(0) .................  0.01483</p>
+            <p class="Code">stat(3) - p-value for stat(1) .................  0.01483</p>
+            <p class="Code">stat(4) - Continuity corrected for stat(2) ....   0.01683</p>
+            <p class="Code">stat(5) - Continuity corrected for stat(3) ..,.   0.01683</p>
+            <p class="Code">stat(6) - Expected mean ..................... 458.66666</p>
+            <p class="Code">stat(7) - Expected kurtosis ..................  -0.15365</p>
+            <p class="Code">stat(8) - Total sample size ..................  16.00000</p>
+            <p class="Code">stat(9) - Rank corr. coef. based on stat(0) ...  0.47917</p>
+            <p class="Code">stat(10)- Rank corr. coef. based on stat(1) ...  0.47917</p>
+            <p class="Code">stat(11)- Total number of ties ................  0.00000</p>
+            <p class="Code">stat(12)- t-statistic associated w/stat(2) ....  2.26435</p>
+            <p class="Code">stat(13)- t-statistic associated w/stat(3) ....  2.26435</p>
+            <p class="Code">stat(14)- t-statistic associated w/stat(4) ....  2.20838</p>
+            <p class="Code">stat(15)- t-statistic associated w/stat(5) ....  2.20838</p>
+            <p class="Code">stat(16)- Degrees of freedom .................  36.04963</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_KTRENDS(<i>N, Y</i> [, /<a href="#DOUBLE">DOUBLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>検定結果を格納する長さ17の1次元配列。</p>
+            <ul>
+                <li>0: 検定統計量（同順位はランダムに分ける）。</li>
+                <li>1: 同順位を帰無仮説に有利になるように数えた、保守的な検定統計量。</li>
+                <li>2: Result(0)に対応するp値。</li>
+                <li>3: Result(1)に対応するp値。</li>
+                <li>4: 連続性補正したResult(2)。</li>
+                <li>5: 連続性補正したResult(3)。</li>
+                <li>6: 統計量の期待平均。</li>
+                <li>7: 統計量の期待尖度（期待歪度は0です）。</li>
+                <li>8: 標本の合計の大きさ。</li>
+                <li>9: Result(0)に基づく順位相関係数。</li>
+                <li>10: Result(1)に基づく順位相関係数。</li>
+                <li>11: 標本間の同順位の合計数。</li>
+                <li>12: Result(2)に対応するt統計量。</li>
+                <li>13: Result(3)に対応するt統計量。</li>
+                <li>14: Result(4)に対応するt統計量。</li>
+                <li>15: Result(5)に対応するt統計量。</li>
+                <li>16: 各t統計量の自由度。</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N</h3>
+            <p>各グループの応答の数を格納する1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>各グループの応答を格納する1次元配列。<i>Y</i>はグループ順に並べる必要があります。グループ1の<i>n</i>(0)個の観測値を最初に、グループ2の<i>n</i>(1)個の観測値をその次に、という順に並べます。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KTRENDS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_KTRENDS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KTRENDS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

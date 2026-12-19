@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_NCTRENDS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_NCTRENDS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_NCTRENDS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_NCTRENDS</h1>
+            <p>IMSL_NCTRENDS関数は、測定値の列に対して、周期的傾向のNoether検定（Noether 1956）を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>この検定では、まず観測値を、連続する3つの観測値の組に分けます。次に、各組を調べ、組が単調増加または単調減少であれば、カウント変数を1増やします。</p>
+            <p>カウント変数<a href="#NSTAT">NSTAT</a>(1)、NSTAT(2)、NSTAT(3)は、同順位の扱い方が異なります。（大きさ3の）組で同順位が起こるのは、中央の要素が両端の要素のいずれかと同順位の場合だけです。両端の要素どうしの同順位は考慮しません。NSTAT(1)では、中央の観測値が同順位の場合はそれを除き、標本の次の観測値を使って新しい大きさ3の組を作ります。NSTAT(2)では、元の大きさ3の組を使い、中央の観測値が同順位の場合は単調でないとして数えます。NSTAT(3)では、中央の観測値が同順位の場合は単調として数えます。</p>
+            <p>カウントの生起確率は、<i>p</i> = 1/3の二項分布から求めます。ここで、<i>p</i>は、連続分布からの大きさ3の無作為標本が単調である確率です。二項分布の標本の大きさは、当然ながら、見つかった大きさ3の列の数（同順位について調整したもの）です。</p>
+            <p>仮説検定:</p>
+            <p class="indent"><i>H</i><sub>0</sub> : <i>q</i> = <i>Pr</i>(<i>X</i>i &gt; <i>X</i><sub>i - 1</sub> &gt; <i>X</i><sub>i - 2</sub>) + <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>i - 1</sub> &lt; <i>X</i><sub>i - 2</sub>) ≤ 1/3</p>
+            <p class="indent"><i>H</i><sub>1</sub>: <i>q</i> &gt; 1/3</p>
+            <p><i>Result</i>(0)（同順位の扱い方に応じて<i>Result</i>(1)または<i>Result</i>(2)）が検定の有意水準より小さい場合に棄却します。</p>
+            <p>前提: 観測値は独立で、連続分布からのものです。</p>
+            <h2 class="API">例</h2>
+            <p>ランダムに生成した1000個の観測値の列について、周期的傾向の検定を行います。使う標本の性質上、同順位はなく、3つの検定統計量はすべて同じ結果になります。</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(1000, /Uniform)</p>
+            <p class="Code">pval	=	IMSL_NCTRENDS(x, Nstat = nstat)</p>
+            <p class="Code">PM, pval</p>
+            <p class="Code">PM, nstat</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.697881</p>
+            <p class="Code">0.697881</p>
+            <p class="Code">0.697881</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">333</p>
+            <p class="Code">107</p>
+            <p class="Code">107</p>
+            <p class="Code">107</p>
+            <p class="Code">0</p>
+            <p class="Code">0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_NCTRENDS(<i>X</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FUZZ">FUZZ</a>=<i>value</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, <a href="#NSTAT">NSTAT</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>単調な列がNSTAT(1)個以上、NSTAT(2)個以上、NSTAT(3)個以上である確率を格納する、長さ3の1次元配列。NSTAT(0)が1より小さい場合、<i>Result</i>(0)はNaN（非数）に設定されます。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>データを時系列の順に含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FUZZ"></a>FUZZ (optional)</h3>
+            <p>結合した標本で順位を計算するときに、同順位の判定に使う非負の定数。結合した標本の2つの観測値の差がFUZZ以内の場合に、同順位とみなします。デフォルト値は0.0です。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p><i>x</i>の欠損値の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="NSTAT"></a>NSTAT (optional)</h3>
+            <p>次の統計量を格納する、長さ6の1次元配列を格納する名前付き変数:</p>
+            <ul>
+                <li>NSTAT(0): 中央の要素が同順位の場合にそれを列から除き、次の連続する観測値を使うときの、周期的傾向の検出に使う長さ3の連続する列の数。</li>
+                <li>NSTAT(1): NSTAT(0)で定義した集合の中の、長さ3の単調な列の数。</li>
+                <li>NSTAT(2): 同順位を含む3つ組を単調でないとして数えたときの、単調でない列の数。</li>
+                <li>NSTAT(3): 同順位を含む3つ組を単調として数えたときの、単調な列の数。</li>
+                <li>NSTAT(4): NSTAT(0)の列を作るときに、同順位のために除いた中央の観測値の数。</li>
+                <li>NSTAT(5): NSTAT(2)とNSTAT(3)の列を作るときに見つかった、同順位の列の数。中央の要素がほかの2つの要素のいずれかと同順位である列を、同順位の列と呼びます。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NCTRENDS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_NCTRENDS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NCTRENDS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

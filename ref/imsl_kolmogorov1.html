@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_KOLMOGOROV1 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_KOLMOGOROV1.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV1.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_KOLMOGOROV1</h1>
+            <p>IMSL_KOLMOGOROV1関数は、連続分布に対するKolmogorov-Smirnovの1標本検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_KOLMOGOROV1関数は、1標本のKolmogorov-Smirnov適合度検定を行います。検定する仮説は次のとおりです。</p>
+            <p>&nbsp;</p>
+            <ul>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) = <i>F</i>* (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> :<i>F</i> (<i>x</i>) ≠ <i>F</i>* (<i>x</i>)</li>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) ≥ <i>F</i>* (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> : <i>F</i> (<i>x</i>) &lt; <i>F</i>* (<i>x</i>)</li>
+                <li><i>H</i><sub>0</sub> : <i>F</i> (<i>x</i>) ≤ <i>F</i>* (<i>x</i>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>H</i><sub>1</sub> : <i>F</i> (<i>x</i>) &gt; <i>F</i>* (<i>x</i>)</li>
+            </ul>
+            <p>ここで、<i>F</i>は確率変数の累積分布関数（CDF）で、理論的なCDF <i>F</i>* は、指定した関数<i>f</i>で指定します。<i>n</i> = N_ELEMENTS(x) − NMISSINGとします。両方の片側対立仮説に対する検定統計量</p>
+            <p>
+                <img src="../img/b955318e44fe0bd5.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/51e67a410390608a.jpg" alt="">
+            </p>
+            <p>と、両側（D<sub>n</sub> = DIFFERENCES(0)）対立仮説に対する検定統計量を計算し、さらに漸近<i>z</i>スコア（<i>Result</i>(0)）と、片側仮説（<i>Result</i>(1)）および両側仮説（<i>Result</i>(2)）に対応する<i>p</i>値を計算します。<i>n</i> &gt; 80の場合は、漸近<i>p</i>値を使います（Gibbons 1971を参照）。<i>n</i> ≤ 80の場合は、Conover (1980, page 350)の手法に従って、厳密な片側<i>p</i>値を計算します。両側検定の近似的な<i>p</i>値は、片側<i>p</i>値の2倍として求めます。この近似は、片側<i>p</i>値が0.10より小さい場合は非常に良く、片側<i>p</i>値が大きくなるにつれて非常に悪くなります。</p>
+            <h2 class="API">プログラミングの注意</h2>
+            <ol>
+                <li value="1">
+                    <p>理論的なCDFは連続であると仮定します。CDFが連続でない場合、次の統計量</p>
+                    <p>
+                        <img src="../img/3fb3bd8a488a7abc.jpg" alt="">
+                    </p>
+                    <p>は正しく計算されません。</p>
+                </li>
+            </ol>
+            <ol>
+                <li value="1">理論的なCDFのパラメータを標本データから推定すると、検定統計量に対応する<i>p</i>値が甘くなりすぎる傾向があります。経験CDFが、本来よりも理論的なCDFに近くなる傾向があるためです。</li>
+                <li value="2">標本のすべての点が理論的なCDFの台に含まれるかどうかは確認しません。標本のすべての点がCDFの台に含まれていない場合は、帰無仮説を棄却する必要があります。</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>この例では、IMSL_RANDOMルーチンを使って、一様分布(0, 1)から大きさ100の無作為標本を生成します。CDFが、平均0.5、分散が一様分布(0, 1)の分散（1/12）に等しい標準正規分布であるという帰無仮説を検定します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION l_Cdf,	x</p>
+            <p class="Code_Indented">mean	=	0.5</p>
+            <p class="Code_Indented">std	=	0.2886751</p>
+            <p class="Code_Indented">z	=	(x - mean)/std</p>
+            <p class="Code_Indented">val	=	IMSL_NORMALCDF(z) RETURN, val</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(100, /UNIFORM)</p>
+            <p class="Code">stats	=	IMSL_KOLMOGOROV1('l_cdf', x, DIFFERENCES = d, $</p>
+            <p class="Code_Indented">NMISSING = nm)</p>
+            <p class="Code">PRINT, 'D	=', d(0)</p>
+            <p class="Code">PRINT, 'D+ =', d(1)</p>
+            <p class="Code">PRINT, 'D- =', d(2)</p>
+            <p class="Code">PRINT, 'Z	=', stats(0)</p>
+            <p class="Code">PRINT, 'Prob greater D one sided =', stats(1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">D&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;0.147083</p>
+            <p class="Code">D+&nbsp;=&nbsp;&nbsp;&nbsp;0.0809559</p>
+            <p class="Code">D-&nbsp;=&nbsp;&nbsp;&nbsp;0.147083</p>
+            <p class="Code">Z&nbsp;&nbsp;=&nbsp;&nbsp;&nbsp;1.47083</p>
+            <p class="Code">Prob greater D one sided =&nbsp;&nbsp;&nbsp;0.0132111</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_KOLMOGOROV1(<i>F, X</i> [, <a href="#DIFFERENCES">DIFFERENCES</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>Z</i>、p<sub>1</sub>、p<sub>2</sub>を格納する長さ3の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>指定した値での累積分布関数（CDF）を計算する、ユーザが指定する関数を表すスカラの文字列。引数<i>F</i>は、次のパラメータを受け取り、その点で計算した関数値を返します。</p>
+            <ul>
+                <li><i>y</i>: 関数を評価する点。</li>
+                <li><i>x</i>: 観測値を格納する1次元配列。</li>
+            </ul>
+            <h3 class="Argument">X</h3>
+            <p>観測値を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DIFFERENCES"></a>DIFFERENCES (optional)</h3>
+            <p>D<sub>n</sub>、D<sub>n</sub>、D<sub>n</sub>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>欠損値の数を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_kolmogorov2.html">IMSL_KOLMOGOROV2</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV1.html">https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV1.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_KOLMOGOROV1.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

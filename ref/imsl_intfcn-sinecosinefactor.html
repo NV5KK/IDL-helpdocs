@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_INTFCN: Functions Containing a Sine or Cosine Factor | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_INTFCN-SineCosineFactor.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-SineCosineFactor.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_INTFCN: Functions Containing a Sine or Cosine Factor</h1>
+            <p>このバージョンの<a href="imsl_intfcn.html">IMSL_INTFCN</a>関数は、サインまたはコサインの因子を含む関数を積分します。この積分の手法を使うには、<i>Omega</i>引数と、次のいずれかのキーワードを指定します: SINE、COSINE。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>この手法は、大域的な適応型の方式で絶対誤差を減らす、特殊用途の積分ルーチンです。被積分関数が特別な形式<i>w (x) f (x)</i>の積分を計算します。ここで、<i>w (x)</i>はcos (<span style="font-family: Symbol; font-style: normal" class="cSymbol">w</span><i>x</i>)またはsin (<span style="font-family: Symbol; font-style: normal" class="cSymbol">w</span><i>x</i>)です。<span style="font-family: Symbol">w</span>の大きさに対する小区間の長さに応じて、修正Clenshaw-Curtis法またはGauss-Kronrodの7/15則を使って、小区間の積分を近似します。この手法は、Piessens et al. (1983)によるサブルーチンQAWOに基づいています。</p>
+            <p>この手法を使う場合、端点に特異点があるときは、それを避けるように関数をコーディングしてください。</p>
+            <h2 class="API">例</h2>
+            <p>次の値を</p>
+            <p>
+                <img src="../img/f2a8fd8339e1368f.jpg" alt="">
+            </p>
+            <p>計算します。厳密な答えは次のとおりです。</p>
+            <p>
+                <img src="../img/5d5182605e966f86.jpg" alt="">
+            </p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function to be integrated.</p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code_Indented">RETURN, x^2</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">ans = IMSL_INTFCN('f', 0, 1, 3 * !Pi, /Sine)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_INTFCN with Sine set and value for method</p>
+            <p class="Code">; parameter omega.</p>
+            <p class="Code">PM, 'Computed Answer:', ans</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Computed Answer:</p>
+            <p class="Code_Indented">0.101325</p>
+            <p class="Code">exact = ((3 * !Pi)^2 - 2)/((3 * !pi)^3) - 2/(3 * !Pi)^3</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, 'Exact - Computed:', exact - ans</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Exact - Computed:</p>
+            <p class="Code_Indented">0.00000</p>
+            <h2 class="API">エラー</h2>
+            <p><a href="imsl_intfcn.html#Errors">IMSL_INTFCNのエラー</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_INTFCN(<i>F, A, B, Omega</i>, /<a href="#SINE">SINE</a> | /<a href="#COSINE">COSINE</a> [, <a href="#MAX_MOMENTS">MAX_MOMENTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>求める積分の推定値。値を計算できない場合は、浮動小数点値のNaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>積分する、ユーザが指定する関数の名前を表すスカラの文字列。関数fは、1つのスカラのパラメータを受け取り、同じ型の1つのスカラを返します。</p>
+            <h3 class="Argument">A</h3>
+            <p>積分の下限を指定するスカラの式。</p>
+            <h3 class="Argument">B</h3>
+            <p>積分の上限を指定するスカラの式。</p>
+            <h3 class="Argument">Omega</h3>
+            <p>三角関数の重み関数の周波数を指定するスカラの式。</p>
+            <h2 class="API">キーワード</h2>
+            <p><a href="imsl_intfcn.html#Keywords">IMSL_INTFCNのキーワード</a>の全体に共通のキーワードに加えて、次のキーワードを使えます。</p>
+            <h3 class="Keyword"><a name="SINE"></a>SINE (optional)</h3>
+            <p>このキーワードを設定すると、積分の重み関数にsin (ωx)を使います。SINEを指定する場合は、COSINEを指定しないでください。</p>
+            <h3 class="Keyword"><a name="COSINE"></a>COSINE (optional)</h3>
+            <p>このキーワードを設定すると、積分の重み関数にcos (ω<i>x</i>)を使います。COSINEを指定する場合は、SINEを指定しないでください。</p>
+            <h3 class="Keyword"><a name="MAX_MOMENTS"></a>MAX_MOMENTS (optional)</h3>
+            <p>格納できるチェビシェフモーメントの数の上限を指定するスカラの式を、このキーワードに設定します。この数を増やす（減らす）と、実行速度と使用する領域が増える（減る）ことがあります。デフォルトは21です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_intfcn.html">IMSL_INTFCN</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-SineCosineFactor.html">https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-SineCosineFactor.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-SineCosineFactor.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

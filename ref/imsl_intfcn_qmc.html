@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_INTFCN_QMC | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_INTFCN_QMC.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN_QMC.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_INTFCN_QMC</h1>
+            <p>IMSL_INTFCN_QMC関数は、準モンテカルロ法を使って、超直方体上で関数を積分します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p><a href="imsl_intfcnhyper.html">IMSL_INTFCNHYPER</a>のような直接的な手法による超立方体上の関数の積分が実用的なのは、かなり低次元の超立方体の場合だけです。これは、次元が増えるにつれて、必要な計算量が指数関数的に増えるためです。</p>
+            <p>直接的な手法に代わるものがモンテカルロ法です。この手法では、ランダムに選んだ点の列で関数の値を平均したものとして積分を評価します。関数についての緩やかな仮定のもとで、この手法は1/<i>n</i><sup>1/2</sup>のように収束します。ここで、<i>n</i>は関数を評価する点の数です。</p>
+            <p>関数を評価する点を注意深く選ぶことで、モンテカルロ法の性能を改善できます。ランダムに分布する点は、一様でない分布になりがちです。ランダムな点の列に代わるものが、低食い違い量列です。低食い違い量列は、非常に一様な列です。</p>
+            <p>この関数は、<a href="imsl_faure_next_pt.html">IMSL_FAURE_NEXT_PT</a>で計算する低食い違い量のFaure列に基づいています。</p>
+            <h2 class="API">例</h2>
+            <p class="Code">FUNCTION F, x</p>
+            <p class="Code">S = 0.0</p>
+            <p class="Code">sign = -1.0</p>
+            <p class="Code">FOR i = 0, N_ELEMENTS(x)-1 DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;prod = 1.0</p>
+            <p class="Code">&nbsp;&nbsp;FOR j = 0, i DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;prod = prod*x(j)</p>
+            <p class="Code">&nbsp;&nbsp;END</p>
+            <p class="Code">&nbsp;&nbsp;S = S + sign*prod</p>
+            <p class="Code">&nbsp;&nbsp;sign = -sign</p>
+            <p class="Code">END</p>
+            <p class="Code">RETURN, s</p>
+            <p class="Code">END</p>
+            <p class="Code">ndim = 10</p>
+            <p class="Code">a = FLTARR(ndim)</p>
+            <p class="Code">a(*) = 0</p>
+            <p class="Code">b = FLTARR(ndim)</p>
+            <p class="Code">b(*) = 1</p>
+            <p class="Code">result = IMSL_INTFCN_QMC( 'f', a, b)</p>
+            <p class="Code">PM, result</p>
+            <p>IDLの出力:</p>
+            <p class="Code">-0.333010</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_INTFCN_QMC(<i>F</i>, <i>A</i>, <i>B</i> [, <a href="#BASE">BASE</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ERR_ABS">ERR_ABS</a>=<i>value</i>] [, <a href="#ERR_EST">ERR_EST</a>=<i>variable</i>] [, <a href="#ERR_REL">ERR_REL</a>=<i>value</i>] [, <a href="#MAX_EVALS">MAX_EVALS</a>=<i>value</i>] [, <a href="#SKIP">SKIP</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>次の値を</p>
+            <p>
+                <img src="../img/afb3063cc4b89521.jpg" alt="">
+            </p>
+            <p>返します。値を計算できない場合は、浮動小数点値のNaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>積分する、ユーザが指定する関数の名前を表すスカラの文字列。関数<i>f</i>は、1つのスカラのパラメータを受け取り、同じ型の1つのスカラを返します。</p>
+            <h3 class="Argument">A</h3>
+            <p>積分の下限を指定するスカラの式。</p>
+            <h3 class="Argument">B</h3>
+            <p>積分の上限を指定するスカラの式。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BASE"></a>BASE (optional)</h3>
+            <p>Faure列の計算に使うBASEの値を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードを設定すると、倍精度で計算します。</p>
+            <h3 class="Keyword"><a name="ERR_ABS"></a>ERR_ABS (optional)</h3>
+            <p>求める精度を指定する値を、このキーワードに設定します。デフォルト値は1 × 10<sup>-4</sup>です。</p>
+            <h3 class="Keyword"><a name="ERR_EST"></a>ERR_EST (optional)</h3>
+            <p>誤差の絶対値の推定値を格納する名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="ERR_REL"></a>ERR_REL (optional)</h3>
+            <p>求める相対精度を指定する値を、このキーワードに設定します。デフォルト値は1 × 10<sup>-4</sup>です。</p>
+            <h3 class="Keyword"><a name="MAX_EVALS"></a>MAX_EVALS (optional)</h3>
+            <p>許容する評価回数を、このキーワードに設定します。MAX_EVALSを指定しない場合、評価回数は無制限です。</p>
+            <h3 class="Keyword"><a name="SKIP"></a>SKIP (optional)</h3>
+            <p>Faure列の計算に使うSKIPの値を、このキーワードに設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_intfcnhyper.html">IMSL_INTFCNHYPER</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN_QMC.html">https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN_QMC.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN_QMC.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

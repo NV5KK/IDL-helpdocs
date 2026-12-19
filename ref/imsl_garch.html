@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_GARCH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_GARCH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_GARCH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_GARCH</h1>
+            <p>IMSL_GARCH関数は、IMSL_GARCH(<i>p</i>,<i>q</i>)モデルのパラメータの推定値を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>一般化自己回帰条件付き分散不均一（IMSL_GARCH）モデルは、次のように定義されます。</p>
+            <p>
+                <img src="../img/a12bbcab72e4a5ef.jpg" alt="">
+            </p>
+            <p>ここで、<i>z</i><sub>t</sub>は、独立に同一の分布に従う標準正規確率変数です。</p>
+            <p>
+                <img src="../img/11f0053e5493cf02.jpg" alt="">
+            </p>
+            <p>上のモデルをIMSL_GARCH(<i>p</i>,<i>q</i>)と表します。<i>p</i>は自己回帰のラグ、<i>q</i>は移動平均のラグです。β<sub>i</sub> = 0（<i>i</i> = 1,2,…,<i>p</i>）の場合、上のモデルは、Engle (1982)が提案したARCH(<i>q</i>)になります。パラメータの非負条件は分散が非負であることを意味し、β<sub>i</sub>とα<i>i</i>の和に対する条件は、広義の定常性のために必要です。</p>
+            <p>観測データの実証分析では、IMSL_GARCH(1,1)モデルやIMSL_GARCH(1,2)モデルが、条件付き分散不均一性をうまく説明できることが多いと分かっています（Palm 1996）。これは、IMSL_ARMAモデルに基づく線形時系列分析と似た結果です。</p>
+            <p>上のモデルでは、過去の正の値と負の値が条件付き分散に対称的な影響を与えることに注意することが重要です。実際には、多くの系列が条件付き分散に強い非対称な影響を持つことがあります。この現象を考慮するため、Nelson (1991)は指数IMSL_GARCH（EGARCH）を提案しました。Lai (1998)は、ARCHとIMSL_GARCHの条件付き分散の線形関係を非線形に拡張した、一般的なモデルのクラスを提案し、その性質を研究しました。</p>
+            <p>IMSL_GARCH(p,q)のパラメータの推定には、最尤法を使います。長さmの観測系列{Yt}に対するモデルの対数尤度は、次のようになります。</p>
+            <p>
+                <img src="../img/aa411fb6fe2722de.jpg" alt="">
+            </p>
+            <p>このモデルで<i>q</i> = 0の場合、IMSL_GARCHモデルは特異になり、推定したヘッセ行列Hが特異になります。</p>
+            <p>配列<i>xguess</i>に入力するパラメータ配列<i>x</i>の初期値は、いくつかの制約を満たす必要があります。<i>xguess</i>の1つ目の要素はsigmaを表し、0より大きく<a href="#MAX_SIGMA">MAX_SIGMA</a>より小さくなければなりません。残りの<i>p</i> + <i>q</i>個の初期値は、それぞれ0以上1未満でなければなりません。</p>
+            <p>モデルのあてはめで定常性を保証するため、</p>
+            <p>
+                <img src="../img/a266c22162491119.jpg" alt="">
+            </p>
+            <p>を内部で確認します。初期値は、0から1のあいだの値から選んでください。Aicは次の式で計算します。</p>
+            <p class="indent">–2 * log(<i>L</i>) + 2 * (<i>p</i>+<i>q</i>+1)</p>
+            <p>ここで、log(<i>L</i>)は、推定したパラメータでの対数尤度関数の値です。</p>
+            <p>最適なモデルのあてはめでは、サブルーチンIMSL_MINCONGENとその関連サブルーチンを変更して、モデルのパラメータの最尤推定値を求めます。統計的推論は、対数尤度関数（<a href="#LOG_LIKELIHOOD">LOG_LIKELIHOOD</a>）、赤池情報量規準（<a href="#AIC">AIC</a>）、分散共分散行列（<a href="#VAR">VAR</a>）の出力に基づいて、ルーチンIMSL_GARCHの外で行えます。</p>
+            <h2 class="API">例</h2>
+            <p>この例のデータは、乱数生成関数SGARCHを使って、IMSL_GARCH(<i>p</i>,<i>q</i>)過程に従うように生成したものです。データセットを解析し、sigma、ARパラメータ、MAパラメータの推定値を返します。対数尤度関数の値と赤池情報量規準は、それぞれ出力キーワードLOG_LIKELIHOODとAICから返されます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION SGARCH, p, q, m, x z	=	FLTARR(m + 1000)</p>
+            <p class="Code">y0	=	FLTARR(m + 1000)</p>
+            <p class="Code">sigma	=	FLTARR(m + 1000)</p>
+            <p class="Code">z	=	IMSL_RANDOM(m + 1000, /Normal)</p>
+            <p class="Code">l	=	((p	&gt;	q)	&gt;	1)</p>
+            <p class="Code">y0(0:l - 1)	=	z(0:l - 1)*x(0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the Initial Value Of Sigma s3	=	0.0</p>
+            <p class="Code">IF ((p	&gt;	q) GE 1) THEN s3	=	TOTAL(x(1:p + q))</p>
+            <p class="Code">sigma(0:l - 1)	=	x(0)/(1.0 - s3) </p>
+            <p class="Code">FOR i	=	l,	(m + 1000 - 1) DO BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;s1	=	0.0 </p>
+            <p class="Code">&nbsp;&nbsp;s2	=	0.0</p>
+            <p class="Code">IF (q GE 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;FOR j	=	0,	q - 1	DO s1	=	s1 + x(j + 1) * $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;(y0(i - j - 1)^2)</p>
+            <p class="Code">END</p>
+            <p class="Code">IF (p GE 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;FOR j	=	0,	p - 1	DO s2	=	s2 + x(q + 1 + j) $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;* sigma(i - j - 1) </p>
+            <p class="Code">END</p>
+            <p class="Code">sigma(i)	=	x(0) + s1 + s2 y0(i)	=	z(i)*SQRT(sigma(i))</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Discard the first 1000 Simulated Observations</p>
+            <p class="Code">RETURN,	y0(1000:*)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IMSL_RANDOMOPT, Set	=	182198625 </p>
+            <p class="Code">p	=	2</p>
+            <p class="Code">q	=	1</p>
+            <p class="Code">m	=	1000</p>
+            <p class="Code">x	=	[1.3, 0.2, 0.3, 0.4] xguess	=	[1.0, 0.1, 0.2, 0.3] y	=	SGARCH(p, q, m, x)</p>
+            <p class="Code">result	=	IMSL_GARCH(p, q, y, xguess, LOG_LIKELIHOOD = a, $</p>
+            <p class="Code">&nbsp;&nbsp;AIC = aic)</p>
+            <p class="Code">PRINT, 'Sigma estimate is', result(0)</p>
+            <p class="Code">PRINT, 'AR(1) estimate is', result(1)</p>
+            <p class="Code">PRINT, 'AR(2) estimate is', result(2)</p>
+            <p class="Code">PRINT, 'MA(1) estimate is', result(3)</p>
+            <p class="Code">PRINT, 'Log-likelihood function value is', a</p>
+            <p class="Code">PRINT, 'Akaike Information Criterion value is', aic</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Sigma estimate is	1.27742</p>
+            <p class="Code">AR(1) estimate is	0.230132</p>
+            <p class="Code">AR(2) estimate is	0.375924</p>
+            <p class="Code">MA(1) estimate is	0.312843</p>
+            <p class="Code">Log-likelihood function value is	-2707.53</p>
+            <p class="Code">Akaike Information Criterion value is	5423.06</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_GARCH(<i>p</i>, <i>q</i>, <i>y</i>, <i>xguess</i> [, <a href="#AIC">AIC</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#LOG_LIKELIHOOD">LOG_LIKELIHOOD</a>=<i>variable</i>] [, <a href="#MAX_SIGMA">MAX_SIGMA</a>=<i>value</i>] [, <a href="#VAR">VAR</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>sigmaの2乗、ARパラメータ、MAパラメータの推定値を格納する、長さ<i>p</i> + <i>q</i> + 1の1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">p</h3>
+            <p>自己回帰（AR）パラメータの数。</p>
+            <h3 class="Argument">q</h3>
+            <p>移動平均（MA）パラメータの数。</p>
+            <h3 class="Argument">xguess</h3>
+            <p>パラメータ配列<i>x</i>の初期値を格納する、長さ<i>p</i> + <i>q</i> + 1の1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>観測した時系列データを格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="AIC"></a>AIC (optional)</h3>
+            <p>推定したパラメータ配列<i>x</i>で評価した赤池情報量規準の値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="LOG_LIKELIHOOD"></a>LOG_LIKELIHOOD (optional)</h3>
+            <p>推定したパラメータ配列<i>x</i>で評価した対数尤度関数の値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="MAX_SIGMA"></a>MAX_SIGMA (optional)</h3>
+            <p>返される推定係数の配列の1つ目の要素（sigma）の上限値。デフォルト値は10です。</p>
+            <h3 class="Keyword"><a name="VAR"></a>VAR (optional)</h3>
+            <p>分散共分散行列を格納する、大きさ(<i>p</i> + <i>q</i> + 1)×(<i>p</i> + <i>q</i> + 1)の配列を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_GARCH.html">https://www.nv5geospatialsoftware.com/docs/IMSL_GARCH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_GARCH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

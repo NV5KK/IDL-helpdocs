@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_INTFCNHYPER | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_INTFCNHYPER.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCNHYPER.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_INTFCNHYPER</h1>
+            <p>IMSL_INTFCNHYPER関数は、次のように超直方体上で関数を積分します。</p>
+            <p>
+                <img src="../img/afb3063cc4b89521.jpg" alt="">
+            </p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>誤差の推定値は、オプションのキーワード<a href="#ERR_EST">ERR_EST</a>に返されます。近似は、積型のGauss公式を繰り返し適用することで行います。積分は、まず各方向の2点のテンソル積公式で推定します。次に、(<i>i</i> = 0, ..., <i>n</i> – 1 )について、<i>i</i>番目の方向の点の数を2倍にして新しい推定値を計算し、新しい推定値がほとんど変わらない場合は、すぐにその数を半分に戻します。この処理を、1回の完全な掃引でどの次元の標本点の数も増えなくなるか、1つの方向のGauss点の数が256を超えるか、1回の掃引を完了するのに必要な関数の評価回数がMAX_EVALSを超えるまで繰り返します。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、次の積分を</p>
+            <p>
+                <img src="../img/fddeb1a87e81cd64.jpg" alt="">
+            </p>
+            <p>拡大する立方体上で計算します。誤差の推定値は、マシンに依存します。R上の厳密な積分値はπ<sup>3/2</sup>です。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function to be integrated.</p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code">RETURN, EXP(-TOTAL(x^2))</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">limit = !Pi^1.5</p>
+            <p class="Code">; Compute the exact value of the integral.</p>
+            <p class="Code">PM, '	Limit:', limit</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Limit:	5.56833</p>
+            <p>続き:</p>
+            <p class="Code">FOR i = 1,6 DO	BEGIN $</p>
+            <p class="Code">a = [-i/2., -i/2., -i/2.] &amp; $</p>
+            <p class="Code">b = [i/2., i/2., i/2.] &amp; $</p>
+            <p class="Code">ans = IMSL_INTFCNHYPER('f', a, b) &amp; $</p>
+            <p class="Code">PRINT, 'integral = ', ans, ' limit = ', limit</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute values of the integral over expanding cubes and</p>
+            <p class="Code">; output the results after each call to IMSL_INTFCNHYPER. </p>
+            <p>IDLの出力:</p>
+            <p class="Code">integral = 0.785213</p>
+            <p class="Code">limit = 5.56833</p>
+            <p class="Code">integral =  3.33231</p>
+            <p class="Code">limit = 5.56833</p>
+            <p class="Code">integral =  5.02107</p>
+            <p class="Code">limit = 5.56833</p>
+            <p class="Code">integral =  5.49055</p>
+            <p class="Code">limit = 5.56833</p>
+            <p class="Code">integral =  5.56135</p>
+            <p class="Code">limit = 5.56833</p>
+            <p class="Code">integral =  5.56771</p>
+            <p class="Code">limit = 5.56833</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_MAX_EVALS_TOO_LARGE: MAX_EVALSキーワードの設定値が大きすぎます。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_NOT_CONVERGENT: 関数の評価回数が最大値に達しましたが、収束していません。</p>
+            <h2 class="API"><a name="Errors"></a>エラー</h2>
+            <p>IMSL_INTFCNがサポートする積分の手法では、次のエラーが発生することがあります。</p>
+            <h3>警告エラー</h3>
+            <p>MATH_ROUNDOFF_CONTAMINATION: 要求された許容誤差の達成を妨げる丸め誤差が検出されました。</p>
+            <p>MATH_PRECISION_DEGRADATION: 精度の低下が検出されました。</p>
+            <p>MATH_EXTRAPOLATION_ROUNDOFF: 補外表で、要求された許容誤差の達成を妨げる丸め誤差が検出されました。</p>
+            <p>MATH_EXTRAPOLATION_PROBLEMS: 各サイクルの積分の寄与で作られる級数の収束を加速するために構成した補外表が、要求された精度に収束しません。</p>
+            <p>MATH_BAD_INTEGRAND_BEHAVIOR: 1つ以上のサイクルで、被積分関数の振る舞いが不適切でした。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DIVERGENT: 積分は発散するか、収束が遅い可能性があります。</p>
+            <p>MATH_MAX_SUBINTERVALS: 許容する小区間の数の最大値に達しました。</p>
+            <p>MATH_MAX_CYCLES: 許容するサイクル数の最大値に達しました。</p>
+            <p>MATH_MAX_STEPS: 許容するステップ数の最大値に達しました。被積分関数は、このルーチンには難しすぎます。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_INTFCNHYPER(<i>F</i>, <i>A</i>, <i>B</i> [, <a href="#ERR_ABS">ERR_ABS</a>=<i>value</i>] [, <a href="#ERR_EST">ERR_EST</a>=<i>variable</i>] [, <a href="#ERR_REL">ERR_REL</a>=<i>value</i>] [, <a href="#MAX_EVALS">MAX_EVALS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>超直方体上の関数の値を返します。値を計算できない場合は、浮動小数点値のNaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>積分する、ユーザが指定する関数の名前を表すスカラの文字列。関数<i>f</i>は、1つのスカラのパラメータを受け取り、同じ型の1つのスカラを返します。</p>
+            <h3 class="Argument">A</h3>
+            <p>積分の下限を指定するスカラの式。</p>
+            <h3 class="Argument">B</h3>
+            <p>積分の上限を指定するスカラの式。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ERR_ABS"></a>ERR_ABS (optional)</h3>
+            <p>求める精度を指定する値を、このキーワードに設定します。デフォルト値はSQRT(ε)です。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="ERR_EST"></a>ERR_EST (optional)</h3>
+            <p>誤差の絶対値の推定値を格納する名前付き変数を、このキーワードに設定します。</p>
+            <h3 class="Keyword"><a name="ERR_REL"></a>ERR_REL (optional)</h3>
+            <p>求める相対精度を指定する値を、このキーワードに設定します。デフォルト値はSQRT(ε)です。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="MAX_EVALS"></a>MAX_EVALS (optional)</h3>
+            <p>許容する評価回数を指定するスカラ値を、このキーワードに設定します。デフォルト値は、<i>n</i> ≤ 2の場合は1,000,000、<i>n</i> &gt; 2の場合は256<i>n</i>です。ここで、<i>n</i>は<i>f</i>の独立変数の数です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_intfcn_qmc.html">IMSL_INTFCN_QMC</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCNHYPER.html">https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCNHYPER.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCNHYPER.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

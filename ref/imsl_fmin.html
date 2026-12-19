@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_FMIN | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_FMIN.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_FMIN.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_FMIN</h1>
+            <p>IMSL_FMIN関数は、1変数の滑らかな関数<i>f</i>(<i>x</i>)の最小点を、関数の評価だけを使って、またはオプションで関数の評価と1階導関数の評価の両方を使って求めます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_FMIN関数は、安全策を講じた2次補間法を使って、1変数関数の最小点を求めます。コードとその基になるアルゴリズムは、ケンブリッジ大学のM.J.D. Powellが作成したサブルーチンZXLSFに基づいています。</p>
+            <p>IMSL_FMIN関数は、関数<i>f</i>で指定する1変数関数<i>f</i>の最小値を求めます（ほかに必要なデータは、解の初期推定値<i>x</i><sub>0</sub>（<i>x</i><sub>0</sub> = XGUESS）から最小点を探す区間を定める2点AとBです）。</p>
+            <p>アルゴリズムは、<i>x</i><sub>0</sub>から<i>x</i> = <i>x</i><sub>0</sub> + <i>s</i>へ移動することで探索を始めます。ここで、<i>s</i> = STEPは、<i>x</i>に必要な変化量の推定値で、正でも負でもかまいません。最初の2回の関数の評価で最小点の方向が分かり、最小点を挟む区間が見つかるか、<i>x</i>が端点<i>a</i>または<i>b</i>のいずれかに達するまで、その方向に大きく踏み出して探索します。この段階では、ステップの長さは、関数の評価1回ごとに2〜9倍に増えます。この倍率は、直近の3つの関数値の2次補間で予測される最小点の位置によって決まります。</p>
+            <p>解を含む区間が見つかったとき、3つの点は次のようになります。</p>
+            <p class="indent"><i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>, <i>x</i><sub>3</sub>, with <i>x</i><sub>1</sub> &lt; <i>x</i><sub>2</sub> &lt; <i>x</i><sub>3</sub>, <i>f</i>(<i>x</i><sub>1</sub>) ≥ <i>f</i>(<i>x</i><sub>2</sub>), and <i>f</i>(<i>x</i><sub>2</sub>) ≥ <i>f</i>(<i>x</i><sub>3</sub>)</p>
+            <p>この3点から新しい<i>x</i>を選ぶときは、次の点を考慮します。</p>
+            <ul>
+                <li>3つの関数値の2次補間で得られる、最小点の推定値</li>
+                <li>| <i>f</i> |が2次式にどれだけ近いかに依存する、許容誤差パラメータη</li>
+                <li><i>x</i><sub>2</sub>が<i>x</i><sub>1</sub>と<i>x</i><sub>3</sub>のあいだの範囲の中央付近にあるか、範囲の端に比較的近いか</li>
+            </ul>
+            <p>概略を述べると、<i>x</i>の値は、予測される最小点にできるだけ近い値にします。ただし、<i>x</i><sub>2</sub>から少なくともεは離れていること、そして<i>x</i><sub>2</sub>が<i>x</i><sub>1</sub>または<i>x</i><sub>3</sub>に近い場合は、<i>x</i><sub>1</sub>と<i>x</i><sub>2</sub>のあいだ、または<i>x</i><sub>2</sub>と<i>x</i><sub>3</sub>のあいだのうち、長いほうの区間にあることを条件とします。</p>
+            <p>このアルゴリズムは、<i>f</i>が最小点で正の連続な2階導関数を持つ場合に速く収束し、次のような病的なケースでひどく非効率になるのを避けることを目的としています。</p>
+            <p class="indent"><i>f</i>(<i>x</i>) = <i>x</i> + 1.001 | <i>x</i> |</p>
+            <p>病的なケースでは、アルゴリズムが自動的にεを大きくすることがあります。この場合、新しい<i>x</i>の値は通常、計算した関数値の最小値に隣接する長いほうの区間の中点になります。この中点の戦略は、<i>f</i>の変化がコンピュータの丸め誤差に支配される場合によく使われます。これは、ユーザがマシン精度の平方根よりも小さい精度を要求した場合に起こります。このような場合、サブルーチンは、<i>x</i>から距離δ以内に極小点があると判断すると、要求された精度を達成したとみなします（δ = ERR_ABS）。<i>f</i>の丸め誤差によって、近くにほかの極小点が存在する可能性があってもそのように扱います。関数値だけを使う最小化ルーチンでは、この問題は避けられないので、高精度の演算をお勧めします。</p>
+            <p>引数gradを指定した場合、IMSL_FMIN関数は、割線法または3次補間と組み合わせた降下法を使って、1変数関数の最小点を求めます。初期推定値と2つの端点から始めます。3点のいずれかが極小点で、関数値が最小の場合、関数はその点を解として終了します。それ以外の場合は、関数値が最小の点を開始点として使います。</p>
+            <p>開始点（例えば<i>x</i><sub>c</sub>）から、関数値<i>f</i><sub>c</sub> = <i>f</i>(<i>x</i><sub>c</sub>)、導関数の値<i>g</i><sub>c</sub> = <i>g</i>(<i>x</i><sub>c</sub>)、<i>x</i><sub>n</sub> = <i>x</i><sub>c</sub> – <i>g</i><sub>c</sub>で定義される新しい点<i>x</i><sub>n</sub>を計算します。次に、関数<i>fn</i> = <i>f</i>(<i>x</i><sub>n</sub>)と導関数<i>g</i><sub>n</sub> = <i>g</i>(<i>x</i><sub>n</sub>)を評価します。<i>f</i><sub>n</sub> ≥ <i>f</i><sub>c</sub>であるか、<i>g</i><sub>n</sub>の符号が<i>g</i><sub>c</sub>と逆であれば、<i>x</i><sub>c</sub>と<i>x</i><sub>n</sub>のあいだに最小点があり、初期区間が得られます。そうでない場合は、<i>x</i><sub>c</sub>を関数値が最小の点として保つため、<i>x</i><sub>n</sub>と<i>x</i><sub>c</sub>を入れ替えます。その後、割線法を使って新しい点を求めます。</p>
+            <p>
+                <img src="../img/229315c2e296119e.jpg" alt="">
+            </p>
+            <p><i>x</i><sub>n</sub> &lt;− <i>x</i><sub>s</sub>とします。最小点を含む区間が見つかるか、次の収束条件のいずれかを満たすまで、この処理を繰り返します。</p>
+            <p><b>基準</b>1: | <i>x</i><sub>c</sub> – <i>x</i><sub>n</sub> | ≤ ε<sub>c</sub></p>
+            <p><b>基準2</b>: | <i>g</i><sub>c</sub> | ≤ ε<sub>g</sub></p>
+            <p>ここで、ε<sub>c</sub> = max {1.0, | <i>x</i><sub>c</sub> |} * εです。εは相対誤差の許容値、ε<sub>g</sub>は勾配の許容値です。</p>
+            <p>収束しない場合は、3次補間を行って新しい点を求めます。次に、その点で関数と導関数を評価し、それに応じて、最小点を含む、より小さい区間を選びます。区間が前の区間の少なくとも一定の割合だけ縮小されるように、安全策を講じた方法を使います。その後、もう一度3次補間を行い、停止条件のいずれかを満たすまでこれを繰り返します。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、<i>f</i>(<i>x</i>) = <i>e</i><sup>x</sup> – 5<i>x</i>の最小点を求めます。結果を次のプロットに示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function to be used. </p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code">&nbsp;&nbsp;RETURN, EXP(x) - 5 * x</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_FMIN to compute the minimum.</p>
+            <p class="Code">xmin = IMSL_FMIN('f', -100, 100)</p>
+            <p class="Code">PM, xmin</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1.60943</p>
+            <p>続き:</p>
+            <p class="Code">x = 10 * FINDGEN(100)/99 - 5</p>
+            <p class="Code">!P.Font = 0</p>
+            <p class="Code">PLOT, x, f(x), Title = '!8f(x) = e!Ex!N-5x!3', XTitle = 'x', $ </p>
+            <p class="Code">&nbsp;&nbsp;YTitle = 'f(x)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot results.</p>
+            <p class="Code">OPLOT, [xmin], [f(xmin)], Psym = 6</p>
+            <p class="Code">str = '(' + STRCOMPRESS(xmin) + ',' + STRCOMPRESS(f(xmin)) + ')'</p>
+            <p class="Code">OPLOT, [xmin],[f(xmin)], Psym = 6</p>
+            <p class="Code">XYOUTS, -5, 80, 'Minimum point:!C' + str, Charsize = 1.2</p>
+            <p>
+                <img src="../img/401315612c2f960e.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>&nbsp;</p>
+            <p>この例では、<i>Grad</i>引数を指定し、初期推定値<i>x</i><sub>0</sub> = 3で、<i>f</i>(<i>x</i>) = <i>x</i>(<i>x</i>3 – 1 ) + 10の最小点を求めます。結果を次のプロットに示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code">&nbsp;&nbsp;RETURN, x * (x^3 - 1) + 10</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION grad, x</p>
+            <p class="Code">&nbsp;&nbsp;RETURN, 4 * x^3 - 1</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">xmin = IMSL_FMIN('f', -10, 10, 'grad')</p>
+            <p class="Code">x = 4 * FINDGEN(100)/99 - 2</p>
+            <p class="Code">PLOT, x, f(x), Title = '!8f(x) = x(x!E3!N-1)+10!3', $ </p>
+            <p class="Code">&nbsp;&nbsp;XTitle ='x', YTitle = 'f(x)'</p>
+            <p class="Code">OPLOT, [xmin], [f(xmin)], Psym = 6</p>
+            <p class="Code">str = '(' + STRCOMPRESS(xmin) + ',' + STRCOMPRESS(f(xmin)) + ')'</p>
+            <p class="Code">XYOUTS, -1.5, 25, 'Minimum point:'+str, Charsize = 1.2</p>
+            <p>
+                <img src="../img/fca4892e50961ed7.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_MIN_AT_LOWERBOUND: <i>x</i>の最終値が下限にあります。</p>
+            <p>MATH_MIN_AT_UPPERBOUND: <i>x</i>の最終値が上限にあります。</p>
+            <p>MATH_MIN_AT_BOUND: <i>x</i>の最終値が境界にあります。</p>
+            <p>MATH_NO_MORE_PROGRESS: コンピュータの丸め誤差のため、<i>x</i>をこれ以上改善できません。</p>
+            <p>MATH_TOO_MANY_FCN_EVAL: 関数の評価回数が最大値を超えました。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_FMIN(<i>f</i>, <i>a</i>, <i>b</i> [, <i>Grad</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ERR_ABS">ERR_ABS</a>=<i>value</i>] [, <a href="#ERR_REL">ERR_REL</a>=<i>value</i>] [, <a href="#FVALUE">FVALUE</a>=<i>value</i>] [, <a href="#GVALUE">GVALUE</a>=<i>value</i>] [, <a href="#MAX_EVALS">MAX_EVALS</a>=<i>value</i>] [, <a href="#STEP">STEP</a>=<i>value</i>] [, <a href="#TOL_GRAD">TOL_GRAD</a>=<i>value</i>] [, <a href="#XGUESS">XGUESS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>f</i>の最小値が見つかった点。値を計算できない場合は、NaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">f</h3>
+            <p>最小化する関数の値を計算する、ユーザが指定する関数を表すスカラの文字列。関数<i>f</i>は、関数を評価する点を受け取り、その点で計算した関数値を返します。</p>
+            <h3 class="Argument">a</h3>
+            <p><i>f</i>の最小点を探す区間の下端点。</p>
+            <h3 class="Argument">b</h3>
+            <p><i>f</i>の最小点を探す区間の上端点。</p>
+            <h3 class="Argument">Grad</h3>
+            <p>関数の1階導関数を計算する、ユーザが指定する関数を表すスカラの文字列。grad関数は、導関数を評価する点を受け取り、その点で計算した導関数を返します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ERR_ABS"></a>ERR_ABS (optional)</h3>
+            <p><i>x</i>の最終値に要求する絶対精度。正常に終了した場合、<i>x</i>の両側の距離ERR_ABS以内に、fが<i>x</i>での<i>f</i>より小さくならない点があります。オプションの引数gradを指定した場合は、ERR_ABSキーワードは使えません。デフォルト値は0.0001です。</p>
+            <h3 class="Keyword"><a name="ERR_REL"></a>ERR_REL (optional)</h3>
+            <p><i>x</i>の最終値に要求する相対精度。これが1つ目の停止条件です。正常に終了した場合、解<i>x</i>は極小点を含む区間にあり、その区間はmax (1.0, | <i>x</i> |) * ERR_REL以下です。指定したERR_RELが0より小さい場合は、ERR_RELとしてSQRT(ε)を使います。εはマシン精度です。ERR_RELキーワードは、オプションの引数gradを指定した場合にだけ使えます。デフォルト値はSQRT(ε)です。</p>
+            <h3 class="Keyword"><a name="FVALUE"></a>FVALUE (optional)</h3>
+            <p>点<i>x</i>での関数値。FVALUEキーワードは、オプションの引数gradを指定した場合にだけ使えます。</p>
+            <h3 class="Keyword"><a name="GVALUE"></a>GVALUE (optional)</h3>
+            <p>点<i>x</i>での導関数の値。GVALUEキーワードは、オプションの引数gradを指定した場合にだけ使えます。</p>
+            <h3 class="Keyword"><a name="MAX_EVALS"></a>MAX_EVALS (optional)</h3>
+            <p>許容する関数の評価回数の最大値。デフォルト値は1000です。</p>
+            <h3 class="Keyword"><a name="STEP"></a>STEP (optional)</h3>
+            <p><i>x</i>に必要な変化量の大きさの推定値。オプションの引数gradを指定した場合は、STEPキーワードは使えません。デフォルト値は1.0です。</p>
+            <h3 class="Keyword"><a name="TOL_GRAD"></a>TOL_GRAD (optional)</h3>
+            <p>現在の点が極小点かどうかの判定に使う、導関数の許容値。これが2つ目の停止条件です。gradがTOL_GRAD以下になると、パラメータ<i>x</i>を解として返します。TOL_GRADキーワードは非負でなければなりません。負の場合は0を使います。TOL_GRADキーワードは、オプションの引数gradを指定した場合にだけ使えます。デフォルト: SQRT(ε)。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="XGUESS"></a>XGUESS (optional)</h3>
+            <p><i>f</i>の最小点の初期推定値。デフォルト: XGUESS = (a + b)/2</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FMIN.html">https://www.nv5geospatialsoftware.com/docs/IMSL_FMIN.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FMIN.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_FMINV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_FMINV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_FMINV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_FMINV</h1>
+            <p>IMSL_FMINV関数は、準ニュートン法を使って、<i>n</i>変数の関数<i>f</i>(<i>x</i>)を最小化します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_FMINV関数は、準ニュートン法を使って、<i>n</i>変数の関数<i>f</i>(<i>x</i>)の最小値を求めます。問題は次のとおりです。</p>
+            <p>
+                <img src="../img/2ac0baa48cc98380.jpg" alt="">
+            </p>
+            <p>開始点<i>x</i><sub>c</sub>が与えられると、次の式に従って探索方向を計算します。</p>
+            <p class="indent"><i>d</i> = –<i>B</i><sup>–1</sup><i>g</i><sub>c</sub></p>
+            <p>ここで、<i>B</i>はヘッセ行列の正定値近似、<i>g</i><sub>c</sub>は<i>x</i><sub>c</sub>で評価した勾配です。</p>
+            <p>その後、直線探索を使って、次の条件を満たす新しい点を求めます。</p>
+            <p class="indent"><i>x</i><sub>n</sub> = <i>x</i><sub>c</sub> + λ d, λ &gt; 0</p>
+            <p>ここで、次を満たします。</p>
+            <p class="indent"><i>f</i>(<i>x</i><sub>n</sub>) ≤ <i>f</i>(<i>x</i><sub>c</sub>) + α <i>g</i><sup>T</sup><i>d</i></p>
+            <p>ここで、α ∈ (0, 0.5 )です。</p>
+            <p>最後に、次の最適性条件を確認します。</p>
+            <p class="indent">|| <i>g</i>(<i>x</i>) || ≤ ε</p>
+            <p>ここで、εは勾配の許容値です。</p>
+            <p>最適性が満たされない場合は、BFGS公式に従って<i>B</i>を更新します。</p>
+            <p>
+                <img src="../img/8363700f3e03662b.jpg" alt="">
+            </p>
+            <p>ここで、<i>s</i> = <i>x</i><sub>n</sub> – <i>x</i><sub>c</sub>、<i>y</i> = <i>g</i><sub>n</sub> – <i>g</i><sub>c</sub>です。その後、別の探索方向を計算して、次の反復を始めます。詳しくは、Dennis and Schnabel (1983, Appendix A)を参照してください。</p>
+            <p>この実装では、IMSL_FMINVの1つ目の停止条件は、勾配のノルムが指定した勾配の許容値TOL_GRADより小さくなったときです。2つ目の停止条件は、直近の2ステップ間のスケーリングした距離が、ステップの許容値TOL_STEPより小さくなったときです。</p>
+            <p>デフォルトでは、一部の単精度の計算で、勾配の推定に有限差分法を使うため、勾配の推定が不正確になり、アルゴリズムが臨界点でない点で終了することがあります。このような場合は、高精度の演算を使うか、GRADキーワードを使ってより正確に勾配を評価することをお勧めします。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>関数<i>f</i>(<i>x</i>) = 100 (<i>x</i><sub>2</sub> – <i>x</i><sub>1</sub><sup>2</sup>)<sup>2</sup> + (1 – <i>x</i><sub>1</sub>)<sup>2</sup>を最小化します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function. </p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code">xn = x</p>
+            <p class="Code">xn(0) = x(1) - x(0)^2 xn(1) = 1 - x(0)</p>
+            <p class="Code">RETURN, 100 * xn(0)^2 + xn(1)^2</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_FMINV to compute the minimum. </p>
+            <p class="Code">xmin = IMSL_FMINV('f', 2)</p>
+            <p class="Code">PM, xmin, Title = 'Solution:'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Solution:</p>
+            <p class="Code">0.999986</p>
+            <p class="Code">0.999971</p>
+            <p>続き:</p>
+            <p class="Code">PM, f(xmin), Title = 'Function value:'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Function value:</p>
+            <p class="Code">2.09543e-10</p>
+            <h3>例2</h3>
+            <p>初期推定値<i>x</i> = ( –1.2, 1.0)で、関数<i>f</i>(<i>x</i>) = 100 (<i>x</i><sub>2</sub> – <i>x</i><sub>1</sub><sup>2</sup>)<sup>2</sup> + (1 – <i>x</i><sub>1</sub>)<i>2</i>を最小化します。次のプロットでは、アスタリスクが最小点を示しています。結果を次のプロットに示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function. </p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code">xn = x</p>
+            <p class="Code">xn(0) = x(1) - x(0)^2 xn(1) = 1 - x(0)</p>
+            <p class="Code">RETURN, 100 * xn(0)^2 + xn(1)^2</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the gradient function. </p>
+            <p class="Code">FUNCTION grad, x</p>
+            <p class="Code">g = x</p>
+            <p class="Code">g(0) = -400 * (x(1) - x(0)^2) * x(0) - 2 * (1 - x(0))</p>
+            <p class="Code">g(1) = 200 * (x(1) - x(0)^2) RETURN, g</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">xmin = IMSL_FMINV('f', 2, grad = 'grad',$ </p>
+            <p class="Code">&nbsp;&nbsp;XGuess = [-1.2, 1.0], Tol_Grad = .0001)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_FMINV with the gradient function, an initial guess,</p>
+            <p class="Code">; and a scaled gradient tolerance. </p>
+            <p class="Code">x = 4 * FINDGEN(100)/99 - 2</p>
+            <p class="Code">y = x</p>
+            <p class="Code">surf = FLTARR(100, 100)</p>
+            <p class="Code">FOR i = 0, 99 DO FOR j = 0, 99 do $</p>
+            <p class="Code">&nbsp;&nbsp;surf(i, j) = f([x(i), y(j)])</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;; Evaluate function f on 100 x 100 grid for use in CONTOUR. </p>
+            <p class="Code">&nbsp;&nbsp;str = '(' + STRCOMPRESS(xmin(0)) + ',' + $ </p>
+            <p class="Code">&nbsp;&nbsp;STRCOMPRESS(xmin(1)) + ',' + STRCOMPRESS(f(xmin)) + ')'</p>
+            <p class="Code">&nbsp;&nbsp;!P.Charsize = 1.5</p>
+            <p class="Code">&nbsp;&nbsp;CONTOUR, surf, x, y, Levels = [20*FINDGEN(6), $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;500 + FINDGEN(7)*500], /C_Annotation, $ </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;Title='!18Rosenbrock Function!C' + 'Minimum Point:!C' + $ </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;str, Position = [.1, .1, .8, .8]</p>
+            <p class="Code">; Call CONTOUR. Customize the contour plot, including the title</p>
+            <p class="Code">; of the plot.</p>
+            <p class="Code">OPLOT, [xmin(0)], [xmin(1)], Psym = 2, Symsize = 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the solution as an asterisk.</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/8785acd85a928a32.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>情報のエラー</h3>
+            <p>MATH_STEP_TOLERANCE: スケーリングしたステップの許容値を満たしました。現在の点は近似的な局所解の可能性がありますが、アルゴリズムの進みが非常に遅く、解の近くにない可能性や、TOL_STEPが大きすぎる可能性もあります。</p>
+            <h3>警告エラー</h3>
+            <p>MATH_REL_FCN_TOLERANCE: 関数が相対的に収束しました。関数の実際の相対減少量と予測される相対減少量の両方が、関数の相対収束の許容値以下です。</p>
+            <p>MATH_TOO_MANY_ITN: 反復回数が最大値を超えました。</p>
+            <p>MATH_TOO_MANY_FCN_EVAL: 関数の評価回数が最大値を超えました。</p>
+            <p>MATH_TOO_MANY_GRAD_EVAL: 勾配の評価回数が最大値を超えました。</p>
+            <p>MATH_UNBOUNDED: 最大のステップ長で5回連続してステップを進めました。</p>
+            <p>MATH_NO_FURTHER_PROGRESS: 最後の大域的なステップで、現在の<i>x</i>の値より低い点が見つかりませんでした。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_FALSE_CONVERGENCE: 反復が臨界点でない点に収束しているようです。勾配の情報が正しくないか、関数が不連続であるか、ほかの停止条件の許容値が厳しすぎる可能性があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_FMINV(<i>f</i>, <i>n</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#GRAD">GRAD</a>=<i>string</i>] [, <a href="#FSCALE">FSCALE</a>=<i>string</i>] [, <a href="#FVALUE">FVALUE</a>=<i>variable</i>] [, <a href="#IHESS">IHESS</a>=parameter] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#MAX_EVALS">MAX_EVALS</a>=<i>value</i>] [, <a href="#MAX_GRAD">MAX_GRAD</a>=<i>value</i>] [, <a href="#MAX_STEP">MAX_STEP</a>=<i>value</i>] [, <a href="#N_DIGIT">N_DIGIT</a>=<i>value</i>] [, <a href="#TOL_GRAD">TOL_GRAD</a>=<i>value</i>] [, <a href="#TOL_RFCN">TOL_RFCN</a>=<i>value</i>] [, <a href="#TOL_STEP">TOL_STEP</a>=<i>value</i>] [, <a href="#XGUESS">XGUESS</a>=<i>array</i>] [, <a href="#XSCALE">XSCALE</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>関数の最小点<i>x</i>。値を計算できない場合は、NaNを返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">f</h3>
+            <p>最小化する関数を評価する、ユーザが指定する関数を表すスカラの文字列。関数fは、関数を評価する点を受け取り、その点で計算した関数値を返します。</p>
+            <h3 class="Argument">n</h3>
+            <p>変数の数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="GRAD"></a>GRAD (optional)</h3>
+            <p>勾配を計算する、ユーザが指定する関数を表すスカラの文字列。GRAD関数は、勾配を評価する点を受け取り、その点で計算した勾配を返します。</p>
+            <h3 class="Keyword"><a name="FSCALE"></a>FSCALE (optional)</h3>
+            <p>関数のスケーリングを格納するスカラ。FSCALEキーワードは主に、勾配のスケーリングに使います。詳しくは、TOL_GRADキーワードを参照してください。デフォルト値は1.0です。</p>
+            <h3 class="Keyword"><a name="FVALUE"></a>FVALUE (optional)</h3>
+            <p>計算した解での関数の値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="IHESS"></a>IHESS (optional)</h3>
+            <p>ヘッセ行列の初期化パラメータ。IHESSが0の場合、ヘッセ行列を単位行列で初期化します。それ以外の場合は、対角成分が<i>max</i>(<i>f</i>(<i>t</i>), <i>f</i><sub>s</sub>) * <i>s</i><sub>i</sub>の対角行列で初期化します。ここで、<i>t</i> = XGUESS、<i>f</i><sub>s</sub> = FSCALE、<i>s</i> = XSCALEです。デフォルト値は0です。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復回数の最大値。デフォルト値は100です。</p>
+            <h3 class="Keyword"><a name="MAX_EVALS"></a>MAX_EVALS (optional)</h3>
+            <p>関数の評価回数の最大値。デフォルト値は400です。</p>
+            <h3 class="Keyword"><a name="MAX_GRAD"></a>MAX_GRAD (optional)</h3>
+            <p>勾配の評価回数の最大値。デフォルト値は400です。</p>
+            <h3 class="Keyword"><a name="MAX_STEP"></a>MAX_STEP (optional)</h3>
+            <p>許容するステップの大きさの最大値。デフォルト: 1000*<i>max</i>(ε1, ε2)。ここで、</p>
+            <p>
+                <img src="../img/620980a2af823cb4.jpg" alt="">
+            </p>
+            <p>ε<sub>2</sub> = || <i>s</i> ||2、<i>s</i> = XSCALE、<i>t</i> = XGUESSです。</p>
+            <h3 class="Keyword"><a name="N_DIGIT"></a>N_DIGIT (optional)</h3>
+            <p>関数の有効桁数。デフォルト: マシンに依存。</p>
+            <h3 class="Keyword"><a name="TOL_GRAD"></a>TOL_GRAD (optional)</h3>
+            <p>スケーリングした勾配の許容値。</p>
+            <p>xでのスケーリングした勾配の<i>i</i>番目の成分は、次のように計算します。</p>
+            <p>
+                <img src="../img/56a2b727dff90653.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <ul>
+                <li><i>g</i>  = ∇f(x)</li>
+                <li><i>s</i> = XSCALE</li>
+                <li><i>f</i><sub>s</sub> = FSCALE</li>
+            </ul>
+            <p>デフォルト: ε<sup>1/2</sup>（倍精度ではε<sup>1/3</sup>）。εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="TOL_RFCN"></a>TOL_RFCN (optional)</h3>
+            <p>関数の相対許容値。デフォルトは、TOL_RFCN = <i>max</i>(10<sup>–10</sup>, ε <sup>2/3</sup>)、倍精度では<i>max</i>(10<sup>–20</sup>, ε <sup>2/3</sup>)です。</p>
+            <h3 class="Keyword"><a name="TOL_STEP"></a>TOL_STEP (optional)</h3>
+            <p>スケーリングしたステップの許容値。</p>
+            <p>2点xとyのあいだのスケーリングしたステップの<i>i</i>番目の成分は、次のように計算します。</p>
+            <p>
+                <img src="../img/3554b467bd297ce0.jpg" alt="">
+            </p>
+            <p>ここで、<i>s</i> = XSCALEです。デフォルト: ε <sup>2/3</sup></p>
+            <h3 class="Keyword"><a name="XGUESS"></a>XGUESS (optional)</h3>
+            <p>計算する解の初期推定値を格納する、<i>n</i>個の要素を持つ配列。デフォルト: XGUESS (*) = 0。</p>
+            <h3 class="Keyword"><a name="XSCALE"></a>XSCALE (optional)</h3>
+            <p>変数のスケーリングベクトルを格納する、<i>n</i>個の要素を持つ配列。XSCALEキーワードは主に、勾配と、</p>
+            <p>2点間の距離のスケーリングに使います（詳しくは、TOL_GRADキーワードとTOL_STEPキーワードを参照してください）。デフォルト: XSCALE (*) = 1.0。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FMINV.html">https://www.nv5geospatialsoftware.com/docs/IMSL_FMINV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FMINV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_HYPOTH_PARTIAL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_HYPOTH_SCPH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_HYPOTH_SCPH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_HYPOTH_PARTIAL</h1>
+            <p>IMSL_HYPOTH_SCPH関数は、回帰のあてはめの結果をもとに、多変量一般線形仮説<i>H</i>β<i>U</i> = <i>G</i>の平方和・積和の行列を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_HYPOTH_SCPH関数は、多変量一般線形モデル<i>Y</i> = <i>X</i>β + εに対する一般線形仮説<i>H</i>β<i>U</i> = <i>G</i>の平方和・積和の行列を計算します。</p>
+            <p><i>H</i>の行は<i>R</i>の行の線形結合でなければなりません。つまり、<i>H</i>β = <i>G</i>は完全に検定可能でなければなりません。仮説が完全に検定可能でない場合は、<a href="imsl_hypoth_partial.html">IMSL_HYPOTH_PARTIAL</a>を使って、等価な完全に検定可能な仮説を構成できます。</p>
+            <p>計算は、Kennedy and Gentle (1980, p. 317)で論じられているアルゴリズムに基づいています。このアルゴリズムは、線形の等式制約がある可能性のある多変量のフルランクでないモデル向けに、Sallas and Lionti (1988)が拡張したものです。アルゴリズムは次のとおりです。</p>
+            <ol>
+                <li value="1"><i>W</i> = <i>H</i>β<u>U</u> - <i>G</i>を作ります。</li>
+                <li value="2"><i>R</i><sup>T</sup><i>C</i> = H<sup>T</sup>の解として<i>C</i>を求めます。計算した許容誤差の範囲内で方程式が不整合と判断された場合は、仮説が完全に検定可能でないという警告のエラーメッセージを出します。</li>
+                <li value="3">制約に対応する<i>R</i>のすべての行、つまり制約付き最小2乗法のあてはめによる負の対角要素を含む行について、<i>C</i>の対応する行、つまり<i>DC</i>の対応する行を0にします。</li>
+                <li value="4">Decompose <i>DC</i> with Householder transformations and column pivoting for a square, upper triangular matrix <i>T</i> with diagonal elements of nonincreasing magnitude and permutation matrix P such that:
+        <p><img src="../img/04dc37412e208fbc.jpg" alt=""></p><p>ここで、<i>Q</i>は直交行列です。</p></li>
+                <li value="5">Determine the rank of <i>T</i>, say <i>r</i>. If <i>t</i><sub>11</sub> = 0, then <i>r</i> = 0. Otherwise, the rank of <i>T</i> is <i>r</i> if:
+        <p class="indent">|<i>t</i><sub>rr</sub>| &gt; |<i>t</i><sub>11</sub>|ε <sub>1</sub>|<i>t</i><sub>r</sub> + 1, <i>r</i> + 1|</p><p>ここで、ε = 10.0 *（マシンイプシロン）です。</p><p>その後、<i>T</i>の<i>r</i>行より下のすべての行を0にします。仮説の自由度<i>Dfh</i>を<i>r</i>とします。</p></li>
+                <li value="6">Find <i>V</i> as a solution to <i>T</i><sup>T</sup><i>V</i> = <i>P</i><sup>T</sup><i>W</i>. If the equations are inconsistent, a warning error message is issued that the hypothesis is inconsistent within a computed tolerance, i.e., the linear system:
+        <p class="indent"><i>H</i>β <i>U</i> = <i>G</i></p><p class="indent"><i>Ab</i> = <i>Z</i></p><p>がβについて解を持ちません。</p></li>
+                <li value="7">Form <i>V</i><sup>T</sup><i>V</i>, which is the required matrix of sum of squares and crossproducts, <i>scph</i>. In general, the two warning errors described above are serious user errors that require you to correct the hypothesis before any meaningful sums of squares from this function can be computed. However, in some cases, You may know the hypothesis is consistent and completely testable, but the checks in IMSL_HYPOTH_SCPH are too tight. For this reason, IMSL_HYPOTH_SCPH continues with the calculations.
+
+<p>IMSL_HYPOTH_SCPHは、次の2つのモデルを別々にあてはめても得られる平方和・積和の行列を返します。</p><p class="indent"><i>Y</i><sup>≠</sup> = <i>X</i>β<sup>≠</sup> + ε<sup>≠</sup> (1)</p><p class="indent"><i>A</i>β<sup>≠</sup> = Z<sup>≠</sup></p><p class="indent"><i>H</i>β<sup>≠</sup> = <i>G</i></p><p>また:</p><p class="indent"><i>Y</i><sup>≠</sup> = <i>X</i>β<sup>≠</sup> + ε<sup>≠</sup> (2)</p><p class="indent"><i>A</i>β<sup>≠</sup> = Z<sup>≠</sup></p><p>ここで、<i>Y</i><sup>≠</sup> = <i>YU</i>、β<sup>≠</sup> = β<i>U</i>、ε<sup>≠</sup> = ε<i>U</i>、<i>Z</i><sup>≠</sup> = <i>ZU</i>です。(1)の誤差の平方和・積和の行列から(2)のものを引いたものが、<i>scph</i>に出力される平方和・積和の行列です。この方法では、検定可能性の問題を避けられることに注意してください。</p></li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>この例のデータは、Maindonald (1984, pp. 203–204)によるものです。2つの従属変数と3つの独立変数を含む多変量回帰モデルを、<a href="imsl_multiregress.html">IMSL_MULTIREGRESS</a>を使ってあてはめ、結果を構造体<i>Info_v</i>に格納します。次に、3つ目の独立変数がモデルに含まれるかどうかの検定（<i>H</i>の指定で決まる）について、IMSL_HYPOTH_SCPHを呼び出して平方和・積和の行列<i>scph</i>を計算します。<i>scph</i>の自由度も計算します。</p>
+            <p class="Code">x	=	TRANSPOSE([[7.0, 5.0, 6.0], [2.0, -1.0, 6.0], $</p>
+            <p class="Code">&nbsp;&nbsp;[7.0, 3.0, 5.0], [-3.0, 1.0, 4.0], [2.0, -1.0, 0.0], $</p>
+            <p class="Code">&nbsp;&nbsp;[2.0, 1.0, 7.0], [-3.0, -1.0, 3.0], [2.0, 1.0, 1.0], $ </p>
+            <p class="Code">&nbsp;&nbsp;[2.0, 1.0, 4.0]])</p>
+            <p class="Code">y	=	TRANSPOSE([[7.0, 1.0], [-5.0, 4.0], [6.0, 10.0], $</p>
+            <p class="Code">&nbsp;&nbsp;[5.0, 5.0],[5.0, -2.0], [-2.0, 4.0], [0.0, -6.0], $ </p>
+            <p class="Code">&nbsp;&nbsp;[8.0, 2.0], [3.0, 0.0]])</p>
+            <p class="Code">h	=	FLTARR(1, 4)</p>
+            <p class="Code">h(*)	=	0</p>
+            <p class="Code">h(0,	3)	=	1.0</p>
+            <p class="Code">coefs	=	IMSL_MULTIREGRESS(x, y, Predict_Info = p)</p>
+            <p class="Code">scph	=	IMSL_HYPOTH_SCPH(p, h, Dfh = dfh)</p>
+            <p class="Code">PRINT, 'Degrees of Freedom Hypothesis =', dfh</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Degrees of Freedom Hypothesis =	1.00000</p>
+            <p>続き:</p>
+            <p class="Code">PM, scph, Title = 'Sum of Squares and Crossproducts' </p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">Sum of Squares and Crossproducts</p>
+            <p class="Code">100.000	-40.0000</p>
+            <p class="Code">-40.0000	16.0000</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_HYP_NOT_TESTABLE: 計算した許容誤差の範囲内で、仮説が完全に検定可能ではありません。<i>H</i>の各行は、<i>r</i>の行の線形結合でなければなりません。</p>
+            <p>STAT_HYP_NOT_CONSISTENT: 計算した許容誤差の範囲内で、仮説が不整合です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_HYPOTH_SCPH(<i>Info_v</i>, <i>H</i> [, <a href="#DFH">DFH</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#G">G</a>=<i>array</i>] [, <a href="#U">U</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>仮説による平方和・積和を格納する2次元配列<i>scph</i>。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Info_v</h3>
+            <p>回帰のあてはめについての情報を格納する、BYTE型の1次元配列。<a href="imsl_multiregress.html">IMSL_MULTIREGRESS</a>を参照してください。</p>
+            <h3 class="Argument">H</h3>
+            <p>大きさ<i>nh</i>×<i>n_coefficients</i>の2次元配列。各行は仮説の1行に対応し、回帰係数の線形結合を指定する定数を格納します。ここで、<i>n_coefficients</i>は、あてはめた回帰モデルの係数の数です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DFH"></a>DFH (optional)</h3>
+            <p>平方和・積和の行列の自由度を格納する名前付き変数。これは、入力行列<i>h</i>のランクに等しくなります。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="G"></a>G (optional)</h3>
+            <p>帰無仮説の値である<i>G</i>行列を格納する、大きさ<i>nh</i>×<i>nu</i>の2次元配列。デフォルトでは、<i>G</i>の各値は0です。</p>
+            <h3 class="Keyword"><a name="U"></a>U (optional)</h3>
+            <p>検定<i>H</i><sub>p</sub>β<i>U</i> = <i>G</i><sub>p</sub>の<i>U</i>行列を格納する、大きさ<i>n_dependent</i>×<i>nu</i>の2次元配列。ここで、<i>nu</i>は、考慮する従属変数の線形結合の数です。<i>nu</i>の値は、0より大きく<i>n_dependent</i>以下でなければなりません。デフォルト: <i>nu</i> = <i>n_dependent</i>、<i>U</i>は単位行列。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_HYPOTH_SCPH.html">https://www.nv5geospatialsoftware.com/docs/IMSL_HYPOTH_SCPH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_HYPOTH_SCPH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_GQUAD | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_GQUAD.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_GQUAD.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_GQUAD</h1>
+            <p>IMSL_GQUADプロシージャは、さまざまな古典的な重み関数を使って、Gauss、Gauss-Radau、Gauss-Lobattoの求積則を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_GQUADプロシージャは、よく使われるいくつかの重みについて、Gauss、Gauss-Radau、Gauss-Lobattoの求積公式の点と重みを生成します。デフォルトの重みは、区間(–1, 1)で恒等的に1に等しい重み関数です。実際には、指定できる追加の1点または2点は区間の端点になくてもよいので、ここで説明するよりも少し一般的です。このプロシージャは、サブルーチンGAUSSQUADRULE（Golub and Welsch 1969）を変更したものです。</p>
+            <p>デフォルトの場合、プロシージャは、次の式が成り立つように、点を<i>x</i> = <i>Points</i>に、重みを<i>w = Weights</i>に返します。</p>
+            <p>
+                <img src="../img/cd1b2e545606e31b.jpg" alt="">
+            </p>
+            <p>これは、次数が2<i>N</i>未満の多項式であるすべての関数<i>f</i>について成り立ちます。</p>
+            <p>FIXED_POINTSキーワードを指定した場合、上の<i>x</i><sub>i</sub>のうち1つまたは2つが、FIXED_POINTSで指定した値に等しくなります。一般に、nが大きくなると、上の求積公式の精度は低下します。この求積則は、次数が2<i>N</i> – <i>F</i>未満の多項式であるすべての関数<i>f</i>を積分します。ここで、<i>F</i>は固定点の数です。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、3点のGauss-Legendre求積の点と重みを計算し、それを使って次の積分を近似します。</p>
+            <p>
+                <img src="../img/f66b8920bd3da3a9.jpg" alt="">
+            </p>
+            <p>最初の6つの単項式では積分が厳密ですが、最後の近似には誤差があることに注意してください。一般に、<i>k</i>点のGauss則は、次数が2<i>k</i>未満の多項式を厳密に積分します。</p>
+            <p class="Code">IMSL_GQUAD, 3, weights, points</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_GQUAD to get the weights and points. </p>
+            <p class="Code">error = FLTARR(7)</p>
+            <p class="Code">; Define an array to hold the errors. </p>
+            <p class="Code">FOR i = 0, 6 DO error(i) = $</p>
+            <p class="Code">&nbsp;&nbsp;(TOTAL(weights*(points^i))-(1-(i MOD 2))*2./(i+1))</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the errors for seven monomials. </p>
+            <p class="Code">PM, 'Error:', error</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Error:</p>
+            <p class="Code">-2.38419e-07</p>
+            <p class="Code">&nbsp;2.68221e-07</p>
+            <p class="Code">-5.96046e-08</p>
+            <p class="Code">&nbsp;2.08616e-07</p>
+            <p class="Code">&nbsp;2.98023e-08</p>
+            <p class="Code">&nbsp;1.78814e-07</p>
+            <p class="Code">-0.0457142</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_GQUAD, <i>n</i>, <i>Weights</i>, <i>Points</i> [, /<a href="#CHEBY_FIRST">CHEBY_FIRST</a>] [, /<a href="#CHEBY_SECOND">CHEBY_SECOND</a>] [, /<a href="#COSH">COSH</a>] [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#HERMITE">HERMITE</a>] [, <a href="#JACOBI">JACOBI</a>=<i>vector</i>] [, <a href="#LAGUERRE">LAGUERRE</a>=<i>parameter</i>] [, <a href="#FIXED_POINTS">FIXED_POINTS</a>=<i>vector</i>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>戻り値については、上の説明を参照してください。</p>
+            <p>値を計算できない場合は、浮動小数点値のNaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N</h3>
+            <p>求積点の数。</p>
+            <h3 class="Argument">Weights</h3>
+            <p>求積の重みを格納する、長さ<i>n</i>の配列の形の名前付き変数。</p>
+            <h3 class="Argument">Points</h3>
+            <p>求積点を格納する、長さ<i>n</i>の配列の形の名前付き変数。このルーチンのデフォルトの動作では、Gauss-Legendreの点と重みを生成します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CHEBY_FIRST"></a>CHEBY_FIRST (optional)</h3>
+            <p>このキーワードを設定すると、次の重み関数を使ってGaussの点と重みを計算します。</p>
+            <p>
+                <img src="../img/4ff08181b01e1554.jpg" alt="">
+            </p>
+            <p>これは区間(–1, 1)上の重み関数です。</p>
+            <h3 class="Keyword"><a name="CHEBY_SECOND"></a>CHEBY_SECOND (optional)</h3>
+            <p>このキーワードを設定すると、次の重み関数を使ってGaussの点と重みを計算します。</p>
+            <p>
+                <img src="../img/d4f345944eb97418.jpg" alt="">
+            </p>
+            <p>これは区間(–1, 1)上の重み関数です。</p>
+            <h3 class="Keyword"><a name="COSH"></a>COSH (optional)</h3>
+            <p>このキーワードを設定すると、区間(–∞, ∞)上の重み関数1/cosh (<i>x</i>)を使ってGaussの点と重みを計算します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードを設定すると、倍精度で計算します。</p>
+            <h3 class="Keyword"><a name="HERMITE"></a>HERMITE (optional)</h3>
+            <p>このキーワードを設定すると、区間(–∞, ∞)上の重み関数exp (–<i>x</i><sup>2</sup>)を使ってGaussの点と重みを計算します。</p>
+            <h3 class="Keyword"><a name="JACOBI"></a>JACOBI (optional)</h3>
+            <p>重み関数(1 – <i>x</i> )<sup>α</sup>( 1 + <i>x</i>)<sup>β</sup>で使うパラメータαとβを格納する2要素のベクトルを、このキーワードに設定します。このキーワードが存在する場合、IMSL_GQUADは、区間(–1, 1)上の重み関数(1 – <i>x</i> )<sup>α</sup>(1 + <i>x</i> )<sup>β</sup>を使ってGaussの点と重みを計算します。</p>
+            <h3 class="Keyword"><a name="LAGUERRE"></a>LAGUERRE (optional)</h3>
+            <p>重み関数exp (–<i>x</i>) x<sup>α</sup>で使うスカラのパラメータαを、このキーワードに設定します。このキーワードが存在する場合、IMSL_GQUADは、区間(0, ∞)上の重み関数exp (–<i>x</i>) <i>x</i><sup>α</sup>を使ってGaussの点と重みを計算します。</p>
+            <h3 class="Keyword"><a name="FIXED_POINTS"></a>FIXED_POINTS (optional)</h3>
+            <p>固定点を指定する1要素または2要素のベクトルを、このキーワードに設定します。</p>
+            <ul>
+                <li>FIXED_POINTSがスカラまたは1要素のベクトルの場合、IMSL_GQUADは、指定した重み関数と固定点を使って、Gauss-Radauの点と重みを計算します。この公式は、次数が2<i>N</i>–1未満の多項式を厳密に積分します。</li>
+                <li>FIXED_POINTSが2要素のベクトルの場合、IMSL_GQUADは、指定した重み関数と固定点を使って、Gauss-Lobattoの点と重みを計算します。この公式は、次数が2<i>N</i>–2未満の多項式を厳密に積分します。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_GQUAD.html">https://www.nv5geospatialsoftware.com/docs/IMSL_GQUAD.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_GQUAD.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

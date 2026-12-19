@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_INTFCN: Functions Based on Gauss-Kronrod Rules | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_INTFCN-GaussKronrod.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-GaussKronrod.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_INTFCN: Functions Based on Gauss-Kronrod Rules</h1>
+            <p>このバージョンの<a href="imsl_intfcn.html">IMSL_INTFCN</a>関数は、Gauss-Kronrod則に基づく大域的な適応型の方式を使って、関数を積分します。この積分の手法を使うには、RULEキーワードを指定します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>この手法は、大域的な適応型の方式で絶対誤差を減らす、汎用の積分ルーチンです。区間[<i>a, b</i>]を細分し、(2<i>k</i>+1)点のGauss-Kronrod則を使って各小区間の積分を推定します。各小区間の誤差は、k点のGauss求積則と比較して推定します。推定誤差が最も大きい小区間を2等分し、両方の半分に同じ処理を適用します。2等分の処理は、誤差の基準を満たすか、丸め誤差が検出されるか、小区間が小さくなりすぎるか、許容する小区間の数の最大値に達するまで続けます。この手法は、Piessens et al. (1983)によるサブルーチンQAGに基づいています。</p>
+            <p>この手法を使う場合、端点に特異点があるときは、それを避けるように関数をコーディングしてください。</p>
+            <h2 class="API">例</h2>
+            <p>次の値を</p>
+            <p>
+                <img src="../img/5a8e2a68488118c3.jpg" alt="">
+            </p>
+            <p>計算します。被積分関数が振動するので、RULE = 6を使います。厳密な値は0.50406706です。実際の誤差と推定誤差の値は、マシンに依存します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function to be integrated.</p>
+            <p class="Code">FUNCTION f, x</p>
+            <p class="Code_Indented">RETURN, SIN(1/x)</p>
+            <p class="Code">END</p>
+            <p class="Code">ans = IMSL_INTFCN('f', 0, 1, RULE=6)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_INTFCN, to compute the integral based on</p>
+            <p class="Code">; the specified Gauss-Kronrod rule.</p>
+            <p class="Code">PM, 'Computed Answer:',ans</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Computed Answer:</p>
+            <p class="Code_Indented">0.504051</p>
+            <p class="Code_Indented">exact = .50406706</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, 'EXACT - COMPUTED:', exact - ans</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Exact - Computed:</p>
+            <p class="Code_Indented">1.62125e-05</p>
+            <h2 class="API">エラー</h2>
+            <p><a href="imsl_intfcn.html#Errors">IMSL_INTFCNのエラー</a>を参照してください。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_INTFCN(<i>F, A, B,</i> RULE = {1-6} [, <a href="#RULE">RULE</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>求める積分の推定値。値を計算できない場合は、浮動小数点値のNaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>積分する、ユーザが指定する関数の名前を表すスカラの文字列。関数fは、1つのスカラのパラメータを受け取り、同じ型の1つのスカラを返します。</p>
+            <h3 class="Argument">A</h3>
+            <p>積分の下限を指定するスカラの式。</p>
+            <h3 class="Argument">B</h3>
+            <p>積分の上限を指定するスカラの式。</p>
+            <h2 class="API">キーワード</h2>
+            <p><a href="imsl_intfcn.html#Keywords">IMSL_INTFCNのキーワード</a>の全体に共通のキーワードに加えて、次のキーワードを使えます。</p>
+            <h3 class="Keyword"><a name="RULE"></a>RULE (optional)</h3>
+            <p>使うGauss-Kronrod則を表す整数を、このキーワードに設定します。指定できる値は次のとおりです。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>規則</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Gauss-Kronrod則</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>7-15点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>10-21点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>15-31点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>20-41点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>25-51点</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>30-61点</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_intfcn.html">IMSL_INTFCN</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-GaussKronrod.html">https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-GaussKronrod.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_INTFCN-GaussKronrod.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

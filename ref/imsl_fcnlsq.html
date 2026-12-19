@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_FCNLSQ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_FCNLSQ.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_FCNLSQ.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_FCNLSQ</h1>
+            <p>IMSL_FCNLSQ関数は、ユーザが指定した関数を使って、最小二乗当てはめを計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_FCNLSQ関数は、次の形式の与えられた1変数データに対して、</p>
+            <p>
+                <img src="../img/01ed8def0375979a.jpg" alt="">
+            </p>
+            <p>M個の基底関数</p>
+            <p>
+                <img src="../img/4846e43c5caaeef2.jpg" alt="">
+            </p>
+            <p>（<i>M</i> = <i>Nbasis</i>）による最良の最小二乗近似を計算します。具体的には、この関数のデフォルトでは、次を最小化する係数<i>a</i>を返します。</p>
+            <p>
+                <img src="../img/44c5844ca2410430.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i> = WEIGHTS、<i>n</i> = N_ELEMENTS (<i>Xdata</i>)、<i>x</i> = <i>Xdata</i>、<i>f</i> = <i>Fdata</i>です。</p>
+            <p>省略可能なINTERCEPTキーワードを使うと、モデルに切片が置かれ、IMSL_FCNLSQが返す係数<i>a</i>は、次に示すように誤差平方和を最小化します。</p>
+            <p>
+                <img src="../img/5888d575a6e13967.jpg" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <p>この例では、次の関数を当てはめます。</p>
+            <p>1 + sinx + 7sin3<i>x</i></p>
+            <p>この関数を、区間[0, 6]上の90個の等間隔の点で評価します。4つの基底関数1、sin<i>x</i>、sin2<i>x</i>、sin3<i>x</i>を使います。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the basis functions. FUNCTION f, k, x</p>
+            <p class="Code">IF (k EQ 1) THEN RETURN, 1. $</p>
+            <p class="Code_Indented">ELSE RETURN, SIN((k - 1) * x)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">n = 90</p>
+            <p class="Code">xdata = 6 * FINDGEN(n)/(n - 1)</p>
+            <p class="Code">fdata = 1 + SIN(xdata) + 7 * SIN(3 * xdata)</p>
+            <p class="Code">nbasis = 4</p>
+            <p class="Code">; Generate the data.</p>
+            <p class="Code">coefs = IMSL_FCNLSQ('f', nbasis, xdata, fdata)</p>
+            <p class="Code">; Compute the coefficients summing IMSL_FCNLSQ.</p>
+            <p class="Code">PM, coefs, FORMAT = '(f10.5)'</p>
+            <p>IDLの出力:</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">0.00000</p>
+            <p class="Code_Indented">7.00000</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_LINEAR_DEPENDENCE: 基底関数が線形従属です。coefの1つ以上の成分が0に設定されます。</p>
+            <p>MATH_LINEAR_DEPENDENCE_CONST: 定数関数と基底関数が線形従属です。coefの1つ以上の成分が0に設定されます。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_NEGATIVE_WEIGHTS_2: すべての重みは0以上である必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_FCNLSQ(<i>F</i>, <i>Nbasis</i>, <i>Xdata</i>, <i>Fdata</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#INTERCEPT">INTERCEPT</a>=<i>variable</i>] [, <a href="#SSE">SSE</a>=<i>variable</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>基底関数の係数を含む1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">F</h3>
+            <p>最小二乗当てはめを行う部分空間を定義する、ユーザが指定する関数の名前を指定するスカラの文字列。xで評価したk番目の基底関数はf (k, x)です（k = 1, 2, ..., nbasis）。</p>
+            <h3 class="Argument">Nbasis</h3>
+            <p>基底関数の数。</p>
+            <h3 class="Argument">Xdata</h3>
+            <p>最小二乗問題の横座標を含む1次元配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>最小二乗問題の縦座標を含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INTERCEPT"></a>INTERCEPT (optional)</h3>
+            <p>最小二乗当てはめで、ユーザが指定した基底関数を補う定数関数の係数を格納する名前付き変数。このキーワードを設定すると、モデルに切片が強制的に追加されます。</p>
+            <h3 class="Keyword"><a name="SSE"></a>SSE (optional)</h3>
+            <p>誤差平方和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>最小二乗当てはめで使う重みの配列。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FCNLSQ.html">https://www.nv5geospatialsoftware.com/docs/IMSL_FCNLSQ.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FCNLSQ.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

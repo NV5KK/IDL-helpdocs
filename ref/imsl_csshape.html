@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CSSHAPE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CSSHAPE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CSSHAPE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CSSHAPE</h1>
+            <p>IMSL_CSSHAPE関数は、形状を保存する3次スプラインを計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CSSHAPE関数は、次の範囲のデータ点の組(<i>x</i><sub>i</sub>, <i>f</i><sub>i</sub>)に対する<i>C</i><sup>1</sup>の3次スプライン補間を計算します。</p>
+            <p><i>i</i> = 0, ..., (N_ELEMENTS(<i>Xdata</i>) – 1) = (<i>n</i> – 1)</p>
+            <p>スプラインのブレークポイントは横座標です。この計算は、補間の振動を抑えるためのAkima（1970）の手法に基づいています。端点条件は、プログラムが自動で決めます（Akima 1970、de Boor 1978を参照）。</p>
+            <p>CONCAVEキーワードを設定すると、この関数はデータに対する3次スプライン補間を計算します。説明を簡単にするため、<i>x</i><sub>i</sub> &lt; <i>x</i><sub>i</sub> + 1と仮定しますが、ユーザがこれらのデータ値をソートする必要はありません。データが狭義に凸の場合、計算したスプラインは凸で<i>C</i><sup>2</sup>であり、次の式を</p>
+            <p>
+                <img src="../img/740ff30b66d691b6.jpg" alt="">
+            </p>
+            <p>データを補間するすべての凸な<i>C</i><sup>1</sup>関数の中で最小化します。一般の場合、つまりデータに凸の領域と凹の領域の両方がある場合、スプラインの凸性はデータと一致し、上の積分は適切な制約のもとで最小化されます。この補間方式について詳しくは、Micchelli et al.（1985）とIrvine et al.（1986）を参照してください。</p>
+            <p>この関数が生成するスプラインの重要な特徴の1つは、結果の補間のブレークポイントの数を事前に予測できないことです。ほとんどの場合、データの位置以外の場所にもブレークポイントがあります。この関数は、データが示す凸と凹の領域を保存することが重要な場合に使ってください。</p>
+            <p>どちらの手法も非線形で、補間は区分的な3次式ですが、3次多項式は再現されません（ただし、1次多項式は再現されます）。これが、次の理論的な誤差評価の理由です。</p>
+            <p>データ点が滑らかな（たとえば<i>C</i><sup>4</sup>の）関数<i>f</i>の値から得られる場合、つまり<i>f</i><sub>i</sub> = <i>f</i>(<i>x</i><sub>i</sub>)の場合、誤差は予測可能な挙動をします。ξを上のいずれかのスプライン補間のブレークポイントのベクトルとします。このとき、最大の絶対誤差は次を満たします。</p>
+            <p>
+                <img src="../img/a23e3bc50f4462f8.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/c3ad8c9e8cf8096c.jpg" alt="">
+            </p>
+            <p>また、ξmは最後のブレークポイントです。</p>
+            <p>この関数の戻り値は構造体です。この構造体には、この関数が計算したスプライン（区分多項式として格納されます）を決めるためのすべての情報が含まれます。たとえば、次のコードでは、このスプラインを<i>x</i>で評価し、値を<i>y</i>に返します。</p>
+            <p class="Code">y = IMSL_SPVALUE(x, spline)</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、関数の値に対する3次スプライン補間を計算します。計算したスプラインを評価した値を、元のデータの値と一緒にプロットします。</p>
+            <p class="Code">x = FINDGEN(10)/9</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the abscissas. f = FLTARR(10)</p>
+            <p class="Code">f(0:4) = 0.25 f(5:9) = 0.75</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the function values. </p>
+            <p class="Code">pp = IMSL_CSSHAPE(x, f)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the interpolant.</p>
+            <p class="Code">ppval = IMSL_SPVALUE(FINDGEN(100)/99, pp)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Evaluate the interpolant at 100 values in [0,1].</p>
+            <p class="Code">PLOT, FINDGEN(100)/99, ppval</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">OPLOT, x, f, Psym = 6</p>
+            <p>
+                <img src="../img/563d92e10eccd631.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例では、次の図に示すように、<a href="imsl_csinterp.html">IMSL_CSINTERP</a>と、CONCAVEキーワードを指定したIMSL_CSSHAPEで計算した補間を比較します。</p>
+            <p class="Code">x = [0, .1, .2, .3, .4, .5, .6, .8, 1]</p>
+            <p class="Code">y = [0, .9, .95, .9, .1, .05, .05, .2, 1]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the data set and compute interpolant from IMSL_CSINTERP. pp1 = IMSL_CSINTERP(x, y)</p>
+            <p class="Code">pp2 = IMSL_CSSHAPE(x, y, /Concave)</p>
+            <p class="Code">; Compute the interpolant from IMSL_CSSHAPE with keyword Concave. </p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">x2 = FINDGEN(100)/99</p>
+            <p class="Code">PLOT, x2, IMSL_SPVALUE(x2, pp1), Linestyle = 2</p>
+            <p class="Code">OPLOT, x2, IMSL_SPVALUE(x2, pp2) OPLOT, x, y, Psym = 6</p>
+            <p class="Code">XYOUTS, .4, .9, 'IMSL_CSINTERP', Charsize = 1.2</p>
+            <p class="Code">OPLOT, [.73, .85], [.925, .925], Linestyle = 2</p>
+            <p class="Code">XYOUTS, .4, .8, 'IMSL_CSSHAPE !cwith CONCAVE', Charsize = 1.2</p>
+            <p class="Code">OPLOT, [.73, .85], [.8, .8]</p>
+            <p class="Code">XYOUTS, .4, .6, 'Original data', Charsize = 1.2</p>
+            <p class="Code">OPLOT, [.73], [.622], Psym = 6</p>
+            <p>
+                <img src="../img/88f63f8ca5961689.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_MAX_ITERATIONS_REACHED: 反復の最大数に達しました。最良の近似を返します。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XDATA_VALUES: <i>Xdata</i>の値は異なる必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CSSHAPE(<i>Xdata</i>, <i>Fdata</i> [, /<a href="#CONCAVE">CONCAVE</a>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>3次スプライン補間を表す構造体。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xdata</h3>
+            <p>補間問題の横座標を含む1次元配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>補間問題の縦座標を含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CONCAVE"></a>CONCAVE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、IMSL_CSSHAPEは、データの凹性を保存する3次補間を生成します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX</h3>
+            <p>ニュートン法の反復の最大数を設定します。ITMAXを使うには、CONCAVEキーワードも設定する必要があります。デフォルト: 25</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSSHAPE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CSSHAPE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSSHAPE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

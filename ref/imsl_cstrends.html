@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CSTRENDS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CSTRENDS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CSTRENDS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CSTRENDS</h1>
+            <p>IMSL_CSTRENDS関数は、位置と散らばりの傾向について、CoxとStuartの符号検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CSTRENDS関数は、Dispersionの使い方に応じて、確率変数の列の散らばりまたは位置の傾向を検定します。符号検定の派生形を使います（Cox and Stuart 1955を参照）。</p>
+            <h3>位置の検定</h3>
+            <p>2グループでの位置の検定（デフォルト）では、まず観測値を2つのグループに分けます。観測値の数が奇数の場合は、中央の観測値を除きます。次に、グループ1の各観測値を、辞書式順序が同じグループ2の観測値と比較します。グループ1の観測値が、グループ2の対応する観測値より小さい回数（<a href="#NSTAT">NSTAT</a>(0)）、大きい回数（NSTAT(1)）、等しい回数（NSTAT(2)）を数えます。2つの観測値の差が<a href="#FUZZ">FUZZ</a>の値以内であれば、等しいとして数えます。</p>
+            <p>3グループの検定では、観測値を3つのグループに分けます。割り切れない場合は、中央のグループの観測値が減ります。次に、2グループの場合と同様に1番目と3番目のグループを比較し、数をNSTAT(4)〜NSTAT(6)に格納します。</p>
+            <p><i>Result</i>の確率は、標本サイズを1番目のグループの観測値の数（NSTAT(3)またはNSTAT(7)）、二項確率を<i>p</i> = 0.5とした二項分布を使って計算されます。</p>
+            <h3>散らばりの検定</h3>
+            <p>散らばりの検定（<a href="#DISPERSION">DISPERSION</a>キーワードを設定した場合）は、位置の検定とまったく同じように進みますが、2つの派生した散らばりの尺度のいずれかを使います。入力値<i>k</i>=DISPERSION(0)を使って、観測値1から始まる連続した観測値のN_ELEMENTS(<i>x</i>)/<i>k</i>個のグループを定義します。最初の<i>k</i>個の観測値で1番目のグループ、次の<i>k</i>個の観測値で2番目のグループ（以下同様）を定義し、N_ELEMENTS(<i>x</i>)が<i>k</i>で割り切れない場合は、最後の観測値を省きます。次に、各グループについて、グループ内の観測値の範囲（<i>ids</i> = 0）または分散の倍数（<i>ids</i> ≠ 0）として、散らばりのスコアを計算します。散らばりのスコアは派生標本になります。その後、派生標本について上と同様に検定を進めます。</p>
+            <h3>同順位</h3>
+            <p>同順位は、グループ1の観測値が、最後のグループの対応する観測値と<a href="#FUZZ">FUZZ</a>の値以内にある場合に起こると定義されます。同順位がある場合、<i>x</i>の確率分布は厳密には連続でないので、傾向がないという帰無仮説（と、観測値が独立に同一の分布に従うという仮定）のもとで<i>Pr</i>(<i>x</i><sub>1</sub> &gt; <i>x</i><sub>2</sub>) ≠ 0.5になります。同順位がある場合、計算した二項確率は正確ではなく、仮説検定は保守的になります。</p>
+            <h3>仮説検定</h3>
+            <p>以下では、<i>i</i>はグループ1の観測値のインデックス、<i>j</i>はグループ2（2グループの場合）またはグループ3（3グループの場合）の対応する観測値のインデックスです。</p>
+            <h4>グループ1</h4>
+            <p><i>H</i><sub>0</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) = <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>) = 0.5</p>
+            <p><i>H</i><sub>1</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) &lt; <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>)</p>
+            <p>上昇傾向の仮説。<i>Result</i>(2)または<i>Result</i>(6)が有意水準より小さい場合に棄却します。</p>
+            <h4>グループ2</h4>
+            <p><i>H</i><sub>0</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) = <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>) = 0.5</p>
+            <p><i>H</i><sub>1</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) &gt; <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>)</p>
+            <p>下降傾向の仮説。<i>Result</i>(1)または<i>Result</i>(5)が有意水準より小さい場合に棄却します。</p>
+            <p><i>H</i><sub>0</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) = <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>) = 0.5</p>
+            <p><i>H</i><sub>1</sub> : Pr(<i>X</i><sub>i</sub> &gt; <i>X</i><sub>j</sub>) ≠ <i>Pr</i>(<i>X</i><sub>i</sub> &lt; <i>X</i><sub>j</sub>)</p>
+            <p>両側検定。次の値</p>
+            <ul>
+                <li>2*<i>max</i>(<i>Result</i>(1), <i>Result</i>(2))、または</li>
+                <li>2*<i>max</i>(<i>Result</i>(5), <i>Result</i>(6))</li>
+            </ul>
+            <p>が有意水準より小さい場合に棄却します。</p>
+            <h3>仮定</h3>
+            <ol>
+                <li value="1">観測値は無作為標本です。つまり、観測値は独立に同一の分布に従います。</li>
+                <li value="2">分布は連続です。</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <p>この例では、位置の検定と散らばりの検定の両方を示します。データはBradley（1968）の176ページからとったもので、1965年の36日間のニューヨーク証券取引所でのAT&amp;Tの終値です。位置の傾向（デフォルト）と散らばりの傾向（Dispersion）の検定を行います。位置の傾向が見つかります。</p>
+            <p class="Code">x	=	[9.5, 9.875, 9.25, 9.5, 9.375, 9.0, 8.75, 8.625, 8.0, $</p>
+            <p class="Code">&nbsp;&nbsp;8.25, 8.25, 8.375, 8.125, 7.875, 7.5, 7.875, 7.875, $</p>
+            <p class="Code">&nbsp;&nbsp;7.75,7.75, 7.75, 8.0, 7.5,7.5, 7.125, 7.25, 7.25, 7.125, $</p>
+            <p class="Code">&nbsp;&nbsp;6.75,6.5, 7.0, 7.0, 6.75, 6.625, 6.625,7.125, 7.75]</p>
+            <p class="Code">k	=		2 </p>
+            <p class="Code">ids	=	0</p>
+            <p class="Code">pstat = IMSL_CSTRENDS(x, Nstat = nstat)</p>
+            <p class="Code">PM, nstat, Title = '	NSTAT'</p>
+            <p class="Code">PM, pstat, Title = '	PSTAT'</p>
+            <p class="Code">pstat = IMSL_CSTRENDS(x, Nstat = nstat, Dispersion = [k, ids])</p>
+            <p class="Code">PM, nstat, Title = '	NSTAT'</p>
+            <p class="Code">PM, pstat, Title = '	PSTAT'</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/ca9e154496c62b01.jpg" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CSTRENDS(<i>X</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#DISPERSION">DISPERSION</a>=<i>array</i>] [, <a href="#FUZZ">FUZZ</a>=<i>value</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, <a href="#NSTAT">NSTAT</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>確率を含む長さ8の1次元配列。</p>
+            <p><i>Result</i>の最初の4つの要素は、2グループの観測値から計算されます。</p>
+            <ul>
+                <li>0: NSTAT(0) + NSTAT(2)個以上の負の符号が得られる確率（同順位は負とみなします）。</li>
+                <li>1: NSTAT(1)個以上の正の符号が得られる確率（同順位は負とみなします）。</li>
+                <li>2: NSTAT(0) + NSTAT(2)個以上の負の符号が得られる確率（同順位は正とみなします）。</li>
+                <li>3: NSTAT(1)個以上の正の符号が得られる確率（同順位は正とみなします）。</li>
+            </ul>
+            <p><i>Result</i>の最後の4つの要素は、3グループの観測値から計算されます。</p>
+            <ul>
+                <li>4: NSTAT(0) + NSTAT(2)個以上の負の符号が得られる確率（同順位は負とみなします）。</li>
+                <li>5: NSTAT(1)個以上の正の符号が得られる確率（同順位は負とみなします）。</li>
+                <li>6: NSTAT(0) + NSTAT(2)個以上の負の符号が得られる確率（同順位は正とみなします）。</li>
+                <li>7: NSTAT(1)個以上の正の符号が得られる確率（同順位は正とみなします）。</li>
+            </ul>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>データを時系列の順に含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="DISPERSION"></a>DISPERSION (optional)</h3>
+            <p>長さ2の1次元配列。DISPERSIONを設定した場合は、散らばりの傾向についてのCoxとStuartの検定が計算されます。それ以外の場合は、デフォルトで、位置の傾向についてのCoxとStuartの検定が計算されます。<i>k</i> = DISPERSION(0)は、散らばりの測定に使う連続した<i>x</i>の要素の数です。<i>ids</i> = DISPERSION(1)が0の場合は、範囲が散らばりの尺度として使われます。それ以外の場合は、中心化した平方和が使われます。</p>
+            <h3 class="Keyword"><a name="FUZZ"></a>FUZZ (optional)</h3>
+            <p><i>x</i>の要素が同順位かどうかを判断するのに使う負でない定数。|<i>x</i>(<i>i</i>) – <i>x</i>(<i>j</i>)|がFUZZの値以下の場合、<i>x</i>(<i>i</i>)と<i>x</i>(<i>j</i>)は同順位であるといいます。FUZZは負でない必要があります。デフォルト値は0.0です。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p><i>x</i>の欠損値の数を含む名前付き変数。</p>
+            <h3 class="Keyword"><a name="NSTAT"></a>NSTAT (optional)</h3>
+            <p>次の統計量を含む、長さ8の1次元配列の形式の名前付き変数。</p>
+            <ul>
+                <li>0: 負の差の数（2グループ）</li>
+                <li>1: 正の差の数（2グループ）</li>
+                <li>2: 0の差の数（2グループ）</li>
+                <li>3: <i>Result</i>(0)〜<i>Result</i>(3)の計算に使った差の数（2グループ）。</li>
+                <li>4: 負の差の数（3グループ）</li>
+                <li>5: 正の差の数（3グループ）</li>
+                <li>6: 0の差の数（3グループ）</li>
+                <li>7: <i>Result</i>(4)〜<i>Result</i>(7)の計算に使った差の数（3グループ）。</li>
+            </ul>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSTRENDS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CSTRENDS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSTRENDS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

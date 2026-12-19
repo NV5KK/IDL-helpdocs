@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_EXACT_NETWORK | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_EXACT_NETWORK.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_EXACT_NETWORK.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_EXACT_NETWORK</h1>
+            <p>IMSL_EXACT_NETWORK関数は、ネットワークアルゴリズムを使って、2元分割表のFisherの正確確率と、Fisherの正確法のハイブリッド近似を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_EXACT_NETWORK関数は、行と列の周辺度数を固定した<i>N_rows</i> × <i>N_columns</i>の分割表について、Fisherの正確確率、またはFisherの正確確率へのハイブリッドアルゴリズムによる近似を計算します。周辺度数は、行または列の度数の合計です。</p>
+            <p><i>f</i><sub>ij</sub>を表の行<i>i</i>と列<i>j</i>の度数、<i>f</i><sub>i</sub>とf<sub>•j</sub>を行と列の周辺度数とします。独立性の仮説のもとで、観測された表の固定した周辺の（条件付き）確率は、次の式で与えられます。</p>
+            <p>
+                <img src="../img/eec8c122e4dac1f4.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <ul>
+                <li><i>f</i><sub>••</sub>は表の度数の合計です</li>
+                <li><i>P</i><sub>f</sub>は、出力キーワードPROB_TABLEに対応します。</li>
+            </ul>
+            <p>より極端な表<i>X</i>は、確率的な意味で、（同じ周辺和について）表<i>X</i>について計算した条件付き確率が、観測された表について計算した条件付き確率より小さい場合に、観測された表より極端であると定義されます。この定義は、セルの度数について「両側」とみなせることに注意してください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、カイ二乗の<i>p</i>値を計算するさまざまな方法を、精度の観点から示します。この例の出力からわかるように、Fisherの正確確率と、通常の漸近カイ二乗確率（IMSL_CONTINGENCYを使って生成）は異なることがあります。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, p, p2, p3, p4</p>
+            <p class="Code">PRINT, 'Asymptotic Chi-Squared p-value'</p>
+            <p class="Code">PRINT, 'p-value =', p</p>
+            <p class="Code">PRINT, 'Network Algorithm with Approximation'</p>
+            <p class="Code">PRINT, 'p-value =', p2</p>
+            <p class="Code">PRINT, 'Network Algorithm without Approximation'</p>
+            <p class="Code">PRINT, 'p-value =', p3</p>
+            <p class="Code">PRINT, 'Total Enumeration Method'</p>
+            <p class="Code">PRINT, 'p-value =', p4</p>
+            <p class="Code">END</p>
+            <p class="Code">table = TRANSPOSE([[20, 20, 0, 0, 0], [10, 10, 2, 2, 1], $ </p>
+            <p class="Code">&nbsp;&nbsp;[20, 20, 0, 0, 0]])</p>
+            <p class="Code">p	= IMSL_CONTINGENCY(table)</p>
+            <p class="Code">p2 = IMSL_EXACT_NETWORK(table)</p>
+            <p class="Code">p3 = IMSL_EXACT_NETWORK(table, /NO_APPROX)</p>
+            <p class="Code">p4 = IMSL_EXACT_ENUM(table)</p>
+            <p class="Code">print_results, p, p2, p3, p4</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Asymptotic Chi-Squared p-value </p>
+            <p class="Code">p-value =	0.0322604</p>
+            <p class="Code">Network Algorithm with Approximation</p>
+            <p class="Code">p-value =	0.0601165</p>
+            <p class="Code">Network Algorithm without Approximation </p>
+            <p class="Code">p-value =	0.0598085</p>
+            <p class="Code">Total Enumeration Method </p>
+            <p class="Code">p-value =	0.0597294</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_HASH_TABLE_ERROR_2: 値"ldkey" = #が小さすぎます。"ldkey"は<i>Wk_Params</i>(0)*<i>pow</i>(10, <i>N_Attempts</i>−1)として計算されます。この実行の試行を終了します。</p>
+            <p>STAT_HASH_TABLE_ERROR_3: 値"ldstp" = #が小さすぎます。"ldstp"は<i>Wk_Params</i>(1)*<i>pow</i>(10, <i>N_Attempts</i>−1)として計算されます。この実行の試行を終了します。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_HASH_TABLE_ERROR_1: 最大のキーが表現できる最大の整数より大きいので、ハッシュテーブルのキーを計算できません。アルゴリズムを続けられません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_EXACT_NETWORK(<i>Table</i> [, <a href="#APPROX_PARAMS">APPROX_PARAMS</a>=<i>array</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#NO_APPROX">NO_APPROX</a>] [, <a href="#P_VALUE">P_VALUE</a>=<i>variable</i>] [, <a href="#PROB_TABLE">PROB_TABLE</a>=<i>variable</i>] [, <a href="#WK_PARAMS">WK_PARAMS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>行と列の独立性についての<i>p</i>値。<i>p</i>値は、Neyman-Pearsonの意味で「極端」とみなした、より極端な表の確率を表します。<i>p</i>値は「両側」です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Table</h3>
+            <p>分割表の観測度数を含む2次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="APPROX_PARAMS"></a>APPROX_PARAMS (optional)</h3>
+            <p>サイズ3の1次元配列。APPROX_PARAMS(0)は、Fisherの正確検定のアルゴリズムへのハイブリッド近似で、パスの長さを計算するときに漸近確率を使うかどうかを決めるのに使う期待値です。APPROX_PARAMS(1)は、パスの長さの計算に漸近確率を使えるようになる前に、推定期待値がAPPROX_PARAMS(0)より大きい必要がある残りのセルの割合（パーセント）です。APPROX_PARAMS(2)は、漸近カイ二乗確率を使うために許されるセルの最小の推定値です。</p>
+            <p>表のセルのAPPROX_PARAMS(1)以上で推定期待値がAPPROX_PARAMS(0)以上であり、期待値がAPPROX_PARAMS(2)より小さいセルがない場合は常に、パスの長さの計算に漸近確率が使われます。詳しくは、このトピックの冒頭の説明を参照してください。</p>
+            <p>デフォルト:</p>
+            <p>APPROX_PARAMS(0) = 5.0</p>
+            <p>APPROX_PARAMS(1) = 80.0</p>
+            <p>APPROX_PARAMS(2) = 1.0</p>
+            <p>これらのデフォルトは、「Cochran」の条件に対応します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="NO_APPROX"></a>NO_APPROX (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、Fisherの正確検定が使われ、APPROX_PARAMSは無視されます。</p>
+            <h3 class="Keyword"><a name="P_VALUE"></a>P_VALUE (optional)</h3>
+            <p>行と列の独立性についての<i>p</i>値を含む名前付き変数。<i>p</i>値は、Neyman-Pearsonの意味で「極端」とみなした、より極端な表の確率を表します。P_Valueは「両側」です。<i>p</i>値は、関数の戻り値としても返されます。</p>
+            <p>（周辺を固定したときの）確率がPROB_TABLE以下の場合、表はより極端です。</p>
+            <h3 class="Keyword"><a name="PROB_TABLE"></a>PROB_TABLE (optional)</h3>
+            <p>行と列が独立であるという帰無仮説が正しいとしたときに、観測された表が生じる確率を含む名前付き変数。</p>
+            <h3 class="Keyword"><a name="WK_PARAMS"></a>WK_PARAMS (optional)</h3>
+            <p>サイズ3の1次元配列。ネットワークアルゴリズムには、大量の作業領域が必要です。作業領域の要件の一部は明確に定義されていますが、ほとんどは推定することしかできません。推定は主に表のサイズに基づきます。</p>
+            <p>IMSL_EXACT_ENUM関数は、小さな問題に適したデフォルトの量の作業領域を割り当てます。作業領域のこの初期の割り当てが不十分であるとアルゴリズムが判断した場合は、メモリを解放し、より多くのメモリ（前回の割り当ての2倍）を割り当てて、ネットワークアルゴリズムを再開します。アルゴリズムは、最大WK_PARAMS(2)回までアルゴリズムの完了を試みます。</p>
+            <p>試行のたびに計算時間がかかるので、解く問題が大きい場合は、WK_PARAMS(0)とWK_PARAMS(1)を大きな数（1,000と30,000など）に設定することをお勧めします。WK_PARAMS(1)は、WK_PARAMS(0)の30倍にすることをお勧めします。IMSL_EXACT_ENUMは最終的には十分な量のメモリの割り当てに達しますが、最初に十分なメモリを割り当てたほうが速くなります。</p>
+            <p>既知の（明確に定義された）作業領域の要件は、次のとおりです。</p>
+            <ul>
+                <li><i>f</i><sub>••</sub> = ΣΣ<i>f</i><sub>ij</sub>は、観測された表のすべてのセルの度数の和に等しくなります</li>
+                <li><i>nt</i> = <i>f</i><sub>••</sub> + 1</li>
+                <li><i>mx</i> = <i>max</i>(<i>N_rows</i>, <i>N_columns</i>)</li>
+                <li><i>mn</i> = <i>min</i>(<i>N_rows</i>, <i>N_columns</i>)</li>
+                <li><i>t</i><sub>1</sub> = <i>max</i>(800 + 7<i>mx</i>, (5 +2<i>mx</i>) (<i>N_rows</i> + <i>N_columns</i> + 1) )</li>
+                <li><i>t</i><sub>2</sub> = <i>max</i>(400 + <i>mx</i>, + 1, <i>N_rows</i> + <i>N_columns</i> + 1)</li>
+            </ul>
+            <p>IDLでは、次のようになります。</p>
+            <ul>
+                <li><i>N_rows</i> = N_ELEMENTS(<i>Table</i>(*,0))</li>
+                <li><i>N_columns</i> = N_ELEMENTS(<i>Table</i>(0,*)).</li>
+            </ul>
+            <p>割り当てる整数の作業領域の量は、3<i>mx</i> + 2<i>mn</i> + <i>t</i><sub>1</sub>です。</p>
+            <p>割り当てる実数の作業領域の量は、<i>nt</i> + <i>t</i><sub>2</sub>です。</p>
+            <p>必要な残りの作業領域は、WK_PARAMS(0)とWK_PARAMS(1)に基づいて推定し、割り当てる必要があります。</p>
+            <ul>
+                <li>割り当てる整数の作業領域の量は、6<i>n</i> * (WK_PARAMS(0) + WK_PARAMS(1))です。</li>
+                <li>割り当てる実数の作業領域の量は<i>n</i>です。ここで、<i>n</i>は(6*WK_PARAMS(0) + 2* Wk_Params(1))です。</li>
+                <li>変数<i>n</i>は試行のインデックスで、1 &lt; <i>n</i> ≤ Wk_Params(2)です。</li>
+            </ul>
+            <p>デフォルト:</p>
+            <p>WK_PARAMS(0) = 100</p>
+            <p>WK_PARAMS(1) = 3000</p>
+            <p>WK_PARAMS(2) = 10</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_EXACT_NETWORK.html">https://www.nv5geospatialsoftware.com/docs/IMSL_EXACT_NETWORK.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_EXACT_NETWORK.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

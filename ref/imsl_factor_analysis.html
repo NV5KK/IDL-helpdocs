@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_FACTOR_ANALYSIS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_FACTOR_ANALYSIS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_FACTOR_ANALYSIS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_FACTOR_ANALYSIS</h1>
+            <p>IMSL_FACTOR_ANALYSIS関数は、因子分析で、因子負荷量の初期推定値を抽出します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>関数<i>S</i>は、探索的因子分析モデルで、回転していない因子負荷量を計算します。IMSL_FACTOR_ANALYSISで使えるモデルは、因子分析の主成分</p>
+            <p>モデルと、共通因子モデル（アルファ因子分析とイメージ分析での共通因子モデルへの追加を含む）です。推定方法には、主成分法、主因子法、イメージ分析、重みなし最小二乗法、一般化最小二乗法、最尤法があります。</p>
+            <p>因子の抽出に使う因子分析モデルでは、基本モデルはΣ = ΛΛT + Ψで与えられます。ここで、</p>
+            <ul>
+                <li>Σは<i>p</i> x <i>p</i>の母共分散行列です</li>
+                <li>Λは、因子<i>f</i>を観測変数<i>x</i>に関係付ける、因子負荷量の<i>p</i> × <i>k</i>の行列です</li>
+                <li>Ψは、独自誤差<i>e</i>の共分散の<i>p</i> x <i>p</i>の行列です</li>
+                <li><i>p</i>はN_ELEMENTS(<i>Covariances</i>(0, *))です</li>
+                <li><i>k</i>は引数<i>n_Factors</i>の値です</li>
+            </ul>
+            <p>因子、独自誤差、観測変数の関係は、<i>x</i> = Λ<i>f</i> + <i>e</i>で与えられます。また、<i>e</i>、<i>f</i>、<i>x</i>の期待値は0と仮定します（<i>x</i>の期待値が0でない場合は、<i>x</i>から標本平均を引けます）。各因子の分散は1で、因子は互いに独立であり、因子と独自誤差も互いに独立であると仮定します。共通因子モデルでは、独自誤差eの要素も互いに独立であると仮定するので、行列Ψは対角行列になります。誤差に相関があってもよい主成分モデルでは、そうではありません。</p>
+            <p>さまざまな手法のその他の違いは、最適化する基準と、推定値を得るのに必要な計算量に関するものです。一般に、反復アルゴリズムを使う最小二乗法と最尤法が最も計算時間がかかり、主因子法、主成分法、イメージ法は、アルゴリズムが反復的でないので、はるかに時間がかかりません。アルファ因子分析のアルゴリズムも反復的ですが、この方法の推定には、一般に最小二乗法や最尤法の推定よりいくらか少ない計算量しか必要ありません。すべての方法で、反復ごとに1回の固有系の分析が必要です。</p>
+            <h3>主成分法と主因子法</h3>
+            <p>主成分法と主因子法はどちらも、因子負荷量の推定値を次のように計算します。</p>
+            <p>
+                <img src="../img/9863fa73f8403b6a.jpg" alt="">
+            </p>
+            <p>ここで、Γと対角行列∆は、行列の固有ベクトルと固有値です。主成分モデルでは、固有系の分析は標本共分散（相関）行列<i>S</i>に対して行われ、主因子モデルでは行列(<i>S</i> + Ψ)が使われます。主因子モデルで独自誤差の分散Ψがわからない場合は、IMSL_FACTOR_ANALYSISがその推定値を求めます。</p>
+            <p>主成分法の基本的な考え方は、因子によって説明される元のデータの分散を最大化する因子を見つけることです。この方法では独自誤差に相関があってもよいので、主成分法は因子分析の方法ではないと主張する因子分析の研究者もいます。ただし、通常は、主成分モデルと因子分析モデルで得られる推定値はかなり似ています。</p>
+            <p>主成分法と主因子法はどちらも、共分散行列の代わりに相関行列を使うと、異なる結果になることに注意してください。実際、標本共分散行列のスケールを変えると、どちらの方法でも推定値が変わる可能性があります。主因子法のもう1つの難点は、独自誤差の分散の推定の問題です。理論的には、これらの分散は事前にわかっている必要があり、<a href="#UNIQUE_VAR_IN">UNIQUE_VAR_IN</a>キーワードを使ってIMSL_FACTOR_ANALYSISに渡す必要があります。実際には、UNIQUE_VAR_INを指定しない場合、これらのパラメータの推定値はIMSL_FACTOR_ANALYSISが生成します。どちらの場合も、結果の調整済み共分散（相関）行列</p>
+            <p>
+                <img src="../img/42663173072be7df.jpg" alt="">
+            </p>
+            <p>では、<i>N_factors</i>個の因子を得るのに必要な<i>N_factors</i>個の正の固有値が得られない可能性があります。その場合は、推定する因子の数を減らすか、新しい独自誤差の分散の値を指定する必要があります。</p>
+            <h3>最小二乗法と最尤法</h3>
+            <p>前の2つの方法と異なり、この節で推定値の計算に使うアルゴリズムは反復的です（Jöreskog 1977を参照）。主因子モデルと同様に、独自誤差の分散を初期化することも、IMSL_FACTOR_ANALYSISに初期推定値を計算させることもできます。主因子法と異なり、IMSL_FACTOR_ANALYSISは、ΨとΓの両方について基準関数を最適化します（主因子法では、Ψは既知であると仮定します。Ψが与えられると、Λの推定値が得られます）。</p>
+            <p>この節で説明する方法の主な違いは、最適化する基準関数にあります。<i>S</i>を標本共分散（相関）行列、Σを因子モデルで推定する共分散行列とします。<i>反復主因子</i>法または<i>minres</i>法とも呼ばれる重みなし最小二乗法（Harman 1976、p. 177を参照）では、最小化する関数は、<i>S</i>とΣの差の平方和です。これは次のように書けます。</p>
+            <p>Φ<sub>ul</sub> = 0.5 (trace(<i>S</i> – Σ)<sup>2</sup> )</p>
+            <p>一般化最小二乗推定と最尤推定は、漸近的に同等な方法です。最尤推定は、（正規理論の）尤度を最大化します。</p>
+            <p>{φ<sub>ml</sub> = trace(Σ <sup>–1</sup><i>S</i>) – log( | Σ <sup>–1</sup><sub>S</sub> |)}</p>
+            <p>一方、一般化最小二乗法は、次の関数を最適化します。</p>
+            <p>Φ<sub>gs</sub> = trace(Σ <i>S</i> <sup>–1</sup> – <i>I</i>)<sup>2</sup></p>
+            <p>3つの方法のすべてで、2段階の最適化の手順が使われます。まず、Ψを使ってΛについての尤度方程式を解き、その解を尤度に代入します。これにより基準φ( Ψ, Λ(Ψ) )が得られ、これをΨについて最適化します。第2段階では、Ψの推定値から推定値<img src="../img/0f09097737dc4451.jpg" class="VertCenter" alt="">を求めます。</p>
+            <p>一般化最小二乗法と最尤法では、<i>N_factors</i>個の共通因子でモデルを当てはめるのに十分であることを検定するための統計量（<a href="#CHI_SQ_TEST">CHI_SQ_TEST</a>）を計算できます。これは、追加の因子に関連する残りのすべてのパラメータが0であることのカイ二乗検定です。カイ二乗がより大きくなる確率が小さく、帰無仮説が棄却される場合は、追加の因子が必要です（ただし、これらの因子に実用上の重要性はないかもしれません）。棄却されないからといって、モデルが正当化されるわけではありません。統計量CHI_SQ_TESTは、最尤推定では尤度比統計量です。そのため、漸近的に、自由度<i>D</i><sub>f</sub>のカイ二乗分布に従います。</p>
+            <p>最尤法または一般化最小二乗法を使う場合、TuckerとLewisの信頼性係数ρが<a href="#TUCKER_COEF">TUCKER_COEF</a>で返されます。この係数は、データの全変動に対する説明される変動の比の推定値です。次のように計算されます。</p>
+            <p>
+                <img src="../img/6f7a45bf99aa78c2.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/a0c0db213c595850.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/87bad38bc7ddbdfc.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/588377419ccef339.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>|<i>S</i>|は<i>Covariances</i>の行列式です</p>
+            <p><i>p</i> = N_ELEMENTS(<i>Covariances</i>(0, *))</p>
+            <p><i>k</i> = N_ELEMENTS(<i>Covariances</i>(0, *))</p>
+            <p>φは最適化した基準です</p>
+            <p><i>d</i> = <i>D</i><sub>f</sub></p>
+            <h3>画像解析</h3>
+            <p>ここでのイメージ分析という用語は、Harman（1976、p. 226）で論じられているイメージ分析ではなく、Kaiser（1963）の反復しないイメージ法を表します。イメージ法は（アルファ因子分析法と同様に）、考えられる無限の数の変数のうち、有限の数しか測定されていないという考え方から始まります。イメージ因子パターンは、観測変数の数に対する因子の数の比が0に近いという仮定のもとで計算されるので、（標準化した変数の）独自誤差の分散の非常によい推定値は、1から、考えている変数と共分散行列のすべての変数との重相関の2乗を引いたものとして与えられます。</p>
+            <p>まず、行列<i>D</i><sup>2</sup> = (diag(<i>S</i>–1))–1を計算します。ここで、演算子<i>diag</i>は、引数の対角要素からなる行列を作り、<i>S</i>は標本共分散（相関）行列です。次に、行列<i>D</i> <sup>–1</sup><i>SD</i><sup>–1</sup>の固有値Λと固有ベクトルΓを計算します。最後に、回転していないイメージ因子パターンを<i>D</i>Γ [ ( Λ – <i>I</i> )<sup>2</sup> Λ<sup>–1</sup> ]<sup>1/2</sup>として計算します。</p>
+            <p>アルファ因子分析</p>
+            <p>Kaiser and Caffrey（1965）のアルファ因子分析法は、因子と、関心のある変数の母集団全体との相関を最大化する因子負荷量の推定値を求めます。この方法の基本的な考え方は、考えられるはるかに大きな変数の集合のうち、有限の数の変数しか観測されないというものです。母集団の因子はこの大きな集合と線形に関係し、観測された因子は観測変数と線形に関係します。<i>f</i>を有限の観測確率変数の集合から得られる因子、ξを観測可能な変数の母集団から得られる因子とします。このとき、アルファ法は、<i>f</i>とξの相関を最大化するように因子負荷量の推定値を求めようとします。これらの推定値を得るために、Kaiser and Caffrey（1965）の反復アルゴリズムを使います。</p>
+            <h3>注意</h3>
+            <ol>
+                <li value="1">IMSL_FACTOR_ANALYSISは、<i>N_factors</i>を求めようとはしません。一般に、<i>N_factors</i>が事前にわからない場合は、いくつかの異なる値を使い、最も妥当な値を最終的な解に残してください。</li>
+                <li value="2">反復法は、一般に理論的には優れていると考えられていますが、実際には、反復しない方法とほとんど変わらない解になることがよくあります。このため、通常は、因子分析の初期の段階では反復しない方法を使い、因子の数などの問題が解決してから反復法を使うことをお勧めします。</li>
+                <li value="3">独自分散の初期推定値を入力できます。これらの値で反復法が失敗した場合は、新しい初期推定値を試してください。これらは、別の因子分解の方法を使って得られます（新しい方法の最終的な推定値を、古い方法の初期推定値として使います）。</li>
+            </ol>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、デフォルトの方法である重みなし最小二乗法を使って、9変数の行列について因子分析を行います。</p>
+            <p class="Code">covariances = $</p>
+            <p class="Code">[[1.0, 0.523, 0.395, 0.471, 0.346, 0.426, 0.576, 0.434, 0.639], $ </p>
+            <p class="Code">&nbsp;&nbsp;[0.523, 1.0,  0.479, 0.506, 0.418, 0.462, 0.547, 0.283, 0.645], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.395, 0.479, 1.0, 0.355, 0.27,  0.254, 0.452, 0.219, 0.504], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.471, 0.506, 0.355, 1.0,  0.691, 0.791, 0.443, 0.285, 0.505], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.346, 0.418, 0.27, 0.691, 1.0,  0.679, 0.383, 0.149, 0.409], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.426, 0.462, 0.254, 0.791, 0.679, 1.0,  0.372, 0.314, 0.472], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.576, 0.547, 0.452, 0.443, 0.383, 0.372, 1.0,  0.385, 0.68], $</p>
+            <p class="Code">&nbsp;&nbsp;[0.434, 0.283, 0.219, 0.285, 0.149, 0.314, 0.385, 1.0,  0.47], $ </p>
+            <p class="Code">&nbsp;&nbsp;[0.639, 0.645, 0.504, 0.505, 0.409, 0.472, 0.68, 0.47, 1.0]]</p>
+            <p class="Code">n_factors = 3</p>
+            <p class="Code">a = IMSL_FACTOR_ANALYSIS(covariances, n_factors)</p>
+            <p class="Code">PM, a, Title = 'Unrotated Loadings:'</p>
+            <p>IDL&nbsp;は次のように出力します。</p>
+            <p class="Code">Unrotated Loadings:</p>
+            <p class="Code">0.701801	-0.231594	0.0795559</p>
+            <p class="Code">0.719964	-0.137227	-0.208225</p>
+            <p class="Code">0.535122	-0.214389	-0.22709</p>
+            <p class="Code">0.790669	0.405017	0.00704257</p>
+            <p class="Code">0.653203	0.422066	-0.104563</p>
+            <p class="Code">0.753915	0.484247	0.160720</p>
+            <p class="Code">0.712674	-0.281911	-0.0700779</p>
+            <p class="Code">0.483540	-0.262720	0.461992</p>
+            <p class="Code">0.819210	-0.313728	-0.0198735</p>
+            <h3>例2</h3>
+            <p>次のデータは、もともとEmmett（1949）が分析したものです。9つの変数について211個の観測値があります。Lawley and Maxwell（1971）に従い、最尤法で3つの因子を求めます。この例では、最初の例と同じデータを使います。</p>
+            <p class="Code">n_factors = 3</p>
+            <p class="Code">a = IMSL_FACTOR_ANALYSIS(covariances, n_factors, $</p>
+            <p class="Code">&nbsp;&nbsp;Max_Likelihood=210, Switch_Eps=0.01, $</p>
+            <p class="Code">&nbsp;&nbsp;Eps=0.000001, Itmax=30, Max_Steps=10)</p>
+            <p class="Code">PM, a, Title = 'Unrotated Loadings:'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Unrotated Loadings:</p>
+            <p class="Code">0.664210	-0.320874	0.0735207</p>
+            <p class="Code">0.688833	-0.247138	-0.193280</p>
+            <p class="Code">0.492616	-0.302161	-0.222433</p>
+            <p class="Code">0.837198	0.292427	-0.0353954</p>
+            <p class="Code">0.705002	0.314794	-0.152784</p>
+            <p class="Code">0.818701	0.376672	0.104524</p>
+            <p class="Code">0.661494	-0.396031	-0.0777453</p>
+            <p class="Code">0.457925	-0.295526	0.491347</p>
+            <p class="Code">0.765668	-0.427427	-0.0116992</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_VARIANCES_INPUT_IGNORED: <a href="#PRINC_COMP">PRINC_COMP</a>キーワードを使う場合、独自分散は0とみなされます。<a href="#UNIQUE_VAR_IN">UNIQUE_VAR_IN</a>への入力は無視されます。</p>
+            <p>STAT_TOO_MANY_ITERATIONS: 反復が多すぎます。収束したとみなします。</p>
+            <p>STAT_NO_DEG_FREEDOM: 有意性の検定の自由度がありません。</p>
+            <p>STAT_TOO_MANY_HALVINGS: ステップの半減が多すぎます。収束したとみなします。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_HESSIAN_NOT_POS_DEF: 反復#で、近似ヘッセ行列が半正定値ではありません。計算を続けられません。別の初期推定値を使ってみてください。</p>
+            <p>STAT_FACTOR_EVAL_NOT_POS: 変数<a href="#EIGENVALUES">EIGENVALUES</a>(#) = #です。因子に対応する固有値が負または0です。UNIQUE_VAR_INに別の初期推定値を使うか、因子の数を減らしてください。</p>
+            <p>STAT_COV_NOT_POS_DEF: パラメータcovariancesが半正定値ではありません。計算を続けられません。</p>
+            <p>STAT_COV_IS_SINGULAR: 行列covariancesが特異です。変数#が残りの変数と線形に関係しているので、計算を続けられません。</p>
+            <p>STAT_COV_EVAL_ERROR: 調整済みの（逆）共分散行列の固有値の計算中にエラーが発生しました。<i>Covariances</i>を確認してください。</p>
+            <p>STAT_ALPHA_FACTOR_EVAL_NEG: 反復#のアルファ因子分析で、固有値#が#です。因子に対応するすべての固有値は正である必要があるので、因子の数を減らすか、UNIQUE_VAR_INに新しい初期推定値を指定する必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_FACTOR_ANALYSIS(<i>Covariances</i>, <i>N_factors</i> [, <a href="#ALPHA">ALPHA</a>=<i>value</i>] [, <a href="#CHI_SQ_TEST">CHI_SQ_TEST</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#EIGENVALUES">EIGENVALUES</a>=<i>variable</i>] [, <a href="#EPS">EPS</a>=<i>value</i>] [, <a href="#F_MIN">F_MIN</a>=<i>variable</i>] [, /<a href="#GEN_LSQ">GEN_LSQ</a>] [, /<a href="#IMAGE">IMAGE</a>] [, <a href="#ITERS">ITERS</a>=<i>variable</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#LAST_STEP">LAST_STEP</a>=<i>variable</i>] [, <a href="#MAX_LIKELIHOOD">MAX_LIKELIHOOD</a>=<i>value</i>] [, <a href="#MAX_STEPS">MAX_STEPS</a>=<i>value</i>] [, /<a href="#PRINC_COMP">PRINC_COMP</a>] [, /<a href="#PRINC_FACTOR">PRINC_FACTOR</a>] [, <a href="#SWITCH_EPS">SWITCH_EPS</a>=<i>value</i>] [, <a href="#TUCKER_COEF">TUCKER_COEF</a>=<i>variable</i>] [, <a href="#UNIQUE_VAR_IN">UNIQUE_VAR_IN</a>=<i>array</i>] [, <a href="#UNIQUE_VAR_OUT">UNIQUE_VAR_OUT</a>=<i>array</i>] [, /<a href="#UNWGT_LSQ">UNWGT_LSQ</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>因子負荷量の行列を含む2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Covariances</h3>
+            <p>分散共分散行列または相関行列を含む2次元配列。</p>
+            <h3 class="Argument">N_factors</h3>
+            <p>モデルの因子の数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ALPHA"></a>ALPHA (optional)</h3>
+            <p>covariancesの自由度。ALPHAを使うと、推定値を得るのにアルファ因子分析（共通因子モデル）の方法が使われます。</p>
+            <h3 class="Keyword"><a name="CHI_SQ_TEST"></a>CHI_SQ_TEST (optional)</h3>
+            <p>カイ二乗検定統計量を含む、長さ3の1次元配列の形式の名前付き変数。配列の内容は、順に、カイ二乗の自由度、<i>N_factors</i>個の共通因子がデータに十分であることを検定するためのカイ二乗検定統計量、カイ二乗統計量がより大きくなる確率です。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="EIGENVALUES"></a>EIGENVALUES (optional)</h3>
+            <p>因子を抽出した行列の固有値を含む、長さN_ELEMENTS(<i>Covariances</i>(0, *))の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="EPS"></a>EPS (optional)</h3>
+            <p>反復を終了するのに使う収束基準。重みなし最小二乗法、一般化最小二乗法、最尤法では、基準の相対変化がEPSより小さい場合に収束したとみなします。アルファ因子分析では、独自性の（分散に対する）最大の変化がEPSより小さい場合に収束したとみなします。デフォルト値は0.0001です。</p>
+            <h3 class="Keyword"><a name="F_MIN"></a>F_MIN (optional)</h3>
+            <p>関数の最小値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="GEN_LSQ"></a>GEN_LSQ (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、推定値を得るのに一般化最小二乗法（共通因子モデル）が使われます。MAX_LIKELIHOOD、PRINC_COMP、PRINC_FACTOR、UNWGT_LSQ、GEN_LSQ、IMAGE、ALPHAは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="IMAGE"></a>IMAGE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、推定値を得るのにイメージ因子分析（共通因子モデル）の方法が使われます。MAX_LIKELIHOOD、PRINC_COMP、PRINC_FACTOR、UNWGT_LSQ、GEN_LSQ、IMAGE、ALPHAは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="ITERS"></a>ITERS (optional)</h3>
+            <p>反復の回数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復の手順での反復の最大数。デフォルト値は60です。</p>
+            <h3 class="Keyword"><a name="LAST_STEP"></a>LAST_STEP (optional)</h3>
+            <p>長さN_ELEMENTS(<i>Covariances</i>(0, *))の配列の形式の名前付き変数。配列には、収束したとき（または反復が終了したとき）の独自分散の推定値の更新が入ります。</p>
+            <h3 class="Keyword"><a name="MAX_LIKELIHOOD"></a>MAX_LIKELIHOOD (optional)</h3>
+            <p>covariancesの自由度。Max_Likelihoodを使うと、推定値を得るのに最尤（共通因子）モデルが使われます。MAX_LIKELIHOOD、PRINC_COMP、PRINC_FACTOR、UNWGT_LSQ、GEN_LSQ、IMAGE、ALPHAは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="MAX_STEPS"></a>MAX_STEPS (optional)</h3>
+            <p>1回の反復で許されるステップの半減の最大数。デフォルト値は10です。</p>
+            <h3 class="Keyword"><a name="PRINC_COMP"></a>PRINC_COMP (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、推定値を得るのに主成分（主成分モデル）が使われます。</p>
+            <h3 class="Argument"><a name="PRINC_FACTOR"></a>PRINC_FACTOR</h3>
+            <p>このキーワードが存在して0以外の場合、推定値を得るのに主因子（共通因子モデル）が使われます。MAX_LIKELIHOOD、PRINC_COMP、PRINC_FACTOR、UNWGT_LSQ、GEN_LSQ、IMAGE、ALPHAは、同時に使えません。</p>
+            <h3 class="Keyword"><a name="SWITCH_EPS"></a>SWITCH_EPS (optional)</h3>
+            <p>正確な2階導関数に切り替えるのに使う収束基準。独自標準偏差のベクトルの最大の相対変化がSWITCH_EPSより小さい場合に、正確な2階導関数のベクトルが使われます。SWITCH_EPSの値は、主成分法、主因子法、イメージ因子分析法、アルファ因子分析法では使われません。デフォルト値は0.1です。</p>
+            <h3 class="Keyword"><a name="TUCKER_COEF"></a>TUCKER_COEF (optional)</h3>
+            <p>Tuckerの信頼性係数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="UNIQUE_VAR_IN"></a>UNIQUE_VAR_IN (optional)</h3>
+            <p>独自分散の初期推定値を含む、長さN_ELEMENTS(<i>Covariances</i>(0, *))の1次元配列。デフォルト: 定数1 – <i>N_factors</i>/2 * N_ELEMENTS(<i>Covariances</i>(0, *))を、covariancesの逆行列の対角要素で割ったものを初期推定値とします。</p>
+            <h3 class="Keyword"><a name="UNIQUE_VAR_OUT"></a>UNIQUE_VAR_OUT (optional)</h3>
+            <p>推定した独自分散を含む、長さN_ELEMENTS(<i>Covariances</i>(0, *))の1次元配列。</p>
+            <h3 class="Keyword"><a name="UNWGT_LSQ"></a>UNWGT_LSQ (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、推定値を得るのに重みなし最小二乗法（共通因子モデル）が使われます。これがデフォルトです。MAX_LIKELIHOOD、PRINC_COMP、PRINC_FACTOR、UNWGT_LSQ、GEN_LSQ、IMAGE、ALPHAは、同時に使えません。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FACTOR_ANALYSIS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_FACTOR_ANALYSIS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FACTOR_ANALYSIS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

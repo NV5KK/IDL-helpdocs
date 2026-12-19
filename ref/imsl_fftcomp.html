@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_FFTCOMP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_FFTCOMP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_FFTCOMP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_FFTCOMP</h1>
+            <p>IMSL_FFTCOMP関数は、実数または複素数の列の離散フーリエ変換を計算します。キーワードを使うと、実数から複素数への変換や、2次元の複素フーリエ変換を計算できます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_FFTCOMP関数のデフォルトの動作では、配列<i>A</i>のFFTを計算します。行うFFTの種類は、入力配列<i>A</i>のデータタイプによって変わります（<i>A</i>が1次元の実数配列の場合は実数のFFT、<i>A</i>が1次元の複素数配列の場合は複素数のFFT、<i>A</i>が2次元の実数または複素数の配列の場合は複素数のFFTが計算されます）。1次元の実数配列の複素数のFFTが必要な場合は、COMPLEXキーワードを指定してください。SINEキーワードとCOSINEキーワードを使うと、IMSL_FFTCOMPで1次元の実数配列の離散フーリエ正弦変換または余弦変換を計算できます。この節の残りでは、IMSL_FFTCOMPのさまざまな使い方を個別に説明します。</p>
+            <h3>ケース1: 1次元の実数のFFT</h3>
+            <p><i>A</i>が1次元の実数の場合、IMSL_FFTCOMP関数は、長さ<i>n</i> = N_ELEMENTS (<i>A</i>)の実数配列の離散フーリエ変換を計算します。使う手法はCooley-Tukeyアルゴリズムの変形で、nが小さな素因数の積の場合に最も効率がよくなります。nがこの条件を満たす場合、計算量はnlognに比例します。</p>
+            <p>デフォルトでは、IMSL_FFTCOMPは順変換を計算します。<i>n</i>が偶数の場合、順変換は次のとおりです。</p>
+            <p>
+                <img src="../img/d7cc72dadd936072.jpg" alt="">
+            </p>
+            <p><i>n</i>が奇数の場合、<i>q</i><sub>m</sub>は、<i>m</i>が1から(<i>n</i> – 1) / 2までについて、上と同様に定義されます。</p>
+            <p><i>f</i>を時間の実数値関数とします。<i>f</i>を、時刻<i>t</i><sub>0</sub>から始まる長さ∆秒の<i>n</i>個の等間隔の時間間隔でサンプリングするとします。</p>
+            <p><i>p</i><sub>i</sub> = <i>f</i>(<i>t</i><sub>0</sub> + <i>i</i>∆) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 0, 1, ..., <i>n</i> – 1</p>
+            <p><i>A</i>が実数の場合についての以下の説明では、<i>n</i>は奇数とします。IMSL_FFTCOMP関数は、この列を周期<i>n</i>の周期的な列であるかのように扱います。具体的には、<i>f</i>(<i>t</i><sub>0</sub>) = <i>f</i>(<i>t</i><sub>0</sub> + <i>n</i>∆)と仮定します。したがって、</p>
+            <p>関数の周期は<i>T</i> = <i>n</i>∆と仮定されます。上の変換は、次のように逆変換されます。</p>
+            <p>
+                <img src="../img/8a1a3fe1fb9cc34e.jpg" alt="">
+            </p>
+            <p>この式は、次のように解釈できます。IMSL_FFTCOMPが生成する係数<i>q</i>は、データを補間する三角多項式を決めます。つまり、式を次のように定義すると、</p>
+            <p>
+                <img src="../img/379c0fc3266e0e6b.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/ab4e7f690a7ab5cb.jpg" alt="">
+            </p>
+            <p>結果は次のようになります。</p>
+            <p><i>f</i>(<i>t</i><sub>0</sub> + <i>i</i>∆ ) = <i>g</i>(<i>t</i><sub>0</sub> + <i>i</i>∆ )</p>
+            <p>&nbsp;</p>
+            <p>ここで、支配的な周波数を求めるとします。長さ(<i>n</i> + 1) / 2の配列<i>P</i>を次のように作ります。</p>
+            <p>
+                <img src="../img/c755e47dc4ff46af.jpg" alt="">
+            </p>
+            <p>これらの数は、信号のスペクトルのエネルギに対応します。具体的には、<i>P</i><sub>k</sub>は、次の周波数でのエネルギレベルに対応します。</p>
+            <p>
+                <img src="../img/5706b05946a76531.jpg" alt="">
+            </p>
+            <p>さらに、n個の観測値をとった場合、分解できる周波数は次の数</p>
+            <p>
+                <img src="../img/1f33eaf7cf5036b0.jpg" alt="">
+            </p>
+            <p>だけであることに注意してください。これは、連続信号の離散サンプリングによって生じるナイキスト現象に関係しています。nが偶数の場合にも、同様の関係が成り立ちます。</p>
+            <p>BACKWARDキーワードを指定すると、逆変換が計算されます。<i>n</i>が偶数の場合、逆変換は次のとおりです。</p>
+            <p>
+                <img src="../img/25cd283e79fa118e.jpg" alt="">
+            </p>
+            <p><i>n</i>が奇数の場合は、次が成り立ちます。</p>
+            <p>
+                <img src="../img/10278e85ce5ed3ac.jpg" alt="">
+            </p>
+            <p>フーリエ逆変換は、フーリエ順変換の正規化していない逆変換です。</p>
+            <p>IMSL_FFTCOMPは、National Center for Atmospheric ResearchのPaul Swarztrauberが開発したFFTPACKの実数のFFTに基づいています。</p>
+            <h3>ケース2: 1次元の複素数のFFT</h3>
+            <p><i>A</i>が1次元の複素数の場合、IMSL_FFTCOMP関数は、サイズ<i>n</i> = N_ELEMENTS (<i>a</i>)の複素数配列の離散フーリエ変換を計算します。使う手法はCooley Tukeyアルゴリズムの変形で、nが小さな素因数の積の場合に最も効率がよくなります。<i>n</i>がこの条件を満たす場合、計算量は<i>n</i>log<i>n</i>に比例します。</p>
+            <p>デフォルトでは、IMSL_FFTCOMPは次の式のように順変換を計算します。</p>
+            <p>
+                <img src="../img/0c028fbf32de98cb.jpg" alt="">
+            </p>
+            <p>フーリエ変換は、次のように逆変換できることに注意してください。</p>
+            <p>
+                <img src="../img/0ec4b3baaf0dba83.jpg" alt="">
+            </p>
+            <p>この式から、フーリエ係数を適切に正規化すると、データを補間する三角多項式の係数が得られることがわかります。</p>
+            <p>BACKWARDキーワードを使うと、次の計算が行われます。</p>
+            <p>
+                <img src="../img/d8ef74b410dc2d91.jpg" alt="">
+            </p>
+            <p>さらに、順変換と逆変換の関係は、互いに正規化していない逆変換であるというものです。つまり、次のコードは配列pから始まり、配列<i>p</i><sub>2</sub> = <i>np</i>で終わります。</p>
+            <p class="Code">q	= IMSL_FFTCOMP(p)</p>
+            <p class="Code">p2 = IMSL_FFTCOMP(q, /Backward)</p>
+            <h3>ケース3: 2次元のFFT</h3>
+            <p><i>A</i>が2次元の実数または複素数の場合、IMSL_FFTCOMP関数は、サイズ<i>n</i> x <i>m</i>の2次元の複素数配列の離散フーリエ変換を計算します。ここで、<i>n</i> = N_ELEMENTS (<i>a</i> (*, 0))、<i>m</i> = N_ELEMENTS (<i>a</i> (0, *))です。使う手法はCooley-Tukeyアルゴリズムの変形で、<i>n</i>と<i>m</i>の両方が小さな素因数の積の場合に最も効率がよくなります。<i>n</i>と<i>m</i>がこの条件を満たす場合、計算量は<i>nm</i>log<i>nm</i>に比例します。</p>
+            <p>デフォルトでは、2次元配列が与えられると、IMSL_FFTCOMPは次の式のように順変換を計算します。</p>
+            <p>
+                <img src="../img/b1636cebe1d2f2a6.jpg" alt="">
+            </p>
+            <p>フーリエ変換は、次のように逆変換できることに注意してください。</p>
+            <p>
+                <img src="../img/77692bd3442e8e81.jpg" alt="">
+            </p>
+            <p>この式から、フーリエ係数を適切に正規化すると、データを補間する三角多項式の係数が得られることがわかります。</p>
+            <p>BACKWARDキーワードを使うと、次の計算が行われます。</p>
+            <p>
+                <img src="../img/dc970581e7ae7ac0.jpg" alt="">
+            </p>
+            <h3>ケース4: 実数の列の余弦変換</h3>
+            <p>COSINEキーワードが存在して0以外の場合、IMSL_FFTCOMP関数は、サイズ<i>N</i>の実数ベクトルの離散フーリエ余弦変換を計算します。使う手法はCooley-Tukeyアルゴリズムの変形で、<i>N</i> – 1が小さな素因数の積の場合に最も効率がよくなります。<i>N</i>がこの条件を満たす場合、計算量は<i>N</i>log<i>N</i>に比例します。具体的には、<i>N</i>個の要素を持つベクトル<i>p</i>が与えられると、IMSL_FFTCOMPは<i>q</i>に次を返します。</p>
+            <p>
+                <img src="../img/17c096c43bc4de6c.jpg" alt="">
+            </p>
+            <p>ここで、<i>p</i> = 配列<i>a</i>、<i>q</i> = 結果です。</p>
+            <p>最後に、フーリエ余弦変換は、それ自体が（正規化していない）逆変換であることに注意してください。</p>
+            <h3>ケース5: 実数の列の正弦変換</h3>
+            <p>SINEキーワードが存在して0以外の場合、IMSL_FFTCOMP関数は、サイズ<i>N</i>の実数ベクトルの離散フーリエ正弦変換を計算します。使う手法はCooley-Tukeyアルゴリズムの変形で、<i>N</i> + 1が小さな素因数の積の場合に最も効率がよくなります。<i>N</i>がこの条件を満たす場合、計算量は<i>N</i>log<i>N</i>に比例します。具体的には、<i>N</i>個の要素を持つベクトル<i>p</i>が与えられると、IMSL_FFTCOMPは<i>q</i>に次を返します。</p>
+            <p>
+                <img src="../img/e64c7ea9d48bef00.jpg" alt="">
+            </p>
+            <p>ここで、<i>p</i> = 配列<i>a</i>、<i>q</i> = 結果です。</p>
+            <p>最後に、フーリエ正弦変換は、それ自体が（正規化していない）逆変換であることに注意してください。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、純粋な余弦波をデータ配列として使い、そのフーリエ級数を復元します。フーリエ級数は、適切な周波数で<i>n</i>/2を持つ以外は、すべての成分が0の配列です。</p>
+            <p class="Code">n = 7</p>
+            <p class="Code">; Fill up the data array with a pure cosine wave. </p>
+            <p class="Code">p = COS(FINDGEN(n) * 2 * !Pi/n)</p>
+            <p class="Code">PM, p</p>
+            <p>IDLの出力:</p>
+            <p class="Code">1.00000</p>
+            <p class="Code">0.623490</p>
+            <p class="Code">-0.222521</p>
+            <p class="Code">-0.900969</p>
+            <p class="Code">-0.900969</p>
+            <p class="Code">-0.222521</p>
+            <p class="Code">0.623490</p>
+            <p>続き:</p>
+            <p class="Code">; Call IMSL_FFTCOMP to compute the FFT. </p>
+            <p class="Code">q = IMSL_FFTCOMP(p)</p>
+            <p class="Code">PM, q, FORMAT = '(f8.3)'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">0.000</p>
+            <p class="Code">3.500</p>
+            <p class="Code">0.000</p>
+            <p class="Code">-0.000</p>
+            <p class="Code">-0.000</p>
+            <p class="Code">0.000</p>
+            <p class="Code">-0.000</p>
+            <h3>例2: 支配的な周波数の分解</h3>
+            <p>次のプロシージャは、FFTを使って信号の支配的な周波数を分解する方法を示します。周波数が増加し強さが減少する純粋な指数信号を入れた、長さ<i>n</i> = 15のデータベクトルでIMSL_FFTCOMPを呼び出します。計算したFFTを使って、周波数の相対的な強さを分解します。長さ<i>n</i>の配列では、計算したFFTを使って分解できる周波数は最大で(<i>n</i> + 1)/2個であることに注意してください。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO power_spectrum</p>
+            <p class="Code">n = 15</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the length of the signal.</p>
+            <p class="Code">num_freq = n/2 + (n MOD 2)</p>
+            <p class="Code">z = COMPLEX(0, FINDGEN(n) * 2 * !Pi/n)</p>
+            <p class="Code">p = COMPLEXARR(n)</p>
+            <p class="Code">FOR i = 0, num_freq - 1 DO p = p + EXP(i * z)/(i + 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Fill up the data array. </p>
+            <p class="Code">q = IMSL_FFTCOMP(p)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the FFT.</p>
+            <p class="Code">power = FLTARR(num_freq)</p>
+            <p class="Code">IF ((n MOD 2) EQ 0) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;power(0) = ABS(q(0))^2</p>
+            <p class="Code">&nbsp;&nbsp;FOR i = 1,(num_freq - 2) DO $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;power(i) = q(i) * CONJ(q(i)) + q(n-i-1) * CONJ(q(n-i-1))</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;power(num_freq - 1)=q(num_freq - 1)*CONJ(q(num_freq - 1)) </p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Determine the strengths of the frequencies. The method is</p>
+            <p class="Code">; dependent upon whether n is even or odd. </p>
+            <p class="Code">IF ((n MOD 2) EQ 1) THEN BEGIN</p>
+            <p class="Code">&nbsp;&nbsp;FOR i = 1,(num_freq - 1) DO power(i) = $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;q(i)^2 + q(n - i)^2 power(0) = q(0)^2</p>
+            <p class="Code">ENDIF</p>
+            <p class="Code">PRINT, '  frequency  strength' &amp; $ </p>
+            <p class="Code">PRINT, '  ---------  --------' &amp; $ </p>
+            <p class="Code">FOR i = 0,7 DO PRINT, i, power(i)</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/766fd1c8242249d4.jpg" alt="">
+            </p>
+            <h3>例3: 2次元のFFTの計算</h3>
+            <p>この例では、2次元の行列の順変換と、それに続く逆変換を計算します。順変換に続いて逆変換を計算すると、元の行列の要素に、2つの次元の長さの積が掛けられることに注意してください。</p>
+            <p class="Code">n = 4 </p>
+            <p class="Code">m = 5</p>
+            <p class="Code">p = COMPLEXARR(n, m)</p>
+            <p class="Code">FOR i = 0, n - 1 DO BEGIN &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;z = COMPLEX(0, 2 * i * 2 * !Pi/n) &amp; $ </p>
+            <p class="Code">&nbsp;&nbsp;FOR j = 0, m - 1 DO BEGIN &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;w = COMPLEX(0, 5 * j * 2 * !Pi/m) &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;p(i, j) = EXP(z) * EXP(w) &amp; $</p>
+            <p class="Code">&nbsp;&nbsp;ENDFOR &amp; $</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">q = IMSL_FFTCOMP(p)</p>
+            <p class="Code">p2 = IMSL_FFTCOMP(q, /Backward)</p>
+            <p class="Code">FORMAT = '(4("(",f6.2,",",f5.2,")",2x))'</p>
+            <p class="Code">PM, p, FORMAT = format, TITLE = 'p'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">p</p>
+            <p class="Code">( 1.0, 0.0)( 1.0, 0.0)( 1.0, 0.0)( 1.0, 0.0)</p>
+            <p class="Code">( 1.0, 0.0)(-1.0,-0.0)(-1.0,-0.0)(-1.0,-0.0)</p>
+            <p class="Code">(-1.0,-0.0)(-1.0,-0.0)( 1.0, 0.0)( 1.0, 0.0)</p>
+            <p class="Code">( 1.0, 0.0)( 1.0, 0.0)( 1.0, 0.0)(-1.0,-0.0)</p>
+            <p class="Code">(-1.0,-0.0)(-1.0,-0.0)(-1.0,-0.0)(-1.0,-0.0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, q, FORMAT = format, TITLE = 'q = IMSL_FFTCOMP(p)' q = IMSL_FFTCOMP(p)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">( 0.0, 0.0)(-0.0, 0.0)( 0.0, 0.0)(-0.0, 0.0)</p>
+            <p class="Code">( 0.0, 0.0)(-0.0,-0.0)( 0.0,-0.0)( 0.0,-0.0)</p>
+            <p class="Code">( 0.0, 0.0)(-0.0, 0.0)(20.0, 0.0)(-0.0,-0.0)</p>
+            <p class="Code">(-0.0,-0.0)( 0.0,-0.0)( 0.0,-0.0)( 0.0,-0.0)</p>
+            <p class="Code">( 0.0, 0.0)(-0.0, 0.0)(-0.0,-0.0)(-0.0,-0.0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PM, p2, FORMAT = format, TITLE = 'p2 = IMSL_FFTCOMP(q, /BACKWARD)'</p>
+            <p class="Code">p2 = IMSL_FFTCOMP(q, /Backward)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">( 20., 0.)( 20., 0.)( 20., 0.)( 20., 0.)</p>
+            <p class="Code">( 20., 0.)(-20.,-0.)(-20.,-0.)(-20.,-0.)</p>
+            <p class="Code">(-20.,-0.)(-20.,-0.)( 20., 0.)( 20., 0.)</p>
+            <p class="Code">( 20., 0.)( 20., 0.)( 20., 0.)(-20.,-0.)</p>
+            <p class="Code">(-20.,-0.)(-20.,-0.)(-20.,-0.)(-20.,-0.)</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_FFTCOMP(<i>A</i> [, <a href="#COSINE">COSINE</a>=<i>value</i>] [, <a href="#SINE">SINE</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#COMPLEX">COMPLEX</a>=<i>value</i>] [, <a href="#BACKWARD">BACKWARD</a>=<i>value</i>] [, <a href="#INIT_PARAMS">INIT_PARAMS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>グリッド点での解を含む、サイズnx × nyの2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>周期的な列を含む配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BACKWARD"></a>BACKWARD (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、逆変換が計算されます。このオプションについて詳しくは、上の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="COMPLEX"></a>COMPLEX (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、複素変換が計算されます。<i>A</i>が複素数の場合、複素変換を計算するのにこのキーワードは必要ありません。<i>A</i>が実数の場合は、内部で複素数に昇格されます。</p>
+            <h3 class="Keyword"><a name="COSINE"></a>COSINE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、IMSL_FFTCOMPは、偶数列の離散フーリエ余弦変換を計算します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INIT_PARAMS"></a>INIT_PARAMS (optional)</h3>
+            <p>1次元のFFTの計算に使うパラメータを含む配列。同じ長さとデータタイプの配列でIMSL_FFTCOMPを繰り返し使う場合は、<a href="imsl_fftinit.html">IMSL_FFTINIT</a>関数を呼び出してこれらのパラメータを一度だけ計算するほうが効率的です。</p>
+            <h3 class="Keyword"><a name="SINE"></a>SINE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、IMSL_FFTCOMPは、奇数列の離散フーリエ正弦変換を計算します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FFTCOMP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_FFTCOMP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_FFTCOMP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CSINTERP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CSINTERP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CSINTERP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CSINTERP</h1>
+            <p>IMSL_CSINTERP関数は、さまざまな端点条件を指定して、3次スプライン補間を計算します。デフォルトの補間は、not-a-knot条件を満たします。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CSINTERP関数は、次の範囲のデータ点の組(<i>x</i><sub>i</sub>, <i>f</i><sub>i</sub>)に対する<i>C</i><sup>2</sup>の3次スプライン補間を計算します。</p>
+            <p><i>i</i> = 0, ..., (N_ELEMENTS(<i>Xdata</i>) – 1) = (<i>n</i> – 1)</p>
+            <p>スプラインのブレークポイントは横座標です。すべての1変数の補間関数で、横座標をソートする必要はありません。端点条件はユーザが選びます。各端点でnot-a-knot、または1階や2階の導関数を指定するか、<i>C</i><sup>2</sup>の周期性を要求できます（de Boor 1978、第4章を参照）。何も選ばない場合は、not-a-knotのスプライン補間が計算されます。PERIODICキーワードを選んだ場合は、その他のすべてのキーワードは無視され、<i>C</i><sup>2</sup>が計算されます。この場合、左右の端点での<i>Fdata</i>の値が同じでなければ、警告メッセージが発行され、右の値が左の値に等しく設定されます。LEFTとILEFT、またはRIGHTとIRIGHTの各キーワードを使うと、どちらかの端点での1階または2階の導関数の値を選べます。デフォルト（キーワードを使わない場合）では、その端点はnot-a-knot条件になります。したがって、キーワードを選ばない場合、この関数はnot-a-knotの補間を生成します。</p>
+            <p>データ（端点条件を含む）が滑らかな（たとえば<i>C</i><sup>4</sup>の）関数<i>f</i>の値から得られる場合、つまり<i>f</i><sub>i</sub> = <i>f</i>(<i>x</i><sub>i</sub>)の場合、誤差は予測可能な挙動をします。ξを上のスプライン補間のブレークポイントのベクトルとします。このとき、最大の絶対誤差は次を満たします。</p>
+            <p>
+                <img src="../img/97955101c2e71297.jpg" alt="">
+            </p>
+            <p>ここで、次が成り立ちます。</p>
+            <p>
+                <img src="../img/ddd776ed738fbccc.jpg" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、関数の値に対する3次スプライン補間を計算し、元のデータと一緒にプロットします。デフォルトの設定を使っているので、補間はnot-a-knot条件で決まります（de Boor 1978を参照）。</p>
+            <p class="Code">x = FINDGEN(11)/10</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Generate the abscissas. </p>
+            <p class="Code">f = SIN(15 * x)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Generate the function values.</p>
+            <p class="Code">pp = IMSL_CSINTERP(x, f)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the spline interpolant.</p>
+            <p class="Code">ppval = IMSL_SPVALUE(FINDGEN(100)/99, pp)</p>
+            <p class="Code">PLOT, FINDGEN(100)/99, ppval</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">OPLOT, x, f, Psym = 6</p>
+            <p>
+                <img src="../img/d30199cf4eca0eac.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例では、関数の値に対する3次スプライン補間を計算します。左端点での導関数の値と、右端点での2階導関数の値を指定します。次の図に示すように、結果のスプラインと元のデータをプロットします。</p>
+            <p class="Code">x = FINDGEN(11)/10 </p>
+            <p class="Code">y = SIN(15 * x)</p>
+            <p class="Code">pp = IMSL_CSINTERP(x, y, ILeft = 1, Left = 0, $ </p>
+            <p class="Code">&nbsp;&nbsp;IRight = 2, Right = -225 * SIN(15))</p>
+            <p class="Code">ppval = IMSL_SPVALUE(FINDGEN(100)/99, pp)</p>
+            <p class="Code">PLOT, FINDGEN(100)/99, ppval</p>
+            <p class="Code">OPLOT, x, y, Psym = 6</p>
+            <p>
+                <img src="../img/146703953119c48c.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_NOT_PERIODIC: データが周期的ではありません。右端の<i>Fdata</i>の値を、左端の<i>Fdata</i>の値に設定します。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XDATA_VALUES: <i>Xdata</i>の値は異なる必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CSINTERP(<i>Xdata</i>, <i>Fdata</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#ILEFT">ILEFT</a>=<i>value</i>] [, /<a href="#IRIGHT">IRIGHT</a>=<i>value</i>] [, /<a href="#LEFT">LEFT</a>=<i>value</i>] [, /<a href="#PERIODIC">PERIODIC</a>] [, /<a href="#RIGHT">RIGHT</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>x</i>で評価した、次数0または1の、指数関数でスケーリングした第1種の変形ベッセル関数の値。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xdata</h3>
+            <p>補間問題の横座標を含む1次元配列</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>補間問題の縦座標を含む1次元配列</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ILEFT"></a>ILEFT (optional)</h3>
+            <p>補間の左端点での1階または2階の導関数の値を設定します。ILEFTキーワードで、どちらの導関数を設定するかを指定します。1階導関数の場合はILEFT = 1、2階導関数の場合はILEFT = 2です。ILEFTの有効な値は1か2だけです。ILEFTを指定する場合は、LEFTキーワードも使う必要があります。</p>
+            <h3 class="Keyword"><a name="IRIGHT"></a>IRIGHT (optional)</h3>
+            <p>補間の右端点での1階または2階の導関数の値を設定します。IRIGHTキーワードで、どちらの導関数を設定するかを指定します。1階導関数の場合はIRIGHT = 1、2階導関数の場合はIRIGHT = 2です。IRIGHTの有効な値は1か2だけです。IRIGHTを指定する場合は、RIGHTキーワードも使う必要があります。</p>
+            <h3 class="Keyword"><a name="LEFT"></a>LEFT (optional)</h3>
+            <p>補間の左端点での1階または2階の導関数の値を設定します。ILEFTキーワードと一緒に使います。ILEFT = <i>i</i>の場合、補間<i>s</i>は次を満たします。</p>
+            <p><i>s</i><sup>(i)</sup>(<i>x</i><sub>L</sub>) = LEFT。ここで、<i>x</i><sub>L</sub>は左端の横座標です。</p>
+            <h3 class="Keyword"><a name="PERIODIC"></a>PERIODIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、データに対する<i>C</i><sup>2</sup>の周期的な補間を計算します。次が満たされます。</p>
+            <p><i>s</i><sub>(i)</sub> (<i>x</i><sub>L</sub>) = <i>s</i><sup>(i)</sup> (<i>x</i><sub>R</sub>)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>i</i> = 0, 1, 2</p>
+            <p>ここで、<i>s</i>、<i>x</i><sub>L</sub>、<i>x</i><sub>R</sub>は上で定義したものです。</p>
+            <h3 class="Keyword"><a name="RIGHT"></a>RIGHT (optional)</h3>
+            <p>補間の右端点での1階または2階の導関数の値を設定します。IRIGHTキーワードと一緒に使います。IRIGHT = <i>i</i>の場合、補間<i>s</i>は次を満たします。</p>
+            <p><i>s</i><sup>(i)</sup>(<i>x</i><sub>R</sub>) = RIGHT。ここで、<i>x</i><sub>R</sub>は右端の横座標です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSINTERP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CSINTERP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSINTERP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

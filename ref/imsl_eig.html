@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_EIG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_EIG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_EIG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_EIG</h1>
+            <p>IMSL_EIG関数は、実数または複素数の行列<i>A</i>の固有展開を計算します。行列が対称またはエルミートであることがわかっている場合は、キーワードを使って、より効率的なアルゴリズムを使えます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>Aが実数の一般の行列の場合、IMSL_EIG関数は2段階の処理で<i>A</i>の固有値を計算します。行列を、初等直交相似変換またはガウス相似変換で上ヘッセンベルグ形に変換してから、QRアルゴリズムまたはLR-QRを組み合わせたアルゴリズムを使って固有値を計算します（Golub and Van Loan 1989、pp. 373–382、Watkins and Elsner 1990）。LR-QRを組み合わせたアルゴリズムは、Jeff HaagとDavid Watkinsによる実装に基づいています。その後、必要に応じて固有ベクトルを計算します。固有ベクトルを計算する場合は、QRアルゴリズムを使って固有展開を計算します。固有値だけが必要な場合は、LR-QRを組み合わせたアルゴリズムを使います。</p>
+            <p><i>A</i>が複素数の一般の行列の場合、IMSL_EIG関数は2段階の処理で<i>A</i>の固有値を計算します。行列を、初等ガウス変換で上ヘッセンベルグ形に変換してから、明示的にシフトしたLRアルゴリズムを使って固有値を計算します。固有ベクトルは、固有値の反復中に計算されます（Martin and Wilkinson 1971）。</p>
+            <p><i>A</i>が実数の対称行列で、SYMMETRICキーワードを使った場合、IMSL_EIG関数は2段階の処理でAの固有値を計算します。行列を、初等直交相似変換で三重対角形に変換してから、有理QRアルゴリズムまたは二分法のアルゴリズムを使って固有値を計算します。固有ベクトルは、必要に応じて計算されます（Parlett 1980、pp. 169–173を参照）。</p>
+            <p><i>A</i>が複素数のエルミート行列で、SYMMETRICキーワードを使った場合、IMSL_EIG関数は2段階の処理で<i>A</i>の固有値を計算します。行列を、初等直交相似変換で三重対角形に変換してから、有理QRアルゴリズムまたは二分法のアルゴリズムを使って固有値を計算します。固有ベクトルは、必要に応じて計算されます。</p>
+            <p>SYMMETRICキーワードを使った場合は、指定した区間内にある固有値と（必要に応じて）固有ベクトルを、IMSL_EIG関数が返すようにできます。区間は、LOWER_LIMITキーワードとUPPER_LIMITキーワードで定義します。NUMBERキーワードを使うと、返される配列のうち有効な固有値を含む要素の数が返されます。返される配列の最初のNUMBER個の要素には計算した固有値が入り、残りのすべての要素にはNaN（非数）が入ります。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、実数の3 x 3の行列の固有値を計算します。</p>
+            <p class="Code">RM, a, 3, 3</p>
+            <p class="Code">; Define the matrix.</p>
+            <p class="Code">row 0: 8 -1 -5</p>
+            <p class="Code">row 1: -4 4 -2</p>
+            <p class="Code">row 2: 18 -5 -7</p>
+            <p class="Code">eigval = IMSL_EIG(a)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_EIG to compute the eigenvalues.</p>
+            <p class="Code">PM, eigval, Title = 'Eigenvalues of A'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Output the results.</p>
+            <p class="Code">Eigenvalues of A</p>
+            <p class="Code_Indented">( 2.00000, 4.00001)</p>
+            <p class="Code_Indented">( 2.00000, -4.00001)</p>
+            <p class="Code_Indented">( 1.00000, 0.00000)</p>
+            <h3>例2</h3>
+            <p>この例は、最初の例の変形です。固有値に加えて、固有ベクトルも計算します。</p>
+            <p class="Code">RM, a, 3, 3</p>
+            <p class="Code">; Define the 3-by-3 matrix.</p>
+            <p class="Code">row 0: 8 -1 -5</p>
+            <p class="Code">row 1: -4 4 -2</p>
+            <p class="Code">row 2: 18 -5 -7</p>
+            <p class="Code">eigval = IMSL_EIG(a, Vectors = eigvec)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_EIG using keyword Vectors to specify named</p>
+            <p class="Code">; variable into which the eigenvectors are stored.</p>
+            <p class="Code">PM, eigval, Title = 'Eigenvalues of A'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Output the eigenvalues.</p>
+            <p class="Code">Eigenvalues of A</p>
+            <p class="Code_Indented">( 2.00000, 4.00000)</p>
+            <p class="Code_Indented">( 2.00000, -4.00000)</p>
+            <p class="Code_Indented">( 1.00001, 0.00000)</p>
+            <p class="Code">PM, eigvec, Title = 'Eigenvectors of A'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Eigenvectors of A</p>
+            <p class="Code_Indented">( 0.316228, 0.316228)( 0.316228, -0.316228)</p>
+            <p class="Code_Indented">( 0.408248, 0.00000)</p>
+            <p class="Code_Indented">( 2.08616e-07, 0.632455)( 2.08616e-07, -0.632455)</p>
+            <p class="Code_Indented">( 0.816497, 0.00000)</p>
+            <p class="Code_Indented">( 0.632456, 0.00000)( 0.632456, 0.00000)</p>
+            <p class="Code_Indented">( 0.408247, 0.00000)</p>
+            <h3>例3</h3>
+            <p>この例では、複素数の行列の固有値を計算します。</p>
+            <p class="Code">RM, a, 4, 4, /Complex</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define a complex matrix.</p>
+            <p class="Code">row 0: (5, 9) (5, 5) (-6, -6) (-7, -7)</p>
+            <p class="Code">row 1: (3, 3) (6, 10) (-5, -5) (-6, -6)</p>
+            <p class="Code">row 2: (2, 2) (3, 3) (-1, 3) (-5, -5)</p>
+            <p class="Code">row 3: (1, 1) (2, 2) (-3, -3) ( 0, 4)</p>
+            <p class="Code">eigval = IMSL_EIG(a)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_EIG to compute the eigenvalues.</p>
+            <p class="Code">PM, eigval, Title = 'Eigenvalues of A'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Eigenvalues of A</p>
+            <p class="Code_Indented">( 4.00000, 8.00000)</p>
+            <p class="Code_Indented">( 3.00000, 7.00000)</p>
+            <p class="Code_Indented">( 2.00000, 6.00000)</p>
+            <p class="Code_Indented">( 1.00000, 5.00000)</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告</h3>
+            <p>MATH_SLOW_CONVERGENCE_GEN: 固有値の反復が、#回の反復の後も収束しませんでした。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_EIG(<i>A</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#LOWER_LIMIT">LOWER_LIMIT</a>] [, <a href="#NUMBER">NUMBER</a>=<i>value</i>] [, <a href="#SYMMETRIC">SYMMETRIC</a>=<i>value</i>] [, /<a href="#UPPER_LIMIT">UPPER_LIMIT]</a> [, <a href="#VECTORS">VECTORS</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>行列の複素数の固有値を含む1次元行列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>データを含む2次元行列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="LOWER_LIMIT"></a>LOWER_LIMIT (optional)</h3>
+            <p>下限LOWER_LIMITと上限UPPER_LIMITの区間内にある固有値と（必要に応じて）固有ベクトルを、IMSL_EIG関数が返すようにします。LOWER_LIMITを指定する場合は、UPPER_LIMITキーワードとSYMMETRICキーワードも指定する必要があります。デフォルト: (LOWER_LIMIT, UPPER_LIMIT) = (<i>-infinity, +infinity</i>)</p>
+            <h3 class="Keyword"><a name="NUMBER"></a>NUMBER (optional)</h3>
+            <p>範囲(LOWER_LIMIT, UPPER_LIMIT)にある固有値と固有ベクトルの数。このキーワードは、SYMMETRICキーワードも使う場合にだけ使えます。</p>
+            <h3 class="Keyword"><a name="SYMMETRIC"></a>SYMMETRIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、<i>a</i>は、実数の場合は対称、複素数の場合はエルミートであるとみなされます。SYMMETRICを使うと、対称行列とエルミート行列により適したアルゴリズムが使われます。</p>
+            <h3 class="Keyword"><a name="UPPER_LIMIT"></a>UPPER_LIMIT (optional)</h3>
+            <p>下限LOWER_LIMITと上限UPPER_LIMITの区間内にある固有値と（必要に応じて）固有ベクトルを、IMSL_EIG関数が返すようにします。UPPER_LIMITを指定する場合は、SYMMETRICとLOWER_LIMITも指定する必要があります。デフォルト: (LOWER_LIMIT, UPPER_LIMIT) = (<i>-infinity, +infinity</i>)</p>
+            <h3 class="Keyword"><a name="VECTORS"></a>VECTORS (optional)</h3>
+            <p>行列<i>a</i>の固有ベクトルを含む2次元配列を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_eigsymgen.html">IMSL_EIGSYMGEN</a>, <a href="imsl_geneig.html">IMSL_GENEIG</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_EIG.html">https://www.nv5geospatialsoftware.com/docs/IMSL_EIG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_EIG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_CSSMOOTH | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_CSSMOOTH.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_CSSMOOTH.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_CSSMOOTH</h1>
+            <p>IMSL_CSSMOOTH関数は、交差検証を使って平滑化パラメータを推定するか、平滑化パラメータを直接選んで、ノイズを含むデータに対する滑らかな3次スプライン近似を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_CSSMOOTH関数は、関数の値にノイズを含むデータセットに対して、<i>C</i><sup>2</sup>の3次スプライン近似を生成するように設計されています。このスプラインは平滑化スプラインと呼ばれます。</p>
+            <p>まず、省略可能なSMPARキーワードを選んだ場合を考えます。この場合、データのすべての横座標<i>x</i> = <i>Xdata</i>にノットを持つ自然3次スプラインが計算されますが、データ(<i>x</i><sub>i</sub>, <i>f</i><sub>i</sub>)を補間はしません。平滑化スプラインsは、次を最小化する唯一の<i>C</i><sup>2</sup>関数です。</p>
+            <p>
+                <img src="../img/1e9b0cf456002908.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p>
+                <img src="../img/618bd20dbad40ad0.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i> = WEIGHTS、σ = SMPARは平滑化パラメータ、<i>n</i> = N_ELEMENTS(<i>Xdata</i>)です。</p>
+            <p>σの推奨値は、重み<i>w</i>によって変わります。値fiの誤差の標準偏差の推定値がある場合は、wiをこの値の逆数に設定してください。平滑化パラメータσは、上の不等式の左辺に対応する信頼区間内で選んでください。つまり、次のようにします。</p>
+            <p>
+                <img src="../img/984797dd2896b378.jpg" alt="">
+            </p>
+            <p>IMSL_CSSMOOTH関数は、Reinsch（1967）のアルゴリズムに基づいています。このアルゴリズムは、de Boor（1978、pp. 235–243）でも論じられています。</p>
+            <p>この関数のデフォルトでは、交差検証と呼ばれる統計的な手法で平滑化パラメータσを選びます。このトピックについて詳しくは、Craven and Wahba（1979）を参照してください。</p>
+            <p>この関数の戻り値は、このプロシージャが計算したスプライン（区分多項式として格納されます）を決めるためのすべての情報を含む構造体です。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、正しい値に小さな「ランダムな」量を加えて、関数の値を汚します。次の図に示すように、IMSL_CSSMOOTH関数を使って、汚す前の元のデータを近似します。</p>
+            <p class="Code">n = 25</p>
+            <p class="Code">x = 6 * FINDGEN(n)/(n - 1)</p>
+            <p class="Code">f = SIN(x) + .5 * (IMSL_RANDOM(n) - .5)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Generate the data.</p>
+            <p class="Code">pp = IMSL_CSSMOOTH(x, f)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the fit.</p>
+            <p class="Code">x2 = 6 * FINDGEN(100)/99</p>
+            <p class="Code">; Evaluate the computed fit at 100 values in [0, 6].</p>
+            <p class="Code">ppeval = IMSL_SPVALUE(x2, pp)</p>
+            <p class="Code">PLOT, x2, ppeval</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the results.</p>
+            <p class="Code">OPLOT, x, f, Psym = 6, Symsize = .5</p>
+            <p>
+                <img src="../img/5db11866563964b0.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_MAX_ITERATIONS_REACHED: 反復の最大数に達しました。最良の近似を返します。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XDATA_VALUES: xdataの値は異なる必要があります。</p>
+            <p>MATH_NEGATIVE_WEIGHTS: すべての重みは0以上である必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_CSSMOOTH(<i>Xdata</i>, <i>Fdata</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#SMPAR">SMPAR</a>=<i>value</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>3次スプラインを表す構造体。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xdata</h3>
+            <p>問題の横座標を含む1次元配列。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>問題の縦座標を含む1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="SMPAR"></a>SMPAR (optional)</h3>
+            <p>実数のスカラの平滑化パラメータを明示的に指定します。詳しくは、説明を参照してください。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>問題で使う重みを含む配列。デフォルト: すべての重みが1。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSSMOOTH.html">https://www.nv5geospatialsoftware.com/docs/IMSL_CSSMOOTH.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_CSSMOOTH.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

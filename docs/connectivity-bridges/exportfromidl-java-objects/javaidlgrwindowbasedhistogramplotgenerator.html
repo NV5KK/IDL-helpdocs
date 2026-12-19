@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLgrWindowベースのJavaのヒストグラムプロットジェネレータ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - Java Objects/JavaIDLgrWindowBasedHistogramPlotGenerator.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/JavaIDLgrWindowBasedHistogramPlotGenerator.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLgrWindowベースのJavaのヒストグラムプロットジェネレータ</h1>
+            <p>この描画可能なオブジェクトの例は、IDLgrWindowを継承し、選択したモノクロまたはRGBの画像ファイルのヒストグラムプロットを作成します。この例には、ファイルを開く、プロットを作成する、プロットの特性を変更するといった独自のメソッドがいくつか含まれていますが、キーボードやマウスのイベントは使いません。そのような例については、<a href="javaidlitwindowsurfacemanipulation.html">IDLitWindowによるJavaのサーフェス操作</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクト定義ファイル<i>export_grwindow_doc__define.pro</i>は、IDLのディストリビューションのexamples/doc/bridgesサブディレクトリにあります。IDLのコマンドプロンプトで<i>export_grwindow_doc__define</i>と入力して例のプロシージャを実行するか、<i>.EDIT export_grwindow_doc__define.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <p>この例を再現するには、次の手順を実行します。</p>
+            <ol>
+                <li value="1">コマンドプロンプトで.EDIT export_grwindow_doc__define.proと入力して、IDLエディタのウィンドウでオブジェクト定義ファイルを開きます。</li>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトをエクスポートする前に、その機能をテストしておくことをお勧めします。ファイルをコンパイルした後、コマンドラインで次の行を入力し、このオブジェクトで想定どおりの出力になることを確認します。<br><i>oPlotWindow = OBJ_NEW("export_grwindow_doc")</i><br style="font-style: italic;"><i>oPlotWindow-&gt;CHANGELINE, 2</i><br>3チャンネルのヒストグラムプロットが表示され、プロットの線種が破線に変わります。</p>
+                <li value="2">コマンドラインでIDLEXBR_ASSISTANTと入力して、エクスポートブリッジアシスタントを開きます。</li>
+                <li value="3"><b>File &gt; New Project &gt; Java</b>を選択してJavaのエクスポートオブジェクトの作成を選び、<i>export_grwindow_doc__define.pro</i>を参照して選択します。<b>Open</b>をクリックして、ファイルをエクスポートアシスタントに読み込みます。</li>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>エクスポートブリッジアシスタントについて詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Specifying_Information_For_Exporting">エクスポートする情報の指定</a>を参照してください。以下の項目についてさらに情報が必要な場合は、その節を参照してください。</p>
+                <li value="4">次の表のとおりに、エクスポートオブジェクトの特性を設定します。左の列に挙げたツリービューの項目を選択したら、右の列のとおりに関連するプロパティを設定します。</li>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>特に記載がない限り、この一覧のすべての項目でExportパラメータをTrueに設定します。</p>
+                <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>ツリービューで複数の項目を選択して、そのグループのプロパティを設定できます。</p>
+                <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                    <colgroup><col class="TableStyle-Description-Column-Column1">
+                    <col class="TableStyle-Description-Column-Column1">
+                    </colgroup><thead>
+                        <tr class="TableStyle-Description-Head-Header1">
+                            <th class="TableStyle-Description-HeadE-Column1-Header1">
+                                <p>ツリービューの項目</p>
+                            </th>
+                            <th class="TableStyle-Description-HeadD-Column1-Header1">
+                                <p>プロパティの設定</p>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>IDL Export Bridge Project</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>デフォルトの値をそのまま使うか、必要に応じて変更します。</p>
+                                <ul>
+                                    <li>Output classname</li>
+                                    <li>Process name</li>
+                                    <li>Output directory</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>export_grwindow_doc</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p>Drawable objectはTrue</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>Package name</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>export_grwindow_doc</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>OMODEL、OVIEW、OXAXIS、OXTEXT、OYAXIS、OYTEXTプロパティ</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p><b>Type</b>: JIDLObjectI</p>
+                                <p><b>Array</b>: False</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>OPLOTCOLLプロパティ</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p><b>Type</b>: JIDLObjectI</p>
+                                <p><b>Array</b>: True</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>SFILEプロパティ</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p><b>Type</b>: JIDLString</p>
+                                <p><b>Array</b>: False</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>CHANGELINEメソッド</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>必要に応じて別の名前を入力し、</p>
+                                <p><b>Export</b>をTrueにします</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>STYLE引数</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p><b>Mutability</b>: In</p>
+                                <p><b>Type</b>: JIDLNumber</p>
+                                <p><b>Array</b>: False</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>CREATEPLOTSメソッド</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>必要に応じて別の名前を入力し、</p>
+                                <p><b>Export</b>をTrueにします</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>IMAGE、VROWS、VCOLS引数</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p><b>Mutability</b>: In</p>
+                                <p><b>Type</b>: JIDLNumber</p>
+                                <p><b>Array</b>: True</p>
+                                <p><b>Convert majority</b>: False</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>VRGB引数</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p><b>Mutability</b>: In</p>
+                                <p><b>Type</b>: JIDLNumber</p>
+                                <p><b>Array</b>: False</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>OPENメソッド</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p>必要に応じて別の名前を入力し、</p>
+                                <p><b>Export</b>をTrueにします</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyB-Column1-Body1">
+                                <p>SFILE引数</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyA-Column1-Body1">
+                                <p><b>Mutability</b>: In</p>
+                                <p><b>Type</b>: JIDLString</p>
+                                <p><b>Array</b>: False</p>
+                                <p>このパラメータはエクスポートしないこともできます。その場合、メソッドは引数が定義されていない場合の処理を実行します（Javaのコードを、引数を渡す代わりに<i>export_grwindow_doc.OPEN()</i>とするように変更する必要があります）。このメソッドをエクスポートする場合、引数はnull文字列か完全なファイルパスのいずれかにする必要があります。</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <li value="5">5. <b>File &gt; Save project</b>を選択してプロジェクトを保存します。デフォルトの名前と場所をそのまま使うか、必要に応じて変更します。</li>
+                <li value="6">6. エクスポートするオブジェクトの要素が、Export logパネルに表示されていることを確認します。想定した項目が表示されない場合は、1つ以上の項目のフィールドの値がUNSPECIFIEDのままになっている可能性があるので、変更する必要があります。</li>
+                <li value="7">7. <b>Build &gt; Build object</b>を選択して、エクスポートオブジェクトをビルドします。<b>Build log</b>パネルに、ビルドの処理の結果が表示されます。<b>Output directory</b>に、（オブジェクト名に基づいた）<i>export_grwindow_doc</i>という名前のサブディレクトリが作成され、その中に<i>.java</i>ファイルと<i>.class</i>ファイルが置かれます。</li>
+            </ol>
+            <h3>Javaエクスポートオブジェクトの使用</h3>
+            <p>次の節では、簡単なアプリケーションでJavaエクスポートオブジェクトを使う方法を説明します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例のファイル<i>export_grwindow_doc_example.java</i>は、IDLのディストリビューションの<i>examples/doc/bridges/java</i>サブディレクトリにあります。</p>
+            <ol>
+                <li value="1">上記の場所にある<i>export_grwindow_doc_example.java</i>という名前のファイルを開き、<i>&lt;output directory&gt;/export_grwindow_doc</i>ディレクトリにコピーします。<i>&lt;output directory&gt;</i>は、アシスタントで<b>Output directory</b>として指定したディレクトリです。</li>
+                <li value="2"><b>Start &gt; Run</b>を選択し、テキストボックスに<i>cmd</i>と入力して、Windowsのコマンドウィンドウを開きます。</li>
+                <li value="3"><i>cd</i>コマンドを使って、<i>export_grwindow_doc</i>ディレクトリを含むディレクトリに移動します。</li>
+                <li value="4">コンパイルのステートメントで、<i>javaidlb.jar</i>のクラスパスを参照します。次の2つのコマンドを（それぞれ1行で）入力して、プログラムをコンパイルし、実行します。IDL_DIRは、IDLのインストール先のディレクトリに置き換えてください。</li>
+                <p class="Code">javac -classpath ".;IDL_DIR\resource\bridges\export\java\javaidlb.jar" export_grwindow_doc\export_grwindow_doc_example.java</p>
+                <p class="Code">java -classpath ".;IDL_DIR\resource\bridges\export\java\javaidlb.jar" export_grwindow_doc.export_grwindow_doc_example</p>
+            </ol>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>Windows以外のプラットフォームでJavaのコマンドを実行する方法については、<a href="aboutjavaexportobjectexamples.html#Note_on_Running_the_Java_Examples">Javaの例の実行についての注意</a>を参照してください。</p>
+            <p>プロジェクトをコンパイルして実行すると、JavaのインターフェイスにRGB画像のヒストグラムプロットが表示されます。リストボックスで選択すると、プロットの線種を変更できます。また、ボタンをクリックすると、新しい画像のヒストグラムプロットを作成できます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/JavaIDLgrWindowBasedHistogramPlotGenerator.html">https://www.nv5geospatialsoftware.com/docs/JavaIDLgrWindowBasedHistogramPlotGenerator.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/JavaIDLgrWindowBasedHistogramPlotGenerator.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

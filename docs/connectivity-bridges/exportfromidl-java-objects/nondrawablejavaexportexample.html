@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>描画可能でないJavaのエクスポートの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - Java Objects/NondrawableJavaExportExample.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/NondrawableJavaExportExample.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Nondrawable_Java_Export_Example"></a>描画可能でないJavaのエクスポートの例</h1>
+            <p>描画可能でないオブジェクトは、IDLの強力な処理能力を利用できるようにしますが、IDLの描画機能は提供しません。これは、IDLのデータ操作の機能が必要でも、描画機能は不要か、独自の描画機能を持っているアプリケーションに便利です。</p>
+            <h2><a name="Hello_World_Java_Example_with_Additional_Method"></a>メソッドを追加したJavaのHello Worldの例</h2>
+            <p>次の簡単な例では、引数を1つ受け取る関数メソッドを1つだけ持つIDLオブジェクトを作成し、エクスポートブリッジアシスタントを使ってそのオブジェクトをエクスポートする手順を順に説明します。エクスポートファイルを作成したら、簡単なJavaアプリケーションで、オブジェクトのメソッドにアクセスしてその出力を取得する方法を示します。</p>
+            <p>この例を再現するには、次の手順を実行します。</p>
+            <ol>
+                <li value="1">IDLエディタのウィンドウに次のコードをコピーし、作業ディレクトリに<i>helloworldex__define.pro</i>という名前でファイルを保存します。</li>
+                <p class="Code">; Method returns message based on presence or</p>
+                <p class="Code">; absence of argument.</p>
+                <p class="Code">FUNCTION helloworldex::HelloFrom, who</p>
+                <p class="Code">&nbsp;</p>
+                <p class="Code_Indented">IF (N_ELEMENTS(who) NE 0) THEN BEGIN</p>
+                <p class="Code_Indented" style="text-indent: 20px;">message = "Hello World from " + who RETURN, message</p>
+                <p class="Code_Indented">ENDIF ELSE BEGIN</p>
+                <p class="Code_Indented" style="text-indent: 20px;">message = 'Hello World' RETURN, message</p>
+                <p class="Code_Indented">ENDELSE</p>
+                <p class="Code_Indented">&nbsp;</p>
+                <p class="Code">END</p>
+                <p class="Code">&nbsp;</p>
+                <p class="Code">; Init returns object reference on successful</p>
+                <p class="Code">; initialization.</p>
+                <p class="Code">FUNCTION helloworldex::INIT</p>
+                <p class="Code_Indented">RETURN, 1</p>
+                <p class="Code">END</p>
+                <p class="Code">&nbsp;</p>
+                <p class="Code">; Object definition.</p>
+                <p class="Code">PRO helloworldex__define</p>
+                <p class="Code">&nbsp;</p>
+                <p class="Code_Indented">struct = {helloworldex, $</p>
+                <p class="Code_Indented" style="text-indent: 20px;">who: '' , $</p>
+                <p class="Code_Indented" style="text-indent: 20px;">message: ' '}</p>
+                <p class="Code">&nbsp;</p>
+                <p class="Code">END</p>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトをエクスポートする前に、その機能をテストしておくことをお勧めします。ファイルをコンパイルした後、コマンドラインで次の行を入力し、このオブジェクトで想定どおりの出力になることを確認します。</p>
+                <p class="Code">ohello = OBJ_NEW("HELLOWORLDEX")</p>
+                <p class="Code">PRINT, ohello-&gt;HelloFrom()</p>
+                <p class="Code">PRINT, ohello-&gt;HelloFrom('Mr. Bill')</p>
+                <li value="2">コマンドラインでIDLEXBR_ASSISTANTと入力して、エクスポートブリッジアシスタントを開きます。</li>
+                <li value="3"><b>File &gt; New Project &gt; Java</b>を選択してJavaのエクスポートオブジェクトの作成を選び、<i>helloworldex__define.pro</i>ファイルを参照して選択します。<b>Open</b>をクリックして、ファイルをエクスポートアシスタントに読み込みます。</li>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>エクスポートブリッジアシスタントについて詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Specifying_Information_For_Exporting">エクスポートする情報の指定</a>を参照してください。以下の手順についてさらに情報が必要な場合は、その節を参照してください。</p>
+                <li value="4">デフォルトでは、左側のツリーパネルで最上位のプロジェクトの項目が選択されています。</li>
+                <p>右側のプロパティパネルに表示されるデフォルトのプロパティを変更する必要はありませんが、必要に応じて別の値を入力することもできます。次の表のとおりに、エクスポートオブジェクトのその他の特性を設定します。左の列に挙げたツリービューの項目を選択して、右の列の関連するプロパティを設定します。</p>
+                <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                    <colgroup><col class="TableStyle-Description-Column-Column1">
+                    <col class="TableStyle-Description-Column-Column1">
+                    </colgroup><thead>
+                        <tr class="TableStyle-Description-Head-Header1">
+                            <th class="TableStyle-Description-HeadE-Column1-Header1">
+                                <p>ツリービューの項目</p>
+                            </th>
+                            <th class="TableStyle-Description-HeadD-Column1-Header1">
+                                <p>パラメータの設定</p>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>IDL Export Bridge Project</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>デフォルトの値をそのまま使うか、変更します。</p>
+                                <ul>
+                                    <li>Output classname</li>
+                                    <li>Process name</li>
+                                    <li>Output directory</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>helloworldex</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p>Drawable objectはFalse</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                <p>Package name</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                <p>helloworldex</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body2">
+                            <td class="TableStyle-Description-BodyE-Column1-Body2">
+                                <p>HELLOFROMメソッド</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyD-Column1-Body2">
+                                <p><b>Output method name</b>: デフォルトの値HELLOFROMをそのまま使います</p>
+                                <p><b>Return Type</b>: この関数メソッドは（IDLのオブジェクト定義の構造体で定義したとおり）文字列のメッセージを返すので、JIDLString</p>
+                                <p><b>Array</b>: このメソッドは配列ではなく1つの文字列を返すので、False</p>
+                                <p><b>Export</b>: True</p>
+                            </td>
+                        </tr>
+                        <tr class="TableStyle-Description-Body-Body1">
+                            <td class="TableStyle-Description-BodyB-Column1-Body1">
+                                <p>WHO引数</p>
+                            </td>
+                            <td class="TableStyle-Description-BodyA-Column1-Body1">
+                                <p><b>Mutability</b>: 引数は呼び出し元に返されないので、In</p>
+                                <p><b>Type</b>: この引数はIDLのオブジェクト定義で文字列として定義されているので、JIDLString</p>
+                                <p><b>Array</b>: False</p>
+                                <p><b>Export</b>: True</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <li value="5"><b>File &gt; Save project</b>を選択してプロジェクトを保存します。デフォルトの名前と場所をそのまま使うか、必要に応じて変更します。</li>
+                <li value="6">エクスポートするオブジェクトの要素が、Export logパネルに表示されていることを確認します。想定した項目が表示されない場合は、1つ以上の項目のフィールドの値がUNSPECIFIEDのままになっている可能性があるので、変更する必要があります。</li>
+                <li value="7"><b>Build &gt; Build object</b>を選択して、エクスポートオブジェクトをビルドします。<b>Build log</b>パネルに、ビルドの処理の結果が表示されます。<b>Output directory</b>に、（オブジェクト名に基づいた）<i>helloworldex</i>という名前のサブディレクトリが作成され、その中に<i>.java</i>ファイルと<i>.class</i>ファイルが置かれます。</li>
+            </ol>
+            <h3>エクスポートしたラッパオブジェクトの使用</h3>
+            <p>次の簡単なJavaアプリケーションでは、前の節で作成したラッパオブジェクトを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例のファイル<i>helloworldex_example.java</i>は、IDLのディストリビューションの<i>examples/doc/bridges/java</i>サブディレクトリにあります。</p>
+            <ol>
+                <li value="1">上記のディレクトリにある<i>helloworldex_example.java</i>という名前のファイルを開き、<i>helloworldex</i>ディレクトリに保存します。</li>
+                <li value="2"><b>Start &gt; Run</b>を選択し、テキストボックスに<i>cmd</i>と入力して、Windowsのコマンドウィンドウを開きます。</li>
+                <li value="3"><i>cd</i>コマンドを使って、<i>helloworldex</i>ディレクトリを含むディレクトリに移動します。</li>
+                <li value="4">コンパイルのステートメントで、<i>javaidlb.jar</i>のクラスパスを参照します。次の2つのコマンドを（それぞれ1行で）入力して、プログラムをコンパイルし、実行します。IDL_DIRは、IDLのインストール先のディレクトリに置き換えてください。</li>
+            </ol>
+            <p class="Code">javac -classpath ".;IDL_DIR\resource\bridges\export\java\javaidlb.jar" helloworldex\helloworldex_example.java</p>
+            <p class="Code">java -classpath ".;IDL_DIR\resource\bridges\export\java\javaidlb.jar" helloworldex.helloworldex_example</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>Windows以外のプラットフォームでJavaのコマンドを実行する方法については、<a href="aboutjavaexportobjectexamples.html#Note_on_Running_the_Java_Examples">Javaの例の実行についての注意</a>を参照してください。</p>
+            <p>プロジェクトをコンパイルして実行すると、コマンドウィンドウに出力メッセージが表示されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/NondrawableJavaExportExample.html">https://www.nv5geospatialsoftware.com/docs/NondrawableJavaExportExample.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/NondrawableJavaExportExample.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

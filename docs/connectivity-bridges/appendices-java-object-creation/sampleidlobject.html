@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaのIDLオブジェクトの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Appendices - Java Object Creation/SampleIDLObject.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SampleIDLObject.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Sample_IDL_Object"></a>JavaのIDLオブジェクトの例</h1>
+            <p>JavaのcreateObjectメソッドは、基になるIDLオブジェクトのインスタンスを作成し、指定したパラメータでそのInitメソッドを呼び出します（詳しくは、<a href="../exportfromidl-java-objects/stockjavawrappermethods.html#createObject">createObject</a>を参照してください）。このオブジェクトのインスタンスを通じて、オブジェクトのプロパティとメソッド、および基になるIDLのプロセスにアクセスできます。</p>
+            <p>以下の例では、<i>idlexfoo__define.pro</i>という名前のファイルに含まれるIDLオブジェクトを使います。このファイルはIDLのパスに置き、次のコードを含める必要があります。</p>
+            <p class="Code">; The Init method expects three parameters:</p>
+            <p class="Code">; a string, a 32-bit long, and an array which has</p>
+            <p class="Code">; 2 rows &amp; 3 columns, containing 32-bit long values.</p>
+            <p class="Code">; The ::Init method can also be called without any parameters.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION idlexfoo::Init, parmStr, parmVal, parmArr, _EXTRA=e</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">IF (N_ELEMENTS(parmStr) EQ 1) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 20px;">IF ( SIZE(parmStr,/type) NE 7 ) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 40px;">PRINT, 'IDLexFoo::Init, parmStr is not a STRING' HELP, parmStr</p>
+            <p class="Code_Indented" style="text-indent: 40px;">RETURN, 0</p>
+            <p class="Code_Indented" style="text-indent: 20px;">ENDIF</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IF (N_ELEMENTS(parmVal) EQ 1) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 20px;">IF ( (SIZE(parmVal,/type) NE 3) ) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 40px;">PRINT, 'IDLexFoo::Init, parmVal is not a LONG'</p>
+            <p class="Code_Indented" style="text-indent: 40px;">HELP, parmVal</p>
+            <p class="Code_Indented" style="text-indent: 40px;">RETURN, 0</p>
+            <p class="Code_Indented" style="text-indent: 20px;">ENDIF</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">nElms = N_ELEMENTS(parmArr)</p>
+            <p class="Code_Indented">IF (nElms GT 0) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 20px;">IF ( (nElms NE 6) OR (size(parmArr,/type) NE 3) ) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 40px;">PRINT, 'IDLexFoo::Init, parmArr is not a ARR(3,2) of LONG)'</p>
+            <p class="Code_Indented" style="text-indent: 40px;">HELP, parmArr</p>
+            <p class="Code_Indented" style="text-indent: 40px;">RETURN, 0</p>
+            <p class="Code_Indented" style="text-indent: 20px;">ENDIF</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">RETURN, 1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Object definition.</p>
+            <p class="Code">PRO idlexfoo  define</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; Create [col, row] 32-bit long array.</p>
+            <p class="Code_Indented">initArr = LONARR(3,2)</p>
+            <p class="Code_Indented">struct = {idlexfoo, $</p>
+            <p class="Code_Indented" style="text-indent: 20px;">parmStr: '', $</p>
+            <p class="Code_Indented" style="text-indent: 20px;">parmVal: 0L, $</p>
+            <p class="Code_Indented" style="text-indent: 20px;">parmArr: initArr $</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">END</p>
+            <h2>IDLオブジェクトの例のエクスポート</h2>
+            <p>必要なラッパオブジェクトのファイルは、エクスポートブリッジアシスタントを使って生成する必要があります。オブジェクトの定義ファイル<i>idlexfoo__define.pro</i>を作成したら、次の手順を実行します。</p>
+            <ol>
+                <li value="1">コマンドラインでIDLEXBR_ASSISTANTと入力して、エクスポートブリッジアシスタントを開きます。</li>
+                <li value="2">  Select to create a Java export object by selecting <b>File &gt; New Project &gt; Java</b> and browse to select the <i>idlexfoo__define.pro</i> file. Click <b>Open</b> to load the file into the Export Assistant.<br><p class="Note"><span class="autonumber"><span><i>注: </i></span></span>エクスポートブリッジアシスタントについて詳しくは、<a href="../exportfromidl-export-bridge-assistant/exportbridgeassistantoverview.html#Export_Bridge_Assistant_Overview">エクスポートブリッジアシスタントの概要</a>を参照してください。以下の手順についてさらに情報が必要な場合は、その節を参照してください。</p></li>
+                <li value="3">
+                    <p>デフォルトでは、左側のツリーパネルで最上位のプロジェクトの項目が選択されています。右側のプロパティパネルに表示されるデフォルトのプロパティを変更する必要はありませんが、必要に応じて別の値を入力することもできます。このオブジェクトで定義する必要があるパラメータは、ほかにありません。</p>
+                    <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                        <colgroup><col class="TableStyle-Description-Column-Column1">
+                        <col class="TableStyle-Description-Column-Column1">
+                        </colgroup><thead>
+                            <tr class="TableStyle-Description-Head-Header1">
+                                <th class="TableStyle-Description-HeadE-Column1-Header1">
+                                    <p>ツリービュー</p>
+                                </th>
+                                <th class="TableStyle-Description-HeadD-Column1-Header1">
+                                    <p>項目のパラメータの設定</p>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="TableStyle-Description-Body-Body1">
+                                <td class="TableStyle-Description-BodyE-Column1-Body1">
+                                    <p>IDL Export Bridge Project</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyD-Column1-Body1">
+                                    <p>デフォルトの値をそのまま使うか、必要に応じて変更します。</p>
+                                    <ul>
+                                        <li>Output classname</li>
+                                        <li>Process name</li>
+                                        <li>Output directory</li>
+                                        <li>Package name</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <tr class="TableStyle-Description-Body-Body2">
+                                <td class="TableStyle-Description-BodyB-Column1-Body2">
+                                    <p>idlexfoo</p>
+                                </td>
+                                <td class="TableStyle-Description-BodyA-Column1-Body2">
+                                    <p>Drawable objectはFalse</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </li>
+                <li value="4"><b>File &gt; Save</b>を選択してプロジェクトを保存します。デフォルトの名前と場所をそのまま使うか、必要に応じて変更します。</li>
+                <li value="5"><b>Build &gt; Build</b> objectを選択して、エクスポートオブジェクトをビルドします。<b>Build log</b>パネルに、ビルドの処理の結果が表示されます。<b>Output directory</b>に、（オブジェクト名に基づいた）<i>idlexfoo</i>という名前のサブディレクトリが作成され、その中に<i>.java</i>ファイルと<i>.class</i>ファイルが置かれます。</li>
+            </ol>
+            <p>アプリケーションでこのオブジェクトを作成する方法については、次を参照してください。</p>
+            <ul>
+                <li><a href="javaobjectinitiationwithoutparameters.html#Java_Object_Initiation_Without_Parameters">パラメータを指定しないJavaオブジェクトの初期化</a></li>
+                <li><a href="javaobjectinitiationwithparameters.html#Java_Object_Initiation_With_Parameters">パラメータを指定したJavaオブジェクトの初期化</a></li>
+            </ul>
+            <h2><a name="Note_on_Running_the_Java_Examples"></a>Javaの例の実行についての注意</h2>
+            <p>この付録の例では、Windows形式の<i>javac</i>（コンパイル）コマンドと<i>java</i>（実行）コマンドを示します。Windows以外のプラットフォームで実行する場合は、そのプラットフォームのパスとディレクトリの区切り文字を使ってください。また、追加の情報を設定する<i>bridge_setup</i>ファイルについては、<a href="../exportfromidl-idl-objects/configuringbuildandclientmachines.html#Java_Requirements">Javaの要件</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SampleIDLObject.html">https://www.nv5geospatialsoftware.com/docs/SampleIDLObject.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SampleIDLObject.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

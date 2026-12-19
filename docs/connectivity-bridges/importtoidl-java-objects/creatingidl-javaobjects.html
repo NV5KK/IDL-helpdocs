@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL-Javaオブジェクトの作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/CreatingIDL-JavaObjects.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CreatingIDL-JavaObjects.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Creating_IDL-Java_Objects"></a>IDL-Javaオブジェクトの作成</h1>
+            <p>ほかのすべてのIDLオブジェクトと同じく、Javaオブジェクトは、IDLのOBJ_NEW関数を使って作成します。基になる実装は、指定されたJavaのクラス名に基づいて、IDLのJavaのサブシステムを使い、目的のJavaオブジェクトのコンストラクタを呼び出します。次のコードの行は、IDLの中でJavaオブジェクトを作成するためにOBJ_NEWを呼び出す基本的な構文を示しています。</p>
+            <p class="Code">oJava = OBJ_NEW('IDLjavaObject$JAVACLASSNAME', 'JavaClassName' [, Arg1, Arg2, ..., ArgN])</p>
+            <p>ここで、<i>JAVACLASSNAME</i>はIDLがオブジェクトの作成に使うクラス名のトークン、JavaClassNameはJavaがオブジェクトの初期化に使うクラス名、<i>Arg1</i>～<i>ArgN</i>はコンストラクタが必要とするデータのパラメータです。詳しくは、<a href="#Java_Class_Names_in_IDL">IDLでのJavaのクラス名</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>例<i>hellojava.pro</i>は、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにあり、IDL-Javaオブジェクトを作成する簡単な例を示しています。IDLのコマンドプロンプトで<i>hellojava</i>と入力して例のプロシージャを実行するか、<i>.EDIT hellojava.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL-Javaブリッジのセッションの間に、IDLが使うJavaのクラスを編集して再コンパイルした場合は、変更したJavaのクラスをIDLに認識させるために、まずIDLを終了して起動し直す必要があります。</p>
+            <p>IDL-Javaブリッジでは、Javaの静的メソッドと静的データメンバにアクセスすることもできます。詳しくは、<a href="#Java_Static_Access">Javaの静的なアクセス</a>を参照してください。</p>
+            <h2><a name="Java_Class_Names_in_IDL"></a>IDLでのJavaのクラス名</h2>
+            <p>基になるJavaのインタープリタは、Javaのインタープリタのクラスパスに含まれるすべてのオブジェクトを含めて、Javaのクラス名を認識します。</p>
+            <p>適切なJavaオブジェクトを識別するには、IDLのクラス名を作成するときに、完全修飾のパッケージ名を使う必要があります。例えば、String型のクラスは、<i>java.lang.String</i>として参照します。</p>
+            <p>IDLのクラス名では、Javaのクラスの区切り文字（'.'）をアンダースコア（'_'）に置き換えます。String型のJavaのクラスを作成する場合は、次のようにIDLのOBJ_NEWを呼び出します。</p>
+            <p class="Code">oJString = OBJ_NEW('IDLJavaObject$JAVA_LANG_STRING', 'java.lang.String', 'My String')</p>
+            <p>IDLは大文字と小文字を区別しませんが、Javaは区別するので、クラス名を2回指定します。詳しくは、<a href="overviewofusingjavaobjects.html#IDL-Java_Bridge_Architecture">IDL-Javaブリッジのアーキテクチャ</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLオブジェクトは、メソッド名（INITとCLEANUP）を使って、オブジェクトのライフサイクルメソッドを識別して呼び出します。そのため、これらのメソッド名は予約されていると考えてください。基になるJavaオブジェクトがINITやCLEANUPという名前のメソッドを実装している場合、それらのメソッドはIDLのメソッドでオーバーライドされ、IDLからはアクセスできません。Javaでは、これらのメソッドを別の名前のメソッドでラップすることで、この制限を回避できます。</p>
+            <h2><a name="Java_Static_Access"></a>Javaの静的なアクセス</h2>
+            <p>Javaでは、プログラムは、オブジェクトを作成しなくても、Javaのクラスの静的メソッドを呼び出したり、静的データメンバにアクセスしたりできます。</p>
+            <p>IDLには、静的メソッドを呼び出すための特別なラッパオブジェクトの型があります。このIDLのオブジェクトのラッパは、基になるJavaのクラスを参照し、オブジェクトからそのクラスの静的メソッドを呼び出したり、Get/Set Propertyの呼び出しを使って静的データメンバにアクセスしたりできるようにします。次のコードの行は、IDLの中で静的なプロキシを作成するためにOBJ_NEWを呼び出す基本的な構文を示しています。</p>
+            <p class="Code">oJava = OBJ_NEW('IDLjavaObject$Static$JAVACLASSNAME', 'JavaClassName')</p>
+            <p>ここで、JAVACLASSNAMEはIDLがオブジェクトの作成に使うクラス名のトークン、JavaClassNameはJavaがオブジェクトの初期化に使うクラス名です。詳しくは、<a href="#Java_Class_Names_in_IDL">IDLでのJavaのクラス名</a>を参照してください。</p>
+            <p>インスタンス化した<i>IDLJavaObject</i>で静的メソッドを呼び出す場合は、特別な静的オブジェクトを作成する必要はありません。</p>
+            <p class="Code">oNotStatic = OBJ_NEW('IDLjavaObject$JAVACLASSNAME', 'JavaClassName')</p>
+            <p class="Code">oNotStatic-&gt;aStaticMethod ; this is OK</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>javaprops.pro</i>ファイルは、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにあり、静的データメンバを扱う例を示しています。IDLのコマンドプロンプトで<i>javaprops</i>と入力して例のプロシージャを実行するか、<i>.EDIT javaprops.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Javaオブジェクトの作成に関するすべての制限は、この静的オブジェクトにも適用されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CreatingIDL-JavaObjects.html">https://www.nv5geospatialsoftware.com/docs/CreatingIDL-JavaObjects.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CreatingIDL-JavaObjects.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

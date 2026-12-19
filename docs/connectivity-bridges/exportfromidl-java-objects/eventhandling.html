@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javaのイベント処理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - Java Objects/EventHandling.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EventHandling.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Event_Handling"></a>Javaのイベント処理</h1>
+            <p>Javaのイベントは、登録されたリスナオブジェクトによって処理されます（Observerデザインパターンと呼ばれることがよくあります）。あるイベントを待ち受けたいオブジェクトは、適切なJavaのインターフェイスを実装し、イベントを受け取るように登録する必要があります。</p>
+            <p>どのJavaオブジェクトも、ほかの任意のオブジェクトのイベントを待ち受けるように登録できますが、多くの場合、ラッパオブジェクトが自身のGUIのイベントと通知のイベントを待ち受けると便利です。通常、IDLの出力のイベントは、クライアントのオブジェクトが待ち受けるのが最も合理的です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>イベントのリスナの登録や登録の解除は、initListenersメソッドの中か、<a href="stockjavawrappermethods.html#createObject">createObject</a>メソッドの「後」で行う必要があります。</p>
+            <h2>描画可能でないJavaオブジェクト</h2>
+            <p><a href="../appendices-idl-java-object-api/jidlobject.html#JIDLObject">JIDLObject</a>を継承する描画可能でないオブジェクトは、次のイベントの通知を受け取れます。</p>
+            <ul>
+                <li>IDLの通知のイベント（<a href="../appendices-idl-java-object-api/jidlnotifylistener.html#JIDLNotifyListener">JIDLNotifyListener</a>を実装します）</li>
+                <li>IDLの出力のイベント（<a href="../appendices-idl-java-object-api/jidloutputlistener.html#JIDLOutputListener">JIDLOutputListener</a>を実装します）</li>
+            </ul>
+            <p>スーパークラスのJIDLObjectが提供するデフォルトの動作では、どのイベントも待ち受けるようには設定されていません。</p>
+            <h2>描画可能なJavaオブジェクト</h2>
+            <p><a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>を継承する描画可能なオブジェクトは、デフォルトで次のイベントを待ち受けるように設定されています。</p>
+            <ul>
+                <li>Mouse events (by implementing <a href="../appendices-idl-java-object-api/jidlmouselistener.html#JIDLMouseListener">JIDLMouseListener</a>)<ul><li>マウスがキャンバスに入る</li><li>マウスがキャンバスから出る</li><li>マウスボタンが押される</li><li>マウスボタンが離される</li></ul></li>
+                <li>Mouse motion events (by implementing <a href="../appendices-idl-java-object-api/jidlmousemotionlistener.html#JIDLMouseMotionListener">JIDLMouseMotionListener</a>)<ul><li>マウスがドラッグされる</li><li>マウスが移動する</li></ul></li>
+                <li>マウスホイールのイベント（<a href="../appendices-idl-java-object-api/jidlmousewheellistener.html#JIDLMouseWheelListener">JIDLMouseWheelListener</a>を実装します）</li>
+                <li>Key events (by implementing <a href="../appendices-idl-java-object-api/jidlkeylistener.html#JIDLKeyListener">JIDLKeyListener</a>)<ul><li>キーが押される</li><li>キーが離される</li></ul></li>
+                <li>Component events (by implementing <a href="../appendices-idl-java-object-api/jidlcomponentlistener.html#JIDLComponentListener">JIDLComponentListener</a>)<ul><li>キャンバスが露出する</li><li>キャンバスのサイズが変わる</li></ul></li>
+            </ul>
+            <p>また、描画可能なオブジェクトは、次のイベントも待ち受けることができます。ただし、デフォルトでは待ち受けません。</p>
+            <ul>
+                <li>IDLの通知のイベント（<a href="../appendices-idl-java-object-api/jidlnotifylistener.html#JIDLNotifyListener">JIDLNotifyListener</a>を実装します）</li>
+                <li>IDLの出力のイベント（<a href="../appendices-idl-java-object-api/jidloutputlistener.html#JIDLOutputListener">JIDLOutputListener</a>を実装します）</li>
+            </ul>
+            <h2>IDLの通知</h2>
+            <p>上で述べたように、itComponentのサブクラスのIDLオブジェクトは、IDLitComponent::NotifyBridgeを呼び出して、IDLオブジェクトのレベルから通知を送ることができます。描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）と描画可能でないラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlobject.html#JIDLObject">JIDLObject</a>）のどちらも、IDLの通知を処理します。</p>
+            <p>通知を受け取るには、クラスが<a href="../appendices-idl-java-object-api/jidlnotifylistener.html#JIDLNotifyListener">JIDLNotifyListener</a>インターフェイスを実装し、ラッパオブジェクトのaddIDLNotifyListenerメソッドを呼び出して、自身をリスナとして登録する必要があります。リスナのクラスは、removeIDLNotifyListenerメソッドを呼び出して、自身の登録を解除できます。</p>
+            <p>JIDLNotifyListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLNotifyListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// obj: a reference to the wrapper object that triggered notify</p>
+            <p class="Code_Indented">// s1 and s2 are strings sent from IDLitComponent::NotifyBridge</p>
+            <p class="Code_Indented">void OnIDLNotify(JIDLObjectI obj, String s1, String s2);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasとJIDLObjectでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLNotifyListener(JIDLNotifyListener l);</p>
+            <p class="Code">public void removeIDLNotifyListener(JIDLNotifyListener l);</p>
+            <h2>IDLの出力</h2>
+            <p>一般に、IDLの出力は、<a href="../appendices-idl-java-object-api/jidloutputlistener.html#JIDLOutputListener">JIDLOutputListener</a>インターフェイスを実装し、addIDLOutputListenerを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeIDLOutputListenerを呼び出して、自身の登録を解除できます。描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）と描画可能でないラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlobject.html#JIDLObject">JIDLObject</a>）のどちらも、IDLの出力を処理します。</p>
+            <p>JIDLOutputListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLOutputListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// obj: a reference to the wrapper object that triggered notify</p>
+            <p class="Code_Indented">// s is the IDL output string</p>
+            <p class="Code_Indented">void IDLoutput(JIDLObjectI obj, String s);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasとJIDLObjectでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLOutputListener(JIDLOutputListener l);</p>
+            <p class="Code">public void removeIDLOutputListener(JIDLOutputListener l);</p>
+            <h2>特定のイベントの処理</h2>
+            <p>この節では、クライアントアプリケーションで、マウス、マウスの動き、キーボード、コンポーネントの各イベントを待ち受けて処理する方法を説明します。</p>
+            <h3>マウスのイベント</h3>
+            <p>マウスのイベントには、マウスがキャンバスに入る、マウスがキャンバスから出る、キャンバスの中でマウスボタンが押される、キャンバスの中でマウスボタンが離される、があります。ドラッグと移動のイベントは、マウスの動きのイベントとして処理されます（<a href="#Mouse_Motion_Events">マウスの動きのイベント</a>を参照してください）。</p>
+            <p>一般に、マウスのイベントは、<a href="../appendices-idl-java-object-api/jidlmouselistener.html#JIDLMouseListener">JIDLMouseListener</a>インターフェイスを実装し、addIDLMouseListenerメソッドを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeIDLMouseListenerメソッドを呼び出して、自身の登録を解除できます。この種類のイベントを処理するのは、描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）だけです。</p>
+            <p>JIDLMouseListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLMouseListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// obj is a reference to the wrapper object</p>
+            <p class="Code_Indented">// e is a java.awt.event.MouseEvent</p>
+            <p class="Code_Indented">void IDLmouseEntered (JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code_Indented">void IDLmouseExited (JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code_Indented">void IDLmousePressed (JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code_Indented">void IDLmouseReleased(JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLMouseListener(JIDLMouseListener l);</p>
+            <p class="Code">public void removeIDLMouseListener(JIDLMouseListener l);</p>
+            <p>描画可能なラッパのデフォルトの動作では、自身を待ち受けるように自動的に登録し、これらの各イベントのデフォルトのイベントハンドラを提供します。次の表に、イベントの種類ごとのデフォルトの動作を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>イベント</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>IDLmousePressed</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>キャンバスの中でマウスボタンが押されたときに発生します。デフォルトの動作では、イベントをIDLのOnMouseDownメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>IDLmouseReleased</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>キャンバスの中でマウスボタンが離されたときに発生します。デフォルトの動作では、イベントをIDLのOnMouseUpメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>IDLmouseEntered</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>マウスがキャンバスに入ったときに発生します。デフォルトの実装では何もしません。デフォルトの動作では、IDLのOnEnterメソッドを呼び出します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>IDLmouseExited</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>マウスがキャンバスから出たときに発生します。デフォルトの実装では何もしません。デフォルトの動作では、IDLのOnExitメソッドを呼び出します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3><a name="Mouse_Motion_Events"></a>マウスの動きのイベント</h3>
+            <p>マウスの動きのイベントには、キャンバスの中でマウスが移動する、ドラッグされる、があります。一般に、マウスの動きは、<a href="../appendices-idl-java-object-api/jidlmousemotionlistener.html#JIDLMouseMotionListener">JIDLMouseMotionListener</a>インターフェイスを実装し、addIDLMouseMotionListenerメソッドを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeIDLMouseMotionListenerメソッドを呼び出して、自身の登録を解除できます。この種類のイベントを処理するのは、描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）だけです。</p>
+            <p>JIDLMouseMotionListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLMouseMotionListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// obj is a reference to the wrapper object</p>
+            <p class="Code_Indented">// e is a java.awt.event.MouseEvent</p>
+            <p class="Code_Indented">void IDLmouseDragged(JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code_Indented">void IDLmouseMoved(JIDLObjectI obj, MouseEvent e);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLMouseMotionListener(JIDLMouseMotionListener l);</p>
+            <p class="Code">public void removeIDLMouseMotionListener(JIDLMouseMotionListener l);</p>
+            <p>描画可能なラッパのデフォルトの動作では、自身を待ち受けるように自動的に登録し、これらの各イベントのデフォルトのイベントハンドラを提供します。次の表に、イベントの種類ごとのデフォルトの動作を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">イベント</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">IDLmouseDragged</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>キャンバスの中で左ボタンを押したままマウスを動かしたときに発生します。デフォルトの動作では、イベントをIDLのOnMouseMotionメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">IDLmouseMoved</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>キャンバスの中で（ボタンを押さずに）マウスを動かしたときに発生します。デフォルトの動作では、イベントをIDLのOnMouseMotionメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>マウスホイールのイベント</h3>
+            <p>マウスホイールのイベントには、キャンバスの中でマウスのスクロールホイールを回す、があります。一般に、マウスホイールの動きは、<a href="../appendices-idl-java-object-api/jidlmousewheellistener.html#JIDLMouseWheelListener">JIDLMouseWheelListener</a>インターフェイスを実装し、addIDLMouseWheelListenerメソッドを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeIDLMouseWheelListenerメソッドを呼び出して、自身の登録を解除できます。この種類のイベントを処理するのは、描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）だけです。</p>
+            <p>JIDLMouseWheelListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLMouseWheelListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">/**	A mouse wheel has moved inside the JIDLCanvas.</p>
+            <p class="Code_Indented">* obj is a reference to the wrapper object</p>
+            <p class="Code_Indented">* e is a java.awt.event.MouseWheelEvent</p>
+            <p class="Code_Indented">*/</p>
+            <p class="Code_Indented">void IDLmouseWheelMoved(JIDLObjectI obj, MouseWheelEvent e);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLMouseWheelListener(JIDLMouseWheelListener l);</p>
+            <p class="Code">public void removeIDLMouseWheelListener(JIDLMouseWheelListener l);</p>
+            <p>描画可能なラッパのデフォルトの動作では、自身を待ち受けるように自動的に登録し、これらの各イベントのデフォルトのイベントハンドラを提供します。次の表に、イベントの種類ごとのデフォルトの動作を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">イベント</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">IDLmouseWheelMoved</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>マウスホイールを回したときに発生します。デフォルトの動作では、イベントをIDLのOnWheelメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>キーボードイベント</h3>
+            <p>キーボードのイベントには、Canvasにフォーカスがあるときにキーが押される、キーが離される、があります。一般に、キーボードのイベントは、<a href="../appendices-idl-java-object-api/jidlkeylistener.html#JIDLKeyListener">JIDLKeyListener</a>インターフェイスを実装し、addIDLKeyListenerメソッドを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeIDLKeyListenerメソッドを呼び出して、自身の登録を解除できます。この種類のイベントを処理するのは、描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）だけです。</p>
+            <p>JIDLKeyListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLKeyListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">// obj is a reference to the wrapper object</p>
+            <p class="Code_Indented">// e is a java.awt.event.KeyEvent</p>
+            <p class="Code_Indented">// (x,y) is the location of the mouse in the Canvas</p>
+            <p class="Code_Indented">void IDLkeyPressed (JIDLObjectI obj, KeyEvent e, int x, int y);</p>
+            <p class="Code_Indented">void IDLkeyReleased(JIDLObjectI obj, KeyEvent e, int x, int y);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLKeyListener(JIDLKeyListener l);</p>
+            <p class="Code">public void removeIDLKeyListener(JIDLKeyListener l);</p>
+            <p>描画可能なラッパのデフォルトの動作では、自身を待ち受けるように自動的に登録し、これらの各イベントのデフォルトのイベントハンドラを提供します。次の表に、イベントの種類ごとのデフォルトの動作を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">イベント</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">IDLkeyPressed</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>キャンバスにフォーカスがあるときにキーが押されると発生します。デフォルトの動作では、イベントをIDLのOnKeyboardメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">IDLkeyReleased</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>キャンバスにフォーカスがあるときにキーが離されると発生します。デフォルトの動作では、イベントをIDLのOnKeyboardメソッドに渡します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>コンポーネントのイベント</h3>
+            <p>コンポーネントのイベントには、描画可能なキャンバスのサイズが変わる、露出する（覆いが外れる、または再描画される）、があります。通常、これらのイベントはクライアントでは処理せず、Javaエクスポートブリッジが裏で処理して、キャンバスのサイズの変更と再描画を自動的に行います。ただし、クライアントがこれらのイベントを利用したい場合もあります。</p>
+            <p>一般に、コンポーネントのイベントは、<a href="../appendices-idl-java-object-api/jidlcomponentlistener.html#JIDLComponentListener">JIDLComponentListener</a>インターフェイスを実装し、addComponentListenerメソッドを呼び出して自身をリスナとして登録した任意のクラスで待ち受けることができます。リスナのクラスは、removeComponentListenerメソッドを呼び出して、自身の登録を解除できます。この種類のイベントを処理するのは、描画可能なラッパオブジェクト（<a href="../appendices-idl-java-object-api/jidlcanvas.html#JIDLCanvas">JIDLCanvas</a>）だけで、これらのメソッドを使えるのもJIDLCanvasオブジェクトだけです。</p>
+            <p>JIDLComponentListenerインターフェイスの定義は、次のとおりです。</p>
+            <p class="Code">public interface JIDLComponentListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">void IDLcomponentResized(JIDLObjectI obj, ComponentEvent e);</p>
+            <p class="Code_Indented">void IDLcomponentExposed(JIDLObjectI obj);</p>
+            <p class="Code">}</p>
+            <p>JIDLCanvasでは、次のメソッドを使えます。</p>
+            <p class="Code">public void addIDLComponentListener(JIDLComponentListener l);</p>
+            <p class="Code">public void removeIDLComponentListener(JIDLComponentListener l);</p>
+            <p>具体的には、描画可能なラッパオブジェクト（JIDLCanvasを継承するもの）は、自身のコンポーネントのイベントを待ち受けるように自動的に登録し、これらの各イベントのデフォルトのハンドラを提供します。次の表に、イベントのメソッドとデフォルトの実装を示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">イベント</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">IDLcomponentResized</td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>キャンバスのサイズが変わったときに発生します。デフォルトの動作では、IDLのOnResizeメソッドを呼び出します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">IDLcomponentExposed</td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>キャンバスが露出したときに発生します。デフォルトの動作では、IDLのOnExposeメソッドを呼び出します。このメソッドは、IDLオブジェクトのdrawメソッドを呼び出すことが想定されています。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2>サブクラス化による動作の変更</h2>
+            <p>リスナオブジェクトのイベント処理の動作を変えるには、2つの方法があります。ラッパオブジェクトのサブクラスを作ってサブクラスでイベントを処理する方法と、クライアントのオブジェクトにイベントを処理させる方法です。通常、GUIのイベントと通知はサブクラス化で処理し、IDLの出力はクライアントのオブジェクトで処理します。</p>
+            <p>クライアントが（描画可能または描画可能でない）ラッパオブジェクトのcreateObjectメソッドを呼び出すと、ラッパオブジェクトは内部でinitListenersメソッドを呼び出します。エクスポートブリッジアシスタントが自動的に生成するこのメソッドが、ラッパオブジェクトが待ち受けるイベントを決めます。上で説明したように、ラッパオブジェクトには、これらのイベントのデフォルトの処理を提供するために生成された一連のメソッドもあります。</p>
+            <p>オブジェクトが待ち受けるものを変えるには、生成されたラッパオブジェクトのサブクラスを作り、initListenersメソッドをオーバーライドします。サブクラスのinitListenersメソッドで、必要なリスナを登録できます。</p>
+            <p>例えば、自動的に生成された描画可能なラッパオブジェクトは、マウス、マウスの動き、キーボード、コンポーネントの各イベントを処理します。アシスタントが生成したcanvasWrapperというラッパオブジェクトがあるとします。このサブクラスとして、マウスの動きのイベントだけを処理するmyCanvasWrapperというラッパオブジェクトを作成できます（マウスの動きのイベントはデフォルトの方法で処理されますが、マウス、キーボード、コンポーネントの待ち受けは有効になりません）。この新しいラッパオブジェクトは、次のようになります。</p>
+            <p class="Code">class myCanvasWrapper extends canvasWrapper</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">public void initListeners()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">addIDLMouseMotionListener(this);</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">}</p>
+            <p>リスナのハンドラの動作を変えるには、生成されたラッパオブジェクトのサブクラスを作り、動作を変えたいイベント処理のメソッドをオーバーライドします。デフォルトの動作にするには、イベントをスーパークラスに渡します。</p>
+            <p>次の例を考えます。同じく生成されたcanvasWrapperクラスを使って、マウスのドラッグを無視し、マウスボタンが押されたときに、IDLオブジェクトに処理を渡す前にコンソールのオブジェクトに情報を出力することができます。このクラスは、次のようになります。</p>
+            <p class="Code">class myCanvasWrapper2 extends canvasWrapper</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">public void IDLmousePressed(JIDLObjectI o, MouseEvent e)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">console.printMouseEvent(e);</p>
+            <p class="Code_Indented" style="text-indent: 20px;">super.IDLmousePressed(o, e); // pass to IDL</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">public void IDLmouseDragged(JIDLObjectI o, MouseEvent e)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">// do nothing</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code">}</p>
+            <h2>ほかのJavaオブジェクトからの待ち受け</h2>
+            <p>適切なリスナのインターフェイスを実装し、ラッパオブジェクトに自身をリスナとして登録した任意のJavaオブジェクトも、必要なイベントを待ち受けることができます。あるイベントを複数のオブジェクトが待ち受けるように登録している場合、すべてのリスナがイベントを受け取りますが、その順序は保証されません。</p>
+            <p>手順は次のとおりです。</p>
+            <ol>
+                <li value="1">クラスに、適切なリスナのインターフェイスを実装します。</li>
+                <li value="2">クラスを、イベントを待ち受けるように登録します。</li>
+                <li value="3">クラスのリスナのインターフェイスのメソッドで、イベントを処理します。</li>
+            </ol>
+            <p>例として、同じcanvasWrapperを、IDLの出力を待ち受けるmyClientというクラスで使います。まず、JIDLOutputListenerインターフェイスを実装します。次に、コンストラクタで、クライアントがラッパのIDLの出力のリスナとして自身を登録するようにします。最後に、出力に応じて動作するようにIDLoutputを実装します。コードは次のとおりです。</p>
+            <p class="Code">import com.itt.javaidl.*;</p>
+            <p class="Code">class myClient implements JIDLOutputListener</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">canvasWrapper m_wrapper;</p>
+            <p class="Code_Indented">public myClient()</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">m_wrapper = new canvasWrapper();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">m_wrapper.createObject();</p>
+            <p class="Code_Indented" style="text-indent: 20px;">m_wrapper.addIDLOutputListener(this);</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">public void IDLoutput(JIDLObjectI obj, String s)</p>
+            <p class="Code_Indented">{</p>
+            <p class="Code_Indented" style="text-indent: 20px;">// do something with the IDL output</p>
+            <p class="Code_Indented">}</p>
+            <p class="Code_Indented">...</p>
+            <p class="Code">}</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EventHandling.html">https://www.nv5geospatialsoftware.com/docs/EventHandling.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EventHandling.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

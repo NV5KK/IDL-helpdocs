@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL-Javaブリッジの初期化 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/InitializingTheIDL-JavaBridge.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/InitializingTheIDL-JavaBridge.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Initializing_The_IDL-Java_Bridge"></a>IDL-Javaブリッジの初期化</h1>
+            <p>IDLの中でJavaのオブジェクトを作成して使う前に、IDL-Javaブリッジを設定しておく必要があります。IDLは、IDLjavaObjectのインスタンスを最初に作成しようとしたときに、ブリッジを初期化します。ブリッジの初期化では、Java Virtual Machineを起動し、内部の<a href="theidljavabridgesessionobject.html#The_IDL_Java_Bridge_Session_Object">IDLJavaBridgeSession</a>オブジェクトを含む、内部のJavaブリッジのオブジェクト（C++とJavaの両方）を作成します。</p>
+            <p>IDLjavaObjectを作成すると、IDL-Javaブリッジは、次の名前のファイルから設定の情報を読み込みます。</p>
+            <ul>
+                <li>UNIXとMacのシステムでは<code>.idljavabrc</code></li>
+                <li>Windowsのシステムでは<code>idljavabrc</code></li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDL-Javaブリッジは、IDLのセッションの間に一度だけ設定ファイルを読み込みます。</p>
+            <p>ファイルは、セッションでIDLjavaObjectクラスの最初のインスタンスを作成したときに読み込まれます。最初のインスタンスを作成した後で設定を変更した場合は、IDLを終了して起動し直し、変更をIDL-Javaブリッジに反映させる必要があります。</p>
+            <p>以下の節では、設定ファイルの場所、内容、使い方について説明します。</p>
+            <ul>
+                <li><a href="#Location_of_the_Bridge_Configuration_File">ブリッジの設定ファイルの場所</a></li>
+                <li><a href="#Contents_of_the_Bridge_Configuration_File">ブリッジの設定ファイルの内容</a></li>
+                <li><a href="#Overriding_the_Default_Configuration">デフォルトの設定の上書き</a></li>
+            </ul>
+            <h2><a name="Location_of_the_Bridge_Configuration_File"></a>ブリッジの設定ファイルの場所</h2>
+            <p>IDL-Javaブリッジは、次の順序で設定ファイルを探します。</p>
+            <ol>
+                <li value="1">環境変数IDLJAVAB_CONFIGが設定されている場合、IDLはその環境変数が指定するファイルを使います。</li>
+                <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この環境変数には、設定ファイルのパスとファイル名の両方を含める必要があります。</p>
+                <li value="2">IDLJAVAB_CONFIG環境変数が設定されていない場合や、その変数が示すファイルが見つからない場合は、HOME環境変数に指定されたパスを使って、設定ファイルを探します。</li>
+                <li value="3">Windowsのシステムでは、HOME環境変数が設定されていない場合や、指定された場所にIDL-Javaブリッジの設定ファイルが見つからない場合は、USERPROFILE環境変数に指定されたパスを使って、設定ファイルを探します。</li>
+                <li value="4">上記の場所でファイルが見つからない場合、IDLは<i>&lt;IDL_DEFAULT&gt;/resource/bridges/import/java</i>ディレクトリで、デフォルトの設定ファイルを探します。</li>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのインストーラは、IDLの場所に基づいて、有効なデフォルトの設定ファイルを作成しようとします。IDLの中でJavaのオブジェクトを作成して使う前に、デフォルトのファイルを確認してください。</p>
+            <h2><a name="Contents_of_the_Bridge_Configuration_File"></a>ブリッジの設定ファイルの内容</h2>
+            <p>設定ファイルには、次の設定が含まれています。テキストエディタで設定ファイルを開き、これらの設定がお使いのシステムに合っていることを確認してください。</p>
+            <h3>JVM Classpath</h3>
+            <p>JVMの<i>Classpath</i>の設定は、ユーザのクラスの追加の場所を指定します。ブリッジで使うクラスファイルの場所を指している必要があります。Windowsでは、パスをセミコロンで区切ります。UNIXでは、パスをコロンで区切ります。</p>
+            <p>このパスには、クラスファイルを含むフォルダや、特定のjarファイルを含めることができます。<i>java</i>や<i>javac</i>を実行するときに「-classpath」を指定するのと同じ規則に従います。JVMの<i>Classpath</i>には、CLASSPATH環境変数を含めることもできます。</p>
+            <p class="Code">JVM Classpath = $CLASSPATH:/home/johnd/myClasses.jar</p>
+            <p>これにより、CLASSPATH環境変数で定義された任意のクラスを、IDL-Javaブリッジで使えるようになります。</p>
+            <p>Windowsでの、典型的なJVMの<i>Classpath</i>の設定の例は、次のとおりです。</p>
+            <p class="Code">JVM Classpath = E:\myClasses.jar;$CLASSPATH</p>
+            <p>UNIXでの、典型的なJVMの<i>Classpath</i>の設定の例は、次のとおりです。</p>
+            <p class="Code">JVM Classpath = /home/johnd/myClasses.jar:$CLASSPATH</p>
+            <h3>JVM LibLocation</h3>
+            <p>この設定は、IDL-Javaブリッジが起動するJava Virtual Machineを制御します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この変数の設定方法について詳しくは、設定ファイルを参照してください。</p>
+            <h3>JVM Options</h3>
+            <p>JVM Option#（#は任意の整数）の設定を使うと、初期化のときにJava Virtual Machineに追加のパラメータを送ることができます。これらの設定は、文字列の値で指定する必要があります。初期化のときにこれらの設定があると、そのオプションは、ブリッジがデフォルトで設定するオプションの最後に追加されます。</p>
+            <h3>Log Location</h3>
+            <p>Log Locationの設定は、IDL-Javaブリッジのログファイルを作成するディレクトリを示します。IDLのインストーラが設定するデフォルトの場所は、Unixでは/tmp、WindowsではC:\tempです。</p>
+            <h3>Bridge Logging</h3>
+            <p>Bridge Loggingの設定は、Log Locationの設定で指定したディレクトリにあるjb_log&lt;pid&gt;.txt（&lt;pid&gt;はプロセスID番号）というファイルに送る、ブリッジのデバッグのログの種類を示します。</p>
+            <p>指定できる値は（詳細でないものから詳細なものの順に）SEVERE、CONFIG、CONFIGFINEです。デフォルトの値はSEVEREで、ブリッジのエラーをログに記録することを指定します。CONFIGの値は、設定の内容もログに記録することを示します。CONFIGFINEの値はCONFIGと同じですが、より詳しい情報を記録します。</p>
+            <p>この設定をOFFにすると、ログファイルは作成されません。</p>
+            <h3>Bridge Reset</h3>
+            <p>デフォルトでは、IDL-Javaブリッジは、作成されたIDLのセッションの間ずっと存続します。そのため、JavaのClasspathの項目を変更しても、新しいIDLのセッションを開始するまで読み込まれません。IDL-Javaブリッジのリセットのポリシーを使うと、IDLのエグゼクティブコマンド.FULL_RESET_SESSIONを実行したときにIDL-Javaブリッジをリセットするように設定できます。</p>
+            <p><i>Restart Bridge</i>の設定をTrueにすると、エグゼクティブコマンド.FULL_RESET_SESSIONを実行したときに、IDL-Javaブリッジが作成し直されるようになります。</p>
+            <h2><a name="Overriding_the_Default_Configuration"></a>デフォルトの設定の上書き</h2>
+            <p>IDL-Javaブリッジのアプリケーションが複数ある場合、アプリケーションごとに異なる設定が必要になることがよくあります。多くの場合、異なるjarファイルを読み込むためにCLASSPATHを変える必要があります。別のJava Virtual Machineを使う必要がある場合もあります。アプリケーションを実行する前に、その都度デフォルトの設定ファイルを手で変更することもできますが、アプリケーションごとに別々の設定を保持するほうが、おそらく簡単で便利です。この節では、複数の設定を管理するための2つの方法を説明します。</p>
+            <h3>方法1: 複数の設定ファイル</h3>
+            <p>アプリケーションごとに別々の設定ファイルを保持できる場合は、IDLのアプリケーションでIDLJAVAB_CONFIG環境変数を設定して、適切な設定ファイルを参照させることができます。最初のIDLjavaObjectを作成する前に、IDLのSETENVプロシージャを使って値を設定します。</p>
+            <p class="Code">SETENV, 'IDLJAVAB_CONFIG=C:\myJavaApp\idljavabrc'</p>
+            <p class="Code">oJava = OBJ_NEW(IDLjavaObject$JAVACLASSNAME, JavaClassName)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのシステムでは、ブリッジの設定ファイルでJava Virtual Machineの場所を指定することはできません。Java Virtual Machineの場所を変更する必要がある場合は、IDLJAVAB_LIB_LOCATION環境変数も設定する必要があります。</p>
+            <h3>方法2: 個々の環境変数の上書き</h3>
+            <p>IDL-Javaブリッジのすべてのアプリケーションで、似た設定を使うものの、CLASSPATHやJava Virtual Machineに異なる値を使う場合は、1つのブリッジの設定ファイルを使い、IDLJAVAB_LIB_LOCATION環境変数とCLASSPATH環境変数を個別に設定し直すことができます。この場合も、最初のIDLjavaObjectを作成する前に、IDLのSETENVプロシージャを使って値を設定します。</p>
+            <p class="Code">SETENV, 'CLASSPATH=C:\myJavaApp\myJavaApp.jar'</p>
+            <p class="Code">SETENV, 'IDLJAVAB_LIB_LOCATION=C:\Java\jre1.5.0_12\bin\client'</p>
+            <p class="Code">oJava = OBJ_NEW(IDLjavaObject$JAVACLASSNAME, JavaClassName)</p>
+            <p class="Tip"><span class="autonumber"><span><i>ヒント: </i></span></span>環境変数は、すべて大文字で指定します。</p>
+            <p>CLASSPATH環境変数の値を変更する場合は、ブリッジの設定ファイルに「JVM Classpath」の行があり、その行にトークン$CLASSPATHが含まれている必要があることに注意してください。</p>
+            <p class="Code">JVM Classpath = $CLASSPATH;c:\some\other\classpath.jar</p>
+            <p>$CLASSPATHトークンは、パスの指定の中のどの位置にあってもかまいませんが、必ず含まれている必要があります。含まれていないと、IDL-Javaブリッジが使うクラスパスに、環境変数の値が含まれません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/InitializingTheIDL-JavaBridge.html">https://www.nv5geospatialsoftware.com/docs/InitializingTheIDL-JavaBridge.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/InitializingTheIDL-JavaBridge.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

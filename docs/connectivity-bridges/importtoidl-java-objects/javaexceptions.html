@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javaの例外 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/JavaExceptions.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/JavaExceptions.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Java_Exceptions"></a>Javaの例外</h1>
+            <p>ブリッジの動作中、ブリッジの初期化、<i>IDLjavaObject</i>の作成、メソッドの呼び出し、プロパティの設定や取得のときに、エラーが発生することがあります。通常、これらのエラーは、IDLやJavaのコードを変更する（またはブリッジの設定を変更する）ことで修正できます。Javaブリッジのエラーは、IDLの実行を停止してエラーメッセージを出すという点で、ほかのIDLのエラーと同じように動作します。これらのエラーは、ほかのIDLのエラーと同じように捕捉できます。</p>
+            <p>一方、Javaは、例外の仕組みを使ってエラーを報告します。例えば、Javaで、負の長さの<i>java.lang.StringBuffer</i>を作成しようとすると、<i>java.lang.NegativeArraySizeException</i>が発生します。</p>
+            <p>Javaの例外は、ブリッジのエラーとほぼ同じように処理されます。（捕捉されなければ）IDLの実行を停止し、行番号を含むエラーメッセージを報告します。また、セッションオブジェクトを通じて、例外のオブジェクト（<i>java.lang.Throwable</i>のサブクラス）を取得する仕組みも用意されています。例外のオブジェクトに接続すると、IDLはこのJavaオブジェクトが提供する任意のメソッドを呼び出せます。例えば、IDLで例外の名前を問い合わせて処理の方法を決めたり、Javaのコードのどこで例外が発生したかを示すスタックトレースを表示したりできます。</p>
+            <p>例外のオブジェクトは、IDLJavaBridgeSessionオブジェクトのGetExceptionメソッドを通じて提供されます。このオブジェクトについて詳しくは、<a href="theidljavabridgesessionobject.html#The_IDL_Java_Bridge_Session_Object">IDLJavaBridgeSessionオブジェクト</a>を参照してください。</p>
+            <h2>捕捉されない例外</h2>
+            <p>Javaの例外が捕捉されないと、IDLは実行を停止し、<i>Exception thrown</i>というエラーメッセージを表示します。例えば、次のプログラムを<i>ExceptIssued.pro</i>として保存し、コンパイルしてIDLで実行したとします。</p>
+            <p class="Code">PRO ExceptIssued</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; This will throw a Java exception</p>
+            <p class="Code_Indented">oJStrBuffer = OBJ_NEW($</p>
+            <p class="Code_Indented" style="text-indent: 20px;">'IDLJavaObject$java_lang_StringBuffer', $</p>
+            <p class="Code_Indented" style="text-indent: 20px;">’java.lang.StringBuffer’, -2)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p>IDLは、次のように出力します。</p>
+            <p class="Code">IDL&gt; ExceptIssued</p>
+            <p class="Code">% Exception thrown</p>
+            <p class="Code">% Execution halted at: EXCEPTISSUED 4 ExceptIssues.pro</p>
+            <p class="Code">%	$MAIN$</p>
+            <p>その後、IDLのコマンドラインから、セッションオブジェクトを使って問題のデバッグに役立てることができます。</p>
+            <p class="Code">IDL&gt; oJSession = OBJ_NEW('IDLJavaObject$IDLJAVABRIDGESESSION')</p>
+            <p class="Code">IDL&gt; oJExc = oJSession-&gt;GetException()</p>
+            <p class="Code">IDL&gt; oJExc-&gt;PrintStackTrace</p>
+            <p class="Code">% java.lang.NegativeArraySizeException:</p>
+            <p class="Code">%	at java.lang.StringBuffer.&lt;init&gt;(StringBuffer.java:116)</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同様の例は、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにある<i>exception.pro</i>ファイルにもあります。<i>exception.pro</i>の例は、showexcept.proファイルにあるユーティリティルーチンの使い方を示しています。このshowexceptユーティリティルーチンは、Javaの例外が発生したときに一貫したエラーメッセージを出すために再利用できます。<i>showexcept.pro</i>ファイルも、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにあります。IDLのコマンドプロンプトで<i>exception</i>と入力して例のプロシージャを実行するか、<i>.EDIT exception.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <h2>捕捉される例外</h2>
+            <p>Javaの例外は、IDLのエラーと同じように捕捉できます。使っているJavaのクラスのドキュメントを参照して、想定される例外をIDLが捕捉するようにしてください。例えば、次のようにします。</p>
+            <p class="Code">PRO ExceptCaught</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code_Indented">; Grab the special IDLJavaBridgeSession object</p>
+            <p class="Code_Indented">oJBridgeSession = OBJ_NEW('IDLJavaObject$IDLJAVABRIDGESESSION')</p>
+            <p class="Code_Indented">bufferSize = -2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Our Java constructor might throw an exception, so let’s catch it</p>
+            <p class="Code_Indented">CATCH, error_status</p>
+            <p class="Code_Indented">IF (error_status NE 0) THEN BEGIN</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; Use session object to get our Exception</p>
+            <p class="Code_Indented" style="text-indent: 20px;">oJExc = oJBridgeSession-&gt;GetException()</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; should be of type</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; IDLJAVAOBJECT$JAVA_LANG_NEGATIVEARRAYSIZEEXCEPTION</p>
+            <p class="Code_Indented" style="text-indent: 20px;">HELP, oJExc</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; Now we can access the members java.lang.Throwable</p>
+            <p class="Code_Indented" style="text-indent: 20px;">PRINT, 'Exception thrown:', oJExc-&gt;ToString()</p>
+            <p class="Code_Indented" style="text-indent: 20px;">oJExc-&gt;PrintStackTrace</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; Cleanup</p>
+            <p class="Code_Indented" style="text-indent: 20px;">OBJ_DESTROY, oJExc</p>
+            <p class="Code_Indented" style="text-indent: 20px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 20px;">; Increase the buffer size to avoid the exception.</p>
+            <p class="Code_Indented" style="text-indent: 20px;">bufferSize = bufferSize + 100</p>
+            <p class="Code_Indented">ENDIF</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; This throws a Java exception the 1st time, but pass the 2nd time.</p>
+            <p class="Code_Indented">oJStrBuffer = OBJ_NEW('IDLJavaObject$java_lang_StringBuffer', $</p>
+            <p class="Code_Indented" style="text-indent: 20px;">'java.lang.StringBuffer', bufferSize)</p>
+            <p class="Code_Indented" style="text-indent: 0px;">&nbsp;</p>
+            <p class="Code_Indented" style="text-indent: 0px;">OBJ_DESTROY, oJStrBuffer</p>
+            <p class="Code_Indented" style="text-indent: 0px;">OBJ_DESTROY, oJBridgeSession</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code">END</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>同様の例は、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにある<i>exception.pro</i>ファイルにもあります。<i>exception.pro</i>の例は、<i>showexcept.pro</i>ファイルにあるユーティリティルーチンの使い方を示しています。このshowexceptユーティリティルーチンは、Javaの例外が発生したときに一貫したエラーメッセージを出すために再利用できます。<i>showexcept.pro</i>ファイルも、IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにあります。IDLのコマンドプロンプトで<i>showexcept</i>と入力して例のプロシージャを実行するか、<i>.EDIT showexcept.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/JavaExceptions.html">https://www.nv5geospatialsoftware.com/docs/JavaExceptions.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/JavaExceptions.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

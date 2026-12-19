@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL-Javaオブジェクトのプロパティの管理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ImportToIDL - Java Objects/ManagingIDL-JavaObjectProperties.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ManagingIDL-JavaObjectProperties.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Managing_IDL-Java_Object_Properties"></a>IDL-Javaオブジェクトのプロパティの管理</h1>
+            <p>プロパティの名前と引数も、IDLのJavaのサブシステムに渡され、JavaのリフレクションAPIと組み合わせて、基になるオブジェクトのpublicのデータメンバを作成したり、それにアクセスしたりするために使われます。これらのpublicのデータメンバ（IDLではプロパティと呼ばれます）は、GetPropertyメソッドとSetPropertyメソッドの引数で識別します。詳しくは、<a href="#Getting_and_Setting_Properties">プロパティの取得と設定</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>アクセスできるのは、publicのデータメンバだけです。</p>
+            <p>IDLとJavaでは大文字と小文字の区別の扱いに互換性がなく、またJavaが特定のデータタイプを昇格させる場合があるので、Javaブリッジは、アルゴリズムを使って、IDLのプロパティ名を対応するJavaオブジェクトのデータメンバと照合します。</p>
+            <p>アルゴリズムが始まる前に、IDLは、大文字と小文字を区別しない&lt;PROPERTYNAME&gt;と、Javaオブジェクトへの参照を提供します。Javaブリッジは、指定されたオブジェクトとその親クラスについて、静的メンバを含むすべてのpublicのデータメンバの一覧を取得します。このアルゴリズムは、次の手順を実行します。</p>
+            <ol>
+                <li value="1">IDLの&lt;PROPERTYNAME&gt;に（大文字と小文字の違いを除いて）一致するデータメンバの名前がJavaのクラスに1つある場合は、そのJavaのデータメンバを使います。この時点では、データタイプはまだ考慮されず、このアルゴリズムはデータメンバの名前だけを照合します。</li>
+                <li value="2">大文字と小文字だけが異なるメンバの名前がJavaのクラスに複数ある場合は、IDLの&lt;PROPERTYNAME&gt;に完全に一致する（つまり、すべて大文字の）データメンバの名前が呼び出されます。それ以外の場合、IDL-Javaブリッジは、そのクラスには&lt;PROPERTYNAME&gt;という名前のデータメンバがないというエラーを出します。</li>
+                <li value="3">SetPropertyメソッドでプロパティを設定するときは、昇格のアルゴリズムによって、指定したIDLのパラメータとJavaのデータのパラメータができるだけ近くなるように照合されます。IDLの値をデータメンバと同じ型に昇格できる場合は、そのデータメンバが使われます。それ以外の場合は、エラーが出ます。</li>
+                <p>GetPropertyメソッドでプロパティを取得するときは、この手順は省略され、値がIDLに返されます。</p>
+            </ol>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLのディストリビューションの<i>resource/bridges/import/java/examples</i>ディレクトリにある<i>allprops.pro</i>ファイルと<i>publicmembers.pro</i>ファイルで、指定したJavaのクラスに関連付けられたデータメンバの情報を得られます。IDLのコマンドプロンプトで<i>allprops</i>や<i>publicmembers</i>と入力して例のプロシージャを実行するか、<i>.EDIT allprops.pro</i>や<i>.EDIT publicmembers.pro</i>と入力してIDLエディタのウィンドウでファイルを表示します。</p>
+            <h2><a name="Getting_and_Setting_Properties"></a>プロパティの取得と設定</h2>
+            <p>IDL-Javaブリッジは、IDLの標準のプロパティのインターフェイスに従って、Javaのオブジェクトとクラスのデータメンバへのアクセスをサポートしています。</p>
+            <p>Javaオブジェクトからプロパティの値を取得するには、次の構文を使います。</p>
+            <p class="Code">ObjRef-&gt;GetProperty, PROPERTY=variable</p>
+            <p>ここで、<i>ObjRef</i>はJavaオブジェクトをカプセル化したIDLjavaObjectのインスタンス、PROPERTYはJavaオブジェクトのデータメンバ（プロパティ）の名前、variableは取得したプロパティの値を格納するIDLの変数の名前です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>戻り値がある場合は、関数の構文（つまり「result = ObjRef-&gt;GetProperty([PROPERTY])」）を使います。</p>
+            <p>1つのステートメントで複数のプロパティの値を取得するには、PROPERTY=<i>variable</i>の組をコンマで区切って複数指定します。</p>
+            <p>Javaオブジェクトのプロパティの値を設定するには、次の構文を使います。</p>
+            <p class="Code">ObjRef-&gt;SetProperty, Property=value</p>
+            <p>ここで、<i>ObjRef</i>はJavaオブジェクトをカプセル化したIDLjavaObjectのインスタンス、PROPERTYはJavaオブジェクトのデータメンバの名前、valueは設定するプロパティの値です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>戻り値がある場合は、関数の構文（つまり「result = ObjRef-&gt;SetProperty([Property, value])」）を使います。</p>
+            <p>1つのステートメントで複数のプロパティの値を設定するには、PROPERTY=<i>value</i>の組をコンマで区切って複数指定します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>指定するPROPERTYは、データメンバの名前に直接対応している必要があります。どちらのプロパティのルーチンに渡した名前も、完全修飾のJavaのプロパティ名と見なされます。そのため、IDLが提供するプロパティ名の省略の機能は、IDLのJavaベースのオブジェクトでは使えません。</p>
+            <p><i>variable</i>や<i>value</i>の部分は、IDLのプリミティブ型、IDLJavaObjectのインスタンス、IDLのプリミティブ型の配列のいずれかです。詳しくは、<a href="idl-javabridgedatatypemapping.html#IDL-Java_Bridge_Data_Type_Mapping">IDL-Javaブリッジのデータタイプの対応</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ほかのJavaベースのオブジェクトを除き、プロパティの呼び出しのパラメータとして、複合型（構造体、ポインタなど）はサポートされていません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ManagingIDL-JavaObjectProperties.html">https://www.nv5geospatialsoftware.com/docs/ManagingIDL-JavaObjectProperties.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ManagingIDL-JavaObjectProperties.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

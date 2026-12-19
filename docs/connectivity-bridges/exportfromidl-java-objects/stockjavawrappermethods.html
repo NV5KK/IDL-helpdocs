@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javaラッパの標準メソッド | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - Java Objects/StockJavaWrapperMethods.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/StockJavaWrapperMethods.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Stock_Java_Wrapper_Methods"></a>Javaラッパの標準メソッド</h1>
+            <p>この節では、エクスポートブリッジアシスタントが作成するJavaラッパオブジェクトの標準メソッドについて説明します。</p>
+            <ul>
+                <li><a href="#abort">abort</a></li>
+                <li><a href="#createObject">createObject</a></li>
+                <li><a href="#destroyObject">destroyObject</a></li>
+                <li><a href="#executeString">executeString</a></li>
+                <li><a href="#getIDLObjectClassName">getIDLObjectClassName</a></li>
+                <li><a href="#getIDLObjectVariableName">getIDLObjectVariableName</a></li>
+                <li><a href="#getIDLVariable">getIDLVariable</a></li>
+                <li><a href="#getProcessName">getProcessName</a></li>
+                <li><a href="#isObjectCreated">isObjectCreated</a></li>
+                <li><a href="#setIDLVariable">setIDLVariable</a></li>
+                <li><a href="#setProcessName">setProcessName</a></li>
+            </ul>
+            <p>Javaのコネクタオブジェクトと独自のJavaラッパオブジェクトには、ラップしたIDLオブジェクトで定義されたメソッドのほかに、必ずこれらのメソッドがあります。</p>
+            <h2><a name="abort"></a>abort</h2>
+            <p>abortメソッドは、基になるIDLオブジェクトを含むIDLのプロセスに、現在の処理を中止するよう要求します。このメソッドは、あるIDLのメソッドの呼び出しが非常に長い時間ビジー状態になる場合（非常に時間のかかる画像処理のコマンドなど）に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この要求はあくまで要求なので、IDLが実際に停止するまでに長い時間がかかったり、現在の処理を最後まで完了したりする場合もあります。このような待ち時間は、IDLのインタープリタによるものです。</p>
+            <p>実行中のメソッドは性質上ブロックされているので、クライアントがabortを呼び出せるのは、現在実行中のスレッドとは別のスレッドからだけであることに注意してください。呼び出し側は、別のラッパオブジェクトの実行の呼び出しによって行われているIDLの処理を中止することはできません。クライアントが現在のIDLの処理を中止できるのは、そのラッパオブジェクトが基になるIDLのプロセスの現在の所有者である場合だけです。中止に関するエラーの戻りコードについて詳しくは、<a href="errorhandling.html#Error_Handling">Javaのエラー処理</a>を参照してください。</p>
+            <h3>構文</h3>
+            <p class="indent">public void abort()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="createObject"></a>createObject</h2>
+            <p>createObjectメソッドは、実際の基になるIDLオブジェクトを作成します。argc、argv、argpalの各引数は、基になるIDLオブジェクトのInitメソッドにパラメータを渡すために使います。Initメソッドにパラメータがない場合、呼び出し側はargc、argv、argpalをそれぞれ0、null、nullに設定します。initializer引数は、IDLのプロセスの初期化パラメータ（特に、IDLのライセンスモード）を指定するために使います。</p>
+            <p>createObjectメソッドは、次のことを行います。</p>
+            <ol>
+                <li value="1">IDLオブジェクトのInitメソッドを呼び出します。</li>
+                <li value="2">スーパークラスのinitListenersメソッド（JIDLCanvas::initListenersまたはJIDLObject::initListeners）を呼び出して、イベントハンドラを初期化します。</li>
+            </ol>
+            <p>initListenersメソッドにはデフォルトの動作があり、描画可能なオブジェクトと描画可能でないオブジェクトとで異なります（詳しくは、<a href="eventhandling.html#Event_Handling">Javaのイベント処理</a>を参照してください）。デフォルトの動作が望ましくない場合は、リスナの初期化を変更するサブクラスで、initListenersメソッドをオーバーライドできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>イベントのリスナの登録や登録の解除は、initListenersメソッドの中か、createObjectメソッドの「後」で行う必要があります。</p>
+            <h3>構文</h3>
+            <p class="indent">public void createObject( )</p>
+            <p class="indent">public void createObject(int argc, Object[] argv, int[] argpal)</p>
+            <p class="indent">public void createObject(int argc, Object[] argv, int[] argpal, JIDLProcessInitializer initializer)</p>
+            <p class="indent">public void createObject(JIDLProcessInitializer initializer)</p>
+            <h3>引数</h3>
+            <p>argc</p>
+            <p class="indent">Initに渡すパラメータの数。</p>
+            <p>argv</p>
+            <p class="indent">IDLに渡すオブジェクトの配列。この配列の長さはargcで、JIDLNumber、JIDLObjectI、JIDLString、JIDLArrayのいずれかの型のオブジェクトを含む必要があります。</p>
+            <p>argpal</p>
+            <p class="indent">argcの数のフラグの配列で、配列の型を持つ各argvのパラメータを変換するかどうかを示します。配列でないパラメータの場合、この配列の値は常に0です。</p>
+            <p>initializer</p>
+            <p class="indent">IDLのプロセスの初期化パラメータをカプセル化したJIDLProcessInitializerオブジェクト（プロセスの初期化パラメータを使うと、JavaのプログラマがIDLのプロセスのライセンスモードを制御できます）。</p>
+            <h3>例</h3>
+            <p>ラップするIDLオブジェクトのInitメソッドのシグネチャは、次のとおりです。</p>
+            <p class="Code">PRO IDLexFoo::INIT, rect, filename</p>
+            <p>ここで、<i>rect</i>は4つの整数の配列、<i>filename</i>は文字列です。</p>
+            <p>ラッパオブジェクトのインスタンスを作成し、<i>rect</i>パラメータと<i>filename</i>パラメータを指定してcreateObjectメソッドを呼び出すJavaクライアントのコードの例を、次に示します。</p>
+            <p class="Code">// These are the Java types we want to pass to the ::Init method </p>
+            <p class="Code">int[] rect = {0, 0, 5, 10};</p>
+            <p class="Code">String file = "someFilename.txt";</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">// Wrap the Java types using Export Bridge data types</p>
+            <p class="Code">JIDLArray bRect = new JIDLArray(rect);</p>
+            <p class="Code">JIDLString bFile = new JIDLString(file);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">// Create the wrapper object</p>
+            <p class="Code">MyWrapper wrapper = new MyWrapper();</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">// Set up parameters to pass to createObject</p>
+            <p class="Code">final int ARGC = 2;</p>
+            <p class="Code">Object[] argv = new Object[ARGC];</p>
+            <p class="Code">int[] argp = new int[ARGC];</p>
+            <p class="Code">argv[0] = bRect;</p>
+            <p class="Code">argp[0] = JIDLConst.PARMFLAG_CONST; // "in-only" parameter argv[1] = bFile;</p>
+            <p class="Code">argp[1] = JIDLConst.PARMFLAG_CONST; // "in-only" parameter</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">// Create the underlying IDL object and call</p>
+            <p class="Code">// its ::Init method with parameters and default IDL</p>
+            <p class="Code">// process initialization settings</p>
+            <p class="Code">wrapper.createObject(ARGC, argv, argp);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>パラメータを使う場合と使わない場合のJavaラッパオブジェクトの作成のほかの例については、<a href="../appendices-java-object-creation/sampleidlobject.html#Sample_IDL_Object">JavaのIDLオブジェクトの例</a>を参照してください。</p>
+            <h2><a name="destroyObject"></a>destroyObject</h2>
+            <p>destroyObjectメソッドは、ラッパに関連付けられた基になるIDLオブジェクトを破棄します。破棄するオブジェクトがプロセスの中の最後のオブジェクトである場合は、プロセスも破棄されます。</p>
+            <p>このメソッドは、実際のラッパオブジェクトは破棄しないことに注意してください。ラッパオブジェクトはJavaのオブジェクトなので、Javaの参照カウントとガベージコレクションの仕組みにすべて従います。Javaのコードからラッパオブジェクトへの参照がすべて解放され、JVMがガベージコレクタを呼び出すと、ラッパオブジェクトはメモリから削除される場合があります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトを破棄した後で、そのオブジェクトを作成し直すことはサポートされていません。変数を定義し直してから、オブジェクトを作成し直す必要があります。</p>
+            <h3>構文</h3>
+            <p class="indent">public void destroyObject()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="executeString"></a>executeString</h2>
+            <p>executeStringメソッドは、基になるIDLオブジェクトを含むIDLのプロセスで、指定したコマンドを実行します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">public void executeString(String sCmd)</p>
+            <h3>引数</h3>
+            <p>sCmd</p>
+            <p class="indent">実行するコマンド。</p>
+            <h3>例</h3>
+            <p>1つ目のテキストボックスに入力したIDLのコマンドを実行し、IDLの出力やエラー情報を2つ目のテキストボックスに書き込む例については、<a href="../exportfromidl-connector-objects/idlcommandlinewithjavaconnectorobject.html#IDL_Command_Line_with_Java_Connector_Object">JavaコネクタオブジェクトによるIDLのコマンドライン</a>を参照してください。</p>
+            <h2><a name="getIDLObjectClassName"></a>getIDLObjectClassName</h2>
+            <p>getIDLObjectClassNameメソッドは、基になるIDLオブジェクトのIDLのオブジェクトクラス名を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">public String getIDLObjectClassName()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="getIDLObjectVariableName"></a>getIDLObjectVariableName</h2>
+            <p>基になるIDLオブジェクトがIDLのプロセスで作成されたとき、そのオブジェクトには変数名が割り当てられています。getIDLObjectVariableNameメソッドは、その名前を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">public String getIDLObjectVariableName()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="getIDLVariable"></a>getIDLVariable</h2>
+            <p>getIDLVariableメソッドは、基になるIDLオブジェクトに関連付けられたIDLのプロセスから、名前付き変数を取得します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">public Object getIDLVariable(String sVar)</p>
+            <h3>引数</h3>
+            <p>sVar</p>
+            <p class="indent">取得する名前付き変数。返されるオブジェクトの型は、<a href="../appendices-idl-java-object-api/jidlnumber.html#JIDLNumber">JIDLNumber</a>、<a href="../appendices-idl-java-object-api/jidlstring.html#JIDLString">JIDLString</a>、<a href="../appendices-idl-java-object-api/jidlobjecti.html#JIDLObjectI">JIDLObjectI</a>、<a href="../appendices-idl-java-object-api/jidlarray.html#JIDLArray">JIDLArray</a>のいずれかです。</p>
+            <p class="indent">変数が配列の場合、配列は必ず、IDLの格納順序からJavaの標準の配列の格納順序に変換されます（配列の格納順序の影響について詳しくは、<a href="../appendices-multidimensional-array-storage-and-access/masaoverview.html#Multidimensional_Array_Storage_and_Access_Overview">多次元配列の格納とアクセスの概要</a>を参照してください）。</p>
+            <h3>例</h3>
+            <p>getIDLVariable、setIDLVariable、executeStringの各メソッドを使って配列を操作する例については、<a href="../exportfromidl-connector-objects/datamanipulationwithajavaconnectorobject.html#Data_Manipulation_with_a_Java_Connector_Object">Javaコネクタオブジェクトによるデータの操作</a>を参照してください。</p>
+            <h2><a name="getProcessName"></a>getProcessName</h2>
+            <p>getProcessNameメソッドは、基になるIDLオブジェクトに関連付けられたプロセスの名前を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">public String getProcessName()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="isObjectCreated"></a>isObjectCreated</h2>
+            <p>isObjectCreatedメソッドは、オブジェクトが正常に作成されている場合はTrueを返し、オブジェクトがまだ作成されていない場合やオブジェクトの作成に失敗した場合はFalseを返します。この呼び出しは、マルチスレッドの環境で、オブジェクトのメソッドを呼び出す前にそのオブジェクトが作成されていることを確認するのに便利です。</p>
+            <h3>構文</h3>
+            <p class="indent">public boolean isObjectCreated()</p>
+            <h3>引数</h3>
+            <p class="indent">なし</p>
+            <h2><a name="setIDLVariable"></a>setIDLVariable</h2>
+            <p>setIDLVariableメソッドは、基になるIDLオブジェクトを含むIDLのプロセスで、指定した変数名に指定した値を設定します。型がJIDLArrayの場合は、必ずIDLの格納順序に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">public void setIDLVariable(String sVar, Object value)</p>
+            <h3>引数</h3>
+            <p>sVar</p>
+            <p class="indent">IDLのプロセスでvalueに設定する変数を示す文字列。</p>
+            <p>値</p>
+            <p class="indent">sVarの値。値は、<a href="../appendices-idl-java-object-api/jidlnumber.html#JIDLNumber">JIDLNumber</a>、<a href="../appendices-idl-java-object-api/jidlstring.html#JIDLString">JIDLString</a>、<a href="../appendices-idl-java-object-api/jidlobjecti.html#JIDLObjectI">JIDLObjectI</a>、<a href="../appendices-idl-java-object-api/jidlarray.html#JIDLArray">JIDLArray</a>のいずれかの型のオブジェクトにする必要があります。変数が存在しない場合は作成されます。</p>
+            <h3>例</h3>
+            <p>getIDLVariable、setIDLVariable、executeStringの各メソッドを使って配列を操作する例については、<a href="../exportfromidl-connector-objects/datamanipulationwithajavaconnectorobject.html#Data_Manipulation_with_a_Java_Connector_Object">Javaコネクタオブジェクトによるデータの操作</a>を参照してください。</p>
+            <h2><a name="setProcessName"></a>setProcessName</h2>
+            <p>setProcessNameメソッドは、IDLオブジェクトを含むプロセスの名前を設定します。このメソッドは、createObjectを呼び出す前にだけ呼び出せます。オブジェクトを作成した後はプロセス名を設定し直すことはできず、createObjectの後でこのメソッドを呼び出しても効果はありません。</p>
+            <h3>構文</h3>
+            <p class="indent">public void setProcessName(String sProcess)</p>
+            <h3>引数</h3>
+            <p>sProcess</p>
+            <p class="indent">IDLオブジェクトを含むプロセスの名前を含む文字列。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/StockJavaWrapperMethods.html">https://www.nv5geospatialsoftware.com/docs/StockJavaWrapperMethods.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/StockJavaWrapperMethods.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

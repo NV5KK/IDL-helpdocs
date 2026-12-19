@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一時変数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/TemporaryVariables.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/TemporaryVariables.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>一時変数</h1>
+            <p>前に説明したように、IDLは、一時変数と呼ばれる名前のない変数のプールを管理しています。これらの変数は、インタープリタが式の評価の一時的な結果を保持するのに使い、また、一時的な作業領域が必要なシステムプロシージャや関数の中でも使われます。さらに、システム関数は、操作の結果をインタープリタに返すために一時変数を取得することがよくあります。一時変数には、次の特徴があります。</p>
+            <ul>
+                <li>一時変数は、最初に割り当てたときは、すべて<b>IDL_TYP_UNDEF</b>型です。</li>
+                <li>一時変数には、名前が関連付けられていません。</li>
+                <li>一時変数を借り出したルーチンは、それを返却するか、関数の結果として返す必要があります。一時変数を返した後は、その一時変数に再びアクセスすることはできません。</li>
+                <li>一時変数は、プログラムの実行後にインタープリタが終了しようとするときに回収されるので、一時変数を割り当てて返さないことで、一時変数を失って動的メモリをリークさせることはありません。インタープリタが正常に終了するときに、返されていない一時変数を検出すると、エラーメッセージを出します。このようなエラーメッセージは、システムルーチンの実装の誤りを示しています。ただし、ルーチンが<b>IDL_Message()</b>で<b>IDL_MSG_LONGJMP</b>や<b>IDL_MSG_IO_LONGJMP</b>のエラーを出して終了する場合は、割り当てた一時変数が残っているのは想定どおりで、何も出さずに回収されます。そのため、ルーチンでは、正常に戻るときにだけ一時変数を返せばよく、エラーを出す前に返す必要はありません。<a href="../idlinternals-error-handling/errorhandling.html">エラー処理</a>を参照してください。</li>
+            </ul>
+            <p>インタープリタは、式を評価した結果の値を保持するのに一時変数を使います。このような一時変数はインタープリタのスタックにプッシュされ、そこでほかのルーチンに引数として渡されることがよくあります。例えば、次のIDLのステートメントでは、</p>
+            <p class="Code">PRINT, MAX(FINDGEN(100))</p>
+            <p>インタープリタは次の手順を実行します。</p>
+            <ol>
+                <li value="1">値100の定数の変数をスタックにプッシュします。</li>
+                <li value="2"><a href="../../../ref/findgen.html">FINDGEN</a>システム関数を呼び出し、1つの引数を渡します。</li>
+                <li value="3">FINDGENは、各要素がそのインデックスの値に設定された、100要素のベクトルの一時変数を返します。</li>
+                <li value="4">インタープリタは、<b>FINDGEN</b>の引数（定数100）をスタックから取り除き、結果の一時変数をスタックにプッシュします。</li>
+                <li value="5"><a href="../../../ref/max.html">MAX</a>システム関数が、FINDGENの一時的な結果を1つの引数として呼び出されます。</li>
+                <li value="6"><b>MAX</b>は、引数の中の最大の要素（99）を見つけ、その値を一時的なスカラの変数に入れて、その一時変数を結果として返します。</li>
+                <li value="7">インタープリタは、<b>MAX</b>の引数をスタックから取り除きます。これは<b>FINDGEN</b>の一時的な配列だったので、一時変数のプールに返されます。次に、<b>MAX</b>の結果の一時変数がスタックにプッシュされます。</li>
+                <li value="8"><b>PRINT</b>システムプロシージャが、<b>MAX</b>の一時的なスカラの変数を1つの引数として呼び出されます。PRINTは変数の値を出力して戻ります。</li>
+                <li value="9">インタープリタは、<b>PRINT</b>の引数をスタックから取り除き、一時変数のプールに返します。</li>
+            </ol>
+            <h2>一時変数の取得</h2>
+            <p>一時変数は、<b>IDL_Gettmp()</b>関数で取得します。</p>
+            <p class="Code">IDL_VPTR IDL_Gettmp(void);</p>
+            <p><b>IDL_Gettmp()</b>は引数を必要とせず、一時変数への<b>IDL_VPTR</b>を返します。この変数は、制御がインタープリタに戻る前に、（<b>IDL_Deltmp()</b>を呼び出して）一時変数のプールに返すか、システム関数の値として返す必要があります。そうしないと、エラーが発生します。</p>
+            <p>指定した型と値の一時的なスカラの変数を作成する便利なルーチンとして、<b>IDL_Gettmp()</b>の変種がいくつかあります。いずれの場合も、値を唯一の引数として指定し、結果の型はルーチンの名前で示されます。</p>
+            <p class="Code">IDL_VPTR IDL_GettmpInt(IDL_INT value); </p>
+            <p class="Code">IDL_VPTR IDL_GettmpUInt(IDL_UINT value); </p>
+            <p class="Code">IDL_VPTR IDL_GettmpLong(IDL_LONG value); </p>
+            <p class="Code">IDL_VPTR IDL_GettmpULong(IDL_ULONG value); </p>
+            <p class="Code">IDL_VPTR IDL_GettmpFILEINT(IDL_FILEINT value); </p>
+            <p class="Code">IDL_VPTR IDL_GettmpMEMINT(IDL_MEMINT value);</p>
+            <h2>一時的な配列の作成</h2>
+            <p>一時的な配列の変数は、<b>IDL_MakeTempArray()</b>関数で取得できます。</p>
+            <p class="Code">char *IDL_MakeTempArray(int type, int n_dim, IDL_MEMINT dim[], </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int init, IDL_VPTR *var)</p>
+            <p>ここで、</p>
+            <h3>type</h3>
+            <p>結果の配列のタイプコード。<a href="../idlinternals-types/types.html">タイプ</a>を参照してください。</p>
+            <h3>n_dim</h3>
+            <p>配列の次元数。この値の上限は、定数<b>IDL_MAX_ARRAY_DIM</b>で定義されています。</p>
+            <h3>dim</h3>
+            <p>配列の次元を含む、<b>IDL_MAX_ARRAY_DIM</b>個の要素の配列。配列の次元数は、<b>n_dim</b>引数で指定します。</p>
+            <h3>init</h3>
+            <p>結果の配列に適用する初期化の種類を指定します。</p>
+            <p>init引数は、次のいずれかである必要があります。</p>
+            <ul>
+                <li><b>IDL_ARR_INI_INDEX</b>: 配列の各要素を、そのインデックスの値に設定します。組み込みの<a href="../../../ref/indgen.html">INDGEN</a>系のシステム関数は、この機能を使って実装されています。</li>
+                <li><b>IDL_ARR_INI_NOP</b>: 初期化を行いません。配列のデータ領域には、以前の使用で残された不定の値が入っています。無効な文字列のポインタを参照してIDLがクラッシュする危険があるため、<b>IDL_TYP_STRING</b>のデータは初期化しないままにすべきではないことが、経験から分かっています。そのため、<b>IDL_ARR_INI_NOP</b>を指定した場合も、<b>IDL_TYP_STRING</b>のデータは0にされます。</li>
+                <li><b>IDL_ARR_INI_ZERO</b>: 配列のデータ領域をゼロにします。</li>
+            </ul>
+            <h3>var</h3>
+            <p>結果の一時変数のアドレスを入れる<b>IDL_VPTR</b>のアドレス。</p>
+            <p>配列の<b>IDL_VARIABLE</b>のデータ領域には、その<b>IDL_VPTR</b>から<b>var</b>-&gt;<b>value.arr</b>-&gt;<b>data</b>としてアクセスできます。しかし、配列を作成するほとんどのルーチンはデータ領域にアクセスする必要があるので、<b>IDL_MakeTempArray()</b>はデータ領域のポインタを値として返します。<b>IDL_Gettmp()</b>と同じく、<b>IDL_MakeTempArray()</b>で割り当てた変数は、制御がインタープリタに戻る前に、一時変数のプールに返すか、システム関数の値として返す必要があります。そうしないと、エラーが発生します。</p>
+            <h2>一時的なベクトルの作成</h2>
+            <p><b>IDL_MakeTempArray()</b>を使うと任意の次元数の配列を作成できますが、1次元のベクトルを作成するというよくある場合は、<b>IDL_MakeTempVector()</b>関数を使うとより便利です。</p>
+            <p class="Code">char *IDL_MakeTempVector(int type, IDL_MEMINT dim, int init, IDL_VPTR *var)where:</p>
+            <h3>type, init, var</h3>
+            <p>これらの引数は、<b>IDL_MakeTempArray()</b>のものと同じです。</p>
+            <h3>dim</h3>
+            <p>結果のベクトルの要素の数。</p>
+            <h2>一時的な構造体の作成</h2>
+            <p><b>IDL_MakeTempStruct()</b>を使うと、<b>IDL_MakeStruct()</b>と<b>IDL_ImportArray()</b>で自分が用意したメモリを使ってIDLの構造体の変数を作成するのとほぼ同じように、IDLが割り当てたメモリを使ってIDLの構造体の変数を作成できます。一時的な構造体の変数は、<b>IDL_MakeTempStruct()</b>関数で取得できます。</p>
+            <p class="Code">char *IDL_MakeTempStruct(IDL_StructDefPtr sdef, int n_dim, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IDL_MEMINT dim[], IDL_VPTR *var, int zero)</p>
+            <p>ここで、</p>
+            <h3>sdef</h3>
+            <p>構造体の定義へのポインタ。</p>
+            <h3>n_dim</h3>
+            <p>構造体の次元数。この値の上限は、定数<b>IDL_MAX_ARRAY_DIM</b>で定義されています。</p>
+            <h3>dim</h3>
+            <p>構造体の次元を含む、<b>IDL_MAX_ARRAY_DIM</b>個の要素のCの配列。配列の次元数は、<b>n_dim</b>引数で指定します。</p>
+            <h3>var</h3>
+            <p>結果の一時変数のアドレスを入れる<b>IDL_VPTR</b>のアドレス。</p>
+            <p>配列の<b>IDL_VARIABLE</b>のデータ領域には、その<b>IDL_VPTR</b>から<b>var</b>-&gt;<b>value.arr</b>-&gt;<b>data</b>としてアクセスできます。しかし、配列を作成するほとんどのルーチンはデータ領域にアクセスする必要があるので、<b>IDL_MakeTempStruct()</b>はデータ領域のポインタを値として返します。<b>IDL_Gettmp()</b>と同じく、<b>IDL_MakeTempStruct()</b>で割り当てた変数は、制御がインタープリタに戻る前に、（<b>IDL_Deltmp()</b>を呼び出して）一時変数のプールに返すか、システム関数の値として返す必要があります。そうしないと、エラーが発生します。</p>
+            <h3>zero</h3>
+            <p>結果の変数のデータ領域を0にする場合はTRUEに、そうでない場合はFALSEに設定します。呼び出し元が有効な結果をすぐに変数にコピーするのでない限り、メモリの破損を防ぐために、この引数はTRUEに設定してください。</p>
+            <h2>一時的なベクトルの作成</h2>
+            <p><b>IDL_MakeTempStruct(</b>)を使うと任意の次元数の配列を作成できますが、1次元のベクトルを作成するというよくある場合は、<b>IDL_MakeTempStructVector()</b>関数を使うとより便利です。</p>
+            <p class="Code">char *IDL_MakeTempStructVector(IDL_StructDefPtr sdef, IDL_MEMINT</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dim, IDL_VPTR *var, int zero)</p>
+            <p>ここで、</p>
+            <h3>sdef, var, zero</h3>
+            <p>これらの引数は、<b>IDL_MakeTempStruct()</b>のものと同じです。</p>
+            <h3>dim</h3>
+            <p>結果のベクトルの要素の数。</p>
+            <h2>別の変数をテンプレートとして使う一時変数の作成</h2>
+            <p>すでにアクセスできる変数の形式をまねた一時変数を作成したいことはよくあります。このような一時変数は、要素の数と次元は同じでも、型が異なる場合がよくあります。この節で前に説明した基本の一時変数の作成のルーチンを使ってもできますが、結果のコードは複雑になり、この種のコードは頻繁に出てきます。このような変数を作成する最良の方法は、<b>IDL_VarMakeTempFromTemplate()</b>関数を使うことです。</p>
+            <p><b>IDL_VarMakeTempFromTemplate()</b>は、<b>template_var</b>引数で次元を指定して、目的の型の一時変数を作成します。この一時変数のアドレスは、<b>result_addr</b>引数で指定したアドレスに格納されます。この変数のデータ領域の先頭のアドレスが、関数の値として返されます。</p>
+            <p class="Code">char *IDL_VarMakeTempFromTemplate(IDL_VPTR template_var,int type, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IDL_StructDefPtr sdef, IDL_VPTR *result_addr,int zero);</p>
+            <p>ここで、</p>
+            <h3>template_var</h3>
+            <p>次元を取得するソースの変数。任意の型のスカラまたは配列を指定できます。</p>
+            <h3>type</h3>
+            <p>目的の一時変数のIDLのタイプコード。</p>
+            <h3>sdef</h3>
+            <p>NULL、または構造体の定義へのポインタ。typeが<b>IDL_TYP_STRUCT</b>でない場合、この引数は無視されます。typeが<b>IDL_TYP_STRUCT</b>の場合、<b>sdef</b>は結果の構造体の定義を提供します。sdefに値を指定せずに結果の型に<b>IDL_TYP_STRUCT</b>を指定するとエラーになりますが、1つ例外があります。typeが<b>IDL_TYP_STRUCT</b>で、<b>template_var</b>が<b>IDL_TYP_STRUCT</b>の変数で、<b>sdef</b>がNULLの場合、<b>IDL_VarMakeTempFromTemplate()</b>は<b>template_var</b>の構造体の定義を使います。</p>
+            <h3>result_addr</h3>
+            <p>新しく割り当てた一時変数へのポインタを受け取る<b>IDL_VPTR</b>のアドレス。</p>
+            <h3>zero</h3>
+            <p>結果の変数を0にする場合はTRUE、そうしない場合はFALSE。<b>IDL_TYP_STRING</b>の変数と、文字列を含む構造体の型の変数は、常に0にされます。</p>
+            <h2>一時変数の解放</h2>
+            <p>一時変数を解放するには、<b>IDL_Deltmp()</b>を使います。</p>
+            <p class="Code">void IDL_Deltmp(IDL_VPTR p)</p>
+            <p>ここで、<b>p</b>は、返す一時変数への<b>IDL_VPTR</b>です。<b>IDL_Deltmp()</b>は、一時変数の動的な部分（ある場合）を解放してから、使える一時変数のプールに変数を返します。一時変数を解放した後は、その一時変数に再びアクセスすることはできません。また、<b>IDL_DELTMP</b>という名前のマクロもあります。このマクロは、引数が一時変数であることを確認し、そうであれば<b>IDL_Deltmp()</b>を呼び出して返します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/TemporaryVariables.html">https://www.nv5geospatialsoftware.com/docs/TemporaryVariables.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/TemporaryVariables.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

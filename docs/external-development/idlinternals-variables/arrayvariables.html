@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配列の変数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/ArrayVariables.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ArrayVariables.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>配列の変数</h1>
+            <p>配列の変数では、flagsフィールドの<b>IDL_V_ARR</b>ビットが設定されていて、<b>value.arr</b>フィールドは、<b>IDL_ARRAY</b>構造体で定義される配列のディスクリプタを指します。</p>
+            <p class="Code">typedef IDL_MEMINT IDL_ARRAY_DIM[IDL_MAX_ARRAY_DIM];</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code_Indented">IDL_MEMINT elt_len; </p>
+            <p class="Code_Indented">IDL_MEMINT arr_len; </p>
+            <p class="Code_Indented">IDL_MEMINT n_elts; </p>
+            <p class="Code_Indented">UCHAR *data;</p>
+            <p class="Code_Indented">UCHAR n_dim;</p>
+            <p class="Code_Indented">UCHAR flags; </p>
+            <p class="Code_Indented">short file_unit; </p>
+            <p class="Code_Indented">IDL_ARRAY_DIM dim;</p>
+            <p class="Code">} IDL_ARRAY;</p>
+            <p>配列のディスクリプタのフィールドの意味は、次のとおりです。</p>
+            <h3>elt_len</h3>
+            <p>配列の各要素のバイト（char）単位の長さ。配列のディスクリプタは、配列の要素の型は管理せず、長さだけを管理します。構造体の場合、1つの要素がかなり長くなることがあります。</p>
+            <p>IDLの構造体の場合、この値には、データを必要な境界に正しく揃えるのに必要なパディングも含まれます。あるプラットフォームでは、IDLは、そのプラットフォームのCのコンパイラと同じ方法で構造体を作成します。そのため、構造体のサイズが構造体のフィールドのサイズの合計であるとか、フィールドのオフセットが特定の位置にあるとか、仮定しないでください。</p>
+            <h3>arr_len</h3>
+            <p>配列全体のバイト単位の長さ。この値は（<b>elt_len * n_elts</b>）として計算できますが、頻繁に使われるので、<b>IDL_ARRAY</b>構造体の別のフィールドとして保持されています。</p>
+            <h3>n_elts</h3>
+            <p>配列の要素の数。</p>
+            <h3>data</h3>
+            <p>配列のデータ領域へのポインタ。これは、<b>arr_len</b>バイトの長さの、動的に割り当てたメモリの領域です。このポインタは、操作するデータに合った型のポインタにキャストしてください。例えば、処理する配列の変数が<b>v</b>という名前の<b>IDL_VPTR</b>で指され、<b>IDL_TYP_INT</b>のデータを含む場合は、次のようにします。</p>
+            <p class="Code">IDL_INT *data;	/* Declare a pointer variable */</p>
+            <p class="Code">data = (IDL_INT *) v-&gt;value.arr-&gt;data;</p>
+            <h3>n_dim</h3>
+            <p>配列の次元数。この値の上限は、定数<b>IDL_MAX_ARRAY_DIM</b>で定義されています。</p>
+            <h3>flags</h3>
+            <p>配列の特性を指定するビットマスク。使える値は次のとおりです。</p>
+            <ul>
+                <li><b>IDL_A_FILE</b>: このフラグは、配列が<a href="../../../ref/assoc.html">ASSOC</a>関数で作成されるようなファイルの変数であることを示します。この変数は、変数の構造を指定する配列のブロックを持ちますが、データ領域は持ちません。<b>IDL_ARRAY</b>構造体のdataフィールドには有用な情報が入っていないので、使わないでください。</li>
+                <li><b>IDL_A_PACKED</b>: 配列が<b>IDL_A_FILE</b>の変数で、データタイプが<b>IDL_TYP_STRUCT</b>の場合、この構造体への入出力では、構造体に直接対応付ける（アラインメントの隙間を含む、Cのコンパイラによる構造体のレイアウトを反映する）のではなく、<a href="../../../ref/writeu.html">WRITEU</a>と互換性のある、詰めたデータのレイアウトを使います。</li>
+            </ul>
+            <h3>file_unit</h3>
+            <p>flagsフィールドに<b>IDL_A_FILE</b>ビットが設定されている場合、<b>file_unit</b>には、変数に関連付けられたIDLの論理ユニット番号が入ります。</p>
+            <h3>dim</h3>
+            <p>IDLの変数の次元を含む配列。次元は最大で<b>IDL_MAX_ARRAY_DIM</b>個です。現在の配列の次元数は、<b>n_dim</b>フィールドで示されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ArrayVariables.html">https://www.nv5geospatialsoftware.com/docs/ArrayVariables.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ArrayVariables.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

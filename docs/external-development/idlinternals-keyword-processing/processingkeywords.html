@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キーワードの処理 - IDL_KWProcessByOffset() | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Keyword Processing/ProcessingKeywords.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ProcessingKeywords.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>キーワードの処理 - IDL_KWProcessByOffset()</h1>
+            <p><b>IDL_KWProcessByOffset()</b>関数は、キーワードを処理するのに使います。<b>IDL_KWProcessByOffset()</b>は、呼び出し元のシステムルーチンに代わって、次の操作を行います。</p>
+            <ul>
+                <li>ルーチンに渡されたキーワードが、すべてそのルーチンで許されているものであることを確認します。</li>
+                <li>各キーワードに必要な型の確認と変換を行います。</li>
+                <li>argvの中でキーワード引数の間に散らばっている位置引数（キーワードでない引数）を見つけ、順に<b>plain_args</b>配列にコピーします。</li>
+                <li><b>plain_args</b>にコピーした通常の引数の数を返します。</li>
+            </ul>
+            <p><b>IDL_KWProcessByOffset()</b>の形式は、次のとおりです。</p>
+            <p class="Code">int IDL_KWProcessByOffset(int argc, IDL_VPTR *argv, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *argk, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_KW_PAR *kw_list,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_VPTR plain_args[], </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;int mask,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;void * base)</p>
+            <p>ここで、</p>
+            <h3>argc</h3>
+            <p>呼び出し元に渡された引数の数。これは、すべてのシステムルーチンの最初のパラメータです。</p>
+            <h3>argv</h3>
+            <p>呼び出し元に渡された、引数への<b>IDL_VPTR</b>の配列。これは、すべてのシステムルーチンの2番目のパラメータです。</p>
+            <h3>argk</h3>
+            <p>呼び出し元に渡されたキーワードのリストへのポインタ。これは、キーワード引数を受け付けるすべてのシステムルーチンの3番目のパラメータです。</p>
+            <h3>kw_list</h3>
+            <p>このルーチンで受け付けるキーワードを指定する、<b>IDL_KW_PAR</b>構造体の配列（<a href="overviewidlkeywordprocessing.html">IDLのキーワードの処理の概要</a>を参照）。この配列の終わりは、最後の構造体のkeywordフィールドをNULL（(char *) 0）に設定して示します。</p>
+            <h3>plain_args</h3>
+            <p>NULL、または位置引数の<b>IDL_VPTR</b>をコピーする<b>IDL_VPTR</b>の配列。この配列には、<b>IDL_SYSFUN_DEF2</b>で定義した位置引数の最大数を保持できるだけの要素が必要です。<a href="../adding-system-routines/registerroutines.html">ルーチンの登録</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><b>IDL_KWProcessByOffset()</b>は、通常の引数を入力のargv引数の先頭に並べ替えます。そのため、plain_argsは不要なことが多く、NULLに設定できます。</p>
+            <h3>mask</h3>
+            <p>有効化のマスク。この変数と、<b>kw_list</b>で指定した配列の各<b>IDL_KW_PAR</b>構造体のmaskフィールドのANDを取ります。結果が0以外であれば、そのキーワードは、呼び出されたシステムルーチンの有効なキーワードとして受け付けられます。結果が0の場合、キーワードは無視されます。</p>
+            <h3>base</h3>
+            <p>ユーザが用意した<b>KW_RESULT</b>構造体のアドレス。この構造体の名前はkwにする必要があります。</p>
+            <h2><a name="Speeding"></a>キーワードの処理の高速化</h2>
+            <p>上で述べたように、<b>IDL_KWProcessByOffset()</b>の<b>kw_list</b>引数は、<b>IDL_KW_PAR</b>構造体のnull終端のリストです。キーワードの配列の各項目を走査し、必要なフィールド（specifiedのフィールドと、<b>IDL_KW_ZERO</b>が設定されたvalueのフィールド）を0にするのに必要な時間は、特にキーワードの配列の要素が数個（例えば5～10個）を超えると、無視できなくなることがあります。</p>
+            <p>高速化するには、キーワードの配列の最初の要素として<b>IDL_KW_FAST_SCAN</b>を指定します。<b>IDL_KW_FAST_SCAN</b>がキーワードの配列の最初の要素の場合、キーワードの配列は、最初に使われたときに、<b>IDL_KWProcessByOffset()</b>によってより効率的な形式にコンパイルされます。その後の呼び出しではこの効率的な形式が使われ、キーワードの処理が大幅に速くなります。<b>IDL_KW_FAST_SCAN</b>の使用は任意で、小さなリストでは使う価値はありません。しかし、長いリストでは、速度の向上が目に見えて分かります。例えば、次のリストは高速走査を使っていません。</p>
+            <p class="Code">static IDL_KW_PAR	kw_pars[] = {</p>
+            <p class="Code_Indented">{ "DOUBLE", IDL_TYP_DOUBLE, 1, 0, </p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(d_there), IDL_KW_OFFSETOF(d) },</p>
+            <p class="Code_Indented">{ "FLOAT", IDL_TYP_FLOAT, 1,IDL_KW_ZERO,0,</p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(f) },</p>
+            <p class="Code_Indented">{ NULL }</p>
+            <p class="Code">};</p>
+            <p>高速走査を使うには、次のように書きます。</p>
+            <p class="Code">static IDL_KW_PAR	kw_pars[] = { IDL_KW_FAST_SCAN,</p>
+            <p class="Code">{ "DOUBLE", IDL_TYP_DOUBLE, 1, 0, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(d_there), IDL_KW_OFFSETOF(d) },</p>
+            <p class="Code">{"FLOAT", IDL_TYP_FLOAT, 1, IDL_KW_ZERO, 0,<br> &nbsp;&nbsp;IDL_KW_OFFSETOF(f) },</p>
+            <p class="Code">{ NULL }</p>
+            <p class="Code">};</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ProcessingKeywords.html">https://www.nv5geospatialsoftware.com/docs/ProcessingKeywords.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ProcessingKeywords.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

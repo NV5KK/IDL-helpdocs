@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造体の変数 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/StructureVariables.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/StructureVariables.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>構造体の変数</h1>
+            <p>構造体の変数のタイプコードは<b>IDL_TYP_STRUCT</b>です。また、flagsフィールドに<b>IDL_V_STRUCT</b>ビットが設定されています。このような変数の<b>value.s</b>フィールドには、<b>IDL_SREF</b>構造体で定義される構造体のディスクリプタが入ります。</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code_Indented">IDL_ARRAY *arr;	/* ^ to IDL_ARRAY containing data */</p>
+            <p class="Code_Indented">void *sdef;	/* ^ to structure definition */</p>
+            <p class="Code">} IDL_SREF;</p>
+            <p><b>arr</b>フィールドは、<a href="arrayvariables.html">配列の変数</a>で説明した配列のブロックを指します。（<a href="idlvariablestructure.html">IDL_VARIABLE構造体</a>で説明した）<b>IDL_ALLTYPES</b>共用体の定義では、<b>arr</b>フィールドは<b>IDL_ARRAY</b>へのポインタであるのに対して、<b>s</b>フィールドは<b>IDL_SREF</b>、つまり最初のメンバとして<b>IDL_ARRAY</b>へのポインタを含む構造体であることに注意してください。</p>
+            <p>結果の定義は、次のようになります。</p>
+            <p class="Code">union {</p>
+            <p class="Code_Indented">IDL_ARRAY arr;</p>
+            <p class="Code_Indented">struct { </p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;IDL_ARRAY arr; </p>
+            <p class="Code_Indented">&nbsp;&nbsp;&nbsp;void *sdef;</p>
+            <p class="Code_Indented">} s;</p>
+            <p class="Code">} value;</p>
+            <p>Cが構造体と共用体のフィールドを配置する方法により、<b>value.arr</b>は、value共用体の中で<b>value.s.arr</b>と同じオフセットとサイズを持ちます。そのため、構造体の変数の配列のブロックに、より正しい<b>var</b>-&gt;<b>value.s.arr</b>ではなく、<b>var</b>-&gt;<b>value.arr</b>としてアクセスすることもできます。この省略形は使わないでください。厳密には正しい使い方ではなく、また、<b>ALLTYPES</b>共用体のメモリのレイアウトが変わるような方法で<b>IDL_SREF</b>の定義を変更する権利を当社が留保しているためです。</p>
+            <h2>構造体の作成</h2>
+            <p>実際の構造体の定義には、<b>sdef</b>フィールドを通じてアクセスします。このフィールドは、不透明なIDLの構造体の定義へのポインタです。構造体の定義の実装は公開されていませんが、<b>IDL_MakeStruct()</b>関数を使って、構造体の名前とタグのリストから作成できます。</p>
+            <p class="Code">void *IDL_MakeStruct(char *name, IDL_STRUCT_TAG_DEF *tags)</p>
+            <h3>name</h3>
+            <p>構造体の定義の名前。名前なし構造体の場合はNULL。</p>
+            <h3>tags</h3>
+            <p>タグごとに1つの、<b>IDL_STRUCT_TAG_DEF</b>の要素の配列。この関数の結果は、<a href="createarrayfromexistingdata.html">既存のデータからの配列の作成</a>で説明している<b>IDL_ImportArray()</b>や<b>IDL_ImportNamedArray()</b>に渡せます。</p>
+            <p><b>IDL_STRUCT_TAG_DEF</b>は、次のように定義されています。</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code_Indented">char *name; </p>
+            <p class="Code_Indented">IDL_MEMINT *dims; </p>
+            <p class="Code_Indented">void *type;</p>
+            <p class="Code_Indented">UCHAR flags;</p>
+            <p class="Code">} IDL_STRUCT_TAG_DEF;</p>
+            <h3>name</h3>
+            <p>null終端の、大文字のタグの名前。</p>
+            <h3>dims</h3>
+            <p>構造体の次元の情報を含む配列。この配列の最初の要素は次元の数です。その後の要素には、各次元のサイズが入ります。</p>
+            <h3>type</h3>
+            <p>別の構造体の定義へのポインタ、またはvoidにキャストした単純なIDLのタイプコード（例えば、(<b>void *</b>) <b>IDL_TYP_BYTE</b>）。</p>
+            <h3>flags</h3>
+            <p>タグの追加の特性を指定するビットマスク。使える値は次のとおりです。</p>
+            <ul>
+                <li><b>IDL_STD_INHERIT</b>: typeは<b>IDL_TYP_STRUCT</b>である必要があります。このフラグは、通常のようにサブ構造体にするのではなく、構造体を継承する（インラインにする）ことを示します。</li>
+            </ul>
+            <p>次の例は、名前なし構造体を定義する方法を示しています。IDLの言語での定義が次のような構造体を作成したいとします。</p>
+            <p class="Code">{TAG1: 0L, TAG2: FLTARR(2,3,4), TAG3: STRARR(10)}</p>
+            <p>この構造体は、<b>IDL_MakeStruct()</b>を使って次のように作成できます。</p>
+            <p class="Code">static IDL_MEMINT one = 1;</p>
+            <p class="Code">static IDL_MEMINT tag2_dims[] = { 3, 2, 3, 4}; </p>
+            <p class="Code">static IDL_MEMINT tag3_dims[] = { 1, 10 }; </p>
+            <p class="Code">static IDL_STRUCT_TAG_DEF s_tags[] = {</p>
+            <p class="Code_Indented">{ "TAG1", 0, (void *) IDL_TYP_LONG},</p>
+            <p class="Code_Indented">{ "TAG2", tag2_dims, (void *) IDL_TYP_FLOAT},</p>
+            <p class="Code_Indented">{ "TAG3", tag3_dims, (void *) IDL_TYP_STRING},</p>
+            <p class="Code_Indented">{ 0 }</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">typedef struct data_struct { </p>
+            <p class="Code_Indented">IDL_LONG tag1_data;</p>
+            <p class="Code_Indented">float tag2_data [4] [3] [2]; IDL_STRING tag_3_data [10];</p>
+            <p class="Code_Indented">} DATA_STRUCT;</p>
+            <p class="Code">static DATA_STRUCT s_data;</p>
+            <p class="Code">void *s; </p>
+            <p class="Code">IDL_VPTR v;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Create the structure definition */</p>
+            <p class="Code">s = IDL_MakeStruct(0, s_tags);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Import the data area s_data into an IDL structure, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;note that no data are moved. */</p>
+            <p class="Code">v = IDL_ImportArray(1, &amp;one, IDL_TYP_STRUCT, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;(UCHAR *) &amp;s_data, 0, s);</p>
+            <h2>構造体のタグへのアクセス</h2>
+            <p>不透明なIDLの構造体の定義があれば、指定したタグについて、データのオフセットと、そのサイズと形式（スカラ、配列など）の記述を調べられます。<b>IDL_StructTagInfoByName()</b>は、タグの名前を指定すると、この情報を返します。<b>IDL_StructTagInfoByIndex()</b>は、タグの数値のインデックスを指定すると、同じことを行います。この2つは本質的に同じルーチンですが、<b>IDL_StructTagInfoByIndex()</b>のほうがやや効率的です。</p>
+            <p class="Code">IDL_MEMINT IDL_StructTagInfoByName(IDL_StructDefPtr sdef,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *name, int msg_action, IDL_VPTR *var)</p>
+            <p class="Code">IDL_MEMINT IDL_StructTagInfoByIndex(IDL_StructDefPtr sdef,</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;int index,int msg_action, IDL_VPTR *var)</p>
+            <p>ここで、</p>
+            <h3>sdef</h3>
+            <p>オフセットが必要な構造体の定義。</p>
+            <h3>name (IDL_StructTagInfoByName)</h3>
+            <p>情報が必要なタグの名前。</p>
+            <h3>index (IDL_StructTagInfoByIndex)</h3>
+            <p>情報が必要なタグの、0から始まるインデックス。</p>
+            <h3>msg_action</h3>
+            <p>指定したタグが、指定した構造体の定義に見つからない場合に、<b>IDL_Message()</b>にそのまま渡されるパラメータ。</p>
+            <h3>var</h3>
+            <p>NULL、または指定したフィールドの変数の記述へのポインタを入れる<b>IDL_VPTR</b>のアドレス。</p>
+            <p>成功すると、これらの関数はタグのデータのオフセットを返します。エラーの場合、その結果の<b>IDL_Message()</b>の呼び出しが呼び出し元に戻ると、-1が返されます。データのオフセットをこの構造体の型のIDLの変数のデータのポインタに加えると、そのタグの実際のデータへのポインタが得られます。</p>
+            <p>タグが正常に見つかり、var引数がNULLでない場合、それが指す<b>IDL_VPTR</b>には、タグの型と構成を記述する<b>IDL_VARIABLE</b>構造体へのポインタが入ります。この<b>IDL_VARIABLE</b>には、実際のデータ（配列のタグの場合は、有効なデータのポインタ）は含まれないことを理解しておくことが重要です。そのため、<b>IDL_VARIABLE</b>の記述のデータの部分は無視してください。</p>
+            <h2>構造体のタグの数の確認</h2>
+            <p><b>IDL_StructNumTags()</b>関数は、構造体の定義にあるタグの数の情報を返します。</p>
+            <p class="Code">int IDL_StructNumTags(IDL_StructDefPtr sdef)</p>
+            <p>ここで、</p>
+            <h3>sdef</h3>
+            <p>オフセットが必要な構造体の定義。</p>
+            <h2>構造体とそのタグの名前の確認</h2>
+            <p><b>IDL_StructTagNameByIndex()</b>関数は、構造体の定義から指定したタグの名前と、オプションで構造体の名前を返します。</p>
+            <p class="Code">char *IDL_StructTagNameByIndex(IDL_StructDefPtr sdef, int index, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;int msg_action, char **struct_name)</p>
+            <p>ここで、</p>
+            <h3>sdef</h3>
+            <p>名前の情報が必要な構造体の定義。</p>
+            <h3>index</h3>
+            <p>構造体の中のタグの、0から始まるインデックス。</p>
+            <h3>msg_action</h3>
+            <p>指定したタグが、指定した構造体の定義に見つからない場合に、<b>IDL_Message()</b>にそのまま渡されるパラメータ。</p>
+            <h3>struct_name</h3>
+            <p>NULL、または構造体の名前へのポインタを入れる文字のポインタ（<b>char *</b>）のアドレス。構造体が名前なしの場合は、文字列「&lt;Anonymous&gt;」が返されます。</p>
+            <p>成功すると、タグの名前へのポインタが返されます。エラーの場合、その結果の<b>IDL_Message()</b>の呼び出しが呼び出し元に戻ると、NULLポインタが返されます。</p>
+            <p>この関数が返す文字列は、すべて読み取り専用と見なし、呼び出し元で変更しないでください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/StructureVariables.html">https://www.nv5geospatialsoftware.com/docs/StructureVariables.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/StructureVariables.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

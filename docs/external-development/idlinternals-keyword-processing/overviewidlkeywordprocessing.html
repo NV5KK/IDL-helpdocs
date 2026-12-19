@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLのキーワードの処理の概要 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Keyword Processing/OverviewIDLKeywordProcessing.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/OverviewIDLKeywordProcessing.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLのキーワードの処理の概要</h1>
+            <p>IDLのキーワードの処理は、相互に関連するデータ構造が関わるため、一見すると分かりにくく思えるかもしれません。しかし、この節で後に示す例のとおり、<a href="kwexamples.html">キーワードの例</a>のような具体的な例を見て理解すれば、関わる概念は比較的単純です。</p>
+            <p>キーワード引数を受け付けるシステムルーチンの骨組みを次に示します。このようなシステムルーチンには、次の要素が必要です。</p>
+            <p class="Code">void keyword_sysrtn_skeleton(int argc, IDL_VPTR *argv, char *argk)</p>
+            <p class="Code">{</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code">IDL_KW_RESULT_FIRST_FIELD; /* Must be first entry in struct */</p>
+            <p class="Code">...	/* Variables specific to your keywords go here */</p>
+            <p class="Code">} KW_RESULT;</p>
+            <p class="Code">static IDL_KW_PAR kw_pars[] = {</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/*</p>
+            <p class="Code">* Keyword definitions for the keywords you accept go here,</p>
+            <p class="Code">* one definition per keyword. The keyword definitions refer</p>
+            <p class="Code">* to fields within the KW_RESULT type defined above.</p>
+            <p class="Code">*/</p>
+            <p class="Code">...</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">{ NULL }	/* List must be NULL terminated */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">};</p>
+            <p class="Code">KW_RESULT kw;	/* Variable which will hold the keyword values */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">(void) IDL_KWProcessByOffset(argc, argv, argk, kw_pars, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;(IDL_VPTR *) 0, 1, &amp;kw);</p>
+            <p class="Code">/* The body of your routine */</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL_KW_FREE;</p>
+            <p class="Code">}</p>
+            <p>IDLのキーワードの処理は、次のデータ構造と手順で構成されます。</p>
+            <ul>
+                <li><a href="idl_kw_par.html">IDL_KW_PAR</a>構造体の、NULLで終わる配列が必要です。この配列の各エントリは、1つのキーワードに必要なキーワードの処理を記述します。</li>
+                <li>キーワードが入力専用の値渡しの配列を表す場合、それを記述する<b>IDL_KW_PAR</b>構造体は、配列に固有の追加の情報を提供する補助の<a href="idl_kw_arr_desc.html">IDL_KW_ARR_DESC_R</a>構造体を指します。</li>
+                <li>システムルーチンでは、KW_RESULTという名前のローカルな型定義と、この型のkwという名前の変数を宣言する必要があります。<b>KW_RESULT</b>型には、上で説明した<b>IDL_KW_PAR</b>構造体と<b>IDL_KW_ARR_DESC_R</b>構造体が記述するキーワードを処理した結果として設定されるすべてのデータフィールドが含まれます。<b>IDL_KW_PAR</b>構造体と<b>IDL_KW_ARR_DESC_R</b>構造体は、KW_RESULT構造体のフィールドを、構造体の先頭からのオフセットで参照します。このオフセットの計算には、<b>IDL_KW_OFFSETOF()</b>マクロを使います。</li>
+                <li>システムルーチンは、<b>IDL_KW_PAR</b>配列のアドレスと<b>KW_RESULT</b>変数（kw）を渡して、IDL_KWProcessByOffset()関数（<a href="processingkeywords.html">キーワードの処理 - IDL_KWProcessByOffset()</a>を参照）を呼び出します。</li>
+                <li><b>IDL_KWProcessByOffset()</b>を呼び出した後は、<b>KW_RESULT</b>構造体（kw）に結果が入っていて、システムルーチンから自由にアクセスできます。</li>
+                <li>システムルーチンは、戻る前に<b>IDL_KW_FREE</b>マクロを呼び出す必要があります。このマクロにより、<b>IDL_KWProcessByOffset()</b>が使った動的メモリが適切に解放されます。</li>
+                <li><b>IDL_MSG_LONGJMP</b>や<b>IDL_MSG_IO_LONGJMP</b>のアクションコードを指定した<b>IDL_Message()</b>でエラーをスローする前に、システムルーチンが<b>IDL_KW_FREE</b>を呼び出す必要はなく、通常は呼び出しません。この場合、IDLのインタープリタは、キーワードの処理で使ったリソースを代わりに解放することを自動的に認識します。</li>
+            </ul>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/OverviewIDLKeywordProcessing.html">https://www.nv5geospatialsoftware.com/docs/OverviewIDLKeywordProcessing.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/OverviewIDLKeywordProcessing.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>既存のデータからの配列の作成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/CreateArrayFromExistingData.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/CreateArrayFromExistingData.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>既存のデータからの配列の作成</h1>
+            <p>IDLにデータの領域を割り当てさせるのではなく、自分が用意したデータを指すIDLの配列の変数を作成できる関数が2つあります。ルーチン<b>IDL_ImportArray()</b>は一時変数を返し、<b>IDL_ImportNamedArray()</b>は、現在の実行スコープの名前付きの変数を返します（必要に応じて新しい変数を作成します）。データは、すでにメモリ上に存在している必要があります。かなり大きくなることもあるデータ領域は、コピーされません。これらの関数は、用意したデータを指す変数と配列のディスクリプタを作成し、結果の変数へのポインタを返します。定義は次のとおりです。</p>
+            <p class="Code">IDL_VPTR IDL_ImportArray(int n_dim, IDL_MEMINT dim[], int type, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UCHAR *data, IDL_ARRAY_FREE_CB free_cb, void *s)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IDL_VPTR IDL_ImportNamedArray(char *name, int n_dim, IDL_MEMINT dim[],</p>
+            <p class="Code"> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;int type, UCHAR *data, IDL_ARRAY_FREE_CB free_cb, void *s)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">typedef void (* IDL_ARRAY_FREE_CB) (UCHAR *);</p>
+            <p>ここで、</p>
+            <h3>name</h3>
+            <p>作成または変更する変数の名前。</p>
+            <h3>n_dim</h3>
+            <p>配列の次元数。</p>
+            <h3>dim</h3>
+            <p>各次元のサイズを含む、<b>IDL_MAX_ARRAY_DIM</b>個の要素の配列。</p>
+            <h3>type</h3>
+            <p>データを表すIDLのタイプコード。「<a href="../idlinternals-types/types.html">タイプ</a>」を参照してください。</p>
+            <h3>data</h3>
+            <p>配列のデータへのポインタ。ユーザが添字を使って配列の要素を明示的に変更しない限り、データは変更されません。</p>
+            <p><b>IDL_ImportArray()</b>が返す一時変数は、式の中ですぐに使えます。その場合、ディスクリプタはすぐに解放されます。また、<b>IDL_VarCopy()</b>を使って、より長く存在する変数に代入することもできます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLが解放するのは、ディスクリプタのために割り当てたメモリだけで、データを含む、自分が用意したメモリは解放しません。後で説明する<b>free_cb</b>引数を使うと、IDLがデータの使用を終えたときに通知を受けられます。</p>
+            <h3>free_cb</h3>
+            <p>NULLでない場合、<b>free_cb</b>は、IDLが配列を解放するときに呼び出される関数へのポインタです。この機能により、呼び出し元は、IDLがデータをもう参照しなくなったときを確実に知ることができます。呼び出される関数で、動的メモリの解放や、共有メモリやマップしたメモリの解放など、必要なクリーンアップを行ってください。呼び出される関数は戻り値を持たず、解放するメモリへのポインタである（<b>uchar *</b>）を引数として受け取る必要があります。</p>
+            <h3>s</h3>
+            <p>変数の型が<b>IDL_TYP_STRUCT</b>の場合、<b>s</b>は、<b>IDL_MakeStruct()</b>が返す不透明な構造体の定義を指します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/CreateArrayFromExistingData.html">https://www.nv5geospatialsoftware.com/docs/CreateArrayFromExistingData.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/CreateArrayFromExistingData.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

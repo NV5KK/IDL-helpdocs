@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キーワードの例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Keyword Processing/KWExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/KWExamples.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>キーワードの例</h1>
+            <p>次のCの関数は、ルーチンのキーワードの処理のコードの書き方を示すためのシステムプロシージャ、KEYWORD_DEMOを実装しています。このプロシージャは、キーワードの値を出力し、READWRITEがあればその値を42に変更して戻ります。説明しやすいように、各行に番号を付けています。これらの番号は、実際のプログラムの一部ではありません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>次のコードは、キーワードの処理を、簡潔で分かりやすい例で示すためのものです。実際のコードでは、42～53行目で使っているprintfの仕組みは使わないでしょう。</p>
+            <p>&nbsp;</p>
+            <p class="Code">/*1*/ void keyword_demo(int argc, IDL_VPTR *argv, char *argk)</p>
+            <p class="Code">/*2*/ {</p>
+            <p class="Code">/*3*/ typedef struct {</p>
+            <p class="Code">/*4*/ IDL_KW_RESULT_FIRST_FIELD; </p>
+            <p class="Code">/*5*/ /* Must be first entry in structure */ IDL_LONG l;</p>
+            <p class="Code">/*6*/ float f;</p>
+            <p class="Code">/*7*/ double d;</p>
+            <p class="Code">/*8*/ int d_there; </p>
+            <p class="Code">/*9*/ IDL_STRING s; </p>
+            <p class="Code">/*10*/ int s_there;</p>
+            <p class="Code">/*11*/ IDL_LONG arr_data[10];</p>
+            <p class="Code">/*12*/ int arr_there; </p>
+            <p class="Code">/*13*/ IDL_MEMINT arr_n; </p>
+            <p class="Code">/*14*/ IDL_VPTR var;</p>
+            <p class="Code">/*15*/ } KW_RESULT;</p>
+            <p class="Code">/*16*/ static IDL_KW_ARR_DESC_R arr_d = { IDL_KW_OFFSETOF(arr_data), </p>
+            <p class="Code">/*17*/ &nbsp;&nbsp;&nbsp;3, 10,IDL_KW_OFFSETOF(arr_n) };</p>
+            <p class="Code">/*18*/ </p>
+            <p class="Code">/*19*/ static IDL_KW_PAR kw_pars[] = { </p>
+            <p class="Code">/*20*/ IDL_KW_FAST_SCAN,</p>
+            <p class="Code">/*21*/ { "ARRAY", IDL_TYP_LONG, 1, IDL_KW_ARRAY, </p>
+            <p class="Code">/*22*/ IDL_KW_OFFSETOF(arr_there), CHARA(arr_d) },</p>
+            <p class="Code">/*23*/ { "DOUBLE", IDL_TYP_DOUBLE, 1, 0,</p>
+            <p class="Code">/*24*/ IDL_KW_OFFSETOF(d_there), IDL_KW_OFFSETOF(d) },</p>
+            <p class="Code">/*25*/ { "FLOAT", IDL_TYP_FLOAT, 1, IDL_KW_ZERO, 0, </p>
+            <p class="Code">/*26*/ &nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(f) },</p>
+            <p class="Code">/*27*/ { "LONG", IDL_TYP_LONG, 1, IDL_KW_ZERO|IDL_KW_VALUE|15, 0, </p>
+            <p class="Code">/*28*/ &nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(l) },</p>
+            <p class="Code">/*29*/ { "READWRITE", IDL_TYP_UNDEF, 1, IDL_KW_OUT|IDL_KW_ZERO,</p>
+            <p class="Code">/*30*/ &nbsp;&nbsp;&nbsp;0, IDL_KW_OFFSETOF(var) },</p>
+            <p class="Code">/*31*/ { "STRING", TYP_STRING, 1, 0, </p>
+            <p class="Code">/*32*/ &nbsp;&nbsp;&nbsp;IDL_KW_OFFSETOF(s_there), IDL_KW_OFFSETOF(s) },</p>
+            <p class="Code">/*33*/ { NULL }</p>
+            <p class="Code">/*34*/ };</p>
+            <p class="Code">/*35*/ </p>
+            <p class="Code">/*36*/ KW_RESULT kw;</p>
+            <p class="Code">/*37*/ int i;</p>
+            <p class="Code">/*38*/ IDL_ALLTYPES newval;</p>
+            <p class="Code">/*39*/ </p>
+            <p class="Code">/*40*/ (void) IDL_KWProcessByOffset(argc, argv, argk, kw_pars, </p>
+            <p class="Code">/*41*/ &nbsp;&nbsp;&nbsp;(IDL_VPTR *) 0, 1, &amp;kw);</p>
+            <p class="Code">/*42*/ printf("LONG: &lt;%spresent&gt;\n", kw.l ? "": "not ");</p>
+            <p class="Code">/*43*/ printf("FLOAT: %f\n", kw.f);</p>
+            <p class="Code">/*44*/ printf("DOUBLE: &lt;%spresent&gt;\n", kw.d_there ? "": "not ");</p>
+            <p class="Code">/*45*/ printf("STRING: %s\n",</p>
+            <p class="Code">/*46*/ &nbsp;&nbsp;&nbsp;kw.s_there ? IDL_STRING_STR(&amp;kw.s) : "&lt;not present&gt;");</p>
+            <p class="Code">/*47*/ printf("ARRAY: ");</p>
+            <p class="Code">/*48*/ if (kw.arr_there)</p>
+            <p class="Code">/*49*/ for (i = 0; i &lt; kw.arr_n; i++) </p>
+            <p class="Code">/*50*/ &nbsp;&nbsp;&nbsp;printf(" %d", kw.arr_data[i]); </p>
+            <p class="Code">/*51*/ else</p>
+            <p class="Code">/*52*/ printf("&lt;not present&gt;");</p>
+            <p class="Code">/*53*/ printf("\n");</p>
+            <p class="Code">/*54*/ </p>
+            <p class="Code">/*55*/ printf("READWRITE: ");</p>
+            <p class="Code">/*56*/ if (kw.var) {</p>
+            <p class="Code">/*57*/ IDL_Print(1, &amp;kw.var, (char *) 0);</p>
+            <p class="Code">/*58*/ newval.l = 42;</p>
+            <p class="Code">/*59*/ IDL_StoreScalar(kw.var, TYP_LONG, &amp;newval);</p>
+            <p class="Code">/*60*/ } else {</p>
+            <p class="Code">/*61*/ printf("&lt;not present&gt;");</p>
+            <p class="Code">/*62*/ }</p>
+            <p class="Code">/*63*/ printf("\n");</p>
+            <p class="Code">/*64*/ </p>
+            <p class="Code">/*65*/ IDL_KW_FREE;</p>
+            <p class="Code">/*66*/ }</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLのコマンドラインから次のように入力して、このルーチンを実行すると、</p>
+            <p class="Code">KEYWORD_DEMO</p>
+            <p>次の出力が得られます。</p>
+            <p class="Code">LONG: &lt;not present&gt; </p>
+            <p class="Code">FLOAT: 0.000000</p>
+            <p class="Code">DOUBLE: &lt;not present&gt; </p>
+            <p class="Code">STRING: &lt;not present&gt; </p>
+            <p class="Code">ARRAY: &lt;not present&gt; </p>
+            <p class="Code">READWRITE: &lt;not present&gt;</p>
+            <p>&nbsp;</p>
+            <p>キーワードを指定して、もう一度コマンドラインから実行すると、</p>
+            <p class="Code">A = 56</p>
+            <p class="Code">KEYWORD_DEMO, /LONG, FLOAT=2, DOUBLE=34,$ </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;STRING="hello", ARRAY=FINDGEN(10), READWRITE=A</p>
+            <p class="Code">PRINT, 'Final Value of A: ', A</p>
+            <p>次の出力が得られます。</p>
+            <p class="Code">LONG: &lt;present&gt; </p>
+            <p class="Code">FLOAT: 2.000000</p>
+            <p class="Code">DOUBLE: &lt;present&gt; </p>
+            <p class="Code">STRING: hello</p>
+            <p class="Code">ARRAY: 0 1 2 3 4 5 6 7 8 9</p>
+            <p class="Code">READWRITE:	&nbsp;&nbsp;&nbsp;56</p>
+            <p class="Code">Final Value of A:	&nbsp;&nbsp;&nbsp;42</p>
+            <p>このプロシージャの、キーワードの処理の点で興味深い機能を、行番号ごとに示します。</p>
+            <p>3-15: キーワードを処理するすべてのシステムルーチンでは、<b>KW_RESULT</b>構造体の型を定義する必要があります。キーワードの処理の出力は、すべてこの構造体のフィールドに格納されます。KW_RESULT構造体の最初のフィールドは、常に<b>IDL_KW_RESULT_FIRST_FIELD</b>である必要があります。残りのフィールドは、19行目から始まる、後のkw_parsで定義するキーワードによって決まります。名前が_thereで終わるフィールドは、<b>IDL_KW_PAR</b>構造体のspecifiedフィールドに使い、int型である必要があります。その他のフィールドの型は、関連する<b>IDL_KW_PAR</b>構造体と<b>IDL_KW_ARR_DESC_R</b>構造体での定義と一致している必要があります。</p>
+            <p>16-17: 21行目で定義しているARRAYキーワードは読み取り専用の配列で、この配列の記述が必要です。dataフィールドは、配列の内容をコピーする<b>KW_RESULT</b>の中の<b>arr_data</b>配列の位置を指定し、n_offsetフィールドは、実際に見つかった要素の数を書き込むarr_nフィールドの位置を指定することに注意してください。どちらも、<b>IDL_KW_OFFSETOF()</b>マクロを使って計算した、<b>KW_RESULT</b>の中のオフセットとして指定しています。許される要素の最小数は3、最大数は10です。</p>
+            <p>19: キーワードの定義の配列の始まり。すべてのキーワードが辞書順（ASCII）に並んでいて、最後にNULLのエントリ（32行目）があることに注意してください。また、39行目の<b>IDL_KWProcessByOffset()</b>のmask引数と同じく、maskフィールドはすべて1に設定されています。つまり、リストのすべてのキーワードが、このルーチンで有効と見なされます。</p>
+            <p>20: このルーチンは、高速なキーワードの処理を要求しています。このオプションについて詳しくは、<a href="processingkeywords.html#Speeding">キーワードの処理の高速化</a>を参照してください。</p>
+            <p>21-22: ARRAYは読み取り専用の配列です。そのため、valueフィールドは、配列の定義を補う<b>IDL_KW_ARR_DESC_R</b>構造体の実際のアドレス（<b>KW_RESULT</b>の中のオフセットではない）です。このプログラムは、ARRAYが指定されたかどうかを明示的に知りたいので、specifiedフィールドに、<b>KW_RESULT</b>の中の<b>arr_there</b>フィールドのオフセットを設定しています。</p>
+            <p>23-24: DOUBLEは、<b>IDL_TYP_DOUBLE</b>のスカラのキーワードです。キーワードがあるかどうかを知るのに、変数<b>kw.d_there</b>を使います。specifiedフィールドとvalueフィールドは、どちらも<b>KW_RESULT</b>の中のオフセットとして指定しています。</p>
+            <p>25: FLOATは、<b>IDL_TYP_FLOAT</b>のスカラのキーワードです。キーワードがあるかどうかの通知を受けるのに<b>IDL_KW_PAR</b>構造体のspecifiedフィールドを使わないので、そのフィールドは0に設定しています。代わりに、<b>IDL_KW_ZERO</b>フラグを使って、変数kw.fが常に0になるようにしています。キーワードがあれば、その値がkw.fに書き込まれ、なければ0のままです。重要なのは、キーワードがない場合と、ユーザが0の値を指定してキーワードがある場合の違いを、ルーチンが区別できないことです。キーワードをオン／オフの切り替えに使う場合など、この区別が問題にならない場合は、この方法を使います。区別が問題になる場合は、上のDOUBLEキーワードで示したように、specifiedフィールドを使います。</p>
+            <p>27-28: LONGは、<b>IDL_TYP_LONG</b>のスカラのキーワードです。<b>IDL_KW_ZERO</b>フラグを設定して、キーワードを解析する前に変数kw.lを0にしています。<b>IDL_KW_VALUE</b>フラグを使うことで、キーワードがあれば、値15（flagsフィールドの下位12ビット）が変数<b>kw.l</b>にORで組み合わされることを示しています。</p>
+            <p>29-30: <b>IDL_KW_OUT</b>フラグは、READWRITEがあれば、ルーチンがその<b>IDL_VPTR</b>を必要とすることを示します。<b>IDL_KW_ZERO</b>も設定されているので、キーワードがない限り、変数kw.varは0になります。ここで<b>IDL_TYP_UNDEF</b>を指定しているのは、<b>IDL_KW_OUT</b>のキーワードには型の変換や処理が適用されないことを示しています。</p>
+            <p>31-32: STRINGキーワードは、スカラの文字列のキーワードを示しています。</p>
+            <p>33: すべての<b>IDL_KW_PAR</b>配列は、NULLのエントリで終わる必要があります。</p>
+            <p>36: キーワードを処理するすべてのシステムルーチンでは、<b>KW_RESULT</b>型のkwという名前の変数を宣言する必要があります。この変数は、Cのスタックベースのローカル変数（Cのautoクラス）にします。</p>
+            <p>38: 59行目で使っている<b>IDL_StoreScalar()</b>関数では、スカラの値を<b>IDL_ALLTYPES</b>構造体で渡す必要があります。</p>
+            <p>40-41: キーワードの処理を行います。最初の3つの引数は、インタープリタがルーチンに渡した引数です。このルーチンは通常の引数を受け付けないものとして登録されているので、plain_args引数はNULLに設定しています。通常の引数はないので、<b>IDL_KWProcessByOffset()</b>の戻り値は捨てています。最後の引数は、結果を書き込む<b>KW_RESULT</b>の変数（kw）のアドレスです。</p>
+            <p>42: <b>kw.l</b>変数は、LONGがなければ0、あれば1になります。</p>
+            <p>43: <b>kw.f</b>変数には常に何らかの使える値が入りますが、0の場合は、キーワードが実際に指定されたかどうかを知る方法はありません。</p>
+            <p>45-46: これらのキーワードは、<b>IDL_KW_PAR</b>構造体のspecifiedフィールドの変数を使って、指定されたかどうかを判断します。<b>IDL_STRING_STR</b>マクロの使い方は、「<a href="../idlinternals-string-processing/stringprocessing.html">文字列の処理</a>」で説明しています。</p>
+            <p>48-54: ARRAYキーワードへのアクセスは簡単です。<b>kw.arr_there</b>変数はキーワードがあるかどうかを示し、<b>kw.arr_n</b>は要素の数を示します。</p>
+            <p>55-63: READWRITEキーワードには引数の<b>IDL_VPTR</b>を通じてアクセスするので、<b>IDL_Print()</b>関数を使って値を出力します。これは、IDLを実行しているときにユーザレベルのPRINTプロシージャを使うのと同じ効果があります。その後、<b>IDL_StoreScalar()</b>を使って値を42に変更します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この仕組みを使っているのは、簡単な例を作るためです。自分のコードでは、この種の出力（printfやIDL_Print()）の使用は避けたほうがよいでしょう。</p>
+            <p>65: <b>IDL_KWProcessByOffset()</b>を呼び出すルーチンから正常に抜ける前には、必ず<b>IDL_KW_FREE</b>を呼び出す必要があります。このマクロは、キーワードの処理で割り当てた動的なリソースを解放します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/KWExamples.html">https://www.nv5geospatialsoftware.com/docs/KWExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/KWExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

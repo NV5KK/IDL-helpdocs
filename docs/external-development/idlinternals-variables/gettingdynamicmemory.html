@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動的メモリの取得 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/GettingDynamicMemory.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/GettingDynamicMemory.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>動的メモリの取得</h1>
+            <p>多くのプログラムでは、一時的な計算のために動的メモリを取得する必要があります。Cの言語では、この目的に<b>malloc()</b>関数と<b>free()</b>関数を使い、ほかの言語にもそれぞれの機能があります。IDLには、独自のメモリの割り当てのルーチンがあります（<a href="../idlinternals-miscellaneous/dynamicmemory.html">動的メモリ</a>を参照）。IDLのインタープリタとシステムルーチンの中でこのような機能を使うと、使える動的メモリが失われることがあります。次のコードの断片は、これがどのように起こるかを示しています。</p>
+            <p>例えば、100個の<b>IDL_LONG</b>の整数が必要だとします。</p>
+            <p class="Code">char *c;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">c = (char *) IDL_MemAlloc((unsigned) (sizeof(IDL_LONG) * 100)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (char *) 0, IDL_MSG_RET);</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">if (some_error_condition) IDL_Message(…, IDL_MSG LONGJMP,…);</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">IDL_MemFree((void *) c, (char *) 0, IDL_MSG_RET);</p>
+            <p>通常の場合、割り当てたメモリは、本来どおりに解放されます。しかし、エラーによって<b>IDL_Message()</b>関数が呼び出されると、実行は直接インタープリタに戻り、このコードがクリーンアップする機会はありません。そのため、割り当てた動的メモリはリークし、IDLのプロセスの領域を占め続けますが、再び使われることはありません。</p>
+            <h2>IDL_GetScratch()関数</h2>
+            <p>この問題を解決するには、一時変数を使って動的メモリを取得します。そうすれば、エラーによって実行がインタープリタに戻っても、インタープリタは</p>
+            <p>一時変数を回収し、動的メモリは失われません。この頻繁に必要になる操作は、<b>IDL_GetScratch()</b>関数で提供されています。</p>
+            <p class="Code">char *IDL_GetScratch(IDL_VPTR *p, IDL_MEMINT n_elts, IDL_MEMINT elt_size)</p>
+            <p>ここで、</p>
+            <h3>p</h3>
+            <p>割り当てた一時変数のアドレスを設定する<b>IDL_VPTR</b>のアドレス。</p>
+            <h3>n_elts</h3>
+            <p>メモリを割り当てる要素の数。</p>
+            <h3>elt_size</h3>
+            <p>各要素のバイト単位の長さ。</p>
+            <p>一時的なメモリが不要になったら、<b>IDL_Deltmp()</b>関数を使って返します。これらの関数を使うと、上の例は次のようになります。</p>
+            <p class="Code">char *c; </p>
+            <p class="Code">IDL_VPTR v;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">c = IDL_GetScratch(&amp;v, 100L, (IDL_LONG) sizeof(IDL_LONG));</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">if (some error condition) IDL_Message(...,MSG LONGJMP,...);</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">. IDL_Deltmp(v);</p>
+            <p class="Code">&nbsp;</p>
+            <p><b>IDL_GetScratch()</b>関数と<b>IDL_Deltmp()</b>関数を使うのは、<b>IDL_MemAlloc()</b>を直接使うのと似ています。実際、IDLは、配列の変数を実装するのに、内部で<b>IDL_MemAlloc()</b>と<b>IDL_MemFree()</b>を使っています。重要な違いは、エラーが起きたときに動的メモリがリークしないことです。</p>
+            <p>動的メモリを失わないように、動的メモリの割り当てには、ほかの方法より常に<b>IDL_GetScratch()</b>関数を優先して使い、<b>IDL_Deltmp()</b>を使って返してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/GettingDynamicMemory.html">https://www.nv5geospatialsoftware.com/docs/GettingDynamicMemory.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/GettingDynamicMemory.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

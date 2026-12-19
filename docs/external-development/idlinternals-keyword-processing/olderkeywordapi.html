@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古いキーワードのAPI | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Keyword Processing/OlderKeywordAPI.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/OlderKeywordAPI.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>古いキーワードのAPI</h1>
+            <h2 class="API">IDL 5.5より前のキーワードのAPI</h2>
+            <p>IDL 5.5より前のバージョンのIDLでは、現在のバージョンとは異なる、しかし似たキーワードの処理のAPIを使っていました。この節の残りでは、そのAPIで書かれた古いシステムルーチンを保守するプログラマに役立つ情報を提供します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><span class="mc-variable DocumentTitle.CompanyName variable">NV5 Geospatial Solutions</span>は、新しいコードはすべて新しいキーワードの処理のAPIを使って書くことを推奨しています。古いAPIは後方互換性のために引き続きサポートされていて、それを使うコードを急いで変換する理由はありません。しかし、古いコードを新しいAPIに変換する手間は最小限で、利点もあります。</p>
+            <h2 class="API">背景</h2>
+            <p>IDL 5.5より古いバージョンのIDLで使うために書いたシステムルーチンがある場合、そのコードは、「Processing Keywords With IDL_KWGetParams()」で説明している古いキーワードの処理のAPIを使っていて、次の廃止された要素を含んでいます。</p>
+            <ul>
+                <li><b>IDL_KWGetParams()</b></li>
+                <li><b>IDL_KW_ARR_DESC</b></li>
+                <li><b>IDL_KWCleanup()</b>、<b>IDL_KW_MARK</b>、<b>IDL_KW_CLEAN</b></li>
+            </ul>
+            <p>この古いAPIは長年使われてきましたが、正しく使うのを難しくする、好ましくない特徴がいくつかありました。</p>
+            <ul>
+                <li><b>IDL_KWCleanup()</b>をいつ、どのように使うかの規則は、覚えにくいものでした。プログラマは、処理するキーワードの型に基づいて、それを呼び出すかどうかを判断する必要がありました。呼び出すべきときに呼び出さないと、メモリリークが発生しました。</li>
+                <li>正しさを確保するために、多くのプログラマは、必要かどうかにかかわらず、常に<b>IDL_KWCleanup()</b>を呼び出すという手段に頼っていました。これは非効率ですが、それ以外の問題はありません。</li>
+                <li><b>IDL_KWCleanup()</b>の使用は、クリーンアップが必要なキーワードがIDLのユーザによって実際に使われるという、最悪の場合を想定したものです。実際にはそうでないことが多いので、非効率です。</li>
+                <li><b>IDL_KWCleanup()</b>を使う必要がなく、そのため使わないようにコーディングされている既存のシステムルーチンを考えてみてください。後でそのルーチンに新しいキーワードを追加し、その新しいキーワードで<b>IDL_KWCleanup()</b>を使う必要がある場合、新しいキーワードを追加するプログラマがその問題に気付かない可能性は非常に高くなります。その結果、以前は正しかったルーチンでメモリリークが発生します。</li>
+                <li>将来のバージョンのIDLで、クリーンアップが必要な新しいデータタイプが追加されると、<b>IDL_KWCleanup()</b>を呼び出す必要がある場合の規則が変わります。この状況を修正するために、既存のコードを調べる必要があるかもしれません。</li>
+                <li>古いキーワードのAPIは、キーワードのリストに静的な変数のアドレスを埋め込む必要があるため、再入可能ではありません。これは、再帰的に呼び出せるルーチン（例えば、IDLのプロシージャのコールバックを実行させることができ、そのコールバックがさらに<b>WIDGET_CONTROL</b>を呼び出せる<b>WIDGET_CONTROL</b>）では、常に問題になっていました。これまでは、問題を避けるためにこれらの複雑なルーチンを慎重にコーディングしてきましたが、必要な大量のコードは、書くのも検証するのも困難です。適切な解決策は、実際の静的なスコープの変数のアドレスではなく、構造体の中の変数へのオフセットを使う、再入可能なキーワードのAPIです。これが、現在のAPIが提供するものです。</li>
+            </ul>
+            <h2 class="API">IDL 5.5のAPIの利点</h2>
+            <p>これに対して、IDL 5.5以降のキーワードの処理は、<b>IDL_KWProcessByOffset()</b>関数を中心に構築されていて、次の利点があります。</p>
+            <ul>
+                <li>古いAPIは、すべての機能を持ったまま残っています。そのため、古いコードを更新する必要はありません（ただし、更新することには利点があります）。</li>
+                <li>コードの更新を容易にするために、<b>IDL_KWProcessByAddr()</b>関数を中心に構築された移行用のAPIがあります。詳しくは、<a href="#The">移行用のAPI</a>を参照してください。移行用のAPIは、最小限の変更で古いAPIの最悪の問題を解決するための、中間的な手段です。</li>
+                <li>新しいAPIと移行用のAPIでは、どちらも、分かりにくい<b>IDL_KWCleanup()</b>ルーチンと、キーワードの型に基づいて、キーワードの処理の前に<b>KW_MARK</b>、後に<b>KW_CLEAN</b>を行う必要性がなくなります。代わりに、キーワードの処理のAPIが、クリーンアップの必要性を自身で追跡し、効率的に処理します。ユーザは、必要なクリーンアップをいつ、どのように行うかを推測する必要がなくなります。</li>
+                <li>キーワードのクリーンアップは、キーワードのモジュールが実際に使われたキーワードを処理する中で、必要と判断した場合にだけ行われます。これはより効率的で、IDLのシステムに新しいデータタイプが追加された場合も、コードを変更することなく、IDLの中で簡単に拡張できます。</li>
+                <li>キーワードの状態を保持するのに使う内部のデータ構造は、動的に割り当てられるようになり、古い実装にあった静的な制限はありません。</li>
+                <li>新しいAPIでは、再入可能なキーワードの記述を使ってキーワードを処理できます。結果は、静的に定義された変数ではなく、スタックベースの（Cのauto）変数に書き込まれます。これにより、再帰的なシステムルーチンの実装を大幅に簡単にでき、IDLの中ではその目的で広く使われています。</li>
+            </ul>
+            <h2 class="API">APIの間の違いと類似点</h2>
+            <p>現在のIDLのキーワードの処理のAPIは、既存の古いコードを変換するのに必要な変更を最小限にするように設計されています。これらのAPIの違いと類似点を、次にまとめます。</p>
+            <ul>
+                <li>基本の<b>IDL_KW_PAR</b>データ構造は、両者で変わっていません。ただし、古いAPIでは、specifiedフィールドとvalueフィールドは、静的に割り当てたCの変数または<b>IDL_KW_ARR_DESC</b>構造体へのアドレスです。新しいAPIでは、specifiedは常に、ユーザが定義した<b>KW_RESULT</b>構造体の中のオフセットです。valueフィールドは、データを参照するのに使う場合は<b>KW_RESULT</b>の中のオフセットです。<b>IDL_KW_ARR_DESC_R</b>構造体を参照するのに使う場合はアドレスです。</li>
+                <li>古いAPIでは、<b>IDL_KW_ARRAY</b>の読み取り専用の配列を定義するのに<b>IDL_KW_ARR_DESC</b>構造体を使います。新しいAPIでは、よく似たIDL_KW_ARR_DESC_R構造体を使います。<b>IDL_KW_ARR_DESC</b>は（使った配列の要素の数が構造体に書き込まれるので）再入可能ではないのに対して、<b>IDL_KW_ARR_DESC_R</b>では、代わりに<b>KW_RESULT</b>の変数のフィールドに書き込まれるため、この変更が必要です。</li>
+                <li>新しいAPIでは、すべてのキーワードの変数を1つの<b>KW_RESULT</b>構造体に含める必要がありますが、古いAPIでは独立した変数にできました。これは、新しいAPIで使うオフセットに基づく方式にとって重要であり、ほとんどのコードの構成と読みやすさが向上するという良い副作用もあります。</li>
+                <li>古いAPIでは、キーワードの処理に<b>IDL_KWGetParams()</b>を使います。新しいAPIでは、<b>IDL_KWProcessByOffset()</b>を使います。</li>
+                <li>古いAPIでは、リソースの解放にIDL_KWCleanup()を使います。その使用の規則は複雑で、潜在的なコーディングの誤りにつながります。新しいAPIでは、<b>IDL_KW_FREE</b>マクロを使い、使用の規則は単純で一貫しています。</li>
+            </ul>
+            <h2 class="API">既存のコードの新しいAPIへの変換</h2>
+            <p>古いAPIを使うコードを新しいバージョンに変換するには、次のようにします。</p>
+            <ul>
+                <li>キーワードの変数を含む、<b>KW_RESULT</b>という名前の構造体のtypedefを定義します。最初のフィールドは、定義済みの<b>IDL_KW_RESULT_FIRST_FIELD</b>にします。</li>
+                <li>キーワードの定義のリストを変更して、valueフィールドが<b>IDL_KW_ARR_DESC</b>構造体を参照する場合を除き、各<b>IDL_KW_PAR</b>構造体のspecifiedフィールドとvalueフィールドに、アドレスではなくオフセットが入るようにします。これには、<b>IDL_KW_OFFSETOF()</b>マクロを使います。</li>
+                <li><b>IDL_KW_ARRAY</b>のキーワードの<b>IDL_KW_ARR_DESC</b>構造体への参照は、すべて<b>IDL_KW_ARR_DESC_R</b>構造体に変換する必要があります。</li>
+                <li><b>IDL_KWGetParams()</b>の呼び出しを、<b>IDL_KWProcessByOffset()</b>の呼び出しに置き換えます。</li>
+                <li><b>IDL_KWCleanup(IDL_KW_MARK)</b>の呼び出しをすべて削除します。</li>
+                <li><b>IDL_KWCleanup(IDL_KW_CLEAN)</b>の呼び出しを、すべて<b>IDL_KW_FREE</b>マクロに置き換えます。<b>IDL_Message()</b>を通じたもの以外の、関数から抜けるすべての経路に、このマクロの呼び出しが含まれていることを確認してください。</li>
+            </ul>
+            <h2 class="API"><a name="The"></a>移行用のAPI</h2>
+            <p>コードは、<b>IDL_KWProcessByOffset()</b>関数と<b>IDL_KWFree()</b>関数を中心とした、再入可能なキーワードのAPIに変換することを推奨します。これはほとんどの場合簡単な作業で、変換したコードには「Advantages Of The IDL 5.5 API」で説明したすべての利点があります。しかし、状況によっては役立つ別の選択肢もあります。<b>IDL_KWProcessByAddr()</b>関数を中心に構築された3つ目のキーワードのAPIがあり、分かりにくい<b>IDL_KWCleanup()</b>関数をなくせるという利点を持ちながら、静的で再入可能でない個別の変数を変更する必要がありません。</p>
+            <p>移行用のAPIは、コードの変更を最小限にしながら、古いAPIの最悪の問題を解決するための中間的な手段です。</p>
+            <p class="Code">int IDL_KWProcessByAddr(int argc, IDL_VPTR *argv, char *argk, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;IDL_KW_PAR *kw_list, IDL_VPTR *plain_args, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;int mask, int *free_required)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">void IDL_KWFree(void)</p>
+            <p>ここで、</p>
+            <h3>argc, argv, argk, plain_args, mask</h3>
+            <p>これらの引数は、<b>IDL_KWProcessByOffset()</b>で必要なものと同じです。</p>
+            <h3>kw_list</h3>
+            <p>古い<b>IDL_KWGetParams()</b>キーワードAPIで必要な、絶対アドレスの形式の<b>IDL_KW_PAR</b>構造体の配列（specifiedフィールドとvalueフィールドには、静的なCの変数へのアドレスを使います）。</p>
+            <h3>free_required</h3>
+            <p><b>IDL_KWProcessByAddr()</b>が値を入れる整数のアドレス。TRUEに設定された場合、呼び出し元は、ルーチンから抜ける前に<b>IDL_KWFree()</b>を呼び出す必要があります。</p>
+            <h2 class="API">例: 古いキーワードのAPIからの変換</h2>
+            <p>古いキーワードのAPI、移行用のAPI、新しい再入可能なAPIの使い方を示すために、この節では、非常に簡単な例を、それぞれのAPIで1回ずつ、計3回書いて示します。</p>
+            <p>もう1つの役に立つ比較として、<a href="kwexamples.html">キーワードの例</a>の例と、古いAPIで書かれた元のバージョン（「Keyword Examples」にあります）を比べてみてください。</p>
+            <h3>古いAPI</h3>
+            <p class="Code">IDL_VPTR IDL_someroutine(int argc, IDL_VPTR *argv, char *argk)</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">static IDL_VPTR count_var; </p>
+            <p class="Code_Indented">static IDL_LONG debug; </p>
+            <p class="Code_Indented">static IDL_STRING name;</p>
+            <p class="Code_Indented">static IDL_KW_PAR kw_pars[] = {</p>
+            <p class="Code_Indented">{ "COUNT", 0,1,IDL_KW_OUT|IDL_KW_ZERO,0,IDL_CHARA(count_var)},</p>
+            <p class="Code_Indented">{ "DEBUG", IDL_TYP_LONG, 1, IDL_KW_ZERO, 0,IDL_CHARA(debug) },</p>
+            <p class="Code_Indented">{ "NAME", IDL_TYP_STRING, 1, IDL_KW_ZERO, 0,IDL_CHARA(name) },</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">{ NULL }</p>
+            <p class="Code_Indented">};</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">IDL_VPTR result;</p>
+            <p class="Code_Indented">IDL_KWCleanup(IDL_KW_MARK);</p>
+            <p class="Code_Indented">argc = IDL_KWGetParams(argc,argv,argk,kw_pars,(IDL_VPTR *)0,1);</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">/* Your code goes here. Keyword values are available in the</p>
+            <p class="Code_Indented">* static variables.*/</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">/* Cleanup keywords before leaving */ </p>
+            <p class="Code_Indented">IDL_KWCleanup(IDL_KW_CLEAN); </p>
+            <p class="Code_Indented">return(result);</p>
+            <p class="Code">}</p>
+            <h3>移行用のAPI</h3>
+            <p>移行用のAPIは、クリーンアップが簡単で分かりやすくなるという利点を提供しますが、IDL_KW_PAR配列を変更したり、キーワードの変数を共通の構造体にまとめたりする必要はありません。変換したコードは、古いAPIのものとよく似ています。</p>
+            <p class="Code">IDL_VPTR IDL_someroutine(int argc, IDL_VPTR *argv, char *argk)</p>
+            <p class="Code">{</p>
+            <p class="Code">static IDL_VPTR count_var; </p>
+            <p class="Code">static IDL_LONG debug; </p>
+            <p class="Code">static IDL_STRING name;</p>
+            <p class="Code">static IDL_KW_PAR kw_pars[] = {</p>
+            <p class="Code">{"COUNT", 0, 1, IDL_KW_OUT|IDL_KW_ZERO,</p>
+            <p class="Code">0,IDL_KW_ADDROF(count_var) },</p>
+            <p class="Code">{ "DEBUG", IDL_TYP_LONG,1,IDL_KW_ZERO,0,IDL_KW_ADDROF(debug)},</p>
+            <p class="Code">{ "NAME", IDL_TYP_STRING,1,IDL_KW_ZERO,0,IDL_KW_ADDROF(name)},</p>
+            <p class="Code">{ NULL }</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">int kw_free; </p>
+            <p class="Code">IDL_VPTR result;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">argc = IDL_KWProcessByAddr(argc, argv, argk, kw_pars, </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;(IDL_VPTR *) 0, 1, &amp;kw_free);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Your code goes here. Keyword values are available in the</p>
+            <p class="Code">* static variables.*/</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Cleanup keywords before leaving */</p>
+            <p class="Code">if (kw_free) IDL_KWFree();</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">return(result);</p>
+            <p class="Code">}</p>
+            <p>&nbsp;</p>
+            <h3>新しい再入可能なAPI</h3>
+            <p class="Code">IDL_VPTR IDL_someroutine(int argc, IDL_VPTR *argv, char *argk)</p>
+            <p class="Code">{</p>
+            <p class="Code">typedef struct {</p>
+            <p class="Code">IDL_KW_RESULT_FIRST_FIELD; /* Must be first entry in struct */ IDL_VPTR count_var;</p>
+            <p class="Code">IDL_LONG debug;</p>
+            <p class="Code">IDL_STRING name;</p>
+            <p class="Code">} KW_RESULT;</p>
+            <p class="Code">static IDL_KW_PAR kw_pars[] = {</p>
+            <p class="Code">{ "COUNT", 0, 1, IDL_KW_OUT | IDL_KW_ZERO,</p>
+            <p class="Code">0, IDL_KW_OFFSETOF(count_var) },</p>
+            <p class="Code">{ "DEBUG", IDL_TYP_LONG, 1, IDL_KW_ZERO,</p>
+            <p class="Code">0, IDL_KW_OFFSETOF(debug) },</p>
+            <p class="Code">{ "NAME", IDL_TYP_STRING, 1, IDL_KW_ZERO,</p>
+            <p class="Code">0, IDL_KW_OFFSETOF(name) },</p>
+            <p class="Code">{ NULL }</p>
+            <p class="Code">};</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">KW_RESULT kw; </p>
+            <p class="Code">IDL_VPTR result;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">argc = IDL_KWProcessByOffset(argc, argv, argk, kw_pars, (IDL_VPTR *) 0, 1, &amp;kw);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Your code goes here. Keyword values are available in the</p>
+            <p class="Code">* kw struct.*/</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">/* Cleanup keywords before leaving if necessary */ </p>
+            <p class="Code">IDL_KW_FREE;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">return(result);</p>
+            <p class="Code">}</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/OlderKeywordAPI.html">https://www.nv5geospatialsoftware.com/docs/OlderKeywordAPI.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/OlderKeywordAPI.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

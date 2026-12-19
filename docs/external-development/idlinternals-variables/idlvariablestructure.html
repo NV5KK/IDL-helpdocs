@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_VARIABLE構造体 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Variables/IDLVARIABLEStructure.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLVARIABLEStructure.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL_VARIABLE構造体</h1>
+            <p>IDLの変数は、<b>IDL_VARIABLE</b>構造体で表されます。<b>IDL_VARIABLE</b>の定義は、次のとおりです。</p>
+            <p class="Code">typedef struct { </p>
+            <p class="Code_Indented">UCHAR type; </p>
+            <p class="Code_Indented">UCHAR flags;</p>
+            <p class="Code_Indented">IDL_ALLTYPES value;</p>
+            <p class="Code">}	IDL_VARIABLE;</p>
+            <p><b>IDL_VPTR</b>は、<b>IDL_VARIABLE</b>構造体へのポインタです。</p>
+            <p class="Code">typedef IDL_VARIABLE *IDL_VPTR;</p>
+            <p><b>IDL_ALLTYPES</b>共用体は、次のように定義されています。</p>
+            <p class="Code">typedef union {</p>
+            <p class="Code_Indented">UCHAR c;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_BYTE */ </p>
+            <p class="Code_Indented">IDL_INT i;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_INT */</p>
+            <p class="Code_Indented">IDL_UINT ui;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Unsigned short integer value */</p>
+            <p class="Code_Indented">IDL_LONG l;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_LONG */ </p>
+            <p class="Code_Indented">IDL_ULONG ul;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Unsigned long value */ </p>
+            <p class="Code_Indented">IDL_LONG64 l64;	&nbsp;&nbsp;&nbsp;/* 64-bit integer value */</p>
+            <p class="Code_Indented">IDL_ULONG64 ul64;	&nbsp;/* Unsigned 64-bit integer value */</p>
+            <p class="Code_Indented">float f;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_FLOAT */ </p>
+            <p class="Code_Indented">double d;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_DOUBLE */ </p>
+            <p class="Code_Indented">IDL_COMPLEX cmp;	&nbsp;&nbsp;/* Scalar IDL_TYP_COMPLEX */ </p>
+            <p class="Code_Indented">IDL_DCOMPLEX dcmp; /* Scalar IDL_TYP_DCOMPLEX */ </p>
+            <p class="Code_Indented">IDL_STRING str;	&nbsp;&nbsp;&nbsp;/* Scalar IDL_TYP_STRING */ </p>
+            <p class="Code_Indented">IDL_ARRAY *arr;	&nbsp;&nbsp;&nbsp;/* Pointer to array descriptor */ </p>
+            <p class="Code_Indented">IDL_SREF s;	&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/* Structure descriptor */ </p>
+            <p class="Code_Indented">IDL_HVID hvid;	&nbsp;&nbsp;&nbsp;&nbsp;/* Heap variable identifier */</p>
+            <p class="Code">}IDL_ALLTYPES;</p>
+            <p>基本のスカラのタイプはこの共用体に直接含まれ、配列と構造体は、この章で後に説明する<b>IDL_ARRAY</b>構造体と<b>IDL_SREF</b>構造体で表されます。<b>IDL_VARIABLE</b>構造体のtypeフィールドには、<a href="../idlinternals-types/types.html">タイプ</a>で説明したタイプコードのいずれかが入ります。変数を最初に作成したときは、変数が値を持たないことを示すタイプコード<b>IDL_TYP_UNDEF</b>が設定されます。</p>
+            <p><b>flags</b>フィールドは、変数についての情報を指定するビットマスクです。IDLのシステムにコードを追加するプログラマとして、このマスクのビットを設定する必要はほとんどありません。これらのビットは、変数を作成したIDLの部分によって設定されます。ビットを調べて、変数の特性がルーチンの要件に合っていることを確認できます（<a href="../idlinternals-error-handling/checkingarguments.html">引数の確認</a>を参照）。</p>
+            <p>マスクに定義されているビットは、次のとおりです。</p>
+            <h3>IDL_V_CONST</h3>
+            <p>このフラグが設定されている場合、変数は実際には定数です。つまり、<b>IDL_VARIABLE</b>の格納場所は、それを使ったユーザプロシージャまたは関数のコードの部分の中にあります。IDLのコンパイラは、定数を含む式があると、このような<b>IDL_VARIABLE</b>を生成します。例えば、次のIDLのステートメントでは、</p>
+            <p class="Code">PRINT, 23 * A</p>
+            <p>コンパイラは「23」の定数を生成します。この種の「変数」の値は変更しないでください。</p>
+            <h3>IDL_V_TEMP</h3>
+            <p>このフラグが設定されている場合、変数は一時変数です。IDLは、必要に応じて借り出して返却できる、名前のない<b>IDL_VARIABLE</b>のプールを管理しています。このような変数は、インタープリタが式の結果をスタック上に一時的に格納するのに使います。例えば、次のステートメントでは、</p>
+            <p class="Code">PRINT, 2 * 3</p>
+            <p>インタープリタは、次のような一連の処理を行います。</p>
+            <ol>
+                <li value="1">2の定数の変数をスタックにプッシュします。</li>
+                <li value="2">3の定数の変数をスタックにプッシュします。</li>
+                <li value="3">一時変数を割り当て、スタックから2つの定数をポップし、乗算を行って、結果を一時変数に入れます。</li>
+                <li value="4">一時変数をスタックにプッシュします。</li>
+                <li value="5">1つの引数を指定して、PRINTシステムプロシージャを呼び出します。</li>
+                <li value="6">PRINTの引数をスタックから取り除き、一時変数を返却します。</li>
+            </ol>
+            <p>一時変数は、ユーザプロシージャと関数の中でも使われます。<a href="temporaryvariables.html">一時変数</a>を参照してください。</p>
+            <h3>IDL_V_ARR</h3>
+            <p>このフラグが設定されている場合、変数は配列で、<b>IDL_VARIABLE</b>のvalueフィールドは配列のディスクリプタを指します。</p>
+            <h3>IDL_V_FILE</h3>
+            <p>このフラグが設定されている場合、変数は、IDLの<a href="../../../ref/assoc.html">ASSOC</a>関数で作成されるようなファイルの変数です。</p>
+            <h3>IDL_V_DYNAMIC</h3>
+            <p>このフラグが設定されている場合、この<b>IDL_VARIABLE</b>が使うメモリは動的に割り当てられています。このビットは、配列、構造体、<b>IDL_TYP_STRING</b>の変数（文字列のポインタで参照されるメモリが動的なため）で設定されます。</p>
+            <h3>IDL_V_STRUCT</h3>
+            <p>このフラグが設定されている場合、変数は構造体で、<b>IDL_VARIABLE</b>のvalueフィールドは構造体のディスクリプタを指します。実装上の理由から、構造体の変数はすべて配列でもあるので、<b>IDL_V_STRUCT</b>は<b>IDL_V_ARR</b>も意味します。そのため、スカラの構造体は存在できません。ただし、要素が1つの構造体の配列はよく使われます。</p>
+            <p>構造体の変数のtypeフィールドは<b>IDL_TYP_STRUCT</b>に設定されるので、<b>IDL_V_STRUCT</b>ビットは冗長です。このビットは、効率のために存在します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLVARIABLEStructure.html">https://www.nv5geospatialsoftware.com/docs/IDLVARIABLEStructure.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLVARIABLEStructure.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDL_KW_PAR | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"External Development/IDLInternals - Keyword Processing/IDL_KW_PAR.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDL_KW_PAR.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDL_KW_PAR</h1>
+            <p><b>IDL_KW_PAR</b>構造体は、キーワードの処理の基本的な指定を提供します。<b>IDL_KWProcessByOffset()</b>関数には、この構造体のnull終端の配列を渡します。<b>IDL_KW_PAR</b>構造体は、ルーチンが受け付けるキーワード、キーワードに必要な属性、キーワードに対して行う処理の種類を指定します。<b>IDL_KW_PAR</b>構造体は、keywordフィールドの値に従って辞書順に定義する必要があります。</p>
+            <p>IDL_KW_PARの定義は、次のとおりです。</p>
+            <p class="Code">typedef struct { char *keyword; </p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;UCHAR type;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;unsigned short mask;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;unsigned short flags;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;int *specified;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;char *value;</p>
+            <p class="Code">} IDL_KW_PAR;</p>
+            <p>ここで、</p>
+            <h3>keyword</h3>
+            <p>null終端の文字列へのポインタ。これはキーワードの名前で、すべて大文字である必要があります。<b>IDL_KWProcessByOffset()</b>に渡す<b>IDL_KW_PAR</b>構造体の配列は、このフィールドが指す文字列で辞書順にソートされている必要があります。配列の最後の要素は、keywordフィールドをNULL（(char *) 0）に設定して示します。</p>
+            <h3>type</h3>
+            <p><b>IDL_KWProcessByOffset()</b>は、キーワードをtypeフィールドで指定したIDLのタイプに自動的に変換します。flagsフィールドで<b>IDL_KW_VIN</b>や<b>IDL_KW_OUT</b>を指定する場合は、0（<b>IDL_TYP_UNDEF</b>）を指定します。</p>
+            <h3>mask</h3>
+            <p>有効化のマスク。このフィールドと<b>IDL_KWProcessByOffset()</b>のmask引数のANDを取り、結果が0以外であれば、そのキーワードは受け付けられます。結果が0の場合、キーワードは無視されます。この機能を使うと、<b>IDL_KW_PAR</b>構造体の配列を複数のルーチンで共有し、それぞれのルーチンが使うキーワードを有効または無効にできます。</p>
+            <p>この例として、IDLのグラフィックスとプロットのルーチンには、共通のキーワードが多数あります。さらに、各ルーチンには、そのルーチンに固有のキーワードもいくつかあります。キーワードは、maskフィールドに適切な値を設定した<b>IDL_KW_PAR</b>の共有の配列1つを使って実装されています。この手法により、グラフィックスのキーワードの処理に必要になるデータの量が大幅に減り、IDLの保守も容易になります。</p>
+            <h3>flags</h3>
+            <p>このフィールドは、特別な処理の指示を指定します。次の値をORで組み合わせたビットマスクです。</p>
+            <ul>
+                <li>IDL_KW_ARRAY: キーワードが配列でなければならないことを指定するには、このビットを設定します。設定しない場合は、スカラが必要です。IDL_KW_ARRAYを指定した場合、valueフィールドは、関連するIDL_KW_ARR_DESC_R構造体を指している必要があります。</li>
+                <li>IDL_KW_OUT: キーワードが、参照で渡される出力パラメータを指定することを示すには、このビットを設定します。式と定数は除外されます。つまり、より一般的なキーワード引数を読み込む場合とは異なり、ルーチンがキーワード引数の値を変更します。IDL_VARIABLEのアドレスは、KW_RESULT構造体（kw）の中の、ユーザが用意したIDL_VPTR型のフィールドに置かれます。KW_RESULT構造体の中のこのフィールドのオフセットは、（後で説明する）valueフィールドで指定します。IDL_KW_OUTは、キーワードに対して型の確認や処理を行わないことを意味します。通常の位置引数に対して行うのと同じ種類の型の確認を行うのは、ルーチンの役割です。システムルーチンの呼び出しにIDL_KW_OUTのパラメータがあるかどうかを調べる標準的な方法は、typeフィールドにIDL_TYP_UNDEF（0）を、flagsにIDL_KW_OUT | IDL_KW_ZEROを指定することです。valueフィールドが参照するIDL_VPTRには、NULLか、IDL_VARIABLEへのポインタが入ります。</li>
+                <li>IDL_KW_VIN: キーワードのパラメータが、参照で渡される入力パラメータ（式や定数も有効）であることを示すには、このビットを設定します。IDL_KW_OUTと同じく、IDL_VARIABLEまたは式のアドレスは、valueフィールドが参照するKW_RESULT構造体（kw）の、ユーザが用意したフィールドに格納されます。IDL_KW_VINは、キーワードに対して型の確認や処理を行わないことを意味します。通常の位置引数に対して行うのと同じ種類の型の確認を行うのは、ルーチンの役割です。</li>
+                <li>IDL_KW_ZERO: キーワードを解析する前に、valueフィールドが指すCの変数を0にするには、このビットを設定します。つまり、valueが指すオブジェクトは、ユーザが指定しない限り、常に0になります。この手法を使って、ブール（オンまたはオフ）の意味を持つキーワードを作成します。</li>
+                <li>IDL_KW_VALUE: このビットが設定されていて、指定したキーワードが存在し、0でない場合、このフィールド（flags）の下位12ビットが、valueフィールドが参照するKW_RESULT構造体のIDL_LONGのフィールドとビット単位のORで組み合わされます。これはIDL_TYP_LONGのタイプコードを意味し、IDL_KW_ARRAY、IDL_KW_VIN、IDL_KW_OUTのフラグとは両立しないことに注意してください。</li>
+            </ul>
+            <h3>specified</h3>
+            <p>NULL、またはKW_RESULT構造体（kw）の中の、ユーザが用意したCのint型の変数のフィールドのオフセット。この変数は、ルーチンがキーワードを指定して呼び出されたかどうかに応じて、TRUE（0以外）またはFALSE（0）に設定されます。オフセットの計算には、IDL_KW_OFFSETOF()マクロを使います。このフィールドをNULL（0）に設定すると、この情報が不要であることを示します。</p>
+            <h3>値</h3>
+            <p>キーワードが読み取り専用のスカラの場合、このフィールドは、キーワードの値をコピーする、KW_RESULT構造体（kw）の中のユーザが用意したフィールドのオフセットです。オフセットの計算には、IDL_KW_OFFSETOF()マクロを使います。</p>
+            <p>読み取り専用の配列の場合、valueはIDL_KW_ARR_DESC_R構造体のメモリアドレスです。この構造体については、<a href="idl_kw_arr_desc.html">IDL_KW_ARR_DESC_R</a>で説明しています。</p>
+            <p>入力（IDL_KW_VIN）や出力（IDL_KW_OUT）の変数の場合、このフィールドには、ユーザが用意したKW_RESULTの中の、IDL_KWProcessByOffset()がキーワード引数のアドレスを入れるIDL_VPTRのフィールドへのオフセットを指定します。オフセットの計算には、IDL_KW_OFFSETOF()マクロを使います。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDL_KW_PAR.html">https://www.nv5geospatialsoftware.com/docs/IDL_KW_PAR.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDL_KW_PAR.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_QUADPROG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_QUADPROG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_QUADPROG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_QUADPROG</h1>
+            <p>IMSL_QUADPROG関数は、線形の等式制約または不等式制約のもとで、2次計画（QP）問題を解きます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_QUADPROG関数は、一般の線形の等式／不等式制約のもとでの凸QP問題に対する、GoldfarbとIdnaniの双対2次計画（QP）アルゴリズム（Goldfarb and Idnani 1983）の、M.J.D. Powellによる実装に基づいています。つまり、次の形式の問題を解きます。</p>
+            <p>
+                <img src="../img/25f67c3be9d8917b.jpg" alt="">
+            </p>
+            <p>制約条件:</p>
+            <p>
+                <img src="../img/6e7231b21ac99315.jpg" alt="">
+            </p>
+            <p>ここで、ベクトル<i>b</i><sub>0</sub>、<i>b</i><sub>1</sub>、gと、行列<i>H</i>、<i>A</i><sub>0</sub>、<i>A</i><sub>1</sub>が与えられます。行列<i>H</i>は正定値でなければなりません。この場合、問題を解く<i>x</i>は一意であるか、制約が不整合です。<i>H</i>が正定値でない場合は、<i>H</i>の代わりに、<i>H</i>の正定値の摂動を使います。詳しくは、Powell (1983, 1985)を参照してください。</p>
+            <p>QP問題で<i>H</i>の摂動<i>H</i> + α<i>I</i>を使う場合は、ラグランジュ乗数の定義でも<i>H</i> + α<i>I</i>を使ってください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、次のQP問題を解きます。</p>
+            <p>min <i>f</i>(<i>x</i>) = –<i>x</i><sup>2</sup><sub>0</sub> + <i>x</i><sup>2</sup><sub>1</sub><sup style="vertical-align: super" class="cSuperscript"> + </sup><i style="font-style: italic; vertical-align: baseline">x</i><sup>2</sup><sub>2</sub> + <i>x</i><sup>2</sup><sub>3</sub> + <i>x</i><sup>2</sup><sub>4</sub> – 2<i>x</i><sub>1</sub><i style="font-style: italic; vertical-align: baseline">x</i><sub>2</sub>– 2<i>x</i><sub>3</sub><i style="font-style: italic; vertical-align: baseline">x</i><sub>4</sub><sup> </sup>–2<i>x</i><sub>0</sub></p>
+            <p>制約条件:</p>
+            <p><i>x</i><sub>0</sub> + <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> + <i>x</i><sub>3</sub> + <i>x</i><sub>4</sub> = 5</p>
+            <p><i>x</i><sub>2</sub> – 2<i>x</i><sub>3</sub> – 2<i>x</i><sub>4</sub> = –3</p>
+            <p>解きます。</p>
+            <p class="Code">RM, a, 2, 5</p>
+            <p class="Code">; Define the coefficient matrix A.</p>
+            <p class="Code">row 0: 1 1 1	1	1</p>
+            <p class="Code">row 1: 0 0 1 -2 -2</p>
+            <p class="Code">h = [[2,	0,	0,	0,	0], [0,	2, -2,	0,	0], $</p>
+            <p class="Code_Indented">[0, -2,	2,	0,	0], [0,	0,	0,	2, -2], $</p>
+            <p class="Code_Indented">[0,	0,	0, -2,	2]]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the Hessian matrix of the objective function. Notice</p>
+            <p class="Code">; that since h is symmetric, the array concatenation operators</p>
+            <p class="Code">; “[ ]” are used to define it. b = [5, -3]</p>
+            <p class="Code">; Define b.</p>
+            <p class="Code">g = [ -2, 0, 0, 0, 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define g.</p>
+            <p class="Code">x = IMSL_QUADPROG(a, b, g, h)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_QUADPROG.</p>
+            <p class="Code">PM, x</p>
+            <p>結果:</p>
+            <p class="Code">Solution:</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <p class="Code_Indented">1.00000</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_NO_MORE_PROGRESS: コンピュータの丸め誤差の影響で、変数を変更しても目的関数の値が改善しません。通常、解は最適値に近くなっています。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_SYSTEM_INCONSISTENT: 方程式系が不整合です。解がありません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_QUADPROG(<i>A, B, G, H</i> [, <a href="#DIAG">DIAG</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#DUAL">DUAL</a>=<i>variable</i>] [, <a href="#MEQ">MEQ</a>=<i>value</i>] [, <a href="#OBJ">OBJ</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>QP問題の解<i>x</i>。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>線形制約を格納する2次元行列。</p>
+            <h3 class="Argument">B</h3>
+            <p>線形制約の右辺の1次元行列。</p>
+            <h3 class="Argument">g</h3>
+            <p>目的関数の1次の項の係数の1次元配列。</p>
+            <h3 class="Argument">h</h3>
+            <p>目的関数のヘッセ行列を格納する、大きさN_ELEMENTS(g) x N_ELEMENTS(g)の2次元配列。対称正定値でなければなりません。hが正定値でない場合、アルゴリズムは、h + Diag*Iが正定値になるように、hをh + Diag*Iに置き換えてQP問題を解こうとします。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DIAG"></a>DIAG (optional)</h3>
+            <p>正定値行列にするために<i>h</i>に加えた単位行列の倍数に等しいスカラを格納する変数の名前。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="DUAL"></a>DUAL (optional)</h3>
+            <p>ラグランジュ乗数の推定値を格納する、N_ELEMENTS(<i>g</i>)個の要素の配列を格納する変数の名前。</p>
+            <h3 class="Keyword"><a name="MEQ"></a>MEQ (optional)</h3>
+            <p>線形の等式制約の数。MEQを使う場合、等式制約は<i>i</i> = 0, ..., <i>Meq</i> – 1について<i>a</i>(<i>i</i>, *)にあります。デフォルト: MEQ = N_ELEMENTS(<i>a</i>(*, 0)) <i>n</i>。つまり、すべての制約が等式制約です。</p>
+            <h3 class="Keyword"><a name="OBJ"></a>OBJ (optional)</h3>
+            <p>求めた最適な目的関数の値を格納する変数の名前。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_QUADPROG.html">https://www.nv5geospatialsoftware.com/docs/IMSL_QUADPROG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_QUADPROG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RAND_GEN_DISCR | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RAND_GEN_DISCR.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_DISCR.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RAND_GEN_DISCR</h1>
+            <p>IMSL_RAND_GEN_DISCR関数は、エイリアス法（オプションで表引き法）を使って、一般の離散分布から擬似乱数を生成します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_RAND_GEN_DISCRは、ベクトルprobsで与えられる確率関数を持つ離散分布から、擬似乱数を生成します。つまり、次のようになります。</p>
+            <p>Pr(X = i) = p<sub>j</sub></p>
+            <p>ここで、i = i<sub>min</sub>, i<sub>min</sub> + 1, ..., i<sub>min</sub> + n<sub>m</sub> – 1、</p>
+            <p>ここで、</p>
+            <p>j = i – i<sub>min</sub> + 1、p<sub>j</sub> = probs(j)、i<sub>min</sub> = i<sub>min</sub>、n<sub>m</sub> = nmassです。</p>
+            <p>アルゴリズムは、Walker (1974)によるエイリアス法に、Kronmal and Peterson (1979)が提案した修正を加えたものです。</p>
+            <p>Tableキーワードを使うと、IMSL_RAND_GEN_DISCRは、表probsを使って離散分布から擬似乱数を生成します。probsには、分布の累積確率と、場合によっては表の探索を速くするためのインデックスが入っています。表probsの作成には、<a href="imsl_discr_table.html">IMSL_DISCR_TABLE</a>を使えます。IMSL_RAND_GEN_DISCRは、逆CDF法を使って確率変数の値を生成します。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、IMSL_RAND_GEN_DISCRを使って、次の離散分布から5個の擬似乱数を生成します。</p>
+            <p>Pr(X = 1) = 0.05</p>
+            <p>Pr(X = 2) = 0.45</p>
+            <p>Pr(X = 3) = 0.31</p>
+            <p>Pr(X = 4) = 0.04</p>
+            <p>Pr(X = 5) = 0.15</p>
+            <p class="Code">probs = [0.05, 0.45, 0.31, 0.04, 0.15]</p>
+            <p class="Code">n = 5</p>
+            <p class="Code">imin = 1</p>
+            <p class="Code">nmass = 5</p>
+            <p class="Code">IMSL_RANDOMOPT, Set_seed = 123457</p>
+            <p class="Code">r = IMSL_RAND_GEN_DISCR(n, imin, nmass, probs)</p>
+            <p class="Code">PM, r</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">3</p>
+            <p class="Code">2</p>
+            <p class="Code">2</p>
+            <p class="Code">3</p>
+            <p class="Code">5</p>
+            <h3>例2</h3>
+            <p>この例では、<a href="imsl_discr_table.html">IMSL_DISCR_TABLE</a>を使って表を作成し、次にIMSL_RAND_GEN_DISCRを使って、パラメータ20と0.5の二項分布から5個の擬似乱数を生成します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION prf, ix</p>
+            <p class="Code_Indented">RETURN, IMSL_BINOMIALPDF(ix, 20, .5)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">imin = 0</p>
+            <p class="Code">nmass = 21</p>
+            <p class="Code">IMSL_RANDOMOPT, Set_seed = 123457</p>
+            <p class="Code">cumpr = IMSL_DISCR_TABLE('prf', 0.00001, 12, imin, nmass)</p>
+            <p class="Code">r = IMSL_RAND_GEN_DISCR(n, imin, nmass, cumpr, /TABLE)</p>
+            <p class="Code">PM, r</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">14</p>
+            <p class="Code">9</p>
+            <p class="Code">12</p>
+            <p class="Code">10</p>
+            <p class="Code">12</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RAND_GEN_DISCR(<i>N</i>, <i>Imin</i>, <i>Nmass</i>, <i>Probs</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#TABLE">TABLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>離散の乱数を格納する、長さnの整数配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">imin</h3>
+            <p>乱数がとりうる最小の値。<i>Probs</i>(0)の確率に対応する値です。</p>
+            <h3 class="Argument">N</h3>
+            <p>生成する乱数の数。</p>
+            <h3 class="Argument">Nmass</h3>
+            <p>離散分布の質点の数。</p>
+            <h3 class="Argument">Probs</h3>
+            <p>個々の質点の確率を格納する、長さnmassの配列。probsの要素は非負で、合計が1.0でなければなりません。TABLEキーワードを使う場合、<i>Probs</i>は長さ<i>Nmass</i> + 1以上のベクトルで、最初のnmass個の位置に累積確率と、場合によっては確率へのアクセスを速くするためのインデックスが入ります。probsを正しく初期化するには、<a href="imsl_discr_table.html">IMSL_DISCR_TABLE</a>を使えます。probsの要素をインデックスとして使わない場合、入力時の<i>Probs</i> (<i>Nmass</i>)は0.0です。<i>Probs</i>(0)の値は<i>Imin</i>の確率です。<i>Probs</i> (nmass – 1)の値は、ちょうど1.0でなければなりません（分布の範囲の上端でのCDFなので）。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="TABLE"></a>TABLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、表引き法を使って、一般の離散分布から擬似乱数を生成します。このキーワードを使う場合、probsは長さnmass + 1以上のベクトルで、最初のnmass個の位置に累積確率と、場合によっては確率へのアクセスを速くするためのインデックスが入ります。probsを正しく初期化するには、<a href="imsl_discr_table.html">IMSL_DISCR_TABLE</a>を使えます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_discr_table.html">IMSL_DISCR_TABLE</a>, <a href="imsl_random.html">IMSL_RANDOM</a>, <a href="randomnumbergeneration.html">Overview of Random Number Generation</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_DISCR.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_DISCR.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_DISCR.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

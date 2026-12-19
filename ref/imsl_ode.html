@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_ODE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_ODE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_ODE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_ODE</h1>
+            <p>IMSL_ODE関数は、常微分方程式のAdams-Gear法を使って、硬い可能性のある初期値問題を解きます。問題が硬くないことが分かっている場合は、キーワードを使って、5次と6次のRunge-Kutta-Verner法を使えます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_ODE関数は、次の形式の1階微分方程式系の解の近似を求めます。</p>
+            <p>
+                <img src="../img/2d7efec3f6d3a36e.jpg" alt="">
+            </p>
+            <p>ここで、<i>t</i>の開始値での<i>y</i>の初期条件が与えられます。この関数は、大域誤差をユーザが指定する許容誤差に比例させようとします。比例の度合いは、微分方程式と積分の範囲に依存します。</p>
+            <p>この関数は、(<i>i, j</i>)番目の要素に、<i>j</i>番目の時間ステップでの<i>i</i>番目の近似解を格納する2次元配列を返します。したがって、返される行列の次元は(N_ELEMENTS (<i>y</i>), N_ELEMENTS (<i>t</i>))です。この2次元行列には、問題の初期値も含まれることに注意してください。</p>
+            <p>このコードは、Gear (1971)で概説され、Hindmarsh (1974)で実装された、5次以下の後退微分公式を使うことに基づいています。オプションで、陰的Adams公式を使うこともできます。これは、関数<i>y</i>′ = <i>f</i>(<i>t, y</i>)の計算コストが高い、硬くない問題向けです。</p>
+            <p>R_K_Vキーワードを設定した場合、IMSL_ODE関数は5次と6次のRunge-Kutta-Verner法を使います。これは、<i>f</i>(<i>t, y</i>)の評価のコストが高くない、硬くない系に効率的です。このコードは、Hull et al. (1976)とJackson et al. (1978)が設計したアルゴリズムに基づいており、J.H. Vernerが開発した5次と6次のRunge-Kutta公式を使います。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>これは、Enright and Pryce (1987)のテストセットにある、やや硬い問題の例（F2）です。</p>
+            <p>.RUN</p>
+            <p class="indent"><i>y'</i><sub>1</sub>  = –<i>k</i><sub>1</sub><i>y</i><sub>1</sub> + <i>k</i><sub>2</sub> (1 – <i>y</i><sub>1</sub>) <i>y</i><sub>0</sub></p>
+            <p class="indent"><i>y'</i><sub>1</sub>  = –<i>k</i><sub>1</sub><i>y</i><sub>1</sub> + <i>k</i><sub>2</sub> (1 – <i>y</i><sub>1</sub>) <i>y</i><sub>0</sub></p>
+            <p class="indent"><i>y</i><sub>0</sub>(0)  = 1</p>
+            <p class="indent"><i>y</i><sub>1</sub>(0)  = 0</p>
+            <p class="indent"><i>k</i><sub>0</sub>  = 294</p>
+            <p class="indent"><i>k</i><sub>1</sub>  = 3</p>
+            <p class="indent"><i>k</i><sub>2</sub>  = 0.01020408</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define function f.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code_Indented">RETURN, [-y(0) - y(0) * y(1) + 294. * y(1), $</p>
+            <p class="Code_Indented2">-3.*y(1) + 0.01020408*(1. - y(1)) * y(0)]</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">yp = IMSL_ODE([0, 120, 240], [1, 0], 'f')</p>
+            <p class="Code">; Call the IMSL_ODE code with the values of the independent</p>
+            <p class="Code">; variable at which a solution is desired and the initial</p>
+            <p class="Code">; conditions.</p>
+            <p class="Code">PM, yp, FORMAT = '(3f10.6)', $</p>
+            <p class="Code_Indented2">Title = '	y(0)	y(120)	y(240)'</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/0e6d08865ac295a1.png" alt="">
+            </p>
+            <p>次に、同じ問題を、ユーザが指定するヤコビ行列を使って解きます。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define function f.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code_Indented">RETURN, [-y(0)-y(0)*y(1)+294.0*y(1), $</p>
+            <p class="Code_Indented2">-3.0*y(1)+0.01020408*(1.0-y(1))*y(0)]</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION jacob, x, y, dydx</p>
+            <p class="Code_Indented">dydx = [ [-y(1)-1,0.01020408*(1-y(1))], $</p>
+            <p class="Code_Indented2">[294-y(0),-0.01020408*y(0)-3] ]</p>
+            <p class="Code_Indented">RETURN, dydx</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">yp = IMSL_ODE( [0,120,240], [1,0], 'f', JACOBIAN='jacob', MITER=2)</p>
+            <p class="Code">PM, yp, FORMAT='(3f10.6)', TITLE='	y(0)	y(120)	y(240)'</p>
+            <h3>例2</h3>
+            <p>Runge-Kutta法</p>
+            <p>この例では、次の問題を</p>
+            <p>
+                <img src="../img/8cea26cecca86eda.jpg" alt="">
+            </p>
+            <p>区間[0, 1]で、初期条件y(0) = 1のもとで、5次と6次のRunge-Kutta-Verner法を使って解きます。解は<i>y</i>(<i>t</i>) = <i>e</i><sup>–t</sup>です。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define function f.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code_Indented">RETURN, -y</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">yp = IMSL_ODE([0, 1], [1], 'f', /R_K_V)</p>
+            <p class="Code">; Call IMSL_ODE with the keyword R_K_V set.</p>
+            <p class="Code">PM, yp, Title = 'Solution'</p>
+            <p>IDLの出力:</p>
+            <p class="Code">
+                <img src="../img/35cb0b976f2a8bac.png" alt="">
+            </p>
+            <h3>例3</h3>
+            <p>捕食者・被食者問題</p>
+            <p>ウサギとキツネの捕食者・被食者問題を考えます。<i>r</i>をウサギの密度、<i>f</i>をキツネの密度とします。捕食・被食の相互作用がなければ、ウサギはその数に比例する割合で増え、キツネはその数に比例する割合で飢えて死にます。数学的には、種間の相互作用のないモデルは、次の方程式で近似されます。</p>
+            <p>
+                <img src="../img/f863ee0a9904a671.jpg" alt="">
+            </p>
+            <p>種間の相互作用がある場合、ウサギがキツネに食べられる割合は値<i>2rf</i>に等しいと仮定します。キツネがウサギを食べることで増える割合は<i>rf</i>に等しくなります。したがって、解くモデルの微分方程式は次のとおりです。</p>
+            <p>
+                <img src="../img/093f78a47feaeb72.jpg" alt="">
+            </p>
+            <p>説明のため、初期条件を<i>r</i>(0) = 1、<i>f</i>(0) = 3とします。積分の区間は0 ≤ <i>t</i> ≤ 40です。プログラムでは、<i>y</i>(0) = <i>r</i>、<i>y</i>(1) = <i>f</i>とします。その後、0から40までの100個の時刻の値を指定して、IMSL_ODE関数を呼び出します。結果を次の図に示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function f.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code_Indented">yp = y</p>
+            <p class="Code_Indented">yp(0) = 2 * y(0) * (1 - y(1))</p>
+            <p class="Code_Indented">yp(1) = -y(1) * (1 - y(0))</p>
+            <p class="Code_Indented">RETURN, yp</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">y = [1, 3]</p>
+            <p class="Code">; Set the initial values and time values.</p>
+            <p class="Code">t = 40 * FINDGEN(100)/99</p>
+            <p class="Code">y = IMSL_ODE(t, y, 'f', /R_K_V)</p>
+            <p class="Code">; Call IMSL_ODE with R_K_V set to use the Runge-Kutta method.</p>
+            <p class="Code">PLOT, y(0, *), y(1, *), Psym = 2, XTitle = 'Density of Rabbits', $</p>
+            <p class="Code_Indented">YTitle = 'Density of Foxes'</p>
+            <p class="Code">; Plot the result.</p>
+            <p>
+                <img src="../img/6f5c3ae6d930afaa.gif" alt="">
+            </p>
+            <h3>例4</h3>
+            <p>硬い問題とデフォルトの変更</p>
+            <p>この問題は、Enright and Pryce (1987)のテストセットにある、硬い問題の例（F5）です。これらの著者は、初期のステップの大きさとして<i>h</i> = 10⁻⁷を推奨しています。硬いことが分かっている問題を解くときは、倍精度を使うことをお勧めします。キーワードを使って、IMSL_ODE関数に、推奨された初期のステップの大きさと倍精度を使わせます。</p>
+            <p class="indent"><i>y'</i><sub>0</sub> = <i>k</i><sub>0</sub>( –<i>k</i><sub>1</sub><i>y</i><sub>0</sub><i>y</i><sub>1</sub> + <i>k</i><sub>2</sub><i>y</i><sub>3</sub> – <i>k</i><sub>3</sub> <i>y</i><sub>0</sub><i>y</i><sub>2</sub>)</p>
+            <p>
+                </p><p class="indent"><i>y'</i><sub>1</sub> = <i>k</i><sub>0</sub><i>k</i><sub>1</sub><i>y</i><sub>0</sub><i>y</i><sub>1</sub> + <i>k</i><sub>4</sub><i>y</i><sub>3</sub></p>
+            <p></p>
+            <p>
+                </p><p class="indent"><i>y'</i><sub>2</sub> = <i>k</i><sub>0 </sub>( –<i>k</i><sub>3</sub><i>y</i><sub>0</sub><i>y</i><sub>2</sub> + <i>k</i><sub>5</sub><i>y</i><sub>3</sub>)</p>
+            <p></p>
+            <p class="indent"><i>y'</i><sub>3</sub> = <i>k</i><sub>0 </sub>( <i>k</i><sub>1</sub><i>y</i><sub>0</sub><i>y</i><sub>1</sub> – <i>k</i><sub>2</sub><i>y</i><sub>3</sub> + <i>k</i><sub>3</sub> <i>y</i><sub>0</sub><i>y</i><sub>2 </sub>)</p>
+            <p class="indent"><i>y</i><sub>0</sub>(0) = 3.365 x 10<sup>–7</sup></p>
+            <p class="indent"><i>y</i><sub>1</sub>(0) = 8.261 x 10<sup>–3</sup></p>
+            <p class="indent"><i>y</i><sub>2</sub>(0) = 1.641 x 10<sup>–3</sup></p>
+            <p class="indent"><i>y</i><sub>3</sub>(0) = 9.380 x 10<sup>–6</sup></p>
+            <p class="indent"><i>k</i><sub>0</sub> = 10<sup>11</sup></p>
+            <p class="indent"><i>k</i><sub>1</sub> = 3</p>
+            <p class="indent"><i>k</i><sub>2</sub> = 0.0012</p>
+            <p class="indent"><i>k</i><sub>3</sub> = 9</p>
+            <p class="indent"><i>k</i><sub>4</sub> = 2 x 10<sup>7</sup></p>
+            <p class="indent"><i>k</i><sub>5</sub> = 0.001</p>
+            <p>結果を次の図に示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define the function.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code_Indented">k	= [1d11, 3., .0012, 9., 2d7, .001]</p>
+            <p class="Code_Indented">yp = [k(0)*(-k(1)*y(0)*y(1)+k(2)*y(3)- $</p>
+            <p class="Code_Indented2">k(3)*y(0)*y(2)),-k(0)*k(1)*y(0)*y(1)+ $</p>
+            <p class="Code_Indented2">k(4)*y(3),k(0)*(-k(3)*y(0)*y(2) + $</p>
+            <p class="Code_Indented2">k(5)*y(3)),k(0)* (k(1)*y(0)*y(1)- $</p>
+            <p class="Code_Indented2">k(2)*y(3)+k(3)*y(0)*y(2))]</p>
+            <p class="Code_Indented">RETURN, yp</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">t = FINDGEN(500)/5e6</p>
+            <p class="Code">; Set up the values of the independent variable.</p>
+            <p class="Code">y = [3.365e-7, 8.261e-3, 1.641e-3, 9.380e-6]</p>
+            <p class="Code">; Set the initial values.</p>
+            <p class="Code">y = IMSL_ODE(t, y, 'f', Hinit = 1d-7, /Double)</p>
+            <p class="Code">; Call IMSL_ODE.</p>
+            <p class="Code">!P.Multi = [0, 2, 2]</p>
+            <p class="Code">!P.Font = 0</p>
+            <p class="Code">PLOT, t, y(0, *), Title = '!8y!I0!5', XTICKS=2</p>
+            <p class="Code">PLOT, t, y(1, *), Title = '!8y!I1!5', XTICKS=2</p>
+            <p class="Code">PLOT, t, y(2, *), Title = '!8y!I2!5', XTICKS=2</p>
+            <p class="Code">PLOT, t, y(3, *), Title = '!8y!I3!5', XTICKS=2</p>
+            <p class="Code">; Plot each variable on a separate axis.</p>
+            <p>
+                <img src="../img/c235a3bcac22b985.gif" alt="">
+            </p>
+            <h3>例5</h3>
+            <p>ストレンジアトラクタ、Rossler系</p>
+            <p>この例では、ストレンジアトラクタを示します。使うストレンジアトラクタは、打ち切ったナビエ・ストークス方程式の簡単なモデルであるRossler系です。Rossler系は、次の関係で与えられます。</p>
+            <p><i>y'</i><sub>0</sub> = – <i>y</i><sub>1</sub> – <i>y</i><sub>2</sub></p>
+            <p><i>y'</i><sub>1</sub> = <i>y</i><sub>0</sub> + <i>a y</i><sub>1</sub></p>
+            <p><i>y'</i><sub>2</sub> = <i>b + y</i><sub>0</sub> <i>y</i><sub>2</sub> – <i>c y</i><sub>2</sub></p>
+            <p>初期条件と定数を次に示します。</p>
+            <p class="Code"><i>y</i><sub>0</sub>(0) = 1 </p>
+            <p class="Code"><i>y</i><sub>1</sub>(0) = 0</p>
+            <p class="Code"><i>y</i><sub>2</sub>(0) = 0</p>
+            <p class="Code_Indented"><i>a = </i>0.2</p>
+            <p class="Code_Indented"><i>b</i> = 0.2</p>
+            <p class="Code_Indented"><i>c</i> = 5.7</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define function f.</p>
+            <p class="Code">FUNCTION f, t, y</p>
+            <p class="Code">COMMON constants, a, b, c</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define some common variables. yp = y</p>
+            <p class="Code">yp(0) = -y(1) - y(2)</p>
+            <p class="Code">yp(1) = y(0) + a * y(1)</p>
+            <p class="Code">yp(2) = b + y(0) * y(2) - c * y(2) RETURN, yp</p>
+            <p class="Code">END</p>
+            <p class="Code">COMMON constants, a, b, c a = .2</p>
+            <p class="Code">b = .2</p>
+            <p class="Code">c = 5.7</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Assign values to the common variables. ntime = 5000</p>
+            <p class="Code">; Set the number of values of the independent variable. time_range = 200</p>
+            <p class="Code">; Set the range of the independent variable to 0, ..., 200. max_steps = 20000</p>
+            <p class="Code">; Allow up to 20,000 steps per value of the independent variable.</p>
+            <p class="Code">t = FINDGEN(ntime)/(ntime - 1) * time_range y = [1, 0, 0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set the initial conditions.</p>
+            <p class="Code">y = IMSL_ODE(t, y, 'f', Max_Steps = max_steps, /Double)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_ODE using keywords Max_Steps and Double.</p>
+            <p class="Code">!P.Charsize = 1.5</p>
+            <p class="Code">SURFACE, FINDGEN(2, 2), /Nodata, $</p>
+            <p class="Code_Indented2">XRange = [MIN(y(0, *)), MAX(y(0, *))], $</p>
+            <p class="Code_Indented2">YRange = [MIN(y(1, *)), MAX(y(1, *))], $</p>
+            <p class="Code_Indented2">ZRange = [MIN(y(2, *)), MAX(y(2, *))], $</p>
+            <p class="Code_Indented2">XTitle = '!6y!i0', YTitle = 'y!i1', $</p>
+            <p class="Code_Indented2">ZTitle = 'y!i2', Az = 25, /Save</p>
+            <p class="Code_Indented">PLOTS, y(0, *), y(1, *), y(2, *), /T3d</p>
+            <p class="Code">; Set up axes to plot solution. SURFACE draws the axes and defines</p>
+            <p class="Code">; the transformation used in PLOTS. The transformation is saved</p>
+            <p class="Code">; using keyword Save in SURFACE, then applied in PLOTS using T3d.</p>
+            <p>
+                <img src="../img/928912e8be1726fc.gif" alt="">
+            </p>
+            <h3>例6</h3>
+            <p>連成した2階の系</p>
+            <p>次の図のモデル（と対応する自由物体図）で表される2自由度の系を考えます。y1がy0より大きいと仮定すると、ばねk1は引っ張られ、引張力はk1 (y1 – y0)になります。</p>
+            <p>
+                <img src="../img/41d0d9ab4e7c02af.gif" alt="">
+            </p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>y0がy1より大きいとすると、ばねk1は圧縮され、ばねの力はk1 (y0 – y1)になります。力の和を書くときは、どちらの方法でも正しい結果が得られます。</p>
+            <p>系の運動の微分方程式は、次のように書けます。</p>
+            <p>
+                <img src="../img/a1fbcd3f20e1e6f9.jpg" alt="">
+            </p>
+            <p>したがって、</p>
+            <p>
+                <img src="../img/a833dbbeabb5cdc3.jpg" alt="">
+            </p>
+            <p>質量とばね定数の値が次のように与えられると、</p>
+            <p>
+                <img src="../img/0b171018aceab598.jpg" alt="">
+            </p>
+            <p>次のようになります。</p>
+            <p>
+                <img src="../img/c0e65a0bd724beba.jpg" alt="">
+            </p>
+            <p>この問題をIMSL_ODEで解ける問題に変換するため、次の変数を選びます。</p>
+            <p>
+                <img src="../img/d0bdcda775be5a12.jpg" alt="">
+            </p>
+            <p>すると、次の方程式が得られます。</p>
+            <p>
+                <img src="../img/8617b905ad4e2405.jpg" alt="">
+            </p>
+            <p>最後の4つの方程式が、ユーザが指定する関数の戻り値の対象で、前に指定したとおりの順序になります。</p>
+            <p>次の例では、<i>z</i>の4種類の初期値の組についてループします。結果を次に示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">; Define a function.</p>
+            <p class="Code">FUNCTION f, t, z</p>
+            <p class="Code_Indented">k = [-2000, 1000]</p>
+            <p class="Code_Indented">RETURN, [z(2), z(3), k(0) * z(0) + k(1) * $</p>
+            <p class="Code_Indented2">z(1), k(1) * z(0) + k(0) * z(1)]</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">t = FINDGEN(1000)/999</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Independent variable, t, is between 0 and 1.</p>
+            <p class="Code">!P.MULTI = [0, 2, 2]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Place all four plots in one window.</p>
+            <p class="Code">FOR i = 0, 3 DO BEGIN</p>
+            <p class="Code_Indented">z = [1, i/3., 0, 0]</p>
+            <p class="Code_Indented">z = IMSL_ODE(t, z, 'f', Max_Steps = 1000, Hinit = 0.001, /R_K_V)</p>
+            <p class="Code_Indented">PLOT, t, z(0, *), Thick = 2, Title = 'Displacement of Mass'</p>
+            <p class="Code_Indented">; Plot the displacement of m0 as a solid line.</p>
+            <p class="Code_Indented">OPLOT, t, z(1, *), Linestyle = 1, Thick = 2</p>
+            <p class="Code_Indented">; Overplot the displacement of m1 as a dotted line.</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">END</p>
+            <p><i>m</i><sub>0</sub>の変位は実線、<i>m</i><sub>1</sub>の変位は点線で示しています。次の初期条件</p>
+            <p><img src="../img/af37a462d4e12dee.jpg" alt=""> and <img src="../img/612fcd0cde1526e6.jpg" alt=""></p>
+            <p>が等しい場合、質量の変位は、独立変数のすべての値で等しくなります（4つ目のプロットを参照）。また、この問題の2つの主モードは、次が成り立つときに起こります。</p>
+            <p>
+                <img src="../img/5112e7ae5178f2d4.jpg" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>致命的なエラー</h3>
+            <p>MATH_ODE_TOO_MANY_EVALS: 次のステップを完了すると関数の評価回数が#になりますが、許容される評価回数は#だけです。</p>
+            <p>MATH_ODE_TOO_MANY_STEPS: 許容されるステップ数の最大値です。#を使いました。問題が硬い可能性があります。</p>
+            <p>MATH_ODE_FAIL: 誤差の要件を満たせません。TOLERANCE = #が小さすぎる可能性があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_ODE(<i>T, Y, F</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FLOOR">FLOOR</a>=<i>value</i>] [, <a href="#HINIT">HINIT</a>=<i>value</i>] [, <a href="#HMAX">HMAX</a>=<i>value</i>] [, <a href="#HMIN">HMIN</a>=<i>value</i>] [, <a href="#MAX_EVALS">MAX_EVALS</a>=<i>value</i>] [, <a href="#MAX_STEPS">MAX_STEPS</a>=<i>value</i>] [, <a href="#N_STEPS">N_STEPS</a>=<i>variable</i>] [, <a href="#N_EVALS">N_EVALS</a>=<i>variable</i>] [, <a href="#NORM">NORM</a>=<i>value</i>] [, <a href="#R_K_V">R_K_V</a>=<i>value</i>] [, <a href="#SCALE">SCALE</a>=<i>value</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#JACOBIAN">JACOBIAN</a>=<i>string</i>] [, <a href="#MAX_ORD">MAX_ORD</a>=<i>value</i>] [, <a href="#METHOD">METHOD</a>=<i>value</i>] [, <a href="#MITER">MITER</a>=<i>value</i>] [, <a href="#N_JEVALS">N_JEVALS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>独立変数の指定した各値での近似解を格納する2次元配列。要素(<i>i</i>, *)は、<i>i</i>番目の変数の解です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">T</h3>
+            <p>独立変数の値を格納する1次元配列。パラメータ<i>t</i>(0)には独立変数の初期値を格納し、tの残りの要素には、解を求める独立変数の値を格納します。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数の初期値を格納する配列。</p>
+            <h3 class="Argument">F</h3>
+            <p>右辺を評価する、ユーザが指定する関数を表すスカラの文字列。この関数は2つのパラメータ<i>t</i>と<i>y</i>を受け取ります。ここで、<i>t</i>は独立変数の現在の値、yは上で定義したものです。</p>
+            <p>この関数の戻り値は、次の式で定義される配列です。</p>
+            <p>
+                <img src="../img/9af5aa8b0fce33fb.jpg" alt="">
+            </p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FLOOR"></a>FLOOR (optional)</h3>
+            <p><a href="imsl_norm.html">IMSL_NORM</a>と一緒に使います。値2の誤差ノルムのオプションに対する、正の下限を指定します。デフォルト: 1.0</p>
+            <h3 class="Keyword"><a name="HINIT"></a>HINIT (optional)</h3>
+            <p>ステップの大きさ<i>h</i>の初期値に使うスカラ値。ステップは積分の方向に適用されます。デフォルト: 0.001 | <i>t</i> (i + 1 ) – <i>t</i> (i) |</p>
+            <h3 class="Keyword"><a name="HMAX"></a>HMAX (optional)</h3>
+            <p>ステップの大きさ<i>h</i>の最大値として使うスカラ値。R_K_Vキーワードを設定した場合は、HMAX = 2.0を使います。デフォルト: マシンで表現できる最大の数。</p>
+            <h3 class="Keyword"><a name="HMIN"></a>HMIN (optional)</h3>
+            <p>ステップの大きさ<i>h</i>の最小値として使うスカラ値。デフォルト: 0.0</p>
+            <h3 class="Keyword"><a name="MAX_EVALS"></a>MAX_EVALS (optional)</h3>
+            <p>時間ステップあたりに許容する関数の評価回数の最大値に使う整数値。デフォルト: 上限なし。</p>
+            <h3 class="Keyword"><a name="MAX_STEPS"></a>MAX_STEPS (optional)</h3>
+            <p>時間ステップあたりに許容するステップ数の最大値に使う整数値。デフォルト: 500。</p>
+            <h3 class="Keyword"><a name="N_STEPS"></a>N_STEPS (optional)</h3>
+            <p>tの各値で実行したステップ数の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="N_EVALS"></a>N_EVALS (optional)</h3>
+            <p><i>t</i>の各値で使った関数の評価回数の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="NORM"></a>NORM (optional)</h3>
+            <p>誤差ノルムを決めるスイッチ。デフォルトは0です。以下で、eiはyiの誤差の推定値の絶対値です。</p>
+            <ul>
+                <li>0: 絶対誤差と相対誤差の小さいほう。<i>i</i> = 0, ..., N_ELEMENTS (<i>y</i>) – 1についての<i>e</i><sub>i</sub>/max ( |<i>y</i><sub>i</sub>|, 1)の最大値に等しくなります。</li>
+                <li>1: 絶対誤差。maxieiに等しくなります。</li>
+                <li>2: 誤差ノルムはmaxi(<i>e</i><sub>i</sub>/<i>w</i>i)です。ここで、<i>w</i><sub>i</sub> = max ( |<i>y</i><sub>i</sub>|, <i>Floor</i>)です。</li>
+            </ul>
+            <h3 class="Keyword"><a name="R_K_V"></a>R_K_V (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、5次と6次のRunge-Kutta-Verner法を使います。</p>
+            <h3 class="Keyword"><a name="SCALE"></a>SCALE (optional)</h3>
+            <p>軌道に沿ったヤコビ行列の近似など、問題のスケールの尺度として使うスカラ値。デフォルト: 1</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>誤差制御の許容誤差を設定するスカラ値。大域誤差がTOLERANCEに比例するように、局所誤差のノルムを制御しようとします。デフォルト: 0.001</p>
+            <p><i>次のキーワードは、Adams-Gear法（デフォルト）だけで使えます。</i></p>
+            <h3 class="Keyword"><a name="JACOBIAN"></a>JACOBIAN (optional)</h3>
+            <p>ヤコビ行列を評価する、ユーザが指定する関数を表すスカラの文字列。この関数は3つのパラメータ<i>x</i>、<i>y</i>、<i>yprime</i>を受け取ります。ここで、<i>x</i>と<i>y</i>は引数<i>F</i>の説明で定義したもので、<i>yprime</i>はユーザが指定する引数<i>F</i>が返す配列です。この関数の戻り値は、偏導関数を格納する2次元配列です。各導関数∂y'i / ∂yjは、指定した(<i>x, y</i>)の値で評価し、配列の位置(<i>i, j</i>)に返します。</p>
+            <h3 class="Keyword"><a name="MAX_ORD"></a>MAX_ORD (optional)</h3>
+            <p>使う陰的Adams型またはBDF型の公式の最高次数を定義します。デフォルト: Adams公式では12、BDF公式では5</p>
+            <h3 class="Keyword"><a name="METHOD"></a>METHOD (optional)</h3>
+            <p>積分法のクラスを選びます。デフォルトは2です。</p>
+            <ul>
+                <li>1: 陰的Adams法を使います。</li>
+                <li>2: 後退微分公式（BDF）法を使います。</li>
+            </ul>
+            <h3 class="Keyword"><a name="MITER"></a>MITER (optional)</h3>
+            <p>公式の方程式を解く手法を選びます。デフォルトは3です。</p>
+            <ul>
+                <li>1: 関数反復（逐次代入）を使います。</li>
+                <li>2: 弦法（修正ニュートン法）と、ユーザが指定するヤコビ行列を使います。</li>
+                <li>3: 2と同じですが、ヤコビ行列は関数内で差分商によって近似します。</li>
+            </ul>
+            <h3 class="Keyword"><a name="N_JEVALS"></a>N_JEVALS (optional)</h3>
+            <p><i>t</i>の各値で使ったヤコビ行列の関数の評価回数の配列を格納する名前付き変数。返される値は、JACOBIANキーワードも使った場合にだけ0以外になります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_norm.html">IMSL_NORM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ODE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_ODE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ODE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

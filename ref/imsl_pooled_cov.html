@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_POOLED_COV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_POOLED_COV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_POOLED_COV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_POOLED_COV</h1>
+            <p>IMSL_POOLED_COV関数は、観測値からプールした分散共分散を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_POOLED_COV関数は、観測値の行列から、プールした分散共分散行列を計算します。群内平均も計算します。欠損値はリストワイズで削除するものとし、使う観測値はすべて完全なものになります。つまり、<i>x</i>のどの行でも、観測値のいずれかの要素が欠損していれば、その行は使いません。IMSL_POOLED_COV関数は、平均が異なり、分散共分散行列が同じ母集団からデータが抽出されたと考えられる場合に使ってください。これらの仮定ができない場合は、群ごとに別の分散共分散行列を推定してください。</p>
+            <p>N_ELEMENTS(<i>x</i>(*,0)) &gt; 0の場合、<i>x</i>のN_ELEMENTS(<i>x</i>(*,0))個の観測値について、群の観測値の合計Ti（<i>i = 1</i>, ..., <i>g</i>。gは群の数）を更新します。群の合計は次のように計算します。</p>
+            <p>
+                <img src="../img/3c21ba90a9581c14.jpg" alt="">
+            </p>
+            <p>ここで、w<sub>ij</sub>は観測値の重み、x<sub>ij</sub>は<i>i</i>番目の群の<i>j</i>番目の観測値、f<sub>ij</sub>は観測値の度数です。</p>
+            <p>プールした平方和・積和行列のコレスキー分解の計算には、修正ギブンス回転を使います（Golub and Van Loan 1983）。</p>
+            <p>群の平均と、プールした標本共分散行列Sは、中間結果から計算します。これらの量は次のように定義されます。</p>
+            <p>
+                <img src="../img/dd6ff70e4aadef9b.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/bec4389947e7d9be.jpg" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <p>次の例では、プールした分散共分散行列を計算します。データセットの最後の列は、群を示す値です。</p>
+            <p class="Code">ngroups	=	2</p>
+            <p class="Code">x	=	TRANSPOSE([[2.2, 5.6, 1], [3.4, 2.3, 1], [1.2, 7.8, 1], $</p>
+            <p class="Code">[3.2, 2.1, 2], [4.1, 1.6, 2], [3.7, 2.2, 2]])</p>
+            <p class="Code">cov	=	IMSL_POOLED_COV(x, ngroups)</p>
+            <p class="Code">PM, cov, FORMAT = '(2F10.3)', Title = 'Pooled Covariance Matrix'</p>
+            <p>結果:</p>
+            <p class="Code">Pooled Covariance Matrix</p>
+            <p class="Code">&nbsp;0.708&nbsp;&nbsp;&nbsp;-1.575</p>
+            <p class="Code">-1.575&nbsp;&nbsp;&nbsp;&nbsp;3.883</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_OBSERVATION_IGNORED: 呼び出し#で、行列“x”の行#の群の番号が#です。群の番号は、1から群の数#のあいだでなければなりません。この観測値は無視します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_POOLED_COV(<i>X, N_Groups</i> [, <a href="#DOUBLE">DOUBLE</a>] [, <a href="#GCOUNTS">GCOUNTS</a>=<i>variable</i>] [, <a href="#IDX_COLS">IDX_COLS</a>=<i>array</i>] [, <a href="#IDX_VARS">IDX_VARS</a>=<i>array</i>] [, <a href="#MEANS">MEANS</a>=<i>variable</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, <a href="#SUM_WEIGHTS">SUM_WEIGHTS</a>=<i>variable</i>] [, <a href="#U">U</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>共分散の行列を格納する2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Groups</h3>
+            <p>データのグループの数。</p>
+            <h3 class="Argument">X</h3>
+            <p>データを格納する2次元配列。最初の<i>n_variables</i> = (N_ELEMENTS(<i>x</i>(0,*)) – 1)列が変数に対応し、最後の列には群の番号が入っている必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="GCOUNTS"></a>GCOUNTS (optional)</h3>
+            <p>各群の観測値の数を格納する、長さ<i>N_Groups</i>の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="IDX_COLS"></a>IDX_COLS (optional)</h3>
+            <p>分析に使う変数のインデックスを含む1次元配列。</p>
+            <h3 class="Keyword"><a name="IDX_VARS"></a>IDX_VARS (optional)</h3>
+            <p>特定の種類のデータが格納されているxの列番号を示す、3要素の配列。列の番号は0 ... N_ELEMENTS(IDX_COLS) − 1です。</p>
+            <p>•IDX_VARS(0)には、群の番号が格納されているxの列のインデックスが入ります。</p>
+            <p>• IDX_VARS(1)とIdx_Vars(2)には、それぞれ度数と重みが格納されているxの列番号が入ります。度数の列がない場合は、IDX_VARS(1) = –1に設定します。重みの列がない場合は、IDX_VARS(2) = –1に設定します。重みは最も近い整数に丸めます。負の重みは使えません。</p>
+            <p>• デフォルト: IDX_COLS = 0, 1, ..., <i>n_variables</i> – 1、</p>
+            <p>IDX_VARS(0) = <i>n_variables</i>、</p>
+            <p>IDX_VARS(1) = −1、</p>
+            <p>IDX_VARS(2) = −1</p>
+            <h3 class="Keyword"><a name="MEANS"></a>MEANS (optional)</h3>
+            <p><i>i</i>番目の行に群<i>i</i>の変数の平均が入る、大きさ<i>N_Groups</i> x <i>n_variables</i>の配列Meansを格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>使う変数のいずれかに欠損値（NaN）を含むデータの行の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SUM_WEIGHTS"></a>SUM_WEIGHTS (optional)</h3>
+            <p>各群の重みと度数の積の和を格納する、長さ<i>N_Groups</i>の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="U"></a>U (optional)</h3>
+            <p>プールした標本積和行列の下三角行列である下三角行列Uを格納する、大きさ<i>n_variables</i> x <i>n_variables</i>の配列を格納する名前付き変数。Uは、プールした標本共分散行列S（このトピックの最初の説明を参照）から、S = UᵀUとして計算します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POOLED_COV.html">https://www.nv5geospatialsoftware.com/docs/IMSL_POOLED_COV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POOLED_COV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

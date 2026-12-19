@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_POISSON2D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_POISSON2D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_POISSON2D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_POISSON2D</h1>
+            <p>IMSL_POISSON2D関数は、一様なメッシュ上のHODIE有限差分スキームに基づく高速ポアソンソルバを使って、2次元の長方形上でポアソン方程式またはヘルムホルツ方程式を解きます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p><i>c</i> = <i>Coef_U、a</i><sub>x</sub> = <i>ax、b</i><sub>x</sub> = <i>bx、a</i><sub>y</sub> = <i>ay、b</i><sub>y</sub> = <i>by、n</i><sub>x</sub> = <i>nx</i>、<i>n</i><sub>y</sub> = <i>ny</i>とします。</p>
+            <p>IMSL_POISSON2Dは、Boisvert (1984)によるコードHFFT2Dに基づいています。次の方程式を</p>
+            <p>
+                <img src="../img/c9737d4f03b32444.jpg" alt="">
+            </p>
+            <p>長方形の領域(<i>a</i><sub>x</sub>, <i>b</i><sub>x</sub>) x (<i>a</i><sub>y</sub>, <i>b</i><sub>y</sub>))上で、ディリクレ境界条件（解を指定）、ノイマン境界条件（1階導関数を指定）、周期境界条件をユーザが指定した組み合わせで解きます。辺には、次の図のように、右辺から始めて時計回りに番号を付けます。</p>
+            <p>
+                <img src="../img/79f0bc7559de62c4.jpg" alt="">
+            </p>
+            <p><i>c</i> = 0で、ノイマン境界条件または周期境界条件だけを指定した場合は、解に任意の定数を加えても問題の別の解になります。この場合は、∞ノルムが最小の解を返します。</p>
+            <p>解は、連続な方程式の2次または4次の精度の有限差分近似を使って計算します。得られる線形代数方程式系は、高速フーリエ変換の手法を使って解きます。アルゴリズムは、nx – 1が高度合成数（小さい素数の積）であることを前提にしています。アルゴリズムについて詳しくは、Boisvert (1984)を参照してください。<i>n</i><sub>x</sub> – 1が高度合成数の場合、IMSL_POISSON2Dの実行時間は<i>n</i><sub>x</sub><i>n</i><sub>y</sub> log2 <i>n</i><sub>x</sub>に比例します。<i>p</i>(<i>x, y</i>)の評価のコストが低い場合、ORDER = 2とORDER = 4の実行時間の差は小さくなります。</p>
+            <p>格子間隔は、（等間隔の）格子線のあいだの距離です。格子間隔は、<i>hx</i> = (<i>bx</i> – <i>ax</i>)/(<i>nx</i> – 1)と<i>hy</i> = (<i>by</i> – <i>ay</i>)/(<i>ny</i> – 1)で与えられます。xとy方向の格子間隔は同じでなければなりません。つまり、<i>n</i><sub>x</sub>と<i>n</i><sub>y</sub>は、<i>hx</i>がhyに等しくなるように選ぶ必要があります。また、上で述べたように、<i>n</i><sub>x</sub>とnyは4以上でなければなりません。高速フーリエ変換を速くするには、<i>n</i><sub>x</sub> – 1を小さい素数の積にしてください。17、33、65がよい選択です。</p>
+            <p>–coef_uが、同次境界条件のもとでのラプラシアンの固有値にほぼ等しい場合、計算した解の誤差が大きくなることがあります。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、次の方程式を解きます。</p>
+            <p>
+                <img src="../img/38fa7a8d0c32275c.jpg" alt="">
+            </p>
+            <p>境界条件は、下辺で</p>
+            <p>
+                <img src="../img/0a3b2745511f4ae9.jpg" alt="">
+            </p>
+            <p>、ほかの3辺で</p>
+            <p>
+                <img src="../img/1a94e01e360b5e63.jpg" alt="">
+            </p>
+            <p>です。領域は長方形[0, 1/4] x [0, 1/2]です。IMSL_POISSON2Dの出力は、17 x 33の値の表です。IMSL_SPVALUE関数を使って、別の値の表を出力します。</p>
+            <p class="Code">FUNCTION rhs_pde, x, y</p>
+            <p class="Code_Indented">; Define the right side of the PDE</p>
+            <p class="Code_Indented">f	= (-2.0*SIN(x + 2.0*y) + 16.0*EXP(2.0*x + 3.0*y))</p>
+            <p class="Code_Indented">RETURN, f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">FUNCTION rhs_bc, side, x, y</p>
+            <p class="Code_Indented">; Define the boundary conditions</p>
+            <p class="Code_Indented">IF (side EQ 1) THEN $</p>
+            <p class="Code_Indented2">; Bottom side</p>
+            <p class="Code_Indented2">f	= 2.0*COS(x + 2.0*y) + 3.0*EXP(2.0*x + 3.0*y) $</p>
+            <p class="Code_Indented">ELSE $</p>
+            <p class="Code_Indented2">; All other sides, 0, 2, 3</p>
+            <p class="Code_Indented2">f	= SIN(x + 2.0*y) + EXP(2.0*x + 3.0*y)</p>
+            <p class="Code_Indented">RETURN, f</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO print_results, x, y, utable</p>
+            <p class="Code_Indented">FOR j = 0, 4 DO FOR i = 0, 4 DO	$</p>
+            <p class="Code_Indented2">PRINT,  x(i), y(j), utable(i, j),	$</p>
+            <p class="Code_Indented2">ABS(utable(i,	j) - SIN(x(i) + 2.0*y(j)) - $</p>
+            <p class="Code_Indented2">EXP(2.0*x(i) + 3.0*y(j)))</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nx = 17</p>
+            <p class="Code">nxtable = 5</p>
+            <p class="Code">ny = 33</p>
+            <p class="Code">nytable = 5</p>
+            <p class="Code">; Set rectangle size</p>
+            <p class="Code">ax = 0.0</p>
+            <p class="Code">bx = 0.25</p>
+            <p class="Code">ay = 0.0</p>
+            <p class="Code">by = 0.5</p>
+            <p class="Code">; Set boundary conditions</p>
+            <p class="Code">bc_type = [1, 2, 1, 1]</p>
+            <p class="Code">; Coefficient of u</p>
+            <p class="Code">coef_u	=	3.0</p>
+            <p class="Code">; Solve the PDE</p>
+            <p class="Code">u = IMSL_POISSON2D('rhs_pde', 'rhs_bc', coef_u, nx, ny, ax, $</p>
+            <p class="Code_Indented">bx, ay, by, bc_type)</p>
+            <p class="Code">; Set up for interpolation</p>
+            <p class="Code">xdata = ax + (bx - ax)*FINDGEN(nx)/(nx - 1)</p>
+            <p class="Code">ydata = ay + (by - ay)*FINDGEN(ny)/(ny - 1)</p>
+            <p class="Code">; Compute interpolant</p>
+            <p class="Code">sp = IMSL_BSINTERP(xdata,	ydata,	u)</p>
+            <p class="Code">x = ax + (bx - ax)*FINDGEN(nxtable)/(nxtable - 1)</p>
+            <p class="Code">y = ay + (by - ay)*FINDGEN(nytable)/(nytable - 1)</p>
+            <p class="Code">utable = IMSL_SPVALUE(x, y, sp)</p>
+            <p class="Code">; Print computed answer and absolute on nxtabl by nytabl grid</p>
+            <p class="Code">PRINT,'&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;Y&nbsp;&nbsp;&nbsp;&nbsp;U&nbsp;&nbsp;&nbsp;&nbsp;Error'</p>
+            <p class="Code">print_results, x, y, utable</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Y&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;U&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Error</p>
+            <p class="Code">&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000</p>
+            <p class="Code">0.0625000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.19560&nbsp;&nbsp;&nbsp;&nbsp;4.88758e-06</p>
+            <p class="Code">&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.40869&nbsp;&nbsp;&nbsp;&nbsp;7.39098e-06</p>
+            <p class="Code">&nbsp;0.187500&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.64139&nbsp;&nbsp;&nbsp;&nbsp;4.88758e-06</p>
+            <p class="Code">&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;1.89613&nbsp;&nbsp;&nbsp;&nbsp;1.19209e-07</p>
+            <p class="Code">&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;1.70240&nbsp;&nbsp;&nbsp;&nbsp;1.19209e-07</p>
+            <p class="Code">0.0625000&nbsp;&nbsp;&nbsp;&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;1.95615&nbsp;&nbsp;&nbsp;&nbsp;6.55651e-06</p>
+            <p class="Code">&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;2.23451&nbsp;&nbsp;&nbsp;&nbsp;9.53674e-06</p>
+            <p class="Code">&nbsp;0.187500&nbsp;&nbsp;&nbsp;&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;2.54067&nbsp;&nbsp;&nbsp;&nbsp;6.67572e-06</p>
+            <p class="Code">&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;2.87830&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000</p>
+            <p class="Code">&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;2.59643&nbsp;&nbsp;&nbsp;&nbsp;4.76837e-07</p>
+            <p class="Code">0.0625000&nbsp;&nbsp;&nbsp;&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;2.93217&nbsp;&nbsp;&nbsp;&nbsp;9.05991e-06</p>
+            <p class="Code">&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;3.30337&nbsp;&nbsp;&nbsp;&nbsp;1.31130e-05</p>
+            <p class="Code">&nbsp;0.187500&nbsp;&nbsp;&nbsp;&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;3.71482&nbsp;&nbsp;&nbsp;&nbsp;8.82149e-06</p>
+            <p class="Code">&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;4.17198&nbsp;&nbsp;&nbsp;&nbsp;2.38419e-07</p>
+            <p class="Code">&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;0.375000&nbsp;&nbsp;&nbsp;&nbsp;3.76186&nbsp;&nbsp;&nbsp;&nbsp;2.38419e-07</p>
+            <p class="Code">0.0625000&nbsp;&nbsp;&nbsp;&nbsp;0.375000&nbsp;&nbsp;&nbsp;&nbsp;4.21634&nbsp;&nbsp;&nbsp;&nbsp;9.05991e-06</p>
+            <p class="Code">&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;0.375000&nbsp;&nbsp;&nbsp;&nbsp;4.72261&nbsp;&nbsp;&nbsp;&nbsp;1.31130e-05</p>
+            <p class="Code">&nbsp;0.187500&nbsp;&nbsp;&nbsp;&nbsp;0.375000&nbsp;&nbsp;&nbsp;&nbsp;5.28776&nbsp;&nbsp;&nbsp;&nbsp;8.58307e-06</p>
+            <p class="Code">&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;0.375000&nbsp;&nbsp;&nbsp;&nbsp;5.91989&nbsp;&nbsp;&nbsp;&nbsp;4.76837e-07</p>
+            <p class="Code">&nbsp;&nbsp;0.00000&nbsp;&nbsp;&nbsp;&nbsp;0.500000&nbsp;&nbsp;&nbsp;&nbsp;5.32316&nbsp;&nbsp;&nbsp;&nbsp;4.76837e-07</p>
+            <p class="Code">0.0625000&nbsp;&nbsp;&nbsp;&nbsp;0.500000&nbsp;&nbsp;&nbsp;&nbsp;5.95199&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000</p>
+            <p class="Code">&nbsp;0.125000&nbsp;&nbsp;&nbsp;&nbsp;0.500000&nbsp;&nbsp;&nbsp;&nbsp;6.65687&nbsp;&nbsp;&nbsp;&nbsp;4.76837e-07</p>
+            <p class="Code">&nbsp;0.187500&nbsp;&nbsp;&nbsp;&nbsp;0.500000&nbsp;&nbsp;&nbsp;&nbsp;7.44826&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00000</p>
+            <p class="Code">&nbsp;0.250000&nbsp;&nbsp;&nbsp;&nbsp;0.500000&nbsp;&nbsp;&nbsp;&nbsp;8.33804&nbsp;&nbsp;&nbsp;&nbsp;1.43051e-06</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_POISSON2D(<i>Rhs_Pde, Rhs_Bc, Coef_U, Nx, Ny, Ax, Bx, Ay, By, Bc_Type</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ORDER">ORDER</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>格子点での解を格納する、大きさ<i>n</i><sub>x</sub> x <i>n</i><sub>y</sub>の2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Rhs_Pde</h3>
+            <p>スカラ値<i>x</i>とスカラ値<i>y</i>で偏微分方程式の右辺を評価する、ユーザが指定する関数の名前を表すスカラの文字列。</p>
+            <h3 class="Argument">Rhs_Bc</h3>
+            <p>辺sideで、スカラ値<i>x</i>とスカラ値<i>y</i>での境界条件の右辺を評価する、ユーザが指定する関数の名前を表すスカラの文字列。sideの値は、次に示す整数値のいずれかです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>整数型</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>辺</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>右辺</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>下辺</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左辺</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>上辺</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Argument">Coef_U</h3>
+            <p>微分方程式のuの係数の値。</p>
+            <h3 class="Argument">Nx</h3>
+            <p>x方向の格子線の数。nxは4以上でなければなりません。<i>n</i><sub>x</sub>のその他の制限については、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Argument">Ny</h3>
+            <p><i>y</i>方向の格子線の数。<i>n</i><sub>y</sub>は4以上でなければなりません。<i>n</i><sub>y</sub>のその他の制限については、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Argument">Ax</h3>
+            <p>領域の左辺に沿った<i>x</i>の値。</p>
+            <h3 class="Argument">Bx</h3>
+            <p>領域の右辺に沿った<i>x</i>の値。</p>
+            <h3 class="Argument">Ay</h3>
+            <p>領域の下辺に沿った<i>y</i>の値。</p>
+            <h3 class="Argument">By</h3>
+            <p>領域の上辺に沿った<i>y</i>の値。</p>
+            <h3 class="Argument">Bc_Type</h3>
+            <p>領域の各辺の境界条件の種類、または解が周期的であることを示す、大きさ4の1次元配列。辺の番号は次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>配列</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>辺</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Location</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>Bc_Type</i>(0)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>右</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>x = bx</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><i>Bc_Type</i>(1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>下</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>y = ay</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>Bc_Type</i>(2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>左</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>x = ax</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><i>Bc_Type</i>(3)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>上</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>y = by</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>境界条件の種類は、次の3つです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>タイプコード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>状態</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>Bc_Type</i>(<i>i</i>) = 1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ディリクレ条件。uの値を指定します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><i>Bc_Type</i>(<i>i</i>) = 2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ノイマン条件。du/dxの値（右辺または左辺）、またはdu/dyの値（領域の下辺または上辺）を指定します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><i>Bc_Type</i>(<i>i</i>) = 3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>周期条件。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ORDER"></a>ORDER (optional)</h3>
+            <p>有限差分近似の精度の次数。2か4のどちらかです。デフォルト: 4</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_poissoncdf.html">IMSL_POISSONCDF</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POISSON2D.html">https://www.nv5geospatialsoftware.com/docs/IMSL_POISSON2D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POISSON2D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

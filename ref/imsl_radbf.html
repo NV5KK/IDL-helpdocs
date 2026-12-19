@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RADBF | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RADBF.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RADBF.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_RADBF</h1>
+            <p>IMSL_RADBF関数は、放射基底関数を使って、Rⁿ（n ≥ 2）の散布データの近似を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_RADBF関数は、<i>R</i><sup>d</sup>の散布データへの最小2乗あてはめを計算します。より正確には、<i>n</i> = N_ELEMENTS (<i>fdata</i>)、<i>x</i> = <i>abscissa</i>、<i>f = fdata</i>、<i>d</i>&nbsp;=&nbsp;N_ELEMENTS (<i>abscissa </i>(0, *))とします。このとき、</p>
+            <p>
+                <img src="../img/b3267fb48c2c6c0c.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/ade408cbdba60860.jpg" alt="">
+            </p>
+            <p>この関数は、次の誤差の平方和を最小化するという意味で、上のデータを近似する関数Fを計算します。</p>
+            <p>
+                <img src="../img/b16e50731d927b89.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i> = WEIGHTSです。</p>
+            <p><i>F</i>の関数形は、次のように制限されます。</p>
+            <p>
+                <img src="../img/8180671d30903ed7.jpg" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>関数φを放射関数と呼びます。これは<i>R</i><sup>1</sup>を<i>R</i><sup>1</sup>に写します。非負の実数についてだけ定義すれば十分です。このルーチンでは、ユーザが次の関数を指定します。</p>
+            <p>
+                <img src="../img/f387fef6e1488028.jpg" alt="">
+            </p>
+            <p>deltaの値のデフォルトは1です。Deltaキーワードを使って、ユーザが設定できます。</p>
+            <p>デフォルトの基底関数はHardyの多重二次関数（multiquadric）と呼ばれ、次のように定義されます。</p>
+            <p>
+                <img src="../img/e1c5b2f0d951396e.jpg" alt="">
+            </p>
+            <p>このルーチンの重要な特徴は、ユーザが基底関数の選択を制御できることです。</p>
+            <p>中心のデフォルトの選択を得るには、まず、格子上に置く中心の数と、<i>Abscissa</i>のランダムな部分集合に置く中心の数を計算します。次に、格子上の中心を計算します。最後に、<i>Abscissa</i>のランダムな部分集合を求めます。これで中心を置く場所が決まります。中心の選択について、以下で詳しく説明します。</p>
+            <p>まず、計算する格子は、各次元の方向で格子の値の数が同じになるように制限します。次に、格子上に置く中心の数<i>num_gridded</i>を、次のように計算します。</p>
+            <p>
+                <img src="../img/ff6b74e988d55f37.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/be88f8b4722f4ba0.jpg" alt="">
+            </p>
+            <p>
+                <img src="../img/862437e393a76997.jpg" alt="">
+            </p>
+            <p>各次元の方向にβ個の格子の値があることに注意してください。このとき、</p>
+            <p>num_random = (<i>num_centers</i>) – (<i>num_gridded</i>)</p>
+            <p>これで、格子上に置く中心の数と、横座標のランダムな部分集合に置く中心の数が分かりました。格子上の中心は、各次元の方向で等間隔になるように計算します。最後の問題は、横座標の非復元のランダムな部分集合を計算することです。選択は乱数のシードに基づきます。デフォルトのシードは234579です。ユーザは、オプションのRANDOM_SEEDキーワードを使ってこれを変更できます。部分集合を計算したら、その<i>Abscissa</i>を中心として使います。</p>
+            <p>特定の問題に対して良い中心を選ぶことは現時点で未解決の問題なので、ユーザには最大限の柔軟性を与えています。つまり、ユーザはCENTERSキーワードを使って中心を選べます。経験則として、中心は<i>Abscissa</i>のあいだに散らばるようにしてください。</p>
+            <p>この関数の戻り値は、あてはめの評価に必要なすべての情報を格納する構造体へのポインタです。このポインタをIMSL_RADBE関数に渡して、あてはめた関数の値を求めます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>デフォルトの放射関数を使ったノイズのあるデータのあてはめ</p>
+            <p>この例では、IMSL_RADBFを使って、ノイズのあるデータをあてはめます。次の図に示すように、num_centersの値を変えて4つのプロットを生成します。例を実行して生成されるプロットは、コードのあとに示します。三角形は中心の配置を表します。</p>
+            <p class="Code">PRO radbf_ex1</p>
+            <p class="Code_Indented">!P.Multi = [0, 2, 2]</p>
+            <p class="Code_Indented">ndata = 10 noise_size = .05</p>
+            <p class="Code_Indented">xydata = DBLARR(1, ndata)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">fdata = DBLARR(ndata)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Set up parameters. IMSL_RANDOMOPT, Set = 234579</p>
+            <p class="Code_Indented">; Set the random number seed.</p>
+            <p class="Code_Indented">noise = 1 - 2 * IMSL_RANDOM(ndata, /Double)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Generate the noisy data.</p>
+            <p class="Code_Indented">xydata(0, *) = 15 * IMSL_RANDOM(ndata)</p>
+            <p class="Code_Indented">fdata = REFORM(COS(xydata(0, *)) + noise_size * noise, ndata)</p>
+            <p class="Code_Indented">FOR i = 0, 3 DO BEGIN</p>
+            <p class="Code_Indented2">num_centers = ndata/3 + i</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Loop on different values of num_centers.</p>
+            <p class="Code_Indented2">radial_struct = IMSL_RADBF(xydata, fdata, num_centers)</p>
+            <p class="Code_Indented2">; Compute the fit. a = DBLARR(1, 100)</p>
+            <p class="Code_Indented2">a(0, *) = 15 * FINDGEN(100)/99.</p>
+            <p class="Code_Indented2">fit = IMSL_RADBE(a, radial_struct)</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Evaluate fit.</p>
+            <p class="Code_Indented2">title = 'Fit with NUM_CENTERS = ' + $</p>
+            <p class="Code_Indented3">STRCOMPRESS(num_centers, /Remove_All)</p>
+            <p class="Code_Indented2">PLOT, xydata(0, *), fdata, Title = title, $</p>
+            <p class="Code_Indented3">Psym = 6, Yrange = [-1.25, 1.25]</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Plot results. OPLOT, a(0, *), fit</p>
+            <p class="Code_Indented2">; Plot the original data as squares.</p>
+            <p class="Code_Indented2">OPLOT, radial_struct.CENTERS, $</p>
+            <p class="Code_Indented3">MAKE_ARRAY(num_centers, Value=-1.25), Psym = 5</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Plot the x-values of the centers as triangles.</p>
+            <p class="Code_Indented">END</p>
+            <p class="Code">END</p>
+            <p>
+                <img src="../img/8b52046f59ad425d.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>ユーザが指定する放射関数を使ったノイズのあるデータのあてはめ</p>
+            <p>この例では、最初の例と同じデータをあてはめますが、放射関数をユーザが指定し、RATIO_CENTERSを0に設定します。この例で使う放射関数はφ (<i>r</i>) = <i>ln</i> (1 + <i>r</i><sup>2</sup>)です。次の図に示すように、<i>Num_Centers</i>の値を変えて4つのプロットを生成します。例を実行して生成されるプロットは、コードのあとに示します。三角形は中心の配置を表します。</p>
+            <p class="Code">FUNCTION user_fcn, distance</p>
+            <p class="Code_Indented">; Define the radial function. RETURN, ALOG(1 + distance^2)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRO radbf_ex2</p>
+            <p class="Code_Indented">; Set up parameters.</p>
+            <p class="Code_Indented">!P.Multi = [0, 2, 2]</p>
+            <p class="Code_Indented">ndata = 10 noise_size = .05</p>
+            <p class="Code_Indented">xydata = DBLARR(1, ndata) fdata = DBLARR(ndata)</p>
+            <p class="Code_Indented">IMSL_RANDOMOPT, Set = 234579</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Set the random number seed.</p>
+            <p class="Code_Indented">noise = 1 - 2 * IMSL_RANDOM(ndata, /Double)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Generate the noisy data.</p>
+            <p class="Code_Indented">xydata(0, *) = 15 * IMSL_RANDOM(ndata)</p>
+            <p class="Code_Indented">fdata = REFORM(COS(xydata(0,*)) + noise_size * noise, ndata)</p>
+            <p class="Code_Indented">FOR i = 0, 3 DO BEGIN</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented2">; Loop on different values of num_centers. num_centers = ndata/3 + i</p>
+            <p class="Code_Indented2">radial_struct = IMSL_RADBF(xydata, fdata, $</p>
+            <p class="Code_Indented3">num_centers, Ratio_Centers = 0, Basis = 'user_fcn')</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Compute the fit. a = DBLARR(1, 100)</p>
+            <p class="Code_Indented2">a(0, *) = 15 * FINDGEN(100)/99.</p>
+            <p class="Code_Indented2">fit = IMSL_RADBE(a, radial_struct)</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Evaluate fit.</p>
+            <p class="Code_Indented2">title = 'Fit with NUM_CENTERS = ' + $</p>
+            <p class="Code_Indented3">STRCOMPRESS(num_centers, /Remove_All)</p>
+            <p class="Code_Indented2">PLOT, xydata(0,*), fdata, Title = title, $</p>
+            <p class="Code_Indented3">Psym = 6, Yrange = [-1.25, 1.25]</p>
+            <p class="Code_Indented2">&nbsp;</p>
+            <p class="Code_Indented2">; Plot results.</p>
+            <p class="Code_Indented2">OPLOT, a(0, *), fit</p>
+            <p class="Code_Indented2">OPLOT, radial_struct.CENTERS, $</p>
+            <p class="Code_Indented3">MAKE_ARRAY(num_centers,Value = -1.25), Psym = 5</p>
+            <p class="Code_Indented">END</p>
+            <p class="Code">END</p>
+            <p>
+                <img src="../img/9eef0a29e892c16d.gif" alt="">
+            </p>
+            <p>図6-17: ユーザが定義した放射関数を使ったあてはめ</p>
+            <h3>例3: 3次元の散布データへの曲面のあてはめ</h3>
+            <p>この例では、散布データに曲面をあてはめます。散布データは、関数<i>f</i> (<i>x, y</i>) = <i>exp</i> (<i>ln</i> (<i>y</i> + 1) sin (<i>x</i>))を使って生成します。例を実行して生成されるプロットは、コードのあとに示します。</p>
+            <p class="Code">FUNCTION f, x1, x2</p>
+            <p class="Code_Indented">; This function generates the scattered data function values.</p>
+            <p class="Code_Indented">RETURN, EXP(ALOG10(x2 + 1)) * SIN(x1)</p>
+            <p class="Code">END</p>
+            <p class="Code">PRO radbf_ex3</p>
+            <p class="Code_Indented">; Set up initial parameters.</p>
+            <p class="Code_Indented">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code_Indented">ndata	= 50 num_centers	= ndata</p>
+            <p class="Code_Indented">xydata	= DBLARR(2, ndata)</p>
+            <p class="Code_Indented">fdata	= DBLARR(ndata)</p>
+            <p class="Code_Indented">xrange	= 8 yrange	= 5</p>
+            <p class="Code_Indented">xydata(0,*) = xrange * IMSL_RANDOM(ndata, /Double)</p>
+            <p class="Code_Indented">xydata(1,*) = yrange * IMSL_RANDOM(ndata, /Double)</p>
+            <p class="Code_Indented">fdata(*)	= f(xydata(0, *), xydata(1, *))</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Generate data.</p>
+            <p class="Code_Indented">radial_struct = IMSL_RADBF(xydata, fdata, num_centers, Ratio=0)</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Compute fit using IMSL_RADBF. WINDOW, /Free</p>
+            <p class="Code_Indented">; Plot results.</p>
+            <p class="Code_Indented">nx = 25</p>
+            <p class="Code_Indented">ny = 25</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Variables nx and ny are coarseness of the plotted surfaces.</p>
+            <p class="Code_Indented">xyfit	= DBLARR(2, nx * ny)</p>
+            <p class="Code_Indented">xyfit(0, *) = xrange * (FINDGEN(nx * ny)/ny)/(nx - 1)</p>
+            <p class="Code_Indented">xyfit(1, *) = yrange * (FINDGEN(nx * ny) MOD ny)/(ny - 1)</p>
+            <p class="Code_Indented">zfit = TRANSPOSE(REFORM(IMSL_RADBE(xyfit, Radial_Struct), $</p>
+            <p class="Code_Indented">ny, nx))</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Use TRANSPOSE and REFORM in order to get the results</p>
+            <p class="Code_Indented">; into a form that SURFACE can use.</p>
+            <p class="Code_Indented">xt = xrange * FINDGEN(nx)/(nx-1)</p>
+            <p class="Code_Indented">yt = yrange * FINDGEN(ny)/(ny-1)</p>
+            <p class="Code_Indented">SURFACE, zfit, xt, yt, /Save, Zrange = [MIN(zfit), MAX(zfit)]</p>
+            <p class="Code_Indented">PLOTS, xydata(0, *), xydata(1, *), fdata, $</p>
+            <p class="Code_Indented2">/T3d, Psym = 4, Symsize = 2</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Plot the original data points over the surface plot.</p>
+            <p class="Code_Indented">WINDOW, /Free</p>
+            <p class="Code_Indented">orig = DBLARR(nx, ny)</p>
+            <p class="Code_Indented">FOR i = 0, (nx-1) DO FOR j = 0, (ny-1) DO $</p>
+            <p class="Code_Indented2">orig(i, j) = f(xt(i), yt(j))</p>
+            <p class="Code_Indented">SURFACE, orig, xt, yt, Zrange = [MIN(zfit), MAX(zfit)]</p>
+            <p class="Code_Indented">&nbsp;</p>
+            <p class="Code_Indented">; Plot original function.</p>
+            <p class="Code">END</p>
+            <p>&nbsp;</p>
+            <p>
+                <img src="../img/20b714af19a9bdfe.gif" alt="">
+            </p>
+            <p>
+                <img src="../img/52729d6fb6464b5b.gif" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RADBF(<i>Abscissa, Fdata, Num_Centers</i> [, BASIS=<i>string</i>] [, <a href="#CENTERS">CENTERS</a>=<i>value</i>] [, <a href="#DELTA">DELTA</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#RANDOM_SEED">RANDOM_SEED</a>=<i>value</i>] [, <a href="#RATIO_CENTERS">RATIO_CENTERS</a>=<i>value</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>放射基底関数によるあてはめを表す構造体。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Abscissa</h3>
+            <p>データ点の横座標を格納する2次元配列。パラメータabscissa (<i>i, j</i>)は、<i>j</i>番目のデータ点の<i>i</i>番目の次元の<i>Abscissa</i>の値です。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>問題の縦座標を格納する1次元配列。</p>
+            <h3 class="Argument">Num_Centers</h3>
+            <p>放射基底関数によるあてはめの計算に使う中心の数。<i>Num_Centers</i>引数は、N_ELEMENTS (<i>Fdata</i>)以下にしてください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BASIS"></a>BASIS (optional)</h3>
+            <p>放射関数の値を計算する、ユーザが指定する関数を表す文字列。入力する関数の形式はϕ (r)です。デフォルト: Hardyの多重二次関数。</p>
+            <h3 class="Keyword"><a name="CENTERS"></a>CENTERS (optional)</h3>
+            <p>ユーザが指定する中心。詳しくは、説明の節を参照してください。</p>
+            <h3 class="Keyword"><a name="DELTA"></a>DELTA (optional)</h3>
+            <p>デフォルトの基底関数φ (r) = SQRT(r² + δ²)で使うデルタ。デフォルト: 1。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="RANDOM_SEED"></a>RANDOM_SEED (optional)</h3>
+            <p>中心として使う横座標のランダムな部分集合を決めるときに使う、乱数のシードの値。同じデータセットでIMSL_RADBFを呼び出すたびにシードの値を変えると、異なるランダムな中心の集合が選ばれます。RANDOM_SEEDを0に設定すると、乱数のシードはシステムクロックに基づくので、プログラムを実行するたびに異なる中心の集合が選ばれる可能性があります。デフォルト: 234579。</p>
+            <h3 class="Keyword"><a name="RATIO_CENTERS"></a>RATIO_CENTERS (optional)</h3>
+            <p>中心の総数に対する、等間隔の格子上に置く中心の数の、目的の比率。各次元について、格子上に置く中心の数は等しくなければならないという条件があります。そのため、実際に格子上に置く中心の数は、通常はRATIO_CENTERS * <i>Num_Centers</i>より少なく、RATIO_CENTERS * <i>Num_Centers</i>より多くなることはありません。残りの中心は、abscissaで指定した横座標の集合からランダムに選びます。デフォルト: 0.5</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>ユーザが重みを指定します。デフォルト: すべての重みは1です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_radbe.html">IMSL_RADBE</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RADBF.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RADBF.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RADBF.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

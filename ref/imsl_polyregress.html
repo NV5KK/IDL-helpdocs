@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_POLYREGRESS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_POLYREGRESS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_POLYREGRESS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_POLYREGRESS</h1>
+            <p>IMSL_POLYREGRESS関数は、多項式の最小2乗回帰を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_POLYREGRESS関数は、多項式（曲線）回帰モデルの回帰係数の推定値を計算します。あてはめの計算に加えて、IMSL_POLYREGRESSはいくつかの要約統計量を計算します。独立変数の各べきに起因する逐次平方和（Ssq_Polyを使って返します）を計算します。これは、あてはめでの高次のべきの重要性を評価するのに役立ちます。逐次平方和の解釈については、Draper and Smith (1981, pp. 101–102)とNeter and Wasserman (1974, pp. 278–287)で論じられています。</p>
+            <p>統計量R2は、yの平均のまわりの平方和のうち、多項式曲線で説明される割合（パーセント）です。具体的には、次のとおりです。</p>
+            <p>
+                <img src="../img/bb3d2eb3e666f412.jpg" alt="">
+            </p>
+            <p>ここで、<i>w</i><sub>i</sub>は重みです。</p>
+            <p>
+                <img src="../img/3c4feda6cdcd3498.jpg" alt="">
+            </p>
+            <p>は<i>x</i><sub>i</sub>でのyのあてはめ値で、</p>
+            <p>
+                <img src="../img/77d8a981311000a8.jpg" alt="">
+            </p>
+            <p>は<i>y</i>の平均です。この統計量は、データへの曲線の全体的なあてはまりを評価するのに役立ちます。<i>R</i><sup>2</sup>は0%以上100%以下でなければなりません。<i>R</i><sup>2</sup> = 100%は、データに完全にあてはまっていることを示します。</p>
+            <p>多項式モデルの回帰係数の推定値は、直交多項式を回帰変数として使って計算します。多項式モデルを直交多項式で再パラメータ化することには、xの値のべきを作ることによる精度の低下を避けられるという利点があります。結果はすべて、元のモデル（べきの形式）について返します。</p>
+            <p>IMSL_POLYREGRESS関数は、Forsythe (1957)のアルゴリズムに基づいています。多項式の係数の計算には、Shampine (1975)が提案したForsytheのアルゴリズムの修正版を使います。ForsytheのアルゴリズムとShampineの修正については、Kennedy and Gentle (1980, pp. 342–347)で論じられています。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>Neter and Wasserman (1974, pp. 279–285)で論じられているデータに、多項式モデルをあてはめます。データセットには、コーヒーの売上（単位は100ガロン）を測った応答変数yと、セルフサービスのコーヒーディスペンサの台数が入っています。データセットには、14の同じようなカフェテリアの応答が入っています。結果を次の図に示します。</p>
+            <p class="Code">x = [0, 0, 1, 1, 2, 2, 4, 4, 5, 5, 6, 6, 7, 7]</p>
+            <p class="Code">y = [508.1, 498.4, 568.2, 577.3, 651.7, 657.0, 755.3, 758.9, $</p>
+            <p class="Code_Indented">787.6, 792.1, 841.4, 831.8, 854.7, 871.4]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the data vectors. coefs = IMSL_POLYREGRESS(x, y, 2)</p>
+            <p class="Code">PM, Coefs, Title = 'Least-Squares Polynomial Coefficients'</p>
+            <p class="Code">Least-Squares Polynomial Coefficients</p>
+            <p class="Code_Indented">503.346</p>
+            <p class="Code_Indented">78.9413</p>
+            <p class="Code_Indented">-3.96949</p>
+            <p class="Code">x2 = 9 * FINDGEN(100)/99 - 1</p>
+            <p class="Code">PLOT, x2, coefs(0) + coefs(1) * x2 + coefs(2) * x2^2</p>
+            <p class="Code">OPLOT, x, y, Psym = 1</p>
+            <p>
+                <img src="../img/68b2b92da9724920.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例は、最初の例の続きです。ここでは、係数と分散分析表を出力するプロシージャを定義して呼び出します。</p>
+            <p class="Code">PRO print_results, coefs, anova_table</p>
+            <p class="Code">; The following procedure prints coefficients and the analysis of</p>
+            <p class="Code">; variance table.</p>
+            <p class="Code">coef_labels = ['intercept', 'linear', 'quadratic']</p>
+            <p class="Code">PM, coef_labels, coefs, Title = $</p>
+            <p class="Code_Indented">'Least-Squares Polynomial Coefficients',$</p>
+            <p class="Code_Indented">FORMAT = '(3a20, /,3f20.4, //)'</p>
+            <p class="Code">anova_labels = ['degrees of freedom for regression', $</p>
+            <p class="Code_Indented">'degrees of freedom for error', $</p>
+            <p class="Code_Indented">'total (corrected) degrees of freedom', $</p>
+            <p class="Code_Indented">'sum of squares for regression', $</p>
+            <p class="Code_Indented">'sum of squares for error', $</p>
+            <p class="Code_Indented">'total (corrected) sum of squares', $</p>
+            <p class="Code_Indented">'regression mean square', $</p>
+            <p class="Code_Indented">'error mean square', 'F-statistic', $</p>
+            <p class="Code_Indented">'p-value', 'R-squared (in percent)', $</p>
+            <p class="Code_Indented">'adjusted R-squared (in percent)', $</p>
+            <p class="Code_Indented">'est. standard deviation of model error', $</p>
+            <p class="Code_Indented">'overall mean of y', 'coefficient of variation (in percent)'] </p>
+            <p class="Code">FOR i = 0, 14 DO PM, anova_labels(i), $</p>
+            <p class="Code_Indented">anova_table(i), FORMAT = '(a40, f20.2)'</p>
+            <p class="Code">END</p>
+            <p class="Code">x = [0, 0, 1, 1, 2, 2, 4, 4, 5, 5, 6, 6, 7, 7]</p>
+            <p class="Code">y = [508.1, 498.4, 568.2, 577.3, 651.7, $</p>
+            <p class="Code_Indented">657.0, 755.3, 758.9, 787.6, 792.1, 841.4, 831.8, 854.7, 871.4]</p>
+            <p class="Code">; Define the data vectors.</p>
+            <p class="Code">Coefs = IMSL_POLYREGRESS(x, y, 2, Anova_Table = anova_table)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_POLYREGRESS with keyword Anova_Table. print_results, coefs, anova_table</p>
+            <p class="Code">; Call the procedure defined above to output the results.</p>
+            <p class="Code">Least-Squares Polynomial Coefficients</p>
+            <p class="Code">intercept	linear	quadratic</p>
+            <p class="Code">503.3459	78.9413	-3.9695</p>
+            <p>
+                <img src="../img/8967f9cf3efcb2b1.png" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_CONSTANT_YVALUES: yの値が定数です。0次の多項式をあてはめます。高次の係数は0に設定します。</p>
+            <p>STAT_FEW_DISTINCT_XVALUES: 異なるxの値が少なすぎて、目的の次数の多項式をあてはめられません。高次の係数は0に設定します。</p>
+            <p>STAT_PERFECT_FIT: degreeより低い次数の多項式で、完全なあてはめが得られました。高次の係数は0に設定します。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_NONNEG_WEIGHT_REQUEST_2: 重みはすべて非負でなければなりません。</p>
+            <p>STAT_ALL_OBSERVATIONS_MISSING: すべての(x, y)の点にNaNが含まれています。有効なデータがありません。</p>
+            <p>STAT_CONSTANT_XVALUES: xの値が定数です。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_POLYREGRESS(<i>X, Y, Degree</i> [, <a href="#ANOVA_TABLE">ANOVA_TABLE</a>=<i>variable</i>] [, <a href="#DF_PURE_ERROR">DF_PURE_ERROR</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#PREDICT_INFO">PREDICT_INFO</a>=<i>variable</i>] [, <a href="#RESIDUAL">RESIDUAL</a>=<i>variable</i>] [, <a href="#SSQ_LOF">SSQ_LOF</a>=<i>variable</i>] [, <a href="#SSQ_POLY">SSQ_POLY</a>=<i>variable</i>] [, <a href="#SSQ_PURE_ERROR">SSQ_PURE_ERROR</a>=<i>variable</i>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>] [, <a href="#XMEAN">XMEAN</a>=<i>variable</i>] [, <a href="#XVARIANCE">XVARIANCE</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>あてはめた多項式の係数を格納する、大きさdegree + 1の配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Degree</h3>
+            <p>多項式の次数。</p>
+            <h3 class="Argument">X</h3>
+            <p>独立変数を格納する1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ANOVA_TABLE"></a>ANOVA_TABLE (optional)</h3>
+            <p>分散分析表を格納する名前付き変数。分散分析の統計量は次のとおりです。</p>
+            <ul>
+                <li>0: モデルの自由度</li>
+                <li>1: 誤差の自由度</li>
+                <li>2: （補正済みの）全自由度</li>
+                <li>3: モデルの平方和</li>
+                <li>4: 誤差の平方和</li>
+                <li>5: （補正済みの）全平方和</li>
+                <li>6: モデルの平均平方</li>
+                <li>7: 誤差の平均平方</li>
+                <li>8: 全体の<i>F</i>統計量</li>
+                <li>9: <i>p</i>値</li>
+                <li>10: R<sup>2</sup>（パーセント）</li>
+                <li>11: 自由度調整済みのR<sup>2</sup>（パーセント）</li>
+                <li>12: 標準偏差の推定値</li>
+                <li>13: <i>y</i>の全体の平均</li>
+                <li>14: 変動係数（パーセント）</li>
+            </ul>
+            <h3 class="Keyword"><a name="DF_PURE_ERROR"></a>DF_PURE_ERROR (optional)</h3>
+            <p>純粋誤差の自由度を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="PREDICT_INFO"></a>PREDICT_INFO (optional)</h3>
+            <p><a href="imsl_polypredict.html">IMSL_POLYPREDICT</a>が必要とする情報の1次元のバイト配列を格納する名前付き変数。この配列のデータは暗号化された形式なので、以降のIMSL_POLYPREDICTの呼び出しで使う前に変更しないでください。</p>
+            <h3 class="Keyword"><a name="RESIDUAL"></a>RESIDUAL (optional)</h3>
+            <p>残差の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SSQ_LOF"></a>SSQ_LOF (optional)</h3>
+            <p>適合度の欠如の統計量の配列を格納する名前付き変数。</p>
+            <p>要素(<i>i</i>, *)は<i>x</i><sup> i+1</sup>（<i>i</i> = 0, ..., (<i>degree</i> – 1)）に対応します。配列の内容を次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>要素</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>(<i>i</i>, 0)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>自由度</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>(<i>i</i>, 1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>適合度の欠如の平方和</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>(<i>i</i>, 2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>i</i>次の多項式モデルの適合度の欠如を検定する<i>F</i>統計量</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>(<i>i</i>, 3)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p><!--[CDATA[ ]]-->検定の<i>p</i>値</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="SSQ_POLY"></a>SSQ_POLY (optional)</h3>
+            <p>逐次平方和とその他の統計量の配列を格納する名前付き変数。</p>
+            <p>要素(<i>i</i>, *)は<i>x</i><sup>i+1</sup>（<i>i</i> = 0, ..., (<i>degree</i> – 1)）に対応します。配列の内容を次の表に示します。</p>
+            <table style="caption-side: top;margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">要素</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>(<i>i</i>, 0)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>自由度</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>(<i>i</i>, 1)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>平方和</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>(<i>i</i>, 2)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>F</i>統計量</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>(<i>i</i>, 3)</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p><!--[CDATA[ ]]--><i>p</i>値</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="SSQ_PURE_ERROR"></a>SSQ_PURE_ERROR (optional)</h3>
+            <p>純粋誤差の平方和を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>観測値の重みのベクトルを格納する配列。このオプションを指定しない場合、すべての観測値の重みは等しく1です。</p>
+            <h3 class="Keyword"><a name="XMEAN"></a>XMEAN (optional)</h3>
+            <p><i>x</i>の平均を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="XVARIANCE"></a>XVARIANCE (optional)</h3>
+            <p><i>x</i>の分散を格納する名前付き変数。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_polypredict.html">IMSL_POLYPREDICT</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POLYREGRESS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_POLYREGRESS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_POLYREGRESS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

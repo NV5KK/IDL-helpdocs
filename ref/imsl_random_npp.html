@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOM_NPP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOM_NPP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_NPP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RANDOM_NPP</h1>
+            <p>IMSL_RANDOM_NPP関数は、非定常ポアソン過程から擬似乱数を生成します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>ルーチンIMSL_RANDOM_NPPは、固定した区間(<i>tend</i> - <i>tbegin</i>)で、強度関数thetaを持つ1次元の非定常ポアソン過程をシミュレートします。</p>
+            <p>λ(<i>t</i>)を強度関数とし、<i>t<sub>0</sub></i> = <i>Tbegin</i>、<i>t<sub>1</sub></i> = <i>Tend</i>とします。ルーチンIMSL_RANDOM_NPPは、(<i>t<sub>0</sub></i>, <i>t<sub>1</sub></i>)でλ*(<i>t</i>) ≥ λ(<i>t</i>)となる強度関数を持つ非定常ポアソン過程{N*(<i>t</i>), <i>t</i> ≥ <i>t<sub>0</sub></i>}を間引く手法を使います。ここで、区間(<i>t<sub>0</sub></i>, <i>t<sub>1</sub></i>)でのイベントの数N*は、次のパラメータのポアソン分布に従います。</p>
+            <p>
+                <img src="../img/a7e3d3b7022881c3.svg" alt="">
+            </p>
+            <p>次の関数</p>
+            <p>
+                <img src="../img/27be2fcd3c52f485.svg" alt="">
+            </p>
+            <p>を、累積強度関数と呼びます。IMSL_RANDOM_NPPでは、λ*(<i>t</i>)を定数λ*（= <i>Theta_Max</i>）とします。これにより、時刻<i>t<sub>i</sub></i>で、次のイベントの時刻<i>t<sub>i</sub></i> + 1は、パラメータλ*の指数乱数</p>
+            <p>
+                <img src="../img/9daa171305fd62bb.svg" alt="">
+            </p>
+            <p>を生成して累積していき、初めて次の条件を満たすまで続けることで得られます。</p>
+            <p>
+                <img src="../img/e93a349d267dbeb2.svg" alt="">
+            </p>
+            <p>ここで、<i>u<sub>j,i</sub></i>は0と1のあいだの独立な一様乱数です。この処理は、指定したイベントの数<i>Neub</i>に達するか、時刻tendを超えるまで続けます。この手法はLewis and Shedler (1979)によるもので、ほかの手法も概観されています。最も直接的な（そして最も効率的な）手法は累積強度関数の逆関数をとることですが、多くの場合それはできません。</p>
+            <p><i>Theta_Max</i>が実際には(<i>t<sub>0</sub></i>, <i>t<sub>1</sub></i>)でのλ(<i>t</i>)の最大値より大きい場合も、ルーチンは動作しますが、効率が下がります。また、λ(<i>t</i>)が区間内で大きく変化する場合も、効率が下がります。その場合は、強度関数の変化が小さくなる小区間に時間区間を分けるとよいでしょう。過程は無記憶なので、これが可能です。</p>
+            <p>時間の範囲が自然に決まらない場合は、必要な数のイベントが実現できるように、tendを十分大きく設定する必要があります。ただし、<i>Ftheta</i>が区間全体で定義されていることに注意してください。</p>
+            <p>指定した数のイベントをシミュレートしたあと、<i>Tbegin</i>を最後のイベントの時刻（結果の要素の和）に設定してIMSL_RANDOM_NPPを再び呼び出すと、次のイベントを生成できます。Cox and Lewis (1966)は、非定常ポアソン過程のモデル化への応用について論じています。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、IMSL_RANDOM_NPPを使って、次の強度関数を持つ非定常過程で、時刻0から20までの最初の5つのイベント（それだけのイベントが実現する場合）を生成します。</p>
+            <p>λ (<i>t</i>) = 0.6342 e0.001427<sup>t</sup></p>
+            <p>ここで、0 &lt; <i>t</i> ≤ 20です。</p>
+            <p>これは<i>t</i>の単調増加関数なので、最小値は<i>t</i> = 0での0.6342、最大値は<i>t</i> = 20での0.6342 e⁰·⁰²⁸⁵⁴ = 0.652561です。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION ftheta_npp, t</p>
+            <p class="Code">RETURN, .6342*exp(.001427*t)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">randomopt, set=123457</p>
+            <p class="Code">neub = 5</p>
+            <p class="Code">tmax = .652561</p>
+            <p class="Code">tmin = .6342</p>
+            <p class="Code">tbegin=0</p>
+            <p class="Code">tend=20</p>
+            <p class="Code">r = IMSL_RANDOM_NPP(tbegin, tend, 'ftheta_npp', tmin, tmax, neub)</p>
+            <p class="Code">PM, r</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">0.0526598</p>
+            <p class="Code">0.407979</p>
+            <p class="Code">0.258399</p>
+            <p class="Code">0.0197666</p>
+            <p class="Code">0.167641</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RANDOM_NPP(<i>Tbegin, Tend, Ftheta, Theta_Min, Theta_Max, Neub</i> [, /<a href="#DOUBLE">DOUBLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>イベントまでの時間を格納する1次元配列。結果の長さが<i>Neub</i>より短い場合は、<i>Neub</i>個のイベントが実現する前に時刻tendに達しています。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Neub</h3>
+            <p>生成するイベントの数の上限。時刻tendまでの過程全体を確実に生成するには、<i>Neub</i>を<i>Neub</i> = <i>X</i> + 10.0 * SQRT(<i>X</i>)として計算します。ここで、<i>X</i> = <i>Theta_Max</i> * (<i>Tend</i> - <i>Tbegin</i>)です。</p>
+            <h3 class="Argument">Ftheta</h3>
+            <p>時間の関数として過程の強度の値を返す、ユーザが指定する関数を表すスカラの文字列。この関数は1つの引数を受け取り、<i>tbegin</i>から<i>tend</i>までの区間で定義され、その区間で非負でなければなりません。</p>
+            <h3 class="Argument">Tbegin</h3>
+            <p>過程の時間区間の下端。<i>Tbegin</i>は非負でなければなりません。通常は<i>Tbegin</i> = 0です。</p>
+            <h3 class="Argument">Tend</h3>
+            <p>過程の時間区間の上端。<i>Tend</i>は<i>Tbegin</i>より大きくなければなりません。</p>
+            <h3 class="Argument">Theta_Max</h3>
+            <p>区間(<i>Tbegin</i>, <i>Tend</i>)での強度関数<i>Ftheta</i>の最大値。実際の最大値が分からない場合は、<i>Theta_Max</i>を最大値の既知の上限に設定します。<i>Theta_Max</i>が真の最大値を超える量が大きいほど、IMSL_RANDOM_NPPの効率は下がります。</p>
+            <h3 class="Argument">theta_min</h3>
+            <p>区間(<i>Tbegin</i>, <i>Tend</i>)での強度関数<i>Ftheta</i>()の最小値。実際の最小値が分からない場合は、<i>Theta_Min</i> = 0.0に設定します。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_random.html">IMSL_RANDOM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_NPP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_NPP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_NPP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

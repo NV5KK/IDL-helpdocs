@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RANDOM</h1>
+            <p>IMSL_RANDOM関数は、擬似乱数を生成します。デフォルトの分布は一様分布(0, 1)ですが、キーワードを使って多くの異なる分布を指定できます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_RANDOM関数は、さまざまな分布のいずれかから乱数を返すように設計されています。どの分布から乱数を生成するかは、キーワードまたはキーワードの組の有無によって決まります。キーワードを指定せずにIMSL_RANDOMを呼び出すと、一様分布(0, 1)からの乱数を返します。</p>
+            <h3><a name="Uniform_Distribution"></a>一様分布(0,1)</h3>
+            <p>IMSL_RANDOMのデフォルトの動作では、乗算合同法を使って、一様分布(0, 1)から擬似乱数を生成します。生成器の形式は次のとおりです。</p>
+            <p><i>x</i><sub style="font-style: italic;">i</sub> ≡ <i>c</i><sub style="font-style: italic;">xi - 1</sub>mod (2<sup>31</sup> – 1)</p>
+            <p>各<i>x<sub>i</sub></i>を、単位区間(0, 1)にスケーリングします。生成器の<i>c</i>の値には、16807、397204094、950706376を選べます。選択は、IMSL_RANDOMOPTプロシージャのGEN_OPTIONキーワードで行います。16807を選ぶと、実行時間が最も短くなります。明示的に選択しない場合、関数は乗数16807を使います。生成器のオプションについて詳しくは、<a href="imsl_randomopt.html">IMSL_RANDOMOPT</a>を参照してください。</p>
+            <p>乱数生成器のシードを初期化するには、Setキーワードを指定してIMSL_RANDOMOPTプロシージャを呼び出します。</p>
+            <p>これらの生成器のシャッフル版を選べます。この方式では、単純な乗算合同生成器で得られる最初の128個の一様(0, 1)乱数で表を埋めます。次に、単純な生成器からの各<i>x<sub>i</sub></i>について、<i>x<sub>i</sub></i>の下位ビットを使って、1から128までのランダムな整数jを選びます。表の<i>j</i>番目の要素を乱数として返し、単位区間にスケーリングした<i>x<sub>i</sub></i>を表の<i>j</i>番目の位置に入れます。</p>
+            <p>返される値は正で、1.0より小さくなります。返される値の一部は、最小の相対間隔より小さいことがあります。ただし、ある値（例えば<i>r(i)</i>）について、1.0 – <i>r(i)</i> = 1.0となる場合もあります。</p>
+            <p>区間(<i>a</i>, <i>b</i>)で一様な密度を持つ分布の乱数は、出力をスケーリングして得られます。詳しくは、<a href="#Example_3_Beta_Distribution">例3: ベータ分布</a>を参照してください。</p>
+            <h3><a name="Normal_Distribution"></a>正規分布</h3>
+            <p>NORMALキーワードを指定してIMSL_RANDOMを呼び出すと、逆CDF法を使って、標準正規（ガウス）分布から擬似乱数を生成します。この手法では、一様(0,1)乱数を生成します。次に、Inverseキーワードを指定したIMSL_NORMALCDF関数を使って、その点で正規分布関数の逆関数を評価します。</p>
+            <p>Normalに加えてPARAMETERSキーワードを指定した場合、IMSL_RANDOMは、Kinderman and Ramage (1976)による採択棄却法を使って擬似乱数を生成します。この手法では、正規密度を密度の混合として表し、それにMarsaglia (1964)、Marsaglia and Bray (1964)、Marsaglia et al. (1964)によるさまざまな採択棄却法を適用します。この手法は、逆CDF法より高速です。</p>
+            <p>特定の平均と標準偏差を持つ正規分布の乱数は、IMSL_RANDOMの出力をスケーリングして得られます。詳しくは、<a href="#Example_3_Beta_Distribution">例3: ベータ分布</a>を参照してください。</p>
+            <h3><a name="Exponential_Distribution"></a>指数分布</h3>
+            <p>EXPONENTIALキーワードを指定してIMSL_RANDOMを呼び出すと、標準指数分布から擬似乱数を生成します。確率密度関数は<i>f(x)</i> = <i>e<sup>–x</sup></i>（<i>x</i> &gt; 0）です。IMSL_RANDOM関数は、対称的な逆CDF法を使います。つまり、一様乱数Uを生成し、1.0 – Uで指数累積分布関数の逆関数を評価して、指数分布の乱数を得ます。</p>
+            <h3><a name="Poisson_Distribution"></a>ポアソン分布</h3>
+            <p>POISSONキーワードとPARAMETERS = θを指定してIMSL_RANDOMを呼び出すと、正の平均θのポアソン分布から擬似乱数を生成します。確率関数は次のとおりです。</p>
+            <p><i style="font-size: 12pt;">f(x) = (e</i><sup style="font-style: italic;font-size: 12pt;">-θ</sup><i style="font-size: 12pt;">θ</i><sup style="font-style: italic;font-size: 12pt;">x</sup><i style="font-size: 12pt;">)/x!, for x = 0, 1, 2, ...</i></p>
+            <p>θが15より小さい場合、IMSL_RANDOMは逆CDF法を使います。それ以外の場合は、Schmeiser and Kachitvichyanukul (1981)のPTPE法を使います（Schmeiser 1983も参照してください）。PTPE法は、三角形、平行四辺形、2つの負の指数関数の4つの領域の合成を使います。三角形以外の各領域では、採択棄却を使います。この手法の実行時間は、ポアソン分布の平均にほとんど依存しません。</p>
+            <h3><a name="Gamma_Distribution"></a>ガンマ分布</h3>
+            <p>GAMMAキーワードとPARAMETERS = aを指定してIMSL_RANDOMを呼び出すと、形状パラメータa、尺度パラメータ1のガンマ分布から擬似乱数を生成します。確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/f991deb447d173f7.svg" alt="">
+            </p>
+            <p>形状パラメータ<i>a</i>の値によって、さまざまな計算アルゴリズムを使います。a = 0.5の特別な場合は、正規乱数を2乗して半分にしたものを使います。<i>a</i> = 1.0の特別な場合は、指数乱数を生成します。それ以外で、<i>a</i>が1.0より小さい場合は、Ahrens and Dieter (1974)で説明されている、Ahrensによる採択棄却法を使います。<i>a</i>が1.0より大きい場合は、Schmeiser and Lal (1980)が開発した10領域の棄却法を使います。</p>
+            <p>アーラン分布は、形状パラメータが正の整数に等しい標準ガンマ分布です。したがって、IMSL_RANDOMは、修正なしでアーラン分布から擬似乱数を生成できます。</p>
+            <h3><a name="Beta_Distribution"></a>ベータ分布</h3>
+            <p>BETAキーワードとPARAMETERS = [<i>p</i>, <i>q</i>]を指定してIMSL_RANDOMを呼び出すと、ベータ分布から擬似乱数を生成します。<i>p</i>と<i>q</i>がどちらも正の場合、確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/a43b8ed330e570ae.svg" alt="">
+            </p>
+            <p>ここで、Γ(·)はガンマ関数です。</p>
+            <p>使うアルゴリズムは、pとqの値によって異なります。逆CDF法を使う自明な場合（p = 1またはq = 1）を除いて、すべての手法で採択棄却を使います。pとqがどちらも1より小さい場合は、Jöhnk (1964)の手法を使います。pとqの一方が1より小さく、もう一方が1より大きい場合は、Atkinson (1979)の手法を使います。pとqがどちらも1より大きい場合は、xが4より小さければ、準備時間がほとんどかからないCheng (1978)のアルゴリズムBBを使い、xが4以上であれば、Schmeiser and Babu (1980)のアルゴリズムB4PEを使います。pとqがどちらも1より大きい場合、ベータ分布から乱数を生成するために、1回に4個未満の値を得るループでIMSL_RANDOMを呼び出しても、1回の呼び出しですべての値を得る場合と同じ乱数の集合が得られることに注意してください。</p>
+            <p>返される値は、1.0より小さく、εより大きくなります。ここで、εは1.0 – εが1.0より小さくなる最小の正の数です。</p>
+            <h3><a name="Multivariate_Normal_Distribution"></a>多変量正規分布</h3>
+            <p>MVAR_NORMALキーワードとCOVARIANCESキーワードを指定してIMSL_RANDOMを呼び出すと、平均ベクトルがすべて0で、分散共分散行列をCOVARIANCESキーワードで定義した多変量正規分布から、擬似乱数を生成します。まず、分散共分散行列のコレスキー因子を計算します。次に、平均0、分散1の独立な正規乱数を生成し、これらの乱数を格納する行列の右からコレスキー因子を掛けます。コレスキー分解は呼び出しのたびに行うので、必要な数のランダムなベクトルを一度に生成するのが最善です。</p>
+            <p>平均が0でない多変量正規分布の乱数は、MVAR_NORMALキーワードとCOVARIANCESキーワードを指定したIMSL_RANDOMを使い、結果の各行に平均のベクトルを加えて生成できます。</p>
+            <h3><a name="Binomial_Distribution"></a>二項分布</h3>
+            <p>BINOMIALキーワードとPARAMETERS = [<i>p</i>, <i>n</i>]を指定してIMSL_RANDOMを呼び出すと、パラメータ<i>n</i>と<i>p</i>の二項分布から擬似乱数を生成します。パラメータ<i>n</i>と<i>p</i>は正で、<i>p</i>は1より小さくなければなりません。確率関数（<i>n</i> = <i>Binom_n</i>、<i>p</i> = <i>Binom_p</i>）は次のとおりです。</p>
+            <p>
+                <img src="../img/0e027c935f065185.svg" alt="">
+            </p>
+            <p>ここで、x = 0, 1, 2, ..., nです。</p>
+            <p>使うアルゴリズムは、nとpの値によって異なります。<i>n</i> * <i>p</i> &lt; 10、またはpがマシンイプシロンより小さい場合は、逆CDF法を使います。それ以外の場合は、KachitvichyanukulとSchmeiserのBTPEアルゴリズム（Kachitvichyanukul 1982を参照）を使います。これは、4つの領域の合成を使う採択棄却法です（TPEは、Triangle、Parallelogram、Exponential（左と右）の略です）。</p>
+            <h3><a name="Cauchy_Distribution"></a>コーシー分布</h3>
+            <p>Cauchyキーワードを指定してIMSL_RANDOMを呼び出すと、コーシー分布から擬似乱数を生成します。確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/8186ebf09da97d8a.svg" alt="">
+            </p>
+            <p>ここで、Tは中央値、T − Sは第1四分位数です。この関数は、まず以下で説明する手法を使って標準コーシー乱数（T = 0、S = 1）を生成し、次にTとSを使って値をスケーリングします。</p>
+            <p>逆CDF法を使うと、一様(0, 1)乱数uからtan [π (u − 0.5)]としてコーシー乱数が得られます。しかし、IMSL_RANDOMは、正接を直接評価する代わりに、2つの一様(−1, 1)乱数x<sub>1</sub>とx<sub>2</sub>を生成します。これらの値は、正弦と余弦の値と考えられます。次の値</p>
+            <p>
+                <img src="../img/8a229ba16ead184b.svg" alt="">
+            </p>
+            <p>が1以下の場合は、<i>x<sub>1</sub>/x<sub>2</sub></i>をスケーリング前のコーシー乱数として返します。それ以外の場合は、<i>x</i><sub style="font-style: italic;">1</sub>と<i>x</i><sub style="font-style: italic;">2</sub>を棄却し、新しい2つの一様(−1, 1)乱数を生成します。</p>
+            <p>この手法は、2つの独立な正規乱数の比をとることとも等価です。</p>
+            <h3><a name="Chi-squared_Distribution"></a>カイ2乗分布</h3>
+            <p>CHI_SQUAREDキーワードとPARAMETERS=<i>Df</i>を指定してIMSL_RANDOMを呼び出すと、自由度<i>Df</i>のカイ2乗分布から擬似乱数を生成します。</p>
+            <p><i>Df</i>が17より小さい偶数の場合、カイ2乗乱数<i>r</i>は次のように生成します。</p>
+            <p>
+                <img src="../img/9abed970b3cd6405.svg" alt="">
+            </p>
+            <p>ここで、<i>n = Df /2</i>、<i>u<sub>i</sub></i>は一様分布(0, 1)からの独立な乱数です。<i>Df</i>が17より小さい奇数の場合は、上の式に正規乱数の2乗を加えることを除いて、同じ方法でカイ2乗乱数を生成します。<i>Df</i>が16より大きいか整数でなく、ガンマ乱数生成器でオーバーフローを起こすほど大きくない場合は、ガンマ乱数の特別な場合としてカイ2乗乱数を生成します。</p>
+            <h3><a name="Mixed_Exponential_Distribution"></a>混合指数分布</h3>
+            <p>MIX_EXPONENTIALキーワードとPARAMETERS = [θ<sub>1</sub>, θ<sub>2</sub>]を指定してIMSL_RANDOMを呼び出すと、2つの指数分布の混合から擬似乱数を生成します。確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/52c68935e6cf0c0d.svg" alt="">
+            </p>
+            <p>ここで、x &gt; 0です。</p>
+            <p>凸混合の場合、つまり0 &lt; <i>p</i> &lt; 1の場合、混合パラメータ<i>p</i>は確率と解釈でき、IMSL_RANDOMは、確率<i>p</i>で平均θ<sub>1</sub>の指数乱数を生成し、確率1 – <i>p</i>で平均θ<sub>2</sub>の指数乱数を生成します。<i>p</i>が1より大きく、θ<sub>1</sub>/(θ<sub>1</sub> – θ<sub>2</sub>)より小さい場合は、平均θ<sub>1</sub>の指数乱数か、平均θ<sub>1</sub>とθ<sub>2</sub>の2つの指数乱数の和のどちらかを生成します。確率は、1つの指数乱数については<i>q</i> = <i>p</i> – (<i>p</i> – 1) (θ<sub>1</sub>/θ<sub>2</sub>)、2つの指数乱数の和については1 – <i>q</i>です。</p>
+            <p>幾何分布</p>
+            <p>GEOMETRICキーワードとPARAMETERS = <i>P</i>を指定してIMSL_RANDOMを呼び出すと、幾何分布から擬似乱数を生成します。パラメータ<i>P</i>は、各試行で成功する確率です。幾何分布の乱数は、最初に成功するまでの試行回数（最初に成功した試行を含む）と解釈できます。確率関数は次のとおりです。</p>
+            <p><i>f(x)</i> = <i>P</i>(1 − <i>P</i>)<sup>x–1</sup></p>
+            <p>ここで、<i>x</i> = 1, 2, ...、0 &lt; <i>P</i> &lt; 1です。</p>
+            <p>上で定義した幾何分布の平均は1/Pです。</p>
+            <p><i>i</i>番目の幾何分布の乱数は、(<i>log(U<sub>i</sub>))/(log (1 – P)</i>)以上の最小の整数として生成します。ここで、U<sub>i</sub>は独立な一様(0, 1)乱数です（Knuth 1981を参照）。</p>
+            <p>幾何分布は、平均(1 – <i>P</i>)/<i>P</i>で、0, 1, 2, ...上に定義されることもよくあります。そのような乱数は、返される乱数のベクトルの各要素から1を引いて得られます。</p>
+            <h3><a name="Hypergeometric_Distribution"></a>超幾何分布</h3>
+            <p>HYPERGEOMETRICキーワードとPARAMETERS =[M, N, L]を指定してIMSL_RANDOMを呼び出すと、パラメータN、M、Lの超幾何分布から擬似乱数を生成します。超幾何確率変数Xは、ある種類の項目をM個含む大きさLの母集団から、非復元抽出した大きさNのランダムな標本に含まれる、その種類の項目の数と考えられます。確率関数は次のとおりです。</p>
+            <p>
+                <img src="../img/65cb13ad4e69b33c.svg" alt="">
+            </p>
+            <p>ここで、x = max(0, N − L + M), 1, 2, ..., min (N, M)です。</p>
+            <p>パラメータN、M、Lの超幾何確率関数をN − L + M（これが負の場合は0）で評価した値が、マシンイプシロンより大きく、1.0からマシンイプシロンを引いた値より小さい場合、IMSL_RANDOMは逆CDF法を使います。このルーチンは、x = max (0, N − L + M)から始めて、次の比を使って超幾何確率を再帰的に計算します。</p>
+            <p>
+                <img src="../img/6f4bd3b4565a9196.svg" alt="">
+            </p>
+            <p>（Fishman 1978, p. 475を参照）。</p>
+            <p>超幾何確率関数が小さすぎるか1.0に近すぎる場合、IMSL_RANDOMは、<i>i</i> = 0, 1, ...について区間[1, L − <i>i</i>]で一様に整数の乱数を生成し、<i>i</i>番目のステップで、生成した乱数がロットに残っている特別な項目の数以下であれば、特別な項目が1つ出現したと数え、残りの特別な項目の数を1減らします。この処理は、標本の大きさか、ロット内の特別な項目の数のどちらか先に達するまで続けます。この手法は、逆CDF法よりかなり遅くなることがあります。時間はNに依存します。NがLの半分より大きい場合（実際の例ではまれです）は、NをL − Nに置き換えて問題を修正し、生成した乱数を、標本に含まれない特別な項目の数とみなすとよいかもしれません。</p>
+            <h3><a name="Logarithmic_Distribution"></a>対数分布</h3>
+            <p>LOGARITHMICキーワードとPARAMETERS =aを指定してIMSL_RANDOMを呼び出すと、対数分布から擬似乱数を生成します。確率関数は次のとおりです。</p>
+            <p>
+                <img src="../img/88f4c237a4da5bd8.svg" alt="">
+            </p>
+            <p>ここで、<i>x</i> = 1, 2, 3, ...、0 &lt; <i>a</i> &lt; 1です。</p>
+            <p>使う手法はKemp (1981)で説明されており、<i>a</i>の値によって異なります。<i>a</i>が0.95より小さい場合は、逆CDF法の「チョップダウン」版であるKempのアルゴリズムLSを使います。それ以外の場合は、確率の高い値1と2を特別に扱うKempのアルゴリズムLKを使います。</p>
+            <p>対数正規分布</p>
+            <p>LOGNORMALキーワードとPARAMETERS = [µ, σ]を指定してIMSL_RANDOMを呼び出すと、対数正規分布から擬似乱数を生成します。基になる正規分布の尺度パラメータσは正でなければなりません。手法は、平均µ、標準偏差σの正規乱数を生成し、その指数をとるというものです。</p>
+            <p>対数正規分布の確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/302bef2e10757a6b.svg" alt="">
+            </p>
+            <p>ここで、<i>x</i> &gt; 0です。対数正規分布の平均と分散は、それぞれexp(µ + σ<sup>2</sup>/2)とexp(2µ + 2σ<sup>2</sup>) − exp(2µ + σ<sup>2</sup>)です。</p>
+            <h3><a name="Negative_Binomial_Distribution"></a>負の二項分布</h3>
+            <p>NEG_BINOMIALキーワードとPARAMETERS = [<i>r</i>, <i>p</i>]を指定してIMSL_RANDOMを呼び出すと、負の二項分布から擬似乱数を生成します。パラメータ<i>r</i>と<i>p</i>は正で、<i>p</i>は1より小さくなければなりません。確率関数は次のとおりです。</p>
+            <p>
+                <img src="../img/c81b1a89beae2415.svg" alt="">
+            </p>
+            <p>ここで、<i>x</i> = 0, 1, 2, ...です。</p>
+            <p><i>r</i>が整数の場合、この分布はパスカル分布と呼ばれることが多く、各試行で成功する確率を<i>p</i>として、<i>r</i>回成功するまでのベルヌーイ試行の列の長さをモデル化するものと考えられます。この形式では、確率変数は値<i>r</i>, <i>r</i> + 1, <i>r</i> + 2, ...をとり、上で定義した負の二項確率変数に<i>r</i>を加えて得られます<i></i>。この後者の形式は、値1, 2, 3, ...をとるものとして定義した<i>r</i>個の幾何確率変数の和とも等価です。</p>
+            <p><i>rp/(1 – p)</i>が100より小さく、<i>(1 – p)<sup>r</sup></i>がマシンイプシロンより大きい場合、IMSL_RANDOMは逆CDF法を使います。それ以外の場合、IMSL_RANDOMは、負の二項乱数ごとに、ガンマ<i>(r, p/(1 – p))</i>乱数Yを生成し、次にパラメータYのポアソン乱数を生成します。</p>
+            <h3><a name="Discrete_Uniform_Distribution"></a>離散一様分布</h3>
+            <p>DISCRETE_UNIFキーワードとPARAMETERS = <i>k</i>を指定してIMSL_RANDOMを呼び出すと、整数1, 2, ..., <i>k</i>上の離散一様分布から擬似乱数を生成します。ランダムな整数は、<i>k</i>に一様(0, 1)乱数を掛け、1.0を加えて、結果を整数に切り捨てて生成します。これは、大きさ<i>k</i>の有限母集団からの復元抽出と等価です。</p>
+            <h3><a name="Student’s_t_Distribution"></a>Studentのt分布</h3>
+            <p>STUDENTS_Tキーワードと PARAMETERS = <i>Df</i>を指定してIMSL_RANDOMを呼び出すと、Kinderman et al. (1977)が提案した手法を使って、自由度<i>Df</i>のStudentの<i>t</i>分布から擬似乱数を生成します。この手法（文献では“TMX”）では、<i>t</i>密度を、(−2, 2)上の三角形の密度と、<i>t</i>密度とこれとの差の和として表します。混合確率は、<i>t</i>分布の自由度に依存します。三角形の密度を選んだ場合は、2つの一様乱数の和として値を生成します。それ以外の場合は、採択棄却法を使って差の密度を生成します。</p>
+            <h3><a name="Triangular_Distribution"></a>三角分布</h3>
+            <p>TRIANGULARキーワードを指定してIMSL_RANDOMを呼び出すと、単位区間上の三角分布から擬似乱数を生成します。確率密度関数は、0 ≤ <i>x</i> ≤ 0.5では<i>f (x)</i> = 4<i>x</i>、0.5 &lt; <i>x</i> ≤ 1では<i>f (x)</i> = 4 (1 – <i>x</i>)です。逆CDF法を使います。</p>
+            <h3><a name="von_Mises_Distribution"></a>フォン・ミーゼス分布</h3>
+            <p>VON_MISESキーワードとPARAMETERS = <i>c</i>を指定してIMSL_RANDOMを呼び出すと、フォン・ミーゼス分布から擬似乱数を生成します。<i>c</i>は正でなければなりません。確率密度関数は次のとおりです。</p>
+            <p>
+                <img src="../img/8a7c565e194c5081.svg" alt="">
+            </p>
+            <p>ここで、−<i>π</i> &lt; <i>x</i> &lt; <i>π</i>、<i>I<sub>0</sub> (c)</i>は第1種の0次の変形ベッセル関数です。</p>
+            <p>区間(−<i>π</i>, <i>π</i>)の外では、確率密度は0です。</p>
+            <p>アルゴリズムは、巻き込みコーシー分布を優関数の分布として使う採択棄却法です。Nest and Fisher (1979)によるものです。</p>
+            <h3><a name="Weibull_Distribution"></a>ワイブル分布</h3>
+            <p>WEIBULLキーワードとPARAMETERS = [<i>a</i>, <i>b</i>]を指定してIMSL_RANDOMを呼び出すと、形状パラメータ<i>a</i>、尺度パラメータ<i>b</i>のワイブル分布から擬似乱数を生成します。確率密度関数は次のとおりです。</p>
+            <p><i>f(x)</i> = <i>(a/b)(x/b)</i><sup style="font-style: italic;">a–1</sup>exp(–<i>(x/b)<sup>a</sup></i>)</p>
+            <p>ここで、<i>x</i> ≥ 0、<i>a</i> &gt; 0、<i>b</i> &gt; 0です。<i>b</i>の値はオプションで、指定しない場合は1に設定します。</p>
+            <p>IMSL_RANDOM関数は、対称的な逆CDF法を使ってワイブル分布の値を生成します。つまり、一様乱数Uを生成し、1.0 − Uでワイブル累積分布関数の逆関数を評価して、ワイブル分布の乱数を得ます。</p>
+            <p>次の確率密度関数を持つレイリー分布は、</p>
+            <p><i>r(x)</i> = <i>x</i>/σ<sup>2</sup> exp[–<i>x<sup>2</sup></i>/(2σ<sup>2</sup>)]</p>
+            <p><i>x</i> ≥ 0について、形状パラメータ<i>a</i> = 2、尺度パラメータ<i>b</i> = √2σのワイブル分布と同じであることに注意してください。</p>
+            <p>次に、<i>a</i>=2、<i>b</i>=0.5, 1.0, 1.5, 2.0について、ランダムな分布と理論分布を比較するサンプルプログラムを示します。</p>
+            <p class="Code">pro ex_weibull</p>
+            <p class="Code_Indented">defsysv,'!b', 1.0</p>
+            <p class="Code_Indented">n = 100000</p>
+            <p class="Code_Indented">ptheor = []</p>
+            <p class="Code_Indented">for i=0,3 do begin</p>
+            <p class="Code_Indented2">!b = ([0.5,1.0,1.5,2])[i]</p>
+            <p class="Code_Indented2">r = imsl_random(n,param=[2,!b],/weibull)</p>
+            <p class="Code_Indented2">h = histogram(r,nbin=100,LOCATIONS=x)</p>
+            <p class="Code_Indented2">p = plot(x,h/TOTAL(h)/(x[1]-x[0]),/overplot, axis=1, $</p>
+            <p class="Code_Indented2">xtitle='Value', ytitle='PDF', font_name='Deja Vu Sans')</p>
+            <p class="Code_Indented2">eqn = lambda(x:2/(!b^2)*x*exp(-(x/!b)^2))</p>
+            <p class="Code_Indented2">color = (['b','g','r','c'])[i]</p>
+            <p class="Code_Indented2">p1 = plot(eqn,color,/overplot,xrange=[0,4], $</p>
+            <p class="Code_Indented2">name='b = ' + string(!b,'(F3.1)'))</p>
+            <p class="Code_Indented2">ptheor = [ptheor, p1]</p>
+            <p class="Code_Indented">endfor</p>
+            <p class="Code_Indented">t = text(2,1.9,/DATA,'Weibull Probability Density Function (a=2)', $</p>
+            <p class="Code_Indented2">align=0.5, font_name='Deja Vu Sans', clip=0)</p>
+            <p class="Code_Indented">t = text(2,1.7,/DATA,'$f(x) = 2x/b^2 exp(-(x/b)^2)$', $</p>
+            <p class="Code_Indented2">align=0.5, font_name='Deja Vu Sans')</p>
+            <p class="Code_Indented">leg = legend(TARGET=ptheor, POSITION=[0.9,0.6], $</p>
+            <p class="Code_Indented2">LINESTYLE='none', SHADOW=0, font_name='Deja Vu Sans')</p>
+            <p class="Code">end</p>
+            <p>
+                <img src="../img/06644438cb86a326.png" alt="">
+            </p>
+            <h3>安定分布</h3>
+            <p>STABLEキーワードとPARAMETERS = [α, β']を指定してIMSL_RANDOMを呼び出すと、パラメータα'とβ'の安定分布から擬似乱数を生成します。αは通常の特性指数パラメータα、β'は安定分布の通常の歪度パラメータβに関係するパラメータです。0 &lt; α ≤ 2、–1 ≤ β ≤ 1という制約のもとで、分布の特性関数は次のとおりです。</p>
+            <p><i>ϕ(t) = exp[-|t|a exp(-π iβ (1 - |1 - α|)sign(t)/2)] for α ≠ 1</i></p>
+            <p>また、</p>
+            <p><i>ϕ(t) = exp[-|t|(1 + 2iβ ln|t|)sign(t)/π)] for α = 1</i></p>
+            <p>β = 0の場合、分布は対称です。この場合、α = 2であれば分布は平均0、分散2の正規分布、α = 1であれば分布はコーシー分布です。β'を使ったパラメータ化と、ここで使うアルゴリズムは、Chambers, Mallows, and Stuck (1976)によるものです。β'と標準的なβの関係は次のとおりです。</p>
+            <p><i>β' = -tan(π (1 - α )/2) tan(-π β (1 - |1 - α|)/2) for α ≠ 1</i></p>
+            <p>また:</p>
+            <p><i>β' = β for α = 1</i></p>
+            <p>アルゴリズムでは、一様確率変数と指数確率変数の比を作ります。</p>
+            <h3>多項分布</h3>
+            <p>MULTINOMIAL、PROBABILITIESキーワードとPARAMETERS = <i>ntrials</i>を指定してIMSL_RANDOMを呼び出すと、パラメータ<i>n</i>と<i>p</i>のK変量多項分布から擬似乱数を生成します。<i>k</i> = N_ELEMENTS(<i>Probabilities</i>)と<i>ntrials</i>は正でなければなりません。<i>Probabilites</i>の各要素は正で、要素の合計は1でなければなりません。確率関数（<i>n</i> = <i>n</i>、<i>k</i> = <i>k</i>、<i>pi</i> = <i>Probabilities</i>(<i>i</i>)）は次のとおりです。</p>
+            <p>
+                <img src="../img/0a198e623cb41409.svg" alt="">
+            </p>
+            <p>
+                <img src="../img/8177788365e927f3.svg" alt="">
+            </p>
+            <p><i>r</i>の各行の値は、パラメータ<i>n</i>と<i>p<sub>i</sub></i>の二項乱数<i>x<sub>0</sub></i>を生成し、次に、<i>x<sub>0</sub></i>, <i>x<sub>1</sub></i>, ..., <i>x<sub>j-2</sub></i>が与えられたときの、パラメータ<i>n - x<sub>0</sub> - x<sub>1</sub> - ... - x<sub>j-2</sub></i>と<i>p<sub>j</sub>/(1 - p<sub>0</sub> - p<sub>1</sub> - ... - p<sub>j-2</sub>)</i>の条件付き二項乱数<i>x<sub>j</sub></i>を順に生成して作ります。</p>
+            <h3>K次元球面上のランダムな点</h3>
+            <p>SPHEREキーワードとPARAMETERS = <i>k</i>を指定してIMSL_RANDOMを呼び出すと、K次元空間の単位円または単位球面上にある点の擬似乱数の座標を生成します。円上の点（<i>k</i> = 2）の場合は、一様(–1, 1)の点の組を生成し、単位円の内側にある（2乗の和が1より小さい）場合にだけ採択して、円上にあるようにスケーリングします。</p>
+            <p>3次元または4次元の球面の場合は、Marsaglia (1972)のアルゴリズムを使います。</p>
+            <p>3次元の場合は、2つの独立な一様(–1, 1)乱数U<sub>1</sub>とU<sub>2</sub>を生成し、その2乗の和S<sub>1</sub>が1より小さい場合にだけ採択します。次に、座標</p>
+            <p>
+                <img src="../img/c2d06992c7195ae7.svg" alt="">
+            </p>
+            <p>を作ります。4次元の場合は、上で説明したようにU<sub>1</sub>、U<sub>2</sub>、S<sub>1</sub>を作ります。</p>
+            <p>同様に、U<sub>3</sub>、U<sub>4</sub>、S<sub>2</sub>を作ります。このとき、座標は次のとおりです。</p>
+            <p>
+                <img src="../img/a14624894085ad1c.svg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/682c5ca9ef466293.svg" alt="">
+            </p>
+            <p>より高い次元の球面の場合は、K個の独立な正規乱数を生成し、Muller (1959)が提案した方法で単位球面上にあるようにスケーリングします。</p>
+            <h3>ランダムな順列</h3>
+            <p>PERMUTATIONキーワードを指定してIMSL_RANDOMを呼び出すと、1から<i>n</i>までの整数の擬似乱数の順列を生成します。まず、長さ<i>n</i>のベクトルを連続する整数1から<i>n</i>で埋めます。次に、<i>M</i>の初期値を<i>n</i>として、1から<i>M</i>まで（両端を含む）のランダムなインデックスJを生成します。ベクトルのインデックス<i>M</i>の要素とインデックス<i>J</i>の要素を入れ替えます。その後、<i>M</i>を1減らし、<i>M</i> = 1になるまでこの処理を繰り返します。</p>
+            <h3>標本のインデックス</h3>
+            <p>SAMPLE_INDICESキーワードとPARAMETERS = <i>npop</i>を指定してIMSL_RANDOMを呼び出すと、大きさ<i>npop</i>の母集団から非復元抽出した、大きさ<i>n</i>の擬似乱数の標本のインデックスを生成します。<i>n</i>が<i>npop</i>/2より大きい場合は、1から<i>npop</i>までの整数を、選んだ数と残りの検討する数に条件付けた確率で順に選びます。<i>i</i>番目の母集団のインデックスを検討するときに、<i>j</i>個の項目が標本に含まれていれば、インデックス<i>i</i>は確率<i>(n - j)/(npop + 1 - i)</i>で含まれます。</p>
+            <p><i>n</i>が<i>npop</i>/2より大きくない場合は、Ahrens and Dieter (1985)によるO(<i>n</i>)のアルゴリズムを使います。AhrensとDieterが論じている手法のうち、SG*と呼ばれるものを使います。これは、各インデックスと次のインデックスとの距離に幾何分布を使って、<i>q</i>個のインデックスを予備的に選ぶものです。予備標本の大きさ<i>q</i>が<i>n</i>より小さい場合は、新しい予備標本を選び、大きさが<i>n</i>より大きい予備標本が選ばれるまでこれを続けます。次に、標本の大きさが母集団の大きさの半分より大きい場合について上で説明したのと同じ種類の抽出を使って、この予備標本を間引きます。このルーチンは、予備標本のインデックスを保存せず、最初に標本を選ぶときに使った生成器の状態を復元し、予備標本のインデックスを生成しながら、もう一度最後の選択を行います。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、IMSL_RANDOMを使って、5個の擬似乱数の一様乱数を生成します。RANDOMOPTを呼び出していないので、使う生成器は乗数16807の単純な乗算合同生成器です。</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">; Set the random seed.</p>
+            <p class="Code">r = IMSL_RANDOM(5)</p>
+            <p class="Code">; Call IMSL_RANDOM to compute the random numbers.</p>
+            <p class="Code">PM, r</p>
+            <p>結果は次のようになります。</p>
+            <p class="Code">0.966220</p>
+            <p class="Code">0.260711</p>
+            <p class="Code">0.766262</p>
+            <p class="Code">0.569337</p>
+            <p class="Code">0.844829</p>
+            <h3>例2</h3>
+            <p>ポアソン分布</p>
+            <p>この例では、ポアソン分布からの乱数を計算します。</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">r = IMSL_RANDOM(5, /POISSON, PARAMETERS = 0.5)</p>
+            <p class="Code">; Call IMSL_RANDOM with keywords Poisson and Parameters.</p>
+            <p class="Code">PM, r</p>
+            <h3><a name="Example_3_Beta_Distribution"></a>例3</h3>
+            <p>ベータ分布</p>
+            <p>この例では、ベータ分布から乱数を計算します。</p>
+            <p class="Code">IMSL_RANDOMOPT, set = 123457</p>
+            <p class="Code">r = IMSL_RANDOM(5, /Beta, Parameter = [3,2])</p>
+            <p class="Code">; Call IMSL_RANDOM with keywords Beta, Pin, and Qin.</p>
+            <p class="Code">PM, r</p>
+            <h3>例4</h3>
+            <p>IMSL_RANDOMの結果のスケーリング</p>
+            <p>この例では、区間(10, 20)で一様な密度を持つ乱数と、平均10、標準偏差2の正規分布からの乱数を計算します。</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">; Set the random number seed.</p>
+            <p class="Code">a = 10</p>
+            <p class="Code">; Define the lowerbound.</p>
+            <p class="Code">b = 20</p>
+            <p class="Code">; Define the upperbound.</p>
+            <p class="Code">r = a + (b - a) * IMSL_RANDOM(5)</p>
+            <p class="Code">; Call IMSL_RANDOM to compute the deviates on (0,1) and scale the</p>
+            <p class="Code">; results to (a,b).</p>
+            <p class="Code">PM, r</p>
+            <p>結果は次のようになります。</p>
+            <p class="Code">19.6622</p>
+            <p class="Code">12.6071</p>
+            <p class="Code">17.6626</p>
+            <p class="Code">15.6934</p>
+            <p class="Code">18.4483</p>
+            <p class="Code">; Define a standard deviation.</p>
+            <p class="Code">stdev = 2</p>
+            <p class="Code">; Define a mean.</p>
+            <p class="Code">mean = 10</p>
+            <p class="Code">; Call IMSL_RANDOM to compute the deviates normal deviates</p>
+            <p class="Code">; and scale the results using the specified mean and standard</p>
+            <p class="Code">; deviation.</p>
+            <p class="Code">r = IMSL_RANDOM(6, /Normal) * stdev + mean</p>
+            <p class="Code">PM, r</p>
+            <p>結果は次のようになります。</p>
+            <p class="Code">6.59363</p>
+            <p class="Code">14.4635</p>
+            <p class="Code">10.5137</p>
+            <p class="Code">12.5223</p>
+            <p class="Code">9.39352</p>
+            <p class="Code">5.71021</p>
+            <h3>例5</h3>
+            <p>多変量正規分布</p>
+            <p>この例では、IMSL_RANDOMを使って、分散共分散行列が次に等しい、長さ2の擬似乱数の正規ベクトルを5個生成します。</p>
+            <p class="Code">IMSL_RANDOMOPT, SET = 123457</p>
+            <p class="Code">; Set the random number seed.</p>
+            <p class="Code">cov = [[.5,.375],[.375, .5]]</p>
+            <p class="Code">; Define the covariance matrix.</p>
+            <p class="Code">PM, IMSL_RANDOM(5, /MVAR_NORMAL, COVARIANCES = cov)</p>
+            <p>結果は次のようになります。</p>
+            <p class="Code">1.45068 1.24634</p>
+            <p class="Code">0.765975 -0.0429410</p>
+            <p class="Code">0.0583781 -0.669214</p>
+            <p class="Code">0.903489 0.462826</p>
+            <p class="Code">-0.866886 -0.933426</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RANDOM(<i>N</i> [, /<a href="#BETA">BETA</a>] [, /<a href="#BINOMIAL">BINOMIAL</a>] [, /<a href="#CAUCHY">CAUCHY</a>] [, <a href="#COVARIANCES">COVARIANCES</a>=<i>value</i>] [, /<a href="#CHI_SQUARED">CHI_SQUARED</a>] [, /<a href="#DISCRETE_UNIF">DISCRETE_UNIF</a>] [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#EXPONENTIAL">EXPONENTIAL</a>] [, /<a href="#GAMMA">GAMMA</a>] [, /<a href="#GEOMETRIC">GEOMETRIC</a>] [, /<a href="#HYPERGEOMETRIC">HYPERGEOMETRIC</a>] [, /<a href="#LOGARITHMIC">LOGARITHMIC</a>] [, /<a href="#LOGNORMAL">LOGNORMAL</a>] [, /<a href="#MIX_EXPONENTIAL">MIX_EXPONENTIAL</a>] [, /<a href="#MULTINOMIAL">MULTINOMIAL</a>] [, /<a href="#MVAR_NORMAL">MVAR_NORMAL</a>] [, /<a href="#NEG_BINOMIAL">NEG_BINOMIAL</a>] [, /<a href="#NORMAL">NORMAL</a>] [, <a href="#PARAMETERS">PARAMETERS</a>=<i>value</i>] [, /<a href="#PERMUTATION">PERMUTATION</a>] [, /<a href="#POISSON">POISSON</a>] [, <a href="#PROBABILITIES">PROBABILITIES</a>=<i>array</i>] [, /<a href="#SAMPLE_INDICES">SAMPLE_INDICES</a>] [, /<a href="#SPHERE">SPHERE</a>] [, /<a href="#STABLE">STABLE</a>] [, /<a href="#STUDENT_T">STUDENT_T</a>] [, /<a href="#TRIANGULAR">TRIANGULAR</a>] [, /<a href="#UNIFORM">UNIFORM</a>] [, /<a href="#VON_MISES">VON_MISES</a>] [, /<a href="#WEIBULL">WEIBULL</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>乱数を格納する、長さ<i>n</i>の1次元配列。SPHERE、MULTINOMIAL、MVAR_NORMALキーワードのいずれかを使った場合は、2次元配列を返します。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N</h3>
+            <p>生成する乱数の数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BETA"></a>BETA (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、ベータ分布から乱数を生成します。分布のパラメータ(<i>p</i>, <i>q</i>)を指定するPARAMETERSキーワードが必要です。パラメータ<i>p</i>と<i>q</i>は正でなければなりません。</p>
+            <h3 class="Keyword"><a name="BINOMIAL"></a>BINOMIAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、二項分布から乱数を生成します。分布のパラメータ(<i>p</i>, <i>n</i>)を指定するPARAMETERSキーワードが必要です。パラメータ<i>n</i>はベルヌーイ試行の回数で、0より大きくなければなりません。パラメータ<i>p</i>は各試行で成功する確率で、0.0から1.0のあいだでなければなりません。</p>
+            <h3 class="Keyword"><a name="CAUCHY"></a>CAUCHY (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、コーシー分布から乱数を生成します。</p>
+            <h3 class="Keyword"><a name="COVARIANCES"></a>COVARIANCES (optional)</h3>
+            <p>分散共分散行列を格納する2次元の正方行列。IMSL_RANDOMが返す2次元配列の大きさは次のとおりです。</p>
+            <p>n by N_ELEMENTS(Covariances(*, 0))</p>
+            <p>多変量正規分布からの数を返すには、MVAR_NORMALキーワードとCOVARIANCESキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="CHI_SQUARED"></a>CHI_SQUARED (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、カイ2乗分布から乱数を生成します。分布のパラメータ<i>Df</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>Df</i>は分布の自由度で、正でなければなりません。</p>
+            <h3 class="Keyword"><a name="DISCRETE_UNIF"></a>DISCRETE_UNIF (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、離散一様分布から乱数を生成します。分布のパラメータ<i>k</i>を指定するPARAMETERSキーワードが必要です。1から<i>k</i>まで（両端を含む）の範囲の整数を等確率で生成します。パラメータ<i>k</i>は正でなければなりません。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="EXPONENTIAL"></a>EXPONENTIAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、標準指数分布から乱数を生成します。</p>
+            <h3 class="Keyword"><a name="GAMMA"></a>GAMMA (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、標準ガンマ分布から乱数を生成します。分布のパラメータ<i>a</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>a</i>は分布の形状パラメータで、正でなければなりません<i></i>。</p>
+            <h3 class="Keyword"><a name="GEOMETRIC"></a>GEOMETRIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、幾何分布から乱数を生成します。分布のパラメータ<i>P</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>P</i>は正で、1.0より小さくなければなりません。</p>
+            <h3 class="Keyword"><a name="HYPERGEOMETRIC"></a>HYPERGEOMETRIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、超幾何分布から乱数を生成します。分布のパラメータ(M, N, L)を指定するPARAMETERSキーワードが必要です。パラメータNは標本の項目数、Mは母集団の特別な項目の数、Lは母集団の項目の総数です。パラメータNとMは0より大きく、LはNとMの両方より大きくなければなりません。</p>
+            <h3 class="Keyword"><a name="LOGARITHMIC"></a>LOGARITHMIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、対数分布から乱数を生成します。分布のパラメータ<i>a</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>a</i>は0より大きくなければなりません。</p>
+            <h3 class="Keyword"><a name="LOGNORMAL"></a>LOGNORMAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、対数正規分布から乱数を生成します。分布のパラメータ(µ, σ)を指定するPARAMETERSキーワードが必要です。パラメータµは分布の平均、σは標準偏差です。</p>
+            <h3 class="Keyword"><a name="MIX_EXPONENTIAL"></a>MIX_EXPONENTIAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、2つの指数分布の混合から乱数を生成します。分布のパラメータ(θ<sub>1</sub>, θ<sub>2</sub>, <i>p</i>)を指定するPARAMETERSキーワードが必要です。パラメータθ<sub>1</sub>とθ<sub>2</sub>は2つの分布の平均で、どちらも正でなければならず、θ<sub>1</sub>はθ<sub>2</sub>より大きくなければなりません。パラメータ<i>p</i>はθ<sub>1</sub>の分布の相対確率で、非負で、θ<sub>1</sub>/( θ<sub>1</sub> – θ<sub>2</sub>)以下でなければなりません。</p>
+            <h3 class="Keyword"><a name="NEG_BINOMIAL"></a>NEG_BINOMIAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、負の二項分布から乱数を生成します。分布のパラメータ(<i>r</i>, <i>p</i>)を指定するPARAMETERSキーワードが必要です。パラメータ<i>r</i>は0より大きくなければなりません。<i>r</i>が整数の場合、生成される値は、<i>r</i>回成功するまでのベルヌーイ試行の列での失敗の回数と考えられます。パラメータ<i>p</i>は各試行で成功する確率です。マシンイプシロンより大きく、1.0より小さくなければなりません。</p>
+            <h3 class="Keyword"><a name="MULTINOMIAL"></a>MULTINOMIAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、多項分布から乱数を生成します。分布のパラメータ(ntrials)を指定するParametersキーワードと、起こりうる結果の確率を格納する配列を指定するProbabilitiesキーワードが必要です。ntrialsの値は、独立な試行の回数を示す多項分布のパラメータです。</p>
+            <h3 class="Keyword"><a name="MVAR_NORMAL"></a>MVAR_NORMAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、多変量正規分布から乱数を生成します。多変量正規分布からの数を返すには、MVAR_NORMALキーワードとCOVARIANCESキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="NORMAL"></a>NORMAL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、逆CDF法を使って、標準正規分布から乱数を生成します。</p>
+            <h3 class="Keyword"><a name="PARAMETERS"></a>PARAMETERS (optional)</h3>
+            <p>IMSL_RANDOMが数を生成するのに使う分布のパラメータを指定します。分布によっては、正しく実行するのにこのキーワードが必要です。パラメータの種類と範囲は、指定した分布によって異なります。詳しくは、目的の分布のキーワード、または最初の説明を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span><i>A</i>、<i>Pin</i>、<i>Qin</i>、<i>Theta</i>キーワードは引き続きサポートしていますが、非推奨になりました。代わりにPARAMETERSキーワードを使ってください。</p>
+            <h3 class="Keyword"><a name="PERMUTATION"></a>PERMUTATION (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、擬似乱数の順列を生成します。</p>
+            <h3 class="Keyword"><a name="POISSON"></a>POISSON (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、ポアソン分布から乱数を生成します。分布のパラメータθを指定するPARAMETERSキーワードが必要です。パラメータθは分布の平均で、正でなければなりません。</p>
+            <h3 class="Keyword"><a name="PROBABILITIES"></a>PROBABILITIES (optional)</h3>
+            <p>起こりうる結果の確率を格納する配列を指定します。<i>P</i>の要素は正で、合計が1.0でなければなりません。</p>
+            <p>多項分布からの数を返すには、MULTINOMIALキーワードとPROBABILITIESキーワードを指定する必要があります。</p>
+            <h3 class="Keyword"><a name="SAMPLE_INDICES"></a>SAMPLE_INDICES (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、単純な擬似乱数の標本のインデックスを生成します。母集団の項目数であるパラメータ<i>npop</i>を指定するPARAMETERSキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="SPHERE"></a>SPHERE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、単位円またはK次元球面上の乱数を生成します。円（<i>k</i> = 2）または球面の次元であるパラメータ<i>k</i>を指定するPARAMETERSキーワードが必要です。</p>
+            <h3 class="Keyword"><a name="STABLE"></a>STABLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、安定分布から乱数を生成します。安定分布のパラメータ<i>A</i>と<i>bprime</i>を指定するPARAMETERSキーワードが必要です。<i>A</i>は安定分布の特性指数です。<i>A</i>は正で、2以下でなければなりません。<i>bprime</i>は、安定分布の通常の歪度パラメータ<i>b</i>に関係するパラメータです。</p>
+            <h3 class="Keyword"><a name="STUDENT_T"></a>STUDENT_T (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、Studentの<i>t</i>分布から乱数を生成します。分布のパラメータ<i>Df</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>Df</i>は分布の自由度で、正でなければなりません。</p>
+            <h3 class="Keyword"><a name="TRIANGULAR"></a>TRIANGULAR (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、三角分布から乱数を生成します。</p>
+            <h3 class="Keyword"><a name="UNIFORM"></a>UNIFORM (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、一様分布(0, 1)から乱数を生成します。デフォルトの動作でも、一様分布(0, 1)からの乱数を返します。</p>
+            <h3 class="Keyword"><a name="VON_MISES"></a>VON_MISES (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、フォン・ミーゼス分布から乱数を生成します。関数のパラメータ<i>c</i>を指定するPARAMETERSキーワードが必要です。パラメータ<i>c</i>は、マシンイプシロンの半分より大きくなければなりません。</p>
+            <h3 class="Keyword"><a name="WEIBULL"></a>WEIBULL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、ワイブル分布から乱数を生成します。分布のパラメータ(<i>a</i>, <i>b</i>)を指定するPARAMETERSキーワードが必要です。パラメータ<i>a</i>は形状パラメータで、必須です。パラメータ<i>b</i>は尺度パラメータで、オプションです（デフォルト: <i>b</i> = 1.0）。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="randomnumbergeneration.html">Overview of Random Number Generation</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

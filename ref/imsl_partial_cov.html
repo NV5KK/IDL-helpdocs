@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_PARTIAL_COV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_PARTIAL_COV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_PARTIAL_COV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_PARTIAL_COV</h1>
+            <p>IMSL_PARTIAL_COV関数は、共分散行列または相関行列から、偏共分散または偏相関を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_PARTIAL_COV関数は、入力した共分散行列または相関行列から、偏共分散または偏相関を計算します。独立変数（偏共分散／偏相関の計算では、独立変数の線形の効果を取り除きます）が互いに線形の関係にある場合、IMSL_PARTIAL_COVはその線形性を検出し、独立変数のリストから1つ以上の独立変数を除きます。除いた変数の数は、DFキーワードで調べられます。</p>
+            <p>共分散行列または相関行列Σが次のように分割されているとします。</p>
+            <p>
+                <img src="../img/258d83d4ce6c66cd.jpg" alt="">
+            </p>
+            <p>IMSL_PARTIAL_COVは、偏共分散（Σが相関行列の場合は標準化した変数の偏共分散）を次のように計算します。</p>
+            <p>
+                <img src="../img/15a80af28a799559.jpg" alt="">
+            </p>
+            <p>偏相関を求める場合は、次のように計算します。</p>
+            <p>
+                <img src="../img/346c0d792c46c37e.jpg" alt="">
+            </p>
+            <p>ここで、<i>diag</i>は、引数の対角要素を対角に持ち、対角以外が0の行列を表します。Σ11が特異の場合は、線形従属性をなくすために、必要な数の変数をΣ<sub>11</sub>（とΣ<sub>12</sub>）から削除します。その後、上と同じように計算します。</p>
+            <p>偏共分散の<i>p</i>値は、帰無仮説H<sub>0</sub>: σ<sub style="font-style: italic">ij</sub><sub>|1</sub> = 0を検定します。ここで、σ<sub style="font-style: italic">ij</sub><sub>|1</sub>は行列Σ<sub>22|1</sub>の(<i>i</i>, <i>j</i>)要素です。偏相関の<i>p</i>値は、帰無仮説H<sub>0</sub>: <span style="font-family: Symbol; font-style: normal" class="cSymbol">r</span><sub style="font-style: italic">ij</sub><sub>|1</sub> = 0を検定します。ここで、<span style="font-family: Symbol; font-style: normal" class="cSymbol">r</span><sub style="font-style: italic">ij</sub><sub>|1</sub>は行列P<sub>22|1</sub>の(<i>i</i>, <i>j</i>)要素です。p値はPVALSに返します。<i>x</i>の自由度DFが分からない場合、得られるp値は比較には役立つかもしれませんが、実際の確率の近似として使わないでください。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、Emmett (1949)が示した9変数の相関行列から、スケーリングした偏共分散を計算します。最初の3行3列には独立変数が、最後の6行6列には従属変数が入っています。</p>
+            <p class="Code">x	=	TRANSPOSE([ $</p>
+            <p class="Code_Indented">[6.300, 3.050, 1.933, 3.365, 1.317, 2.293, 2.586, 1.242, $</p>
+            <p class="Code_Indented">4.363], [3.050, 5.400, 2.170, 3.346, 1.473, 2.303, 2.274, $</p>
+            <p class="Code_Indented">0.750, 4.077], [1.933, 2.170, 3.800, 1.970, 0.798, 1.062, $</p>
+            <p class="Code_Indented">1.576, 0.487, 2.673], [3.365, 3.346, 1.970, 8.100, 2.983, $</p>
+            <p class="Code_Indented">4.828, 2.255, 0.925, 3.910], [1.317, 1.473, 0.798, 2.983, $</p>
+            <p class="Code_Indented">2.300, 2.209, 1.039, 0.258, 1.687], [2.293, 2.303, 1.062, $</p>
+            <p class="Code_Indented">4.828, 2.209, 4.600, 1.427, 0.768, 2.754], [2.586, 2.274, $</p>
+            <p class="Code_Indented">1.576, 2.255, 1.039, 1.427, 3.200, 0.785, 3.309], [1.242, $</p>
+            <p class="Code_Indented">0.750, 0.487, 0.925, 0.258, 0.768, 0.785, 1.300, 1.458], $</p>
+            <p class="Code_Indented">[4.363, 4.077, 2.673, 3.910, 1.687, 2.754, 3.309, 1.458, $</p>
+            <p class="Code_Indented">7.400]])</p>
+            <p class="Code">pcov	=	IMSL_PARTIAL_COV(3, 6, x)</p>
+            <p class="Code">PM, pcov, FORMAT = '(6F10.3)', Title = 'Partial Covariances'</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/dafc97c4f3517d6f.png" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>次の例では、Emmett (1949)が示した9変数の相関行列から、偏相関を計算します。変数1、3、9について調整したあとの、残りの変数間の偏相関を計算します。</p>
+            <p class="Code">x = TRANSPOSE([ $</p>
+            <p class="Code_Indented">[1.0, 0.523, 0.395, 0.471, 0.346, 0.426, 0.576, 0.434, $</p>
+            <p class="Code_Indented">0.639], [0.523, 1.0, 0.479, 0.506, 0.418, 0.462, 0.547, $</p>
+            <p class="Code_Indented">0.283, 0.645], [0.395, 0.479, 1.0, 0.355, 0.27, 0.254, $</p>
+            <p class="Code_Indented">0.452, 0.219, 0.504], [0.471, 0.506, 0.355, 1.0, 0.691, $</p>
+            <p class="Code_Indented">0.791, 0.443, 0.285, 0.505], [0.346, 0.418, 0.27, 0.691, $</p>
+            <p class="Code_Indented">1.0, 0.679, 0.383, 0.149, 0.409], [0.426, 0.462, 0.254, $</p>
+            <p class="Code_Indented">0.791,	0.679,	1.0, 0.372, 0.314, 0.472], [0.576, 0.547, $</p>
+            <p class="Code_Indented">0.452,	0.443,	0.383, 0.372, 1.0, 0.385, 0.68], [0.434, $</p>
+            <p class="Code_Indented">0.283,	0.219,	0.285, 0.149, 0.314, 0.385, 1.0, 0.47], $</p>
+            <p class="Code_Indented">[0.639, 0.645, 0.504, 0.505, 0.409, 0.472, 0.68, 0.47, 1.0]])</p>
+            <p class="Code">df	=	30</p>
+            <p class="Code">indices	=	[1, 0, 1, 0, 0, 0, 0, 0, 1]</p>
+            <p class="Code">pcov	=	IMSL_PARTIAL_COV(3, 6, x, Indices = indices, Df = df, $</p>
+            <p class="Code_Indented">Pvals = pvals, /Corr)</p>
+            <p class="Code">PRINT, 'Degrees Of Freedom: ', df</p>
+            <p class="Code">PM, pcov, FORMAT = '(6F10.3)', Title = 'Partial Correlations'</p>
+            <p class="Code">PM, pvals, FORMAT = '(6F10.4)', Title = 'P values'</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/c27984b4a2b2104b.png" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_NO_HYP_TESTS: 入力行列“x”の自由度は#で、従属変数のランクは#です。仮説検定に十分な自由度がありません。PVALSの要素はNaN（非数）に設定されます。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_INVALID_MATRIX_1: 入力行列“x”の指定が正しくありません。変数#と#について、計算した相関が1より大きくなりました。</p>
+            <p>STAT_INVALID_PARTIAL: 変数#と#について、計算した偏相関が1より大きくなりました。入力行列“x”が半正定値ではありません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_PARTIAL_COV(<i>N_Independent, N_Dependent, X</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#CORR">CORR</a>] [, /<a href="#COV">COV</a>] [, <a href="#DF">DF</a>=integer] [, <a href="#INDICES">INDICES</a>=<i>array</i>] [, /<a href="#PVALS">PVALS</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>偏共分散（デフォルト）または偏相関（CORRキーワードを設定した場合）を格納する、大きさ<i>N_Dependent</i> x <i>N_Dependent</i>の配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Dependent</h3>
+            <p>偏共分散／偏相関を求める変数の数（「従属」変数の数）。</p>
+            <h3 class="Argument">N_Independent</h3>
+            <p>偏共分散／偏相関で使う「独立」変数の数。偏共分散／偏相関は、独立変数の線形の効果を取り除いたあとの、従属変数間の共分散／相関です。</p>
+            <h3 class="Argument">X</h3>
+            <p>n x nの共分散行列または相関行列。ここで、n = <i>N_Independent</i> + <i>N_Dependent</i>です。行／列は、最初の<i>N_Independent</i>行／列に独立変数、最後の<i>N_Dependent</i>行／列に従属変数が入るように並べる必要があります。配列xは、常に正方の対称行列でなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="CORR"></a>CORR (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、偏相関を計算します。COVキーワードとCORRキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="COV"></a>COV (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、偏共分散を計算します（デフォルト）。COVキーワードとCORRキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="DF"></a>DF (optional)</h3>
+            <p>入力時は、入力配列xの自由度を示す整数。xの自由度が要素によって異なる場合は、xのすべての要素の自由度の最小値をDFにするのが保守的な選択です。</p>
+            <p>出力時は、偏共分散／偏相関が0であるという検定の自由度を格納する名前付き変数。この値は通常DF − <i>N_Independent</i>ですが、独立変数が計算上線形の関係にある場合は、これより大きくなります。DFキーワードとPVALSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="INDICES"></a>INDICES (optional)</h3>
+            <p>変数の状態を示す、次の値を格納する配列。</p>
+            <table style="caption-side: top;margin-left: 0;margin-right: auto;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>Indices(<i>i</i>)</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>変数の種類</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>−1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>解析に使わない</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>従属変数</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>独立変数</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>デフォルト: Indicesの最初の<i>N_Independent</i>個の要素は1、最後の<i>N_Dependent</i>個の要素は0です。</p>
+            <h3 class="Keyword"><a name="PVALS"></a>PVALS (optional)</h3>
+            <p>対応する偏共分散／偏相関が0であるという帰無仮説を検定するp値の、大きさ<i>N_Dependent</i> x <i>N_Dependent</i>の配列を格納する名前付き変数。<i>x</i>の計算に使った観測値が多変量正規分布に従い、<i>x</i>の各要素の自由度がDFであると仮定します。DFキーワードとPVALSキーワードは、一緒に使う必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_PARTIAL_COV.html">https://www.nv5geospatialsoftware.com/docs/IMSL_PARTIAL_COV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_PARTIAL_COV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

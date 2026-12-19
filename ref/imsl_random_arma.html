@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOM_ARMA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOM_ARMA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_ARMA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RANDOM_ARMA</h1>
+            <p>IMSL_RANDOM_ARMA関数は、指定したIMSL_ARMAモデルから時系列を生成します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_RANDOM_ARMA関数は、<i>t</i> = 1, 2, ..., <i>n</i>についてIMSL_ARMA(<i>p</i>, <i>q</i>)過程{W<sub>t</sub>}をシミュレートします。モデルは次のとおりです。</p>
+            <p>
+                <img src="../img/ca1e486e49d95322.svg" alt="">
+            </p>
+            <p>
+                <img src="../img/b315ce6bbc059ebb.svg" alt="">
+            </p>
+            <p>
+                <img src="../img/c0b8fb5dfd3946ae.svg" alt="">
+            </p>
+            <p>µを時系列{W<sub>t</sub>}の平均とします。全体の定数θ<sub>0</sub>（Const）は次のとおりです。</p>
+            <p>
+                <img src="../img/00921132db0543c3.svg" alt="">
+            </p>
+            <p>撹乱項が正規分布でない時系列は、INPUT_NOISEに適切な撹乱項を、W_INITに開始値を指定してシミュレートできます。</p>
+            <p>時系列は、次のモデルに従って生成します。</p>
+            <p>X(<i>i</i>) = Const + ar(0) * X(i – Ar_Lags(0)) + ... + ar(<i>p</i> – 1) * X(<i>i</i> – Ar_Lags(<i>p</i> – 1)) + <i>A</i>(<i>I</i>) – ma(0) * <i>A</i>(<i>i</i> – Ma_Lags(0)) – ... – ma(<i>q</i> – 1) * <i>A</i>(<i>i</i> – Ma_Lags(<i>q</i> – 1))</p>
+            <p>ここで、定数は系列の平均</p>
+            <p style="text-decoration: overline">W</p>
+            <p>と次のように関係しています。</p>
+            <p>Const = <span style="text-decoration: overline">W</span> · (1 - ar(0) - ... + (-ar(q - 1)))</p>
+            <p>また、ここで</p>
+            <p>X(t) = W(t), t = 0, 1, ..., n − 1</p>
+            <p>また:</p>
+            <p>W(t) = W_Init(t + p), t = –p, –p + 1, ..., −2, −1</p>
+            <p><i>A</i>は、INPUT_NOISE（INPUT_NOISEを使った場合）か、OUTPUT_NOISE（それ以外の場合）です。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、IMSL_RANDOM_ARMAを使って、3つの自己回帰パラメータと2つの移動平均パラメータを持つIMSL_ARMAモデルで、長さ5の時系列を生成します。開始値は0.1000、0.0500、0.0375です。</p>
+            <p class="Code">IMSL_RANDOMOPT, SET = 123457</p>
+            <p class="Code">n = 5</p>
+            <p class="Code">nparams = [3, 2]</p>
+            <p class="Code">ar = [0.5, 0.25, 0.125]</p>
+            <p class="Code">ma = [-0.5, -0.25]</p>
+            <p class="Code">r = IMSL_RANDOM_ARMA(n, nparams, ar, ma)</p>
+            <p class="Code">PM, r, FORMAT = '(5F10.3)',$</p>
+            <p class="Code_Indented">TITLE = ' IMSL_ARMA random deviates'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMSL_ARMA random deviates</p>
+            <p class="Code">0.637 0.317 -0.366 -2.122 -1.407</p>
+            <h3>例2</h3>
+            <p>この例では、4つの自己回帰パラメータと2つの移動平均パラメータを持つIMSL_ARMAモデルを使って、長さ5の時系列を生成します。開始値は0.1、0.05、0.0375です。</p>
+            <p class="Code">IMSL_RANDOMOPT, SET = 123457</p>
+            <p class="Code">n = 5</p>
+            <p class="Code">nparams = [3, 2]</p>
+            <p class="Code">ar = [0.5, 0.25, 0.125]</p>
+            <p class="Code">ma = [-0.5, -0.25]</p>
+            <p class="Code">wi = [0.1, 0.05, 0.0375]</p>
+            <p class="Code">theta0 = 1</p>
+            <p class="Code">avar = 0.1</p>
+            <p class="Code">r = IMSL_RANDOM_ARMA(n, nparams, ar, ma, /ACCEPT_REJECT, $</p>
+            <p class="Code">W_INIT = wi, CONST = theta0, VAR_NOISE = avar)</p>
+            <p class="Code">PM, r, FORMAT = '(5F10.3)', $</p>
+            <p class="Code_Indented">TITLE = ' IMSL_ARMA random deviates:'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IMSL_ARMA random deviates:</p>
+            <p class="Code">1.467 1.788 2.459 3.330 3.941</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_RNARM_NEG_VAR: VAR(a) = “Var_Noise” = #です。VAR(a)は0より大きくなければなりません。VAR(a)には#の絶対値を使います。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RANDOM_ARMA(<i>n</i>, <i>nparams</i> [, <i>ar</i>, <i>ma</i>] [, /<a href="#ACCEPT_REJECT">ACCEPT_REJECT</a>] [, <a href="#AR_LAGS">AR_LAGS</a>=<i>array</i>] [, <a href="#CONST">CONST</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#INPUT_NOISE">INPUT_NOISE</a>=<i>array</i>] [, <a href="#MA_LAGS">MA_LAGS</a>=<i>array</i>] [, <a href="#OUTPUT_NOISE">OUTPUT_NOISE</a>=<i>variable</i>] [, /<a href="#VAR_NOISE">VAR_NOISE</a>] [, <a href="#W_INIT">W_INIT</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>生成した時系列を格納する、長さnの1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N</h3>
+            <p>生成する観測値の数。パラメータnは1以上でなければなりません。</p>
+            <h3 class="Argument">Nparams</h3>
+            <p>パラメータpとqを連続して格納する1次元配列。nparams[0] = pで、pは自己回帰パラメータの数です。パラメータpは0以上でなければなりません。<i>nparams</i>[1] = qで、qは移動平均パラメータの数です。パラメータ<i>q</i>は0以上でなければなりません。</p>
+            <ul>
+                <li><i>nparams</i>[0] = 0かつ<i>nparams</i>[1] = 0の場合は、ARとMAのパラメータを指定しないでください。</li>
+                <li><i>nparams</i>[0] &gt; 0かつ<i>nparams</i>[1] = 0の場合、3つ目のパラメータはARのパラメータです。</li>
+                <li><i>nparams</i>[0] = 0かつ<i>nparams</i>[1] &gt; 0の場合、3つ目のパラメータはMAのパラメータです。</li>
+                <li><i>nparams</i>[0] &gt; 0かつ<i>nparams</i>[1] &gt; 0の場合、3つ目のパラメータはAR、4つ目のパラメータはMAです。</li>
+            </ul>
+            <h3 class="Argument">Ar</h3>
+            <p>自己回帰パラメータを格納する、長さ<i>p</i>の1次元配列。</p>
+            <h3 class="Argument">Ma</h3>
+            <p>移動平均パラメータを格納する、長さ<i>q</i>の1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ACCEPT_REJECT"></a>ACCEPT_REJECT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、採択棄却法を使って、正規分布からランダムな撹乱項を生成します。ACCEPT_REJECTキーワードを使わない場合は、正規分布の逆CDF法を使ってランダムな撹乱項を生成します。INPUT_NOISEキーワードを使った場合、この引数は無視されます。</p>
+            <h3 class="Keyword"><a name="AR_LAGS"></a>AR_LAGS (optional)</h3>
+            <p>0でない自己回帰パラメータの次数を格納する、長さpの1次元配列。デフォルト: Ar_Lags = [1, 2, ..., p]</p>
+            <h3 class="Keyword"><a name="CONST"></a>CONST (optional)</h3>
+            <p>全体の定数。このトピックの最初の説明を参照してください。デフォルト: Const = 0</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INPUT_NOISE"></a>INPUT_NOISE (optional)</h3>
+            <p>ランダムな撹乱項を格納する、長さn + max (Ar_Lags(i))の1次元配列。INPUT_NOISEキーワードとVAR_NOISEキーワードは一緒に使えません。INPUT_NOISEキーワードとOUTPUT_NOISEキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="MA_LAGS"></a>MA_LAGS (optional)</h3>
+            <p>0でない移動平均パラメータの次数を格納する、長さqの1次元配列。デフォルト: MA_LAGS = [1, 2, ..., q]</p>
+            <h3 class="Keyword"><a name="OUTPUT_NOISE"></a>OUTPUT_NOISE (optional)</h3>
+            <p>ランダムな撹乱項を格納する、長さn + max (Ma_Lags(i))の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="VAR_NOISE"></a>VAR_NOISE (optional)</h3>
+            <p>これが存在する場合（かつINPUT_NOISEを使わない場合）、撹乱項aₜを平均0、分散VAR_NOISEの正規分布から生成します。VAR_NOISEとINPUT_NOISEは一緒に使えません。デフォルト: VAR_NOISE = 1.0</p>
+            <h3 class="Keyword"><a name="W_INIT"></a>W_INIT (optional)</h3>
+            <p>時系列の初期値を格納する、長さmax (Ar_Lags(i))の1次元配列。デフォルト: W_Init(*) = Const/(1 – ar(0) – ar(1) – ... – ar(p − 1))</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_random.html">IMSL_RANDOM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_ARMA.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_ARMA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_ARMA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

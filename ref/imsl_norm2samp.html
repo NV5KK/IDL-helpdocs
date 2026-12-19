@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_NORM2SAMP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_NORM2SAMP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_NORM2SAMP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_NORM2SAMP</h1>
+            <p>IMSL_NORM2SAMP関数は、独立な2つの正規母集団からの標本を使って、平均と分散の推測のための統計量を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_NORM2SAMP関数は、<i>x1</i>と<i>x2</i>の独立な標本を使って、2つの正規母集団の平均と分散について推測するための統計量を計算します。1つの正規母集団のパラメータについての推測には、<a href="imsl_norm1samp.html">IMSL_NORM1SAMP</a>を参照してください。</p>
+            <p>µ<sup>1</sup>とσ<sup>2</sup><sub>1</sub>を1つ目の母集団の平均と分散、µ<sup>2</sup>とσ<sup>2</sup><sub>2</sub>を2つ目の母集団の対応する量とします。この関数は、平均の差、分散の等しさ、プールした分散についての検定統計量と信頼区間を計算します。</p>
+            <p>2つの標本の平均と分散は次のとおりです。</p>
+            <p>
+                <img src="../img/8a350195f08750f7.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/38cc84ebe0aba242.jpg" alt="">
+            </p>
+            <h2 class="API">平均についての推測</h2>
+            <p>平均の差がある値（例えばµ0）に等しいという検定は、2つの母集団の分散が等しいとみなせるかどうかによって異なります。分散が等しく、T_TEST_NULL_HYPが0の場合、検定は2標本<i>t</i>検定で、分散分析の検定と等価です。平均の差の検定のプールした分散は、次のとおりです。</p>
+            <p>
+                <img src="../img/f4afed5caaa78853.jpg" alt="">
+            </p>
+            <p><i>t</i>統計量は次のとおりです。</p>
+            <p>
+                <img src="../img/b70020a73179d879.jpg" alt="">
+            </p>
+            <p>また、CI_DIFF_EQ_VARを指定すると、平均の差の信頼区間を得られます。</p>
+            <p>母分散が等しくない場合、通常のt統計量はt分布に従わず、平均の等しさについてのいくつかの近似検定が提案されています（例えば、Anderson and Bancroft 1952、Kendall and Stuart 1979を参照）。この状況のために考案された最も初期の検定の1つが、Fisherの信頼確率の概念に基づくFisher-Behrens検定です。T_TEST_NE_VARとCI_DIFF_NE_VARの一方または両方を指定した場合に使う手順は、H.F. Smithが提案し、F.E. Satterthwaiteが修正したSatterthwaiteの手順です（Anderson and Bancroft 1952, p. 83）。</p>
+            <p>検定統計量は次のとおりです。</p>
+            <p>
+                <img src="../img/224cfd54731afdf4.jpg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/9692fa212bcfd679.jpg" alt="">
+            </p>
+            <p>µ<sub>1</sub> – µ<sub>2</sub> = dという帰無仮説のもとで、この量は、次の式で与えられる自由度の近似的なt分布に従います。</p>
+            <p>
+                <img src="../img/e9cb2a3b41503a3f.jpg" alt="">
+            </p>
+            <h2 class="API">分散についての推測</h2>
+            <p>分散の等しさを検定する<i>F</i>統計量は、次の式で与えられます。</p>
+            <p><i>F</i> = <i>s</i><sup>2</sup><sub>max</sub> / <i>s</i><sup>2</sup><sub>min</sub>,</p>
+            <p>ここで、s2maxは<i>s</i><sup>2</sup><sub>1</sub>と<i>s</i><sup>2</sup><sub>2</sub>の最大値です。分散が等しい場合、この量は自由度<sub><i>n</i>1</sub> – 1と<i>n</i><sub>2</sub> – 1の<i>F</i>分布に従います。ここで、<sub><i>n</i>1</sub>は<i>s</i><sup>2</sup><sub>max</sub>に対応する標本の大きさです。</p>
+            <p>一般に、1組のデータについて、通常の<i>t</i>検定と修正t′のどちらを使うかを、<i>F</i>検定の結果で決めることはお勧めしません。分散の等しさに疑いがある場合は、修正t′（Satterthwaiteの手順）のほうが保守的な方法です。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例は、Conover and Iman (1983, p. 294)から引用したもので、小学校の2つのクラスの算数のテストの得点を扱います。問題は、実験的な方法で教えたグループのほうが平均点が高いかどうかです。出力は平均の差だけです。データを次に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col style="width: 16px;" class="TableStyle-Description-Column-Column1">
+                <col style="width: 14px;" class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>標準グループの得点</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>実験グループの得点</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>72</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>111</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>75</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>118</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>77</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>128</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>80</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>138</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>104</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>140</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>110</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>150</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>125</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>163</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>164</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>&nbsp;</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>169</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Code">x1 = [72, 75, 77, 80, 104, 110, 125]</p>
+            <p class="Code">x2 = [111, 118, 128, 138, 140, 150, 163, 164, 169]</p>
+            <p class="Code">PRINT, 'difference of means = ', IMSL_NORM2SAMP(x1, x2)</p>
+            <p>IDLの出力:</p>
+            <p class="Code">difference of means =	-50.4762</p>
+            <h3>例2</h3>
+            <p>この例では、最初の例と同じデータを使います。ここでは、t検定の結果を出力します。2つの母集団の分散は等しいと仮定します。出力から、2つの平均が異なると考える強い理由があることが分かります（t値は–4.804）。97.5パーセントの信頼下限が0を含まないので、µ1 ≤ µ2という帰無仮説は有意水準0.05で棄却されます（標本分散の値が近いことは、分散が等しいという仮定をある程度定性的に裏付けています）。まず、結果を出力するプロシージャを定義します。</p>
+            <p class="Code">PRO print_results, diff, sp, ci, t</p>
+            <p class="Code_Indented">PM, diff, Title = 'Difference of Means: '</p>
+            <p class="Code_Indented">PM, sp, Title = 'Pooled Variance: '</p>
+            <p class="Code_Indented">PM, 'CI for Difference of Means is (', ci(0), ',', ci(1), ')'</p>
+            <p class="Code_Indented">PM, ' '</p>
+            <p class="Code_Indented">PM, 't-test for Equal Variances:'</p>
+            <p class="Code_Indented">PM, t(0), Title = 'Degrees of Freedom:'</p>
+            <p class="Code_Indented">PM, t(1), Title = 't statistic: '</p>
+            <p class="Code_Indented">PM, t(2), Title = 'P-Value:'</p>
+            <p class="Code">END</p>
+            <p class="Code">x1 = [72, 75, 77, 80, 104, 110, 125]</p>
+            <p class="Code">x2 = [111, 118, 128, 138, 140, 150, 163, 164, 169]</p>
+            <p class="Code">diff = IMSL_NORM2SAMP(x1, x2, Pooled_Var = sp, $</p>
+            <p class="Code_Indented2">Ci_Diff_Eq_Var = ci, T_Test_Eq_Var = t)</p>
+            <p class="Code">print_results, diff, sp, ci, t</p>
+            <p>IDLの出力:</p>
+            <p>
+                <img src="../img/f0ecfa29de7d1f21.png" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_NORM2SAMP(<i>X1, X2</i> [, <a href="#CI_DIFF_EQ_VAR">CI_DIFF_EQ_VAR</a>=<i>variable</i>] [, <a href="#CI_DIFF_NE_VAR">CI_DIFF_NE_VAR</a>=<i>variable</i>] [, <a href="#CONF_MEAN">CONF_MEAN</a>=<i>value</i>] [, <a href="#CONF_VAR">CONF_VAR</a>=<i>value</i>] [, <a href="#CI_COMM_VAR">CI_COMM_VAR</a>=<i>variable</i>] [, <a href="#CI_RATIO_VAR">CI_RATIO_VAR</a>=<i>variable</i>] [, <a href="#CHI_SQ_NULL_HYP">CHI_SQ_NULL_HYP</a>=<i>value</i>] [, <a href="#CHI_SQ_TEST">CHI_SQ_TEST</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#F_TEST">F_TEST</a>=<i>variable</i>] [, <a href="#MEAN_X1">MEAN_X1</a>=<i>value</i>] [, <a href="#MEAN_X2">MEAN_X2</a>=<i>value</i>] [, <a href="#POOLED_VAR">POOLED_VAR</a>=<i>variable</i>] [, <a href="#STDEV_X1">STDEV_X1</a>=<i>variable</i>] [, <a href="#STDEV_X2">STDEV_X2</a>=<i>variable</i>] [, <a href="#T_TEST_EQ_VAR">T_TEST_EQ_VAR</a>=<i>variable</i>] [, <a href="#T_TEST_NE_VAR">T_TEST_NE_VAR</a>=<i>variable</i>] [, <a href="#T_TEST_NULL_HYP">T_TEST_NULL_HYP</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>1つ目の標本の平均から2つ目の標本の平均を引いた、平均の差。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X1</h3>
+            <p>1つ目の標本を格納する1次元配列。</p>
+            <h3 class="Argument">X2</h3>
+            <p>2つ目の標本を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CI_DIFF_EQ_VAR"></a>CI_DIFF_EQ_VAR (optional)</h3>
+            <p>分散が等しいと仮定した、1つ目の母集団の平均から2つ目の母集団の平均を引いた値の信頼下限と信頼上限の2要素の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="CI_DIFF_NE_VAR"></a>CI_DIFF_NE_VAR (optional)</h3>
+            <p>分散が等しくないと仮定した、1つ目の母集団の平均から2つ目の母集団の平均を引いた値の信頼下限と信頼上限の2要素の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="CONF_MEAN"></a>CONF_MEAN (optional)</h3>
+            <p>x<sub>1</sub>の平均からx<sub>2</sub>の平均を引いた値の両側区間推定の信頼水準（パーセント）。CONF_MEANキーワードは0.0から100.0のあいだの値でなければならず、90.0、95.0、99.0がよく使われます。信頼水準<i>c</i>（50パーセント以上）の片側信頼区間の場合は、CONF_MEAN = 100.0 – 2.0 x (100.0 – <i>c</i>)に設定します。デフォルト: 95.0</p>
+            <h3 class="Keyword"><a name="CONF_VAR"></a>CONF_VAR (optional)</h3>
+            <p>分散についての推測の信頼水準。分散が等しいという仮定のもとでは、CI_COMM_VARを指定した場合、プールした分散を使って、共通の分散の両側CONF_VARパーセント信頼区間を求めます。分散が等しいと仮定しない場合は、分散の比が問題になります。CI_RATIO_VARを指定した場合、1つ目の標本の分散と2つ目の標本の分散の比の、両側CONF_VARパーセント信頼区間を計算して返します。信頼区間は、確率について対称です。デフォルト: 95.0</p>
+            <h3 class="Keyword"><a name="CI_COMM_VAR"></a>CI_COMM_VAR (optional)</h3>
+            <p>共通の（プールした）分散の信頼下限と信頼上限の2要素の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="CI_RATIO_VAR"></a>CI_RATIO_VAR (optional)</h3>
+            <p>1つ目の母集団の分散と2つ目の母集団の分散の比の、近似的な信頼下限と近似的な信頼上限の2要素の配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="CHI_SQ_NULL_HYP"></a>CHI_SQ_NULL_HYP (optional)</h3>
+            <p>カイ2乗検定の帰無仮説の値。デフォルト: 1.0</p>
+            <h3 class="Keyword"><a name="CHI_SQ_TEST"></a>CHI_SQ_TEST (optional)</h3>
+            <p>σ<sup>2</sup> = σ<sup>2</sup>のカイ2乗検定に関する統計量の3要素の配列（σ<sup>2</sup>は共通の（プールした）分散、σ<sup>2</sup><sub>0</sub>は帰無仮説の値）を格納する名前付き変数。（CHI_SQ_NULL_HYPキーワードの説明を参照してください。）1つ目の要素には自由度、2つ目の要素にはカイ2乗値、3つ目の要素にはより大きいカイ2乗値の確率（p値）を格納します。この検定では、分散が等しいと仮定します。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="F_TEST"></a>F_TEST (optional)</h3>
+            <p>分散の等しさのF検定に関する統計量の4要素の配列を格納する名前付き変数。1つ目の要素には分子の自由度、2つ目の要素には分母の自由度、3つ目の要素にはF検定の値、4つ目の要素には帰無仮説（H0: σ<sup>2</sup> = σ<sup>2</sup> ）が正しいと仮定した場合の、より大きい<i>F</i>値の確率（<i>p</i>値）を格納します。</p>
+            <h3 class="Keyword"><a name="MEAN_X1"></a>MEAN_X1 (optional)</h3>
+            <p>1つ目の標本の平均。</p>
+            <h3 class="Keyword"><a name="MEAN_X2"></a>MEAN_X2 (optional)</h3>
+            <p>2つ目の標本の平均。</p>
+            <h3 class="Keyword"><a name="POOLED_VAR"></a>POOLED_VAR (optional)</h3>
+            <p>2つの標本のプールした分散を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="STDEV_X1"></a>STDEV_X1 (optional)</h3>
+            <p>1つ目の標本の標準偏差を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="STDEV_X2"></a>STDEV_X2 (optional)</h3>
+            <p>2つ目の標本の標準偏差を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="T_TEST_EQ_VAR"></a>T_TEST_EQ_VAR (optional)</h3>
+            <p>µ<sub>1</sub> – µ<sub>2</sub> = <i>d</i>（dは帰無仮説の値）のt検定に関する統計量の3要素の配列を格納する変数（T_TEST_NULL_HYPの説明を参照してください）。1つ目の要素には自由度、2つ目の要素には<i>t</i>値、3つ目の要素には帰無仮説が正しいと仮定した場合の、絶対値がより大きい<i>t</i>の確率を格納します。この検定では、分散が等しいと仮定します。</p>
+            <h3 class="Keyword"><a name="T_TEST_NE_VAR"></a>T_TEST_NE_VAR (optional)</h3>
+            <p>µ<sub>1</sub> – µ<sub>2</sub> = <i>d</i>（dは帰無仮説の値）のt検定に関する統計量の3要素の配列を格納する名前付き変数。（T_TEST_NULL_HYPキーワードの説明を参照してください。）1つ目の要素にはSatterthwaiteの近似の自由度、2つ目の要素には<i>t</i>値、3つ目の要素には帰無仮説が正しいと仮定した場合の、絶対値がより大きい<i>t</i>の確率を格納します。この検定では、分散が等しいと仮定しません。</p>
+            <h3 class="Keyword"><a name="T_TEST_NULL_HYP"></a>T_TEST_NULL_HYP (optional)</h3>
+            <p>t検定の帰無仮説の値。デフォルト: 0.0</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_norm1samp.html">IMSL_NORM1SAMP</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NORM2SAMP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_NORM2SAMP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_NORM2SAMP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

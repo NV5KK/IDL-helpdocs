@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RAND_GEN_CONT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RAND_GEN_CONT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_CONT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RAND_GEN_CONT</h1>
+            <p>IMSL_RAND_GEN_CONT関数は、一般の連続分布から擬似乱数を生成します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>ルーチンIMSL_RAND_GEN_CONTは、逆CDF法を使って、連続分布から擬似乱数を生成します。このとき、<a href="imsl_cont_table.html">IMSL_CONT_TABLE</a>で作成したtableで与えられる分布関数の点を補間します。分布関数は狭義単調増加であると仮定します。補間は、Akima (1970)によるアルゴリズムで、区分的3次式を使います。この手法を乱数の生成に使うのは、Guerra, Tapia, and Thompson (1976)によるもので、アルゴリズムの説明と、この手法と線形補間との精度の比較が示されています。Akima補間を使った相対誤差は、一般に非常に良いと考えられています。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、IMSL_RAND_GEN_CONTを使って、ベータ分布の擬似乱数を生成するための表を作成します。この分布のCDFは、ルーチンIMSL_BETACDFで計算します。表には、CDFを評価して補間に使う100個の点が入っています。この例の計算中に、2つの警告が出ることに注意してください。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">FUNCTION cdf, x</p>
+            <p class="Code">return, IMSL_BETACDF(x, 3., 2.)</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">iopt = 0</p>
+            <p class="Code">ndata = 100;</p>
+            <p class="Code">table = FLTARR(100, 5)</p>
+            <p class="Code">x = 0.0;</p>
+            <p class="Code">table(*,0) = FINDGEN(100)/100.</p>
+            <p class="Code">IMSL_CONT_TABLE, 'cdf', iopt, ndata, table</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">r = IMSL_RAND_GEN_CONT(5, table)</p>
+            <p class="Code">PM, r</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">0.92079391</p>
+            <p class="Code">0.46412855</p>
+            <p class="Code">0.76678398</p>
+            <p class="Code">0.65357975</p>
+            <p class="Code">0.81706959</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RAND_GEN_CONT(<i>N</i>, <i>Table</i> [, /<a href="#DOUBLE">DOUBLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>乱数を格納する、長さnの配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N</h3>
+            <p>生成する乱数の数。</p>
+            <h3 class="Argument">Table</h3>
+            <p>累積分布関数の補間に使う、IMSL_CONT_TABLEを使って作成した2次元配列。tableの1列目には累積分布関数の横座標が昇順に、2列目にはCDFの値（0.0から始まり1.0で終わる狭義単調増加でなければなりません）が入り、残りの列には補間に使う値が入ります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_cont_table.html">IMSL_CONT_TABLE</a>, <a href="imsl_random.html">IMSL_RANDOM</a>, <a href="randomnumbergeneration.html">Overview of Random Number Generation</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_CONT.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_CONT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RAND_GEN_CONT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

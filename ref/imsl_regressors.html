@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_REGRESSORS | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_REGRESSORS.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_REGRESSORS.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_REGRESSORS</h1>
+            <p>IMSL_REGRESSORS関数は、一般線形モデルの回帰変数を生成します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_REGRESSORS関数は、データ行列から一般線形モデルの回帰変数を生成します。データ行列には、連続変数だけでなく分類変数も入れられます。連続変数だけからなる効果の回帰変数は、べきと積として生成します。列3と列4に連続変数が入っているデータ行列を考えます。効果のインデックス(3, 3)は、<i>i</i>番目の値が列3の<i>i</i>番目の値の2乗である回帰変数を生成します。効果のインデックス(3, 4)は、<i>i</i>番目の値が列3の<i>i</i>番目の値と列4の<i>i</i>番目の値の積である回帰変数を生成します。</p>
+            <p>1つの分類変数からなる効果（変動要因）の回帰変数は、指示変数を使って生成します。分類変数Aが値<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>, ..., <i>a</i><sub>n</sub>をとるとします。IMSL_REGRESSORSは、この分類変数からn個の指示変数を作ります。<i>k</i> = 1, 2, ..., <i>n</i>について、</p>
+            <p>
+                <img src="../img/780224da49d74458.jpg" alt="">
+            </p>
+            <p>各分類変数について、指示変数から別の変数の集合を作ります。これらの新しい変数をダミー変数と呼びます。ダミー変数は、指示変数から次の3つの方法のいずれかで生成します。</p>
+            <ol>
+                <li value="1">ダミー変数はn個の指示変数です。（デフォルトの方法）</li>
+                <li value="2">ダミー変数は最初のn – 1個の指示変数です。（DUMMY_METHOD = 1）</li>
+                <li value="3"><i>n</i> – 1個のダミー変数を、つり合い型のデータについて回帰係数に通常の和の制約が課されるように、指示変数を使って定義します。（DUMMY_METHOD = 2）</li>
+            </ol>
+            <p>具体的には、デフォルトの場合、ダミー変数は<i>A</i><sub>k</sub> = <i>I</i><sub>k</sub>（<i>k</i> = 1, 2, ..., <i>n</i>）です。DUMMY_METHOD = 1の場合、ダミー変数は<i>A</i><sub>k</sub> = <i>I</i><sub>k</sub>（<i>k</i> = 1, 2, ..., n – 1）です。DUMMY_METHOD = 2の場合、ダミー変数は<i>A</i><sub>k</sub> = <i>I</i><sub>k</sub>（<i>k</i> = 1, 2, ..., n – 1）です。1つの分類変数からなる効果について生成する回帰変数は、対応するダミー変数です。</p>
+            <p><i>m</i><sub>j</sub>を、<i>j</i>番目の分類変数について生成するダミー変数の数とします。次のダミー変数を持つ2つの分類変数<i>A</i>と<i>B</i>があるとします。</p>
+            <p><img src="../img/6132e58ca000d8c0.jpg" alt="">と<img src="../img/77fd7d5c657fd8a2.jpg" alt=""></p>
+            <p>2つの分類変数<i>A</i>と<i>B</i>からなる効果について生成する回帰変数は、次のとおりです。</p>
+            <p>
+                <img src="../img/e4fb891d0310fcf0.jpg" alt="">
+            </p>
+            <p>=<img src="../img/d153dae9f48504a2.jpg" alt=""></p>
+            <p>
+                <img src="../img/31e85bfeca19c881.jpg" alt="">
+            </p>
+            <p>より一般には、いくつかの分類変数といくつかの連続変数からなる効果について生成する回帰変数は、変数のクロネッカ積で与えられます。変数の順序は、INDICES_EFFECTSで指定します。列0と列1に分類変数、列2と列3に連続変数が入っているデータ行列を考えます。これらの4つの列をA、B、X1、X2とします。</p>
+            <p>効果のインデックス(0, 1, 2, 2, 3)で生成する回帰変数は次のとおりです。</p>
+            <p>
+                <img src="../img/19ccdb1240331c48.jpg" alt="">
+            </p>
+            <h2 class="API">注意</h2>
+            <p>データ行列を<i>x</i> = (<i>A</i>, <i>B</i>, <i>X</i><sub>1</sub>)とします。ここで、<i>A</i>と<i>B </i>は分類変数、<i>X</i><sub>1</sub>は連続変数です。効果<i>A</i>、<i>B</i>、<i>AB</i>、<i>X</i><sub>1</sub>、<i>AX</i><sub>1</sub>、<i>BX</i><sub>1</sub>、<i>ABX</i><sub>1</sub>を含むモデルは、次のように指定します（オプションのキーワード<i>Indices_Effects</i>を使います）。</p>
+            <p><i>N_Class</i> = 2</p>
+            <p><i>N_Continuous</i> = 1</p>
+            <p>VAR_EFFECTS = [1, 1, 2, 1, 2, 2, 3]</p>
+            <p>INDICES_EFFECTS = [0, 1, 0, 1, 2, 0, 2, 1, 2, 0, 1, 2]</p>
+            <p>このモデルで、変数Aに2つの水準A1とA2があり、変数Bに3つの水準B1、B2、B3があるとします。各DUMMY_METHODオプションについて、IMSL_REGRESSORSでの回帰変数を出現順に次に示します。</p>
+            <ul>
+                <li>（デフォルト）: <i>A</i><sub>1</sub>, <i>A</i><sub>2</sub>, <i>B</i><sub>1</sub>, <i>B</i><sub>2</sub>, <i>B</i><sub>3</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>2</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>3</sub>, <i>A</i><sub>2</sub> <i>B</i><sub>1</sub>, <i>A</i><sub>2</sub> <i>B</i><sub>2</sub>, <br><i>A</i><sub>2</sub> <i>B</i><sub>3</sub>, <i>X</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>2</sub> <i>X</i><sub>1</sub>, <i>B</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>B</i><sub>2</sub> <i>X</i><sub>1</sub>, <i>B</i><sub>3</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>1</sub> <i>X</i><sub>1</sub>, <br><i>A</i><sub>1</sub> <i>B</i><sub>2</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>3</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>2</sub> <i>B</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>2</sub> <i>B</i><sub>2</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>2</sub> <i>B</i><sub>3</sub> <i>X</i><sub>1</sub></li>
+                <li><sub>1—</sub><i>A</i><sub>1</sub>, <i>B</i><sub>1</sub>, <i>B</i><sub>2</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>2</sub>, <i>X</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>B</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>B</i><sub>2</sub> <i>X</i><sub>1</sub>, —<i>A</i><sub>1</sub> <i>B</i><sub>1</sub> <i>X</i><sub>1</sub>, <i>A</i><sub>1</sub> <i>B</i><sub>2</sub> <i>X</i><sub>1</sub></li>
+                <li><sub>2—</sub><i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>, <i>B</i><sub>1</sub> – <i>B</i><sub>3</sub>, <i>B</i><sub>2</sub> – <i>B</i><sub>3</sub>, (<i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>) (<i>B</i><sub>1</sub> – <i>B</i><sub>2</sub>), (<i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>) (<i>B</i><sub>2</sub> – <i>B</i><sub>3</sub>), <i>X</i><sub>1</sub>, (<i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>) <i>X</i><sub>1</sub>, (<i>B</i><sub>1</sub> – <i>B</i><sub>3</sub>) <i>X</i><sub>1</sub>, (<i>B</i><sub>2</sub> – <i>B</i><sub>3</sub>) <i>X</i><sub>1</sub>, (<i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>) (<i>B</i><sub>1</sub> – <i>B</i><sub>2</sub>) <i>X</i><sub>1</sub>, (<i>A</i><sub>1</sub> – <i>A</i><sub>2</sub>) (<i>B</i><sub>2</sub> – <i>B</i><sub>3</sub>) <i>X</i><sub>1</sub></li>
+            </ul>
+            <p>交互作用の効果に対応する回帰変数のグループ内では、回帰変数を構成する指示変数は、最後の分類変数について最も速く変わり、最後から2番目の分類変数について次に速く変わり、以下同様です。</p>
+            <p>デフォルトでは、IMSL_REGRESSORSは、NEF = <i>N_Continuous</i> + <i>N_Class</i>の1次モデルに対応するVAR_EFFECTSとINDICES_EFFECTSの値を内部で生成します。その後、これらの変数を使って回帰変数を作ります。効果は、最初の効果が<i>x</i>の1列目に、2つ目の効果が<i>x</i>の2列目に、というように対応する順に並べます。ORDER = 2としてORDERを指定すると、<i>x</i>の列（変数）に対応する2次モデルを生成します。</p>
+            <p>次の数の</p>
+            <p>
+                <img src="../img/5952286d3301188f.jpg" alt="">
+            </p>
+            <p>効果があります。ここで、NVAR = <i>N_Continuous</i> + <i>N_Class</i>です。最初のNVAR個の効果は<i>x</i>の列に対応し、最初の効果が<i>x</i>の1列目に、2つ目の効果が<i>x</i>の2列目に、...、NVAR番目の効果が<i>x</i>のNVAR列目（つまり<i>x</i> (NVAR – 1)）に対応します。次の<i>N_Continuous</i>個の効果は、連続変数の2乗に対応します。最後の</p>
+            <p>
+                <img src="../img/33ba1efedb1eace3.jpg" alt="">
+            </p>
+            <p>個の効果は、2変数の交互作用に対応します。</p>
+            <ul>
+                <li>データ行列を<i>x</i> = (<i>A</i>, <i>B</i>, <i>X</i><sub>1</sub>)とします。ここで、<i>A</i>と<i>B</i>は分類変数、<i>X</i><sub>1</sub>は連続変数です。生成される効果とその出現順は、<i>A</i>, <i>B</i>, <i>X</i><sub>1</sub>, <i>X</i><sub>2</sub> , <i>AB</i>, <i>AX</i><sub>1</sub>, <i>BX</i><sub>1</sub>です。</li>
+                <li>データ行列を<i>x</i> = (A, <i>X</i><sub>1</sub>, <i>X</i><sub>2</sub>)とします。ここで、<i>A</i>は分類変数、<i>X</i><sub>1</sub>と<i>X</i><sub>2</sub>は連続変数です。生成される効果とその出現順は、<i>A</i>, <i>X</i><sub>1</sub>, <i>X</i><sub>2</sub>, <i>X</i><sup>2</sup><sub>1</sub>, <i>X</i><sup>2</sup><sub>2</sub>, <i>AX</i><sub>1</sub>, <i>AX</i><sub>2</sub>, <i>X</i><sub>1</sub><i>X</i><sub>2</sub>です。</li>
+                <li>データ行列を<i>x</i> = (<i>X</i><sub>1</sub>, <i>A</i>, <i>X</i><sub>2</sub>)とします（CLASS_COLUMNSを参照）。ここで、<i>A</i>は分類変数、<i>X</i><sub>1</sub>と<i>X</i><sub>2</sub>は連続変数です。生成される効果とその出現順は、<i>X</i><sub>1</sub>, <i>A</i>, <i>X</i><sub>2</sub>, <i>X</i><sup>2</sup><sub>1</sub>, <i>X</i><sup>2</sup><sub>2</sub>, <i>X</i><sub>1</sub><i>A</i>, <i>X</i><sub>1</sub><i>X</i><sub>2</sub>, <i>AX</i><sub>2</sub>です。</li>
+            </ul>
+            <p>より高次の、より複雑なモデルは、INDICES_EFFECTSを使って指定できます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、それぞれ2つと3つの値をとる2つの分類変数<i>A</i>と<i>B</i>があります。ALLのダミー法（デフォルトのダミー法）を使って、1元モデル（デフォルトのモデルの次数）の回帰変数を生成します。生成される5つの回帰変数は、<i>A</i><sub>1</sub>、<i>A</i><sub>2</sub>、<i>B</i><sub>1</sub>、<i>B</i><sub>2</sub>、<i>B</i><sub>3</sub>です。</p>
+            <p class="Code">labels = ['A1', 'A2', 'B1', 'B2', 'B3']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define some labels for printing later.</p>
+            <p class="Code">RM, x, 6, 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Enter the data. row 0: 10	5</p>
+            <p class="Code">row 1: 20 15</p>
+            <p class="Code">row 2: 20 10</p>
+            <p class="Code">row 3: 10 10</p>
+            <p class="Code">row 4: 10 15</p>
+            <p class="Code">row 5: 20 5</p>
+            <p class="Code">reg = IMSL_REGRESSORS(x, 2, 0)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_REGRESSORS.</p>
+            <p class="Code">PM, labels, reg, FORMAT = '(5a8, /, 6(5f8.1, /))'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Print the results.</p>
+            <p class="Code_Indented">&nbsp;A1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B2&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;B3</p>
+            <p class="Code_Indented">1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0</p>
+            <p class="Code_Indented">0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0</p>
+            <p class="Code_Indented">0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0</p>
+            <p class="Code_Indented">1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0</p>
+            <p class="Code_Indented">1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;1.0</p>
+            <p class="Code_Indented">1.0&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;0.0</p>
+            <h3>例2</h3>
+            <p>この例では、すべての交互作用項を含む2元共分散分析モデルをあてはめます。まず、IMSL_REGRESSORSを呼び出して、データ<i>x</i>から回帰変数の行列regを作ります。DUMMY_METHOD = 1を使って生成する回帰変数は、平均関数が次のモデルのものです。</p>
+            <p>µ + αi + βj + γ ij + δ xij + ζixij + η j xij + θ ijxij i = 1, 2; j = 1, 2, 3</p>
+            <p>ここで、α2 = β3 = γ21 = γ22 = γ23 = ζ2 = η3 = θ21 = θ22 = θ23 = 0です。</p>
+            <p class="Code">labels = ['Alpha1', 'Beta1', 'Beta2', 'Gamma11', 'Gamma12', $</p>
+            <p class="Code">'Delta', 'Zeta1', 'Eta1', 'Eta2', 'Theta11', 'Theta12']</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define some labels to use in printing the results.</p>
+            <p class="Code">x = transpose([ [1.0, 1.0, 1.11], [1.0, 1.0, 2.22], $</p>
+            <p class="Code">[1.0, 1.0, 3.33], [1.0, 2.0, 1.11], [1.0, 2.0, 2.22], $</p>
+            <p class="Code">[1.0, 2.0, 3.33], [1.0, 3.0, 1.11], [1.0, 3.0, 2.22]</p>
+            <p class="Code">$ [1.0, 3.0, 3.33], [2.0, 1.0, 1.11], [2.0, 1.0, 2.22],</p>
+            <p class="Code">$ [2.0, 1.0, 3.33], [2.0, 2.0, 1.11], [2.0, 2.0, 2.22],</p>
+            <p class="Code">$ [2.0, 2.0, 3.33], [2.0, 3.0, 1.11], [2.0, 3.0, 2.22],</p>
+            <p class="Code">$ [2.0, 3.0, 3.33]])</p>
+            <p class="Code">Var_Effects = [1, 1, 2, 1, 2, 2, 3]</p>
+            <p class="Code">Indices_Effects = [0, 1, 0, 1, 2, 0, 2, 1, 2, 0, 1, 2]</p>
+            <p class="Code">reg = IMSL_REGRESSORS(x, 2, 1, Dummy_Method = 1, $</p>
+            <p class="Code">Var_Effects = var_effects, Indices_Effects = indices_effects)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_REGRESSORS.</p>
+            <p class="Code">PM, labels(0:5), reg(*, 0:5), FORMAT = '(6a9, /, 18(6f9.2, /))'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Output the results.</p>
+            <p class="Code_Indented">Alpha1&nbsp;&nbsp;Beta1&nbsp;&nbsp;Beta2&nbsp;&nbsp;Gamma11&nbsp;&nbsp;Gamma12&nbsp;&nbsp;Delta</p>
+            <p class="Code_Indented">&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.1</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code">PM, labels(6:10), reg(*, 6:10), FORMAT = '(5a9, /, 18(5f9.2, /))'</p>
+            <p class="Code_Indented">Zeta1&nbsp;&nbsp;&nbsp;Eta1&nbsp;&nbsp;&nbsp;&nbsp;Eta2&nbsp;&nbsp;Theta11&nbsp;&nbsp;Theta12</p>
+            <p class="Code_Indented">&nbsp;1.1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.0&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.0</p>
+            <p class="Code_Indented">2.22&nbsp;&nbsp;&nbsp;&nbsp;2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">3.33&nbsp;&nbsp;&nbsp;&nbsp;3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">1.11&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11</p>
+            <p class="Code_Indented">2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22</p>
+            <p class="Code_Indented">3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33</p>
+            <p class="Code_Indented">1.11&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;1.11&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;2.22&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;3.33&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code_Indented">0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_REGRESSORS(<i>X, N_Class, N_Continuous</i> [, <a href="#CLASS_COLUMNS">CLASS_COLUMNS</a>=<i>array</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#DUMMY_METHOD">DUMMY_METHOD</a>=<i>variable</i>] [, <a href="#INDICES_EFFECTS">INDICES_EFFECTS</a>=<i>array</i>] [, <a href="#ORDER">ORDER</a>=<i>value</i>] [, <a href="#VAR_EFFECTS">VAR_EFFECTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>X</i>から生成した回帰変数を格納する2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>データを格納する2次元配列。列は、最初の<i>N_Class</i>列に分類変数、次の<i>N_Continuous</i>列に連続変数が入るように並べる必要があります（例外: CLASS_COLUMNSキーワードを参照してください）。</p>
+            <h3 class="Argument">N_Class</h3>
+            <p>分類変数の数。</p>
+            <h3 class="Argument">N_Continuous</h3>
+            <p>連続変数の数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CLASS_COLUMNS"></a>CLASS_COLUMNS (optional)</h3>
+            <p>分類変数であるxの列番号を格納する、長さ<i>N_Class</i>の1次元配列。残りのn_continuous個の変数は、範囲0, ..., <i>N_Class</i> – 1のxの列のうち、CLASS_COLUMNSに含まれない列に対応すると仮定します。デフォルト: [0, 1, ..., <i>N_Class</i> – 1]。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="DUMMY_METHOD"></a>DUMMY_METHOD (optional)</h3>
+            <p>ダミー変数のオプション。指示変数は、説明の節で述べたように、各分類変数について定義します。次に、<i>n</i>個の指示変数から、次の3つの方法のいずれかでダミー変数を生成します。</p>
+            <ul>
+                <li>（デフォルト）: <i>n</i>個の指示変数がダミー変数です。</li>
+                <li>1: ダミー変数は最初の<i>n</i> – 1個の指示変数です。</li>
+                <li>2: <i>n</i> – 1個のダミー変数を、つり合い型のデータについて回帰係数に通常の和の制約が課されるように、指示変数を使って定義します。</li>
+            </ul>
+            <h3 class="Keyword"><a name="INDICES_EFFECTS"></a>INDICES_EFFECTS (optional)</h3>
+            <p>長さVAR_EFFECTS (0) + VAR_EFFECTS (1) + ... VAR_EFFECTS (N_ELEMENTS (VAR_EFFECTS ) – 1)の1次元配列。最初のVAR_EFFECTS (0)個の要素は、最初の効果の各変数の<i>x</i>の列番号です。次のVAR_EFFECTS (1)個の要素は、2つ目の効果の各変数の列番号です。最後のVAR_EFFECTS (N_ELEMENTS (VAR_EFFECTS ) – 1)個の要素は、最後の効果の各変数の列番号です。VAR_EFFECTSキーワードとINDICES_EFFECTSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="ORDER"></a>ORDER (optional)</h3>
+            <p>モデルの次数。モデルの次数は1か2を指定できます。より複雑なモデルを指定するには、INDICES_EFFECTSキーワードを使います。VAR_EFFECTSキーワードとINDICES_EFFECTSキーワードは、一緒に使う必要があります。デフォルト: 1</p>
+            <h3 class="Keyword"><a name="VAR_EFFECTS"></a>VAR_EFFECTS (optional)</h3>
+            <p>モデルの各効果に関係する変数の数を格納する1次元配列。VAR_EFFECTSキーワードとINDICES_EFFECTSキーワードは、一緒に使う必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_REGRESSORS.html">https://www.nv5geospatialsoftware.com/docs/IMSL_REGRESSORS.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_REGRESSORS.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

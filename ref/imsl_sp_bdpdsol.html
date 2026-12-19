@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SP_BDPDSOL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SP_BDPDSOL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SP_BDPDSOL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_SP_BDPDSOL</h1>
+            <p>IMSL_SP_BDPDSOL関数は、対称帯格納形式の対称正定値の連立1次方程式Ax = bを解きます。キーワードを使って、関連するいくつかの計算を行えます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SP_BDPDSOL関数は、対称正定値の帯係数行列<i>A</i>を持つ連立1次方程式を解きます。<i>A</i>のRᵀRコレスキー分解を計算します。<i>R</i>は上三角の帯行列です。</p>
+            <p><i>A</i>の<i>L<sub>1</sub></i>条件数は、Higham (1988)で示されている、Hagerの手法にHighamの修正を加えたものを使って計算します。推定した条件数が1/ε（εはマシン精度）より大きい場合は、警告メッセージを出します。これは、<i>A</i>のごく小さな変化で、解<i>x</i>が大きく変わる可能性があることを示します。</p>
+            <p>IMSL_SP_BDPDSOL関数は、<i>R</i>のいずれかの部分行列が正定値でない場合、または<i>R</i>の対角要素に0がある場合に失敗します。これらのエラーは、Aが特異行列または正定値でない行列にきわめて近い場合にだけ起こります。</p>
+            <p>IMSL_SP_BDPDSOL関数は、部分的にLINPACKのサブルーチンCPBFAとSPBSLに基づいています。Dongarra et al. (1979)を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>連立1次方程式<i>Ax = b</i>を解きます。ここで、</p>
+            <p>
+                <img src="../img/a3bb3fe9ae443059.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p class="Code">n = 4L</p>
+            <p class="Code">ncoda = 2L</p>
+            <p class="Code">a = DBLARR((ncoda+1)*n)</p>
+            <p class="Code">a(0:n-1) = [0, 0, -1, 1]</p>
+            <p class="Code">a(n:2L*n-1) = [0, 0, 2, -1]</p>
+            <p class="Code">a(2L*n:*) = [2, 4, 7, 3]</p>
+            <p class="Code">; Define A in band symmetric storage mode.</p>
+            <p class="Code">b = [6, -11, -11, 19]</p>
+            <p class="Code">x = IMSL_SP_BDPDSOL(b, ncoda, a)</p>
+            <p class="Code">; Compute the solution</p>
+            <p class="Code">PM, x</p>
+            <p class="Code_Indented">4.0000000</p>
+            <p class="Code_Indented">-6.0000000</p>
+            <p class="Code_Indented">2.0000000</p>
+            <p class="Code_Indented">9.0000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SP_BDPDSOL(<i>B</i>, <i>Ncoda</i> [, <i>A</i>] [, <a href="#CONDITION">CONDITION</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FACTOR">FACTOR</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>連立1次方程式<i>Ax = b.</i>の解を格納する1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">B</h3>
+            <p>右辺を含む1次元行列。</p>
+            <h3 class="Argument">Ncoda</h3>
+            <p><i>a</i>の上側の副対角の数。</p>
+            <h3 class="Argument">A (optional)</h3>
+            <p><i>n</i> x <i>n</i>の帯係数行列を対称帯格納形式<i>A(i, j)</i>で格納する、大きさ(<i>ncoda</i> + 1) x <i>n</i>の配列。対称帯格納形式の説明については、「Band Storage Format」を参照してください。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CONDITION"></a>CONDITION (optional)</h3>
+            <p><i>L<sub>1</sub></i>条件数の推定値を格納する名前付き変数。FACTORキーワードで前に計算した分解を指定した場合、このキーワードは使えません。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FACTOR"></a>FACTOR (optional)</h3>
+            <p>IMSL_SP_BDPDFACが返した、対称帯格納形式で<i>A</i>の<i>R</i><sup style="font-style: italic;">T</sup><i>R</i>分解を格納する、大きさ(<i>Ncoda</i> + 1) x N_ELEMENTS(<i>b</i>)の配列。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_sp_bdpdfac.html">IMSL_SP_BDPDFAC</a>, <a href="imsl_sp_bdsol.html">IMSL_SP_BDSOL</a>, <a href="imsl_sp_cg.html">IMSL_SP_CG</a>, <a href="imsl_sp_gmres.html">IMSL_SP_GMRES</a>, <a href="imsl_lufac.html">IMSL_SP_LUFAC</a>, <a href="imsl_sp_lusol.html">IMSL_SP_LUSOL</a>, <a href="imsl_sp_mvmul.html">IMSL_SP_MVMUL</a>, <a href="imsl_sp_pdfac.html">IMSL_SP_PDFAC</a>, <a href="imsl_sp_pdsol.html">IMSL_SP_PDSOL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_BDPDSOL.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SP_BDPDSOL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_BDPDSOL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

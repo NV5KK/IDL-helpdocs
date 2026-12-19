@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SP_MVMUL | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SP_MVMUL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SP_MVMUL.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_SP_MVMUL</h1>
+            <p>IMSL_SP_MVMUL関数は、疎行列と密ベクトルの行列とベクトルの積を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SP_MVMUL関数は、疎行列と密ベクトルの行列とベクトルの積を計算します。</p>
+            <p><i>A</i>を座標形式で格納した場合は、引数<i>N_Rows、N_Cols、A</i>、<i>x</i>を使ってください。SYMMETRICキーワードを設定した場合は、<i>Ax + A</i><sup style="font-style: italic;">T</sup><i>x – diag(A)</i>を返します。</p>
+            <p><i>A</i>が帯行列の場合は、引数<i>N_Rows、N_Cols、N_Lca、N_Uca、A、</i><i>X</i>を使ってください。SYMMETRICキーワードを設定した場合、<i>A</i>は対称帯格納形式である必要があり、<i>N_Lca</i>と<i>N_Uca</i>の両方に副対角の数を使ってください。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、<i>A</i>を座標形式で格納して<i>Ax</i>を計算します。</p>
+            <p>
+                <img src="../img/6fc1eb6f90bccda4.png" alt="">
+            </p>
+            <p><i>x</i><sup style="font-style: italic;">T</sup> = (1, 2, 3, 4, 5, 6)とします</p>
+            <p class="Code">A = replicate(imsl_f_sp_elem, 15)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the sparse matrix A using coordinate storage format.</p>
+            <p class="Code">a(*).row = [0, 1, 1, 1, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5]</p>
+            <p class="Code">a(*).col = [0, 1, 2, 3, 2, 0, 3, 4, 0, 3, 4, 5, 0, 1, 5]</p>
+            <p class="Code">a(*).val = [10, 10, -3, -1, 15, -2, 10, -1, -1, -5, $</p>
+            <p class="Code">1, -3, -1, -2, 6]</p>
+            <p class="Code">x = [1, 2, 3, 4, 5, 6]</p>
+            <p class="Code">ax = IMSL_SP_MVMUL(6, 6, a, x)</p>
+            <p class="Code">PM, ax</p>
+            <p class="Code_Indented">10.000000</p>
+            <p class="Code_Indented">7.0000000</p>
+            <p class="Code_Indented">45.000000</p>
+            <p class="Code_Indented">33.000000</p>
+            <p class="Code_Indented">-34.000000</p>
+            <p class="Code_Indented">31.000000</p>
+            <h3>例2</h3>
+            <p>この例では、<i>A</i>を帯形式で格納して<i>Ax</i>を計算します。次の1000 x 1000の帯行列を考えます。</p>
+            <p>
+                <img src="../img/126c1c02e037acd2.png" alt="">
+            </p>
+            <p><i>x</i>(*) = 2とします。</p>
+            <p class="Code">n_rows = 1000L</p>
+            <p class="Code">nlca = 1L</p>
+            <p class="Code">nuca = 1L</p>
+            <p class="Code">a = DBLARR(n_rows*(nlca+nuca+1))</p>
+            <p class="Code">a(1:n_rows-1) = 4</p>
+            <p class="Code">a(n_rows:2*n_rows-1) = -1</p>
+            <p class="Code">a(2*n_rows:*) = 4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Fill A with the values of the bands.</p>
+            <p class="Code">x = DBLARR(n_rows)</p>
+            <p class="Code">x(*) = 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Fill up x.</p>
+            <p class="Code">expected = DBLARR(n_rows)</p>
+            <p class="Code">expected(*) = 14</p>
+            <p class="Code">expected(0) = 6</p>
+            <p class="Code">expected(n_rows-1) = 6</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the expected result.</p>
+            <p class="Code">ax = IMSL_SP_MVMUL(n_rows, n_rows, nlca, nuca, a, x)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Compute the product, then output the difference between the</p>
+            <p class="Code">; computed result and the expected result.</p>
+            <p class="Code">PRINT, TOTAL(ABS(ax-expected))</p>
+            <p class="Code_Indented">0.0000000</p>
+            <h3>例3</h3>
+            <p>この例では、<i>A</i>を対称帯形式で格納して<i>Ax</i>を計算します。次のように</p>
+            <p>
+                <img src="../img/bf816694d195af22.png" alt="">
+            </p>
+            <p class="Code">n = 4L</p>
+            <p class="Code">ncoda = 2L</p>
+            <p class="Code">a = DBLARR((ncoda+1)*n)</p>
+            <p class="Code">a(0:n-1) = [0, 0, -1, 1]</p>
+            <p class="Code">a(n:2L*n-1) = [0, 0, 2, -1]</p>
+            <p class="Code">a(2L*n:*) = [2, 4, 7, 3]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Fill up contents of A.</p>
+            <p class="Code">x = [4, -6, 2, 9]</p>
+            <p class="Code">ax = IMSL_SP_MVMUL(n, n, ncoda, ncoda, a, x, /Symmetric)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_SP_MVMUL with the keyword Symmetric set.</p>
+            <p class="Code">PM, ax</p>
+            <p class="Code_Indented">&nbsp;&nbsp;6.0000000</p>
+            <p class="Code_Indented">-11.000000</p>
+            <p class="Code_Indented">-11.000000</p>
+            <p class="Code_Indented">&nbsp;19.000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Matrix stored in coordinate format:</p>
+            <p><i>Result</i> = IMSL_SP_MVMUL(<i>N_Rows, N_Cols, A, X</i> [, <a href="#SYMMETRIC">SYMMETRIC</a>=<i>value</i>])</p>
+            <p>帯形式で格納した行列:</p>
+            <p><i>Result</i> = IMSL_SP_MVMUL(<i>N_Rows, N_Cols, N_Lca, N_Uca, A, X</i> [, <a href="#SYMMETRIC">SYMMETRIC</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>積<i>Ax = b</i>を格納する1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Rows</h3>
+            <p>行列<i>a</i>の行数。</p>
+            <h3 class="Argument">N_Cols</h3>
+            <p>行列<i>a</i>の列数。</p>
+            <h3 class="Argument">N_Lca</h3>
+            <p><i>a</i>の下側の副対角の数。<i>a</i>を帯形式で格納した場合は、<i>nuca</i>を使ってください。</p>
+            <h3 class="Argument">N_Uca</h3>
+            <p><i>a</i>の上側の副対角の数。aを帯形式で格納した場合は、<i>nlca</i>を使ってください。</p>
+            <h3 class="Argument">A</h3>
+            <p>座標形式の場合は、構造体の配列として格納した疎行列。帯形式の場合は、nrows x ncolsの帯係数行列を帯格納形式で格納する、大きさ(<i>N_Lca</i> + <i>N_Uca</i> + 1) x nrowsの配列。帯形式でSYMMETRICキーワードを設定した場合は、nrows x ncolsの帯係数行列を対称帯格納形式<i>A(i,j)</i>で格納する、大きさ(<i>N_Lca</i> + 1) x nrowsの配列。帯格納形式の説明については、「Band Storage Format」を参照してください。</p>
+            <h3 class="Argument">X</h3>
+            <p><i>A</i>を掛けるベクトルを格納する1次元行列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="SYMMETRIC"></a>SYMMETRIC (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、aは対称形式で格納されています。Aが座標形式の場合は、<i>Ax + A<sup>T</sup>x – diag(A)</i>を返します。Aが帯形式の場合は、対称帯格納形式である必要があります。帯格納形式の説明については、「Band Storage Format」を参照してください。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_sp_bdpdfac.html">IMSL_SP_BDPDFAC</a>, <a href="imsl_sp_bdpdsol.html">IMSL_SP_BDPDSOL</a>, <a href="imsl_sp_bdsol.html">IMSL_SP_BDSOL</a>, <a href="imsl_sp_cg.html">IMSL_SP_CG</a>, <a href="imsl_sp_gmres.html">IMSL_SP_GMRES</a>, <a href="imsl_lufac.html">IMSL_SP_LUFAC</a>, <a href="imsl_sp_lusol.html">IMSL_SP_LUSOL</a>, <a href="imsl_sp_pdfac.html">IMSL_SP_PDFAC</a>, <a href="imsl_sp_pdsol.html">IMSL_SP_PDSOL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_MVMUL.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SP_MVMUL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_MVMUL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

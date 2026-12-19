@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SMOOTHDATA1D | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SMOOTHDATA1D.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SMOOTHDATA1D.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SMOOTHDATA1D</h1>
+            <p>IMSL_SMOOTHDATA1D関数は、誤差の検出によって1次元のデータを平滑化します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SMOOTHDATA1D関数は、孤立した誤差で軽度に汚染されたデータセットを平滑化するように設計されています。一般に、データ点の25%より多くに誤差がある場合、このルーチンはうまく機能しません。ルーチンIMSL_SMOOTHDATA1Dは、Guerra and Tapia (1974)のアルゴリズムに基づいています。</p>
+            <p>N_ELEMENTS(<i>x</i>) = <i>n</i>、<i>Y</i> = <i>f</i>、<i>Result</i> = <i>s</i>、<i>X</i>= <i>x</i>とすると、アルゴリズムは次のように進みます。ユーザが指定する<i>x</i>の列は順序付けられている必要はありませんが、簡単のため<i>x</i>は増加しているとします。アルゴリズムは、まず<i>x</i>の値を増加する列に並べ替えてから続行します。（最初は<i>s</i>&nbsp;=&nbsp;<i>f </i>として）6点のデータセットのそれぞれについて、3次スプライン補間関数を計算します。</p>
+            <p>(x<sub>j</sub>, s<sub>j</sub>) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>j</i> = <i>i</i> – 3, ... , <i>i</i> + 3&nbsp;&nbsp;&nbsp;&nbsp; <i> j</i> ≠ <i>i </i></p>
+            <p>ここで、<i>i</i> = 4, ... , <i>n</i> – 3です。各<i>i</i>について、補間関数（<i>S</i><sub>i</sub><i></i>とします）を現在の値<i>s</i><sub>i</sub><i></i>と比較し、「点エネルギ」を次のように計算します。</p>
+            <p><i>pe<sub>i </sub></i>= <i>S</i><sub>i</sub>(<i>x<sub>i</sub></i>) – s<sub class="cSubscriptItalic">i</sub></p>
+            <p><i>sc</i> = SCとすると、アルゴリズムは、ITMAX回の反復が行われたか、次の条件を満たしたときに終了します。</p>
+            <p>
+                <img src="../img/21f3e681ef4ca57d.jpg" alt="">
+            </p>
+            <p>いずれかの<i>i</i>について上の不等式が成り立たない場合は、<i>s</i><sub>i</sub><i> = s</i><sub>i</sub><i> + d</i>(<i>pe</i><sub>i</sub><i>)と設定して、</i><i>s</i>の<i>i</i>番目の要素を更新します。ここで、d = DISTANCEです。最初の3つと最後の3つのデータ点は変更しないことに注意してください。そのため、これらの点が不正確な場合は、結果の解釈に注意が必要です。</p>
+            <p>DISTANCE、SC、ITMAXのパラメータの選択は、このサブルーチンをうまく使うためにきわめて重要です。ユーザが汚染の程度について具体的な情報を持っている場合は、DISTANCE = 1、SC = 0、ITMAXを誤差のあるデータ点の数として、パラメータを選んでください。一方、そのような具体的な情報がない場合は、DISTANCE = 0.5、ITMAX ≤ <i>2n</i>とし、次のように選んでください。</p>
+            <p>
+                <img src="../img/4c5ac33204ee2eeb.jpg" alt="">
+            </p>
+            <p>いずれの場合も、これらの値を試してみることをお勧めします。</p>
+            <h2 class="API">例</h2>
+            <p>関数5 + (5 + t² sin t )/tから、区間</p>
+            <p>[1, 10]で91個の一様なサンプルを取ります。まず、サンプルを取る関数Fを定義します</p>
+            <p class="Code">FUNCTION F, xdata</p>
+            <p class="Code_Indented">RETURN, (xdata*xdata*SIN(xdata) + 5)/xdata + 5</p>
+            <p class="Code">END</p>
+            <p>次に、サンプルのうち10個を汚染し、元の関数値を復元しようとします。</p>
+            <p class="Code">isub	=	[5, 16, 25, 33, 41, 48, 55, 61, 74, 82]</p>
+            <p class="Code">rnoise	=	[2.5, -3.0, -2.0, 2.5, 3.0, -2.0, -2.5, 2.0, -2.0, 3.0]</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Example 1: No specific information available. dis	=	0.5</p>
+            <p class="Code">sc	=	0.56 itmax	=	182</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Set values for xdata and fdata.</p>
+            <p class="Code">xdata	=	1 + 0.1*FINDGEN(91)</p>
+            <p class="Code">fdata	= f(xdata)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Contaminate the data.</p>
+            <p class="Code">fdata(isub)	=	fdata(isub) + rnoise</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Smooth the data.</p>
+            <p class="Code">sdata	= IMSL_SMOOTHDATA1D(xdata, fdata, Itmax = itmax, $</p>
+            <p class="Code_Indented">Distance = dis, Sc = sc)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Output the results.</p>
+            <p class="Code">PM, [[f(xdata(isub))], [fdata(isub)], [sdata(isub)]], $</p>
+            <p class="Code_Indented">Title	=	'&nbsp;&nbsp;F(X)&nbsp;&nbsp;&nbsp;F(X) + noise&nbsp;&nbsp;sdata'</p>
+            <p class="Code">&nbsp;&nbsp;F(X)&nbsp;&nbsp;&nbsp;F(X) + noise&nbsp;&nbsp;sdata</p>
+            <p class="Code">9.82958&nbsp;&nbsp;&nbsp;&nbsp;12.3296&nbsp;&nbsp;&nbsp;&nbsp;9.87030</p>
+            <p class="Code">8.26338&nbsp;&nbsp;&nbsp;&nbsp;5.26338&nbsp;&nbsp;&nbsp;&nbsp;8.21537</p>
+            <p class="Code">5.20083&nbsp;&nbsp;&nbsp;&nbsp;3.20083&nbsp;&nbsp;&nbsp;&nbsp;5.16823</p>
+            <p class="Code">2.22328&nbsp;&nbsp;&nbsp;&nbsp;4.72328&nbsp;&nbsp;&nbsp;&nbsp;2.26399</p>
+            <p class="Code">1.25874&nbsp;&nbsp;&nbsp;&nbsp;4.25874&nbsp;&nbsp;&nbsp;&nbsp;1.30825</p>
+            <p class="Code">3.16738&nbsp;&nbsp;&nbsp;&nbsp;1.16738&nbsp;&nbsp;&nbsp;&nbsp;3.13830</p>
+            <p class="Code">7.16751&nbsp;&nbsp;&nbsp;&nbsp;4.66751&nbsp;&nbsp;&nbsp;&nbsp;7.13076</p>
+            <p class="Code">10.8799&nbsp;&nbsp;&nbsp;&nbsp;12.8799&nbsp;&nbsp;&nbsp;&nbsp;10.9092</p>
+            <p class="Code">12.7739&nbsp;&nbsp;&nbsp;&nbsp;10.7739&nbsp;&nbsp;&nbsp;&nbsp;12.7075</p>
+            <p class="Code">7.59407&nbsp;&nbsp;&nbsp;&nbsp;10.5941&nbsp;&nbsp;&nbsp;&nbsp;7.63885</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Example 2: Specific information available.</p>
+            <p class="Code">dis	 =		1.0 sc	=	0.0 itmax	=	10.0</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; A warning message is produce because the maximum number</p>
+            <p class="Code">; of iterations is reached.</p>
+            <p class="Code">sdata = IMSL_SMOOTHDATA1D(xdata, fdata, Itmax = itmax, $</p>
+            <p class="Code_Indented">Distance = dis, Sc = sc)</p>
+            <p class="Code">% IMSL_SMOOTHDATA1D: Warning: MATH_ITMAX_EXCEEDED</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Maximum number of iterations limit 'ITMAX' = 10 exceeded. The</p>
+            <p class="Code">; best answer found is returned. Output the results.</p>
+            <p class="Code">PM, [[f(xdata(isub))], [fdata(isub)], [sdata(isub)]], $</p>
+            <p class="Code_Indented">Title	=	'&nbsp;&nbsp;F(X)&nbsp;&nbsp;&nbsp;F(X) + noise&nbsp;&nbsp;sdata'</p>
+            <p class="Code">&nbsp;&nbsp;F(X)&nbsp;&nbsp;&nbsp;F(X) + noise&nbsp;&nbsp;sdata</p>
+            <p class="Code">9.82958&nbsp;&nbsp;&nbsp;&nbsp;12.3296&nbsp;&nbsp;&nbsp;&nbsp;9.83127</p>
+            <p class="Code">8.26338&nbsp;&nbsp;&nbsp;&nbsp;5.26338&nbsp;&nbsp;&nbsp;&nbsp;8.26223</p>
+            <p class="Code">5.20083&nbsp;&nbsp;&nbsp;&nbsp;3.20083&nbsp;&nbsp;&nbsp;&nbsp;5.19946</p>
+            <p class="Code">2.22328&nbsp;&nbsp;&nbsp;&nbsp;4.72328&nbsp;&nbsp;&nbsp;&nbsp;2.22495</p>
+            <p class="Code">1.25874&nbsp;&nbsp;&nbsp;&nbsp;4.25874&nbsp;&nbsp;&nbsp;&nbsp;1.26142</p>
+            <p class="Code">3.16738&nbsp;&nbsp;&nbsp;&nbsp;1.16738&nbsp;&nbsp;&nbsp;&nbsp;3.16958</p>
+            <p class="Code">7.16751&nbsp;&nbsp;&nbsp;&nbsp;4.66751&nbsp;&nbsp;&nbsp;&nbsp;7.16986</p>
+            <p class="Code">10.8799&nbsp;&nbsp;&nbsp;&nbsp;12.8799&nbsp;&nbsp;&nbsp;&nbsp;10.8779</p>
+            <p class="Code">12.7739&nbsp;&nbsp;&nbsp;&nbsp;10.7739&nbsp;&nbsp;&nbsp;&nbsp;12.7699</p>
+            <p class="Code">7.59407&nbsp;&nbsp;&nbsp;&nbsp;10.5941&nbsp;&nbsp;&nbsp;&nbsp;7.59194</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_MAX_ITERATIONS_REACHED: 反復の最大数に達しました。最良の近似を返します。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XDATA_VALUES: xdataの値は異なる必要があります。</p>
+            <p>MATH_NEGATIVE_WEIGHTS: すべての重みは0以上である必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SMOOTHDATA1D(<i>X, Y</i> [, DISTANCE=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#SC">SC</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>平滑化したデータを格納する1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>データ点の横座標を格納する1次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>データ点の縦座標を格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DISTANCE"></a>DISTANCE (optional)</h3>
+            <p>誤差のある縦座標を補間曲線に向かって移動させる距離の割合。0.0から1.0の範囲でなければなりません。デフォルト: 1.0</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>許容する反復回数の最大値。デフォルト: 500</p>
+            <h3 class="Keyword"><a name="SC"></a>SC (optional)</h3>
+            <p>停止条件。SCは0以上にしてください。デフォルト: 0.0</p>
+            <h3 class="Keyword"><a name="SMPAR"></a>SMPAR (optional)</h3>
+            <p>実数のスカラの平滑化パラメータを明示的に指定します。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p>問題で使う重みを含む配列。デフォルト: すべての重みが1。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SMOOTHDATA1D.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SMOOTHDATA1D.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SMOOTHDATA1D.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SPINTEG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SPINTEG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SPINTEG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SPINTEG</h1>
+            <p>IMSL_SPINTEG関数は、1次元または2次元のスプラインの積分を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SPINTEG関数は、次の種類のスプラインの積分に使えます。</p>
+            <ul>
+                <li><a href="imsl_csinterp.html">IMSL_CSINTERP</a>、<a href="imsl_csshape.html">IMSL_CSSHAPE</a>、<a href="imsl_cssmooth.html">IMSL_CSSMOOTH</a>が返す区分多項式。</li>
+                <li><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>、<a href="imsl_bslsq.html">IMSL_BSLSQ</a>、<a href="imsl_conlsq.html">IMSL_CONLSQ</a>が返す1次元のBスプライン。</li>
+                <li><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>と<a href="imsl_bslsq.html">IMSL_BSLSQ</a>が返す2次元のテンソル積Bスプライン。</li>
+            </ul>
+            <p><i>s</i> = <i>Spline</i>が1次元の区分多項式またはBスプラインの場合、IMSL_SPINTEGは次を計算します。</p>
+            <p>
+                <img src="../img/6194766af6441cbf.jpg" alt="">
+            </p>
+            <p>splineが1次元のBスプラインの場合、この関数はde Boor (1978, p. 115)の恒等式(22)を使います。</p>
+            <p><i>s</i> = <i>Spline</i>が2次元のテンソル積スプラインの場合は、引数cとdが必要で、IMSL_SPINTEGは次を計算します。</p>
+            <p>
+                <img src="../img/4d767baffbf80bc8.jpg" alt="">
+            </p>
+            <p>この関数は、de Boor (1978, p. 151)の（1変量の積分の）恒等式(22)を使います。</p>
+            <p>
+                <img src="../img/7e5e6b45ca3424fa.jpg" alt="">
+            </p>
+            <p>ここで、t0 ≤ x ≤ trです。（すべての節点列について）最初と最後のk個の節点が重なっていると仮定します。つまり、t0 = . . . = tk – 1、tn = . . . = tn + k – 1です。ここで、kはxまたはy方向のスプラインの次数です。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、関数値の3次スプライン補間関数を計算します。次に、このスプラインの積分の値を、厳密な積分の値と比較します。デフォルトの設定を使っているので、補間関数はnot-a-knot条件で決まります（de Boor 1978）。</p>
+            <p class="Code">n = 21</p>
+            <p class="Code">; Generate the data.</p>
+            <p class="Code">x = FINDGEN(n)/(n - 1)</p>
+            <p class="Code">f = SIN(15 * x)</p>
+            <p class="Code">pp = IMSL_CSINTERP(x, f)</p>
+            <p class="Code">; Compute the interpolant. results = FLTARR(22, 4)</p>
+            <p class="Code">; Define an array to hold some results to be output later. FOR i = n/2, 3 * n/2 DO BEGIN &amp; $</p>
+            <p class="Code">x2 = i/FLOAT(2 * n - 2) &amp; $</p>
+            <p class="Code_Indented">y = IMSL_SPINTEG(0, x2, pp)	&amp; $</p>
+            <p class="Code_Indented">results[i - n/2, *] = $</p>
+            <p class="Code_Indented">[x2, (1 - COS(15 * x2))/15, y, $ ABS((1 - COS(15 * x2))/15 - y)] &amp; $</p>
+            <p class="Code">; Loop over different limits of integration and compare the</p>
+            <p class="Code">; results with the true answer. ENDFOR</p>
+            <p class="Code">PM, results, FORMAT = '(4f12.4)', $</p>
+            <p class="Code_Indented">Title	= '	X	True	Approx	Error'</p>
+            <p class="Code_Indented">; Output the results.</p>
+            <p class="Code_Indented">&nbsp;X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;True&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Approx&nbsp;&nbsp;&nbsp;&nbsp;Error</p>
+            <p class="Code_Indented">0.2500&nbsp;&nbsp;&nbsp;&nbsp;0.1214&nbsp;&nbsp;&nbsp;&nbsp;0.1215&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.2750&nbsp;&nbsp;&nbsp;&nbsp;0.1036&nbsp;&nbsp;&nbsp;&nbsp;0.1037&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.3000&nbsp;&nbsp;&nbsp;&nbsp;0.0807&nbsp;&nbsp;&nbsp;&nbsp;0.0808&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.3250&nbsp;&nbsp;&nbsp;&nbsp;0.0559&nbsp;&nbsp;&nbsp;&nbsp;0.0560&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.3500&nbsp;&nbsp;&nbsp;&nbsp;0.0325&nbsp;&nbsp;&nbsp;&nbsp;0.0327&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.3750&nbsp;&nbsp;&nbsp;&nbsp;0.0139&nbsp;&nbsp;&nbsp;&nbsp;0.0141&nbsp;&nbsp;&nbsp;&nbsp;0.0002</p>
+            <p class="Code_Indented">0.4000&nbsp;&nbsp;&nbsp;&nbsp;0.0027&nbsp;&nbsp;&nbsp;&nbsp;0.0028&nbsp;&nbsp;&nbsp;&nbsp;0.0002</p>
+            <p class="Code_Indented">0.4250&nbsp;&nbsp;&nbsp;&nbsp;0.0003&nbsp;&nbsp;&nbsp;&nbsp;0.0004&nbsp;&nbsp;&nbsp;&nbsp;0.0002</p>
+            <p class="Code_Indented">0.4500&nbsp;&nbsp;&nbsp;&nbsp;0.0071&nbsp;&nbsp;&nbsp;&nbsp;0.0073&nbsp;&nbsp;&nbsp;&nbsp;0.0002</p>
+            <p class="Code_Indented">0.4750&nbsp;&nbsp;&nbsp;&nbsp;0.0223&nbsp;&nbsp;&nbsp;&nbsp;0.0224&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.5000&nbsp;&nbsp;&nbsp;&nbsp;0.0436&nbsp;&nbsp;&nbsp;&nbsp;0.0437&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.5250&nbsp;&nbsp;&nbsp;&nbsp;0.0681&nbsp;&nbsp;&nbsp;&nbsp;0.0682&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.5500&nbsp;&nbsp;&nbsp;&nbsp;0.0924&nbsp;&nbsp;&nbsp;&nbsp;0.0925&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.5750&nbsp;&nbsp;&nbsp;&nbsp;0.1131&nbsp;&nbsp;&nbsp;&nbsp;0.1132&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.6000&nbsp;&nbsp;&nbsp;&nbsp;0.1274&nbsp;&nbsp;&nbsp;&nbsp;0.1275&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.6250&nbsp;&nbsp;&nbsp;&nbsp;0.1333&nbsp;&nbsp;&nbsp;&nbsp;0.1333&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.6500&nbsp;&nbsp;&nbsp;&nbsp;0.1298&nbsp;&nbsp;&nbsp;&nbsp;0.1299&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.6750&nbsp;&nbsp;&nbsp;&nbsp;0.1176&nbsp;&nbsp;&nbsp;&nbsp;0.1177&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.7000&nbsp;&nbsp;&nbsp;&nbsp;0.0984&nbsp;&nbsp;&nbsp;&nbsp;0.0985&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.7250&nbsp;&nbsp;&nbsp;&nbsp;0.0747&nbsp;&nbsp;&nbsp;&nbsp;0.0748&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.7500&nbsp;&nbsp;&nbsp;&nbsp;0.0499&nbsp;&nbsp;&nbsp;&nbsp;0.0500&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <p class="Code_Indented">0.7750&nbsp;&nbsp;&nbsp;&nbsp;0.0274&nbsp;&nbsp;&nbsp;&nbsp;0.0276&nbsp;&nbsp;&nbsp;&nbsp;0.0001</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_SPLINE_LEFT_ENDPT: <i>x</i>積分の左端点が節点列の範囲内にありません。積分は<b>t</b><sub style="font-style: italic;">Order – 1</sub>から<i>B</i>までだけ行います。</p>
+            <p>MATH_SPLINE_RIGHT_ENDPT: <i>x</i>積分の右端点が節点列の範囲内にありません。積分は<b>t</b><sub style="font-style: italic;">Order – 1</sub>から<i>A</i>までだけ行います。</p>
+            <p>MATH_SPLINE_LEFT_ENDPT_1: <i>x</i>積分の左端点が節点列の範囲内にありません。積分は<i>B</i>から<b>t</b><sub style="font-style: italic;">Spline_Space_Dim – 1</sub>までだけ行います。</p>
+            <p>MATH_SPLINE_RIGHT_ENDPT_1: <i>x</i>積分の右端点が節点列の範囲内にありません。積分は<i>A</i>から<b>t</b><sub style="font-style: italic;">Spline_Space_Dim – 1</sub>までだけ行います。</p>
+            <p>MATH_SPLINE_LEFT_ENDPT_2: <i>y</i>積分の左端点が節点列の範囲内にありません。積分は<b>t</b><sub style="font-style: italic;">Order – 1</sub>から<i>D</i>までだけ行います。</p>
+            <p>MATH_SPLINE_RIGHT_ENDPT_2: <i>y</i>積分の右端点が節点列の範囲内にありません。積分は<b>t</b><sub style="font-style: italic;">Order – 1</sub>から<i>C</i>までだけ行います。</p>
+            <p>MATH_SPLINE_LEFT_ENDPT_3: <i>y</i>積分の左端点が節点列の範囲内にありません。積分は<i>D</i>から<b>t</b><sub style="font-style: italic;">Spline_Space_Dim – 1</sub>までだけ行います。</p>
+            <p>MATH_SPLINE_RIGHT_ENDPT_3: y積分の右端点が節点列の範囲内にありません。積分は<i>C</i>から<b>t</b><sub style="font-style: italic;">Spline_Space_Dim – 1</sub>までだけ行います。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_KNOT_MULTIPLICITY: ノットの重複度は、スプラインの次数を超えられません。</p>
+            <p>MATH_KNOT_NOT_INCREASING: ノットは単調非減少である必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SPINTEG(<i>A, B, C, D, Spline</i>)</p>
+            <p>または</p>
+            <p><i>Result</i> = IMSL_SPINTEG(<i>A, B, C, D, Spline</i>)</p>
+            <h2 class="API">戻り値</h2>
+            <p>splineが1次元のスプラインの場合、戻り値はaからbまでのsplineの積分です。splineが2次元のテンソル積スプラインの場合、戻り値は長方形[<i>A, B</i>] x [<i>C, D</i>]上の<i>Spline</i>の積分の値です。値を計算できない場合は、NaN（非数）を返します。</p>
+            <h2 class="API">引数</h2>
+            <p>1次元のスプラインを積分する場合は、引数a、b、splineが必要です。2次元のスプラインを積分する場合は、a、b、c、d、splineが必要です。</p>
+            <h3 class="Argument">A</h3>
+            <p>積分の右端点。</p>
+            <h3 class="Argument">B</h3>
+            <p>積分の左端点。</p>
+            <h3 class="Argument">C</h3>
+            <p>テンソル積スプラインの2つ目の変数についての積分の右端点。この引数は、<i>Spline</i>が2次元のテンソル積スプラインの場合にだけ使ってください。</p>
+            <h3 class="Argument">D</h3>
+            <p>テンソル積スプラインの2つ目の変数についての積分の左端点。この引数は、splineが2次元のテンソル積スプラインの場合にだけ使ってください。</p>
+            <h3 class="Argument">Spline</h3>
+            <p>積分するスプラインを表す構造体。</p>
+            <h2 class="API">キーワード</h2>
+            <p>なし</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>, <a href="imsl_bslsq.html">IMSL_BSLSQ</a>, <a href="imsl_conlsq.html">IMSL_CONLSQ</a>, <a href="imsl_csinterp.html">IMSL_CSINTERP</a>, <a href="imsl_csshape.html">IMSL_CSSHAPE</a>, <a href="imsl_cssmooth.html">IMSL_CSSMOOTH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SPINTEG.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SPINTEG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SPINTEG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

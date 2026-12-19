@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_TCDF | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_TCDF.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_TCDF.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_TCDF</h1>
+            <p>IMSL_TCDF関数は、Studentのt分布または非心t分布を評価します。キーワードを使って、これらの分布の逆関数を計算できます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <h3>2つの入力引数を使う場合</h3>
+            <p>IMSL_TCDF関数は、自由度<i>ν = df</i>のStudentの<i>t</i>確率変数の分布関数を評価します。<i>t²<sub></sub> ≥ ν</i>の場合は、<i>t</i>と<i>F</i>確率変数（さらにベータ確率変数）との関係を利用し、ベータ分布のパーセント点を使います。それ以外の場合は、Hill (1970)で説明されている手法を使います。<i>ν</i>が整数でない場合、または<i>ν</i>が19より大きい場合は、Cornish-Fisher展開を使って分布関数を評価します。<i>ν</i>が20より小さく、|<i>t</i>|が2.0より小さい場合は、三角級数（Abramowitz and Stegun 1964の式26.7.3と26.7.4を、一部並べ替えたもの）を使います。残りの場合は、<i>t</i>の値が大きいときによく収束する、Hill (1970)による級数を使います。</p>
+            <p>INVERSEキーワードを指定した場合、IMSL_TCDF関数は、自由度<i>ν = df</i>のStudentの<i>t</i>確率変数の逆分布関数を評価します。</p>
+            <p><i>ν</i>が1または2の場合、逆関数は閉じた形で求められます。<i>ν</i>が1と2の間の場合は、<i>t</i>とベータ確率変数との関係を利用し、ベータ分布の逆関数を使って逆関数を評価します。それ以外の場合は、Hill (1970)のアルゴリズムを使います。2より大きい<i>ν</i>の小さい値については、Hillのアルゴリズムは、<i>t</i>密度の<i>1 / (1 + t²<sub></sub> / ν)</i>についての積分した展開を逆にします。より大きい値については、正規偏差についての漸近的な逆Cornish-Fisher型の展開を使います。</p>
+            <h3>3つの入力引数を使う場合</h3>
+            <p>IMSL_TCDF関数は、自由度<i>df</i>、非心度deltaの非心<i>t</i>確率変数の分布関数<i>F</i>を評価します。つまり、<i>v = df</i>、<i>δ = delta</i>、<i>t<sub>0</sub> = t</i>として、次のとおりです。</p>
+            <p>
+                <img src="../img/9ca6692518eab823.svg" alt="">
+            </p>
+            <p>ここで、Γ(·)はガンマ関数です。点<i>t<sub>0</sub></i>での分布関数の値は、確率変数が<i>t<sub>0</sub></i>以下の値をとる確率です。</p>
+            <p>非心<i>t</i>確率変数は、上の分布関数で定義することも、同等に、正規確率変数と独立なカイ2乗確率変数の比として定義することもできます。<i>w</i>が平均δ、分散1の正規分布に従い、<i>u</i>が自由度<i>v</i>の独立なカイ2乗分布に従い、次であるとします。</p>
+            <p>
+                <img src="../img/e6f4ffcca8ab3c36.svg" alt="">
+            </p>
+            <p>このとき、<i>x</i>は自由度v、非心度δの非心<i>t</i>分布に従います。</p>
+            <p>非心<i>t</i>の分布関数は、正規密度関数を含む2重積分としても表せます（たとえば、Owen 1962, page 108を参照）。TNDF関数は、Owen (1962, 1965)の手法を使います。この手法は、分布関数のその別の表現について部分積分を繰り返し使います。</p>
+            <p>INVERSEを指定した場合、IMSL_TCDFは、自由度<i>df</i>、非心度deltaの非心<i>t</i>確率変数の逆分布関数を評価します。つまり、<i>P = t</i>、<i>v = df</i>、<i>δ = delta</i>として、次を満たす<i>t<sub>0</sub></i>（= IMSL_TCDF(<i>t</i>, <i>df</i>, <i>delta</i>)）を求めます。</p>
+            <p>
+                <img src="../img/1bcb5c53984e5268.svg" alt="">
+            </p>
+            <p>ここで、Γ(·)はガンマ関数です。確率変数が<i>t<sub>0</sub></i>以下の値をとる確率は<i>P</i>です。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、自由度6のt確率変数が絶対値で2.447より大きくなる確率を求めます。引数tは0について対称です。</p>
+            <p class="Code">p = 2 * IMSL_TCDF(-2.447, 6)</p>
+            <p class="Code">PM, 'Pr(|t(6)| &gt; 2.447) = ', p, FORMAT = '(a21, f7.4)'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Pr(|t(6)| &gt; 2.447) = 0.0500</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_TCDF(<i>T, Df</i>[, <i>Delta</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#INVERSE">INVERSE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>Studentの<i>t</i>確率変数が入力の<i>t</i>以下の値をとる確率。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Delta (optional)</h3>
+            <p>（省略可能）非心度。</p>
+            <h3 class="Argument">Df</h3>
+            <p>自由度。引数<i>df</i>は1.0以上である必要があります。</p>
+            <h3 class="Argument">T</h3>
+            <p>Studentの<i>t</i>分布関数を評価する引数。Inverseを指定した場合、引数<i>t</i>は、Studentの<i>t</i>分布関数の逆関数を評価する確率を表します。この場合、<i>t</i>は開区間(0.0, 1.0)内にある必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="INVERSE"></a>INVERSE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、Studentの<i>t</i>分布関数の逆関数を評価します。INVERSEを指定した場合、引数<i>t</i>は、Studentの<i>t</i>分布関数の逆関数を評価する確率を表します。この場合、<i>t</i>は開区間(0.0, 1.0)内にある必要があります。</p>
+            <h2 class="API">エラー</h2>
+            <h3>情報のエラー</h3>
+            <p>STAT_OVERFLOW: F分布の逆関数の値を逆ベータ分布から得た結果で修正するとオーバーフローが起きるので、IMSL_TCDFをマシンの無限大に設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_TCDF.html">https://www.nv5geospatialsoftware.com/docs/IMSL_TCDF.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_TCDF.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

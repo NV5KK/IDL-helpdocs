@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_STEPWISE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_STEPWISE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_STEPWISE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_STEPWISE</h1>
+            <p>IMSL_STEPWISEプロシージャは、前進選択、後退選択、またはステップワイズ選択を使って、重回帰モデルを構築します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_STEPWISEプロシージャは、前進選択、後退選択、または（後退の見直しを伴う）前進ステップワイズ選択を使って、重回帰モデルを構築します。IMSL_STEPWISEプロシージャは、各ステップの後にモデルに追加された（モデルから削除された）変数を監視し、必要に応じて変更できるように設計されています。この場合は、IMSL_STEPWISEを（FIRST_STEP、INTER_STEP、LAST_STEPキーワードを使って）複数回呼び出します。また、最終的なモデルが選ばれるまでステップを進めるために、IMSL_STEPWISEを1回だけ呼び出すこともできます（デフォルト、またはALL_STEPSキーワードを指定）。</p>
+            <p>候補の独立変数に優先度のレベルを割り当てられます（LEVELキーワードを使います）。優先度のレベルが1の変数はすべて、優先度のレベルが2の変数より前にモデルに入る必要があります。同様に、レベル2の変数はレベル3の変数より前に入る必要があり、以下同様です。変数をモデルに強制的に入れることもできます（FORCEキーワードを参照）。LEVELキーワードを指定せずにForceキーワードを指定すると、すべての変数が強制的にモデルに入ることに注意してください。</p>
+            <p>通常、切片はすべてのモデルに強制的に入れられ、候補の変数ではありません。この場合は、独立変数と従属変数について、平均で補正した平方和と積和の行列を使います。その他の可能性は次のとおりです。</p>
+            <ul>
+                <li>切片はモデルに含まれません。独立変数と従属変数についての未補正の平方和と積和の行列を、COV_INPUTに入力として指定する必要があります。COV_NOBSキーワードは、観測値の数より1大きい値に設定する必要があります。</li>
+                <li>切片を候補の変数にします。定数の回帰変数（=1）、独立変数、従属変数についての未補正の平方和と積和の行列を、COV_INPUTに指定する必要があります。この場合、COV_INPUTには、定数の回帰変数に対応する行と列が1つずつ追加されます。この行と列には、定数の回帰変数と、独立変数および従属変数との平方和と積和が入ります。COV_INPUTの残りの要素は、前の場合と同じです。COV_NOBSキーワードは、観測値の数より1大きい値に設定する必要があります。</li>
+            </ul>
+            <p>ステップワイズ回帰のアルゴリズムは、Efroymson (1960)によるものです。IMSL_STEPWISEプロシージャは、共分散行列（指定した場合はCOV_INPUTキーワードで入力したもの、デフォルトでは内部で生成したもの）の掃き出しを使って、変数をモデルに出し入れします（Hemmerle 1967, Chapter 3）。Goodnight (1979)で説明されているSWEEP演算子を使います。ステップワイズのアルゴリズムについては、Kennedy and Gentle (1980, pp. 335–340)にも説明があります。可能なすべての回帰（<a href="imsl_allbest.html">IMSL_ALLBEST</a>を参照）と比べたステップワイズのモデル構築の利点は、候補の独立変数の数が非常に多い場合に計算の負荷が小さいことです。ただし、独立変数の部分集合のどの大きさについても、選ばれたモデルが最良のモデル（R<sup>2</sup>が最大）である保証はありません。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、Draper and Smith (1981, pp. 629-630)のデータセットを使います。デフォルトでは、後退のステップを行います。まず、結果を出力するプロシージャを定義します。</p>
+            <p class="Code">PRO print_results, anova_table, t, s</p>
+            <p class="Code">labels = ['df for regression	', $</p>
+            <p class="Code_Indented">'df for error                  ', $</p>
+            <p class="Code_Indented">'total df                      ', $</p>
+            <p class="Code_Indented">'ss for regression             ', $</p>
+            <p class="Code_Indented">'ss for error                  ', $</p>
+            <p class="Code_Indented">'total ss                      ', $</p>
+            <p class="Code_Indented">'mean square for regression     ', $</p>
+            <p class="Code_Indented">'mean square error             ', $</p>
+            <p class="Code_Indented">'F-statistic                   ', $</p>
+            <p class="Code_Indented">'p-value                       ', $</p>
+            <p class="Code_Indented">'R-squared (in percent)         ', $</p>
+            <p class="Code_Indented">'adjusted R-squared (in percent)'] </p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code">PRINT, '	* * Analysis of Variance * *'</p>
+            <p class="Code">; Print the table.</p>
+            <p class="Code">FOR i = 0, 11 DO PRINT, labels(i), $</p>
+            <p class="Code_Indented">anova_table(i), FORMAT = '(a32,f8.2)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, '* * Inference on Coefficients * *'</p>
+            <p class="Code_Indented">PRINT, '           Estimate    s.e.       t' + $</p>
+            <p class="Code_Indented2">'	prob&gt;t	swept'</p>
+            <p class="Code_Indented">PRINT,'$(a, 4f10.4)','variable 1',t(0,*),s(0)</p>
+            <p class="Code_Indented">PRINT,'$(a, 4f10.4)','variable 2',t(1,*),s(1)</p>
+            <p class="Code_Indented">PRINT,'$(a, 4f10.4)','variable 3',t(2,*),s(2)</p>
+            <p class="Code_Indented">PRINT,'$(a, 4f10.4)','variable 4',t(3,*),s(3)</p>
+            <p class="Code">END</p>
+            <p class="Code">x = MAKE_ARRAY(13, 4)</p>
+            <p class="Code">; Define the data.</p>
+            <p class="Code">x(0, *) = [7., 26., 6., 60.]</p>
+            <p class="Code">x(1, *) = [1., 29., 15., 52.]</p>
+            <p class="Code">x(2, *) = [11., 56., 8., 20.]</p>
+            <p class="Code">x(3, *) = [11., 31., 8., 47.]</p>
+            <p class="Code">x(4, *) = [7., 52., 6., 33.]</p>
+            <p class="Code">x(5, *) = [11., 55., 9., 22.] </p>
+            <p class="Code">x(6, *) = [3., 71., 17., 6.]</p>
+            <p class="Code">x(7, *) = [1., 31., 22., 44.]</p>
+            <p class="Code">x(8, *) = [2., 54., 18., 22.]</p>
+            <p class="Code">x(9, *) = [21., 47., 4., 26.]</p>
+            <p class="Code">x(10, *) = [1., 40., 23., 34.]</p>
+            <p class="Code">x(11, *) = [11., 66., 9., 12.]</p>
+            <p class="Code">x(12, *) = [10., 68., 8., 12.]</p>
+            <p class="Code">y = [78.5, 74.3, 104.3, 87.6, 95.9, $</p>
+            <p class="Code_Indented">109.2, 102.7, 72.5, 93.1, 115.9, 83.8, 113.3, 109.4]</p>
+            <p class="Code">IMSL_STEPWISE, x, y, Anova_Table = anova_table, $</p>
+            <p class="Code_Indented">Coef_T_Tests = t, swept = s</p>
+            <p class="Code_Indented">; Backward stepwise regression.</p>
+            <p class="Code">print_results, anova_table, t, s</p>
+            <p class="Code">END</p>
+            <p>IDLの出力:</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;* * Analysis of Variance * *</p>
+            <p class="Code">df for regression&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.00</p>
+            <p class="Code">df for error&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;10.00</p>
+            <p class="Code">total df&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;12.00</p>
+            <p class="Code">ss for regression&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2657.86</p>
+            <p class="Code">ss for error&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;57.90</p>
+            <p class="Code">total ss&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2715.76</p>
+            <p class="Code">mean square for regression&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1328.93</p>
+            <p class="Code">mean square error&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5.79</p>
+            <p class="Code">F-statistic&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;229.50</p>
+            <p class="Code">P-value&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0.00</p>
+            <p class="Code">R-squared (in percent)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;97.87</p>
+            <p class="Code">adjusted R-squared (in percent)&nbsp;&nbsp;&nbsp;97.44</p>
+            <p class="Code">* * Inference on Coefficients *	*</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Estimate&nbsp;&nbsp;&nbsp;s.e.&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;t&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prob&gt;t&nbsp;&nbsp;&nbsp;swept</p>
+            <p class="Code">variable 1&nbsp;&nbsp;&nbsp;&nbsp;1.4683&nbsp;&nbsp;&nbsp;0.1213&nbsp;&nbsp;&nbsp;12.1046&nbsp;&nbsp;   0.0000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.</p>
+            <p class="Code">variable 2&nbsp;&nbsp;&nbsp;&nbsp;0.6623&nbsp;&nbsp;&nbsp;0.0459&nbsp;&nbsp;&nbsp;14.4423&nbsp;&nbsp;&nbsp;   0.0000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1.</p>
+            <p class="Code">variable 3&nbsp;&nbsp;&nbsp;&nbsp;0.2500&nbsp;&nbsp;&nbsp;0.1847&nbsp;&nbsp;&nbsp;&nbsp;1.3536&nbsp;&nbsp;&nbsp;0.2089&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-1.</p>
+            <p class="Code">variable 4&nbsp;&nbsp;&nbsp;-0.2365&nbsp;&nbsp;&nbsp;0.1733&nbsp;&nbsp;&nbsp;-1.3650&nbsp;&nbsp;   0.2054&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-1.</p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_LINEAR_DEPENDENCE_1: Tolerance = #に基づくと、強制的に入れる変数の間に線形従属性があります。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_NO_VARIABLES_ENTERED: モデルに入った変数がありません。Anova_Tableのすべての要素をNaNに設定します。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_STEPWISE, x, y [, /ALL_STEPS] [, ANOVA_TABLE=<i>variable</i>] [, /<a href="#BACKWARD">BACKWARD</a>] [, <a href="#COV_NOBS">COV_NOBS</a>=<i>value</i>] [, <a href="#COV_INPUT">COV_INPUT</a>=<i>array</i>] [, <a href="#COEF_T_TESTS">COEF_T_TESTS</a>=<i>variable</i>] [, <a href="#COEF_VIF">COEF_VIF</a>=<i>variable</i>] [, <a href="#COV_SWEPT">COV_SWEPT</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#FIRST_STEP">FIRST_STEP</a>] [, <a href="#FORCE">FORCE</a>=<i>value</i>] [, <a href="#FORWARD">FORWARD</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#HISTORY">HISTORY</a>=<i>variable</i>] [, /<a href="#INTER_STEP">INTER_STEP</a>] [, /<a href="#LAST_STEP">LAST_STEP</a>] [, <a href="#IEND">IEND</a>=<i>variable</i>] [, <a href="#LEVEL">LEVEL</a>=<i>array</i>] [, <a href="#N_STEPS">N_STEPS</a>=<i>value</i>] [, <a href="#P_IN">P_IN</a>=<i>value</i>] [, <a href="#P_OUT">P_OUT</a>=<i>value</i>] [, /<a href="#STEPWISE">STEPWISE</a>] [, <a href="#SWEPT">SWEPT</a>=<i>value</i>] [, /<a href="#TOLERANCE">TOLERANCE</a>] [, <a href="#WEIGHTS">WEIGHTS</a>=<i>array</i>])</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>候補の変数のデータを含む2次元配列。</p>
+            <h3 class="Argument">Y</h3>
+            <p>従属変数の応答を格納する、長さN_ELEMENTS(<i>x</i>(*, 0))の配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ANOVA_TABLE"></a>ANOVA_TABLE (optional)</h3>
+            <p>分散分析表を格納する1次元配列を格納する名前付き変数。分散分析の統計量は次のとおりです。</p>
+            <ul>
+                <li>0: 回帰の自由度</li>
+                <li>1: 誤差の自由度</li>
+                <li>2: 全体の自由度</li>
+                <li>3: 回帰の平方和</li>
+                <li>4: 誤差の平方和</li>
+                <li>5: 全体の平方和</li>
+                <li>6: 回帰の平均平方</li>
+                <li>7: 誤差の平均平方</li>
+                <li>8: <i>F</i>統計量</li>
+                <li>9: <i>p</i>値</li>
+                <li>10: R<sup>2</sup>（パーセント）</li>
+                <li>11: 自由度調整済みのR<sup>2</sup>（パーセント）</li>
+                <li>12: 標準偏差の推定値</li>
+            </ul>
+            <h3 class="Keyword"><a name="BACKWARD"></a>BACKWARD (optional)</h3>
+            <p>モデルから変数を取り除くことを試みます。<i>p</i>値がP_OUTを超える変数を取り除きます。初期化の間に、すべての候補の独立変数がモデルに入ります。BACKWARD、FORWARD、STEPWISEのオプションのうち、1つを指定するか、どれも指定しません。どれも指定しない場合のデフォルトはBACKWARDです。</p>
+            <h3 class="Keyword"><a name="COV_NOBS"></a>COV_NOBS (optional)</h3>
+            <p>配列COV_INPUTに関連付けられた観測値の数。COV_INPUTとCOV_NOBSは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="COV_INPUT"></a>COV_INPUT (optional)</h3>
+            <p>分散共分散行列、または平方和と積和の行列を格納する、大きさ(N_ELEMENTS(x(0,*)) + 1) x (N_ELEMENTS(x(0,*)) + 1)の2次元の正方配列。最後の列は従属変数に対応する必要があります。</p>
+            <p>配列COV_INPUTは、IMSL_COVARIANCESを使って計算できます。このオプションを指定した場合、引数<i>X</i>と<i>Y</i>、FREQUENCIESとWEIGHTSキーワードは参照されません。通常、<a href="imsl_allbest.html">IMSL_ALLBEST</a>は入力データの行列<i>x</i>と<i>y</i>からCOV_INPUTを計算します。ただし、IMSL_ALLBESTを呼び出す前に、共分散行列を計算して操作したい場合もあります。そのような場合については、このトピックの最初の説明を参照してください。COV_INPUTとCOV_NOBSは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="COEF_T_TESTS"></a>COEF_T_TESTS (optional)</h3>
+            <p>この呼び出しでの最終モデルの回帰係数に関する統計量を格納する2次元配列を格納する名前付き変数。行は、N_ELEMENTS(<i>x</i>(0, *))個の独立変数に対応します。行は、xの変数と同じ順序です（COV_INPUTを指定した場合は、COV_INPUT の変数と同じ順序です）。モデルに含まれない変数に対応する各行には、最終モデルの変数と、その行に対応する変数を含むモデルの統計量が入ります。</p>
+            <ul>
+                <li>0: 係数の推定値</li>
+                <li>1: 係数の推定値の推定標準誤差</li>
+                <li>2: 係数が0であることの検定の<i>t</i>統計量</li>
+                <li>3: 両側<i>t</i>検定の<i>p</i>値</li>
+            </ul>
+            <h3 class="Keyword"><a name="COEF_VIF"></a>COEF_VIF (optional)</h3>
+            <p>この呼び出しでの最終モデルの分散拡大要因を格納する2次元配列を格納する名前付き変数。要素は、N_ELEMENTS (x(0, *))個の独立変数に対応します。要素は、<i style="text-decoration: underline;">x</i>の変数と同じ順序です（COV_INPUTを指定した場合は、COV_INPUTの変数と同じ順序です）。モデルに含まれない変数に対応する各要素には、最終モデルの変数と、その要素に対応する変数を含むモデルの統計量が入ります。</p>
+            <p>ほかのすべての回帰変数を入れた後の<i>i</i>番目の回帰変数の重相関係数の2乗は、VIF = COEF_VIF (<i>i</i>)から次の式で求められます。</p>
+            <p>1.0 – (1.0/VIF)</p>
+            <h3 class="Keyword"><a name="COV_SWEPT"></a>COV_SWEPT (optional)</h3>
+            <p>モデルに含まれる変数に対応する列についてCOV_SWEPTを掃き出した結果の、大きさN_ELEMENTS (<i>x</i>(0, *)) + 1) x (N_ELEMENTS (<i>x</i>(0, *)) + 1)の2次元配列を格納する名前付き変数。最終モデルの推定回帰係数の推定分散共分散行列は、最終モデルの独立変数に対応するCOV_SWEPTの行と列を取り出し、この行列の要素にANOVA_TABLEを掛けて求められます。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FIRST_STEP"></a>FIRST_STEP</h3>
+            <p>これは最初の呼び出しで、この後にさらに呼び出しを行います。初期化とステップを行います。次のオプションのうち、1つを指定するか、どれも指定しません: FIRST_STEP、INTER_STEP、LAST_STEP、ALL_STEPS。どれも指定しない場合のデフォルトはALL_STEPSです。</p>
+            <h3 class="Keyword"><a name="FORCE"></a>FORCE (optional)</h3>
+            <p>変数を独立変数としてモデルに強制的に入れる方法を指定するスカラの整数。レベル1, 2, ..., FORCEの変数を、独立変数としてモデルに強制的に入れます。LEVELキーワードを参照してください。</p>
+            <h3 class="Keyword"><a name="FORWARD"></a>FORWARD (optional)</h3>
+            <p>モデルに変数を追加することを試みます。<i>p</i>値がP_INより小さい変数を追加します。初期化の間は、強制的に入れる変数だけがモデルに入ります。BACKWARD、FORWARD、STEPWISEのオプションのうち、1つを指定するか、どれも指定しません。どれも指定しない場合のデフォルトはBACKWARDです。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p><i>x</i>の各行の度数を格納する1次元配列。デフォルト: (*) = 1</p>
+            <h3 class="Keyword"><a name="HISTORY"></a>HISTORY (optional)</h3>
+            <p>独立変数の最近の履歴を格納する、長さN_ELEMENTS (<i>x</i>(0, *)) + 1の1次元配列を格納する名前付き変数。</p>
+            <p>要素History(N_ELEMENTS (<i>x</i>(0, *)))は、通常、次のように従属変数に対応します（Levelを参照）。</p>
+            <table class="TableStyle_Description TableStyle-Description" style="margin-left: 0;margin-right: auto;" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>History (i)</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p><i>i</i>番目の変数の状態</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>変数は一度もモデルに追加されていません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>0.5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>変数は初期化の間にモデルに追加されました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><i>k</i> &gt; 0.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>変数は<i>k</i>番目のステップでモデルに追加されました。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><i>k</i> &lt; 0.0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>変数は<i>k</i>番目のステップでモデルから削除されました。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="INTER_STEP"></a>INTER_STEP (optional)</h3>
+            <p>これは途中の呼び出しです。ステップを行います。次のオプションのうち、1つを指定するか、どれも指定しません: FIRST_STEP、INTER_STEP、LAST_STEP、ALL_STEPS。どれも指定しない場合のデフォルトはALL_STEPSです。</p>
+            <h3 class="Keyword"><a name="LAST_STEP"></a>LAST_STEP (optional)</h3>
+            <p>これは最後の呼び出しです。ステップと仕上げの計算を行います。次のオプションのうち、1つを指定するか、どれも指定しません: FIRST_STEP、INTER_STEP、LAST_STEP、ALL_STEPS。どれも指定しない場合のデフォルトはALL_STEPSです。</p>
+            <h3 class="Keyword"><a name="IEND"></a>IEND (optional)</h3>
+            <p>さらにステップを行えるかどうかを示す整数を格納する名前付き変数。</p>
+            <ul>
+                <li>0: さらにステップを行える可能性があります</li>
+                <li>1: これ以上ステップを行えません</li>
+            </ul>
+            <h3 class="Keyword"><a name="LEVEL"></a>LEVEL (optional)</h3>
+            <p>回帰に入る変数と回帰から出る変数の優先度のレベルを格納する、長さN_ELEMENTS(<i>x</i>(0, *)) + 1の配列。各変数には、モデルに入るレベルを示す正の値を割り当てます。変数は、入るレベルがより小さい（0でない）変数がすべて入った後でだけ、モデルに入れます。同様に、変数は、入るレベルがより大きい変数がすべて出た後でだけ、モデルから出られます。入るレベルが同じ変数は、各ステップで入る（削除される）ことを競います。LEVEL(<i>i</i>) = 0は、<i>i</i>番目の変数が決してモデルに入らないことを意味します。LEVEL(<i>i</i>) = –1は、<i>i</i>番目の変数が従属変数であることを意味します。COV_INPUTを指定した場合を除き、LEVEL (N_ELEMENTS(<i>x</i>(0, *)))は従属変数に対応する必要があります。デフォルト: 1, 1, ..., 1, –1。ここで、–1はLEVEL (N_ELEMENTS(<i>x</i>(0, *)))に対応します。</p>
+            <h3 class="Keyword"><a name="N_STEPS"></a>N_STEPS (optional)</h3>
+            <p>N_STEPSが負でない場合は、N_STEPS回のステップを行います。N_STEPS = –1の場合は、完了するまでステップを続けます。ALL_STEPSを使った場合、N_STEPSは参照されません。デフォルト: 1</p>
+            <h3 class="Keyword"><a name="P_IN"></a>P_IN (optional)</h3>
+            <p>モデルに入る変数の最大のp値。<i>p</i>値がP_INより小さい変数は、モデルに入る場合があります。デフォルト: 0.05</p>
+            <h3 class="Keyword"><a name="P_OUT"></a>P_OUT (optional)</h3>
+            <p>変数を取り除くための最小の<i>p</i>値。<i>p</i>値がP_OUTより大きい変数は、モデルから出る場合があります。P_OUTキーワードは、P_IN以上である必要があります。P_OUTとしてよく選ばれるのは、2*P_INです。デフォルト: 0.10</p>
+            <h3 class="Keyword"><a name="STEPWISE"></a>STEPWISE (optional)</h3>
+            <p>後退のステップを試みます。変数が取り除かれない場合は、前進のステップを試みます。これがステップワイズのステップです。初期化の間は、強制的に入れる変数だけがモデルに入ります。BACKWARD、FORWARD、STEPWISEのオプションのうち、1つを指定するか、どれも指定しません。どれも指定しない場合のデフォルトはBACKWARDです。</p>
+            <h3 class="Keyword"><a name="SWEPT"></a>SWEPT (optional)</h3>
+            <p>モデルに含まれる独立変数を示す情報を持つ、長さ(N_ELEMENTS(<i>x</i>(0, *)) + 1)の1次元配列を格納する名前付き変数。SWEPT (N_ELEMENTS (<i>x</i>(0, *)))は、通常、従属変数に対応します（LEVELを参照）。</p>
+            <ul>
+                <li>–1: 変数iはモデルに含まれません。</li>
+                <li>1: 変数iはモデルに含まれます。</li>
+            </ul>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>線形従属性の判定に使う許容誤差。デフォルト: 100*ε。ここで、εはマシン精度です。</p>
+            <h3 class="Keyword"><a name="WEIGHTS"></a>WEIGHTS (optional)</h3>
+            <p><i>x</i>の各行の重みを格納する1次元配列。デフォルト: (*) = 1</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_allbest.html">IMSL_ALLBEST</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_STEPWISE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_STEPWISE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_STEPWISE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

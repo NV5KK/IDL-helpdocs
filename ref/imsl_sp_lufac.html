@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SP_LUFAC | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SP_LUFAC.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SP_LUFAC.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_SP_LUFAC</h1>
+            <p>IMSL_SP_LUFAC関数は、座標形式またはCSC形式で格納した疎行列のLU分解を計算します。キーワードを使って、関連するいくつかの計算を行えます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SP_LUFAC関数は、改良した一般化対称Markowitzピボット選択の方式を使って、<i>A</i>の<i>LU</i>分解を計算します。</p>
+            <p><i>A</i>を変えずに一連の系<i>Ax = b</i>を解く場合は、通常、分解を1回計算し、さまざまな右辺について前進代入と後退代入を複数回行うほうが効率的です。この場合、因子<i>L</i>を明示的に格納し、すべての行と列の交換を記録します。解くステップでは、2つの三角系<i>Ly = b</i>と<i>Ux = y</i>を解きます。この場合は、まずIMSL_SP_LUFACを呼び出して分解を計算し、次にIMSL_SP_LUSOL関数でFACTOR_COORDキーワードを使います。</p>
+            <p><i>A</i><sup style="font-style: italic;">T</sup><i>x = b</i>の解が必要な場合は、TRANSPOSEキーワードを指定します。このキーワードは前進消去と後退代入だけを変更し、<i>U</i><sup style="font-style: italic;">T</sup><i>y = b</i>と<i>L</i><sup style="font-style: italic;">T</sup><i>x = y</i>の演算を行って解を求めます。したがって、IMSL_SP_LUFACを1回呼び出して分解を作れば、<i>Ax = b</i>と<i>A</i><sup style="font-style: italic;">T</sup><i>x = b</i>の両方の解を得られます。</p>
+            <p>CONDITIONキーワードは、<i>A</i>の<i> L</i><sub style="font-style: italic;">1</sub>条件数の推定値を計算して返すのに使います。使うアルゴリズムは、Highamによるものです。CONDITIONを指定すると、1回限りの問題を解く場合でも、完全なLを計算して格納します。これは、Highamの手法では<i>Az = r</i>と<i>A</i><sup style="font-style: italic;">T</sup><i>z = r</i>の形式の問題を解く必要があるためです。</p>
+            <p>デフォルトのピボット選択の方式は、対称Markowitz（PIVOTING = 3）です。行または列に偏った問題では、行Markowitzの場合はPIVOTING = 1、列Markowitzの場合はPIVOTING = 2を選ぶと、フィルインが減ることがあります。Markowitzの方式では、あらかじめ選んだ数の行または列からピボットの候補を探します。デフォルトの数は3ですが、N_SEARCH_ROWSキーワードを使って変更できます。</p>
+            <p>TOL_DROPキーワードを使って、フィルインを減らせる許容値を設定できます。これは、絶対値が指定した切り捨ての許容値より小さい新しいフィル要素を、分解に加えないようにするものです。これにより分解に大きな誤差が入る可能性があるので、ITER_REFINEキーワードを使って、最終的な解の精度を回復することをお勧めします。切り捨ての許容値による記憶領域の節約と、改良に必要な解くステップの繰り返しにかかる余分な時間との兼ね合いになります。</p>
+            <p>IMSL_SP_LUFAC関数には、分解の途中のある時点で、密行列の分解法に切り替えるオプションがあります。このオプションは、HYBRID_DENSITYキーワードとHYBRID_ORDERキーワードを指定すると有効になります。HYBRID_DENSITYは、形式を切り替える前の、作業中の部分行列の密度の最小値を指定します。密度1.0は、完全なフィルインを表します。HYBRID_ORDERは、密行列の形式に変換する作業中の部分行列の次数の上限を指定します。これは、密行列の分解の<i>O</i>(<i>n</i><sup>3</sup>)の性質のために性能が低下するような、早すぎる切り替えを防ぐのに使います。このオプションでは、ヒープの記憶領域の要件が大幅に増えることがあることに注意してください。</p>
+            <h2 class="API">例</h2>
+            <p>次の行列を考えます。</p>
+            <p>
+                <img src="../img/98fadd9c1c6ed74d.png" alt="">
+            </p>
+            <p>この例では、IMSL_SP_LUFACを使って<i>A</i>を分解し、計算した因子をIMSL_SP_LUSOLへの入力として使って、系<i>Ax</i><sub style="font-style: italic;">1</sub><i> = b</i><sub style="font-style: italic;">1</sub>と<i>Ax</i><sub style="font-style: italic;">2</sub><i> = b</i><sub style="font-style: italic;">2</sub>の解を計算します。</p>
+            <p>&nbsp;</p>
+            <p class="Code">A = replicate(imsl_f_sp_elem, 15)</p>
+            <p class="Code">; Define the sparse matrix A using coordinate storage format.</p>
+            <p class="Code">a(*).row = [0, 1, 1, 1, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5]</p>
+            <p class="Code">a(*).col = [0, 1, 2, 3, 2, 0, 3, 4, 0, 3, 4, 5, 0, 1, 5]</p>
+            <p class="Code">a(*).val = [10, 10, -3, -1, 15, -2, 10, -1, -1, -5, $</p>
+            <p class="Code">1, -3, -1, -2, 6]</p>
+            <p class="Code">b1 = [10, 7, 45, 33, -34, 31]</p>
+            <p class="Code">b2 = [50, 40, 225, 130, -85, 5]</p>
+            <p class="Code">; Define the right-hand sides.</p>
+            <p class="Code">factor = IMSL_SP_LUFAC(a, 6)</p>
+            <p class="Code">; Compute the LU factorization.</p>
+            <p class="Code">x1 = IMSL_SP_LUSOL(b1, factor_coord = factor)</p>
+            <p class="Code">; Call IMSL_SP_LUSOL with factor and b1, then print result</p>
+            <p class="Code">; and the sum of the residuals.</p>
+            <p class="Code">PM, x1</p>
+            <p class="Code_Indented">1.0000000</p>
+            <p class="Code_Indented">2.0000000</p>
+            <p class="Code_Indented">3.0000000</p>
+            <p class="Code_Indented">4.0000000</p>
+            <p class="Code_Indented">5.0000000</p>
+            <p class="Code_Indented">6.0000000</p>
+            <p class="Code">PM, TOTAL(ABS(IMSL_SP_MVMUL(6, 6, a, x1) - b1))</p>
+            <p class="Code">8.8817842e-16</p>
+            <p class="Code">x2 = IMSL_SP_LUSOL(b2, factor_coord = factor)</p>
+            <p class="Code">; Call IMSL_SP_LUSOL with factor and b2, then print out</p>
+            <p class="Code">; result and the sum of the residuals.</p>
+            <p class="Code">PM, x2</p>
+            <p class="Code_Indented">5.0000000</p>
+            <p class="Code_Indented">10.000000</p>
+            <p class="Code_Indented">15.000000</p>
+            <p class="Code_Indented">15.000000</p>
+            <p class="Code_Indented">10.000000</p>
+            <p class="Code_Indented">5.0000000</p>
+            <p class="Code">PM, TOTAL(ABS(IMSL_SP_MVMUL(6, 6, a, x2) - b2))</p>
+            <p class="Code_Indented">1.4210855e-14</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SP_LUFAC(<i>A</i>, <i>N_Rows</i> [, <a href="#CONDITION">CONDITION</a>=<i>variable</i>] [, /<a href="#CSC_COL">CSC_COL</a>] [, /<a href="#CSC_ROW">CSC_ROW</a>] [, /<a href="#CSC_VAL">CSC_VAL</a>] [, <a href="#GWTH_FAC">GWTH_FACTOR</a>=<i>variable</i>] [, <a href="#GWTH_LIM">GWTH_LIM</a>=<i>value</i>] [, /<a href="#HYBRID_D">HYBRID_DENSITY</a>] [, /<a href="#HYBRID_O">HYBRID_ORDER</a>] [,<a href="#ITER_REF">ITER_REFINE</a>=<i>value</i>] [, <a href="#MEMORY_B">MEMORY_BLOCK</a>=<i>value</i>] [, <a href="#N_NONZER">N_NONZEROS</a>=<i>variable</i>] [, <a href="#N_SEARCH">N_SEARCH_ROWS</a>=<i>value</i>] [, <a href="#PIVOTING">PIVOTING</a>=<i>value</i>] [, <a href="#SMALLEST">SMALLEST_PVT</a>=<i>variable</i>] [, <a href="#STABILIT">STABILITY</a>=<i>value</i>] [, <a href="#TOL_DROP">TOL_DROP</a>=<i>value</i>] [, <a href="#TRANSPOS">TRANSPOSE</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>A</i>の<i>LU</i>分解を格納する構造体。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">A</h3>
+            <p>係数行列<i>A(i,j)</i>を格納する、構造体の配列として格納した疎行列。疎行列に使う構造体の説明については、「Direct Methods」と関連する節を参照してください。</p>
+            <h3 class="Argument">N_rows</h3>
+            <p><i>a</i>の行数。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CONDITION"></a>CONDITION (optional)</h3>
+            <p><i>L</i><sub style="font-style: italic;">1</sub>条件数の推定値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="CSC_COL"></a>CSC_COL (optional)</h3>
+            <p>係数行列を圧縮疎列（CSC）形式で受け付けます。この格納方式については、「Sparse Coordinate Storage Format」を参照してください。CSC_COL、CSC_ROW、CSC_VALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="CSC_ROW"></a>CSC_ROW (optional)</h3>
+            <p>係数行列を圧縮疎列（CSC）形式で受け付けます。この格納方式については、「Sparse Coordinate Storage Format」を参照してください。CSC_COL、CSC_ROW、CSC_VALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="CSC_VAL"></a>CSC_VAL (optional)</h3>
+            <p>係数行列を圧縮疎列（CSC）形式で受け付けます。この格納方式については、「Sparse Coordinate Storage Format」を参照してください。CSC_COL、CSC_ROW、CSC_VALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="GWTH_FAC"></a>GWTH_FACTOR (optional)</h3>
+            <p>ガウスの消去法のいずれかの段階での絶対値が最大の要素を、<i>A</i>の絶対値が最大の要素で割った値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="GWTH_LIM"></a>GWTH_LIM (optional)</h3>
+            <p>成長因子がGWTH_LIMITを超えると、計算を停止します。デフォルトは1.0e16です。</p>
+            <h3 class="Keyword"><a name="HYBRID_D"></a>HYBRID_DENSITY (optional)</h3>
+            <p>作業中の部分行列の密度が0.0 ≤ HYBRID_DENSITY ≤ 1.0に達し、作業中の部分行列の次数がHYBRID_ORDER以下になったときに、密行列の分解法に切り替えられるようにします。HYBRID_DENSITYキーワードとHYBRID_ORDERキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="HYBRID_O"></a>HYBRID_ORDER (optional)</h3>
+            <p>作業中の部分行列の密度が0.0 ≤ HYBRID_DENSITY ≤ 1.0に達し、作業中の部分行列の次数がHYBRID_ORDER以下になったときに、密行列の分解法に切り替えられるようにします。HYBRID_DENSITYキーワードとHYBRID_ORDERキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="ITER_REF"></a>ITER_REFINE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、反復改良を適用します。</p>
+            <h3 class="Keyword"><a name="MEMORY_B"></a>MEMORY_BLOCK (optional)</h3>
+            <p>現在の割り当てが不十分な場合に、因子に追加する0でない要素の数を指定します。デフォルト: N_ELEMENTS(a)</p>
+            <h3 class="Keyword"><a name="N_NONZER"></a>N_NONZEROES (optional)</h3>
+            <p>因子の0でない要素の総数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="N_SEARCH"></a>N_SEARCH_ROWS (optional)</h3>
+            <p>ピボット要素を探す、0でない要素の数が最も少ない行の数。デフォルト: 3。</p>
+            <h3 class="Keyword"><a name="PIVOTING"></a>PIVOTING (optional)</h3>
+            <p>使うピボット選択の方法を指定するスカラ値。行Markowitzの場合はPIVOTINGを1、列Markowitzの場合は2、対称Markowitzの場合は3に設定します。デフォルト: 3。</p>
+            <h3 class="Keyword"><a name="SMALLEST"></a>SMALLEST_PVT (optional)</h3>
+            <p>分解中に現れた、絶対値が最小のピボット要素の値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="STABILIT"></a>STABILITY (optional)</h3>
+            <p>ピボット要素の絶対値は、その行の絶対値が最大の要素をSTABILITYで割った値より大きくなければなりません。デフォルト: 10.0。</p>
+            <h3 class="Keyword"><a name="TOL_DROP"></a>TOL_DROP (optional)</h3>
+            <p>フィルインの可能性がある要素を、この許容値と比較します。新しい要素の絶対値がTOL_DROPより小さい場合は、破棄します。デフォルト: 0.0。</p>
+            <h3 class="Keyword"><a name="TRANSPOS"></a>TRANSPOSE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、<i>A</i><sup style="font-style: italic;">T</sup><i>x = b</i>を解きます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                
+                <col class="TableStyle-VersionTable-Column-Column1">
+                
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_lusol.html">IMSL_SP_LUSOL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_LUFAC.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SP_LUFAC.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_LUFAC.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

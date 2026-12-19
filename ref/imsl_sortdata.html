@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SORTDATA | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SORTDATA.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SORTDATA.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SORTDATA</h1>
+            <p>IMSL_SORTDATA関数は、指定したキーで観測値を並べ替えます。オプションで、ケースを多元度数表に集計できます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SORTDATA関数は、キーによる並べ替えと、多元度数表への度数の集計の、一方または両方を行えます。</p>
+            <h3>並べ替え</h3>
+            <p>IMSL_SORTDATA関数は、xの特定の列をキーとして使って、実数行列xの行を並べ替えます。並べ替えは代数的で、1つ目のキーが最も優先され、2つ目のキーが次に優先され、以下同様です。xを昇順に並べ替えると、並べ替えた配列について次が成り立ちます。</p>
+            <ul>
+                <li>i = 0, 1, ..., N_ELEMENTS (x(*, 0)) – 2について、x(1, INDICES_KEYS(0)) ≤ x(i + 1, INDICES_KEYS(0))</li>
+                <li>k = 1, ..., n_keys – 1について、j = 0, 1, ..., k – 1でx(1, INDICES_KEYS(j)) = x(i + 1, INDICES_KEYS(j))ならば、x(1, INDICES_KEYS(j)) = x(i + 1, INDICES_KEYS(k))です。観測値は降順に並べ替えることもできます</li>
+            </ul>
+            <p>指定した列の少なくとも1つに欠損値コードNaNを含むxの行は、追加のグループとみなします。これらの行は、並べ替えたxの末尾に移動します。</p>
+            <p>並べ替えのアルゴリズムは、Singleton (1969)によるクイックソートの手法に、Griffin and Redish (1970)とPetro (1970)による修正を加えたものに基づいています。</p>
+            <h3>度数の集計</h3>
+            <p>IMSL_SORTDATA関数は、多変量データの異なる値を求め、データの度数を計算します。この関数は行列xのデータを受け取りますが、計算はxの最初のn_keys列の変数（列）についてだけ行います（例外: オプションのINDICES_KEYSキーワードを参照してください）。一般に、度数を計算する変数は離散的で、比較的少数の異なる値をとる必要があります。連続な変数は、先にグループ化できます。変数をグループ化してグループの度数を求めるには、IMSL_FREQTABLE関数を使えます。</p>
+            <p>TABLE_N、TABLE_VALUES、TABLE_BALキーワードを指定した場合、IMSL_SORTDATAは、ベクトルTABLE_VALUESに変数の一意な値を入れ、各変数の一意な値の数をベクトルTABLE_BALに集計します。各変数から1つずつ値をとった組み合わせが、多元表の1つのセルになります。これらのセルの度数は、最初の変数がその値をちょうど1回巡り、最後の変数がその値を最も速く巡るようにTABLE_BALに入れます。データのどの観測値にも対応しないセルもあります。つまり、TABLE_BALの表には「欠測セル」が含まれ、その値は0です。</p>
+            <p>N_LIST_CELLS、LIST_CELLS、TABLE_UNBALを指定した場合、各セルの度数は、最初の変数がその値をちょうど1回巡り、最後の変数がその値を最も速く巡るようにTABLE_UNBALに入れます。すべてのセルの度数は1以上です。つまり、「欠測セル」はありません。LIST_CELLSの行iは、TABLE_UNBALの行iに対応する度数が入っているセルを表すn_keys個の値の集合なので、配列LIST_CELLSはTABLE_UNBALと「平行」とみなせます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>10 x 3の行列xの行を、列0と列1をキーとして昇順に並べ替えます。キーには2つの欠損値（NaN）があります。これらの値を含む観測値は、並べ替えた配列の末尾に移動します。</p>
+            <p class="Code">f = IMSL_MACHINE(/Float)</p>
+            <p class="Code">c0 =[1.0, 2.0, 1.0, 1.0, 2.0, 1.0, f.NaN, 1.0, 2.0, 1.0]</p>
+            <p class="Code">c1 =[1.0, 1.0, 1.0, 1.0, f.NaN, 2.0, 2.0, 1.0, 2.0, 1.0]</p>
+            <p class="Code">c2 =[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 9.0]</p>
+            <p class="Code">x = [ [c0], [c1], [c2] ]</p>
+            <p class="Code">PM, x, Title = 'Unsorted Matrix'</p>
+            <p class="Code">Unsorted Matrix</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;4.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;5.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;7.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;8.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">PM, IMSL_SORTDATA(x, 2), Title = 'Sorted Matrix'</p>
+            <p class="Code">Sorted Matrix:</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;4.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;8.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;7.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;5.00000</p>
+            <h3>例2</h3>
+            <p>この例では、前の例と同じデータを使います。Permutationキーワードを使って、行の並べ替えを出力します。</p>
+            <p class="Code">f = IMSL_MACHINE(/Float)</p>
+            <p class="Code">c0 =[1.0, 2.0, 1.0, 1.0, 2.0, 1.0, f.NaN, 1.0, 2.0, 1.0]</p>
+            <p class="Code">c1 =[1.0, 1.0, 1.0, 1.0, f.NaN, 2.0, 2.0, 1.0, 2.0, 1.0]</p>
+            <p class="Code">c2 =[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 9.0]</p>
+            <p class="Code">; Fill up a matrix, including some missing values.</p>
+            <p class="Code">x = [ [c0], [c1], [c2] ]</p>
+            <p class="Code">PM, x, Title = 'Unsorted Matrix'</p>
+            <p class="Code">; Output the unsorted matrix.</p>
+            <p class="Code">Unsorted Matrix</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.0000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;4.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;5.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;7.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;8.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">y = IMSL_SORTDATA(x, 2, Permutation = permutation)</p>
+            <p class="Code">; Use IMSL_SORTDATA to sort x.</p>
+            <p class="Code">PM, y, Title = 'Sorted Matrix:'</p>
+            <p class="Code">Sorted Matrix:</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;4.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;8.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;7.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;5.00000</p>
+            <p class="Code">PM, permutation, Title = 'Permutation Matrix:'</p>
+            <p class="Code">; Print the permutation vector.</p>
+            <p class="Code">Permutation Matrix:</p>
+            <p class="Code">0</p>
+            <p class="Code">9</p>
+            <p class="Code">2</p>
+            <p class="Code">3</p>
+            <p class="Code">7</p>
+            <p class="Code">5</p>
+            <p class="Code">1</p>
+            <p class="Code">8</p>
+            <p class="Code">6</p>
+            <p class="Code">4</p>
+            <p class="Code">z = x(permutation, *)</p>
+            <p class="Code">PM, z, Title = 'Sorted Matrix'</p>
+            <p class="Code">; Use the permutation vector to sort the data.</p>
+            <p class="Code">Sorted Matrix</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;3.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;4.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;8.00000</p>
+            <p class="Code">1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;6.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;1.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;9.00000</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;2.00000&nbsp;&nbsp;&nbsp;&nbsp;7.00000</p>
+            <p class="Code">2.00000&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NaN&nbsp;&nbsp;&nbsp;&nbsp;5.00000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SORTDATA(<i>X, N_Keys</i> [, <a href="#ASCENDING">ASCENDING</a>=<i>value</i>] [, <a href="#DESCENDING">DESCENDING</a>=<i>value</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#FREQUENCIES">FREQUENCIES</a>=<i>array</i>] [, <a href="#INDICES_KEYS">INDICES_KEYS</a>=<i>array</i>] [, <a href="#LIST_CELLS">LIST_CELLS</a>=<i>variable</i>] [, <a href="#N_CELLS">N_CELLS</a>=<i>variable</i>] [, <a href="#N_LIST_CELLS">N_LIST_CELLS</a>=<i>variable</i>] [, <a href="#PERMUTATION">PERMUTATION</a>=<i>variable</i>] [, <a href="#TABLE_BAL">TABLE_BAL</a>=<i>variable</i>] [, <a href="#TABLE_N">TABLE_N</a>=<i>variable</i>] [, <a href="#TABLE_VALUES">TABLE_VALUES</a>=<i>variable</i>] [, <a href="#TABLE_UNBAL">TABLE_UNBAL</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>並べ替えた配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Keys</h3>
+            <p>並べ替えに使うxの列の数。<i>X</i>の最初の<i>N_Keys</i>列を、並べ替えのキーとして使います（例外: INDICES_KEYSを参照してください）。</p>
+            <h3 class="Argument">X</h3>
+            <p>並べ替える観測値を格納する1次元または2次元の配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="ASCENDING"></a>ASCENDING (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、昇順に並べ替えます（デフォルト）。ASCENDINGキーワードとDESCENDINGキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="DESCENDING"></a>DESCENDING (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、降順に並べ替えます。ASCENDINGキーワードとDESCENDINGキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="FREQUENCIES"></a>FREQUENCIES (optional)</h3>
+            <p>xの各観測値の度数を格納する1次元配列。デフォルト: (*) = 1</p>
+            <h3 class="Keyword"><a name="INDICES_KEYS"></a>INDICES_KEYS (optional)</h3>
+            <p>並べ替えに使うxの列番号を指定する、長さn_keysの1次元配列。デフォルト: (*) = 0, 1, ..., n_keys – 1</p>
+            <h3 class="Keyword"><a name="LIST_CELLS"></a>LIST_CELLS (optional)</h3>
+            <p>各行に、セルを表すn_keys個の対応する分類変数の水準のリストを格納する、長さN_LIST_CELLS x n_keysの2次元配列を格納する名前付き変数。N_LIST_CELLS、LIST_CELLS、TABLE_UNBALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="N_CELLS"></a>N_CELLS (optional)</h3>
+            <p>グループごとの観測値の数を格納する1次元配列を格納する名前付き変数。グループには、比較方法について等しいxの観測値（行）が含まれます。並べ替えたxの最初のN_CELLS (0)行はグループ番号1、次のN_CELLS (1)行はグループ番号2、というようになります。並べ替えたxの最後のN_Cells(N_ELEMENTS(N_Cells) – 1)行は、グループ番号N_ELEMENTS(N_Cells)です。</p>
+            <h3 class="Keyword"><a name="N_LIST_CELLS"></a>N_LIST_CELLS (optional)</h3>
+            <p>空でないセルの数を格納する名前付き変数。N_LIST_CELLS、LIST_CELLS、TABLE_UNBALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="PERMUTATION"></a>PERMUTATION (optional)</h3>
+            <p>観測値（行）の並べ替え（置換）を格納する1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="TABLE_BAL"></a>TABLE_BAL (optional)</h3>
+            <p>次の長さの、</p>
+            <p>Table_N(0) + Table_N(1) + ... + Table_N(<i>N_Keys</i> – 1)、あてはめる表のセルの度数を格納する配列を格納する名前付き変数。空のセルもTABLE_BALに含まれ、TABLE_BALの各要素は非負です。TABLE_BALのセルは、最初の変数がそのTable_N(0)個のカテゴリを1回巡り、2つ目の変数がそのTable_N(1)個のカテゴリをTable_N(0)回巡り、3つ目の変数がそのTable_N(2)個のカテゴリをTable_N(0) x Table_N(1)回巡り、というように、<i>N_Keys</i>番目の変数まで並べます。この変数は、そのTable_N(<i>N_Keys</i> – 1)個のカテゴリを次の回数巡ります。</p>
+            <p>Table_N(0) + Table_N(1) + Table_N(<i>N_Keys</i> – 2)回。TABLE_N、TABLE_VALUES、TABLE_BALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="TABLE_N"></a>TABLE_N (optional)</h3>
+            <p><i>i</i>番目の要素（i = 0, 1, ..., (n_keys – 1)）に、<i>i</i>番目の分類変数（列）の水準またはカテゴリの数が入る、長さn_keysの1次元配列を格納する名前付き変数。TABLE_N、TABLE_VALUES、TABLE_BALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="TABLE_VALUES"></a>TABLE_VALUES (optional)</h3>
+            <p>次の長さの、</p>
+            <p>Table_N(0) + Table_N(1) + ... + Table_N(n_keys – 1)の、分類変数の値を格納する配列。TABLE_VALUESの最初のTable_N(0)個の要素には、最初の分類変数の値が入ります。次のTable_N(1)個には、2つ目の変数の値が入ります。最後のTable_N(<i>N_Keys</i> – 1)個の位置には、最後の分類変数の値が入ります。TABLE_N、TABLE_VALUES、TABLE_BALキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="TABLE_UNBAL"></a>TABLE_UNBAL (optional)</h3>
+            <p>各セルの度数を格納する、長さN_LIST_CELLSの1次元配列を格納する名前付き変数。N_LIST_CELLS、LIST_CELLS、TABLE_UNBALキーワードは、一緒に使う必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SORTDATA.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SORTDATA.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SORTDATA.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

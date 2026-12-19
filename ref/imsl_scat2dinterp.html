@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SCAT2DINTERP | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SCAT2DINTERP.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SCAT2DINTERP.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SCAT2DINTERP</h1>
+            <p>IMSL_SCAT2DINTERP関数は、局所的に2変数の5次多項式である、散布データの滑らかな2変量補間関数を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SCAT2DINTERP関数は、平面上の散布データのC<sup>1</sup>補間関数を計算します。（R<sup>3</sup>の）データ点</p>
+            <p>
+                <img src="../img/f34dd7763745d1ce.jpg" alt="">
+            </p>
+            <p>（<i>n</i> = N_ELEMENTS(<i>Xydata</i>) / 2）が与えられると、IMSL_SCAT2DINTERPは、ユーザが指定した格子上での補間関数sの値を返します。<i>s</i>は次のように計算します。</p>
+            <p>まず、次の点のドロネー三角形分割</p>
+            <p>
+                <img src="../img/14239f7960d3e9c1.jpg" alt="">
+            </p>
+            <p>を計算します。この三角形分割の各三角形<i>T</i>上で、sは次の形式です。</p>
+            <p>
+                <img src="../img/567c3c4f79c2029f.jpg" alt="">
+            </p>
+            <p>したがって、<i>s</i>は三角形分割の各三角形上で2変量の5次多項式です。さらに、</p>
+            <p>
+                <img src="../img/98a36c9210931bed.jpg" alt="">
+            </p>
+            <p>であり、sは隣り合う三角形の境界をまたいで連続微分可能です。これらの条件では、上の表現が持つ自由度を使い切りません。この残りの自由度を使って、データが示す全体的な形状の特性に忠実な補間関数を作ろうとします。この手順について詳しくは、Akima (1978)の論文を参照してください。出力の格子は、格子の第1（第2）座標を表す2つの実数ベクトルxoutとyoutで指定します。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、IMSL_SCAT2DINTERPを使って、ランダムに散らばったデータに曲面をあてはめます。次の図のように、得られた曲面と元のデータ点をプロットします。</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 12345 ndata = 15</p>
+            <p class="Code">xydata = FLTARR(2, ndata)</p>
+            <p class="Code">xydata(*) = IMSL_RANDOM(2 * ndata)</p>
+            <p class="Code">fdata = IMSL_RANDOM(ndata)</p>
+            <p class="Code">x = xydata(0, *) y = xydata(1, *) ngrid = 20</p>
+            <p class="Code">xout = FINDGEN(ngrid)/(ngrid - 1)</p>
+            <p class="Code">yout = FINDGEN(ngrid)/(ngrid - 1)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Define the grid used to evaluate the computed surface.</p>
+            <p class="Code">surf = IMSL_SCAT2DINTERP(xydata, fdata, xout, yout)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Call IMSL_SCAT2DINTERP.</p>
+            <p class="Code">SURFACE, surf, xout, yout, /Save, Ax = 45, Charsize = 1.5</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the computed surface.</p>
+            <p class="Code">PLOTS, x, y, fdata, /T3d, Symsize = 2, Psym = 2</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Plot the original data points.</p>
+            <p>
+                <img src="../img/67a10d532ec0397c.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>致命的なエラー</h3>
+            <p>MATH_DUPLICATE_XYDATA_VALUES: 2次元のデータ値は互いに異なる必要があります。</p>
+            <p>MATH_XOUT_NOT_STRICTLY_INCRSING: ベクトルxoutは狭義単調増加でなければなりません。</p>
+            <p>MATH_YOUT_NOT_STRICTLY_INCRSING: ベクトルyoutは狭義単調増加でなければなりません。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SCAT2DINTERP(<i>Xydata, Fdata, Xout, Yout</i> [, /<a href="#DOUBLE">DOUBLE</a>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>補間関数の値の格子を格納する2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Xydata</h3>
+            <p>補間問題のデータ点を格納する2次元配列。引数<i>Xydata</i>の次元は(2, N_ELEMENTS (<i>Fdata</i>))です。<i>i</i>番目のデータ点(x<sub>i</sub>, y<sub>i</sub>)は、<i>Xydata</i> (0, <i>i</i>) = x<sub>i</sub>と<i>Xydata</i> (1, <i>i</i>) = y<sub>i</sub>に格納します。</p>
+            <h3 class="Argument">Fdata</h3>
+            <p>補間する値を格納する1次元配列。</p>
+            <h3 class="Argument">Xout</h3>
+            <p>出力の格子のxの値を指定する1次元配列。狭義単調増加でなければなりません。</p>
+            <h3 class="Argument">Yout</h3>
+            <p>出力の格子のyの値を指定する1次元配列。狭義単調増加でなければなりません。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DISTANCE"></a>DISTANCE (optional)</h3>
+            <p>誤差のある縦座標を補間曲線に向かって移動させる距離の割合。0.0から1.0の範囲でなければなりません。デフォルト: 1.0</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SCAT2DINTERP.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SCAT2DINTERP.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SCAT2DINTERP.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

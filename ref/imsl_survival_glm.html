@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SURVIVAL_GLM | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SURVIVAL_GLM.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SURVIVAL_GLM.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_SURVIVAL_GLM</h1>
+            <p>IMSL_SURVIVAL_GLM関数は、一般化線形モデルを使って打ち切りのある生存データを分析し、さまざまなパラメトリックモデルについて生存確率とハザード率を推定します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>このトピックで説明するルーチンは、主に信頼性と寿命試験の分野に応用されますが、時間が関心のある変数であるどのような状況にも応用できます。ここで使うモデルと手法については、Kalbfleisch and Prentice (1980)、Elandt-Johnson and Johnson (1980)、Lee (1980)、Gross and Clark (1975)、Lawless (1982)、Chiang (1968)を参照してください。</p>
+            <p>IMSL_SURVIVAL_GLMは、いくつかの一般化線形モデルのいずれかを当てはめ、同じモデルに基づいて生存確率の推定値を計算します。</p>
+            <p>IMSL_SURVIVAL_GLM関数は、生存（信頼性）解析でよく使われる一般化線形モデルについて、パラメータの最尤推定値と関連する統計量を計算します。使う用語は生存の分野のものですが、ここで説明する手法は、信頼性解析やイベント履歴分析を含む、データ分析の多くの分野に応用できます。これらの手法は、ここで説明する分布のいずれかに従う確率変数が、IMSL_SURVIVAL_GLMで使えるモデルのいずれかでパラメータ化されている場合なら、どこでも使えます。したがって、推奨はしませんが、IMSL_SURVIVAL_GLMルーチンで標準的な重回帰を行うこともできます。10種類の標準的なモデルのいずれについても、推定値を計算できます。</p>
+            <p>正確な観測値、左打ち切り、右打ち切り、区間打ち切りの観測値を使えます（左打ち切りは、左端点が分布の台の左端点に等しい区間打ち切りと同じであることに注意してください）。</p>
+            <p><i>η = x<sup>T</sup>β</i>を線形パラメータ化とします。ここで、<i>x</i>は、IMSL_SURVIVAL_GLMがIMSL_REGRESSORSを使って<i>x</i>の行から得る計画ベクトル、βは線形モデルに関連付けられたパラメータのベクトルです。<i>T</i>は応答の確率変数、<i>S(t)</i>は<i>T &gt; t</i>となる確率を表すとします。考えるすべてのモデルでは、観測値<i>i</i>について固定パラメータ<i>w<sub>i</sub></i>（<i>x</i>の列<i>Ifix</i>に入力）も使えます。このパラメータの使い方は後で説明します。さまざまなモデルで、（βとともに）推定する局外パラメータθ &gt; 0またはσ &gt; 0がある場合もあります。Φは累積正規分布を表すとします。IMSL_SURVIVAL_GLMで使える生存モデルを次に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>model</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>名前</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>S(t)</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>指数</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/65928af6ff1ef5cc.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>線形ハザード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/819bc6e9c7bdcdda.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対数正規</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/7fc45707a9a0796f.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Normal</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/3f6da2e24ed7313d.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対数ロジスティック</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/7d388a176457a7b2.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>5</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>ロジスティック</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/442f0506cb380141.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>6</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対数最小極値</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/b56db7dc4d9764f8.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>7</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>最小極値</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/f943b1769ceb3d17.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>8</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>対数極値</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>
+                                <img src="../img/33f6756710a14800.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>9</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>極値</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>
+                                <img src="../img/8a1614fd3ef6c7a4.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>10</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Weibull</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>
+                                <img src="../img/bc985564e6f6f28d.svg" alt="">
+                            </p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>対数最小極値モデルは、Weibullモデルのパラメータを変えたものであることに注意してください。また、モデル0、1、2、4、6、8、10では<i>T</i> &gt; 0である必要がありますが、残りのモデルでは<i>T</i>に任意の値（–∞ &lt; <i>T</i> &lt; ∞）を使えます。</p>
+            <p>データ行列の各行ベクトルは、1つの観測値を表すことも、度数のベクトルを使って複数の観測値を表すこともできます。また、分類変数とその積は、通常の回帰型の指定で簡単にモデルに組み込めることにも注意してください。</p>
+            <p>定数のパラメータ<i>W<sub>i</sub></i>は<i>x</i>に入力し、さまざまな目的に使えます。</p>
+            <p>たとえば、指数モデルのパラメータが、試験した領域の大きさ、放射性物質の体積、人口密度などに依存することが分かっている場合は、指数パラメータλ= exp(xβ)の乗数が前もって分かっていることがあります。この乗数は<i>W<sub>i</sub></i>に入力できます（<i>W<sub>i</sub></i>は乗数の対数です）。</p>
+            <p><i>W<sub>i</sub></i>の別の使い方は、次のとおりです。β<sub>2</sub>が既知で、λ = exp(<i>x<sub>1</sub>β<sub>1</sub> + x<sub>2</sub>β<sub>2</sub></i>)である場合があります。<i>W<sub>i</sub> = x<sub>2</sub>β<sub>2</sub></i>とすると、β<sub>2</sub>の既知の固定値を使って、IMSL_SURVIVAL_GLMでβ<sub>1</sub>の推定値を求められます。その後、計算した対数尤度を使い、標準的な手法でβ<sub>1</sub>についての仮説を検定できます。</p>
+            <h3>計算の詳細</h3>
+            <p>計算は次のように進みます。</p>
+            <ol>
+                <li value="1">入力パラメータの整合性と妥当性を検査します。<br>「独立」変数、つまり計画変数の平均の推定値を計算します。平均は次のように計算します。<br><br><img src="../img/5247835bbbc8e175.svg" alt=""></li>
+                <li value="2">初期推定値を指定しない場合は（Init_Estキーワードを参照）、次のように計算します。<br>モデル2～10:<br>A. 各故障区間の上限での、生存確率のKaplan-Meier推定値<br><img src="../img/7974b44726be72a4.svg" alt=""><br>を求めます。（上限を使うので、区間打ち切りと左打ち切りのデータは、故障区間の上端点で正確に故障したものとみなします。）Kaplan-Meier推定値は、すべての故障分布が同一である（つまり、切片がある場合はそれを除くすべてのβが0である）という仮定の下で計算します。 <br><br>B. モデルに切片がある場合は、単回帰を行って次を予測します。<br><br><img src="../img/2021b6555ab81c1a.svg" alt=""><br>ここで、t'は各故障区間の上端点で計算し、モデル3、5、7、9では<i>t' = t</i>、モデル2、4、6、8、10では<i>t'</i> = ln(<i>t</i>)です。<i>w<sub>i</sub></i>は固定の定数です（ある場合）。<br>モデルに切片がない場合は、αを0に固定し、代わりに次のモデル<br><br><img src="../img/262a8b9282e8b0dc.svg" alt=""><br>を当てはめます。このモデルでは、上の位置の推定値αの代わりに係数βを使います。ここで、<br><br><img src="../img/02564a37539e87dc.svg" alt=""><br>は、α = 0とした単回帰から推定します。<br><br>C. モデルに切片がある場合、対数位置尺度モデル（モデル1～8）では<br><br><img src="../img/bfa02e29a036b0c0.svg" alt=""><br>で、切片の初期推定値は次であるとします。<br><br><img src="../img/667fda42b6e267fb.svg" alt=""><br>Weibullモデルでは<br><br><img src="../img/b4c4af544ba311ee.svg" alt=""><br>で、切片は次であるとします。<br><img src="../img/667fda42b6e267fb.svg" alt=""><br>切片以外のすべてのパラメータβの初期推定値は0とします。<br>モデルに切片がない場合は、尺度パラメータを上と同じように推定し、ステップ2の推定値<br><br><img src="../img/153688504ad1a867.svg" alt=""><br>をβの初期推定値として使います。<br>モデル0と1:<br>指数モデル（<i>model</i> = 0または1）では、「総試験時間」の検定統計量を使って切片の推定値を求めます。具体的には、<i>T<sub>t</sub></i>を、故障の総数を総試験時間で割ったものとします。このとき、切片の初期推定値はln(<i>T<sub>t</sub></i>)です。残りのパラメータβの初期推定値は0とし、<i>model</i> = 1の場合は、線形ハザードのパラメータθの初期推定値を小さな正の数とします。切片がモデルにない場合は、パラメータθの初期推定値を小さな正の数とし、パラメータβの初期推定値はパートAと同じように重回帰で計算します。<br></li>
+                <li value="3">最初の反復では、次のヘッセ行列の推定値に基づく準ニュートン法のアルゴリズムを使います。<br><br><img src="../img/d7414bd752f32d84.svg" alt=""><br>ここで、l'iα jは、対数尤度の<i>i</i>番目の項のパラメータα<i style="vertical-align: sub;">j</i> についての偏導関数で、a<i style="vertical-align: sub;">j</i>は推定するパラメータの1つを表します。<br>ある反復から次の反復への対数尤度の相対変化が0.1以下になると、ヘッセ行列に正確な2階偏導関数を使うので、Newton-Raphson反復を使います。<br>初期のステップ幅で対数尤度が増加する場合は、完全なステップを使います。初期のステップ幅で対数尤度が減少する場合は、ステップ幅を半分にし、対数尤度が増加するかどうかを検査します。対数尤度の増加が検出されるか、ステップ幅が非常に小さくなるまで（初期のステップ幅は1.0）、（単純な直線探索として）ステップの半減を行います。</li>
+                <li value="4">ある反復から次の反復への係数の更新の最大の相対変化がEpsより小さい場合、またはある反復から次の反復への対数尤度の相対変化がEps/100より小さい場合に、収束したとみなします。<br>Itmax回の反復の後、またはステップの半減によって対数尤度が増加しないままステップ幅が非常に小さくなった場合にも、収束したとみなします。</li>
+                <li value="5">要求した場合（Lp_Maxキーワードを参照）は、Clarkson and Jennrich (1988)の手法を使って、次の無限の推定値があるかどうかを検査します。<br><br><img src="../img/8697c694497849fa.svg" alt=""><br>無限の推定値が生じうる状況の例として、平均が次である正規分布モデルで、観測値<i>j</i>が<i>t<sub>j</sub></i> &gt; 15で右打ち切りされているとします。<br><br><img src="../img/c4c4dde4d155beaf.svg" alt=""><br>ここで、<i>x<sub>j</sub></i>は観測値の計画ベクトルです。パラメータβ<i style="vertical-align: sub;">m</i>について計画ベクトル<i>x<sub>j</sub></i>が、<i>x<sub>jm</sub></i> = 1で、すべての<i>i ≠ j</i>について<i>x<sub>im</sub></i> = 0であるような場合、β<i style="vertical-align: sub;">m</i>の最適な推定値は次で生じます。<br><br><img src="../img/2304712310cc0fab.svg" alt=""><br>このため、β<i style="vertical-align: sub;">m</i>とη<i style="vertical-align: sub;">j</i>の両方の推定値が無限になります。IMSL_SURVIVAL_GLMでは、このような推定値を「計算」できます。<br>IMSL_SURVIVAL_GLMで当てはめるすべてのモデルで、無限の推定値が生じうるのは、左打ち切りまたは右打ち切りの観測値に関連付けられた最適な推定確率が1の場合だけです。無限の検査が有効な場合は、反復中のある時点で推定確率が0.995より大きくなった左打ち切りまたは右打ち切りの観測値を対数尤度から除外し、残りの観測値に基づく対数尤度で反復を続けます。これにより、推定係数の最大の相対変化が小さいときにアルゴリズムが収束でき、また、次が無限である観測値をより正確に判定できます。<br><img src="../img/8697c694497849fa.svg" alt=""><br>収束時には、線形計画法を使って、除外した観測値のη<i style="vertical-align: sub;">i</i>が無限であることを確かめます。除外した観測値の一部（またはすべて）を除外すべきでなかった場合（推定したη<i style="vertical-align: sub;">i</i>が有限である必要があるため）は、有限のη<i style="vertical-align: sub;">i</i>の観測値に基づく対数尤度で反復を再開します。詳しくは、Clarkson and Jennrich (1988)を参照してください。<br>デフォルト、またはLp_Maxキーワードを使わない場合（Lp_Maxキーワードを参照）は、反復中に観測値を除外しません。この場合、無限の推定値が生じると、係数の推定値<br><img src="../img/153688504ad1a867.svg" alt=""><br>の一部（またはすべて）が大きくなり、収束する前にヘッセ行列が（数値的に）特異になる可能性があります。</li>
+                <li value="6">ケース統計量は次のように計算します。<i>I<sub>i</sub></i> (θ<i style="vertical-align: sub;">i</i>)はθ<i style="vertical-align: sub;">i</i> で評価した<i>i</i>番目の観測値の対数尤度、I'<i style="vertical-align: sub;">i</i>はすべてのパラメータについての<i>I<sub>i</sub></i>の導関数のベクトル、はη = <i>x<sup>T</sup></i>βについての<i>I<sub>i</sub></i>の導関数、<i>H</i>はヘッセ行列、<i>E</i>は期待値を表すとします。このとき、Case_Analysisの列は次のとおりです。<br>A. 予測値は、標準的な公式に従ってE (T/x)として計算します。<br>modelが4または8で、<i>s</i> ≥ 1の場合、期待値は無限になるので計算できません。<br><br>B. Cook and Weisberg (1982)に従い、<i>i</i>番目の観測値の影響（またはてこ比）は次であるとします。<br><br><img src="../img/53eea1f19525c43c.svg" alt=""><br>この量は、（局外パラメータを無視して）<i>i</i>番目の観測値を削除したときの推定値の変化の、1ステップの近似です。<br><br>C. 「残差」はI'<sub>η,i</sub>として計算します。<br><br>D. 累積ハザードは、観測値の共変量の値で計算し、区間の観測値では故障区間の上端点で計算します。<br>累積ハザードは、「残差」の推定値としても使えます。モデルが正しければ、累積ハザードは標準指数分布に従うはずです。Cox and Oakes (1984)を参照してください。<br>IMSL_SURVIVAL_GLM関数は、EST_*キーワードを使うと、パラメトリックな生存／信頼性モデルについて、生存確率とハザード率の推定値を計算します。<br>η = <i>x<sup>T</sup></i>βを線形パラメータ化とします。ここで、<i>x</i>はxの行に対応する計画ベクトル（IMSL_SURVIVAL_GLMはIMSL_REGRESSORSを使って計画ベクトルを生成します）、βは線形モデルに関連付けられたパラメータのベクトルです。<i>T</i>は応答の確率変数、<i>S(t)</i>は<i>T &gt; t</i>となる確率を表すとします。考えるすべてのモデルでは、固定パラメータ<i>w</i>（<i>x</i>の列<i>Ifix</i>に入力）も使えます。このキーワードの使い方は上で説明しています。局外パラメータθ &gt; 0またはσ &gt; 0がある場合もあります。λ(<i>t</i>)は時刻<i>t</i>でのハザード率を表すとします。このとき、λ(<i>t</i>)と<i>S(t)</i>は次の関係にあります。<br><br><img src="../img/969f05b360c57680.svg" alt=""><br>モデル0、1、2、4、6、8、10では<i>T</i> &gt; 0である必要があります（この場合、<i>s</i> &lt; 0についてλ(<i>s</i>) = 0とします）が、残りのモデルでは<i>T</i>に任意の値（−∞ &lt; <i>T</i> &lt; ∞）を使えます。EST_*キーワードを使った場合、IMSL_SURVIVAL_GLMでの計算は次のように進みます。<br>1. 入力引数の整合性と妥当性を検査します。<br>2. <i>x</i>の各行について、Dummy_Methodキーワードを指定したIMSL_REGRESSORSを使い、分類変数と共変量から説明変数を生成します。<br>3. 時間格子で要求した各点について、生存確率とハザード率を計算します。</li>
+            </ol>
+            <h3>プログラミングの注意</h3>
+            <p>DUMMY_METHODキーワードを指定した<a href="imsl_regressors.html">IMSL_REGRESSORS</a>を使って、分類変数の指示変数（ダミー変数）を作ります。</p>
+            <h2 class="API">例</h2>
+            <p>このトピックの例はすべて、次のように定義した配列<i>x</i>を使います。</p>
+            <p class="Code">x1 = [[1.0, 0.0, 7.0, 64.0, 5.0, 411.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 6.0, 63.0, 9.0, 126.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 7.0, 65.0, 11.0, 118.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 4.0, 69.0, 10.0, 92.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 4.0, 63.0, 58.0, 8.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 7.0, 48.0, 9.0, 25.0, 1.0] , $</p>
+            <p class="Code_Indented">[1.0, 0.0, 7.0, 48.0, 11.0, 11.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 8.0, 63.0, 4.0, 54.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 6.0, 63.0, 14.0, 153.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 3.0, 53.0, 4.0, 16.0, 0.0]]</p>
+            <p class="Code">x2 = [[2.0, 0.0, 8.0, 43.0, 12.0, 56.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 4.0, 55.0, 2.0, 21.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 6.0, 66.0, 25.0, 287.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 0.0, 4.0, 67.0, 23.0, 10.0, 0.0] , $</p>
+            <p class="Code_Indented">[3.0, 0.0, 2.0, 61.0, 19.0, 8.0, 0.0] , $</p>
+            <p class="Code_Indented">[3.0, 0.0, 5.0, 63.0, 4.0, 12.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 0.0, 5.0, 66.0, 16.0, 177.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 0.0, 4.0, 68.0, 12.0, 12.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 0.0, 8.0, 41.0, 12.0, 200.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 0.0, 7.0, 53.0, 8.0, 250.0, 0.0]]</p>
+            <p class="Code">x3 = [[4.0, 0.0, 6.0, 37.0, 13.0, 100.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 9.0, 54.0, 12.0, 999.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 5.0, 52.0, 8.0, 231.0, 1.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 7.0, 50.0, 7.0, 991.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 2.0, 65.0, 21.0, 1.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 8.0, 52.0, 28.0, 201.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 6.0, 70.0, 13.0, 44.0, 0.0] , $</p>
+            <p class="Code_Indented">[1.0, 1.0, 5.0, 40.0, 13.0, 15.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 1.0, 7.0, 36.0, 22.0, 103.0, 1.0] , $</p>
+            <p class="Code_Indented">[2.0, 1.0, 4.0, 44.0, 36.0, 2.0, 0.0]]</p>
+            <p class="Code">x4 = [[2.0, 1.0, 3.0, 54.0, 9.0, 20.0, 0.0] , $</p>
+            <p class="Code_Indented">[2.0, 1.0, 3.0, 59.0, 87.0, 51.0, 0.0] , $</p>
+            <p class="Code_Indented">[3.0, 1.0, 4.0, 69.0, 5.0, 18.0, 0.0] , $</p>
+            <p class="Code_Indented">[3.0, 1.0, 6.0, 50.0, 22.0, 90.0, 0.0] , $</p>
+            <p class="Code_Indented">[3.0, 1.0, 8.0, 62.0, 4.0, 84.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 1.0, 7.0, 68.0, 15.0, 164.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 1.0, 3.0, 39.0, 4.0, 19.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 1.0, 6.0, 49.0, 11.0, 43.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 1.0, 8.0, 64.0, 10.0, 340.0, 0.0] , $</p>
+            <p class="Code_Indented">[4.0, 1.0, 7.0, 67.0, 18.0, 231.0, 0.0]]</p>
+            <p class="Code">x = [[x1], [x2], [x3], [x4]]</p>
+            <p class="Code">x = TRANSPOSE(x)</p>
+            <h3>例1</h3>
+            <p>この例は、Lawless (1982, p. 287)から取ったもので、肺がん患者の死亡に関するものです。次のモデルに指数分布を当てはめます。</p>
+            <p>η = µ + α i + γ k + β 6 x3 + β 7x4 + β 8x5</p>
+            <p>ここで、αiは4つの水準を持つ分類変数に、γkは2つの水準を持つ分類変数に関連付けられています。計算は単精度で行うので、推定した係数はマシン環境によって少し異なることに注意してください。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, cs</p>
+            <p class="Code_Indented">PRINT, ' Coefficient Satistics'</p>
+            <p class="Code_Indented">PRINT, ' Coefficient s.e z p'</p>
+            <p class="Code_Indented">PM, cs, FORMAT = '(4F14.4)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">n_class = 2</p>
+            <p class="Code">n_continuous = 3</p>
+            <p class="Code">model = 0</p>
+            <p class="Code">icen = 6</p>
+            <p class="Code">irt = 5</p>
+            <p class="Code">lp_max = 40</p>
+            <p class="Code">n_coef = IMSL_SURVIVAL_GLM(n_class, n_continuous, model, x, $</p>
+            <p class="Code_Indented">ICEN = icen, IRT = irt, LP_MAX = lp_max, COEF_STAT = cs)</p>
+            <p class="Code">print_results, cs</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Coefficient Satistics</p>
+            <p class="Code">Coefficient s.e z p</p>
+            <p class="Code">-1.1027 1.3091 -0.8423 0.3998</p>
+            <p class="Code">-0.3626 0.4446 -0.8156 0.4149</p>
+            <p class="Code">0.1271 0.4863 0.2613 0.7939</p>
+            <p class="Code">0.8690 0.5861 1.4825 0.1385</p>
+            <p class="Code">0.2697 0.3882 0.6948 0.4873</p>
+            <p class="Code">-0.5400 0.1081 -4.9946 0.0000</p>
+            <p class="Code">-0.0090 0.0197 -0.4594 0.6460</p>
+            <p class="Code">-0.0034 0.0117 -0.2912 0.7710</p>
+            <h3>例2</h3>
+            <p>この例では、例1で定義したのと同じ配列<i>x</i>を使いますが、より多くの省略可能な引数の使い方を示します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, cs, iter, crit, nmiss</p>
+            <p class="Code_Indented">PRINT, ' Coefficient Satistics'</p>
+            <p class="Code_Indented">PRINT, ' Coefficient s.e z p'</p>
+            <p class="Code_Indented">PM, cs, FORMAT = '(4F14.4)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, ' Iteration Information'</p>
+            <p class="Code_Indented">PRINT, 'Method Iteration Step Size Coef Update ', $</p>
+            <p class="Code_Indented">'Log-Likelihood'</p>
+            <p class="Code_Indented">PM, iter, FORMAT = '(I3, I10, 2F14.4, F14.1)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, 'Log-Likelihood =', crit</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, 'Number of Missing Value = ', nmiss, $</p>
+            <p class="Code_Indented">FORMAT = '(A26, I3)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">n_class = 2</p>
+            <p class="Code">n_continuous = 3</p>
+            <p class="Code">model = 0</p>
+            <p class="Code">icen = 6</p>
+            <p class="Code">irt = 5</p>
+            <p class="Code">lp_max = 40</p>
+            <p class="Code">n_coef = IMSL_SURVIVAL_GLM(n_class, n_continuous, model, x, $</p>
+            <p class="Code_Indented">ICEN = icen, IRT = irt, LP_MAX = lp_max, $</p>
+            <p class="Code_Indented">N_CLASS_VALS = ncv, CLASS_VALS = cv, $</p>
+            <p class="Code_Indented">COEF_STAT = cs, CRITERION = crit, $</p>
+            <p class="Code_Indented">MEANS = means, CASE_ANALYSIS = ca, $</p>
+            <p class="Code_Indented">ITERATIONS = iter, OBS_STATUS = os, NMISSING = nmiss)</p>
+            <p class="Code">print_results, cs, iter, crit, nmiss</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Coefficient Satistics</p>
+            <p class="Code">Coefficient s.e z p</p>
+            <p class="Code">-1.1027 1.3091 -0.8423 0.3998</p>
+            <p class="Code">-0.3626 0.4446 -0.8156 0.4149</p>
+            <p class="Code">0.1271 0.4863 0.2613 0.7939</p>
+            <p class="Code">0.8690 0.5861 1.4825 0.1385</p>
+            <p class="Code">0.2697 0.3882 0.6948 0.4873</p>
+            <p class="Code">-0.5400 0.1081 -4.9946 0.0000</p>
+            <p class="Code">-0.0090 0.0197 -0.4594 0.6460</p>
+            <p class="Code">-0.0034 0.0117 -0.2912 0.7710</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Iteration Information</p>
+            <p class="Code">Method Iteration Step Size Coef Update Log-Likelihood</p>
+            <p class="Code">0 0 NaN NaN -224.0</p>
+            <p class="Code">0 1 1.0000 0.9839 -213.4</p>
+            <p class="Code">1 2 1.0000 3.6034 -207.3</p>
+            <p class="Code">1 3 1.0000 10.1238 -204.3</p>
+            <p class="Code">1 4 1.0000 0.1430 -204.1</p>
+            <p class="Code">1 5 1.0000 0.0117 -204.1</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Log-Likelihood = -204.139</p>
+            <p class="Code">Number of Missing Value = 0</p>
+            <h3>例3</h3>
+            <p>この例では、例1と同じデータとモデルを使いますが、Itmaxを0回の反復に設定し、モデルの係数をµ = −1.25、β<sub>6</sub> = −0.6、残りの6つの係数が0になるように制限します。係数が上のように指定されていること（指定されていないという対立仮説に対して）を検定する自由度8のカイ2乗統計量は、出力に基づいて次のように計算できます。</p>
+            <p>
+                <img src="../img/c5121610141eb203.svg" alt="">
+            </p>
+            <p>ここで、</p>
+            <p>
+                <img src="../img/3c46ce9433d68fb4.svg" alt="">
+            </p>
+            <p>はCovariancesに出力されます。反復なしに基づく結果の検定統計量χ<sup>2</sup> = 6.107は、この例で出力される対数尤度（−206.683）と例2で出力される対数尤度（-204.139）から計算できる尤度比検定に匹敵します。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, cs, means, cov, crit, ls</p>
+            <p class="Code">PRINT, ' Coefficient Statistics'</p>
+            <p class="Code">PRINT, ' Coefficient s.e z p'</p>
+            <p class="Code">PM, cs, FORMAT = '(4F14.4)'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, ' Covariate Means'</p>
+            <p class="Code">PRINT, means, FORMAT = '(7F8.2)'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, ' Hessian'</p>
+            <p class="Code">PM, cov, FORMAT = '(8F8.4)'</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, 'Log-Likelihood =', crit</p>
+            <p class="Code">PRINT</p>
+            <p class="Code">PRINT, ' Newton_Raphson Step'</p>
+            <p class="Code">PRINT, ls, FORMAT = '(8F8.4)'</p>
+            <p class="Code">END</p>
+            <p class="Code">n_class = 2</p>
+            <p class="Code">n_continuous = 3</p>
+            <p class="Code">model = 0</p>
+            <p class="Code">icen = 6</p>
+            <p class="Code">irt = 5</p>
+            <p class="Code">lp_max = 40</p>
+            <p class="Code">itmax = 0</p>
+            <p class="Code">init_est = [-1.25, 0.0, 0.0, 0.0, 0.0, -0.6, 0.0, 0.0]</p>
+            <p class="Code">n_coef = IMSL_SURVIVAL_GLM(n_class, n_continuous, model, x, $</p>
+            <p class="Code_Indented">ICEN = icen, IRT = irt, ITMAX = itmax, $</p>
+            <p class="Code_Indented">LP_MAX = lp_max, INIT_EST = init_est, $</p>
+            <p class="Code_Indented">COEF_STAT = cs, CRITERION = crit, $</p>
+            <p class="Code_Indented">COVARIANCES = cov, MEANS = means, LAST_STEP = ls)</p>
+            <p class="Code">print_results, cs, means, cov, crit, ls</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Coefficient Statistics</p>
+            <p class="Code">Coefficient s.e z p</p>
+            <p class="Code">-1.2500 1.3773 -0.9076 0.3643</p>
+            <p class="Code">0.0000 0.4288 0.0000 1.0000</p>
+            <p class="Code">0.0000 0.5299 0.0000 1.0000</p>
+            <p class="Code">0.0000 0.7748 0.0000 1.0000</p>
+            <p class="Code">0.0000 0.4051 0.0000 1.0000</p>
+            <p class="Code">-0.6000 0.1118 -5.3652 0.0000</p>
+            <p class="Code">0.0000 0.0215 0.0000 1.0000</p>
+            <p class="Code">0.0000 0.0109 0.0000 1.0000</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Covariate Means</p>
+            <p class="Code">0.35 0.28 0.12 0.53 5.65 56.58 15.65</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Hessian</p>
+            <p class="Code">1.8969 -0.0906 -0.1641 -0.1681 0.0778 -0.0818 -0.0235 -0.0012</p>
+            <p class="Code">-0.0906 0.1839 0.0996 0.1191 0.0358 -0.0005 -0.0008 0.0006</p>
+            <p class="Code">-0.1641 0.0996 0.2808 0.1264 -0.0226 0.0104 0.0005 -0.0021</p>
+            <p class="Code">-0.1681 0.1191 0.1264 0.6003 0.0460 0.0193 -0.0016 0.0007</p>
+            <p class="Code">0.0778 0.0358 -0.0226 0.0460 0.1641 0.0060 -0.0040 0.0017</p>
+            <p class="Code">-0.0818 -0.0005 0.0104 0.0193 0.0060 0.0125 0.0000 0.0003</p>
+            <p class="Code">-0.0235 -0.0008 0.0005 -0.0016 -0.0040 0.0000 0.0005 -0.0001</p>
+            <p class="Code">-0.0012 0.0006 -0.0021 0.0007 0.0017 0.0003 -0.0001 0.0001</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Log-Likelihood = -206.683</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Newton_Raphson Step</p>
+            <p class="Code">0.1706 -0.3365 0.1333 1.2967 0.2985 0.0625 -0.0112 -0.0026</p>
+            <h3>例4</h3>
+            <p>この例は、上の最初の例の続きです。IMSL_SURVIVAL_GLMでEST_*キーワードを使い、パラメータの推定値を計算します。この例は、Lawless (1982, p. 287)から取ったもので、肺がん患者の死亡に関するものです。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, ep</p>
+            <p class="Code">PRINT, ' Survival and Hazard Estimates'</p>
+            <p class="Code">PRINT, ' Time S1 H1 S2 H2'</p>
+            <p class="Code">PM, ep, FORMAT = '(F7.2, F10.4, F13.6, F10.4, F13.6)'</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">n_class = 2</p>
+            <p class="Code">n_continuous = 3</p>
+            <p class="Code">model = 0</p>
+            <p class="Code">icen = 6</p>
+            <p class="Code">irt = 5</p>
+            <p class="Code">lp_max = 40</p>
+            <p class="Code">time = 10.0</p>
+            <p class="Code">npt = 10</p>
+            <p class="Code">delta = 20.0</p>
+            <p class="Code">n_coef = IMSL_SURVIVAL_GLM(n_class, n_continuous, model, x, $</p>
+            <p class="Code_Indented">ICEN=icen, IRT=irt, LP_MAX=lp_max, N_CLASS_VALS=nvc, $</p>
+            <p class="Code_Indented">CLASS_VALS=cv, COEF_STAT=cs, CRITERION=crit, MEANS=means, $</p>
+            <p class="Code_Indented">CASE_ANALYSIS=ca, OBS_STATUS=os, ITERATIONS=iter, $</p>
+            <p class="Code_Indented">EST_NOBS=2, EST_TIME=time, EST_NPT=npt, $</p>
+            <p class="Code_Indented">EST_DELTA=delta, EST_PROB=ep, EST_XBETA=xb)</p>
+            <p class="Code">print_results, ep</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Survival and Hazard Estimates</p>
+            <p class="Code">Time S1 H1 S2 H2</p>
+            <p class="Code">10.00 0.9626 0.003807 0.9370 0.006503</p>
+            <p class="Code">30.00 0.8921 0.003807 0.8228 0.006503</p>
+            <p class="Code">50.00 0.8267 0.003807 0.7224 0.006503</p>
+            <p class="Code">70.00 0.7661 0.003807 0.6343 0.006503</p>
+            <p class="Code">90.00 0.7099 0.003807 0.5570 0.006503</p>
+            <p class="Code">110.00 0.6579 0.003807 0.4890 0.006503</p>
+            <p class="Code">130.00 0.6096 0.003807 0.4294 0.006503</p>
+            <p class="Code">150.00 0.5649 0.003807 0.3770 0.006503</p>
+            <p class="Code">170.00 0.5235 0.003807 0.3310 0.006503</p>
+            <p class="Code">190.00 0.4852 0.003807 0.2907 0.006503</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SURVIVAL_GLM(<i>N_Class</i>, <i>N_Continuous</i>, <i>Model</i>, <i>X</i> [, /<a href="#CASE_ANALYSIS">CASE_ANALYSIS</a>=<i>variable</i>] [,CLASS_VALS=<i>variable</i>] [, <a href="#COEF_STAT">COEF_STAT</a>=<i>variable</i>] [, <a href="#COVARIANCES">COVARIANCES</a>=<i>variable</i>] [, <a href="#CRITERION">CRITERION</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#EPS">EPS</a>=<i>value</i>] [, <a href="#EST_DELTA">EST_DELTA</a>=<i>value</i>] [, <a href="#EST_NOBS">EST_NOBS</a>=<i>value</i>] [, <a href="#EST_NPT">EST_NPT</a>=<i>value</i>] [, <a href="#EST_PROB">EST_PROB</a>=<i>variable</i>] [, <a href="#EST_TIME">EST_TIME</a>=<i>value</i>] [, <a href="#EST_XBETA">EST_XBETA</a>=<i>variable</i>] [, <a href="#ICEN">ICEN</a>=<i>value</i>] [, <a href="#IFIX">IFIX</a>=<i>value</i>] [, <a href="#IFREQ">IFREQ</a>=<i>value</i>] [, <a href="#ILT">ILT</a>=<i>value</i>] [, <a href="#INDICES_EFFECTS">INDICES_EFFECTS</a>=<i>array</i>] [, <a href="#INIT_EST">INIT_EST</a>=<i>array</i>] [,IRT=<i>value</i>] [, <a href="#ITERATIONS">ITERATIONS</a>=<i>variable</i>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#LAST_STEP">LAST_STEP</a>=<i>variable</i>] [, <a href="#LP_MAX">LP_MAX</a>=<i>value</i>] [, <a href="#MAX_CLASS">MAX_CLASS</a>=<i>value</i>] [, <a href="#MEANS">MEANS</a>=<i>variable</i>] [, <a href="#N_CLASS_VALS">N_CLASS_VALS</a>=<i>variable</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, /<a href="#NO_INTERCEPT">NO_INTERCEPT</a>] [, <a href="#OBS_STATUS">OBS_STATUS</a>=<i>variable</i>] [, <a href="#VAR_EFFECTS">VAR_EFFECTS</a>=<i>array</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p><i>n_coefficients</i>を示す整数値。ここで、<i>n_coefficients</i>はモデルの推定係数の数です。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Model</h3>
+            <p>データの分析に使うモデルを指定します。</p>
+            <ul>
+                <li>0: 指数</li>
+                <li>1: 線形ハザード</li>
+                <li>2: 対数正規</li>
+                <li>3: 正規</li>
+                <li>4: 対数ロジスティック</li>
+                <li>5: ロジスティック</li>
+                <li>6: 対数最小極値</li>
+                <li>7: 最小極値</li>
+                <li>8: 対数極値</li>
+                <li>9: 極値</li>
+                <li>10: Weibull</li>
+            </ul>
+            <p>これらのモデルについて詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Argument">N_Class</h3>
+            <p>分類変数の数。</p>
+            <h3 class="Argument">N_Continuous</h3>
+            <p>連続変数の数。</p>
+            <h3 class="Argument">X</h3>
+            <p>独立変数、従属変数、省略可能なパラメータのデータを格納する、大きさ<i>N_observations</i> x ((<i>N_Class</i> + <i>N_Continuous</i>) + <i>m</i>)の2次元配列。ここで、<i>N_observations</i>は観測値の数で、省略可能なパラメータはICEN、ILT、IRT、IFREQ、IFIXキーワードに対応します。</p>
+            <p>列は、最初の<i>N_Class</i>個の列に分類変数のデータ、次の<i>N_Continuous</i>個の列に連続変数のデータ、次の列に応答変数が入るように並べる必要があります。最後の（省略可能な）<i>m</i> − 1個の列には、省略可能なパラメータが入ります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CASE_ANALYSIS"></a>CASE_ANALYSIS (optional)</h3>
+            <p>次のケース分析を含む、大きさ<i>n_observations</i> x 5の2次元配列を格納する名前付き変数。</p>
+            <p>0: 推定予測値。</p>
+            <p>1: 推定した影響またはてこ比。</p>
+            <p>2: 推定残差。</p>
+            <p>3: 推定累積ハザード。</p>
+            <p>4: 打ち切りのない観測値: 観測値の故障時間と共変量の値での推定密度。打ち切りのある観測値: 対応する推定確率。</p>
+            <h3 class="Keyword"><a name="CLASS_VALS"></a>CLASS_VALS (optional)</h3>
+            <p>次の長さの1次元配列</p>
+            <p>
+                <img src="../img/9671062e4e946056.svg" alt="">
+            </p>
+            <p>で、分類変数の異なる値を昇順に格納するものを格納する名前付き変数。CLASS_VALSの最初のN_CLASS_VALS (0)個の要素には最初の分類変数の値、次のN_CLASS_VALS(1)個の要素には2番目の分類変数の値が入り、以下同様です。</p>
+            <h3 class="Keyword"><a name="COEF_STAT"></a>COEF_STAT (optional)</h3>
+            <p>パラメータの推定値と関連する統計量を含む、大きさ<i>n_coefficients</i> x 4の2次元配列を格納する名前付き変数。</p>
+            <ul>
+                <li>0: 係数の推定値。</li>
+                <li>1: 推定係数の推定標準偏差。</li>
+                <li>2: 係数が0であることを検定するための漸近正規スコア。</li>
+                <li>3: 列2の正規スコアに関連付けられたp値。</li>
+            </ul>
+            <p>モデルにある場合、<i>Coef_Stat</i>の最初の係数は「局外」パラメータの推定値で、残りの係数は、切片（ある場合）から始まる「線形」モデルに関連付けられたパラメータの推定値です。局外パラメータは次のとおりです。</p>
+            <ul>
+                <li>0: 局外パラメータなし</li>
+                <li>1: 2次の項（時間の項）の係数θ</li>
+                <li>2–9: 尺度パラメータσ</li>
+                <li>10: 尺度パラメータθ</li>
+            </ul>
+            <h3 class="Keyword"><a name="COVARIANCES"></a>COVARIANCES (optional)</h3>
+            <p>係数の推定漸近共分散行列を含む、大きさ<i>n_coefficients</i> x <i>n_coefficients</i>の2次元配列を格納する名前付き変数。<i>Itmax</i> = 0の場合、これは初期のパラメータ推定値で計算したヘッセ行列です。</p>
+            <h3 class="Keyword"><a name="CRITERION"></a>CRITERION (optional)</h3>
+            <p>最適化した基準を格納する名前付き変数。最大化する基準は、定数と対数尤度の和です。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="EPS"></a>EPS (optional)</h3>
+            <p>収束の判定基準。ある反復から次の反復への係数の推定値の最大の相対変化がEpsより小さい場合、またはある反復から次の反復への対数尤度（判定基準）の相対変化がEps/100.0より小さい場合に、収束したとみなします。デフォルト: 0.001</p>
+            <h3 class="Keyword"><a name="EST_DELTA"></a>EST_DELTA (optional)</h3>
+            <p>時間格子の時点の間隔。EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="EST_NOBS"></a>EST_NOBS (optional)</h3>
+            <p>推定値を計算する観測値の数。EST_NOBSは正である必要があります。EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="EST_NPT"></a>EST_NPT (optional)</h3>
+            <p>生存確率を求める時間格子の点の数。EST_NPTは正である必要があります。EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="EST_PROB"></a>EST_PROB (optional)</h3>
+            <p><i>x</i>で指定した共変量グループの推定生存確率を含む、大きさEST_NPT x (2*<i>n_observations</i> + 1)の2次元配列を格納する名前付き変数。列0には生存時間が入ります。</p>
+            <p style="vertical-align: sub;">列1と2には、それぞれ<i>x</i>の最初の行の共変量についての推定生存確率とハザード率が入ります。一般に、<i>x</i>の行<i>i</i>の生存とハザードは、<i>i</i> = 1, 2, ..., EST_NPTについて、それぞれ列2<i>i</i> – 1と2<i>i</i>に入ります。EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="EST_TIME"></a>EST_TIME (optional)</h3>
+            <p>推定値を求める時間格子の始点。生存確率とハザード率は、<i>i</i> = 0, 1, ..., EST_NPT −1について、時点の格子<i>Est_Time + i*Est_Delta</i>上で各共変量ベクトルについて計算します。EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="EST_XBETA"></a>EST_XBETA (optional)</h3>
+            <p><i>x</i>の各行について、次の推定線形応答</p>
+            <p>
+                <img src="../img/64bf92f04655cd37.svg" alt="">
+            </p>
+            <p>を格納する、長さ<i>N_observations</i>の1次元配列を格納する名前付き変数。EST_XBETAキーワードを使うには、EST_DELTA、EST_NOBS、EST_TIME、EST_NPT、EST_PROBキーワードも使う必要があります。</p>
+            <h3 class="Keyword"><a name="ICEN"></a>ICEN (optional)</h3>
+            <p>各観測値の打ち切りのコードを含む<i>x</i>の列。指定できる値を次に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>x (I, Icen)</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>打ち切りの種類</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p><i>x</i> (<i>i</i>, <i>Irt</i>)で正確に故障</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>右打ち切り。応答は<i>x</i> (<i>i, Irt</i>)より大きい</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>左打ち切り。応答は<i>x</i> (<i>i</i>, <i>Irt</i>)以下</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>区間打ち切り。応答は<i>x</i> (<i>i</i>, <i>Irt</i>)より大きく、<i>x</i> (<i>i</i>, <i>Irt</i>)以下。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="IFIX"></a>IFIX (optional)</h3>
+            <p>モデルのパラメータを計算する前に線形応答に加える、各観測値の固定パラメータを含むxの列番号。「固定」パラメータを使うと、対数尤度を使ってパラメータについての仮説を検定できます。</p>
+            <h3 class="Keyword"><a name="IFREQ"></a>IFREQ (optional)</h3>
+            <p>各観測値の応答の度数を含む<i>x</i>の列番号。</p>
+            <h3 class="Keyword"><a name="ILT"></a>ILT (optional)</h3>
+            <p>区間打ち切りと左打ち切りの観測値について、故障区間の上端点を含む<i>x</i>の列番号。</p>
+            <h3 class="Keyword"><a name="INDICES_EFFECTS"></a>INDICES_EFFECTS (optional)</h3>
+            <p>長さVar_Effects(0) + Var_Effects(1) + ... + Var_Effects(n_effects − 1)の1次元のインデックス配列。最初のVar_Effects(0)個の要素は、最初の効果の各変数の<i>x</i>の列番号です。次のVar_Effects(1)個の要素は、2番目の効果の各変数の列番号です。最後のVar_Effects(n_effects − 1)個の要素は、最後の効果の各変数の列番号です。Indices_EffectsとVar_Effectsキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="INIT_EST"></a>INIT_EST (optional)</h3>
+            <p>パラメータの初期推定値を格納する1次元配列（IMSL_SURVIVAL_GLMを使う前に、モデルの係数の数が分かっている必要があります）。配列Init_Estの最初の要素である「局外」パラメータの説明については、出力キーワードCoef_Statを参照してください。デフォルトでは、重みなしの線形回帰を使って初期推定値を求めます。</p>
+            <h3 class="Keyword"><a name="IRT"></a>IRT (optional)</h3>
+            <p>区間打ち切りと右打ち切りの観測値について、故障区間の下端点を含む<i>x</i>の列番号。</p>
+            <h3 class="Keyword"><a name="ITERATIONS"></a>ITERATIONS (optional)</h3>
+            <p>分析の各反復についての情報を含む、大きさn x 5の2次元配列を格納する名前付き変数。ここで、<i>n</i>は反復回数です。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>列</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>統計量</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>反復の方法 Q-Nステップ = 0 N-Rステップ = 1</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>反復番号</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>2</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ステップ幅</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>3</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>尺度化した係数の更新の最大値</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>4</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>対数尤度</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>最大反復回数。初期推定値でのヘッセ行列（Covariancesに格納）とニュートンステップ（Last_Stepに格納）を計算するには、Itmax = 0を使います（初期推定値を入力する必要があります。Init_Estキーワードを使ってください）。例3を参照してください。デフォルト: 30</p>
+            <h3 class="Keyword"><a name="LAST_STEP"></a>LAST_STEP (optional)</h3>
+            <p>最後のパラメータの更新（ステップの半減を除く）を含む、長さn_coefficientsの1次元配列を格納する名前付き変数。Last_Stepキーワードは、対数尤度の2階偏導関数の行列の逆行列と、1階偏導関数のベクトルの積として計算します。Itmax = 0の場合、導関数は初期推定値で計算します。</p>
+            <h3 class="Keyword"><a name="LP_MAX"></a>LP_MAX (optional)</h3>
+            <p>観測値の確率が0.995を超えるたびに、右打ち切りまたは左打ち切りの観測値を対数尤度から取り除きます。収束時には、線形計画法を使って、取り除いたすべての観測値の線形応答が実際に無限であることを確かめます。</p>
+            <p>
+                <img src="../img/73a48f9cb019aa17.svg" alt="">
+            </p>
+            <p>線形応答が無限の場合、Obs_Status(i)は2に設定されます（Obs_Statusキーワードを参照）。取り除いたすべての観測値の線形応答が無限でない場合は、次が有限である観測値に基づいて推定値を計算し直します。</p>
+            <p>
+                <img src="../img/73a48f9cb019aa17.svg" alt="">
+            </p>
+            <p>Lp_Maxキーワードは、線形計画法で扱える観測値の最大数です。Lp_Max = n_observationsに設定すれば、常に十分です。デフォルトでは、関数は無限の推定値を検査せずに反復します。デフォルト: 無限の検査なし。Lp_Max = 0</p>
+            <h3 class="Keyword"><a name="MAX_CLASS"></a>MAX_CLASS (optional)</h3>
+            <p>各分類変数がとる異なる値の数の合計の上限。Max_Classを適切に選ぶと、内部の作業領域の使用量を大幅に減らせます。デフォルト: n_observations * n_class</p>
+            <h3 class="Keyword"><a name="MEANS"></a>MEANS (optional)</h3>
+            <p>計画変数の平均を含む1次元配列を格納する名前付き変数。No_Interceptキーワードを使った場合、配列の長さはn_coefficients – <i>k</i>で、それ以外の場合はn_coefficients – k – 1です。ここで、kは、model = 0の場合は0、それ以外の場合は1です。</p>
+            <h3 class="Keyword"><a name="N_CLASS_VALS"></a>N_CLASS_VALS (optional)</h3>
+            <p>各分類変数がとる値の数を含む、長さn_classの1次元配列を格納する名前付き変数。<i>i</i>番目の分類変数の値の数はN_CLASS_VALS(i)です。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>xの次のベクトルまたは列の1つ以上に欠損値を含むデータの行数を格納する名前付き変数。対象: ICEN、ILT、IRT、IFREQ、IFIX、INDICES_EFFECTS 。</p>
+            <h3 class="Keyword"><a name="NO_INTERCEPT"></a>NO_INTERCEPT (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、モデルに切片を含めません。デフォルトでは、切片は自動でモデルに含められます。</p>
+            <h3 class="Keyword"><a name="OBS_STATUS"></a>OBS_STATUS (optional)</h3>
+            <p>拡張尤度に含まれる観測値を示す、長さn_observationsの1次元配列を格納する名前付き変数。</p>
+            <ul>
+                <li>0: 観測値iは尤度に含まれます</li>
+                <li>1: 観測値iは、<i>x</i>に欠損値を少なくとも1つ含むので、尤度に含められません。</li>
+                <li>2: 観測値iは尤度に含まれません。その推定パラメータは無限です。</li>
+            </ul>
+            <h3 class="Keyword"><a name="VAR_EFFECTS"></a>VAR_EFFECTS (optional)</h3>
+            <p>モデルの各効果に関連付けられた変数の数を含む、長さn_effectsの1次元配列。ここで、n_effectsはモデルの効果（変動の要因）の数です。VAR_EFFECTSとINDICES_EFFECTSキーワードは、一緒に使う必要があります。</p>
+            <ol>
+                <li value="1">分類変数のダミー変数は、次のように生成します。各分類変数のすべての異なる値の昇順の一覧を求め、Class_Valsに格納します。次に、これらの異なる値のうち最後のものを除く各値についてダミー変数を生成します。各ダミー変数は、分類変数がそのダミー変数に対応する一覧の値に等しい場合は1、それ以外の場合は0です。<a href="imsl_regressors.html">IMSL_REGRESSORS</a>のDummy_Methodキーワードを参照してください。</li>
+                <li value="2">分類変数と共変量の「積」は、共変量と、分類変数に関連付けられた各ダミー変数との積に等しいダミー変数になります。</li>
+                <li value="3">2つの分類変数の「積」は、通常の方法でダミー変数になります。最初の分類変数に関連付けられた各ダミー変数と、2番目の分類変数に関連付けられた各ダミー変数を掛けます。結果のダミー変数は、2番目の分類変数のインデックスが最も速く変わる順になります。</li>
+            </ol>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>STAT_CONVERGENCE_ASSUMED_1: ステップの半減が多すぎます。収束したとみなします。</p>
+            <p>STAT_CONVERGENCE_ASSUMED_2: ステップの反復が多すぎます。収束したとみなします。</p>
+            <p>STAT_NO_PREDICTED_1: “estimates(0)” &gt; 1.0です。対数ロジスティック分布（“model” = 4）の期待値は存在しません。予測値は計算しません。</p>
+            <p>STAT_NO_PREDICTED_2: “estimates(0)” &gt; 1.0です。対数極値分布（“model” = 8）の期待値は存在しません。予測値は計算しません。</p>
+            <p>STAT_NEG_EIGENVALUE: ヘッセ行列に負の固有値が少なくとも1つあります。最小固有値の絶対値の上限は#で、変数のインデックス#に対応します。</p>
+            <p>STAT_INVALID_FAILURE_TIME_4: “x(#)(“Ilt”= #)” = #、“x(#)(“Irt”= #)” = #です。打ち切り区間の長さが0.0です。この観測値の打ち切りのコードを0.0に設定します。</p>
+            <h3>致命的なエラー</h3>
+            <p>STAT_MAX_CLASS_TOO_SMALL: 分類変数の異なる値の数が“Max_Class” = #を超えています。</p>
+            <p>STAT_TOO_FEW_COEF: Init_Estが指定され、“Init_Est” = #です。指定したモデルには#個の係数が必要です。</p>
+            <p>STAT_TOO_FEW_VALID_OBS: “n_observations” = #、“Nmissing” = #です。係数を推定するには、“n_observations” − ”Nmissing”が2以上である必要があります。</p>
+            <p>STAT_SVGLM_1 - “n_effects” = #で切片のない指数モデル（“model” = 0）では、“n_coef”は0と判定されました。モデルに係数がないので、処理を続けられません。</p>
+            <p>STAT_INCREASE_LP_MAX: モデルから削除する観測値が多すぎます。別のモデルを使うか、作業領域を増やしてください。</p>
+            <p>STAT_INVALID_DATA_8: “Class_Vals(#)” = #です。各分類変数の異なる値の数は、1より大きい必要があります。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_regressors.html">IMSL_REGRESSORS</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SURVIVAL_GLM.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SURVIVAL_GLM.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SURVIVAL_GLM.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

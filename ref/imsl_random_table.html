@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOM_TABLE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOM_TABLE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_TABLE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RANDOM_TABLE</h1>
+            <p>IMSL_RANDOM_TABLEプロシージャは、シャッフル版またはGFSRの乱数生成器で使う現在の表を設定または取得します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>tableの値は、IMSLの乱数生成器が初期化します。配列を再初期化する場合を除いて、値はすべて正です。再初期化する場合は、配列の最初の要素に正でない値を入力します（通常は、これらの配列の再初期化は避けるべきですが、シミュレーションを再開するときに必要になることがあります）。SETキーワードを指定したIMSL_RANDOM_TABLEの呼び出しでtableの最初の要素を正でない値に設定すると、次に乱数を生成するルーチンを呼び出したときに、該当する表が再初期化されます。</p>
+            <p>シャッフル版とGFSRの生成器について詳しくは、<a href="randomnumbergeneration.html">Overview of Random Number Generation</a>を参照してください。</p>
+            <h2 class="API">例</h2>
+            <p>この例では、生成器の形式がそれぞれ異なる、3つの別々のシミュレーションのストリームを使います。各ストリームを停止して再開します（この例は明らかに人為的なものですが、別々のストリームからの乱数の使い方によっては、ストリームを別々に保ち、停止と再開を行う理由がある場合があります）。</p>
+            <p class="Code">nr = 5</p>
+            <p class="Code">iseed1 = 123457</p>
+            <p class="Code">iseed2 = 123457</p>
+            <p class="Code">iseed7 = 123457</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Begin first stream, iopt = 1 (by default)</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = iseed1</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = iseed1</p>
+            <p class="Code">PM, r, TITLE = 'First stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">First stream output</p>
+            <p class="Code_Indented">0.966220</p>
+            <p class="Code_Indented">0.260711</p>
+            <p class="Code_Indented">0.766262</p>
+            <p class="Code_Indented">0.569337</p>
+            <p class="Code_Indented">0.844829</p>
+            <p class="Code">PRINT, 'output seed ', iseed1 output seed 1814256879</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Begin second stream, iopt = 2</p>
+            <p class="Code">IMSL_RANDOMOPT, gen_opt = 2</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = iseed2</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = iseed2</p>
+            <p class="Code">IMSL_RANDOM_TABLE, table, /Get</p>
+            <p class="Code">PM, r, TITLE = 'Second stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Second stream output</p>
+            <p class="Code_Indented">0.709518</p>
+            <p class="Code_Indented">0.186145</p>
+            <p class="Code_Indented">0.479442</p>
+            <p class="Code_Indented">0.603839</p>
+            <p class="Code_Indented">0.379015</p>
+            <p class="Code">PRINT, 'output seed ', iseed2 output seed 1965912801</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Begin third stream, iopt = 7</p>
+            <p class="Code">IMSL_RANDOMOPT, gen_opt = 7</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = iseed7</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = iseed7</p>
+            <p class="Code">IMSL_RANDOM_TABLE, itable, /Get, /GFSR</p>
+            <p class="Code">PM, r, TITLE = 'Third stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Third stream output</p>
+            <p class="Code_Indented">0.391352</p>
+            <p class="Code_Indented">0.0262676</p>
+            <p class="Code_Indented">0.762180</p>
+            <p class="Code_Indented">0.0280987</p>
+            <p class="Code_Indented">0.899731</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'output seed ', iseed7 output seed 1932158269</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Reinitialize seed and resume first stream</p>
+            <p class="Code">IMSL_RANDOMOPT, gen_opt = 1</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = iseed1</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = iseed1</p>
+            <p class="Code">PM, r, TITLE = 'First stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">First stream output</p>
+            <p class="Code_Indented">0.0442665</p>
+            <p class="Code_Indented">0.987184</p>
+            <p class="Code_Indented">0.601350</p>
+            <p class="Code_Indented">0.896375</p>
+            <p class="Code_Indented">0.380854</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'output seed ', iseed1 output seed 817878095</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Reinitialize seed &amp; table for shuffling &amp; resume second stream</p>
+            <p class="Code">IMSL_RANDOMOPT, gen_opt = 2</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = iseed2</p>
+            <p class="Code">IMSL_RANDOM_TABLE, table, /Set</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = iseed2</p>
+            <p class="Code">PM, r, TITLE = 'Second stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Second stream output</p>
+            <p class="Code_Indented">0.255690</p>
+            <p class="Code_Indented">0.478770</p>
+            <p class="Code_Indented">0.225802</p>
+            <p class="Code_Indented">0.345467</p>
+            <p class="Code_Indented">0.581051</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'output seed ', iseed2 output seed 2108806573</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">; Reinitialize seed and table for GFSR and resume third stream.</p>
+            <p class="Code">IMSL_RANDOMOPT, GEN_OPT = 7</p>
+            <p class="Code">IMSL_RANDOMOPT, SET = iseed7</p>
+            <p class="Code">IMSL_RANDOM_TABLE, itable, /SET, /GFSR</p>
+            <p class="Code">r = IMSL_RANDOM(nr)</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = iseed7</p>
+            <p class="Code">PM, r, TITLE = 'Third stream output'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Third stream output</p>
+            <p class="Code_Indented">0.751854</p>
+            <p class="Code_Indented">0.508370</p>
+            <p class="Code_Indented">0.906986</p>
+            <p class="Code_Indented">0.0910035</p>
+            <p class="Code_Indented">0.691663</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">PRINT, 'output seed ', iseed7 output seed 1485334679</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_RANDOM_TABLE, <i>Table</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, /<a href="#GET">GET</a> | /SET] [, /<a href="#GFSR">GFSR</a>]</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Table</h3>
+            <p>生成器で使う1次元配列。シャッフル版の生成器では、tableの長さは128です。GFSR生成器では、tableの長さは1565です。引数tableは、SETキーワードを使った場合は入力、GETキーワードを使った場合は出力です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度を使います。このキーワードは、シャッフル版の表を設定または取得する場合にだけ有効です。</p>
+            <h3 class="Keyword"><a name="GET"></a>GET (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、指定した表を取得します。</p>
+            <h3 class="Keyword"><a name="GFSR"></a>GFSR (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、指定したGFSRの表を設定または取得します。</p>
+            <h3 class="Keyword"><a name="SET"></a>SET (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、指定した表を設定します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_randomopt.html">IMSL_RANDOMOPT</a>, <a href="imsl_rand_gen_cont.html">IMSL_RAND_GEN_CONT</a>, <a href="imsl_rand_gen_discr.html">IMSL_RAND_GEN_DISCR</a>, <a href="randomnumbergeneration.html">Overview of Random Number Generation</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_TABLE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_TABLE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOM_TABLE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

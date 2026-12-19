@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SPVALUE | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SPVALUE.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SPVALUE.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SPVALUE</h1>
+            <p>IMSL_SPVALUE関数は、スプラインの値、またはその導関数の1つの値を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SPVALUE関数は、次の種類のスプラインの評価に使えます。</p>
+            <ul>
+                <li><a href="imsl_csinterp.html">IMSL_CSINTERP</a>、<a href="imsl_csshape.html">IMSL_CSSHAPE</a>、<a href="imsl_cssmooth.html">IMSL_CSSMOOTH</a>が返す区分多項式。</li>
+                <li><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>、<a href="imsl_bslsq.html">IMSL_BSLSQ</a>、<a href="imsl_conlsq.html">IMSL_CONLSQ</a>が返す1次元のBスプライン。</li>
+                <li><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>と<a href="imsl_bslsq.html">IMSL_BSLSQ</a>が返す2次元のテンソル積Bスプライン。</li>
+            </ul>
+            <p><i>Spline</i>が区分多項式の場合、IMSL_SPVALUE関数は、3次スプラインまたはその導関数の1つの値を計算します。この場合は、引数xとsplineを指定し、引数yは指定しないでください。xがスカラの場合は、スカラを返します。xが1次元配列の場合は、値の1次元配列を返します。3次スプラインの最初と最後の区分は外挿されるので、3次スプラインのルーチンが返す3次スプラインの構造体は、実数直線全体で定義され、評価できます。この機能は、de Boor (1978, p. 89)のルーチンPPVALUに基づいています。</p>
+            <p><i>Spline</i>が1次元のBスプラインの場合、IMSL_SPVALUE関数は、スプラインまたはその導関数の1つの値を計算します。この場合、ユーザは引数xとsplineを指定する必要があり、引数yは指定してはいけません。xがスカラの場合は、スカラを返します。xが1次元配列の場合は、値の1次元配列を返します。この機能は、de Boor (1978, p. 144)のルーチンBVALUEに基づいています。</p>
+            <p><i>Spline</i>が2次元のテンソル積Bスプラインの場合、IMSL_SPVALUE関数は、テンソル積スプラインまたはその導関数の1つの値を計算します。この場合、ユーザは引数x、y、splineを指定する必要があります。xとyがどちらもスカラの場合は、スカラを返します。xとyがどちらも1次元配列の場合は、値の2次元配列を返します。返される行列の(<i>i, j</i>)番目の要素は、spline (<i>x</i> (<i>i</i>), <i>y</i> (<i>j</i>))の目的の値です。この機能は、de Boor (1978, pp. 351–353)の議論に基づいています。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、関数値の3次スプライン補間関数を計算します。次に、スプラインを評価し、次の図のように結果をプロットします。デフォルトの設定を使っているので、補間関数はnot-a-knot条件で決まります（de Boor 1978を参照）。</p>
+            <p class="Code">x = FINDGEN(10)/9 f = SIN(15 * x)</p>
+            <p class="Code">pp = IMSL_CSINTERP(x, f)</p>
+            <p class="Code">x2 = FINDGEN(100)/99</p>
+            <p class="Code">ppeval = IMSL_SPVALUE(x2, pp) PLOT, x2, ppeval</p>
+            <p>
+                <img src="../img/c795ead9966f9344.gif" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>この例では、<a href="imsl_bsinterp.html">IMSL_BSINTERP</a>を使って2次元のテンソル積Bスプラインを計算し、次に<a href="#">IMSL_SPVALUE</a>を使って格子上でスプラインを評価し、次の図のように結果をプロットします。</p>
+            <p class="Code">x = FINDGEN(5)/4 y = FINDGEN(5)/4 f = FLTARR(5, 5)</p>
+            <p class="Code">FOR i = 0, 4 DO f(i,*) = SIN(2 * !Pi * x(i)) * (-COS(!Pi*y/2))</p>
+            <p class="Code">; Generate the data.</p>
+            <p class="Code">bs = IMSL_BSINTERP(x, y, f)</p>
+            <p class="Code">; Compute the spline by calling IMSL_BSINTERP. bsval = FLTARR(20, 20)</p>
+            <p class="Code">FOR i = 0, 19 DO BSVAL(i, *) = IMSL_SPVALUE(i/19., FINDGEN(20)/19, bs)</p>
+            <p class="Code">; Evaluate the spline on a grid.</p>
+            <p class="Code">!P.Multi = [0, 1, 2]</p>
+            <p class="Code">WINDOW, XSize = 400, YSize = 800</p>
+            <p class="Code">; Plot the original data and the evaluations of the spline in the</p>
+            <p class="Code">; same plot window. ax = 50</p>
+            <p class="Code">; The angle of rotation about x-axis in plots is defined by ax.</p>
+            <p class="Code">!P.Charsize = 1.5</p>
+            <p class="Code">SURFACE, f, x, y, Ax = ax, XTitle = 'X', YTitle = 'Y' SURFACE, bsval, FINDGEN(20)/19, FINDGEN(20)/19, Ax = ax, $</p>
+            <p class="Code">XTitle = 'X', YTitle = 'Y'</p>
+            <p>
+                <img src="../img/f19102ff3e862996.gif" alt="">
+            </p>
+            <h2 class="API">エラー</h2>
+            <h3>警告エラー</h3>
+            <p>MATH_X_NOT_WITHIN_KNOTS: xの値が節点列の範囲内にありません。</p>
+            <p>MATH_Y_NOT_WITHIN_KNOTS: yの値が節点列の範囲内にありません。</p>
+            <h3>致命的なエラー</h3>
+            <p>MATH_KNOT_MULTIPLICITY: ノットの重複度は、スプラインの次数を超えられません。</p>
+            <p>MATH_KNOT_NOT_INCREASING: ノットは単調非減少である必要があります。</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SPVALUE(<i>X, Spline</i> [, <a href="#XDERIV">XDERIV</a>=<i>value</i>] [, <a href="#YDERIV">YDERIV</a>=<i>value</i>])</p>
+            <p>または</p>
+            <p><i>Result</i> = IMSL_SPVALUE(<i>X, Y, Spline</i> [, <a href="#XDERIV">XDERIV</a>=<i>value</i>] [, <a href="#YDERIV">YDERIV</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>スプラインの値、またはその導関数の1つの値。</p>
+            <h2 class="API">引数</h2>
+            <p>1次元のスプラインを評価する場合は、引数xとsplineが必要です。2次元のスプラインを評価する場合は、<i>X</i>、<i>Y</i>、<i>Spline</i>が必要です。</p>
+            <h3 class="Argument">X</h3>
+            <p><i>x</i>が配列の場合、<i>x</i>は狭義単調増加でなければなりません。つまり、<i>i</i> = 0, (N_ELEMENTS (<i>x</i>) - 2)について<i>x</i> (<i>i</i>) &lt; <i>x</i> (<i>i</i> + 1)です。</p>
+            <h3 class="Argument">Y</h3>
+            <p><i>y</i>方向にスプラインを評価するスカラ値または値の配列。この引数は、<i>spline</i>が2次元のテンソル積スプラインの場合にだけ使ってください。<i>y</i>が配列の場合、<i>y</i>は狭義単調増加でなければなりません。つまり、<i>i</i> = 0, (N_ELEMENTS (<i>y</i>) - 2)について<i>y</i> (<i>i</i>) &lt; <i>y</i> (<i>i</i> + 1)です。</p>
+            <h3 class="Argument">Spline</h3>
+            <p>スプラインを表す構造体。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="XDERIV"></a>XDERIV (optional)</h3>
+            <p><i>XDERIV = p</i>とし、<i>s</i>を<i>spline</i>で表されるスプラインとします。<i>s</i>が1次元のスプラインの場合、このキーワードは、xでの<i>s</i>の<i>p</i>階導関数<i>s<sup>(p)</sup></i> (<i>x</i>)を求めます。<i>s</i>が2次元のスプラインの場合、このキーワードは<i>x</i>方向の偏導関数の階数を指定します。<i>q</i> = YDERIV（デフォルト値は0）とします。このとき、IMSL_SPVALUEは、(<i>x</i>, <i>y</i>)での<i>s</i>の(<i>p</i>, <i>q</i>)階導関数<i>s<sup>(p, q)</sup></i>(<i>x</i>, <i>y</i>)を求めます。デフォルト: 0</p>
+            <h3 class="Keyword"><a name="YDERIV"></a>YDERIV (optional)</h3>
+            <p><i>s</i> = <i>spline</i>が2次元のスプラインの場合、このキーワードは<i>y</i>方向の偏導関数の階数を指定します。<i>p</i> = XDERIV（デフォルト値は0）、<i>q</i> = YDERIVとします。このとき、IMSL_SPVALUEは、(<i>x, y</i>)での<i>s</i>の(<i>p, q</i>)階導関数<i>s<sup>(p, q)</sup></i>(<i>x, y</i>)を求めます。<i>spline</i>が1次元のスプラインの場合、このキーワードは計算に影響しません。デフォルト: 0</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_bsinterp.html">IMSL_BSINTERP</a>, <a href="imsl_bslsq.html">IMSL_BSLSQ</a>, <a href="imsl_conlsq.html">IMSL_CONLSQ</a>, <a href="imsl_csinterp.html">IMSL_CSINTERP</a>, <a href="imsl_csshape.html">IMSL_CSSHAPE</a>, <a href="imsl_cssmooth.html">IMSL_CSSMOOTH</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SPVALUE.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SPVALUE.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SPVALUE.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

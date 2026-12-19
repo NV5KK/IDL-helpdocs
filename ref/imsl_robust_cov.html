@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_ROBUST_COV | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_ROBUST_COV.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_ROBUST_COV.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_ROBUST_COV</h1>
+            <p>IMSL_ROBUST_COV関数は、共分散行列と平均ベクトルのロバスト推定値を計算します。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_ROBUST_COV関数は、観測値の行列から、平均と共分散行列のロバストなM推定値を計算します。入力データに複数の群がある場合は、共分散行列のプールした推定値を計算します。M推定の重みは、Huber (1981, pp. 231-235)の「ミニマックス」重みを、粗大誤差の期待割合Percentageで使って求めます。Huber (1981)の重みの式は次のとおりです。</p>
+            <p>
+                <img src="../img/c04d16294979d9b7.jpg" alt="">
+            </p>
+            <p>xの各行に、ユーザが指定する観測値の重みと度数を与えられます。欠損値はリストワイズで削除するものとし、使う観測値はすべて「完全」なものになります。</p>
+            <p>f (x;µi, Σ)を、平均ベクトルµiを持つ母集団（群）<i>i</i>（i = 1, ..., τ）での、観測値の<i>p</i>次元ベクトル<i>x</i>の密度とします。共分散行列Σを、Σ = RᵀRとなるものとします。次の場合</p>
+            <p>y = R-T (x - µi)</p>
+            <p>次のようになります。</p>
+            <p>
+                <img src="../img/407d3d68fe8168a1.jpg" alt="">
+            </p>
+            <p>g(y)は、<i>p</i>次元の球対称な密度であると仮定します。IMSL_ROBUST_COVでは、Σとµiを、推定方程式</p>
+            <p>
+                <img src="../img/46ea3125a9817956.jpg" alt="">
+            </p>
+            <p>の解として推定します。</p>
+            <p>
+                <img src="../img/34062a15ea3e9b47.jpg" alt="">
+            </p>
+            <p>また:</p>
+            <p>
+                <img src="../img/e92336031ce13384.jpg" alt="">
+            </p>
+            <p>ここで、<i>i</i>はτ個の群のインデックス、niは群<i>i</i>の観測値の数、<i>f</i><sub>ij</sub>は群<i>i</i>の<i>j</i>番目の観測値の度数、<i>w</i><sub>ij</sub>は<i>x</i>の列IDX_VARS(2)で指定した観測値の重み、I<sub>p</sub>は<i>p</i> x <i>p</i>の単位行列です。</p>
+            <p>
+                <img src="../img/6004edc786f37734.jpg" alt="">
+            </p>
+            <p><i>w</i>(<i>r</i>)と<i>u</i>(<i>r</i>)は重み関数です。βは、重み付きマハラノビス距離(<i>y</i><sup>T</sup><i>y</i>)の期待値が、多変量正規分布からのマハラノビス距離の期待値に等しくなるように、プログラムが計算する定数です（Marazzi 1985を参照）。定数βについては、以下で詳しく説明します。</p>
+            <p>IMSL_ROBUST_COV関数は、推定方程式を解くのに2つのアルゴリズムのいずれかを使います。1つ目のアルゴリズムは、Huber (1981)で詳しく論じられているもので、共役勾配法の変形です。2つ目のアルゴリズムはStahel (1981)によるもので、Marazzi (1985)で詳しく論じられています。どちらのアルゴリズムでも、群<i>i</i>の平均に対する補正ベクトルT<sub>ki</sub><i></i>と、<i>S</i>のコレスキー分解に対する補正行列W<sub>k</sub><i> = I</i><sub>p</sub><i> + U</i><sub>k</sub><i></i>を、更新した平均ベクトルが次の式で与えられるように求めます。</p>
+            <p>
+                <img src="../img/61a836e25a7e1828.jpg" alt="">
+            </p>
+            <p>更新した行列Rは次の式で与えられます。</p>
+            <p>
+                <img src="../img/a4d56be86722a199.jpg" alt="">
+            </p>
+            <p>ここで、kは反復回数で、</p>
+            <p>
+                <img src="../img/0e4e5d2a89e43284.jpg" alt="">
+            </p>
+            <p><i>U</i><sub>k</sub>と<i>T</i><sub>ki</sub>のすべての要素がε = TOLERANCEより小さくなったとき、収束したとみなします。</p>
+            <p>推定値を得る方法は3つあります。1つ目の方法では、Σの標本の重み付き推定値を計算します。2つ目の方法では、中央値と四分位範囲に基づく推定値を使います。最後の方法では、初期推定値を入力します。</p>
+            <p>IMSL_ROBUST_COV関数は、上で説明した「ミニマックス」重みに基づいて推定値を計算します。定数βは、E (<i>u</i>(<i>r</i>)<i>r</i>²) = ρβとなるように選びます。ここで、期待値は標準<i>p</i>変量多変量正規分布についてのものです。これにより、多変量正規分布について（平均ベクトルが与えられたとき）正しい期待値を持つ推定値が得られます。期待値は、推定したスプライン関数の積分で計算します。0.0から次の分布の99.999パーセント点まで、等間隔の格子上に200個の節点を使います。</p>
+            <p>
+                <img src="../img/ed54101015d4e159.jpg" alt="">
+            </p>
+            <p>分布。これらの節点のうち100個に基づいて、誤差の推定値を計算します。推定した相対誤差が0.0001より大きい場合は、警告メッセージを出します。βが正確に計算されない場合（つまり、警告メッセージが出た場合）も、計算した推定値は最適ですが、次の値</p>
+            <p>
+                <img src="../img/067a1a495e208817.jpg" alt="">
+            </p>
+            <p>が正しい多変量正規共分散の期待値を持つように、推定した共分散行列のスケールに定数を掛ける必要がある場合があります。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、ロバストな分散共分散行列を計算します。データセットの最後の列は、群を示す値です。</p>
+            <p class="Code">n_groups	=	2</p>
+            <p class="Code">x	=	TRANSPOSE([[2.2, 5.6, 1.0], [3.4, 2.3, 1.0], $</p>
+            <p class="Code_Indented">[1.2, 7.8, 1.0], [3.2, 2.1, 2.0], [4.1, 1.6, 2.0], $</p>
+            <p class="Code_Indented">[3.7, 2.2, 2.0]])</p>
+            <p class="Code">cov	=	IMSL_ROBUST_COV(x, n_groups)</p>
+            <p class="Code">PM, cov, Title ='Robust Covariance Matrix'</p>
+            <p class="Code">Robust Covariance Matrix</p>
+            <p class="Code">0.522022	-1.16027</p>
+            <p class="Code">-1.16027	2.86203</p>
+            <h3>例2</h3>
+            <p>次の例では、Fisherのアイリスデータについて、プールした共分散行列の推定値を計算します。比較のため、まずIMSL_POOLED_COVで推定値を計算します。次に、Percentage = 2.0としてIMSL_ROBUST_COV関数を使い、ロバストな推定値を計算します。出力から分かるように、得られる推定値はかなり似ています。</p>
+            <p>次に、3つの観測値を外れ値にして、再びIMSL_POOLED_COV関数とIMSL_ROBUST_COV関数を使って推定値を計算します。外れ値があると、IMSL_POOLED_COVの推定値は悪影響を受けますが、IMSL_ROBUST_COVで得られる推定値は、外れ値がない場合の推定値に近くなります。</p>
+            <p class="Code">n_groups	=	3</p>
+            <p class="Code">idxv	=	[1, 2, 3, 4] idxc	=	[0, -1, -1] percentage	=	2.0</p>
+            <p class="Code">x	=	IMSL_STATDATA(3)</p>
+            <p class="Code">p_cov	=	IMSL_POOLED_COV(x, n_groups, Idx_Vars = idxv, $</p>
+            <p class="Code_Indented">Idx_Cols = idxc)</p>
+            <p class="Code">PM, p_cov, Title = 'Pooled Cavariance with No Outliners'</p>
+            <p class="Code">r_cov	=	IMSL_ROBUST_COV(x, n_groups, Idx_Vars = idxv, $</p>
+            <p class="Code_Indented">Idx_Cols = idxc, Percentage = percentage)</p>
+            <p class="Code">PM, r_cov, Title = 'Robust Covariance with No Outliners'</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLの出力:</p>
+            <p class="Code">Pooled Cavariance with No Outliners</p>
+            <p class="Code_Indented">0.265008&nbsp;&nbsp;&nbsp;&nbsp;0.0927211&nbsp;&nbsp;&nbsp;0.167514&nbsp;&nbsp;&nbsp;&nbsp;0.0384014</p>
+            <p class="Code_Indented">0.0927211&nbsp;&nbsp;&nbsp;0.115388&nbsp;&nbsp;&nbsp;&nbsp;0.0552436&nbsp;&nbsp;&nbsp;0.0327102</p>
+            <p class="Code_Indented">0.167514&nbsp;&nbsp;&nbsp;&nbsp;0.0552436&nbsp;&nbsp;&nbsp;0.185188&nbsp;&nbsp;&nbsp;&nbsp;0.0426653</p>
+            <p class="Code_Indented">0.0384014&nbsp;&nbsp;&nbsp;0.0327102&nbsp;&nbsp;&nbsp;0.0426653&nbsp;&nbsp;&nbsp;0.0418816</p>
+            <p class="Code">Robust Covariance with No Outliners</p>
+            <p class="Code_Indented">0.247410&nbsp;&nbsp;&nbsp;&nbsp;0.0872090&nbsp;&nbsp;&nbsp;0.153530&nbsp;&nbsp;&nbsp;&nbsp;0.0359695</p>
+            <p class="Code_Indented">0.0872090&nbsp;&nbsp;&nbsp;0.107336&nbsp;&nbsp;&nbsp;&nbsp;0.0538220&nbsp;&nbsp;&nbsp;0.0321557</p>
+            <p class="Code_Indented">0.153530&nbsp;&nbsp;&nbsp;&nbsp;0.0538220&nbsp;&nbsp;&nbsp;0.170550&nbsp;&nbsp;&nbsp;&nbsp;0.0411720</p>
+            <p class="Code_Indented">0.0359695&nbsp;&nbsp;&nbsp;0.0321557&nbsp;&nbsp;&nbsp;0.0411720&nbsp;&nbsp;&nbsp;0.0401394</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_ROBUST_COV(<i>X, N_Groups</i> [, <a href="#BETA">BETA</a>=<i>variable</i>] [, <a href="#COV_EST">COV_EST</a>=<i>array</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#GROUP_COUNTS">GROUP_COUNTS</a>=<i>variable</i>] [, /<a href="#HUBER">HUBER</a>] [, <a href="#IDX_COLS">IDX_COLS</a>=<i>array</i>] [, <a href="#IDX_VARS">IDX_VARS</a>=<i>array</i>] [, /<a href="#INIT_EST_MEAN">INIT_EST_MEAN</a>] [, /<a href="#INIT_EST_MEDIAN">INIT_EST_MEDIAN</a>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#MEAN_EST">MEAN_EST</a>=<i>array</i>] [, <a href="#MEANS">MEANS</a>=<i>variable</i>] [, <a href="#MINIMAX_WEIGHTS">MINIMAX_WEIGHTS</a>=<i>variable</i>] [, <a href="#NMISSING">NMISSING</a>=<i>variable</i>] [, <a href="#PERCENTAGE">PERCENTAGE</a>=<i>value</i>] [, /<a href="#STAHEL">STAHEL</a>] [, <a href="#SUM_WEIGHTS">SUM_WEIGHTS</a>=<i>variable</i>] [, <a href="#TOLERANCE">TOLERANCE</a>=<i>value</i>] [, <a href="#U">U</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>共分散の行列を格納する2次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Groups</h3>
+            <p>データのグループの数。</p>
+            <h3 class="Argument">X</h3>
+            <p>データを格納する、大きさnrows x (n_variables + 1)の2次元配列。ここで、nrows = N_ELEMENTS(x(*,0))、n_variables = (N_ELEMENTS(x(0,*)) – 1)です。最初のn_variables列が変数に対応し、最後の列には群の番号が入っている必要があります。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BETA"></a>BETA (optional)</h3>
+            <p>多変量正規密度について、推定した共分散行列が（平均ベクトルが与えられたとき）不偏な期待値を持つようにするのに使う定数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="COV_EST"></a>COV_EST (optional)</h3>
+            <p>共分散行列の推定値を格納する、大きさn_variables x n_variablesの2次元配列。MEAN_ESTキーワードとCOV_ESTキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="GROUP_COUNTS"></a>GROUP_COUNTS (optional)</h3>
+            <p>各群の観測値の数を格納する、長さ<i>N_Groups</i>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="HUBER"></a>HUBER (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、Huberの共役勾配アルゴリズムを使います。STAHELキーワードとHUBERキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="IDX_COLS"></a>IDX_COLS (optional)</h3>
+            <p>分析に使う変数のインデックスを含む1次元配列。</p>
+            <h3 class="Keyword"><a name="IDX_VARS"></a>IDX_VARS (optional)</h3>
+            <p>特定の種類のデータが格納されている<i>x</i>の列番号を示す、3要素の配列。列の番号は0 ... N_ELEMENTS(IDX_COLS) – 1です。</p>
+            <ul>
+                <li>IDX_VARS(0)には、群の番号が格納されている<i>x</i>の列のインデックスが入ります。</li>
+                <li>IDX_VARS(1)とIDX_VARS(2)には、それぞれ度数と重みが格納されているxの列番号が入ります。度数の列がない場合は、IDX_VARS(1) = –1に設定します。重みの列がない場合は、IDX_VARS(2) = –1に設定します。重みは最も近い整数に丸めます。負の重みは使えません。</li>
+                <li>
+                    <p>デフォルト: IDX_COLS= 0, 1, ..., n_variables – 1、</p>
+                    <p>IDX_VARS(0) = n_variables、</p>
+                    <p>IDX_VARS(1) = −1、</p>
+                    <p>IDX_VARS(2) = −1</p>
+                </li>
+            </ul>
+            <h3 class="Keyword"><a name="INIT_EST_MEAN"></a>INIT_EST_MEAN (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、初期推定値として、平均ベクトルと共分散行列の通常の推定値を使います。INIT_EST_MEAN、INIT_EST_MEDIAN、MEAN_ESTキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="INIT_EST_MEDIAN"></a>INIT_EST_MEDIAN (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、中央値と四分位範囲に基づく初期推定値を使います。INIT_EST_MEAN、INIT_EST_MEDIAN、MEAN_ESTキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>反復回数の最大値。デフォルト: 30</p>
+            <h3 class="Keyword"><a name="MEAN_EST"></a>MEAN_EST (optional)</h3>
+            <p>平均の初期推定値を格納する、大きさ<i>N_Groups</i> x n_variablesの2次元配列。MEAN_ESTキーワードとCOV_ESTキーワードは、一緒に使う必要があります。INIT_EST_MEAN、INIT_EST_MEDIAN、MEAN_ESTキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="MEANS"></a>MEANS (optional)</h3>
+            <p>大きさ<i>N_Groups</i> x n_variablesの配列を格納する名前付き変数。MEANSの<i>i</i>番目の行には、群<i>i</i>の変数の平均が入ります。</p>
+            <h3 class="Keyword"><a name="MINIMAX_WEIGHTS"></a>MINIMAX_WEIGHTS (optional)</h3>
+            <p>重み関数のパラメータの値の1次元配列を格納する名前付き変数。詳しくは、このトピックの最初の説明を参照してください。</p>
+            <h3 class="Keyword"><a name="NMISSING"></a>NMISSING (optional)</h3>
+            <p>使う変数のいずれかに欠損値（NaN）を含むデータの行の数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="PERCENTAGE"></a>PERCENTAGE (optional)</h3>
+            <p>データに期待される粗大誤差の割合（パーセント）。Percentageキーワードは0.0から100.0の範囲でなければならず、データに期待される外れ値の割合を指定します。データに期待される粗大誤差の割合が分からない場合は、それより大きい値にしても推定値が大きく変わらないようなPercentageの値を選ぶのが妥当な方法です。デフォルト: Percentage = 5.0</p>
+            <h3 class="Keyword"><a name="STAHEL"></a>STAHEL (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、Stahelのアルゴリズムを使います。STAHELキーワードとHUBERキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="SUM_WEIGHTS"></a>SUM_WEIGHTS (optional)</h3>
+            <p>各群の重みと度数の積の和を格納する、長さ<i>N_Groups</i>の1次元配列を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="TOLERANCE"></a>TOLERANCE (optional)</h3>
+            <p>収束の判定基準。位置または共分散の推定値の変化の絶対値の最大値がToleranceより小さくなったとき、収束したとみなします。デフォルト: Tolerance = 10⁻⁴</p>
+            <h3 class="Keyword"><a name="U"></a>U (optional)</h3>
+            <p>ロバストな標本積和行列の下三角行列である下三角行列Uを格納する、大きさn_variables x n_variablesの配列を格納する名前付き変数。Uは、ロバストな標本共分散行列S（このトピックの最初の説明を参照）から、S = UᵀUとして計算します。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ROBUST_COV.html">https://www.nv5geospatialsoftware.com/docs/IMSL_ROBUST_COV.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_ROBUST_COV.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SIGNTEST | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SIGNTEST.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SIGNTEST.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_SIGNTEST</h1>
+            <p>IMSL_SIGNTEST関数は、符号検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SIGNTEST関数は、値<i>q</i>より下にある母集団の割合<i>p</i>についての仮説を検定します。ここで、<i>p</i>はキーワード<i>Percentage</i>に、<i>q</i>はキーワード<i>Percentile</i>に対応します。連続分布では、これは、<i>q</i>が<i>x</i>を得た母集団の100 <i>p</i>パーセント点であるという検定になります。検定を行うため、IMSL_SIGNTESTは、<i>q</i>より上にある値の数を<i>N_Pos_Dev</i>に集計します。次に、割合<i>p</i>と標本の大きさN_ELEMENTS (<i>x</i>)（欠損値と同順位について調整したもの）を使って、<i>q</i>より上にある値が<i>N_Pos_Dev</i>個以上になる二項確率を計算します。</p>
+            <p>通常の帰無仮説と対立仮説について、仮説検定は次のように行います。</p>
+            <ul>
+                <li><i>H</i><sub>0</sub>: <i>Pr</i>(<i>X </i> ≤ <i> q</i>) ≥ <i>p</i>（<i>p</i>分位点は<i>q</i>以上）<br><i>H</i><sub>1</sub>: <i>Pr</i>(<i>X</i> &lt; <i>q</i>) &lt; <i>p <br></i><i>probability</i>が有意水準以下の場合、<i>H</i><sub>0</sub>を棄却します。</li>
+                <li><i>H</i><sub>0</sub>: <i>Pr</i>(<i>X </i> ≤ <i> q</i>) ≤ <i>p</i>（<i>p</i>分位点は<i>q</i>以下）<br><i>H</i><sub>1</sub>: <i>Pr</i>(<i>X</i> &lt; <i>q</i>) &gt; <i>p</i> <br><i>probability</i>が1から有意水準を引いた値以上の場合、<i>H</i><sub>0 </sub>を棄却します。</li>
+                <li><i>H</i><sub>0</sub>: <i>Pr</i>(<i>X</i> = <i>q</i>) = <i>p </i>（<i>p</i>分位点は<i>q</i>）<br><i>H</i><sub>1</sub>: <i>Pr</i>((<i>X</i> &lt; <i>q</i>) &lt; <i>p </i>または<i>Pr</i>((<i>X</i> &lt; <i>q</i>) &gt; <i>p</i> <br><i>probability</i>が有意水準の半分以下、または1から有意水準の半分を引いた値以上の場合、<i>H</i><sub>0 </sub>を棄却します。</li>
+            </ul>
+            <p>仮定は次のとおりです。</p>
+            <ol>
+                <li value="1">X<sub>i</sub>はランダムな標本です。つまり、独立に同一の分布に従います。</li>
+                <li value="2">測定の尺度は少なくとも順序尺度です。つまり、観測値には、より小さい、より大きい、等しいという順序があります。</li>
+            </ol>
+            <p><i>p</i>と<i>q</i>の値を変えることで、符号検定はさまざまに使えます。例えば、<i>Y</i>と<i>Z</i>の中央値の差が0.0であるという対応のある標本の検定を行うには、対応する観測値<i>Y</i>と<i>Z</i>で、<i>p</i> = 0.5、<i>q</i> = 0.0、X<sub>i</sub> = Y<sub>i</sub> – Z<sub>i</sub>とします。差の中央値が<i>c</i>であることを検定するには、<i>q</i> = <i>c</i>とします。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、母集団の少なくとも50パーセントが負であるという仮説を検定します。0.18 &lt; 0.95なので、有意水準5パーセントで帰無仮説は棄却されません。</p>
+            <p class="Code">x =[92, 139, -6, 10, 81, -11, 45, -25, -4, $</p>
+            <p class="Code_Indented">22, 2, 41, 13, 8, 33, 45, -33, -45, -12]</p>
+            <p class="Code">PRINT, 'Probability = ', IMSL_SIGNTEST(x)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Probability =	0.179642</p>
+            <h3>例2</h3>
+            <p>この例では、母集団の少なくとも75パーセントが負であるという帰無仮説を検定します。0.923 &lt; 0.95なので、有意水準5パーセントで帰無仮説は棄却されます。</p>
+            <p class="Code">x =[92, 139, -6, 10, 81, -11, 45, -25, -4, $</p>
+            <p class="Code_Indented">22, 2, 41, 13, 8, 33, 45, -33, -45, -12]</p>
+            <p class="Code">probability = IMSL_SIGNTEST(x, Percentage = 0.75, $</p>
+            <p class="Code_Indented">Percentile = 0, N_Pos_Dev	= np, N_Zero_Dev = nz)</p>
+            <p class="Code">PM, probability, Title = 'Probability'</p>
+            <p class="Code">PM, np, Title = 'Number of Positive Deviations'</p>
+            <p class="Code">PM, nz, Title = 'Number of Ties'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Probability</p>
+            <p class="Code_Indented">0.922543</p>
+            <p class="Code">Number of Positive Deviations</p>
+            <p class="Code_Indented">12</p>
+            <p class="Code">Number of Ties</p>
+            <p class="Code_Indented">0</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_SIGNTEST(x [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#N_POS_DEV">N_POS_DEV</a>=<i>value</i>] [, <a href="#N_ZERO_DEV">N_ZERO_DEV</a>=<i>value</i>] [, <a href="#PERCENTAGE">PERCENTAGE</a>=<i>value</i>] [, <a href="#PERCENTILE">PERCENTILE</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>N_ELEMENTS(x) – N_Zero_Dev回の試行で、正の差がN_Pos_Dev個以上になる二項確率。この値をprobabilityと呼びます。オプションを選ばない場合、帰無仮説は中央値が0.0に等しいというものです。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">X</h3>
+            <p>入力データを格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="BETA"></a>BETA</h3>
+            <p>多変量正規密度について、推定した共分散行列が（平均ベクトルが与えられたとき）不偏な期待値を持つようにするのに使う定数を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="COV_EST"></a>COV_EST</h3>
+            <p>共分散行列の推定値を格納する、大きさn_variables x n_variablesの2次元配列。Mean_EstキーワードとCov_Estキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="N_POS_DEV"></a>N_POS_DEV (optional)</h3>
+            <p><i>j</i> = 1, 2, ..., N_ELEMENTS(x)についての、正の差<i>x</i>(<i>j</i> – 1) – Percentileの数。</p>
+            <h3 class="Keyword"><a name="N_ZERO_DEV"></a>N_ZERO_DEV (optional)</h3>
+            <p><i>j</i> = 1, 2, ..., N_ELEMENTS(x)についての、0の差（同順位）<i>x</i>(<i>j</i> – 1) – Percentileの数。</p>
+            <h3 class="Keyword"><a name="PERCENTAGE"></a>PERCENTAGE (optional)</h3>
+            <p>範囲(0,1)のスカラ値。Percentageキーワードは、母集団の100 x Percentageパーセント点を表します。デフォルト: 0.5</p>
+            <h3 class="Keyword"><a name="PERCENTILE"></a>PERCENTILE (optional)</h3>
+            <p>xを抽出した母集団の、仮説のパーセント点。デフォルト: Percentile = 0.0</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SIGNTEST.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SIGNTEST.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SIGNTEST.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

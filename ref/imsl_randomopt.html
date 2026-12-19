@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOMOPT | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOMOPT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMOPT.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_RANDOMOPT</h1>
+            <p>IMSL_RANDOMOPTプロシージャは、キーワードを使って、乱数のシードを設定または取得したり、IMSLの乱数生成器の形式を選んだりします。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_RANDOMOPTプロシージャは、乱数生成関数の特定の重要な要素をユーザが設定できるように設計されています。</p>
+            <p>一様擬似乱数の生成器は、乗算合同法または一般化フィードバックシフトレジスタを使います。生成器の選択は、GEN_OPTIONキーワードで決まります。生成器の形式の選択については、章の概要とIMSL_RANDOMの説明が参考になります。明示的に選択しない場合、生成器はシャッフルなしで乗数16807を使います。この形式の生成器は、以前から使われています（Lewis et al. 1969）。</p>
+            <p>SETキーワードは、IDL Advanced Math and Statsの乱数生成器で使うシードを初期化するのに使います。さまざまな生成器のオプションについて詳しくは、概要を参照してください。SETを0に設定してIMSL_RANDOMOPTを呼び出すと、シードを時計に依存する値で再初期化できます。</p>
+            <p>Setキーワードのよくある使い方は、Getキーワードと組み合わせてシミュレーションを再開することです。Getキーワードは、乱数生成器で使う現在の「シード」の値を取得します。</p>
+            <p>SUBSTREAM_SEEDキーワードを設定すると、IMSL_RANDOMOPTは別のシードを求めます。このシードは、シャッフルなしのIMSLの乗算合同生成器の1つがSUBSTREAM_SEEDから始めて100,000回生成を行ったとき、その列の次の数が、返されたシードで始まる列の最初の数になるようなものです。</p>
+            <p>SUBSTREAM_SEEDは、シャッフルなしの乗算合同生成器を使う場合にだけ機能することに注意してください。つまり、ルーチンIMSL_RANDOMOPTをまったく呼び出していないか、最後にGEN_OPTIONの値を1、3、5のいずれかにして呼び出している必要があります。</p>
+            <p>逆CDF法を使わない、非一様分布のIMSLの生成器の多くでは、SUBSTREAM_SEEDから始めて生成した列と、返されたシードから始めて生成した列との距離が、100,000より小さくなることがあります。これは、ほかの手法を使う非一様生成器では、出力する乱数1つあたりに複数の一様乱数が必要になることがあるためです。</p>
+            <p>既知の距離だけ離れた列を生成する2つのシードが必要になるのは、モンテカルロ実験のブロック化や、並列ストリームの実行のためです。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>この例では、GETキーワードとSETキーワードを使ってシミュレーションを再開するのに必要なステートメントを示します。生成された最後のシードの値で乱数の列を再開すると、乱数をすべて一度に生成するのと同じになることを示します。</p>
+            <p class="Code">seed = 123457</p>
+            <p class="Code">nrandom = 5</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = seed</p>
+            <p class="Code">; Set the seed using the keyword Set.</p>
+            <p class="Code">r1 = IMSL_RANDOM(nrandom)</p>
+            <p class="Code">PM, r1, Title = 'First Group of Random Numbers'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">First Group of Random Numbers</p>
+            <p class="Code">0.966220</p>
+            <p class="Code">0.260711</p>
+            <p class="Code">0.766262</p>
+            <p class="Code">0.569337</p>
+            <p class="Code">0.844829</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IMSL_RANDOMOPT, Get = seed</p>
+            <p class="Code">; Get the current value of the seed using the keyword Get.</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = seed</p>
+            <p class="Code">; Set the seed.</p>
+            <p class="Code">r2 = IMSL_RANDOM(nrandom)</p>
+            <p class="Code">PM, r2, Title = 'Second Group of Random Numbers'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Second Group of Random Numbers</p>
+            <p class="Code">0.0442665</p>
+            <p class="Code">0.987184</p>
+            <p class="Code">0.601350</p>
+            <p class="Code">0.896375</p>
+            <p class="Code">0.380854</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">IMSL_RANDOMOPT, Set = 123457</p>
+            <p class="Code">; Reset the seed to the original seed.</p>
+            <p class="Code">r3 = IMSL_RANDOM(2 * nrandom)</p>
+            <p class="Code">PM, r3, Title = 'Both Groups of Random Numbers'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">Both Groups of Random Numbers</p>
+            <p class="Code">0.966220</p>
+            <p class="Code">0.260711</p>
+            <p class="Code">0.766262</p>
+            <p class="Code">0.569337</p>
+            <p class="Code">0.844829</p>
+            <p class="Code">0.0442665</p>
+            <p class="Code">0.987184</p>
+            <p class="Code">0.601350</p>
+            <p class="Code">0.896375</p>
+            <p class="Code">0.380854</p>
+            <h3>例2</h3>
+            <p>この例では、IMSL_RANDOMOPTを使って、シャッフルなしの乗算合同生成器について、それぞれ200,000個ずつ離れた4つの別々のストリームのシードを求めます（生成器を選ぶためにIMSL_RANDOMOPTを呼び出していないので、乗数は16807です）。ストリームは200,000個ずつ離れているので、各シードには、SUBSTREAM_SEEDキーワードを指定したIMSL_RANDOMOPTの呼び出しが2回必要です。基になる生成器の周期は2,147,483,646なので、ストリームはどれも重なりません。</p>
+            <p class="Code">IMSL_RANDOMOPT, GEN_OPTION = 1</p>
+            <p class="Code">is1 = 123457;</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = itmp, SUBSTREAM_SEED = is1</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = is2, SUBSTREAM_SEED = itmp</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = itmp, SUBSTREAM_SEED = is2</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = is3, SUBSTREAM_SEED = itmp</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = itmp, SUBSTREAM_SEED = is3</p>
+            <p class="Code">IMSL_RANDOMOPT, GET = is4, SUBSTREAM_SEED = itmp</p>
+            <p class="Code">PRINT, is1, is2, is3, is4</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">123457 2016130173 85016329 979156171</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">IMSL_RANDOMOPT ([, <a href="#CURRENT_OPTION">CURRENT_OPTION</a>=<i>variable</i>] [, <a href="#GEN_OPTION">GEN_OPTION</a>=<i>value</i>] [, <a href="#GET_SEED">GET_SEED</a>=<i>variable</i>] [, <a href="#SET_SEED">SET_SEED</a>=<i>value</i>] [, <a href="#SUBSTREAM_SEED">SUBSTREAM_SEED</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>なし</p>
+            <h2 class="API">引数</h2>
+            <p>IMSL_RANDOMOPTプロシージャには、位置指定の入力パラメータはありません。</p>
+            <p>特定の動作を行うには、キーワードが必要です。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="CURRENT_OPTION"></a>CURRENT_OPTION (optional)</h3>
+            <p>現在の乱数生成器のオプションの値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="GEN_OPTION"></a>GEN_OPTION (optional)</h3>
+            <p>生成器を示す値。乱数生成器は、法2³¹ – 1の乗算合同生成器です。GEN_OPTIONキーワードは、乗数と、シャッフルを行うかどうかを選ぶのに使います。</p>
+            <ul>
+                <li>1: 乗数16807を使用（デフォルト）</li>
+                <li>2: 乗数16807をシャッフルありで使用</li>
+                <li>3: 乗数397204094を使用</li>
+                <li>4: 乗数397204094をシャッフルありで使用</li>
+                <li>5: 乗数950706376を使用</li>
+                <li>6: 乗数950706376をシャッフルありで使用</li>
+                <li>7: 漸化式Xt = Xt-1563 ⊕ Xt-96のGFSRを使用</li>
+            </ul>
+            <h3 class="Keyword"><a name="GET_SEED"></a>GET_SEED (optional)</h3>
+            <p>現在の乱数のシードの値を格納する名前付き変数。</p>
+            <h3 class="Keyword"><a name="SET_SEED"></a>SET_SEED (optional)</h3>
+            <p>乱数生成器のシード。シードは範囲(0, 2147483646)になければなりません。シードが0の場合は、システムクロックを使って値を計算します。そのため、IDL Advanced Math and Statsの乱数生成器を使うプログラムの結果は、実行する時刻によって異なります。</p>
+            <h3 class="Keyword"><a name="SUBSTREAM_SEED"></a>SUBSTREAM_SEED (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、シャッフルを行わない合同生成器について、100,000個先から始まる乱数を生成するシードを、Getキーワードに返します。SUBSTREAM_SEEDキーワードを設定する場合は、GETキーワードが必要です。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_random.html">IMSL_RANDOM</a>, <a href="randomnumbergeneration.html">Overview of Random Number Generation</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMOPT.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMOPT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMOPT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

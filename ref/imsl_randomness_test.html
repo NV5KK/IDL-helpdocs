@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_RANDOMNESS_TEST | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_RANDOMNESS_TEST.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMNESS_TEST.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1 class="Routine">IMSL_RANDOMNESS_TEST</h1>
+            <p>IMSL_RANDOMNESS_TEST関数は、ランダム性の検定を行います。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <h3>上昇連の検定</h3>
+            <p>IMSL_RANDOMNESS_TEST関数は、ランダム性についての4種類の検定のいずれかを行います。入力キーワードRuns_Countsは、上昇連の検定の統計量を計算します。連の検定は、乱数の列の周期的な傾向を検定するのに使います。下降連の検定を行いたい場合は、まず各観測値に–1を掛けて符号を変え、変更した観測値のベクトルでRuns_Countsを使ってください。</p>
+            <p>Runs_Countsは、まず目的の各長さの上昇連（増加する列）の数を数えます。i = 1, ..., r – 1（<i>r</i> = <i>N_Run</i>）について、RUNS_COUNTS(<i>i</i>)には長さiの連の数が入ります。RUNS_COUNTS(<i>N_Run</i>)には、長さが<i>N_Run</i>以上の連の数が入ります。連の数え方の例として、列(1, 2, 3, 1)には、長さ3の上昇連が1つと、長さ1の上昇連が1つ含まれます。</p>
+            <p>各長さの上昇連の数を数えたあと、RUNS_COUNTSは、Knuth (1981, pages 65–67)で示されている方法に従って、数の期待値と共分散を計算します。<i>R</i>を、各長さの連の数を格納する長さ<i>N_Run</i>のベクトルとし、Rの<i>i</i>番目の要素riには長さiの連の数が入るものとします。ΣRを、ランダム性の帰無仮説のもとでのRの共分散行列、µRを、この帰無仮説のもとでのRの期待値のベクトルとすると、自由度<i>N_Run</i>の近似的なカイ2乗統計量は次の式で与えられます。</p>
+            <p>
+                <img src="../img/117c9002eb29f897.jpg" alt="">
+            </p>
+            <p>一般に、µRの各要素の値が大きいほど、カイ2乗近似は良くなります。</p>
+            <h3>組の検定</h3>
+            <p>Pairs_Countsは、一様(0,1)の擬似乱数と仮定した列について、組の検定（Goodの系列検定）を計算します。検定は次のように行います。連続する組(X(i), X(i + Pairs_Lag))を、k x kの行列（<i>k</i> = <i>N_Run</i>）に集計します。この集計では、行列の要素(<i>j, m</i>)を増やします。ここで、</p>
+            <p>
+                <img src="../img/39a6d9b321ba5653.jpg" alt="">
+            </p>
+            <p>ここで、l = Pairs_Lagで、この記法はガウス記号を表します。Yは、Y以下の最大の整数です（Yは実数）。l = 1の場合は、i = 1, 3, 5, ..., n – 1です。l &gt; 1の場合は、i = 1, 2, 3, ..., n – lです。ここで、nは、現在のPairs_Countsの使用で入力した擬似乱数の総数（つまり、n = N_ELEMENTS(x)）です。</p>
+            <p>Pairs_Countsの集計行列が与えられると、カイ2乗は次のように計算します。</p>
+            <p>
+                <img src="../img/bddf6e421874f9cd.jpg" alt="">
+            </p>
+            <p>ここで、e = Σoij/k²、oijはセル(i, j)の観測度数（oij = Pairs_Counts (i, j)）です。末尾の観測値の組の統計量はどの呼び出しでも集計されないので、Pairs_CountsはN_ELEMENTS(x)をできるだけ大きくして使ってください。Pairs_Lag &lt; 20かつN_ELEMENTS(x) = 2000の場合、検出力はほとんど失われません。</p>
+            <h3>d<sup>2</sup>検定</h3>
+            <p>DSQUARE_COUNTSは、一様(0, 1)の擬似乱数と仮定した値の連続する4つ組について、d²検定を計算します。d²検定は次のように行います。X1、X2、X3、X4を4つの一様擬似乱数とし、次を考えます。</p>
+            <p>D2 = (X3 – X1)2 + (X4 – X2)2</p>
+            <p>D²の確率分布は次の式で与えられます。</p>
+            <p>
+                <img src="../img/0e6e0741bf1989c2.jpg" alt="">
+            </p>
+            <p>これはD² ≤1の場合です。ここで、πは円周率の値です。D² &gt; 1の場合、この確率は次の式で与えられます。</p>
+            <p>
+                <img src="../img/c2dddad15b11ab37.jpg" alt="">
+            </p>
+            <p>この分布の導出については、Gruenberger and Mark (1951)を参照してください。</p>
+            <p>&nbsp;</p>
+            <p>xに入力した連続する4つの一様擬似乱数の組ごとに、d²と、d²の累積確率（Pr(D² ≤ d²)）を計算します。得られた確率を、<i>k</i> = <i>N_Run</i>個の等間隔の区間のいずれかに集計します。</p>
+            <p>nを、入力した4つの乱数の組の数（n = 観測値の総数/4）とします。入力した数が一様(0, 1)乱数であるという帰無仮説のもとで、DSQUARE_COUNTSの各要素の期待値はe = n/kです。近似的なカイ2乗統計量は、次のように計算します。</p>
+            <p>
+                <img src="../img/d8bfb139cdb83b60.jpg" alt="">
+            </p>
+            <p>ここで、oi = DSQUARE_COUNTS(<i>i</i>)は観測度数です。したがって、χ²の自由度はk – 1で、χ²が大きすぎる場合は、一様(0, 1)の擬似乱数であるという帰無仮説が棄却されます。nが大きくなるほど、カイ2乗近似は良くなります。e &gt; 5であれば良いカイ2乗近似が得られる、というのが有用な目安です。</p>
+            <h3>3つ組の検定</h3>
+            <p>DCUBE_COUNTSは、一様(0, 1)の擬似乱数と仮定した列について、3つ組の検定を計算します。3つ組の検定は次のように計算します。連続する3つの値X1、X2、X3の各組を、m³個の同じ大きさの</p>
+            <p>立方体のいずれかに集計します。ここで、<i>m</i> = <i>N_Run</i>です。i = [mX1] + 1、j = [mX2] + 1、k = [mX3] + 1とします。</p>
+            <p>3つ組(X1, X2, X3)について、DCUBE_COUNTS(<i>i, j, k</i>)を増やします。</p>
+            <p>一様(0, 1)の擬似乱数であるという帰無仮説のもとで、m³個のセルは等確率で、それぞれの期待値はe = n/m³です。ここで、nは集計した3つ組の数です。近似的なカイ2乗統計量は、次のように計算します。</p>
+            <p>
+                <img src="../img/3452fbc938453e2c.jpg" alt="">
+            </p>
+            <p>ここで、<i>o</i><sub>ijk</sub> = DCUBE_COUNTS(<i>i, j, k</i>)です。</p>
+            <p>計算したカイ2乗の自由度はm³– 1で、χ²が大きすぎる場合は、一様(0, 1)の擬似乱数であるという帰無仮説が棄却されます。</p>
+            <h2 class="API">例</h2>
+            <h3>例1</h3>
+            <p>次の例では、10⁴個の一様擬似乱数について連の検定を使う方法を示します。この例では、RUNS_COUNTSを使うたびに2000個の乱数を生成します。より大きいカイ2乗統計量の確率は0.1872なので、ランダム性の帰無仮説の棄却を支持する強い証拠はありません。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, n_run, num, rc, re, cov, chisq, df, p</p>
+            <p class="Code_Indented">PRINT, '&nbsp;&nbsp;runs_count' </p>
+            <p class="Code_Indented">PRINT, num + 1, FORMAT = '(6I5)' </p>
+            <p class="Code_Indented">PRINT, rc, FORMAT = '(6I5)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, '&nbsp;&nbsp;&nbsp;&nbsp;runs_expect' </p>
+            <p class="Code_Indented">PRINT, num + 1, FORMAT = '(6I7)' </p>
+            <p class="Code_Indented">PRINT, re, FORMAT = '(6F7.1)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, '&nbsp;&nbsp;&nbsp;&nbsp;covariances' </p>
+            <p class="Code_Indented">PRINT, num + 1, FORMAT = '(7X, 6I8)'</p>
+            <p class="Code_Indented">FOR i	=	0, n_run - 1 DO $</p>
+            <p class="Code_Indented">PRINT, num(i) + 1, cov(i, *), FORMAT = '(I8, 6F8.1)' PRINT</p>
+            <p class="Code_Indented">PRINT, 'chisq	=', chisq PRINT, 'df	=', df PRINT, 'pvalue =', p</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nran	=	10000 n_run	 =		6</p>
+            <p class="Code">num	=	INDGEN(n_run)</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(nran, /Uniform)</p>
+            <p class="Code">p	=	IMSL_RANDOMNESS_TEST(x, n_run, Runs_Counts = rc, $</p>
+            <p class="Code_Indented">Covariances = cov, Chisq = chisq, Df = df, Runs_Expect = re)</p>
+            <p class="Code">print_results, n_run, num, rc,re,cov,chisq, df, p</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/11f36dc8e595bf66.png" alt="">
+            </p>
+            <h3>例2</h3>
+            <p>次の例では、大きさ10⁴のランダムな標本を使い、Pairs_Lagが1の場合の、Pairs_Countsの統計量の計算を示します。結果は有意ではありません。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, n_run, num, pc, expect, chisq, df, p</p>
+            <p class="Code_Indented">PRINT, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pairs_count'</p>
+            <p class="Code_Indented">PRINT, num + 1, FORMAT = '(5X, 10I5)'</p>
+            <p class="Code_Indented">FOR i	=	0, n_run - 1 DO $</p>
+            <p class="Code_Indented2">PRINT, num(i) + 1, pc(i, *), FORMAT = '(I5, 10I5)' PRINT</p>
+            <p class="Code_Indented">PRINT, 'expect	=', expect</p>
+            <p class="Code_Indented">PRINT, 'chisq	=', chisq</p>
+            <p class="Code_Indented">PRINT, 'df	=', df</p>
+            <p class="Code_Indented">PRINT, 'pvalue	=', p</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nran	=	10000 n_run	 =		10</p>
+            <p class="Code">num	=	INDGEN(n_run)</p>
+            <p class="Code">lag	=	5</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123467</p>
+            <p class="Code">x	=	IMSL_RANDOM(nran, /Uniform)</p>
+            <p class="Code">p	=	IMSL_RANDOMNESS_TEST(x, n_run, Pairs_Counts = pc, $</p>
+            <p class="Code_Indented">Pairs_Lag = lag, Chisq = chisq, $</p>
+            <p class="Code_Indented">Df = df, Expect = expect)</p>
+            <p class="Code">print_results, n_run, num, pc, expect, chisq, df, p</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/97de0280646aef40.png" alt="">
+            </p>
+            <h3>例3</h3>
+            <p>次の例では、ルーチンIMSL_RANDOMを使って生成した2000個の観測値を、1回の呼び出しでDSQUARE_COUNTSに入力します。この例では、一様分布の帰無仮説は棄却されません。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, n_run, num, dc, expect, chisq, df, p</p>
+            <p class="Code_Indented">PRINT, '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dsquare_counts'</p>
+            <p class="Code_Indented">PRINT, num + 1, FORMAT = '(6I5)'</p>
+            <p class="Code_Indented">PRINT, dc, FORMAT = '(6I5)'</p>
+            <p class="Code_Indented">PRINT</p>
+            <p class="Code_Indented">PRINT, 'expect	=', expect</p>
+            <p class="Code_Indented">PRINT, 'chisq	=', chisq</p>
+            <p class="Code_Indented">PRINT, 'df	=', df</p>
+            <p class="Code_Indented">PRINT, 'pvalue	=', p</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nran	=	2000 n_run	 =		6</p>
+            <p class="Code">num	=	INDGEN(n_run) IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(nran, /Uniform)</p>
+            <p class="Code">p	=	IMSL_RANDOMNESS_TEST(x, n_run, Chisq = chisq, Df = df, $</p>
+            <p class="Code_Indented">Expect = expect, Dsquare_Counts = dc)</p>
+            <p class="Code">print_results, n_run, num, dc, expect, chisq, df, p</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/20788374824c1472.png" alt="">
+            </p>
+            <h3>例4</h3>
+            <p>次の例では、ルーチンIMSL_RANDOMで生成した2001個の乱数をDCUBE_COUNTSに入力し、27個の同じ大きさの立方体に集計します。この例では、帰無仮説は棄却されません。</p>
+            <p class="Code">.RUN</p>
+            <p class="Code">PRO print_results, n_run, num, dc, expect, chisq, df, p</p>
+            <p class="Code_Indented">FOR j	=	0, n_run - 1 DO BEGIN</p>
+            <p class="Code_Indented2">PRINT, ' dcube_counts'</p>
+            <p class="Code_Indented2">PRINT, num + 1, FORMAT = '(5X, 3I5)'</p>
+            <p class="Code_Indented">FOR i	=	0, n_run - 1 DO $</p>
+            <p class="Code_Indented2">PRINT, num(i) + 1, dc(j, i, *), FORMAT = '(I5, 3I5)'</p>
+            <p class="Code_Indented3">PRINT</p>
+            <p class="Code_Indented">ENDFOR</p>
+            <p class="Code_Indented">PRINT, 'expect =', expect PRINT, 'chisq	=', chisq PRINT, 'df	=', df PRINT, 'pvalue =', p</p>
+            <p class="Code">END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">nran	=	2001 n_run	 =		3</p>
+            <p class="Code">num	=	INDGEN(n_run)</p>
+            <p class="Code">IMSL_RANDOMOPT, set	=	123457</p>
+            <p class="Code">x	=	IMSL_RANDOM(nran, /Uniform)</p>
+            <p class="Code">p	=	IMSL_RANDOMNESS_TEST(x, n_run, Chisq = chisq, Df = df, $</p>
+            <p class="Code_Indented">Expect = expect, Dcube_Counts = dc)</p>
+            <p class="Code">print_results, n_run, num, dc, expect, chisq, df, p</p>
+            <p>結果:</p>
+            <p>
+                <img src="../img/40ae734e744dfc8a.png" alt="">
+            </p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax"><i>Result</i> = IMSL_RANDOMNESS_TEST(<i>X, N_Run</i> [, <a href="#COVARIANCES">COVARIANCES</a>=<i>variable</i>] [, <a href="#DCUBE_COUNTS">DCUBE_COUNTS</a>=<i>variable</i>] [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#DSQUARE_COUNTS">DSQUARE_COUNTS</a>=<i>variable</i>] [, <a href="#EXPECT">EXPECT</a>=<i>variable</i>] [, <a href="#PAIRS_COUNTS">PAIRS_COUNTS</a>=<i>variable</i>] [, <a href="#PAIRS_LAG">PAIRS_LAG</a>=<i>value</i>] [, <a href="#RUNS_COUNTS">RUNS_COUNTS</a>=<i>variable</i>] [, <a href="#RUNS_EXPECT">RUNS_EXPECT</a>=<i>variable</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>一様分布の帰無仮説を検定する、より大きいカイ2乗統計量の確率。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">N_Run</h3>
+            <p>集計する最長の連の長さ。PAIRS_COUNTS、DSQUARE_COUNTS、DCUBE_COUNTSキーワードの場合、<i>N_Run</i>は、統計量を集計する等確率のセルの数を表します。</p>
+            <h3 class="Argument">X</h3>
+            <p>データを格納する1次元配列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="COVARIANCES"></a>COVARIANCES (optional)</h3>
+            <p>数の分散と共分散を格納する、大きさN_ELEMENTS(<i>x</i>) x N_ELEMENTS(<i>x</i>)の配列を格納する名前付き変数。RUNS_COUNTSキーワードとCOVARIANCESキーワードは、一緒に使う必要があります。</p>
+            <p>行う検定を指定するには、次のいずれかのオプションを使います。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>行う検定</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RUNS_COUNTSとCOVARIANCES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>連の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PAIRS_COUNTSとPAIRS_LAG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>組の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DSQUARE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d<sup>2</sup>検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DCUBE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>3つ組の検定</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="DCUBE_COUNTS"></a>DCUBE_COUNTS (optional)</h3>
+            <p>3つ組の検定の集計結果を格納する、大きさ<i>N_Run</i> x <i>N_Run</i> x <i>N_Run</i>の配列を格納する名前付き変数。RUNS_COUNTS、PAIRS_COUNTS、DSQUARE_COUNTS、DCUBE_COUNTSキーワードは一緒に使えません。</p>
+            <p><i>Chisq</i>: 一様分布の帰無仮説を検定するカイ2乗統計量を格納する名前付き変数。</p>
+            <p><i>Df</i>: カイ2乗の自由度を格納する名前付き変数。</p>
+            <p>行う検定を指定するには、次のいずれかのオプションを使います。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>行う検定</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RUNS_COUNTSとCOVARIANCES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>連の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PAIRS_COUNTSとPAIRS_LAG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>組の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DSQUARE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d<sup>2</sup>検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DCUBE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>3つ組の検定</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="DSQUARE_COUNTS"></a>DSQUARE_COUNTS (optional)</h3>
+            <p>d<sup>2</sup>検定の集計結果を格納する、長さ<i>N_Run</i>の配列を格納する名前付き変数。DSQUARE_COUNTS、RUNS_COUNTS、PAIRS_COUNTS、DCUBE_COUNTSキーワードは一緒に使えません。</p>
+            <p>行う検定を指定するには、次のいずれかのオプションを使います。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>行う検定</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RUNS_COUNTSとCOVARIANCES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>連の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PAIRS_COUNTSとPAIRS_LAG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>組の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DSQUARE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d<sup>2</sup>検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DCUBE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>3つ組の検定</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="EXPECT"></a>EXPECT (optional)</h3>
+            <p>各セルの度数の期待値を格納する名前付き変数。このキーワードは、PAIRS_COUNTS、DSQUARE_COUNTS、DCUBE_COUNTSキーワードのいずれかを使った場合にだけオプションです。RUNS_COUNTSキーワードとEXPECTキーワードは一緒に使えません。</p>
+            <h3 class="Keyword"><a name="PAIRS_COUNTS"></a>PAIRS_COUNTS (optional)</h3>
+            <p>各セルの組の数を格納する、大きさ<i>N_Run</i> x <i>N_Run</i>の配列を格納する名前付き変数。組の統計量の計算に使うラグは、PAIRS_LAGに格納します。<i>i</i> = 0, ..., <i>N</i> – PAIRS_LAG – 1について、組(X(<i>i</i>), X(<i>i</i> + PAIRS_LAG))を集計します。ここで、<i>N</i>は標本の総数です。RUNS_COUNTS、PAIRS_COUNTS、DSQUARE_COUNTS、DCUBE_COUNTSキーワードは一緒に使えません。</p>
+            <p>行う検定を指定するには、次のいずれかのオプションを使います。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>行う検定</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RUNS_COUNTSとCOVARIANCES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>連の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PAIRS_COUNTSとPAIRS_LAG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>組の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DSQUARE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d<sup>2</sup>検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DCUBE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>3つ組の検定</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="PAIRS_LAG"></a>PAIRS_LAG (optional)</h3>
+            <p>組の統計量の計算に使うラグ。PAIRS_LAGキーワードとPAIRS_COUNTSキーワードは、一緒に使う必要があります。</p>
+            <h3 class="Keyword"><a name="RUNS_COUNTS"></a>RUNS_COUNTS (optional)</h3>
+            <p>各長さの上昇連の数を格納する、大きさN_ELEMENTS(<i>x</i>)の配列を格納する名前付き変数。連の検定は、数と共分散を返すデフォルトの検定です。RUNS_COUNTSキーワードを使う必要があり、RUNS_COUNTSとCOVARIANCESは一緒に使う必要があります。RUNS_COUNTS、PAIRS_COUNTS、DSQUARE_COUNTS、DCUBE_COUNTSキーワードは一緒に使えません。</p>
+            <p>行う検定を指定するには、次のいずれかのオプションを使います。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: top;" class="TableStyle_Description TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>キーワード</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>行う検定</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>RUNS_COUNTSとCOVARIANCES</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>連の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>PAIRS_COUNTSとPAIRS_LAG</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>組の検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>DSQUARE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>d<sup>2</sup>検定</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>DCUBE_COUNTS</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>3つ組の検定</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3 class="Keyword"><a name="RUNS_EXPECT"></a>RUNS_EXPECT (optional)</h3>
+            <p>各長さの連の数の期待値を格納する、長さ<i>N_Run</i>の配列を格納する名前付き変数。RUNS_COUNTSを使う場合、このキーワードはオプションです。</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_random.html">IMSL_RANDOM</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMNESS_TEST.html">https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMNESS_TEST.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_RANDOMNESS_TEST.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

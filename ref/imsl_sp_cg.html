@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSL_SP_CG | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../assets/site.css">
+<script>window.PAGE = {"path":"Reference Material/I/IMSL_Routines/IMSL_SP_CG.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IMSL_SP_CG.html"};</script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IMSL_SP_CG</h1>
+            <p>IMSL_SP_CG関数は、</p>
+            <p>共役勾配法を使って、実数の対称定値の連立1次方程式を解きます。キーワードを使って、前処理を指定できます。</p>
+            <p class="HighlightText">このルーチンには、IDL Advanced Math and Statsのライセンスが必要です。詳しくは、営業担当者またはテクニカルサポートにお問い合わせください。</p>
+            <p>IMSL_SP_CG関数は、オプションの前処理付きの共役勾配法を使って、対称定値の連立1次方程式<i>Ax = b</i>を解きます。この手法は、Golub and Van Loan (1983, chapter 10)とHageman and Young (1981, chapter 7)で詳しく説明されています。</p>
+            <p>前処理行列<i>M</i>は、<i>A</i>を近似し、かつ連立1次方程式<i>Mz = r</i>を簡単に解ける行列です。これらの2つの性質は相反するもので、両者の釣り合いをとることは現在も盛んに研究されています。IMSL_SP_CGのデフォルトの使い方では、<i>M = I</i>です。JACOBIキーワードを選ぶと、<i>M</i>を<i>A</i>の対角に設定します。</p>
+            <p>必要な反復回数は、行列と誤差の許容値によって異なります。おおよその目安は次のとおりです。</p>
+            <p>&nbsp;</p>
+            <p><i>Itmax</i> = √<i>n</i></p>
+            <p>ただし、</p>
+            <p><i>n</i> &gt;&gt; 1</p>
+            <p>詳しくは、学術的な参考文献を参照してください。</p>
+            <p><i>M</i>を前処理行列、<i>b</i>、<i>p</i>、<i>r</i>、<i>x</i>、<i>z</i>をベクトル、<i>t</i>を目的の相対誤差とします。このとき、使うアルゴリズムは次のとおりです。</p>
+            <p>
+                <img src="../img/ecff8bf82b71cee4.png" alt="">
+            </p>
+            <p>
+                <img src="../img/4940e9e642cd2bf0.png" alt="">
+            </p>
+            <h2 class="API">例</h2>
+            <p>この例では、連立1次方程式の解を求めます。係数行列は、完全な行列として格納します。</p>
+            <p class="Code">FUNCTION Amultp, p</p>
+            <p class="Code">; Since A is in dense form, we use the # operator to perform the</p>
+            <p class="Code">; matrix-vector product. The common block us used to hold A.</p>
+            <p class="Code_Indented">COMMON Cg_comm1, a</p>
+            <p class="Code_Indented">RETURN, a#p</p>
+            <p class="Code">END</p>
+            <p class="Code">Pro CG_EX1</p>
+            <p class="Code_Indented">COMMON Cg_comm1, a</p>
+            <p class="Code_Indented">a = TRANSPOSE([[ 1, -3, 2], [-3, 10, -5], [ 2, -5, 6]])</p>
+            <p class="Code_Indented">b = [27, -78, 64]</p>
+            <p class="Code_Indented">x = IMSL_SP_CG('amultp', b)</p>
+            <p class="Code_Indented">; Use IMSL_SP_CG to compute the solution, then output</p>
+            <p class="Code_Indented">; the result.</p>
+            <p class="Code_Indented">PM, x, title = 'Solution to Ax = b'</p>
+            <p class="Code">END</p>
+            <p class="Code">; Output of this procedure:</p>
+            <p class="Code">Solution to Ax = b</p>
+            <p class="Code_Indented">1.0000000</p>
+            <p class="Code_Indented">-4.0000000</p>
+            <p class="Code_Indented">7.0000000</p>
+            <h2 class="API">構文</h2>
+            <p class="Syntax">Result = IMSL_SP_CG(<i>Amultp</i>, <i>B</i> [, /<a href="#DOUBLE">DOUBLE</a>] [, <a href="#ITMAX">ITMAX</a>=<i>value</i>] [, <a href="#JACOBI">JACOBI</a>=<i>vector</i>] [, <a href="#PRECOND">PRECOND</a>=<i>value</i>] [, <a href="#REL_ERR">REL_ERR</a>=<i>value</i>])</p>
+            <h2 class="API">戻り値</h2>
+            <p>線形方程式系<i>Ax = b</i>の解を格納する1次元配列。</p>
+            <h2 class="API">引数</h2>
+            <h3 class="Argument">Amultp</h3>
+            <p><i>z = Ap</i>を計算する、ユーザが指定する関数を表すスカラの文字列。この関数は引数<i>p</i>を受け取り、ベクトル<i>Ap</i>を返します。</p>
+            <h3 class="Argument">B</h3>
+            <p>右辺を含む1次元行列。</p>
+            <h2 class="API">キーワード</h2>
+            <h3 class="Keyword"><a name="DOUBLE"></a>DOUBLE (optional)</h3>
+            <p>このキーワードが存在して0以外の場合、倍精度が使われます。</p>
+            <h3 class="Keyword"><a name="ITMAX"></a>ITMAX (optional)</h3>
+            <p>最初は、許容するGMRESの反復回数の最大値に設定します。終了時には、使った反復回数が返されます。デフォルト: 1000</p>
+            <h3 class="Keyword"><a name="JACOBI"></a>JACOBI (optional)</h3>
+            <p>これが存在する場合、ヤコビ前処理、つまり<i>M</i> = diag(<i>A</i>)を使います。指定するベクトルJacobiは、JACOBI(<i>i</i>) = A<sub style="font-style: italic;">i,i</sub>となるように設定してください。</p>
+            <h3 class="Keyword"><a name="PRECOND"></a>PRECOND (optional)</h3>
+            <p><i>z =M</i><sup style="font-style: italic;">–1</sup><i>r</i>を設定する、ユーザが指定する関数を表すスカラの文字列。ここで、<i>M</i>は前処理行列です。</p>
+            <h3 class="Keyword"><a name="REL_ERR"></a>REL_ERR (optional)</h3>
+            <p>最初は、目的の相対誤差に設定します。終了時には、計算した相対誤差が返されます。デフォルト: SQRT(machine precision)（マシン精度の平方根）</p>
+            <h2 class="API">バージョン履歴</h2>
+            <table style="caption-side: top;" cellspacing="0" class="TableStyle_VersionTable TableStyle-VersionTable">
+                <colgroup><col style="width: 40px;" class="TableStyle-VersionTable-Column-Column1">
+                <col class="TableStyle-VersionTable-Column-Column1">
+                </colgroup><tbody>
+                    <tr class="TableStyle-VersionTable-Body-Body1">
+                        <td class="TableStyle-VersionTable-BodyB-Column1-Body1">
+                            <p>6.4</p>
+                        </td>
+                        <td class="TableStyle-VersionTable-BodyA-Column1-Body1">
+                            <p>導入</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API">関連項目</h2>
+            <p><a href="imsl_sp_bdpdfac.html">IMSL_SP_BDPDFAC</a>, <a href="imsl_sp_bdpdsol.html">IMSL_SP_BDPDSOL</a>, <a href="imsl_sp_bdsol.html">IMSL_SP_BDSOL</a>, <a href="imsl_sp_gmres.html">IMSL_SP_GMRES</a>, <a href="imsl_lufac.html">IMSL_SP_LUFAC</a>, <a href="imsl_sp_lusol.html">IMSL_SP_LUSOL</a>, <a href="imsl_sp_mvmul.html">IMSL_SP_MVMUL</a>, <a href="imsl_sp_pdfac.html">IMSL_SP_PDFAC</a>, <a href="imsl_sp_pdsol.html">IMSL_SP_PDSOL</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_CG.html">https://www.nv5geospatialsoftware.com/docs/IMSL_SP_CG.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IMSL_SP_CG.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

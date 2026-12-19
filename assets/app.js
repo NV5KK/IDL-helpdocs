@@ -45,6 +45,7 @@
           label.textContent = title;
           if (pub === 0) { label.className = 'untranslated'; label.title = '未翻訳（翻訳作業中）'; }
           if (pub === 2) { label.className = 'external'; label.title = '翻訳の対象外です。英語版の原文を開きます'; }
+          if (pub === 3) { label.className = 'external'; label.title = '原典に本文がないページです。英語版の原文を開きます'; }
           if (label.href === here) { label.classList.add('current'); label.setAttribute('aria-current', 'page'); }
         } else {
           label = document.createElement('span');
@@ -111,7 +112,11 @@
         $('nf-message').textContent = 'お探しのページは存在しないか、移動した可能性があります。';
         return;
       }
-      if (e[3]) {
+      if (e[3] === 2) {
+        document.title = `${e[0]}（本文なし） | IDL 日本語ヘルプ`;
+        $('nf-title').textContent = `「${e[0]}」は原典に本文がありません`;
+        $('nf-message').textContent = 'このページは、英語版の原典でも本文が空のため、日本語版はありません。英語版の原文をご覧ください。';
+      } else if (e[3]) {
         document.title = `${e[0]}（翻訳対象外） | IDL 日本語ヘルプ`;
         $('nf-title').textContent = `「${e[0]}」は翻訳の対象外です`;
         $('nf-message').textContent = 'このページ（ライセンス文や過去のリリースノートなど）は翻訳の対象外です。英語版の原文をご覧ください。';

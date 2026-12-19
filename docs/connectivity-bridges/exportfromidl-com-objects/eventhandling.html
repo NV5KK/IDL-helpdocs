@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMのイベント処理 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - COM Objects/EventHandling.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/EventHandling.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Event_Handling"></a>COMのイベント処理</h1>
+            <p>クライアントは、アドバイズと呼ばれる処理を通じて、ラッパのインスタンスのイベントをサブスクライブします。ラッパオブジェクトは、イベントのメソッドを含む発信ソースインターフェイス（イベントインターフェイス）を定義し、クライアントがそのインターフェイスを実装します。アドバイズの際、クライアントは自身のイベントインターフェイスへの参照をラッパに渡します。ラッパの中でイベントが発生すると、ラッパはクライアントのイベントインターフェイスの適切なイベントメソッドを呼び出して、クライアントにイベントを送ります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ActiveXコントロールは廃止されています。</p>
+            <p>ActiveXコントロールは、従来どおり、発信ソースインターフェイスを通じてイベントを送ります。エクスポートブリッジのActiveXラッパコントロールは、以下で説明するように、発信ソースインターフェイス_DIDLWrapperEventsを定義します。イベントを受け取りたいクライアントは、ラッパオブジェクトのIConnectionPoint::Advise()メソッドを呼び出して、イベントをサブスクライブする必要があります。アドバイズした後、クライアントはIConnectionPoint::Unadvise()を呼び出してイベントのサブスクライブを解除します。</p>
+            <p class="Code">HRESULT Advise	([in] IUnknown* pUnk, [out,retval] DWORD* pdwCookie);</p>
+            <p class="Code">HRESULT Unadvise	([in] DWORD dwCookie);</p>
+            <p>クライアントは_DIDLWrapperEventsインターフェイスを実装し、その_DIDLWrapperEventsインターフェイスの参照を指定してラッパオブジェクトのAdvise()メソッドを呼び出し、その接続のクッキーを受け取ります。接続を切断するときは、クライアントは接続のクッキーを指定してUnadvise()を呼び出します。</p>
+            <p>従来の意味では、イベントを送るのはActiveXコントロールだけで、そのイベントは通常UIのイベントです。しかし、エクスポートブリッジのCOMラッパオブジェクトを使うクライアントも、IDLの出力や通知を必要とする場合があります。そこで、イベントを送るという概念をCOMオブジェクトにも適用しています。COMラッパオブジェクトのクライアントは、ActiveXラッパコントロールのイベントにアドバイズするのと同じ方法で、同じ発信ソースインターフェイスにアドバイズしてイベントを受け取れます。</p>
+            <h2><a name="Mouse_and_Keyboard_Events_in_COM_Export_Objects"></a>COMエクスポートオブジェクトでのマウスとキーボードのイベント</h2>
+            <p>ActiveXラッパオブジェクトが生成したUIのイベントは、IDLよりも先にクライアントが受け取ります。クライアントは、そのイベントを「消費」して、IDLにイベントが届かないようにすることもできます。各UIイベントにはForwardToIdlパラメータがあり、最初はTRUE（1）に設定されています。クライアントのコードのイベントハンドラがこの値をFALSE（0）にクリアすると、ラッパはイベントをIDLに転送しません。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ActiveXコントロールは廃止されています。</p>
+            <p>キーボードのイベントをIDLに渡すCOMの例については、<a href="comidlitwindowsurfacemanipulation.html#COM_IDLitWindow_Surface_Manipulation">IDLitWindowによるCOMのサーフェス操作</a>を参照してください。</p>
+            <p>イベントインターフェイスは以下で定義され、次の値を使います。</p>
+            <p>マウスのButtonパラメータには、次の値を任意にORで組み合わせて指定できます。</p>
+            <p class="Code">IDLBML_MBUTTON_LEFT 0x1,</p>
+            <p class="Code">IDLBML_MBUTTON_RIGHT 0x2,</p>
+            <p class="Code">IDLBML_MBUTTON_MIDDLE    0x4,</p>
+            <p>KeyStateパラメータには、次の値を任意にORで組み合わせて指定できます。</p>
+            <p class="Code">IDLBML_KEYSTATE_SHIFT 0x1,</p>
+            <p class="Code">IDLBML_KEYSTATE_CTRL 0x2,</p>
+            <p class="Code">IDLBML_KEYSTATE_CAPSLOCK 0x4,</p>
+            <p class="Code">IDLBML_KEYSTATE_ALT      0x8,</p>
+            <p>KeyCodeパラメータでは、押されたキーがASCII文字の場合、KeyCodeはそのASCIIの値になります。それ以外の場合は、次のいずれかの値になります。</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_SHIFT       1</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_CONTROL     2</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_CAPSLOCK    3</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_ALT         4</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_LEFT        5</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_RIGHT       6</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_UP          7</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_DOWN        8</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_PAGE_UP     9</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_PAGE_DOWN   10</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_HOME        11</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_END         12</p>
+            <p class="Code">IDLBML_KEYBOARD_EVENT_DEL         127 // isASCII is set to 1 when this code is given</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>上の定数は、各ラッパオブジェクトに含まれるタイプライブラリの情報の中で定義されていて、以下で定義する_DIDLWrapperEventsインターフェイスで使われます。</p>
+            <p class="Code">dispinterface _DIDLWrapperEvents</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">HRESULT OnMouseDown	(long Button, long KeyState, long x, long y, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnMouseUp	(long Button, long KeyState, long x, long y, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnMouseMove	(long Button, long KeyState, long x, long y, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnMouseWheel	(long KeyState, long WheelDelta, long x, long y, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnMouseDoubleClick	(long Button, long KeyState, long x, long y, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnMouseEnter	(void); HRESULT OnMouseExit	(void);</p>
+            <p class="Code_Indented">HRESULT OnKeyDown	(long KeyCode, long KeyState, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnKeyUp	(long KeyCode, long KeyState, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnSize	(long width, long height, [in,out]long* ForwardToIdl);</p>
+            <p class="Code_Indented">HRESULT OnIDLNotify	(BSTR bstr1, BSTR bstr2);</p>
+            <p class="Code_Indented">HRESULT OnIDLOutput	(BSTR bstrOutput);</p>
+            <p class="Code">};</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>OnMouseWheelイベントでは、WheelDeltaの値は、ホイールを前または後ろに回転させた量を示す正または負の値（+/- 1、+/- 2など）です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>COMラッパは同じイベントインターフェイスを使うので、COMの「イベント」のサブスクライバに送られるのは、OnIDLNotifyイベントとOnIDLOutputイベントだけです。_DIDLWrapperEventsインターフェイスのUIイベントは、描画可能でないCOMラッパでは意味がないので、クライアントには送られません。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/EventHandling.html">https://www.nv5geospatialsoftware.com/docs/EventHandling.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/EventHandling.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

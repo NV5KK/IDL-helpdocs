@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2次元配列の例 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Appendices - Multidimensional Array Storage and Access/2DArrayExamples.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/2DArrayExamples.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="2D_Array_Examples"></a>2次元配列の例</h1>
+            <p>これらの例では、3行5列（3x5）の2次元配列を作成します。最終的な目的は配列をIDLに渡して処理することなので、配列を「画像」に見立てます。1行目をすべて赤、2行目をすべて緑、3行目をすべて青に設定します。配列の概念上のレイアウトは次のとおりです。</p>
+            <p class="Code">rrrrr</p>
+            <p class="Code">ggggg</p>
+            <p class="Code">bbbbb</p>
+            <p>概念上の2次元のレイアウトは上のとおりでも、直線的なメモリ上の実際のレイアウトは、SAFEARRAYとIDLでかなり異なることを、すぐ後で説明します。</p>
+            <p>以下の例では、「赤」の値は実際にはASCII文字の‘r’、「緑」はASCII文字の‘g’（以下同様）です。この方式を使うと、実際のメモリを見たときに「rgb」という文字が表示されるので、読みやすくなります。1、2、3という順序の番号について説明しているときに、基数の1、2、3を値として使うよりも、ずっと混乱が少なくなります。</p>
+            <p>これらの例は、言語ごとにデータの格納方法がどう異なるかを示しています。アプリケーションを動作させるために、このようなコードを含める必要はありません。変換はラッパが行います。</p>
+            <h2>Visual Basic</h2>
+            <p>Visual BasicでRGBの配列（行列）を作成する方法は次のとおりです。この例では、デフォルトで、上の情報に準拠した有効なSAFEARRAYが作成され、メソッドの呼び出しでパラメータとして渡すときに（ここでは示していません）、Variantの中に格納されます。</p>
+            <p class="Code">Const RED As Byte = 114</p>
+            <p class="Code">Const GREEN As Byte = 103</p>
+            <p class="Code">Const BLUE As Byte = 98</p>
+            <p class="Code">‘ This creates an array with dimension indices 0..2 &amp; 0..4</p>
+            <p class="Code">‘ inclusive:</p>
+            <p class="Code">‘ i.e., it creates a 3x5 array; with “lower bounds” set to 0.</p>
+            <p class="Code">Dim m(2, 4) As Byte</p>
+            <p class="Code">For I = 0 To 4</p>
+            <p class="Code">m(0, I) = RED</p>
+            <p class="Code">m(1, I) = GREEN</p>
+            <p class="Code">m(2, I) = BLUE</p>
+            <p class="Code">Next I</p>
+            <p>結果の直線的なメモリ:</p>
+            <p class="Code">rgbrgbrgbrgbrgb</p>
+            <p>結果のSAFEARRAY.rgsabounds:</p>
+            <p class="Code">[0,5], [0,3]</p>
+            <p>順序が逆になっていることに注意してください。</p>
+            <h2>ATLのSAFEARRAYラッパオブジェクトを使ったC++の例</h2>
+            <p>この例では、ATLのSafearrayラッパオブジェクトCComSafeArrayBoundとCComSafeArrayを使います。これらは、Win32のネイティブなSafearray APIの呼び出しをラップしたものです。</p>
+            <p class="Code">CComSafeArrayBound bound[2];</p>
+            <p class="Code">bound[0].SetCount(3); // 3 rows</p>
+            <p class="Code">bound[1].SetCount(5); // 5 columns</p>
+            <p class="Code">CComSafeArray&lt;byte&gt; matx(bound,2);</p>
+            <p class="Code">long ndx[2];</p>
+            <p class="Code">for ( int i = 0; i &lt; 5; i++ )</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">ndx[0] = 0;</p>
+            <p class="Code_Indented">ndx[1] = i;</p>
+            <p class="Code_Indented">matx.MultiDimSetAt(ndx,'r');</p>
+            <p class="Code_Indented">ndx[0] = 1;</p>
+            <p class="Code_Indented">ndx[1] = i;</p>
+            <p class="Code_Indented">matx.MultiDimSetAt(ndx,'g');</p>
+            <p class="Code_Indented">ndx[0] = 2; ndx[1] = i;</p>
+            <p class="Code_Indented">matx.MultiDimSetAt(ndx,'b');</p>
+            <p class="Code">}</p>
+            <p>結果の直線的なメモリ:</p>
+            <p class="Code">rgbrgbrgbrgbrgb</p>
+            <p>結果のSAFEARRAY.rgsabounds:</p>
+            <p class="Code">[0,5], [0,3]</p>
+            <p><i>CComSafeArrayBound</i>の配列を作成するときは、概念的に正しい順序で（つまり「3行」と「5列」を指定して）初期化していることに注目してください。しかし、メモリ上の実際の<i>SAFEARRAY.rgsabounds</i>[]要素を見ると、配列の作成時に順序が逆になっていることが分かります。</p>
+            <h2>SAFEARRAY APIの呼び出しを使い、異なるメモリレイアウトを作成するC++の例</h2>
+            <p>C++では、さまざまな方法で柔軟にSAFEARRAYを作成できます。SAFEARRAY APIを直接、慎重に呼び出すことで、通常想定される順序とは異なる順序でデータを格納したSAFEARRAYを作成できます。IDLと従来のSAFEARRAYでは、データの順序が異なります。この例では、IDLが想定するのと同じ順序でデータをSAFEARRAYに格納します。つまり、APIの呼び出しを使って個々のデータ要素を設定するときにSAFEARRAYで使われる順序とは<i>逆の</i>順序で、データを格納します。</p>
+            <p>まず、C++言語が多次元配列をどのように格納するかを確認します。次の宣言があるとします。</p>
+            <p class="Code">byte data[3][5] = {</p>
+            <p class="Code">'r','r','r','r','r',</p>
+            <p class="Code">'g','g','g','g','g',</p>
+            <p class="Code">'b','b','b','b','b' };</p>
+            <p>結果の直線的なメモリは次のようになります。</p>
+            <p class="Code">rrrrrgggggbbbbb</p>
+            <p>これは、IDLが想定するのと同じ順序です。ただし、C++は、IDLが同じデータにアクセスするのとは逆の方法でメモリにアクセスします。例えば、1行目のk番目<sup></sup>の要素（0から数える）を設定する場合、2つの言語は次のように異なります。</p>
+            <p>C++:</p>
+            <p class="Code">data[0][k] = value;</p>
+            <p>IDL:</p>
+            <p class="Code">data[k,0] = value</p>
+            <p>ただし、結果の直線的なメモリのレイアウトは同じです。</p>
+            <p>この例では、SAFEARRAY APIの呼び出しを使い、IDLと同じレイアウトでメモリを並べて、C++で2次元のRGBの配列を作成します。</p>
+            <p class="Code">// First, create the linear memory in the format: rrrrrgggggbbbbb</p>
+            <p class="Code">byte data[3][5];</p>
+            <p class="Code">for ( int i = 0; i &lt; 5; i++ )</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">data[0][i] = 'r';</p>
+            <p class="Code_Indented">data[1][i] = 'g';</p>
+            <p class="Code_Indented">data[2][i] = 'b';</p>
+            <p class="Code">}</p>
+            <p class="Code">SAFEARRAYBOUND sab[2];</p>
+            <p class="Code">sab[0].lLbound = 0;</p>
+            <p class="Code">sab[0].cElements = 3; // 3 rows</p>
+            <p class="Code">sab[1].lLbound = 0;</p>
+            <p class="Code">sab[1].cElements = 5; // 5 columns</p>
+            <p class="Code">SAFEARRAY* psa = SafeArrayCreateEx(VT_UI1, 2, sab, NULL);</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">// By copying the source data into the safearray data area,</p>
+            <p class="Code">// we can create the data in a different order. Since the</p>
+            <p class="Code">// source data is in the same order as IDL expects, this creates</p>
+            <p class="Code">// a SAFEARRAY with a non-standard ordering.</p>
+            <p class="Code">memcpy(psa-&gt;pvData, data, sizeof(data));</p>
+            <p>結果の直線的なメモリ:</p>
+            <p class="Code">rrrrrgggggbbbbb</p>
+            <p>結果のSAFEARRAY.rgsabounds:</p>
+            <p class="Code">[0,5], [0,3]</p>
+            <p>この配列を使う側には、順序が標準のSAFEARRAYとは異なり、IDLに渡す前に変換する必要がないことを何らかの方法で示す必要があります。</p>
+            <p>IDLのproコードで2次元のRGBの配列を作成する方法は次のとおりです。</p>
+            <p class="Code">arr = BYTARR(5, 3)</p>
+            <p class="Code">for i=0,4 do begin</p>
+            <p class="Code_Indented">arr[i,0] = 114B</p>
+            <p class="Code_Indented">arr[i,1] = 103B</p>
+            <p class="Code_Indented">arr[i,2] = 98B</p>
+            <p class="Code">endfor</p>
+            <p>結果の直線的なメモリ:</p>
+            <p class="Code">rrrrrgggggbbbbb</p>
+            <p><i>help, arr</i>を呼び出すと、次の情報が表示されます。</p>
+            <p class="Code">ARR BYTE = Array[5, 3]</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/2DArrayExamples.html">https://www.nv5geospatialsoftware.com/docs/2DArrayExamples.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/2DArrayExamples.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

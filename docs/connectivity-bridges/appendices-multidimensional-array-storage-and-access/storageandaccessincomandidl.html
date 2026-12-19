@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMとIDLでの格納とアクセス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/Appendices - Multidimensional Array Storage and Access/StorageandAccessinCOMandIDL.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/StorageandAccessinCOMandIDL.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Storage_and_Access_in_COM_and_IDL"></a>COMとIDLでの格納とアクセス</h1>
+            <p>格納とアクセスには違いがあります。格納は、多次元配列の項目が直線的なメモリにどのように並べられるかに関するものです。メモリはすべて直線的なメモリなので、配列が直線的なメモリにどのように並べられるかを理解することが最も重要です。アクセスは、言語が多次元配列をどのように操作できるようにしているかに関するものです。</p>
+            <p>コンピュータ言語から配列を作成したり読み取ったりするので、その言語から見た配列と、そのアクセス方法を理解する必要があります。</p>
+            <h2>COMの配列</h2>
+            <p>COMの世界で配列を受け渡すには、SAFEARRAY記述子で配列を記述する必要があります。SAFEARRAY記述子の次元は、SAFEARRAYBOUND記述子で定義します。</p>
+            <h3>SAFEARRAY記述子</h3>
+            <p>SAFEARRAY記述子の定義は次のとおりです。</p>
+            <p class="Code">typedef struct SAFEARRAY</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">USHORT cDims;</p>
+            <p class="Code_Indented">USHORT fFeatures;</p>
+            <p class="Code_Indented">ULONG cbElements;</p>
+            <p class="Code_Indented">ULONG cLocks;</p>
+            <p class="Code_Indented">PVOID pvData;</p>
+            <p class="Code_Indented">SAFEARRAYBOUND rgsabound[ 1 ];</p>
+            <p class="Code">}</p>
+            <p class="Code">SAFEARRAY;</p>
+            <p>この構造体は、セーフ配列のさまざまな側面を記述します。例えば、次元の総数（<i>cDims</i>）、配列が固定でサイズを変更できないかどうかを示すフラグ（<i>fFeatures</i>）、配列にロックがあるかどうか（<i>cLocks</i>）、そして実際の配列データそのものへのポインタ（<i>pvData</i>）です。</p>
+            <p>通常、SAFEARRAY記述子は、OLEオートメーションのデータタイプであるVariantで</p>
+            <p>ラップされ、そのVariant自体が、メソッドの呼び出しでデータタイプとして受け渡されます。</p>
+            <p>いずれにしても、配列をマーシャリングする前に、SAFEARRAYでラップする必要があります。</p>
+            <h3>SAFEARRAYBOUND記述子</h3>
+            <p>SAFEARRAYの次元の数に制限はなく、次元の数は<i>cDims</i>に格納されます。次元ごとに、SAFEARRAYBOUND型の要素が1つ必要です。この要素には、次の構造体のとおり、その次元の下限と要素数が格納されます。</p>
+            <p class="Code">typedef struct SAFEARRAYBOUND</p>
+            <p class="Code">{</p>
+            <p class="Code_Indented">ULONG cElements; LONG lLbound;</p>
+            <p class="Code">}</p>
+            <p class="Code">SAFEARRAYBOUND;</p>
+            <p>SAFEARRAY記述子のメンバ<i>rgsabound</i>[]は、SAFEARRAYBOUND要素の配列です（Visual Basicでは、「10 to 20」や「-10 to 10」のような要素の範囲を定義でき、その場合、次元の<i>lLbound</i>の項目は0ではなく、それぞれ10と-10になります。この節の例では、すべて下限を0とします）。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>COMでは、項目が想定とは逆の順序になっていることがよくあります。SAFEARRAY記述子のメンバの配列<i>rgsabound</i>[]も、その例です。</p>
+            <p>次元は逆の順序で指定する必要があります。例えば、3行5列（3x5）の配列を作成する場合、SAFEARRAYBOUNDの配列の最初の項目は<i>cElements</i>メンバを5に設定し、<i>rgsabound</i>[]配列の2番目の項目は<i>cElements</i>メンバを3に設定します。ただし、<i>rgsabound</i>[]を自分で設定することはほとんどありません。セーフ配列を作成するWin32 APIの呼び出しが、想定どおりの順序（つまり3と5）で指定した情報から、これらの値を自動的に設定します。メモリ上の実際のSAFEARRAY記述子のデータを見ると、<i>rgsabound</i>[]メンバの配列は逆の順序になっていることに注意してください。</p>
+            <h2>IDLの配列</h2>
+            <p>IDLの配列は「スキャンライン優先」で格納されます。つまり、各スキャンラインがメモリ上で連続しています。また、次元は、計算機科学の標準的な表記とは逆の順序で並べます。</p>
+            <p>例えば、5列3行のバイトの配列を作成するには、次のコードを使います。</p>
+            <p class="Code">myarr = BYTARR(5, 3)</p>
+            <p>SAFEARRAYとIDLの配列では、直線的なメモリ上の並び方が異なります。COMの世界で作成した配列をIDLに渡す場合は、「格納順を変換する」必要があります。3つのプログラミング言語での変換方法については、<a href="2darrayexamples.html#2D_Array_Examples">2次元配列の例</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/StorageandAccessinCOMandIDL.html">https://www.nv5geospatialsoftware.com/docs/StorageandAccessinCOMandIDL.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/StorageandAccessinCOMandIDL.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

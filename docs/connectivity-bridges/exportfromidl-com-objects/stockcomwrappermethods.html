@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMラッパの標準メソッド | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - COM Objects/StockCOMWrapperMethods.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/StockCOMWrapperMethods.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Stock_COM_Wrapper_Methods"></a>COMラッパの標準メソッド</h1>
+            <p>この節では、エクスポートブリッジアシスタントが作成するCOMラッパオブジェクトの標準メソッドについて説明します。</p>
+            <ul>
+                <li><a href="#Abort">Abort</a></li>
+                <li><a href="#CreateObject">CreateObject</a></li>
+                <li><a href="#CreateObjectEx">CreateObjectEx</a></li>
+                <li><a href="#DestroyObject">DestroyObject</a></li>
+                <li><a href="#ExecuteString">ExecuteString</a></li>
+                <li><a href="#GetIDLObjectClassName">GetIDLObjectClassName</a></li>
+                <li><a href="#GetIDLObjectVariableName">GetIDLObjectVariableName</a></li>
+                <li><a href="#GetIDLVariable">GetIDLVariable</a></li>
+                <li><a href="#GetLastError">GetLastError</a></li>
+                <li><a href="#GetProcessName">GetProcessName</a></li>
+                <li><a href="#SetIDLVariable">SetIDLVariable</a></li>
+                <li><a href="#SetProcessName">SetProcessName</a></li>
+            </ul>
+            <p>コネクタオブジェクトと独自のCOMラッパオブジェクトには、ラップしたIDLオブジェクトで定義されたメソッドのほかに、必ずこれらのメソッドがあります。</p>
+            <h2><a name="Abort"></a>Abort</h2>
+            <p>Abortメソッドは、基になるIDLオブジェクトを含むIDLのプロセスに、現在の処理を中止するよう要求します。このメソッドは、あるIDLのメソッドの呼び出しが非常に長い時間ビジー状態になる場合（非常に時間のかかる画像処理のコマンドなど）に便利です。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この要求はあくまで要求なので、IDLが実際に停止するまでに長い時間がかかったり、現在の処理を最後まで完了したりする場合もあります。このような待ち時間は、IDLのインタープリタによるものです。</p>
+            <p>クライアントが現在のIDLの処理を中止できるのは、そのラッパオブジェクトが基になるIDLのプロセスの現在の所有者である場合だけです。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT Abort(void)</p>
+            <h3>パラメータ</h3>
+            <p class="indent">なし</p>
+            <h2><a name="CreateObject"></a>CreateObject</h2>
+            <p>CreateObjectメソッドは、実際の基になるIDLオブジェクトを作成します。argc、argv、argpalの各パラメータは、基になるIDLオブジェクトのInitメソッドにパラメータを渡すために使います。Initメソッドにパラメータがない場合、呼び出し側はargc、argv、argpalをそれぞれ0、NULL、NULLに設定します。</p>
+            <p>このメソッドは、デフォルトのライセンスのアルゴリズムを使うIDLオブジェクトを作成します（詳しくは、<a href="../exportfromidl-idl-objects/idlaccess.html#IDL_Licensing_Modes">IDLのライセンスモード</a>を参照してください）。特定のIDLのライセンスモードを使うには、<a href="#CreateObjectEx">CreateObjectEx</a>メソッドを使います。</p>
+            <h3>構文</h3>
+            <p class="Code">HRESULT CreateObject ([in] int argc, [in] VARIANT argv, [in] VARIANT argpal)</p>
+            <h3>パラメータ</h3>
+            <h4>argc</h4>
+            <p class="indent">argv配列とargpal配列の要素の数を指定する整数。</p>
+            <h4>argv</h4>
+            <p class="indent">Initの各パラメータに1つずつ対応する、VARIANT型のCOM SafeArrayを格納したVARIANT。配列の要素は、Initに挙げられたパラメータの順に、左から右へ並べます。</p>
+            <h4>argpal</h4>
+            <p class="indent">32ビット整数のフラグ値のCOM SafeArrayを格納したVARIANT。フラグ値には、IDLBML_PARMFLAG_CONSTとIDLBML_PARMFLAG_CONVMAJORITYの値をORで組み合わせて指定できます。後者の値は、argvの要素自体が配列である場合にだけ使います。配列でないパラメータの場合、argpal[n]の値は0にする必要があります。</p>
+            <p>ラップしたIDLオブジェクトのタイプライブラリの情報で定義されている、次の定数値を使えます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>IDLBML_PARMFLAG_CONST</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>定数のパラメータ（In-Only。つまり値を変更できない）に使います。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>IDLBML_PARMFLAG_CONVMAJORITY</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>プロパティの値が配列の場合に含めます。</p>
+                            <p>詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2>例</h2>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>さまざまなCOMのプログラミング言語からオブジェクトを作成する例については、<a href="../appendices-com-object-creation/comobjectcreation.html">COMオブジェクトの作成</a>を参照してください。</p>
+            <p>ラップするIDLオブジェクトのInitメソッドのシグネチャは、次のとおりです。</p>
+            <p class="Code">PRO IDLexFoo::INIT, rect, filename</p>
+            <p>ここで、<i>rect</i>は4つの整数の配列、<i>filename</i>は文字列です。</p>
+            <p>ラッパオブジェクトのインスタンスを作成し、<i>rect</i>パラメータと<i>filename</i>パラメータを指定してCreateObject()メソッドを呼び出すCOMクライアントのコードは、次のようになります。</p>
+            <p class="Code">CComSafeArray&lt;int&gt; csa(4);</p>
+            <p class="Code">csa[0] = 0; csa[1] = 0; csa[2] = 5; csa[3] = 10;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CComVariant argv[2];</p>
+            <p class="Code">int	argp[2];</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">argv[0] = csa.Detach();</p>
+            <p class="Code">argp[0] = IDLBML_PARMFLAG_CONST;</p>
+            <p class="Code">argv[1] = "someFilename.txt";</p>
+            <p class="Code">argp[1] = IDLBML_PARMFLAG_CONST;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CComPtr&lt;IMyWrapper&gt; spWrapper;</p>
+            <p class="Code">spWrapper.CoCreateInstance(  uuidof(MyWrapper));</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">spWrapper-&gt;CreateObject(2, argv, argp);</p>
+            <h2><a name="CreateObjectEx"></a>CreateObjectEx</h2>
+            <p>CreateObjectExメソッドは、実際の基になるIDLオブジェクトを作成します。<a href="#CreateObject">CreateObject</a>メソッドとの違いは、IDLのプロセスの初期化方法を制御するフラグ値を指定できることです。<i>argc</i>、<i>argv</i>、<i>argpal</i>の各パラメータは、基になるIDLオブジェクトのInitメソッドにパラメータを渡すために使います。Initメソッドにパラメータがない場合、呼び出し側は<i>argc</i>、<i>argv</i>、<i>argpal</i>をそれぞれ0、NULL、NULLに設定します。flagsパラメータには、IDLのプロセスの初期化方法を決める初期化フラグを1つ以上指定します。現在使えるフラグは、IDLのセッションのライセンスに使う方法を制御するものです（デフォルトのライセンスの仕組みについて詳しくは、<a href="../exportfromidl-idl-objects/idlaccess.html#IDL_Licensing_Modes">IDLのライセンスモード</a>を参照してください）。</p>
+            <h3>構文</h3>
+            <p class="Code">HRESULT CreateObjectEx ([in] int argc, [in] VARIANT argv, [in] VARIANT argpal, [in] long flags))</p>
+            <h3>パラメータ</h3>
+            <h4>argc</h4>
+            <p class="indent"><i>argv</i>配列と<i>argpal</i>配列の要素の数を指定する整数。</p>
+            <h4>argv</h4>
+            <p class="indent">Initの各パラメータに1つずつ対応する、VARIANT型のCOM SafeArrayを格納したVARIANT。配列の要素は、Initに挙げられたパラメータの順に、左から右へ並べます。</p>
+            <h4>argpal</h4>
+            <p class="indent">32ビット整数のフラグ値のCOM SafeArrayを格納したVARIANT。フラグ値には、IDLBML_PARMFLAG_CONSTとIDLBML_PARMFLAG_CONVMAJORITYの値をORで組み合わせて指定できます。後者の値は、argvの要素自体が配列である場合にだけ使います。配列でないパラメータの場合、argpal[n]の値は0にする必要があります。</p>
+            <p>ラップしたIDLオブジェクトのタイプライブラリの情報で定義されている、次の定数値を使えます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>IDLBML_PARMFLAG_CONST</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>定数のパラメータ（In-Only。つまり値を変更できない）に使います。</p>
+                            <p>プロパティの値が配列の場合に含めます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>IDLBML_PARMFLAG_CONVMAJORITY</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h4>flags</h4>
+            <p class="indent">IDLのプロセスの初期化方法を制御するフラグ値。ラップしたIDLオブジェクトのタイプライブラリの情報で定義されている、次の定数値を使えます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>IDLBML_LIC_FULL</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <p>アプリケーションを実行するには、ライセンスのあるIDLがローカルマシンにインストールされている必要があります。IDLがインストールされていても使えるライセンスがない場合、アプリケーションはIDLのデモ（7分間）モードで実行されます。</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>IDLBML_LIC_RUNTIME</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>アプリケーションは、IDLのランタイムライセンスを探します。使えるランタイムライセンスがない場合、アプリケーションはVirtual Machineモードで実行されます。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2>例</h2>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>さまざまなCOMのプログラミング言語からオブジェクトを作成する例については、<a href="../appendices-com-object-creation/comobjectcreation.html">COMオブジェクトの作成</a>を参照してください。</p>
+            <p>ラップするIDLオブジェクトのInitメソッドのシグネチャは、次のとおりです。</p>
+            <p class="Code">PRO IDLexFoo::INIT, rect, filename</p>
+            <p>ここで、<i>rect</i>は4つの整数の配列、<i>filename</i>は文字列です。</p>
+            <p>ラッパオブジェクトのインスタンスを作成し、<i>rect</i>パラメータと<i>filename</i>パラメータを指定してCreateObjectEx()メソッドを呼び出し、IDL Virtual Machineモードで実行するよう明示的に指定するCOMクライアントのコードは、次のようになります。</p>
+            <p class="Code">CComSafeArray&lt;int&gt; csa(4);</p>
+            <p class="Code">csa[0] = 0;</p>
+            <p class="Code">csa[1] = 0;</p>
+            <p class="Code">csa[2] = 5;</p>
+            <p class="Code">csa[3] = 10;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CComVariant argv[2];</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">int	argp[2];</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">argv[0] = csa.Detach();</p>
+            <p class="Code">argp[0] = IDLBML_PARMFLAG_CONST;</p>
+            <p class="Code">argv[1] = "someFilename.txt";</p>
+            <p class="Code">argp[1] = IDLBML_PARMFLAG_CONST;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">CComPtr&lt;IMyWrapper&gt; spWrapper;</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">spWrapper.CoCreateInstance(  uuidof(MyWrapper));</p>
+            <p class="Code">spWrapper.CreateObjectEx(2, argv, argp, IDLBML_LIC_VM);</p>
+            <h2><a name="DestroyObject"></a>DestroyObject</h2>
+            <p>DestroyObjectメソッドは、基になるIDLオブジェクトを破棄します。破棄するオブジェクトがOPSプロセスの中の最後のオブジェクトである場合は、OPSプロセスも破棄されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>オブジェクトを破棄した後で、そのオブジェクトを作成し直すことはサポートされていません。変数を定義し直してから、オブジェクトを作成し直す必要があります。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT DestroyObject(void)</p>
+            <h3>パラメータ</h3>
+            <p class="indent">なし</p>
+            <h2><a name="ExecuteString"></a>ExecuteString</h2>
+            <p>ExecuteStringメソッドは、基になるIDLオブジェクトを含むIDLのプロセスで、指定したコマンドを実行します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT ExecuteString([in] BSTR bstrCmd)</p>
+            <h3>パラメータ</h3>
+            <h4>bstrCmd</h4>
+            <p class="indent">実行するIDLのコマンドを含む文字列。</p>
+            <h3>例</h3>
+            <p class="indent">1つ目のテキストボックスに入力した任意のIDLのコマンドを実行し、IDLの出力やエラー情報を2つ目のテキストボックスに書き込む例については、<a href="../exportfromidl-connector-objects/idlcommandlinewithacomconnectorobject.html#IDL_Command_Line_with_a_COM_Connector_Object">COMコネクタオブジェクトによるIDLのコマンドライン</a>を参照してください。</p>
+            <h2><a name="GetIDLObjectClassName"></a>GetIDLObjectClassName</h2>
+            <p>GetIDLObjectClassNameメソッドは、基になるIDLオブジェクトのIDLのクラス名を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT GetIDLObjectClassName([out,retval] BSTR* Name)</p>
+            <h3>戻り値</h3>
+            <p class="indent">IDLオブジェクトのクラス名を含む文字列。</p>
+            <h2><a name="GetIDLObjectVariableName"></a>GetIDLObjectVariableName</h2>
+            <p>基になるIDLオブジェクトがIDLのプロセスで作成されたとき、そのオブジェクトには変数名が割り当てられています。GetIDLObjectVariableNameメソッドは、その名前を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT GetIDLObjectVariableName([out,retval] BSTR* Name)</p>
+            <h3>戻り値</h3>
+            <p class="indent">IDLオブジェクトの変数名を含む文字列。</p>
+            <h2><a name="GetIDLVariable"></a>GetIDLVariable</h2>
+            <p>GetIDLVariableメソッドは、基になるIDLオブジェクトを含むIDLのプロセスから、名前付き変数を取得します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT GetIDLVariable([in] BSTR bstrVar, [out,retval] VARIANT* Value)</p>
+            <h3>パラメータ</h3>
+            <h4>bstrVar</h4>
+            <p class="indent">IDLのプロセスから取得する変数の名前を含む文字列。</p>
+            <h3>戻り値</h3>
+            <p class="indent">変数の値。変数が配列の場合、配列は必ず、IDLの格納順序からCOMの標準のSAFEARRAYの格納順序に変換されます。</p>
+            <h3>例</h3>
+            <p class="indent">GetIDLVariable、SetIDLVariable、ExecuteStringの各メソッドを使って配列を操作する例については、<a href="../exportfromidl-connector-objects/datamanipulationwithacomconnectorobject.html#Data_Manipulation_with_a_COM_Connector_Object">COMコネクタオブジェクトによるデータの操作</a>を参照してください。</p>
+            <h2><a name="GetLastError"></a>GetLastError</h2>
+            <p>GetLastErrorメソッドは、最後に発生したエラーのエラー文字列を取得します。メソッドの呼び出しがエラーを返した後に呼び出します。エラーメッセージをIDLが生成した場合、返されるエラー文字列は、通常、IDLの実際のエラーメッセージです。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT GetLastError([out,retval] BSTR* LastError)</p>
+            <h3>戻り値</h3>
+            <p class="indent">最後に発生したエラーのエラー文字列。</p>
+            <h2><a name="GetProcessName"></a>GetProcessName</h2>
+            <p>GetProcessNameメソッドは、基になるIDLオブジェクトを含むプロセスの名前を返します。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT GetProcessName([out,retval] BSTR* Name)</p>
+            <h3>戻り値</h3>
+            <p class="indent">IDLオブジェクトを含むプロセスの名前を含む文字列。</p>
+            <h2><a name="SetIDLVariable"></a>SetIDLVariable</h2>
+            <p>SetIDLVariableメソッドは、基になるIDLオブジェクトを含むIDLのプロセスで、指定した変数名に指定した値を設定します。値がSAFEARRAYの場合は、必ず、COMの標準のSAFEARRAYの格納順序からIDLの格納順序に変換されます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このメソッドは、IDL Virtual Machineで実行するアプリケーションでは無効になります。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT SetIDLVariable([in] BSTR bstrVar, [in] VARIANT Value)</p>
+            <h3>パラメータ</h3>
+            <h4>bstrVar</h4>
+            <p class="indent">IDLのプロセスでValueに設定する変数を示す文字列。</p>
+            <h4>値</h4>
+            <p class="indent">変数の値。</p>
+            <h3>例</h3>
+            <p class="indent">GetIDLVariable、SetIDLVariable、ExecuteStringの各メソッドを使って配列を操作する例については、<a href="../exportfromidl-connector-objects/datamanipulationwithacomconnectorobject.html#Data_Manipulation_with_a_COM_Connector_Object">COMコネクタオブジェクトによるデータの操作</a>を参照してください。</p>
+            <h2><a name="SetProcessName"></a>SetProcessName</h2>
+            <p>SetProcessNameメソッドは、IDLオブジェクトを含むプロセスの名前を設定します。このメソッドは、CreateObjectを呼び出す前にだけ呼び出せます。オブジェクトを作成した後はプロセス名を設定し直すことはできず、CreateObjectの後でこのメソッドを呼び出しても効果はありません。</p>
+            <h3>構文</h3>
+            <p class="indent">HRESULT SetProcessName([in] BSTR Name)</p>
+            <h3>パラメータ</h3>
+            <h4>名前</h4>
+            <p class="indent">IDLオブジェクトを含むプロセスの名前を含む文字列。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/StockCOMWrapperMethods.html">https://www.nv5geospatialsoftware.com/docs/StockCOMWrapperMethods.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/StockCOMWrapperMethods.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

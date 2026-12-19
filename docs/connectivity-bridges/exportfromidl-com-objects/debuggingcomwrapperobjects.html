@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMラッパオブジェクトのデバッグ | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - COM Objects/DebuggingCOMWrapperObjects.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DebuggingCOMWrapperObjects.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Debugging_COM_Wrapper_Objects"></a>COMラッパオブジェクトのデバッグ</h1>
+            <p>COMラッパオブジェクトを使うアプリケーションを実行しているとき、関連するIDLオブジェクトやIDLのプロセスでいつエラーが発生したかを判断するのは、難しいことがよくあります。ラッパオブジェクトのインスタンスはIDLの外部で呼び出されるので、IDLワークベンチの通常のデバッグ機能は使えません。</p>
+            <p>ただし、<a href="../../getting-started.html#IDL_BRID">IDL_BRIDGE_DEBUG環境変数</a>を設定すると、この出力を得られます。このデバッグ情報は、通常、UnixでもWindowsでも標準出力（stdout）に書き込まれます（次の表で特に記載がある場合を除きます）。Windowsでは、この出力をVisual Studio、Debug Monitor（DBMON.exe）、WinDbgデバッガで取得することもできます。いずれの場合も、出力はIDL_BRIDGE_DEBUG環境変数の値によって異なります。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">値</th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>動作</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>0</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デバッグ出力をオフにします</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>1</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>デバッグ出力をオンにします。ライブラリの読み込みエラー、IDLの実行エラー、PRINTステートメントの出力が含まれます</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>一般的なデバッグ環境で想定される動作を、次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>アプリケーション</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>デバッグ出力</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td rowspan="3" class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>コンソールアプリケーション</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>コマンドウィンドウ: Windowsのコマンドウィンドウから.exeを実行した場合、デバッグ情報はコンソールウィンドウの出力の中に表示されます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>Visual Studio: デバッグ出力は表示されません</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>DBMON: デバッグ情報は、生成されるとすぐにデバッグモニタのウィンドウに表示されます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td rowspan="3" class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Windowsアプリケーション</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>コマンドウィンドウ: 起動したウィンドウはデバッグ用の環境変数を認識しないので、デバッグ出力はありません</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>Visual Studio: デバッグ出力は、アプリケーションのウィンドウを閉じたときにだけ、Debug Outputウィンドウに表示されます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>DBMON: デバッグ情報は、生成されるとすぐにデバッグモニタのウィンドウに表示されます</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>Windowsでは、環境変数は、アプリケーションやコマンドウィンドウが最初にインスタンス化されたときに読み込まれます。例えば、Visual Studioを開いた後で環境変数の値を変更した場合、デバッグ出力の動作の変化を確認するには、Visual Studioを起動し直す必要があります。ただし、DBMONは例外で、常にデバッグ情報の出力を待ち受けているので、内容のレベルの変更がすぐに反映されます。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DebuggingCOMWrapperObjects.html">https://www.nv5geospatialsoftware.com/docs/DebuggingCOMWrapperObjects.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DebuggingCOMWrapperObjects.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

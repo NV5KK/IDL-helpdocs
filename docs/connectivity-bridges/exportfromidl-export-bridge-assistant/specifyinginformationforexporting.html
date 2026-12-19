@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エクスポートする情報の指定 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - Export Bridge Assistant/SpecifyingInformationForExporting.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/SpecifyingInformationForExporting.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Specifying_Information_For_Exporting"></a>エクスポートする情報の指定</h1>
+            <p>アシスタントは、新しいプロジェクトを作成するとき、指定する必要がある属性にデフォルトの値を設定します。これらの値のほとんどは、属性を変更する必要があることを示すUNSPECIFIEDに設定されます。妥当なデフォルトの値がないため、デフォルトの値を持たない属性もあります。また、デフォルトの値を設定すると、ラッパが誤った値でビルドされる可能性もあります。</p>
+            <p>ほとんどの場合にデフォルトで設定される値は、値が配列の場合に使われるConvert Majorityフラグだけです。この属性のデフォルトの設定（True）で、最も想定どおりの動作になります。詳しくは、<a href="#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+            <p>IDL言語ではパラメータは省略可能なので、アシスタントは、IDLのソースオブジェクトから取得してアシスタントに表示したすべてのパラメータをエクスポートするよう、ユーザに求めることはありません。どのパラメータをエクスポートするかは、ユーザが決めます。そのため、パラメータが指定されなかった場合にそのパラメータを使わないように、IDLのソースオブジェクトで防御的なプログラミングが必要になることがあります。</p>
+            <p>指定できる情報には、次のものがあります。</p>
+            <ul>
+                <li><a href="#Bridge_Information">ブリッジの情報</a>: ラッパオブジェクトの一般的な情報、出力ディレクトリ、パッケージ名（Javaのみ）、GUIDの設定（COMのみ）を定義します</li>
+                <li><a href="#Source_Object_Information">ソースオブジェクトの情報</a>: オブジェクトが描画可能かどうかを示します（変更できません）</li>
+                <li><a href="#Property_Information">プロパティの情報</a>: プロパティのデータタイプ、配列かどうか（配列の場合は配列の格納順序）、エクスポートするかどうかを定義します</li>
+                <li><a href="#Method_Information">メソッドの情報</a>: プロシージャメソッドまたは関数メソッドのエクスポートの特性を定義します。メソッドが関数の場合は、戻り値のデータタイプと配列の特性も定義します</li>
+                <li><a href="#Parameter_Information">パラメータの情報</a>: メソッドのパラメータの変更可能性、データタイプ、配列の特性、エクスポートの選択を定義します</li>
+            </ul>
+            <p>オブジェクト、配列、変数をパラメータとして渡すことについての重要な情報は、<a href="../exportfromidl-idl-objects/parameterpassingandtypeconversion.html#Parameter_Passing_And_Type_Conversion">パラメータの受け渡しとタイプの変換</a>を参照してください。</p>
+            <h3><a name="About_the_Export_Property"></a>Exportプロパティについて</h3>
+            <p>プロパティ、メソッド、パラメータのExport以外の属性を最初に設定したとき（最初の1回だけ）、その項目のExportプロパティがTrueに設定されます。この動作は、便宜のために用意されています。</p>
+            <h2><a name="Converting_Array_Majority"></a>配列の格納順序の変換</h2>
+            <p>配列として定義された（ArrayプロパティがTrueの）プロパティ、関数の戻り値、メソッドのパラメータでは、Convert Majorityプロパティを選択できる場合があります。Convert Majorityプロパティの規則は、出力先（COMかJavaか）と、配列がプロパティの値、関数の戻り値、メソッドのパラメータのどれであるかによって異なります。設定とデフォルトの値は、次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>指定する場所</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>COMで指定できるか</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>Javaで指定できるか</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>プロパティの取得</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ（配列は常に変換されます）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>プロパティの設定</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>関数の戻り値</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>いいえ（配列は常に変換されます）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>プロシージャのパラメータ</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>はい（デフォルトでは変換します）</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>これらの規則について詳しくは、次を参照してください。</p>
+            <ul>
+                <li><a href="#Property_Information">プロパティの情報</a></li>
+                <li><a href="#Method_Information">メソッドの情報</a></li>
+                <li><a href="#Parameter_Information">パラメータの情報</a></li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>COMのラッパでは、理論上は、プロパティを設定する呼び出しにはConvert Majorityフラグを設定し、プロパティを取得する呼び出しには設定しないことも可能です。実際には、アシスタントは1つのフラグでプロパティの取得と設定の両方のConvert Majorityの設定を制御するので、COMではプロパティの設定は常にConvert Majorityになり、Trueに設定されて無効化されています。</p>
+            <p>配列の格納順序について詳しくは、<a href="../appendices-multidimensional-array-storage-and-access/masaoverview.html#Multidimensional_Array_Storage_and_Access_Overview">多次元配列の格納とアクセスの概要</a>を参照してください。また、<a href="../exportfromidl-idl-objects/parameterpassingandtypeconversion.html#Array_Order_Conversion">配列の順序の変換</a>も参照してください。</p>
+            <h2><a name="Supported_Data_Types"></a>サポートされているデータタイプ</h2>
+            <p>エクスポートブリッジの技術では、次のデータタイプがサポートされています。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle_NoLines" cellspacing="0">
+                <colgroup><col>
+                <col>
+                <col>
+                </colgroup><tbody>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <p>COM</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColSep">
+                            <ul>
+                                <li>Unsigned char</li>
+                                <li>Char</li>
+                                <li>Short</li>
+                                <li>Unsigned short</li>
+                                <li>Long</li>
+                                <li>Unsigned long</li>
+                                <li>LONGLONG</li>
+                            </ul>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowSep_ColEnd">
+                            <ul>
+                                <li>ULONGLONG</li>
+                                <li>単精度浮動小数点型</li>
+                                <li>倍精度浮動小数点型</li>
+                                <li>BSTR</li>
+                                <li>IUnknown*</li>
+                                <li>VARIANT</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <p>Java</p>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColSep">
+                            <ul>
+                                <li>JIDLNumber</li>
+                                <li>JIDLObjectI</li>
+                                <li>JIDLString</li>
+                            </ul>
+                        </td>
+                        <td class="TableStyle_NoLines_Body_0_0_RowEnd_ColEnd">
+                            <p>&nbsp;</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>JIDL*オブジェクトについては、<a href="../appendices-idl-java-object-api/packagesummary.html#Package_Summary">IDL Javaパッケージの概要</a>を参照してください。</p>
+            <h2><a name="Bridge_Information"></a>ブリッジの情報</h2>
+            <p>プロジェクトには、使用するブリッジ（COMまたはJava）についての一般的な情報があります。</p>
+            <p>
+                <img src="../../../img/355c4b04fbd14d65.png" alt="">
+            </p>
+            <p>ブリッジの一般的な情報のプロパティと値は、次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デフォルトは「IDL Export Bridge Project for &lt;dest&gt;」で、&lt;dest&gt;は「COM」または「Java」です。シートのヘッダーにだけ表示され、プロジェクトのファイル名やソースオブジェクトのクラス名とは別のもので、変更できません。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Source object classname</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>IDLのオブジェクト定義ファイルを選択して指定します。名前だけでオブジェクトを指定するのではなく、ファイルを選択する必要があります。この値はソースオブジェクトのファイル名から取得されるので、大文字と小文字はファイル名と同じになります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Output classname</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>デフォルトはIDLのソースオブジェクトのクラス名です。nullでない、有効なIDLの識別子にする必要があります。この値はソースオブジェクトのファイル名から取得されるので、大文字と小文字はファイル名と同じになります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Process name</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>デフォルトは‘Default_Process_Name’です。nullでない、有効なIDLの識別子にする必要があります</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Output directory</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>デフォルトは、ソースオブジェクトのファイル（.proまたは.sav）の場所です。（最初のデフォルトがソースの場所であることを除き）プロジェクトファイルやソースファイルの場所とは関係ありません。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>プロジェクトに表示されるその他のプロパティは、使用するブリッジ（COMかJavaか）によって異なります。COMに固有の値は、次のとおりです。</p>
+            <p>
+                <img src="../../../img/1f2b7e3fa49432c7.png" alt="">
+            </p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Regenerate GUIDs</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>最初のビルドの操作では、GUIDは常に生成されるので、このプロパティは最初のビルドが終わるまで無効になっています。以降のビルドでは、Regenerate GUIDsがFalseの場合は既存のGUIDが使われるので、開発者は登録し直さずに、新しくビルドしたオブジェクトを使えます。Regenerate GUIDsがTrueの場合は、ビルドの操作で新しいGUIDが作成されます。ビルドの操作でGUIDを生成し直したときは、必ずそのGUIDが保存され、Regenerate GUIDsをFalseに設定すると、そのGUIDを使えます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Explicit CreateObject</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>このプロパティは廃止されています。</p>
+                            <p>デフォルトでは、グラフィカルなCOMオブジェクト（ActiveXオブジェクト）は、コントロールの作成時にcreateObjectメソッドを自動的に呼び出します。このプロパティをTrueに設定すると、createObjectメソッドの自動的な呼び出しが行われなくなるので、クライアントのコードで、<a href="../exportfromidl-com-objects/stockcomwrappermethods.html#CreateObject">CreateObject</a>メソッドか<a href="../exportfromidl-com-objects/stockcomwrappermethods.html#CreateObjectEx">CreateObjectEx</a>メソッドのいずれかを明示的に呼び出して、IDLのプロセスを作成する必要があります。グラフィカルでないCOMオブジェクトでは、常にCreateObjectメソッドのいずれかを明示的に呼び出す必要があるので、このプロパティは無効になっています。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Javaに固有のプロパティと値は、次のとおりです。</p>
+            <p>
+                <img src="../../../img/e148aaa7fc86efb5.png" alt="">
+            </p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Package name</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>デフォルトはソースオブジェクトのクラス名です。この値はソースオブジェクトのファイル名から取得されるので、大文字と小文字はファイル名と同じになります。</p>
+                            <p>このプロパティは省略可能で、空白でもかまいません。空白の場合、Javaのファイルとクラスファイルは出力ディレクトリに作成されます。空白でない場合は、その名前を使って、出力ディレクトリの下に1つ以上のサブディレクトリを作成します。ピリオドは区切り文字で、結果のサブディレクトリの中にディレクトリの階層を作成します。ピリオドで区切った各部分は、有効な識別子にする必要があります。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2><a name="Source_Object_Information"></a>ソースオブジェクトの情報</h2>
+            <p>ラッパを作成するソースオブジェクトには、独自のプロパティのセットがあります。</p>
+            <p>
+                <img src="../../../img/5e4d423ed0a8dd22.png" alt="">
+            </p>
+            <p>ソースオブジェクトの特性は、次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>このIDLのソースオブジェクトの名前。プロジェクトの作成時に指定され、シートのヘッダーにだけ表示されます</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Drawable object</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>IDLのソースオブジェクトがIDLitWindow、IDLgrWindow、IDLitDirectWindowのいずれかのサブクラスの場合はTrue、それ以外の場合はFalseです。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2><a name="Property_Information"></a>プロパティの情報</h2>
+            <p>ソースオブジェクトの各プロパティには、独自のプロパティのセットがあります。</p>
+            <p>
+                <img src="../../../img/6226ad29e530165c.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>ソースオブジェクトのプロパティのプロパティと値は、次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>オブジェクトのプロパティの名前。シートのヘッダーにだけ表示されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>タイプコード</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>エクスポートブリッジの技術でサポートされているタイプのいずれか。一覧については、<a href="#Supported_Data_Types">サポートされているデータタイプ</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>プロパティが配列型かどうかを示します。配列型の場合はTrue、それ以外の場合はFalseです。Trueの場合、Convert Majorityが有効になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Convert Majority</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ArrayがTrueの場合にだけ有効です。プロパティの値が配列で、プロパティを設定するときに変換する必要がある場合は、Trueに設定します（COMでは、プロパティの値を取得するときは、この属性の設定にかかわらず、常に格納順序が変換されます）。デフォルトの値は、COMとJavaのどちらでもTrueです。詳しくは、<a href="#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Export</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>アシスタントがこのプロパティをエクスポートするかどうかを示します。エクスポートする場合はTrue、それ以外の場合はFalseです。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h3>プロパティの抽出について</h3>
+            <p>オブジェクトのプロパティは、オブジェクトのSetPropertyメソッドとGetPropertyメソッドのいずれかまたは両方にあるすべてのキーワードの一覧を作成して、IDLのソースオブジェクトから抽出されます。</p>
+            <p>ソースオブジェクトのプロパティを判断するときに、次の要素は使われません。</p>
+            <ul>
+                <li>プロパティが登録されているかどうか（エクスポートブリッジでは、オブジェクトがコンポーネントフレームワークを使う必要はありません）</li>
+                <li>ソースオブジェクトの定義の構造体にメンバ変数があるかどうか</li>
+                <li>オブジェクトのInitメソッドのキーワード</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>組み込みのスーパークラスのプロパティは抽出されません（<a href="exportingasourceobjectssuperclasses.html#Exporting_A_Source_Object's_Superclasses">ソースオブジェクトのスーパークラスのエクスポート</a>を参照してください）。スーパークラスのプロパティを取得または設定するラッパルーチンを得るには、そのスーパークラスのプロパティを扱う処理を、SetPropertyメソッドやGetPropertyメソッドに明示的に追加する必要があります。</p>
+            <h2><a name="Method_Information"></a>メソッドの情報</h2>
+            <p>ソースオブジェクトの各メソッドには、独自のプロパティのセットがあります。次の図は、プロシージャのプロパティの情報を示しています。</p>
+            <p>
+                <img src="../../../img/fd46ac1aebe85b49.png" alt="">
+            </p>
+            <p>プロシージャの情報のプロパティと値を、次の表に示します。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>プロシージャの名前。シートのヘッダーにだけ表示されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Output Method Name</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>ラッパオブジェクトのラッパメソッドの名前。デフォルトはソースオブジェクトから取得したメソッド名ですが、ネイティブのプラットフォームの命名規則や大文字・小文字に合わせて変更できます。出力のメソッド名にかかわらず、ラッパメソッドは、エクスポートブリッジの技術の層を通じて、IDLオブジェクトの元のソースオブジェクトのメソッド名を呼び出します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Export</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>アシスタントがこのプロパティをエクスポートするかどうかを示します。エクスポートする場合はTrue、それ以外の場合はFalseです。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>次の図は、関数のプロパティの情報を示しています。</p>
+            <p>
+                <img src="../../../img/2439231ef2b3e5ef.png" alt="">
+            </p>
+            <p>関数の情報のプロパティと値は、次のとおりです。上記のプロシージャメソッドで指定できる値に加えて、次のものも定義できます。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>戻り値の型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エクスポートブリッジの技術でサポートされているタイプのいずれか。一覧については、<a href="#Supported_Data_Types">サポートされているデータタイプ</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>プロパティが配列型かどうかを示します。配列型の場合はTrue、それ以外の場合はFalseです。Trueで出力先がJavaの場合、Convert Majorityが有効になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p>Convert Majority</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>ArrayがTrueで出力先がJavaの場合にだけ有効です。プロパティの値が配列で、プロパティを設定するときに変換する必要がある場合は、Trueに設定します（COMでは、プロパティの値を取得するときは、この設定にかかわらず常に格納順序が変換されるので、COMではこのプロパティは表示されません）。デフォルトの値はTrueです。詳しくは、<a href="#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2><a name="Parameter_Information"></a>パラメータの情報</h2>
+            <p>ソースオブジェクトのメソッドの各パラメータには、独自のプロパティのセットがあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>メソッドのパラメータのExportプロパティをTrueに設定すると、パラメータの一覧に抜けができてパラメータの順序がずれないように、そのメソッドのパラメータのうち、現在のパラメータより左にあるものもすべてエクスポートの対象になります。<br>パラメータのExportプロパティをFalseに設定すると、それより右にあるパラメータもすべて、ExportプロパティがFalseに設定されます。パラメータのExportプロパティをTrueに設定すると、親のメソッドのExportプロパティがTrueに設定されます。</p>
+            <p>
+                <img src="../../../img/8cf22a0966521d13.png" alt="">
+            </p>
+            <p>&nbsp;</p>
+            <p>パラメータの情報のプロパティと値は、次のとおりです。</p>
+            <table style="margin-left: 0;margin-right: auto;" class="TableStyle-Description" cellspacing="0">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>プロパティ</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>値</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>名前</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>プロシージャの名前。シートのヘッダーにだけ表示されます。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>Mutability</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>InかIn/Outのいずれか。定数のパラメータ（In-Only。つまり値を変更できない）にはInを使います。定数ではなく、呼び出し元に値を返す必要があるパラメータ（In/OutまたはOut-only）には、In/Outを使います。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>戻り値の型</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>エクスポートブリッジの技術でサポートされているタイプのいずれか。一覧については、<a href="#Supported_Data_Types">サポートされているデータタイプ</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p>配列</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>プロパティが配列型かどうかを示します。配列型の場合はTrue、それ以外の場合はFalseです。Trueの場合、Convert Majorityが有効になります。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>Convert Majority</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>ArrayがTrueの場合にだけ有効です。プロパティの値が配列で、プロパティを設定するときに変換する必要がある場合は、Trueに設定します。デフォルトの値はTrueです。詳しくは、<a href="#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>Export</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>アシスタントがこのプロパティをエクスポートするかどうかを示します。エクスポートする場合はTrue、それ以外の場合はFalseです。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/SpecifyingInformationForExporting.html">https://www.nv5geospatialsoftware.com/docs/SpecifyingInformationForExporting.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/SpecifyingInformationForExporting.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

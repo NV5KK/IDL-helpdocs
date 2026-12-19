@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLへのアクセス | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - IDL Objects/IDLAccess.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/IDLAccess.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="IDL_Access"></a>IDLへのアクセス</h1>
+            <p>ラッパオブジェクトのインスタンスのメソッドを呼び出したりプロパティにアクセスしたりすると、基になるIDLオブジェクトのメソッドやプロパティが呼び出されます。各ラッパオブジェクトは、エクスポートブリッジアシスタントでラッパを作成するときにプロセス名を付けることで、IDLのメインプロセスが制御するIDLのプロセスに関連付けられます。同じプロセス名を使うラッパオブジェクトは、すべて同じIDLのプロセスの中で基になるIDLオブジェクトが作成されます。一意のプロセス名を指定したラッパオブジェクトごとに、新しいIDLのプロセスが作成されます。</p>
+            <p>COMやJavaの開発者は、IDLのプロセスの作成や破棄を気にする必要はありません。新しいオブジェクトを作成すると、そのオブジェクトのための新しいプロセスが作成され（プロセスがすでに存在し、新しいオブジェクトがそこに追加される場合を除く）、プロセスの中の最後のオブジェクトを破棄すると、そのプロセスも破棄されます。</p>
+            <p>ブリッジのプロセスの層がIDLオブジェクトのコードを呼び出すので、そのコードを使える状態にしておく必要があります。ラッパはIDLオブジェクトを含んでおらず、インターフェイスを提供するだけなので、ラッパオブジェクトを生成した後でIDLオブジェクトを変更すると、ラッパが想定どおりに動作しない可能性があります。詳しくは、<a href="../exportfromidl-export-bridge-assistant/modifyingasourceobjectafterexport.html#Modifying_a_Source_Object_After_Export">エクスポート後のソースオブジェクトの変更</a>を参照してください。</p>
+            <p>ラッパオブジェクトをビルドして使うためのマシンの設定については、<a href="configuringbuildandclientmachines.html#Configuring_Build_And_Client_Machines">ビルドマシンとクライアントマシンの設定</a>を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>標準のラッパメソッドを使うと、IDLのプロセスを扱えます。COMについては、<a href="../exportfromidl-com-objects/stockcomwrappermethods.html#GetProcessName">GetProcessName</a>と<a href="../exportfromidl-com-objects/stockcomwrappermethods.html#SetProcessName">SetProcessName</a>を参照してください。Javaについては、<a href="../exportfromidl-java-objects/stockjavawrappermethods.html#getProcessName">getProcessName</a>と<a href="../exportfromidl-java-objects/stockjavawrappermethods.html#setProcessName">setProcessName</a>を参照してください。オブジェクトをそのプロセスに存在させるには、オブジェクトを作成する前にプロセス名を設定する必要があります。</p>
+            <p>次の図を見てください。</p>
+            <p>
+                <img src="../../../img/6d03bf3d3759e1fd.png" alt="">
+            </p>
+            <p>図では、クライアントが、A、B、C、D、Eという複数の異なるラッパオブジェクトのインスタンスを作成しています。ラッパオブジェクトAとBはプロセス名がXに設定されているので、AとBのすべてのインスタンスは、基になるIDLオブジェクトを、Xという同じIDLのプロセスの中に作成します。ラッパオブジェクトCは、別のプロセスYを使います。同じラッパオブジェクトCのインスタンスが3つあるので、プロセスYの中にIDLオブジェクトCのインスタンスが3つ作成されます。ラッパオブジェクトEとDは、まったく別のプロセスZを使います。</p>
+            <h2><a name="IDL_Ownership_and_Blocking"></a>IDLの所有権とブロック</h2>
+            <p>メソッドの呼び出しの間、クライアント側のラッパオブジェクトのインスタンスは、基になるIDLオブジェクトを含むIDLのプロセスの所有者になり、メソッドの呼び出しが戻るまで所有者のままです。IDLのプロセスの所有者は、一度に1つだけです。IDLのプロセスに現在の所有者がいるときに、別のラッパオブジェクトが同じIDLのプロセスにアクセスしようとすると、ラッパオブジェクトを通じてIDLがビジー状態であることが返されます。</p>
+            <p>COMとJavaでは、エラーの状態の扱いが異なります。COMのメソッドの呼び出しはHRESULTのエラー値を返しますが、Javaのメソッドの呼び出しは例外をスローします。COMではIDL_BUSYの状態になりますが、Javaでは要求がキューに入れられるので、ビジー状態にはなりません。詳しくは、<a href="../exportfromidl-com-objects/errorhandling.html#Error_Handling">COMのエラー処理</a>と<a href="../exportfromidl-java-objects/errorhandling.html#Error_Handling">Javaのエラー処理</a>を参照してください。</p>
+            <p>ただし、あるラッパオブジェクトのインスタンスが特定のIDLのプロセスを所有していても、別のクライアントのプロセスは、異なるIDLのプロセスに対応するほかのラッパオブジェクトのインスタンスを自由に呼び出せます。つまり、各メソッドの呼び出しが異なるプロセスに対応していれば、クライアントは複数のメソッドの呼び出しを同時に実行できます。</p>
+            <p>例えば、上の図で、ラッパオブジェクトAのインスタンス#1がXという名前のIDLのプロセスの現在の所有者で、別のスレッドがラッパオブジェクトBのインスタンス#1のメソッドを呼び出すと、ラッパオブジェクトAと同じプロセスを使おうとするので、IDLのビジーエラーが返されます。ただし、ラッパオブジェクトC、D、Eは、現在所有されていない別のプロセスに対応しているので、別のスレッドからそれらのインスタンスのメソッドを呼び出すことはできます。</p>
+            <h2><a name="IDL_Licensing_Modes"></a>IDLのライセンスモード</h2>
+            <p>デフォルトでは、クライアントのCOMやJavaのアプリケーションがIDLオブジェクトを初期化するとき、IDLのエクスポートブリッジは、クライアントマシンで使えるライセンスの種類を確認します。IDLの開発ライセンスが使える場合はそれが使われ、IDLオブジェクトは完全な開発モードで実行されます。開発ライセンスが見つからない場合、エクスポートブリッジはランタイムライセンスを確認します。IDLオブジェクトがランタイムモードで実行される場合は、通常のランタイムの制限（例えば、.proコードはコンパイルできない）が適用されます。開発ライセンスもランタイムライセンスも見つからない場合、IDLオブジェクトの初期化は失敗します。</p>
+            <p>COMやJavaのアプリケーションでは、IDLのプロセスの初期化パラメータを明示的に設定して、IDLオブジェクトが使うライセンスモードを指定できます。JavaアプリケーションからIDLオブジェクトを初期化する方法について詳しくは、<a href="../exportfromidl-java-objects/stockjavawrappermethods.html#createObject">createObject</a>メソッドのinitializer引数の説明を参照してください。COMアプリケーションについては、CreateObjectExメソッドのflags引数の説明を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/IDLAccess.html">https://www.nv5geospatialsoftware.com/docs/IDLAccess.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/IDLAccess.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

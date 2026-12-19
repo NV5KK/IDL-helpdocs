@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パラメータの受け渡しとタイプの変換 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Connectivity Bridges/ExportFromIDL - IDL Objects/ParameterPassingAndTypeConversion.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/ParameterPassingAndTypeConversion.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Parameter_Passing_And_Type_Conversion"></a>パラメータの受け渡しとタイプの変換</h1>
+            <p>次のトピックには、IDLと外部のプログラミング環境の間でオブジェクト、配列、変数を受け渡すときに覚えておく必要がある、重要な情報が含まれています。</p>
+            <ul>
+                <li><a href="#Object_Reference_Use">オブジェクト参照の使用</a></li>
+                <li><a href="#Array_Order_Conversion">配列の順序の変換</a></li>
+                <li><a href="#Type_Conversion">タイプの変換</a></li>
+            </ul>
+            <h2><a name="Object_Reference_Use"></a>オブジェクト参照の使用</h2>
+            <p>次の制限の下で、メソッドのパラメータとして、オブジェクト参照を別のラッパオブジェクトに渡すことができます。</p>
+            <ul>
+                <li>オブジェクト参照は、同じラッパの言語の種類（COMまたはJava）の、別のエクスポートブリッジのラッパオブジェクトのインスタンスへの参照である必要があります。つまり、COMからCOM、JavaからJavaです</li>
+                <li>エクスポートブリッジのラッパオブジェクトでないオブジェクトへの参照は渡せません</li>
+                <li>オブジェクト参照は「in-only」です。つまり、メソッドやプロパティは、オブジェクトへの参照を返したり変更したりできません</li>
+                <li>両方のオブジェクト（参照されるオブジェクトと参照を使うオブジェクト）の基になるIDLオブジェクトが、同じIDLのプロセスに含まれている必要があります。</li>
+            </ul>
+            <p>例えば、<a href="idlaccess.html">IDLへのアクセス</a>の図で、ラッパオブジェクトAは、オブジェクト参照を受け取るメソッドを持つことができます。ただし、指定できる有効なオブジェクト参照は、ラッパオブジェクトBのインスタンスへの参照だけです。どちらも、基になるIDLオブジェクトが同じプロセスXにあるためです。</p>
+            <p>異なるプロセスに含まれるIDLオブジェクトへのオブジェクト参照を渡そうとすると、メソッドの呼び出しはエラーを返します。エクスポートブリッジのラッパオブジェクトのインスタンスを参照していないオブジェクト参照を渡そうとした場合も、エラーが返されます。</p>
+            <h3>オブジェクト参照の配列</h3>
+            <p>参照されるすべてのオブジェクトが、配列を使うオブジェクトと同じIDLのプロセスにあれば、オブジェクト参照の配列を作成することもできます。</p>
+            <p>COMでオブジェクト参照の配列を作成する場合は、バリアントのSAFEARRAYとして定義する必要があります。各バリアントには、COMラッパオブジェクトのインスタンスへのIUnknownポインタまたはIDispatchポインタを格納します。</p>
+            <p>Javaでオブジェクト参照の配列を作成する場合は、JIDLObjectIの参照の配列を含むJIDLArrayとして定義する必要があります。</p>
+            <h2><a name="Array_Order_Conversion"></a>配列の順序の変換</h2>
+            <p>メソッドのパラメータやプロパティの値は、配列にすることができます。多次元配列を扱うときは、配列の順序を知っておくことが大切です。詳しくは、<a href="../appendices-multidimensional-array-storage-and-access/masaoverview.html#Multidimensional_Array_Storage_and_Access_Overview">多次元配列の格納とアクセスの概要</a>を参照してください。</p>
+            <p>ただし、クライアント側の配列の順序と、IDLが想定する配列の順序を考慮する必要があります。エクスポートブリッジアシスタントで指定した場合、ラッパオブジェクトは配列の順序を変換します。ラッパオブジェクトを構築するとき、エクスポートブリッジアシスタントでは、メソッドのパラメータを配列として指定し、その配列を変換する必要があるかどうかを指定できます（詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Converting_Array_Majority">配列の格納順序の変換</a>を参照してください）。配列のパラメータが変換の対象として指定されている場合、クライアントの配列は、メソッドの呼び出しの間、基になるIDLオブジェクトに送られる前に変換されます。パラメータの変更可能性もIn/Outに指定されている（つまり、パラメータが定数ではなく、呼び出し側が設定でき、値を呼び出し側に返せる）場合は、クライアントに戻るときにも配列が変換されます。変更可能性について詳しくは、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Parameter_Information">パラメータの情報</a>を参照してください。</p>
+            <p>ただし、配列が自動的に変換され、ユーザが変換を指定できない場合もあります。ラッパオブジェクトでGetIdlVariableメソッドやSetIdlVariableメソッドを呼び出す場合や、IDLの関数が配列の値を返す場合は、配列は常にCOMが想定する順序に変換されます（Javaでは、ユーザが変換を指定できます）。</p>
+            <h2><a name="Type_Conversion"></a>タイプの変換</h2>
+            <p>IDLは動的に型付けされる言語で、変数を作成した後でその型を変えられます。JavaとCOMは強く型付けされた言語で、変数を作成するときに固定の型を与える必要があります。IDLオブジェクトはパラメータのデータタイプを定義し直せるので、この違いにより、メソッドの呼び出しでタイプの変換のエラーが発生することがあります。メソッドのパラメータがIn/Outに指定されている場合、メソッドが戻るときに、更新されたパラメータの値がクライアントに返されます。メソッドが戻るとき、ラッパは入力値のデータタイプと出力値のデータタイプを比較します。</p>
+            <p>ラッパは、次のような緩やかなタイプの変換を行います。</p>
+            <ul>
+                <li>任意のスカラ型を、ほかの任意のスカラ型に変換できます（例えば、短整数型からロング整数型へ）</li>
+                <li>スカラの文字列からスカラの文字列へ（例えば、ある長さの文字列から別の長さの文字列へ）</li>
+                <li>配列から配列へ（例えば、任意の次元数と型から、ほかの任意の次元数と型へ）</li>
+            </ul>
+            <p>緩やかなタイプの変換では、ラップされたIDLオブジェクトが返した変数を、ラッパオブジェクトが想定する型に変換しようとします。</p>
+            <p>上の規則を満たさない場合は、データの変換のエラーが返されます。例えば、次のような場合です。</p>
+            <ul>
+                <li>スカラが文字列に変わる</li>
+                <li>スカラが配列に変わる</li>
+                <li>文字列がスカラに変わる</li>
+                <li>文字列が配列に変わる</li>
+                <li>配列がスカラに変わる</li>
+                <li>配列が文字列に変わる</li>
+            </ul>
+            <p>COMとJavaでサポートされているデータタイプについては、<a href="../exportfromidl-export-bridge-assistant/specifyinginformationforexporting.html#Supported_Data_Types">サポートされているデータタイプ</a>を参照してください。</p>
+            <h2>IDLのエラーの状態とメソッドの正常な戻り</h2>
+            <p>クライアントがCOMやJavaのエクスポートブリッジのラッパオブジェクトのインスタンスを作成し、エラーをスローするコードを持つオブジェクトのメソッドを呼び出した場合、参照されるコードがIDLの内部のエラーの状態をリセットしない限り、ラップされたメソッドはエラーを返します。</p>
+            <p>この場合は、ラップされたコードが自身のエラーを捕捉して処理し、IDLのエラーの状態をリセットするのが最善です。IDLのエラーの状態は、エラー処理のcatchブロックでMESSAGEプロシージャを呼び出してリセットできます。</p>
+            <p class="Code">MESSAGE, /RESET</p>
+            <p>このプロシージャの呼び出しで、!ERROR_STATEシステム変数が「成功」の状態に戻ります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/ParameterPassingAndTypeConversion.html">https://www.nv5geospatialsoftware.com/docs/ParameterPassingAndTypeConversion.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/ParameterPassingAndTypeConversion.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDLのスレッドプール | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/The__Thread_Pool.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/The__Thread_Pool.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>IDLのスレッドプール</h1>
+            <p>複数の中央処理装置を持つコンピュータシステムでは、<i>マルチスレッド</i>を使って、複数のシステムのプロセッサで計算の異なる部分を同時に実行し、数値計算の速度を上げられます。マルチスレッドの環境では、各<i>スレッド</i>が全体の作業の一部を処理します。複数のスレッドを並列に実行できれば、作業の異なる部分を順に実行するよりも、多くの場合、計算を速く完了できます。</p>
+            <p>IDLの<i>スレッドプール</i>は、数値計算を高速化する補助として使う計算用のスレッドの集まりで、複数のCPUがある場合にマルチスレッドを可能にします。IDLは、マルチスレッドの利点を得られる可能性があるルーチンが行うすべての計算を自動的に評価し、現在の計算でスレッドプールを使うかどうかを判断します。この判断は、関係するデータの要素の数、複数のCPUが使えるかどうか、使っているアルゴリズムのマルチスレッドの実装があるかどうかなどの属性に基づきます。IDLがこの判断に使うパラメータは、1回のIDLのセッションの間全体に対して、または個々の計算に対して変更できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>マルチスレッドによって、すべてのIDLのルーチンの実行速度が上がるわけではありません。可能な場合にマルチスレッドを使うように実装されているルーチンの一覧については、<a href="routines_that_use_the_th.html#threading_2361397167_998638">スレッドプールを使うルーチン</a>を参照してください。</p>
+            <h2 class="API">IDLのスレッドプールの利点</h2>
+            <p>IDLのスレッドプールは、特定の計算で処理の性能を向上させます。計算に関わっていないとき、スレッドプールのスレッドは非アクティブで、システムのリソースをほとんど消費しません。スレッドプールを使えて、並列実行の利点がある計算に出会うと、IDLは作業をスレッドごとの部分に分け、スレッドプールで計算を行わせ、スレッドプールが完了するまで待ってから処理を続けます。性能が向上することを除けば、最終的な結果は、同じ計算を標準のシングルスレッドで行った場合と事実上区別できません。</p>
+            <h2 class="API"><a name="threading_2361397167_998454"></a>IDLのスレッドプールを使うことによる欠点</h2>
+            <p>IDLにデフォルトのスレッドプールの設定を使わせると、望ましくない結果になる場合があります。場合によっては、スレッドプールを使うマルチスレッドの実装のほうが、シングルスレッドの実装よりも、ある作業を完了するのに実際には時間がかかることがあります。適切でない状況で計算がスレッドプールを使うと、ほかにも望ましくない影響が出ることがあります。デフォルトのスレッドプールの設定では最適な結果にならない可能性がある状況を、次に示します。</p>
+            <h3>比較的少数のデータの要素の計算</h3>
+            <p>IDLのスレッドプールを使うと、同じ計算のスレッドを使わない版と比べて、わずかな固定のオーバヘッドがかかります。通常、複数のCPUが並列に動作すると計算の速度が上がり、その向上はスレッドプールのオーバヘッドによる損失よりはるかに大きくなります。しかし、計算に含まれるデータの要素（各要素は、特定のデータタイプのデータの値です）の数が十分に多くない場合、スレッドプールのオーバヘッドによる損失が利点を上回り、全体の計算の速度が遅くなることがあります。</p>
+            <p>データの要素が少なすぎる計算でスレッドプールを使わないように、IDLは、スレッドプールの計算の最小のしきい値をサポートしています。最小のしきい値は、!CPUシステム変数のTPOOL_MIN_ELTSフィールドに含まれています。この値の変更について詳しくは、以降の節を参照してください。</p>
+            <h3>仮想メモリを使う必要がある大きな計算</h3>
+            <p>計算が大きすぎて物理メモリに収まらない場合、スレッドプールのスレッドが<i>ページフォールト</i>を起こし、仮想メモリのシステムが動作することがあります。複数のスレッドが同時にこの状況になると、スレッドどうしがメモリへのアクセスを奪い合い、性能はシングルスレッドで計算する場合よりも低下します。</p>
+            <p>データの要素が多すぎる計算でスレッドプールを使わないように、IDLは、スレッドプールの計算の最大のしきい値をサポートしています。最大のしきい値は、!CPUシステム変数のTPOOL_MAX_ELTSフィールドに含まれています。この値の変更について詳しくは、以降の節を参照してください。</p>
+            <h3>CPUのリソースを奪い合う複数のユーザ</h3>
+            <p>大規模なマルチユーザのシステムでは、スレッドプールを使うIDLのアプリケーションが使えるすべてのCPUを消費し、全体の性能を下げることで、システムのほかのユーザに影響を与えることがあります。</p>
+            <p>スレッドプールを使うルーチンがシステムのすべてのプロセッサを使わないように、IDLでは、スレッドプールを使う計算で使うCPUの数を明示的に指定できます。スレッドプールの操作に使うプロセッサの数は、!CPUシステム変数のTPOOL_NTHREADSフィールドに含まれています。この値の変更について詳しくは、以降の節を参照してください。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLが使うデフォルトのスレッドの数を変更するには、IDL_CPU_TPOOL_NTHREADSの環境設定を設定します。詳しくは、<a href="../appendices/prefs_cpu.html#preferences_2247882535_1024551">!CPUの設定</a>を参照してください。</p>
+            <h3>数値の精度への敏感さ</h3>
+            <p>演算の順序に敏感なアルゴリズムでは、スレッドプールで実行すると異なる結果になることがあります。このような結果は、有限の精度の浮動小数点型を使うことによるもので、データタイプの精度の範囲内ではどちらも同じように正しいものです。</p>
+            <h2>関連項目</h2>
+            <p><a href="controlling_the_idl_thre.html">IDLのスレッドプールの制御</a>、<a href="routines_that_use_the_th.html">スレッドプールを使うルーチン</a>、<a href="../appendices/tpoolkeyw.html">スレッドプールキーワード</a></p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/The__Thread_Pool.html">https://www.nv5geospatialsoftware.com/docs/The__Thread_Pool.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/The__Thread_Pool.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>精度と浮動小数点演算 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Accuracy_and_Floating_Po.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Accuracy_and_Floating_Po.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="constants_818058343_705345"></a>精度と浮動小数点演算</h1>
+            <p>コンピュータでは、実数は有限の精度で表されます。ほとんどの場合、コンピュータで行った算術演算の結果は正しいと考えて問題ありませんが、この有限の精度の表現によって避けられない誤差が生じることを覚えておくことが重要です。特に、実数のデジタルな近似である浮動小数点数が関わる場合はそうです。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>浮動小数点数を使う前に、データをよく把握し、どの程度の精度が必要かを理解しておくことをお勧めします。このトピックの残りの部分では、算術演算で浮動小数点数を使うことの影響について、背景を説明します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>IDLの単精度と倍精度の数の精度は、プラットフォームとコンパイラの両方に依存します。IDLはCで書かれているので、IDLの数は、そのプラットフォームでCで書いたプログラムとまったく同じように動作します。プラットフォームのコンパイラとコンパイルのフラグについて詳しくは、<a href="../appendices/idl_environment_system_v.html#sysvars_272074529_1009307">!MAKE_DLL</a>システム変数を調べてください。</p>
+            <p>浮動小数点数が本質的に不正確である理由を理解するには、次のことを考えてください。</p>
+            <ul>
+                <li>浮動小数点数は、整数とスケーリングの係数だけを保持できる空間（コンピュータのメモリのレジスタの2進数の列）に収める必要があります。</li>
+                <li>浮動小数点数は、限られた数のビットの列で表されますが、その桁数で表せるよりもはるかに大きいか小さい数を表します。</li>
+            </ul>
+            <p>つまり、浮動小数点の値は、無限の精度を持つ数の、有限の精度の近似です。</p>
+            <p>例えば、単精度浮動小数点数で正確に表せる数があります。</p>
+            <p class="Code">PRINT, 2.0, FORMAT='(f25.16)'</p>
+            <p class="Code">PRINT, 2.0 EQ 2.0d ? 'true' : 'false'</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">2.0000000000000000</p>
+            <p class="Code">true</p>
+            <p>正確に表せない数もあります。</p>
+            <p class="Code">PRINT, 0.1, FORMAT='(f25.16)'</p>
+            <p class="Code">PRINT, 0.1 EQ 0.1d ? 'true' : 'false'</p>
+            <p class="Code">&nbsp;</p>
+            <p>IDLは次のように表示します。</p>
+            <p class="Code">0.1000000014901161</p>
+            <p class="Code">false</p>
+            <p class="Code">&nbsp;</p>
+            <p>このような違いがあるので、IDLの数学のルーチンの多くは、単精度と倍精度の浮動小数点数のどちらで呼び出すかによって、わずかに異なる結果になることがあることに注意してください。</p>
+            <p>浮動小数点数について詳しくは、<i>Wikipedia.org</i>にまとめられている、IEEEの浮動小数点演算の標準（IEEE 754）を参照してください。</p>
+            <h2 class="API">丸め誤差</h2>
+            <p>浮動小数点演算を扱うときは、コンピュータのマシン精度または浮動小数点の精度と呼ばれる量を考えると役に立ちます。これは、1.0に加えたときに、1.0と異なる浮動小数点の結果になる最小の数です。</p>
+            <p>マシン精度について考える便利な方法は、浮動小数点数が表される相対的な精度と考えることです。つまり、マシン精度は、浮動小数点の仮数部の最下位のビットの変化にほぼ相当します。これは、浮動小数点の仮数部に収まるよりも多くの有効桁を持つ数を、使える空間に収まるように丸めたときに起こることそのものです。一般に、浮動小数点の算術演算では、毎回、少なくともマシン精度に等しい誤差が結果に入ります。この誤差を丸め誤差と呼びます。</p>
+            <p>丸め誤差は累積します。使うアルゴリズムによって、<i>n</i>回の算術演算を含む計算の丸め誤差の合計は、マシン精度のSQRT(<i>n</i>)倍からマシン精度の<i>n</i>倍の間になることがあります。</p>
+            <p>マシン精度は、コンピュータが表せる最小の浮動小数点数と同じではないことに注意してください。使っているコンピュータでこれらの値やそのほかのマシンに依存する量を求めるには、<a href="../../../ref/machar.html">MACHAR</a>を参照してください。</p>
+            <h2 class="API">打ち切り誤差</h2>
+            <p>一部の数値アルゴリズムには、別の種類の誤差もあります。打ち切り誤差は、連続関数を有限個の離散的な点で評価して数値的に近似する処理によって生じる誤差です。多くの場合、評価する離散的な点の数を増やすと、（やはり計算時間をいくらか犠牲にして）精度を上げられます。</p>
+            <p>例えば、次の計算の処理を考えます。</p>
+            <p>
+                <img src="../../../img/70a7f1aa4a9ad42b.jpg" alt="">
+            </p>
+            <p>明らかに、<i>n</i>が無限大に近づくにつれて、答えはより正確になります。しかし、実際に計算するときは、<i>n</i>の打ち切りの値を指定する必要があります。<i>n</i>を増やすと、計算の手間と引き換えに打ち切り誤差が減ります。</p>
+            <p>IDLのルーチンの中には、このような場合に打ち切りの値を指定できるものがあります（例えば、<a href="../../../ref/int_2d.html">INT_2D</a>を参照してください）。IDLで自分のルーチンを書くときは、精度と計算時間のこのトレードオフを考えることが重要です。</p>
+            <h2 class="API">数学のエラーを評価するルーチン</h2>
+            <p>数学のエラーの状態とマシンの特性を確認するIDLのルーチンを、次に簡単に説明します。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <th class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>ルーチン</p>
+                        </th>
+                        <th class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>説明</p>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><a href="../../../ref/check_math.html">CHECK_MATH</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>累積した数学のエラーの状態を返し、クリアします。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyE-Column1-Body2">
+                            <p><a href="../../../ref/finite.html">FINITE</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body2">
+                            <p>引数が有限の場合はTrueを返します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyB-Column1-Body1">
+                            <p><a href="../../../ref/machar.html">MACHAR</a></p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body1">
+                            <p>浮動小数点演算に影響する、マシン固有のパラメータを求めて返します。</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+            </p>
+            <h3>精度と浮動小数点演算の参考文献</h3>
+            <p>Burden, Richard L., J. Douglas Faires, and Albert C. Reynolds. <i>Numerical Analysis</i>. Boston: PWS Publishing, 1993. ISBN 0-534-93219-3</p>
+            <p>Goldberg, David. "What Every Computer Scientist Should Know About Floating-Point Arithmetic" in <i>Computing Surveys</i>, March 1991. Association for Computing Machinery, Inc.</p>
+            <p>Stoer, J., and R. Bulirsch. <i>Introduction to Numerical Analysis</i>. New York: Springer-Verlag, 1980. ISBN 0-387-90420-4</p>
+            <p>Press, William H. et al. <i>Numerical Recipes in C: The Art of Scientific Computing</i>. Cambridge: Cambridge University Press, 1992. ISBN 0-521-43108-5</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Accuracy_and_Floating_Po.html">https://www.nv5geospatialsoftware.com/docs/Accuracy_and_Floating_Po.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Accuracy_and_Floating_Po.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

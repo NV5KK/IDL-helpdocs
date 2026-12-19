@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>論理ユニット番号（LUN）について | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Understanding__LUNs_.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Understanding__LUNs_.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="files_2839720996_168544"></a>論理ユニット番号（LUN）について</h1>
+            <p>IDLの論理ユニット番号（LUN）は、-2～128の範囲です。次に説明するように、一部のLUNは特別な機能のために予約されています。</p>
+            <h2 class="API">標準入力、標準出力、標準エラーのLUN</h2>
+            <p>次に説明する3つのLUNには、オペレーティングシステムに依存する特別な意味があります。</p>
+            <h3>UNIX</h3>
+            <p>論理ユニット番号0、-1、-2は、それぞれ<i>stdin</i>、<i>stdout</i>、<i>stderr</i>に結び付けられています。つまり、通常のUNIXのファイルのリダイレクトとパイプの操作がIDLで機能します。例えば、次のシェルのコマンドは、</p>
+            <p class="Code">%idl &lt; idl.inp &gt;&amp; idl.out &amp;</p>
+            <p>IDLをバックグラウンドで実行し、入力をファイル<i>idl.inp</i>から読み込み、出力をファイル<i>idl.out</i>に書き込みます。stderrに送られたメッセージも、<i>idl.out</i>に送られます。</p>
+            <p>IDLワークベンチを使っている場合、論理ユニット番号0、-1、-2は、それぞれ<i>stdin </i>（コマンドライン）、<i>stdout </i>（ログウィンドウ）、<i>stderr </i>（ログウィンドウ）に結び付けられています。</p>
+            <h3>Windows</h3>
+            <p>論理ユニット番号0、-1、-2は、それぞれ<i>stdin </i>（コマンドライン）、<i>stdout </i>（ログウィンドウ）、<i>stderr </i>（ログウィンドウ）に結び付けられています。</p>
+            <p>これらの特別なファイルユニットについて、次に詳しく説明します。</p>
+            <h3>ファイルユニット0</h3>
+            <p>このLUNは標準入力のストリームを表し、通常はキーボードです。そのため、次のIDLのステートメントは、</p>
+            <p class="Code">READ, X</p>
+            <p>次と同じです。</p>
+            <p class="Code">READF, 0, X</p>
+            <h3>ファイルユニット-1</h3>
+            <p>このLUNは標準出力のストリームを表し、通常は端末の画面です。そのため、次のIDLのステートメントは、</p>
+            <p class="Code">PRINT, X</p>
+            <p>次と同じです。</p>
+            <p class="Code">PRINTF, -1, X</p>
+            <h3>ファイルユニット-2</h3>
+            <p>このLUNは標準エラーのストリームを表し、通常は端末の画面です。</p>
+            <h2 class="API">ファイルユニット（1～99）</h2>
+            <p>通常の対話型の使用のためのファイルユニットです。IDLを対話的に使う場合、使うファイルユニットはユーザが任意に選びます。この用途には、1～99のファイルユニットを使えます。</p>
+            <h2 class="API">ファイルユニット（100～128）</h2>
+            <p>GET_LUNプロシージャとFREE_LUNプロシージャが管理するファイルユニットです。ファイルを使うIDLのプロシージャや関数が、特定のファイルユニットを明示的に使うように書かれていると、同じユニットを使うほかのルーチンと衝突する可能性があります。そのため、IDLのプロシージャや関数を書くときは、明示的なファイルユニットの番号を避ける必要があります。GET_LUNプロシージャとFREE_LUNプロシージャは、IDLのルーチンが一意のファイルユニットを取得するための標準の仕組みを提供します。GET_LUNは、100～128の範囲の空いているユニットの集まりからファイルユニットを割り当てます。このユニットは、FREE_LUNの呼び出しで解放されるまで、再び割り当てられることはありません。その間、そのユニットは割り当てたプログラムだけが使えます。ファイルユニットを必要とする典型的なプロシージャは、次のような構成になります。</p>
+            <p class="Code">PRO DEMO</p>
+            <p class="Code">;Get a unique file unit and open the file.</p>
+            <p class="Code">OPENR, UNIT, /GET_LUN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Body of program goes here.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">.</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Return file unit. </p>
+            <p class="Code">FREE_LUN, UNIT</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Since the file is still open, FREE_LUN will automatically call </p>
+            <p class="Code">;CLOSE.</p>
+            <p class="Code">END</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>ファイルを開くIDLのプロシージャと関数は、すべてGET_LUN/FREE_LUNを使ってファイルユニットを取得する必要があります。さらに、100～128のファイルユニットは、事前にGET_LUNで割り当てていない限り、決して使わないでください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Understanding__LUNs_.html">https://www.nv5geospatialsoftware.com/docs/Understanding__LUNs_.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Understanding__LUNs_.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

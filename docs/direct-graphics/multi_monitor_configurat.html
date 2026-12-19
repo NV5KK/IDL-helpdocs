@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルチモニタの構成 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Direct Graphics/Multi_Monitor_Configurat.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Multi_Monitor_Configurat.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="Using_DG_66131095_1035780"></a>マルチモニタの構成</h1>
+            <p>IDLでは、同じコンピュータに接続された複数のモニタにウィンドウを配置できます。このようなマルチモニタの構成は、ユーザ（とIDLのプログラマ）には、複数の物理的なモニタで構成される1つの拡張デスクトップとして見えることも、複数の物理的なモニタに表示される一連の個別のデスクトップとして見えることもあります。</p>
+            <p>IDLのマルチモニタの構成のサポートには、次のものが含まれます。</p>
+            <ul>
+                <li><a href="../../class/idlsysmonitorinfo.html">IDLsysMonitorInfo</a>オブジェクト。システムに現在のモニタの構成を問い合わせ、各モニタの画面の形状を調べられます。</li>
+                <li>モニタの画面にウィンドウを描画するルーチンでの、拡張（または複数の）デスクトップのキーワードのサポート。例えば、<a href="../../ref/widget_base.html">WIDGET_BASE</a>関数と<a href="../../ref/widget_control.html">WIDGET_CONTROL</a>プロシージャのXOFFSET、YOFFSET、DISPLAY_NAMEキーワードを使うと、使える任意のモニタの任意の位置にウィジェットのアプリケーションを配置できます。同様に、IDLgrWindowオブジェクトのLOCATIONプロパティとDISPLAY_NAMEプロパティを使うと、オブジェクトグラフィックスのウィンドウでも同じように制御できます。</li>
+            </ul>
+            <p>マルチモニタの構成のサポートはWindowsとUNIXのシステムで大きく異なり、その結果、IDLのサポートもプラットフォームによって異なることに注意することが重要です。各プラットフォームでマルチモニタの構成がどのようにサポートされているかを理解すれば、複数のモニタがある場合にその利点を生かす、クロスプラットフォームのIDLのアプリケーションを作成できます。プラットフォーム固有の詳細については、次の節を参照してください。</p>
+            <ul>
+                <li><a href="#Using_DG_66131095_1035806">Windowsのマルチモニタの構成</a></li>
+                <li><a href="#Using_DG_66131095_1035865">UNIXのマルチモニタの構成</a></li>
+            </ul>
+            <p>IDLのマルチモニタのサポートを使うコードの例は、<a href="#Using_DG_66131095_1037425">例: マルチモニタでのウィンドウの配置</a>を参照してください。</p>
+            <h2 class="API"><a name="Using_DG_66131095_1036681"></a>マルチモニタの用語</h2>
+            <p>IDLのマルチモニタのサポートについてのこの説明では、次の用語を次の意味で使います。</p>
+            <h4>デスクトップ</h4>
+            <p>画面上のユーザの作業領域。複数のデスクトップは、一般に、オペレーティングシステム自体かデスクトップの管理システムが管理し、物理的なモニタの構成に依存します。1つのモニタに複数のデスクトップを置くこともできます。</p>
+            <h4>Display</h4>
+            <p>UNIXのシステムでは、<i>ディスプレイ</i>という語は、XクライアントとXサーバの間の接続を表します。これを<i>モニタ</i>と混同しないでください。</p>
+            <h4>拡張デスクトップ</h4>
+            <p>複数のモニタにまたがる可能性がある、画面上のユーザの作業領域を表す用語。システムの各モニタで定義されるユーザの作業領域を囲む、最小の外接矩形を表すのによく使われます。解像度の異なる2つのモニタを使うと、拡張デスクトップに「穴」ができることがあります。拡張デスクトップの特徴は、デスクトップ上のモニタの間でウィンドウをドラッグできることです。</p>
+            <h4>モニタ</h4>
+            <p>CRTやLCDなどの物理的な表示装置。</p>
+            <h4>プライマリモニタ</h4>
+            <p>拡張デスクトップのシステムでは、プライマリモニタは原点(0,0)を含むモニタです。デスクトップが拡張されていない場合、プライマリモニタは、グラフィックスシステムが「デフォルト」と見なすモニタです。</p>
+            <h4>スクリーン</h4>
+            <p>UNIXのシステムでは、<i>スクリーン</i>という語は、ディスプレイの描画面の1つを表します。1つのXサーバは複数の<i>スクリーン</i>を制御できますが、一般に、1つのキーボードとポインティングデバイスを持つ1人のユーザが操作または制御します。</p>
+            <h4>セカンダリモニタ</h4>
+            <p>拡張デスクトップのシステムでは、セカンダリモニタはプライマリモニタ以外のモニタです。デスクトップが拡張されていない場合、セカンダリモニタは、グラフィックスシステムが「デフォルト」と<i>見なさない</i>モニタです。</p>
+            <h4>仮想デスクトップ</h4>
+            <p>表示に使うモニタよりも大きく構成したデスクトップ。ユーザは、デスクトップを「パン」して、目的の部分をモニタに表示させられます。</p>
+            <h4>Xサーバ</h4>
+            <p>グラフィックスアダプタが接続されたマシンで実行されるプログラム。グラフィックスアダプタを所有し、そこに描画する役割を持ちます。</p>
+            <h4>Xクライアント</h4>
+            <p>Xサーバに接続し、表示装置に描画するコマンドをXサーバに送るプログラム。Xクライアントは通常アプリケーションで、Xサーバと同じマシンで実行されている場合もそうでない場合もあります。</p>
+            <h4>Xマルチスクリーン</h4>
+            <p>Xサーバが複数のモニタを扱うための「基本の」方法。各モニタに<i>スクリーン</i>が割り当てられます。ユーザはポインティングデバイスをモニタ間で動かせますが、ウィンドウをモニタ間でドラッグすることはできません。各<i>スクリーン</i>は、Xのディスプレイ名の最後の数字（例えば、<code>ajax:0.1</code>の1）で指定します。</p>
+            <h4>XINERAMA</h4>
+            <p>1つのX11のスクリーンを複数のモニタにまたがって表示できるようにする、X11の拡張機能。これにより、アプリケーションは、同じ<i>ディスプレイ</i>/<i>スクリーン</i>の接続を使って、任意のモニタにウィンドウを開けます。これはUNIXのシステムでの拡張デスクトップの実装の例で、本質的に、Windowsがユーザに提供する拡張デスクトップをエミュレートする方法です。</p>
+            <h2 class="API"><a name="Using_DG_66131095_1035806"></a>Windowsのマルチモニタの構成</h2>
+            <p>Windowsのシステムのマルチモニタの構成は、常に拡張デスクトップとして提供され、作業領域は構成されたモニタにまたがります。ウィンドウをモニタ間でドラッグしたり、モニタにまたがらせたりできます。</p>
+            <p>拡張デスクトップの構成は、2つのビデオ出力を持つ1つのグラフィックスアダプタを使う場合に最もよく機能します。複数のグラフィックスアダプタを使うと、3Dのハードウェアによるビデオの高速化などの機能が、1つのモニタでしか使えないことがあります。</p>
+            <p>WindowsのDisplayアプレットを使ってマルチモニタの構成を設定するには、次のいずれかを行います。</p>
+            <ul>
+                <li>デスクトップを右クリックし、<b>Properties</b>を選びます</li>
+                <li><b>Start&nbsp;&gt;&nbsp;Settings&nbsp;&gt;&nbsp;Control&nbsp;Panel&nbsp;&gt; Display</b>を選びます</li>
+            </ul>
+            <p>次の図は、一般的なデュアルモニタの構成の、<b>Display Properties</b>のコントロールパネルを示しています。左の画像は、プライマリディスプレイが選ばれ、モニタ1と識別されていることを示しています。右の画像は、セカンダリディスプレイが選ばれ、モニタ2と識別されていることを示しています。セカンダリディスプレイの左上隅の座標は、ツールチップ（「Secondary Display (1600, 0)」）に表示されています。また、デスクトップをセカンダリモニタに拡張するために、<b>Extend&nbsp;my&nbsp;Windows&nbsp;desktop&nbsp;onto&nbsp;this&nbsp;monitor</b>のチェックボックスが選ばれています。</p>
+            <p>
+                <img src="../../img/9bb3ada6d51796de.gif" alt="">
+            </p>
+            <p>上で構成した拡張デスクトップは、次の図のように表示されます。点線は、2つのモニタが1つのデスクトップの中で接する位置を示しています。</p>
+            <p>
+                <img src="../../img/d857b7a2c07dd6db.gif" alt="">
+            </p>
+            <p>この例では、セカンダリモニタにウィンドウはありません。右下の斜線の領域は、右のモニタのピクセルの行数が左のモニタより少ないためにあります。</p>
+            <p><b>Display Properties</b>のダイアログでは、プライマリモニタに対するセカンダリモニタの位置を変更できます。ピクセル(0,0)は、プライマリモニタの左上隅と定義されていることに注意してください。次の図は、セカンダリモニタをプライマリモニタの「上」に置いた構成を示しています。ツールチップは、セカンダリモニタの左上隅が、ピクセル(0,0)から右に1480ピクセル、下に-1024ピクセルの位置にあることを示しています。次の図は、その結果の拡張デスクトップの領域の形を示しています。</p>
+            <p>
+                <img src="../../img/4f34a07c9ab75b2f.gif" alt="">
+            </p>
+            <p>
+                <img src="../../img/d78bc65df30a058e.gif" alt="">
+            </p>
+            <p>これで、（斜線の領域で表される）「空の」空間が増えました。空の空間の扱いは、グラフィックスアダプタのベンダによって異なります。例えば、多くのデスクトップマネージャでは、アプリケーションがこの空の空間にウィンドウを作成できるかどうかを制御できます。（空の空間にウィンドウを作成すると、ウィンドウをデスクトップの見える部分にドラッグして戻す方法がなくなることに注意してください。）多くのデスクトップマネージャには、ウィンドウを開いたり、ダイアログボックスの位置を変えたりするための制御もあります。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>サードパーティのデスクトップマネージャは、独自の配置の規則を適用し、IDLなどのほかのアプリケーションからの要求を上書きすることがあります。IDLを使って画面にウィンドウを配置するのに問題がある場合は、デスクトップマネージャのほかのアプリケーションに対する制御を変更したり緩めたりできるかどうかを調べてください。</p>
+            <h2 class="API"><a name="Using_DG_66131095_1035865"></a>UNIXのマルチモニタの構成</h2>
+            <p>UNIXのプラットフォームは複数のベンダにまたがるので、マルチモニタのサポートの構成はより複雑になることがあります。UNIXのプラットフォームには、主に2つのマルチモニタの解決策があります。</p>
+            <ul>
+                <li>Xマルチスクリーンの仕組みを使います。各モニタに別々のX11の<i>スクリーン</i>を表示して、複数のデスクトップを作成します。IDLは、すべてのUNIXのシステムでこの仕組みをサポートしています。</li>
+                <li>XINERAMAの拡張機能を使って、1つの拡張デスクトップを作成します。IDL 6.3は、macOSといくつかのLinuxのディストリビューションで、XINERAMAの拡張機能のクライアントのサポートを提供しています。</li>
+            </ul>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>UNIXのマルチモニタのシステムは、できる限りXINERAMAを使って構成してください。これにより、最も多くの機能が得られ、Windowsとの共通性が高まります。</p>
+            <h3><a name="Using_DG_66131095_1037265"></a>Xマルチスクリーンの使用</h3>
+            <p>複数のモニタを使うコンピュータで実行されるXサーバは、各モニタに別の<i>スクリーン</i>を割り当てるように構成できます。これは、UNIXのシステムが複数のモニタをサポートする従来の方法で、XINERAMAのサポートがないIDLのプラットフォームで使える唯一の方法です。</p>
+            <p>マルチスクリーンの構成では、ウィンドウやダイアログを対話的にモニタ間でドラッグすることはできず、複数のモニタにまたがらせることもできません。各モニタは、それぞれ独自の原点を持つ、異なるディスプレイ名と座標系を持ちます。</p>
+            <h3><a name="Using_DG_66131095_1035872"></a>XINERAMAの使用</h3>
+            <p>XINERAMAの拡張機能は、Windowsのシステムで提供されるものと同様の拡張デスクトップを作成します。ウィンドウやダイアログを対話的にモニタ間でドラッグでき、複数のモニタにまたがらせることもできます。構成されたすべてのモニタは、同じディスプレイ名と共通の原点を持ちます。</p>
+            <p>安定したXINERAMAのサポートは、一部のX Window Systemのリリースでしか使えません。IDL 6.3のリリースの時点で、IDLはmacOSといくつかのLinuxのディストリビューションでクライアントのサポートを提供しています。また、XサーバがmacOSまたはLinuxで実行されている場合、個々のモニタの形状についての情報がなくても、IDLは複数のモニタを拡張デスクトップとして扱えます。</p>
+            <p>XINERAMAをサポートするUNIXのシステムが、デフォルトでそのように構成されていることはまれです。構成の情報は、オペレーティングシステムのドキュメントを参照してください。一部のベンダは、システムを使うのに役立つ構成のツールやデスクトップの管理の制御を提供しています。また、一部のXのウィンドウマネージャは「XINERAMAを認識」し、マルチモニタに関連するいくつかの動作を構成できます。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>サードパーティのデスクトップマネージャは、独自の配置の規則を適用し、IDLなどのほかのアプリケーションからの要求を上書きすることがあります。IDLを使って画面にウィンドウを配置するのに問題がある場合は、デスクトップマネージャのほかのアプリケーションに対する制御を変更したり緩めたりできるかどうかを調べてください。</p>
+            <h4>XINERAMAのクライアントとサーバのやり取り</h4>
+            <p>ネットワーク接続したUNIXのシステムを使う場合、一般に、Xサーバとコマンドシェルなどのローカルのプログラムを実行しているXワークステーションの前に座っています。そこから別のマシンにリモートでログインし、DISPLAY環境変数を使っているXサーバに向けて、（IDLのような）Xクライアントのプログラムを実行します。クライアントのプログラムは、Xサーバを実行しているマシンとはまったく異なるアーキテクチャと能力のマシンで実行されていることがあります。次の表は、XINERAMAをサポートするシステムとしないシステムでの、IDLのXクライアントとXサーバのやり取りを示しています。</p>
+            <table style="margin-left: 0;margin-right: auto;caption-side: bottom;" cellspacing="0" class="TableStyle_Description TableStyle-Description">
+                <colgroup><col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                <col class="TableStyle-Description-Column-Column1">
+                </colgroup><thead>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td rowspan="2" class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>クライアントは<br>XINERAMAをサポートしているか</p>
+                        </td>
+                        <td colspan="2" class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>サーバはXINERAMAをサポートしているか</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Head-Header1">
+                        <td class="TableStyle-Description-HeadE-Column1-Header1">
+                            <p>はい</p>
+                        </td>
+                        <td class="TableStyle-Description-HeadD-Column1-Header1">
+                            <p>いいえ</p>
+                        </td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="TableStyle-Description-Body-Body1">
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p><b>Yes:</b> <br>LinuxやOS Xで実行されているIDL</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyE-Column1-Body1">
+                            <p>IDLは、物理的な各モニタのモニタの情報を含む、拡張デスクトップを検出します。</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyD-Column1-Body1">
+                            <p>IDLは、物理的な各モニタのモニタの情報を含む、独立したデスクトップを検出します。</p>
+                        </td>
+                    </tr>
+                    <tr class="TableStyle-Description-Body-Body2">
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p><b>No:</b> <br>ほかのUNIXのプラットフォームで実行されているIDL</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyB-Column1-Body2">
+                            <p>IDLは、すべてのモニタにまたがる1つのデスクトップのモニタの情報を含む、拡張デスクトップを検出します。個々のモニタの情報は利用できません。</p>
+                        </td>
+                        <td class="TableStyle-Description-BodyA-Column1-Body2">
+                            <p>IDLは、物理的な各モニタのモニタの情報を含む、独立したデスクトップを検出します</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 class="API"><a name="Using_DG_66131095_1037425"></a>例: マルチモニタでのウィンドウの配置</h2>
+            <p>IDLのディストリビューションには、IDLsysMonitorInfoオブジェクトを使って複数のモニタにアプリケーションのウィンドウを配置する方法を示す、<code>.pro</code>のコードの例が含まれています。少し注意すれば、Windows、XINERAMA、Xマルチスクリーンのプラットフォームで動作し、すべてのモニタの構成を扱うようにコードを設計できます。</p>
+            <p>この例のコードは、プライマリモニタの中央に簡単なスプラッシュ画面を表示し、<i>n</i>台のモニタがあるシステムの<i>n</i>番目のモニタに簡単なアプリケーションのGUIを開きます。</p>
+            <p>マルチモニタでのアプリケーションのウィンドウの配置の例は、IDLのディストリビューションの<code> examples/doc/utilities </code>サブディレクトリの<code>multimon_ex1.pro</code>ファイルに含まれています。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>multimon_ex1</code>と入力します。IDLエディタのウィンドウでファイルを表示するには、<code>.EDIT multimon_ex1.pro</code>と入力します。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Multi_Monitor_Configurat.html">https://www.nv5geospatialsoftware.com/docs/Multi_Monitor_Configurat.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Multi_Monitor_Configurat.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORTRANのデータの読み書き | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/Reading_and_Writing_FORT.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Reading_and_Writing_FORT.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="files_2839720996_2885327"></a>FORTRANのデータの読み書き</h1>
+            <p>FORTRANの標準の<i>書式なし順次</i>ファイルの入出力の仕組みは、データのブロックを<i>論理レコード</i>としてファイルから読み込んだりファイルに書き込んだりして、ファイルの入出力を行います。データを読み込むために、FORTRANのプログラムは開いているファイルの次の論理レコードを要求します。ファイルからどれだけのデータを取得するかを判断するのは、オペレーティングシステムの役割です。このシステムは、ファイルをレコードに編成し、論理的なデータのブロックの開始と終了の位置を把握できる、VMSのようなオペレーティングシステムではうまく機能します。</p>
+            <p>これに対して、IDLがサポートするUNIXとMicrosoft Windowsのオペレーティングシステムは、ファイルを途切れのないバイトのストリームとして扱います。FORTRANが必要とする論理レコードとこれらの<i>ストリームファイル</i>を両立させるために、UNIXとMicrosoft Windows用のFORTRANのコンパイラは、各論理レコードのバイト数を表すロングワードの整数のカウントを追加する仕組みを提供しています。この仕組みにより、データを一連の論理レコードとして扱うFORTRANで生成したデータファイルを、ストリームファイルを使うプラットフォームで読み込めます。</p>
+            <p>OPENプロシージャのF77_UNFORMATTEDキーワードは、ファイルに論理レコードの識別子で区切られた書式なしのデータが含まれていることをIDLに伝えます。このキーワードを指定してファイルを開くと、IDLはロングワードのカウントを正しく解釈し、論理レコードを読み込めます。同様に、IDLはF77_UNFORMATTEDキーワードを使って、論理レコードの形式でデータを書き込めます。</p>
+            <p>IDLのプログラムが、埋め込まれたロングワードの論理レコードの区切りを含むデータを読み込む場合や、書式なし順次ファイルを読み込むFORTRANのプログラムが読むデータを書き込む場合は、F77_UNFORMATTEDキーワードを使います。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>64ビットのマシンでは、一部のFortranコンパイラが、標準の32ビット整数ではなく64ビット整数のレコードマーカを挿入します。FORTRANのデータを読み込むとき、IDLは64ビットのレコードマーカがあるかどうかを判別し、適切な形式に切り替えます。書式なしのFortranファイルを書き出すときは、IDLは引き続き32ビットのレコードマーカを使用します。</p>
+            <p class="Note"><span class="autonumber"><span><i>注: </i></span></span>FORTRANの直接アクセスの入出力は、論理レコードを使ってデータを書き込むのではなく、ファイルとの間でバイナリデータを転送します。</p>
+            <h2 class="API">FORTRANのファイルからのデータの読み込み</h2>
+            <p>次のFORTRANのプログラムは、UNIXまたはMicrosoft Windowsのシステム（つまり、ストリームファイルを使うオペレーティングシステム）で実行すると、各要素に1次元の添字を設定した、5列3行の浮動小数点の値の配列を含むファイルを作成します。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PROGRAM ftn2idl</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;INTEGER i, j</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;REAL data(5, 3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;OPEN(1, FILE="ftn2idl.dat", FORM="unformatted")</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DO 100 j = 1, 3</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DO 100 i = 1, 5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data(i,j) = ((j - 1) * 5) + (i - 1)</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print *, data(i,j)</p>
+            <p class="Code">100&nbsp;CONTINUE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;WRITE(1) data</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+            <p>このプログラムを実行すると、書式なしの配列を含むファイル<i>ftn2idl.dat</i>が作成されます。次のIDLのステートメントを使って、このファイルを読み込み、内容を出力できます。</p>
+            <p class="Code">;Create an array to contain the fortran array.</p>
+            <p class="Code">data = FLTARR(5,3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Open the fortran-generated file. The F77_UNFORMATTED keyword is </p>
+            <p class="Code">;necessary so that IDL will know that the file contains unformatted </p>
+            <p class="Code">;data produced by a UNIX FORTRAN program.</p>
+            <p class="Code">OPENR, lun, 'ftn2idl.dat', /GET_LUN, /F77_UNFORMATTED</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read the data in a single input operation.</p>
+            <p class="Code">READU, lun, data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Release the logical unit number and close the fortran file.</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Print the result.</p>
+            <p class="Code">PRINT, data</p>
+            <p>これらのIDLのステートメントを実行すると、次の出力になります。</p>
+            <p class="Code">0.00000      1.00000      2.00000      3.00000      4.00000</p>
+            <p class="Code">5.00000      6.00000      7.00000      8.00000      9.00000</p>
+            <p class="Code">10.0000      11.0000      12.0000      13.0000      14.0000</p>
+            <p>ストリームファイルを使うオペレーティングシステムで、FORTRANの書式なしのWRITEステートメントが作成した書式なしのデータには、各論理レコードの前後に余分な情報が入っているので、IDLのプログラムは、FORTRANのプログラムが書き込んだのと同じ方法でデータを読み込むことが重要です。例えば、上のデータファイルを1行ずつ読み込もうとする次の例を考えます。</p>
+            <p class="Code">;Create an array to contain one row of the FORTRAN array.</p>
+            <p class="Code">data = FLTARR(5, /NOZERO)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">OPENR, lun, 'ftn2idl.dat', /GET_LUN, /F77_UNFORMATTED</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;One row at a time.</p>
+            <p class="Code">FOR I = 0, 4 DO BEGIN</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Read a row of data.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;READU, lun, data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;;Print the row.</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;PRINT, data</p>
+            <p class="Code">ENDFOR</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Close the file.</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p>これらのIDLのステートメントを実行すると、次の出力になります。</p>
+            <p class="Code">0.00000      1.00000      2.00000      3.00000      4.00000</p>
+            <p class="Code">% READU:&nbsp;End of file encountered. Unit: 100</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;File: ftn2idl.dat6</p>
+            <p class="Code">% Execution halted at $MAIN$(0).</p>
+            <p>ここで、IDLは、FORTRANのプログラムが書き込んだ1つの論理レコードを、5つの別々のレコードで書き込まれたかのように読み込もうとしました。IDLは、最初のレコードの最初の5つの値を読み込んだ後、ファイルの終わりに達しました。</p>
+            <h2 class="API">FORTRANのファイルへのデータの書き込み</h2>
+            <p>次のIDLのステートメントは、各要素に1次元の添字を設定した、5列3行の浮動小数点の値の配列を作成し、FORTRANのプログラムが読み込むのに適したデータファイルにその配列を書き込みます。</p>
+            <p class="Code">;Create the array.</p>
+            <p class="Code">data = FINDGEN(5,3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Open a file for writing. Note that the F77_UNFORMATTED keyword is </p>
+            <p class="Code">;necessary to tell IDL to write the data in a format readable by a </p>
+            <p class="Code">;FORTRAN program.</p>
+            <p class="Code">OPENW, lun, 'idl2ftn.dat', /GET_LUN, /F77_UNFORMATTED</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Write the data.</p>
+            <p class="Code">WRITEU, lun, data</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Close the file.</p>
+            <p class="Code">FREE_LUN, lun</p>
+            <p>次のFORTRANのプログラムは、IDLが作成したデータファイルを読み込みます。</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;PROGRAM idl2ftn</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;INTEGER i, j</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;REAL data(5, 3)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;OPEN(1, FILE="idl2ftn.dat", FORM="unformatted")</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;READ(1) data</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DO 100 j = 1, 3</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DO 100 i = 1, 5</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PRINT *, data(i,j)</p>
+            <p class="Code">100&nbsp;CONTINUE</p>
+            <p class="Code">&nbsp;&nbsp;&nbsp;&nbsp;END</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Reading_and_Writing_FORT.html">https://www.nv5geospatialsoftware.com/docs/Reading_and_Writing_FORT.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Reading_and_Writing_FORT.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>既存のコードライブラリの変換 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Application Programming/Converting_Existing_Libr.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/Converting_Existing_Libr.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="library_2989941225_770045"></a>既存のコードライブラリの変換</h1>
+            <p>既存のライブラリは、新しいバージョンのIDLとときどき衝突するのが避けられません。衝突を避ける最善の解決策は、接頭辞を付けた命名の方式に、体系的に一度で変換することです。</p>
+            <p>既存のライブラリには、すでにユーザがいる可能性があります。そのようなライブラリで接頭辞のない名前を使っていた場合、名前を変更することはできないように思えます。このような変換を行うには時間がかかり、変換した後も、ユーザが慣れて使い方を変えるまでに時間がかかります。しかし、実際の変換は非常にすばやく行えます。また、適切に計画すれば、ユーザに後方互換性のオプションを簡単に提供できます。既存のライブラリを変換するには、次の手順を使います。</p>
+            <ol>
+                <li value="1">名前を変更するルーチンを含むすべてのファイルの一覧を作成します。</li>
+                <li value="2">この一覧を使って、各ファイルで.COMPILEを使うIDLのバッチファイルを作成します。</li>
+                <li value="3">新しいIDLのセッションを開始し、バッチファイルを実行して、HELP, /ROUTINESを使ってコンパイルしたすべてのルーチンの完全な一覧を取得します。接頭辞を含まなくてよいのは、IDLのユーザライブラリのルーチン（IDLのディストリビューションに付属する<code>.pro</code>ファイル）だけです。</li>
+                <li value="4">各ルーチンの名前を接頭辞付きの形式に変更するときに、新しいバージョンを呼び出す、古い名前の接頭辞のないラッパのルーチンを書きます。このようなラッパは、_REF_EXTRAキーワードを使ってキーワードを実際のルーチンに渡せば、IDLで簡単に書けます。詳しくは、<a href="keyword_inheritance.html#procedures_3673536221_758435">キーワードの継承</a>を参照してください。</li>
+                <li value="5">このようなラッパでは、IDLが廃止されたルーチンとして認識するように、COMPILE_OPT OBSOLETEのコンパイル指示子を使います。COMPILE_OPTについて詳しくは、<a href="../../../ref/compile_opt.html">COMPILE_OPT</a>を参照してください。これらの互換性のためのラッパは、次の目的に役立ちます。</li>
+                <ul>
+                    <li>新しい名前の呼び出しに変更し忘れた箇所ではラッパが使われるので、ラッパを使って、ライブラリを時間をかけて完全に接頭辞付きの形式に移行できます。これにより、ライブラリの安定性が高まり、慎重に作業する時間が得られます。</li>
+                    <li>作業が終わったら、ラッパを顧客に橋渡しとして提供し、顧客の古いコードが引き続き動作するようにできます。</li>
+                    <li>ルーチンの名前を変更するときは、grep（または同様のファイル検索ツール）を使ってその名前を使っている箇所を見つけ、それらも新しい形式に変換します。</li>
+                </ul>
+                <li value="6">上で説明したバッチファイルを使って、ライブラリの名前を接頭辞なしで使っている箇所が残っていないかを、繰り返し探します。ラッパではCOMPILE_OPT OBSOLETE指示子を指定しているので、!WARNシステム変数を設定すると、そのような箇所を特定するのに役立ちます。バッチファイルで接頭辞のない名前が見つからなくなったら、完了です。</li>
+            </ol>
+            <p>変換が終わったら、互換性のためのラッパを使って、ユーザを新しい名前にスムーズに移行させられます。ラッパは別のサブディレクトリに置き、オプションにすることも検討してください。こうすると、エンドユーザがこの問題を意識するようになり、早めに新しい名前を使うように変換してもらえるかもしれません。</p>
+            <p>ライブラリに新しいルーチンを追加するときは、適切な接頭辞を使うようにしてください。新しいルーチンには、接頭辞のないラッパのルーチンを用意しないでください。この場合は後方互換性の問題がないので、ラッパは不要です。</p>
+            <p>既存のライブラリに接頭辞を付けるには、一度だけとはいえ時間と労力がかかることがありますが、それによって得られる利点があります。新しいバージョンのIDLがリリースされたとき、ライブラリが名前の衝突なしに新しいバージョンで動作する可能性は非常に高くなります。一貫した接頭辞を使うと、エンドユーザに対するライブラリの存在感も高まり、ライブラリが行う作業への理解と評価も高まります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/Converting_Existing_Libr.html">https://www.nv5geospatialsoftware.com/docs/Converting_Existing_Libr.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/Converting_Existing_Libr.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

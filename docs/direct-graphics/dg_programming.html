@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダイレクトグラフィックスによるプログラミング | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>window.PAGE = {"path":"Direct Graphics/DG_Programming.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/DG_Programming.html"};</script>
+<script defer src="../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1><a name="DG_Programming_590869838_998290"></a>ダイレクトグラフィックスによるプログラミング</h1>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <h1><a name="DG_Programming_590869838_998671"></a><a name="DG_Programming_590869838_32988"></a>ドローウィジェットでのダイレクトグラフィックスの使用</h1>
+            <p>デフォルトでは、ドローウィジェットはIDLのダイレクトグラフィックスを使います。（オブジェクトグラフィックスを使うドローウィジェットを作成するには、WIDGET_DRAWのGRAPHICS_LEVELキーワードを2に設定します。）作成した後は、ダイレクトグラフィックスを使うドローウィジェットは、WINDOWプロシージャを使って作成した標準のダイレクトグラフィックスのウィンドウと同じように使います。</p>
+            <p>IDLのダイレクトグラフィックスのウィンドウは、すべてウィンドウ番号で参照されます。WINDOWプロシージャで作成したウィンドウとは異なり、ダイレクトグラフィックスのドローウィジェットのウィンドウ番号は、ユーザが割り当てることはできません。また、ドローウィジェットのウィンドウ番号は、ドローウィジェットが実際にリアライズされるまで割り当てられないので、ウィジェットの作成時にWIDGET_DRAWが返すことはできません。代わりに、ウィジェットがリアライズされた<i>後</i>で、WIDGET_CONTROLプロシージャを使って、ドローウィジェットの<i>値</i>に格納されたウィンドウ番号を取得する必要があります。</p>
+            <p>通常のグラフィックスウィンドウとは異なり、ドローウィジェットを作成しても、現在のグラフィックスウィンドウは新しいウィジェットに変わりません。WSETプロシージャを使って、ドローウィジェットを明示的に現在のグラフィックスウィンドウにする必要があります。次のIDLのステートメントは、必要な手順を示しています。</p>
+            <p class="Code">;Create a base widget.</p>
+            <p class="Code">base = WIDGET_BASE()</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Attach a 256&nbsp;x&nbsp;256 draw widget.</p>
+            <p class="Code">draw = WIDGET_DRAW(base, XSIZE = 256, YSIZE = 256)</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Realize the widgets.</p>
+            <p class="Code">WIDGET_CONTROL, /REALIZE, base</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Obtain the window index.</p>
+            <p class="Code">WIDGET_CONTROL, draw, GET_VALUE = index</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Set the new widget to be the current graphics window</p>
+            <p class="Code">WSET, index</p>
+            <p>ウィジェットがリアライズされる前にドローウィジェットの値を取得しようとすると、WIDGET_CONTROLは、有効なインデックスではない値-1を返します。</p>
+            <h2 class="API"><a name="DG_Programming_590869838_998704"></a>ダイレクトグラフィックスでのAPP_SCROLLの使用例</h2>
+            <p>前の例は、SCROLLキーワードの代わりにAPP_SCROLLキーワードを使うように、簡単に作り直せます。APP_SCROLLを使うと、次のような結果になります。</p>
+            <ol>
+                <li value="1">
+                    <p>スクロールバーを調整しても、IDLは画像の適切な部分を自動的に表示しなくなります。そのため、イベントを処理するプロシージャに、ビューポートのイベントを確認して画像の適切な部分を表示するコードを追加する必要があります。新しいイベントハンドラのルーチンは次のとおりです。</p>
+                    <p class="Code">; Event-handler routine.</p>
+                    <p class="Code">PRO draw_app_scroll_event, ev</p>
+                    <p class="Code">&nbsp;</p>
+                    <p class="Code">&nbsp;&nbsp;COMMON app_scr_ex, image</p>
+                    <p class="Code">&nbsp;</p>
+                    <p class="Code">&nbsp;&nbsp;IF (ev.TYPE EQ 3) THEN TVSCL, image, 0-ev.X, 0-ev.Y</p>
+                    <p class="Code">&nbsp;</p>
+                    <p class="Code">END</p>
+                    <p class="indent">まず、ウィジェットの作成のルーチンとイベントハンドラの両方で画像の配列にアクセスする必要があるので、配列をCOMMONブロックに置いていることに注意してください。ウィジェットのアプリケーションは画像のデータ自体を変更しないので、これは適切です。</p>
+                    <p class="indent">次に、イベント構造体の<code>TYPE</code>フィールドを確認し、ビューポートのイベントのコードである<code>3</code>に等しいかどうかを調べます。等しい場合は、イベント構造体の<code>X</code>フィールドと<code>Y</code>フィールドの値を、TVSCLルーチンのPosition引数として使って、画像の配列の適切な部分を表示します。</p>
+                </li>
+                <li value="2">ウィジェットの作成のルーチンに、COMMONブロックを追加する必要があります。</li>
+                <li value="3">WIDGET_DRAWの呼び出しを、SCROLLキーワードの代わりにAPP_SCROLLキーワードを含むように変更します。この場合、XSIZEキーワードとYSIZEキーワードの値は、実際の描画領域ではなく、<i>仮想の</i>描画領域のサイズとして解釈されます。</li>
+            </ol>
+            <p>変更した例は、IDLのディストリビューションの<code>examples/doc/widgets</code>サブディレクトリの<code>draw_app_scroll.pro</code>ファイルに含まれています。この例のプロシージャを実行するには、IDLのコマンドプロンプトで<code>draw_app_scroll</code>と入力します。IDLエディタのウィンドウでファイルを表示するには、<code>.EDIT draw_app_scroll.pro</code>と入力します。</p>
+            <p>表面上は、2つの例は同じに見えます。違いは、APP_SCROLLを使う例では、ビューポートのサイズで記述される小さな描画領域を作成するのに必要なメモリだけを使うのに対して、SCROLLを使う例では、XSIZEキーワードとYSIZEキーワードで記述される描画領域全体を作成するのに必要なメモリを使うことです。この例の画像はそれほど大きくないので大きな違いはありませんが、画像に数十万ではなく数億のピクセルが含まれている場合、メモリの節約は大きくなる可能性があります。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/DG_Programming.html">https://www.nv5geospatialsoftware.com/docs/DG_Programming.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/DG_Programming.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>

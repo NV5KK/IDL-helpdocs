@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ファイルユニットの操作 | IDL 日本語ヘルプ</title>
+<meta name="site-root" content="../../../">
+<meta name="site-base" content="/IDL-helpdocs/">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script>window.PAGE = {"path":"Creating IDL Programs/Components of the IDL Language/File_Unit_Manipulations.htm","versions":["9.3","9.2"],"exists":["9.3","9.2"],"files":{},"en":"https://www.nv5geospatialsoftware.com/docs/File_Unit_Manipulations.html"};</script>
+<script defer src="../../../assets/app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../../../index.html">IDL 日本語ヘルプ</a>
+  <label class="version">バージョン <select id="version-select" aria-label="IDL のバージョン"></select></label>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="検索（日本語・ルーチン名）" autocomplete="off" aria-label="サイト内検索">
+    <div id="search-results" hidden></div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="toc" class="toc" aria-label="目次"><p class="toc-loading">目次を読み込んでいます…</p></nav>
+  <main id="main">
+    <div id="version-banner" class="banner" hidden></div>
+    <p class="page-version">IDL 9.3 / 9.2 の内容</p>
+    <article class="topic" data-pagefind-body><span data-pagefind-filter="version" hidden>9.3</span><span data-pagefind-filter="version" hidden>9.2</span>
+<h1>ファイルユニットの操作</h1>
+            <p>次の節では、ファイルユニットを扱うときによく行う作業について説明します。</p>
+            <h2 class="API">ファイルユニットのフラッシュ</h2>
+            <p>効率のために、IDLは入出力をメモリにバッファリングします。そのため、データを出力するとき、データがメモリにあって、まだ実際にはファイルに書き込まれていない時間があります。通常、この動作は（性能が向上することを除けば）ユーザには分かりません。FLUSHルーチンは、プログラムがデータを確実にすぐにファイルに書き込む必要がある、まれな場合のためにあります。例えば、次のステートメントを使うと、</p>
+            <p class="Code">FLUSH, 1</p>
+            <p>ファイルユニット1をフラッシュします。</p>
+            <p>詳しくは、<a href="../../../ref/flush.html#F_848155245_676952">FLUSH</a>を参照してください。</p>
+            <h2 class="API">ファイルポインタの位置の設定</h2>
+            <p>開いている各ファイルユニットには、現在のファイルポインタが関連付けられています。このファイルポインタは、次の入出力の操作が行われるファイルの中の位置を示します。ファイルの位置は、ファイルの先頭からのバイト数で指定します。ファイルの最初の位置は位置0です。次のステートメントは、ファイルユニット1を先頭に巻き戻します。</p>
+            <p class="Code">POINT_LUN, 1, 0</p>
+            <p>次の一連のステートメントは、ファイルの終わりに位置を設定します。</p>
+            <p class="Code">tmp = FSTAT(1)</p>
+            <p class="Code">POINT_LUN, 1, tmp.size</p>
+            <p>POINT_LUNには、オペレーティングシステムに固有の次の動作があります。</p>
+            <ul>
+                <li><b>UNIX:</b> 現在のファイルポインタは任意の位置に設定できます。現在のファイルの終わりを超えた位置に移動すると、ファイルはその位置まで大きくなります。できた隙間は0で埋められます。</li>
+                <li><b>Windows:</b> 現在のファイルポインタは任意の位置に設定できます。現在のファイルの終わりを超えた位置に移動すると、ファイルはその位置まで大きくなります。UNIXとは異なり、できた隙間は0ではなく不定のデータで埋められます。</li>
+            </ul>
+            <p>詳しくは、<a href="../../../ref/point_lun.html#P_817877613_678184">POINT_LUN</a>を参照してください。</p>
+            <h2 class="API">ファイルの終わりの確認</h2>
+            <p>EOF関数は、ファイルユニットの現在の位置がファイルの終わりかどうかを確認するのに使います。ファイルの終わりの状態が真の場合は真（1）を、そうでない場合は偽（0）を返します。</p>
+            <p>例えば、ファイルの内容を読み込んで画面に出力するには、次のステートメントを使います。</p>
+            <p class="Code">;Open file demo.doc for reading.</p>
+            <p class="Code">OPENR, 1, 'demo.doc'</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Create a variable of type string.</p>
+            <p class="Code">LINE = ''</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Read and print each line until the end of the file is encountered. </p>
+            <p class="Code">WHILE(~ EOF(1)) DO BEGIN READF,1,LINE &amp; PRINT,LINE &amp; END</p>
+            <p class="Code">&nbsp;</p>
+            <p class="Code">;Done with the file.</p>
+            <p class="Code">CLOSE, 1 </p>
+            <p>詳しくは、<a href="../../../ref/eof.html#E_841667181_984141">EOF</a>を参照してください。</p>
+
+    </article>
+    <p class="en-link">英語版の原文: <a href="https://www.nv5geospatialsoftware.com/docs/File_Unit_Manipulations.html">https://www.nv5geospatialsoftware.com/docs/File_Unit_Manipulations.html</a></p>
+  </main>
+</div>
+<footer class="site-footer">
+  <p>このサイトは、NV5 Geospatial Solutions が提供する IDL ヘルプ（英語版）の日本語訳です。<strong>翻訳作業には Claude Code（AI）を活用しています。</strong></p>
+  <p>訳文の正確性には注意を払っていますが、誤りが含まれる可能性があります。正確な情報については、英語版の原文（<a href="https://www.nv5geospatialsoftware.com/docs/File_Unit_Manipulations.html">NV5 Geospatial Software Documentation Center</a>）をご参照ください。</p>
+  <p class="trademark">IDL® and ENVI® are registered trademarks of NV5 Global, Inc.</p>
+  <p class="copyright">© 2026 NV5 Geospatial Solutions, Inc. | <a href="https://www.nv5geospatialsoftware.com/Company/Legal#trade">Legal</a> | <a href="../../../about.html">日本語版について</a></p>
+</footer>
+</body>
+</html>
